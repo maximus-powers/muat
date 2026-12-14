@@ -203,10 +203,93 @@ const film = (() => {
     note(
       focus === 1
         ? "One function. Choose weights for that function."
-        : "One decoder. Choose weights across a family.",
+        : "One hypernetwork chooses weights across a family.",
       focus === 1 ? blue : orange,
     );
   }
+  // The dashed cell in the original 16:9 grid occupies (469,418) to (1248,698).
+  // Fill it in place before expanding the diagram to show how the routes differ.
+  function corner(still) {
+    const zoom = k === 5 ? 0 : k === 6 ? ease(t / 1.8) : 1;
+    const w = 776, h = 276;
+    const scale = mix(1, 1.42, zoom);
+    const left = mix(470, 640 - w * 0.71, zoom), top = mix(419, 179, zoom);
+    const cyan = "#60c7db", lemon = "#f2ed42";
+    if (zoom < 1) {
+      group(1 - zoom, () => {
+        svg += '<image width="1280" height="720" xlink:href="' + still + '"/>';
+      });
+    }
+    if (zoom > 0) group(zoom, () => {
+      title(k === 10 ? "What survives a finite panel?" : k === 11 ? "What could still go wrong?" : "Two routes to the same behavior");
+      note([
+        "Can the responses identify the subject model within its family?",
+        "The top route specifies the target behavior for every input.",
+        "The hypernetwork sees the responses and writes the weights.",
+        "Compare the two routes at the output, on the same input.",
+        "Yoneda uses all probes and compatible maps. This finite example needs its own proof.",
+        "Even perfect observations can leave a choice of weights unresolved.",
+      ][k - 6], k === 11 ? gold : ink);
+    });
+    svg += '<g transform="translate(' + left + " " + top + ") scale(" + scale + ')">';
+    if (k === 5 && t < 1.4) {
+      rect(-2, -2, w + 4, h + 4, "#0c1015", 12, ease(t / 1.4));
+      text(w / 2, 165, "?", 85, lemon, "middle", 400, serif);
+    } else {
+      rect(-6, -6, w + 12, h + 12, "#0c1015", 9);
+      rect(-2, -2, w + 4, h + 4, cyan, 12);
+      rect(0, 0, w, h, "#161d26", 10);
+      text(24, 35, "Meta universal approximation", 24, cyan, "start", 400, serif);
+      text(w - 22, 33, "A two-probe example", 17, dim, "end");
+      function net(x, y, name, col, rows) {
+        rect(x - 55, y - 29, 110, 58, col, 9);
+        rect(x - 53, y - 27, 106, 54, bg, 7);
+        const layer = (i, n) => Array.from({length: n}, (_, j) => [x + (i - 1) * 36, y + 12 * (j - (n - 1) / 2)]);
+        const pts = rows.map((n, i) => layer(i, n));
+        for (let i = 1; i < 3; i++) for (const a of pts[i-1]) for (const b of pts[i]) line(...a, ...b, grid, 1.9);
+        for (const a of pts.flat()) dot(a[0], a[1], 3.5, col);
+        text(x, y + 52, name, 18, ink, "middle", 700);
+      }
+      const show = (n, at = 0) => k > n ? 1 : k < n ? 0 : ease((t - at) / 0.85);
+      if (k === 5) text(388, 178, "?", 82, lemon, "middle", 400, serif);
+      group(show(6), () => net(162, 88, "Subject model", cyan, [2,3,1]));
+      group(show(6, 2), () => {
+        arrow(38, 70, 99, 80, lemon, 2);
+        arrow(38, 106, 99, 96, lemon, 2);
+        text(29, 75, "p₁", 17, lemon, "end");
+        text(29, 111, "p₂", 17, lemon, "end");
+        arrow(162, 148, 162, 177, lemon, 2);
+        rect(86, 186, 152, 49, "#303622", 24);
+        eq(162, 216, "S(f)", lemon, 22, "middle");
+        text(162, 259, "Probe responses", 18, ink, "middle");
+      });
+      group(show(7), () => {
+        arrow(226, 88, 548, 88, dim, 2);
+        text(388, 75, "Requested behavior", 17, dim, "middle");
+        net(613, 88, "Output model", cyan, [2,3,1]);
+      });
+      group(show(8), () => {
+        arrow(248, 208, 547, 208, cyan, 2);
+        text(388, 195, "Read both responses", 17, dim, "middle");
+        net(613, 208, "Hypernetwork", green, [3,4,3]);
+      });
+      group(show(8, 2.5), () => {
+        line(673, 208, 704, 208, green, 2);
+        line(704, 208, 704, 88, green, 2);
+        arrow(704, 88, 676, 88, green, 2);
+        text(711, 156, "weights", 14, green);
+      });
+      if (k === 9 || k === 11) {
+        const a = clamp(t / 3);
+        dot(mix(226, 548, a), 88, 5, gold);
+        dot(mix(248, 547, a), 208, 5, green);
+        group(ease((t - 3) / .7), () => eq(388, 149, k === 9 ? "R(H(S(f))) ≈ f" : "H continuous?", k === 9 ? green : gold, 24, "middle"));
+      }
+      if (k === 10) eq(388, 149, "S(f) = S(g) ⇒ f = g ?", lemon, 21, "middle");
+    }
+    svg += "</g>";
+  }
+
   function opening() {
     if (k <= 3) {
       const x = 950,
@@ -232,7 +315,7 @@ const film = (() => {
           "",
           "Suppose you know every output.",
           "Can you give me the weights?",
-          "Can one continuous program do it for every model?",
+          "Can one continuous hypernetwork do it for the whole family?",
         ][k],
         k === 2 ? blue : ink,
       );
@@ -246,7 +329,7 @@ const film = (() => {
           "",
           "",
           "",
-          "A model with one weight vector",
+          "A subject model with one weight vector",
           "Two arrows, one function",
           "The matrix remembers the line",
         ][k],
@@ -311,7 +394,7 @@ const film = (() => {
           ? "A half turn returns the same reading"
           : k <= 10
             ? "Opposite signs force a zero"
-            : "Test the generated model at that zero",
+            : "Test the output model at that zero",
       );
       ring(x, y, r);
       axis(x, y, r, a);
@@ -363,7 +446,7 @@ const film = (() => {
       return;
     }
     const spin = k === 13 ? 0.62 : k === 14 ? 0.62 + PI * 2 * ease(p) : 0.62;
-    title(k === 15 ? "The observation never changed" : "Let the receiver add two squares");
+    title(k === 15 ? "The observation never changed" : "Let the output model add two squares");
     const x = 305,
       y = 369,
       r = 164;
@@ -399,7 +482,7 @@ const film = (() => {
       k === 1
         ? "How much do we need to observe?"
         : k === 8
-          ? "Count the squares in the receiver"
+          ? "Count the squares in the output model"
           : "Three versions of the same task",
     );
     const active = k >= 5 ? min(3, k - 4) : 3;
@@ -436,7 +519,7 @@ const film = (() => {
     if (k <= 5) {
       const cap = k >= 4,
         gain = cap ? mix(0.5, 1, m) : 0.5;
-      title(cap ? "A ceiling on the receiver’s output" : "An exact line and an uncertain gain");
+      title(cap ? "A ceiling on the output model" : "An exact line and an uncertain gain");
       column(83, 242, "Target on unit inputs", "a xᵀPx", orange, 46);
       column(573, 242, "What we observe", "P   and   t", gold, 42);
       eq(1188, 295, "|t − a| ≤ 0.1", ink, 31, "end");
@@ -470,7 +553,7 @@ const film = (() => {
           "The gain and the reading both lie between zero and one.",
           "Two possible gains, one observation.",
           "Guessing the reading achieves the smallest worst-case error, 0.10.",
-          "The target can reach one. The receiver stops at 0.60.",
+          "The target can reach one. The output model stops at 0.60.",
           "Choose either sign for each line. One square attains error 0.40.",
         ][k],
         cap ? blue : gold,
@@ -517,7 +600,7 @@ const film = (() => {
         k === 9
           ? "Which constraint is costing us?"
           : k === 10
-            ? "Give the receiver n rows"
+            ? "Give the output model n rows"
             : "Now lift the output cap",
       );
       const v =
@@ -535,7 +618,7 @@ const film = (() => {
       eq(798, 516, k === 9 ? "H = 0  suffices" : "H = √g(t)  P", k === 9 ? red : green, 30);
       note(
         k === 9
-          ? "Widening the generator alone cannot lower the last error."
+          ? "Widening the hypernetwork alone cannot lower the last error."
           : k === 10
             ? "Scale P by the square root of the clipped estimate g(t)."
             : "At width n and cap 0.90, only the observation error remains.",
@@ -661,13 +744,13 @@ const film = (() => {
         note(
           k === 6
             ? "A perfect score on a random test set can miss every failure."
-            : "This deliberate test uses the geometry of this particular generator.",
+            : "This deliberate test uses the geometry of this particular hypernetwork.",
         );
       }
       return;
     }
     title("How fast can the mean error fall?");
-    label(86, 229, "Generator sensitivity", blue);
+    label(86, 229, "Hypernetwork sensitivity", blue);
     eq(86, 295, "Lip(H) ≤ L", ink, 38);
     eq(86, 387, "1 ≤ r < n", dim, 31);
     eq(86, 456, "L ≥ 4", dim, 31);
@@ -788,7 +871,7 @@ const film = (() => {
       }
       note(
         k === 4
-          ? "The slope here concerns the prediction. Theorem 2 bounds the weight generator."
+          ? "The slope here concerns the prediction. Theorem 2 bounds the hypernetwork."
           : k === 5 || k === 6
             ? "One admissible reading now has two incompatible targets."
             : adding
@@ -816,7 +899,7 @@ const film = (() => {
     text(640, 553, "Check every pair using the largest absolute coordinate difference.", 26, dim, "middle");
     note(
       k === 11
-        ? "Passing certifies free prediction on the specified cases. Check the receiver separately."
+        ? "Passing covers free prediction on these cases. Check the output model separately."
         : "Proposition 1    ·    g = max(0, measured distance − twice the noise bound)",
     );
   }
@@ -843,7 +926,7 @@ const film = (() => {
         eq(1000, y + 11, "Σ", green, 34, "middle");
         label(x, 574, "Fixed features", blue, "middle");
         label(1000, 574, "Linear readout", green, "middle");
-        note("An affine receiver with a convex weight set has equal representation and selection errors.");
+        note("An affine output model with convex weights has no continuous selection penalty.");
         return;
       }
       for (let j = 0; j < 2; j++) {
@@ -915,7 +998,7 @@ const film = (() => {
     );
     note(
       k === 6
-        ? "Assume a dense feature span and uniformly dense continuous coefficient decoders."
+        ? "Assume dense features and hypernetworks dense in continuous coefficient maps."
         : k === 7
           ? "Compact task and input spaces, continuous observations and targets, maximum norm."
           : k === 8
@@ -986,7 +1069,7 @@ const film = (() => {
             : k === 4
               ? "The request supplies q = 0.50. Only the second reading is needed."
               : k === 5
-                ? "Receiver output = max(0, α(x₁ + βx₂) − 1)"
+                ? "Output = max(0, α(x₁ + βx₂) − 1)"
                 : "Both weights can change while the second response stays fixed.",
         k === 3 ? red : ink,
       );
@@ -1070,9 +1153,9 @@ const film = (() => {
         "Worst quadratic error equals the operator norm of HᵀH − P.",
       ],
       [
-        "Hold the observation and receiver fixed",
+        "Hold the observation and output model fixed",
         "Separate three optimal errors",
-        "Measurement uncertainty   ·   Output cap   ·   Receiver width",
+        "Measurement uncertainty   ·   Output cap   ·   Output model width",
       ],
       [
         "Change the evaluation",
@@ -1105,7 +1188,7 @@ const film = (() => {
         "The distinction between individual and continuous choices has a history.",
         "Prior work already interprets generated coefficients as weights.",
         "The scalar lower bound follows from this projection result.",
-        "Theorems 1 and 2    ·    Sharp errors for this receiver and an asymptotic mean rate.",
+        "Theorems 1 and 2    ·    Sharp uniform errors and an asymptotic mean rate.",
         "An existence theorem leaves the training problem open.",
       ][k],
     );
@@ -1125,10 +1208,10 @@ const film = (() => {
       note("Same observation. One more square.", green);
       return;
     }
-    title("Before you train a larger generator");
+    title("Before you train a larger hypernetwork");
     const tests = [
       "Can one answer serve both tasks?",
-      "Can the receiver express it?",
+      "Can the output model express it?",
       "Can the weights vary continuously?",
     ];
     for (let i = 0; i < 3; i++) {
@@ -1142,11 +1225,11 @@ const film = (() => {
     note(
       k === 1
         ? "Start with the pair that puts the most pressure on your measurements."
-        : "Change the probes, the receiver or the weight coordinates according to the failure.",
+        : "Change the probes, the output model or the weight coordinates to address the failure.",
     );
   }
 
-  function draw(cue, seconds, picture = "") {
+  function draw(cue, seconds, picture = "", still = "") {
     chapter = cue.chapter;
     k = Number(cue.id.split(".")[1]);
     figure = picture;
@@ -1156,6 +1239,12 @@ const film = (() => {
     svg =
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" width="1280" height="720">';
     rect(0, 0, 1280, 720, bg);
+    if (chapter === 1 && k <= 11) {
+      if (k < 5) throw Error("The first four lines use the original grid footage");
+      corner(still);
+      return svg + "</svg>";
+    }
+    if (chapter === 1) k -= 11;
     label(66, 50, "MUAT    /    PAPER 1", gold);
     text(257, 50, "§ " + chapter + "    " + cue.title, 22, dim, "start", 700);
     for (let j = 1; j <= 9; j++)

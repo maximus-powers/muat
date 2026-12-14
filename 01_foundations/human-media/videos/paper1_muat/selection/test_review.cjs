@@ -32,6 +32,32 @@ async function test() {
       assert.ok(!info[0], String(info[0]));
       assert.ok(Math.abs(info[1] - info[2]) < 0.1);
       assert.ok(info[3] <= width);
+      const single = await page.evaluate(() => chapters.length === 1);
+      if (single) {
+        const section = await page.evaluate(() => turns[0].chapter);
+        assert.equal(await page.$eval("#chapters", (el) => el.value), String(section));
+        assert.equal(await page.$$eval(".row", (els) => els.length), await page.evaluate(() => turns.length));
+        await page.click(".jump");
+        await page.waitForFunction("!media.paused && media.currentTime>.15");
+        await page.click(".row textarea");
+        await page.type(".row textarea", " edit");
+        assert.ok(await page.evaluate(() => media.paused && markdown(false).includes(" edit")));
+        await page.click(".undo");
+        await page.evaluate(() => {
+          const lastLine = document.querySelector(".row:last-child .jump");
+          lastLine.click();
+        });
+        await page.waitForFunction("turns[last].id === turns.at(-1).id && !media.paused");
+        assert.deepEqual(failures, []);
+        await context.close();
+        console.log(width + "px: section " + section + " playback, editing, restore and final jump passed");
+        continue;
+      }
+      if (await page.evaluate(() => Boolean(archive))) {
+        await page.click(".jump");
+        await page.waitForFunction("!media.paused && !archive.paused && archive.currentTime>.1");
+        await page.evaluate(() => media.pause());
+      }
       await page.select("#chapters", "5");
       await page.click(".jump");
       await page.waitForFunction(
@@ -58,7 +84,7 @@ async function test() {
       assert.match(feedback, /Check the slope/);
       assert.match(feedback, /Remove this line/);
       await page.click(".undo");
-      assert.equal(await page.evaluate(() => turns.filter((t) => lineText(t) === t.text).length), 88);
+      assert.ok(await page.evaluate(() => turns.length === 99 && turns.every(t => lineText(t) === t.text)));
       const box = await page.evaluate(async () => {
         const errors = [];
         for (const cue of turns) {
@@ -75,16 +101,14 @@ async function test() {
               errors.push(b.getAttribute("aria-label"));
           }
         }
-        if (inline) {
-          for (const c of turns) {
-            $("frame").innerHTML = film.draw(c, c.start + 0.72 * (c.end - c.start), picture);
+        if (archive) {
+          for (const c of turns.slice(4)) {
+            $("frame").innerHTML=film.draw(c,c.start+.8*(c.end-c.start),picture,still);
             for (const el of $("frame").querySelectorAll("text")) {
-              const r = el.getBBox();
-              if (r.x < 0 || r.y < 0 || r.x + r.width > 1280 || r.y + r.height > 720)
-                errors.push(c.id + " " + el.textContent);
+              const r=el.getBoundingClientRect(), b=$("stage").getBoundingClientRect();
+              if (r.left<b.left-1 || r.right>b.right+1 || r.bottom>b.bottom+1) errors.push(c.id+" "+el.textContent);
             }
           }
-          lastTime = -1;
         }
         seek(turns[0], false);
         return errors;

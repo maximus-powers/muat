@@ -2,98 +2,106 @@
 
 *The Cost of Continuous Weight Selection* · MUAT Paper 1
 
-[Read the timed script](selection/SCRIPT.md) · [Read the corresponding manuscript](https://github.com/maximus-powers/muat/blob/ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6/05_papers/paper1_muat/main.pdf)
+[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6/05_papers/paper1_muat/main.pdf) · [Earlier Manim source](MANIM.md)
 
-One arrow makes half a turn. Its projection matrix returns to its starting
-value. What happens to the weights? The film starts with that question and
-uses the paper’s nine sections to decide which part of a proposed experiment
-needs to change. Figure 1 is taken directly from page 2.
+Why is the lower-right corner of the grid empty? Follow a function down
+to its neural approximation and across to the Yoneda lemma. The fourth
+cell asks what happens when a hypernetwork reads a few responses from a
+subject model and writes the weights of an output model. A line rotating
+through half a turn shows why even complete information can fall short.
 
-| Time | Section | Question |
+The opening uses the first four recordings and animation from the earlier
+eight-section review. The lower-right cell, half-turn argument and remaining
+sections follow the revised paper. The voice is Orpheus **Zac** throughout.
+Section 1 uses “hypernetwork” for the paper's decoder in this neural example.
+Section 2 shows Figure 1 from the paper, including its original notation.
+
+| Start | Section | Question |
 | --- | --- | --- |
-| 00:00 | 1 | Why can the decoder know every answer and still fail? |
-| 01:46 | 2 | What do observation, representation and selection each cost? |
-| 02:55 | 3 | When does adding rows to the receiver help? |
-| 05:11 | 4 | How can a hundred test cases miss the worst error? |
-| 06:49 | 5 | Which probe makes the desired tolerance attainable? |
-| 08:24 | 6 | When can we blend weights without paying extra error? |
-| 09:50 | 7 | Which measurement does an edit let us drop? |
-| 11:27 | 8 | What follows from earlier work, and what do the bounds establish? |
-| 12:19 | 9 | What should we change before training? |
+| 00:00 | 1 | Can knowing every answer still leave the weights out of reach? |
+| 04:35 | 2 | Which errors come from observation, representation and continuous selection? |
+| 05:45 | 3 | How many rows does the output model need? |
+| 07:52 | 4 | How can a hundred tests miss the worst error? |
+| 09:20 | 5 | Which probe makes a given tolerance attainable? |
+| 10:44 | 6 | When can we blend weights without extra error? |
+| 11:58 | 7 | Why can an edit need fewer probes than a copy? |
+| 13:26 | 8 | Which conclusions follow from earlier work? |
+| 14:13 | 9 | What should we change before training? |
 
-## Review the film
+## Review a section
 
-Open `paper1_review.html` in a browser. The video and script are embedded.
-Tap a timestamp to play a line. Editing pauses playback. Clear a line to
-propose a cut, use **Restore** to undo a change, or leave a section note.
-**Follow** returns to the line being spoken.
+The private review bundle includes a full MP4, a single-file player with
+an editable script, and numbered folders under `sections/`. Open a section's
+`paper1_review.html` for its own video, relative timestamps and notes. The
+full-length player uses the time from the beginning of the entire film.
 
-**Copy feedback** copies the changed lines with their originals, timestamps
-and section notes. **Save edits** writes the same feedback to Markdown.
-**Save script** exports a clean revised script. Changes stay in that browser
-when it permits local storage. Export them before changing devices or closing
-a private session. The recorded voice stays fixed during review.
+Tap a line's time to play it. Editing pauses the video and shows the
+recorded wording. Clear the line to propose a cut or use **Restore** to
+undo it. Add comments under **Notes**. **Copy feedback** and **Save edits**
+include the original lines and times. **Save script** exports the edited
+text. Export changes before switching devices. Autosave is local to the
+browser and may be disabled in a private or embedded viewer.
 
-The earlier 36-minute [Manim film](MANIM.md) and its renderer remain
-available for the longer companion material. Its chapter and theorem numbers
-belong to the earlier manuscript.
+## Rebuild from the archived opening and approved takes
 
-## Build on a CPU
+The source for the eight-section edition is commit `bc28703`. The original
+section video and its cue sheet are in the private Modal volume
+`paper1-film`, under `out/h_reworded/`. The renderer verifies both files'
+SHA-256 digests and checks that the four opening lines match. The newer
+takes are 24 kHz mono 16-bit WAV files keyed by the voice and pronunciation.
+Reuse the saved takes to reproduce this cut. Fresh sampling changes the
+pace and requires a new review.
 
-Use Python 3.12, Node 20, FFmpeg with libx264 and libopus, eSpeak NG,
-Lato, Nimbus Roman and DejaVu Sans. The renderer uses the same SVG drawing
-code for the MP4 and for a compact audio-driven player. No text leaves the
-render environment. Keep the voice files and all renders outside Git.
-
-From this directory, in a dedicated virtual environment, set up the renderer
-and extract the figure from the pinned paper revision. Fetch the revision
-first if your checkout lacks it.
+In this directory use Python 3.12, Node 20, FFmpeg with libx264 and libopus,
+Lato, Nimbus Roman and DejaVu Sans. Mount the volume at `/vol` and keep
+models and renders outside Git. Fetch the manuscript revision first in a
+shallow clone.
 
 ```bash
-mkdir -p out/models out/node
+mkdir -p out/node
 export NODE_PATH="$PWD/out/node/node_modules"
-npm install --prefix out/node --no-audit --no-fund @resvg/resvg-js@2.6.2
-python -m pip install kokoro-onnx==0.5.0 onnxruntime==1.32.0 numpy==2.5.5 \
-  pymupdf==2.2 pillow==13.0.0
-base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
-for file in kokoro-v1.0.onnx voices-v1.0.bin; do
-  curl -fsSL "$base/$file" -o "out/models/$file"
-done
+npm install --prefix out/node --no-audit --no-fund @resvg/resvg-js@2.6.2 puppeteer-core@24.19.0
+python -m pip install numpy pillow pymupdf==1.26.6
 paper=ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6
 git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
 python selection/figure.py out/manuscript.pdf out/figure.png
-```
-
-The narration uses Kokoro’s `am_michael` voice. The script checks the model
-hashes, caches takes by voice, speed and spoken text, and aligns line
-boundaries to 24 frames per second. Changing prose preserves the drawing
-assigned to each line. When adding or cutting lines, update the corresponding
-indices in `selection/drawing.js` and the section counts in `read_script`.
-
-```bash
-python selection/narrate.py out/models --out out
+archive=/vol/out/h_reworded
+python selection/narrate.py "$archive" /vol/tts/selection-zac --out out
 cp out/SCRIPT.md selection/SCRIPT.md
-selection/encode.sh "$PWD/out"
-node selection/package.cjs out
+bash selection/encode.sh "$PWD/out" "$archive"
 python selection/verify.py out
+node selection/package.cjs out
+python selection/sections.py out
 ```
 
-This writes a 1080p MP4 with chapter markers and selectable English
-subtitles, a standalone review page, a cue sheet and SRT and VTT captions.
-For the smaller edition, encode Opus and build the animated page.
+For a changed script, use an editable copy of the takes and run
+`python selection/record.py /path/to/orpheus-3b-0.1-ft-Q8_0.gguf /path/to/takes`
+before narrating. The optional recorder uses the [earlier speech module](scenes/paper1_speech.py),
+[Orpheus Q8](https://huggingface.co/unsloth/orpheus-3b-0.1-ft-GGUF),
+[SNAC](https://huggingface.co/hubertsiuzdak/snac_24khz), CPU PyTorch,
+SciPy, llama-cpp-python and faster-whisper. The reviewed takes were sampled
+in batches and checked against Whisper. This single-line recorder uses
+the same preset and selects from multiple readings. Inspect both sound and
+transcripts before accepting a replacement. Keep the four original lines
+paired with their source video. For added or removed turns, update the cue
+indices in the renderer and the counts in the parser and player tests.
+
+## Smaller players and verification
 
 ```bash
-ffmpeg -v error -y -i out/narration.wav -c:a libopus -b:a 24k \
-  -vbr on -application voip -ac 1 -ar 24000 out/voice.ogg
+ffmpeg -v error -y -i out/narration.wav -c:a libopus -b:a 22k -vbr on -application voip -ac 1 -ar 24000 out/voice.ogg
+ffmpeg -v error -y -i "$archive/paper1_1_idea.mp4" -t 118.208333 -an -vf 'fps=15,scale=864:486:flags=lanczos' -c:v libx264 -crf 23 -g 45 -preset veryfast -movflags +faststart out/opening.mp4
+ffmpeg -v error -y -i out/grid.png -vf scale=1120:-2 -frames:v 1 -q:v 3 out/grid.jpg
+node selection/package.cjs out --animated
+ffmpeg -v error -y -i out/paper1.mp4 -map 0:v:0 -map 0:a:0 -vf 'scale=854:480:flags=lanczos,setsar=1' -c:v libx264 -crf 23 -preset veryfast -g 48 -c:a aac -b:a 48k -ac 1 -movflags +faststart out/mobile.mp4
 node selection/package.cjs out --compact
-```
-
-To exercise seeking, playback, local edits, export and restore at both
-desktop and phone widths, use an installed Chromium executable.
-
-```bash
-npm install --prefix out/node --no-audit --no-fund puppeteer-core@24.19.0
 export CHROMIUM=/usr/bin/chromium-headless-shell
+node selection/test_review.cjs out/animation.html
 node selection/test_review.cjs out/paper1_review.html
 node selection/test_review.cjs out/inline.html
 ```
+
+The smallest player synchronizes the archived grid clip to the narration,
+then draws the remaining scenes from the MP4 renderer's SVG functions.
+The MP4 editions include selectable English captions. The original Manim
+renders and the earlier review copies remain separate.

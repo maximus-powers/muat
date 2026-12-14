@@ -52,6 +52,11 @@ def check(out: Path) -> None:
         assert abs(float(chapter["start_time"]) - cue["start"]) < 0.001
         assert chapter["tags"]["title"] == f"{cue['chapter']}. {cue['title']}"
     text = " ".join(turn["text"] for turn in turns)
+    for role in ("subject model", "hypernetwork", "output model"):
+        assert role in text.lower(), role
+    assert not re.search(r"\b(?:first|second) (?:model|network)\b", text, re.IGNORECASE)
+    assert [cue["chapter"] for cue in starts] == list(range(1, 10))
+    assert round(turns[4]["start"] * FPS) == int((out / "intro.txt").read_text())
     embedded = subprocess.check_output(
         ["ffmpeg", "-v", "error", "-i", movie, "-map", "0:s:0", "-f", "srt", "-"],
         text=True,

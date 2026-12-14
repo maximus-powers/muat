@@ -8,12 +8,12 @@ from PIL import Image
 
 
 def extract(source: Path, output: Path) -> None:
-    with pymupdf.open(source) as pdf:  # type: ignore[no-untyped-call]
+    with pymupdf.open(source) as pdf:
         page = pdf[1]
-        crop = pymupdf.Rect(82, 229, 530, 446)  # type: ignore[no-untyped-call]
+        crop = pymupdf.Rect(82, 229, 530, 446)
         if "Classical UAT" not in page.get_text(clip=crop):
             raise ValueError("Figure 1 moved. Check the manuscript version and crop.")
-        pix = page.get_pixmap(matrix=pymupdf.Matrix(4, 4), clip=crop)  # type: ignore[no-untyped-call]
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(4, 4), clip=crop)
         image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
         image.quantize(colors=96).save(output, optimize=True)
 

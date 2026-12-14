@@ -12,10 +12,11 @@ button:disabled { opacity:.5 }
 #stage { position:relative; overflow:hidden; border-radius:var(--radius,10px); aspect-ratio:16/9; cursor:pointer; line-height:0 }
 #stage svg,video {display:block; width:100%;height:auto}
 audio { display:block; width:100%; height:38px; margin:6px 0 0 }
-#stage:has(video) { aspect-ratio:auto }
-#stage video { aspect-ratio:1.52; object-fit:contain; object-position:top center; background:#0d151f }
+#stage:has(video#media) { aspect-ratio:auto }
+#cover {position:absolute;inset:0;width:100%;height:auto;pointer-events:none}
+#stage video#media { aspect-ratio:1.52; object-fit:contain; object-position:top center; background:#0d151f }
 #stage #play { position:absolute; bottom:15%; right:4%; border:1px solid #ffffff55; border-radius:24px; padding:7px 14px; font-size:14px; color:#0d151f; background:#ffda74 }
-#stage #play[hidden] { display:none }
+#stage #archive[hidden],#stage #frame[hidden],#stage #play[hidden] { display:none }
 #tools,#actions,#transport,.controls {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #tools { margin:10px 0 7px }
 #chapters { flex:1 1 100px; min-width:0;max-width:100% }
@@ -53,7 +54,7 @@ details {margin:8px 0} summary {cursor:pointer;font-size:14px;color:var(--foregr
 <select id="speed" aria-label="Playback speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
 <button type="button" id="follow" aria-pressed="true" title="Follow the spoken line">Follow</button>
 </div>
-<p class="help">Tap a timestamp to play. Edit the text to pause. Clear a line to mark a cut.</p>
+<p class="help">Choose a section or tap a time to play a line. Editing pauses the film. Clear a line to suggest a cut.</p>
 <div id="script" role="region" aria-label="Editable narration"></div>
 <details id="detail"><summary id="section"></summary><textarea id="notes" rows="3" aria-label="Notes for this section" placeholder="Comments on the argument, pace or drawing…"></textarea></details>
 <div id="actions">
@@ -66,12 +67,36 @@ details {margin:8px 0} summary {cursor:pointer;font-size:14px;color:var(--foregr
 <script>
 /* DRAWING */
 const turns=/* CUES */;
-const picture=/* FIGURE */;
+const still=/* STILL */,picture=/* FIGURE */;
 const key="muat-selection-/* VERSION */";
 const $=id=>document.getElementById(id);
-const media=$("media"),stage=$("stage"),scriptBox=$("script");
-const inline=media.tagName==="AUDIO";
-let canStore=true;
+const media=$("media"),scriptBox=$("script");
+const archive=$("archive");
+if(archive) $("cover").src=still;
+let canStore=true,lastFrame=-1;
+function paint(i,now){
+  if(!archive) return;
+  const playing=now<turns[4].start;
+  archive.hidden=!playing;
+  $("frame").hidden=playing;
+  $("play").hidden=!media.paused || now>.05;
+  $("cover").hidden=$("play").hidden;
+  if(playing){
+    lastFrame=-1;
+    if(Math.abs(archive.currentTime-now)>.1) archive.currentTime=now;
+    archive.playbackRate=media.playbackRate;
+    if(media.paused) archive.pause();
+    else if(archive.paused&&!archive.ended) archive.play().catch(()=>{});
+  } else {
+    archive.pause();
+    const frame=Math.floor(now*24);
+    if(frame!==lastFrame){
+      $("frame").innerHTML=film.draw(turns[i],frame/24,picture,still);
+      lastFrame=frame;
+    }
+  }
+}
+if(archive) $("stage").onclick=()=>media.paused?play():media.pause();
 let changes={},notes={},resume=0;
 try {
   const data=JSON.parse(localStorage.getItem(key)||"{}");
@@ -80,7 +105,7 @@ try {
 const chapters=turns.filter(t=>t.id.endsWith(".01"));
 // A browser can quantize media time to microseconds. Match the audio sample.
 const at=s=>turns.findLastIndex(t=>Math.round(24000*t.start)<=Math.round(24000*s));
-let chapter=0,last=-1,following=true,lastTime=-1,raf=0;
+let chapter=0,last=-1,following=true,raf=0;
 const lineText=t=>changes[t.id]??t.text;
 const clock=t=>t.time.slice(0,5);
 const name=t=>t.chapter+". "+t.title;
@@ -120,10 +145,16 @@ function show(n) {
     const box=document.createElement("textarea");
     box.value=lineText(turn);box.rows=1;box.placeholder="Marked for removal";
     box.setAttribute("aria-label","Line "+turn.id+" at "+turn.time);
-    column.append(stamp,undo);row.append(column,box);scriptBox.append(row);
+    const original=document.createElement("small");
+    original.textContent="Recorded    "+turn.text;
+    original.style.display="none";
+    const field=document.createElement("div");
+    field.style.minWidth="0";field.append(box,original);
+    column.append(stamp,undo);row.append(column,field);scriptBox.append(row);
     const update=()=>{
       undo.hidden=!(turn.id in changes);
       row.classList.toggle("edited",!undo.hidden);
+      original.style.display=undo.hidden?"none":"block";
       fit(box);
     };
     box.onfocus=edit;
@@ -150,10 +181,7 @@ function active(i,center) {
 function sync(force=false) {
   const now=media.currentTime||0,i=Math.max(0,at(now));
   if(last!==i||force) active(i,following);
-  if(inline&&Math.floor(now*24)!==lastTime) {
-    lastTime=Math.floor(now*24);
-    $("frame").innerHTML=film.draw(turns[i],lastTime/24,picture);
-  }
+  paint(i,now);
 }
 function tick() {
   sync();
@@ -165,7 +193,7 @@ function seek(turn,run) {
   if(run) play();
 }
 $("speed").onchange=()=>{media.playbackRate=Number($("speed").value);};
-$("chapters").onchange=()=>seek(chapters[Number($("chapters").value)-1],!media.paused);
+$("chapters").onchange=()=>seek(chapters.find(t=>t.chapter===Number($("chapters").value)),!media.paused);
 $("follow").onclick=()=>{follow(!following);sync(true);};
 $("notes").onfocus=edit;
 $("notes").oninput=()=>{
@@ -174,19 +202,15 @@ $("notes").oninput=()=>{
 };
 for (const e of ["wheel","touchmove"]) scriptBox.addEventListener(e,()=>follow(false),{passive:true});
 media.addEventListener("play",()=>{
-  follow(true);if(inline)$("play").hidden=true;
+  follow(true);
   sync(true);cancelAnimationFrame(raf);tick();
 });
 media.addEventListener("pause",()=>{
-  if(inline)$("play").hidden=media.currentTime>.05;
   cancelAnimationFrame(raf);sync();persist();
 });
 media.addEventListener("seeked",()=>{follow(true);sync(true);});
 media.addEventListener("timeupdate",()=>sync());
-if(inline) {
-  stage.onclick=()=>media.paused?play():media.pause();
-  $("play").onclick=e=>{e.stopPropagation();play();};
-}
+
 window.addEventListener("resize",()=>{for(const b of scriptBox.querySelectorAll("textarea"))fit(b);});
 window.addEventListener("pagehide",persist);
 function markdown(full) {
@@ -221,5 +245,5 @@ $("changes").onclick=async()=>{
   catch {fallback(s);$("state").textContent="Copy the selected text below to share your feedback.";}
 };
 if(resume>0&&resume<turns.at(-1).end-1) media.currentTime=resume;
-show(1);sync(true);status();
+show(turns[0].chapter);sync(true);status();
 </script></body></html>
