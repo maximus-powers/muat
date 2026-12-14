@@ -27,3 +27,41 @@ Numbers are emitted as exact rational strings. Each witness lists two zero-based
 A failure rules out the stated uniform guarantee if the rows and noise boxes really belong to the problem. A pass establishes feasibility only for an unrestricted readout on the supplied design. Check the receiving architecture and continuity of the generated weights separately. The slope bounds the realized output as a function of the readings. A bound on the decoder alone needs a receiver bound too. Keep design and held-out evaluation separate. Sampling a few inputs can miss the worst case.
 
 The calculation scans all pairs and uses exact decimal inputs. Use a design subset for large studies. Run `python -m pytest -q tooling/metrics/test_probe_design.py` for endpoint and enumeration tests.
+
+## Finding the smallest feasible design
+
+For the example above the second probe alone suffices. Enumerate subsets of distinct coverage patterns to prove the minimum for small catalogs.
+
+```python
+from tooling.metrics.probe_design import minimum_panel
+
+panel = minimum_panel([[0, 0], [0.01, 0.11]], [[0], [1]], 0.005, 0.1, 8)
+assert panel == (1,)
+```
+
+Each column is one scalar probe, numbered from zero. The result is one smallest subset. An empty tuple means a constant predictor suffices. A result of `None` rules out the full catalog at the given sensitivity.
+
+## Counting generated coordinates on a Euclidean ball
+
+For a subject vector of norm at most one, let the readings be `A @ u` and target be `B @ u`. Each row of A represents a **linear scalar measurement**. The [exact calculation](linear_design.py) assumes Euclidean error, exact readings and a continuous code with a freely designed continuous realization into the allowed output span. There is no other input to the realization. The coordinate budget counts task-dependent scalars, excluding fixed parameters.
+
+```python
+from tooling.metrics.linear_design import assess_linear, minimum_linear_panel
+
+A = [[1, 0]]
+B = [[3, 0], [0, 2]]
+result = assess_linear(A, B, code_dimension=1, tolerance=2, output_directions=[[1, 0]])
+assert result.feasible and result.minimum_code_dimension == 1
+assert not assess_linear(A, B, code_dimension=2, tolerance=1).probes_suffice
+assert minimum_linear_panel([[1, 0], [0, 1], [1, 1]], [[1, 1]], 0) == (2,)
+```
+
+The exact best error in the first example is 2. Generate three times the observed coordinate and set the other coordinate to zero. Opposite unseen unit vectors prove no rule can do better. Raising the code dimension alone leaves the problem unchanged.
+
+- `probes_suffice` tests the norm of the target on the observation kernel.
+- `output_span_suffices` tests the target component perpendicular to the supplied output directions. Omit the directions for the full space.
+- `code_suffices` compares the dimension with the number of target singular values strictly above tolerance. This count is sufficient jointly with the first two conditions. A prescribed nonlinear weight parameterization can add a further obstruction.
+
+The checker uses rational orthogonal projections and counts positive eigenvalues of the shifted Gram form by congruence. Equality at the threshold passes. Treat input decimals as exact and model measurement uncertainty separately. Both panel searches can take exponential time. Use small catalogs. Run `python -m pytest -q tooling/metrics/test_*_design.py` for the checks.
+
+The [pilot calculation](pilot-geometry.md) applies the theory to paired support features and saved edit factors and separates what can be certified from what still requires evaluation.

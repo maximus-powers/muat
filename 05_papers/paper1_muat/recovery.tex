@@ -1,8 +1,6 @@
-\section{A test before training}\label{sec:recovery}
-We now return to arbitrary compact task spaces. Suppose an experiment
-requires error at most \(\varepsilon\). Can any two tasks already rule
-it out? For behavioral prediction the answer is exact in the following
-norm. Take a nonempty compact metric input space \(K\), \(d\ge1\), and
+\section{When two tasks settle the question}\label{sec:recovery}
+For observation alone, pairs can settle feasibility completely.
+The key is the norm. Take a nonempty compact metric input space \(K\), \(d\ge1\), and
 \[
  \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
 \]
@@ -104,11 +102,10 @@ measurement ranges overlap and whose responses differ by more than
 \(2\varepsilon\) rule out the requested uniform accuracy.
 
 \paragraph{What the test licenses.}
-Fix the request, coordinate scales, uncertainty model and loss before
-inspecting candidate panels. Use design cases separate from the final
-evaluation. A violating pair disproves a uniform guarantee on any larger
-problem containing those possibilities. Passing on a subset certifies
-only that subset, for a free behavioral predictor. In particular, every
-pair in the noiseless projection example passes at slope one in the
-operator metric, even when no continuous narrow factor achieves error
-below one.
+A violating pair disproves a uniform guarantee on every larger
+problem containing that pair. Passing on a subset certifies only that
+subset, for a free behavioral predictor. If a family meets the mixture
+criterion then \eqref{eq:fiber} also gives its weight generation
+infimum. Transferring \eqref{eq:L} would additionally require
+control of the realized slope. In the half-turn, prediction from \(P\)
+has slope one in operator norm, yet one square fails at every slope.

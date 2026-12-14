@@ -24,6 +24,18 @@ The closest projection result is [Jenkinson Alvarez, Appendix L.3, Proposition 2
 
 [Akopyan, Hubard and Karasev, §2](https://arxiv.org/pdf/1612.06926#page=3) use great spheres to study zeros of odd maps. Paper 1 combines this idea with a Lipschitz estimate to bound the fraction of tasks near failure. Its mean law holds for fixed dimensions, uniform directions, and a worst-input loss within each task. It does not predict mean squared error on arbitrary data.
 
+## What must an output family be able to do?
+
+[Paper 1, Theorem 1](../../05_papers/paper1_muat/main.pdf) asks whether a family adds error beyond the information available in the readings. For each finite list of desired behaviors, vary every convex combination. One output architecture must supply a continuous choice of weights for this entire simplex to the requested accuracy. The architecture may depend on the list and the tolerance. The worst error over these tests equals the worst excess over free behavioral prediction. The [Lean statement](../B_theory/ClassicalGeometry/Mixture.lean) compares strict bounds with an arbitrary error allowance.
+
+This uses the classical idea of approximating a compact set by blends of finitely many points. Compare [Zappala on Leray–Schauder methods](https://arxiv.org/abs/2406.12264). The additional question is whether those blends can be supplied as executable weights through the prescribed family. A parallel bank with a generated linear output layer can do this whenever the individual models are dense. Even a surjective weight map may fail. Section 3 gives an example where every pair works and three targets already impose a positive error.
+
+## What size can be certified?
+
+For linear measurements on a Euclidean ball, [Parrott](https://doi.org/10.1016/0022-1236(78)90060-5) and [Davis, Kahan and Weinberger](https://doi.org/10.1137/0719029) give the underlying matrix completion principle. With unrestricted output span, the linear optimum is the transpose of reduced-rank regression in operator norm. See [Sou and Rantzer](https://doi.org/10.1016/j.laa.2011.10.009) and [Kacham and Woodruff, Corollary 5](https://proceedings.mlr.press/v134/kacham21a/kacham21a.pdf#page=8). Section 6 uses completion twice for a prescribed span. A Borsuk–Ulam lower bound shows why continuous nonlinear codes cannot improve on that linear construction.
+
+For a new study, [test the actual probe catalog](../../tooling/metrics/README.md). When data are available, compare a lower bound against the error of a particular admissible construction. The [support example](../../tooling/metrics/pilot-geometry.md) shows how an affine bridge can certify its own required code dimension for mixtures. Always specify whether the domain includes isolated cases, their mixtures, a full ball or only a population distribution.
+
 ## A controlled comparison
 
 For a [low-rank adapter](https://arxiv.org/abs/2106.09685), start with the projection family and identical sign-invariant readings. Evaluate the update in operator norm.

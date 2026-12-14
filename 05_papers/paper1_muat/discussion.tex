@@ -1,54 +1,63 @@
 \section{Relation to earlier work and scope}\label{sec:literature}
 
+\paragraph{Recovery and approximation.}
+For a given observation map the free error is the radius of information
+\cite{traub}. Probe-based neural functionals \cite{sarangi} and
+operator approximation \cite{chen,lu} address what can be inferred from
+samples. HyperDeepONet interprets branch outputs as final-layer weights
+and also generates deeper layers \cite[Secs.~3.3 and 4.1]{hyperdeeponet}.
+Finite convex approximation is classical, including Leray--Schauder
+methods in operator learning \cite{zappala}. Theorem~\ref{thm:muat}
+uses that construction to ask a converse question about an arbitrary
+family of realization maps. The finite lists also measure exactly the
+worst excess over free recovery when that family falls short.
+
+\paragraph{Continuous parameters and dimension.}
+Nonlinear widths distinguish pointwise approximation from continuous
+encoding \cite{nonlinear}. Stable widths constrain both maps \cite{stable}.
+Best neural approximants can vary discontinuously \cite{kainen}, and
+symmetries can prevent continuous canonicalization \cite{frames}.
+When the output span is unrestricted, the linear case of
+\eqref{eq:size} is precisely the transpose of the operator-norm
+regression formula in \cite[Cor.~5]{kacham}, following \cite{sou}.
+The proof uses the same completion principle twice to accommodate
+a prescribed span, then rules out improvement by nonlinear coding.
+In contrast, Section~\ref{sec:quadratic} fixes the realization itself.
+
 \paragraph{The projection threshold.}
 Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one width
 law for transmitting \(Px\) through a continuous code when the decoder
-retains \(P\). The encoder may be nonlinear and the decoder arbitrary.
-This implies the noiseless lower bound in Theorem~\ref{thm:three}.
-Encode \(H(P)x\) and decode \(H(P)\Tp z\). The worst Euclidean error
-on the unit ball is \(\|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P)\) by symmetry.
-The restriction on the scalar receiver matters here. An unrestricted
-scalar encoder could simply transmit \(x\Tp Px\). We use the common
-obstruction to compute all three optima with measurement uncertainty
-and an output cap, and to quantify mean error under a sensitivity bound.
+retains \(P\). This implies the noiseless lower bound in
+Theorem~\ref{thm:three}. Encode \(H(P)x\) and decode \(H(P)\Tp z\).
+The worst Euclidean error on the unit ball is
+\(\|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P)\) by symmetry. An unrestricted
+scalar encoder could simply transmit \(x\Tp Px\). For the prescribed
+receiver we compute the three errors with uncertainty and an output
+cap, and the mean error rate under a sensitivity bound.
 
-\paragraph{Selecting parameters.}
-Nonlinear widths distinguish pointwise approximation from continuous
-parameter assignment \cite{nonlinear}. Stable widths constrain both
-encoding and reconstruction \cite{stable}. Best neural approximants
-can vary discontinuously \cite{kainen}, and symmetries can prevent a
-continuous choice of representatives \cite{frames}. Here we fix both
-the observation map and the receiver. A continuous behavioral answer
-can be exact, yet \emph{every} continuous weight choice, even an
-approximate one, can have error at least one. Changing coordinates
-from factors to Gram matrices removes that error while preserving
-the entire set of realizable behaviors.
+\paragraph{Verification.}
+The companion indexes the Lean proofs \cite{lean,mathlib}. They
+include the finite-mixture equivalence with an arbitrary error
+allowance, Theorem~\ref{thm:three} using \cite{hamsandwich} for
+Borsuk--Ulam, the local bound on spherical sections, the fixed-slope
+optimum and affine selection. The sizing and mixture dimension
+arguments, averaging step, adapter corollary and sharp noisy copy
+and edit calculations have analytic proofs here.
 
-\paragraph{Probes and operators.}
-Sarangi et al.\ \cite{sarangi} study identification and universality of
-probe-based neural functionals. Chen and Chen \cite{chen} and DeepONet
-\cite{lu} develop operator approximation from finitely many evaluations.
-HyperDeepONet explicitly interprets branch outputs as final-layer weights
-and also generates deeper layers \cite[Secs.~3.3 and 4.1]{hyperdeeponet}.
-Theorem~\ref{thm:muat} combines this interpretation with classical
-recovery arguments to characterize exactly which \emph{prescribed}
-panels suffice when the feature bank can grow.
+\section{What a guarantee requires}
+For a hypernetwork \cite{galanti} or generated adapter
+\cite{charakorn2025texttolora}, fix the subjects, request, readings,
+output model and loss. To rule out a tolerance, it suffices to find
+one indispensable distinction the readings lose, one reading for
+which no common output exists, or a family on which those outputs
+admit no sufficiently accurate continuous weight choice. To establish
+feasibility, give the weights or prove they exist. In a universal
+family the finite mixture criterion reduces this last step to
+observation alone.
 
-\paragraph{Verification and limits.}
-The companion indexes the Lean proofs \cite{lean,mathlib}. They cover
-Theorem~\ref{thm:three} using \cite{hamsandwich} for Borsuk--Ulam,
-the zero and local bound on each spherical section, the fixed-slope
-optimum, affine selection, finite-bank approximation and spline bounds.
-The averaging argument, adapter corollary and sharp noisy copy and
-edit formulas have analytic proofs here. The results give no guarantee
-of optimization, sample efficiency or generalization.
-
-\section{Conclusion}
-When a hypernetwork fails, which resource should we increase?
-For generators ranging from modular networks \cite{galanti} to
-description-conditioned adapters \cite{charakorn2025texttolora},
-first look for two tasks the readings cannot separate. Then ask whether
-the receiver can realize a common answer for each reading. Finally
-ask whether its weights can be chosen continuously. In the projection
-example every individual task needs just one square. No increase in
-generator capacity removes the need for \(n\) squares in the receiver.
+The difference matters even for an unlimited hypernetwork. More
+probes cannot correct the half-turn. More weights cannot separate
+two identical readings. Changing the request can make a probe
+unnecessary. These statements concern the best possible approximation
+on a declared domain. They imply no convergence rate for an optimizer,
+sample complexity or performance on a new population.

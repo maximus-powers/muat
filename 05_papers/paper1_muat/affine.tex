@@ -27,45 +27,42 @@ It also explains why the positive result for linear heads is compatible
 with the negative result for factors. Blending factors generally changes
 the behavior differently from blending their Gram matrices.
 
-\subsection{A compact-family consequence}
-Let \(\BB\) have the coordinate maximum norm of Section~\ref{sec:recovery}.
-Suppose \(\mathcal D\subset C(K,\R)\) has dense real linear span.
-For a finite list \(b_1,\ldots,b_M\) from \(\mathcal D\), let
-\[
-       R_*(W)(x)_i=\sum_{\nu=1}^M W_{i\nu} b_\nu(x).
-\]
-A decoder class on \(Y\) is uniformly dense if it can approximate every
-continuous matrix map on \(Y\) uniformly in maximum entry norm.
+\subsection{Finite probes for a compact family}
 
-\begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
-For a prescribed \(O\) and \(\varepsilon>0\), there is a finite bank
-for which every uniformly dense decoder class contains an \(H\) with
-\(\Loss(R_*\circ H)<\varepsilon\) if and only if
+Return to \(\BB=C(K,\R^d)\) with the coordinate maximum norm.
+Allow any collection of continuous real probes \(s\) on \(J\).
+Write \(j\sim k\) if all available probes agree. A continuous request given
+exactly can be included in every panel, in which case equivalence
+also requires equal requests.
+
+\begin{corollary}[The information left after all finite panels]\label{cor:panels}
+For an output family satisfying Theorem~\ref{thm:muat}(i),
 \[
-             Oj=Ok\quad\Longrightarrow\quad
-             \|T_j-T_k\|_\infty<2\varepsilon .
+  \inf_{P\ {\rm finite}}\sel(O_P,T)
+              =\tfrac12\max_{j\sim k}\|T_j-T_k\|_\infty,
+       \qquad O_Pj=(s(j))_{s\in P}.
 \]
-In particular, let \(\mathcal F\subset\BB\) be nonempty and compact,
-\(Q\) a nonempty compact metric request space, and
-\(T:\mathcal F\times Q\to\BB\) continuous. At each \(\varepsilon>0\)
-a finite set \(P\subset K\) of point probes suffices with
-\(O(f,q)=((f(p))_{p\in P},q)\).
-\end{theorem}
+In particular, arbitrarily accurate synthesis is possible exactly
+when agreement on all probes implies agreement on the request's answer.
+\end{corollary}
 \begin{proof}
-Necessity follows by sharing an answer. For sufficiency the maximum
-in \eqref{eq:fiber} is attained, so \(\Eo<\varepsilon\). Choose an
-intermediate tolerance \(e\). On each fiber approximate its optimal
-behavioral answer by dictionary elements in finite linear combination,
-with error less than \(e-\Eo\). The same open neighborhoods as in
-Proposition~\ref{prop:affine} give a finite subcover. Combine the lists
-of features, padding coefficients by zeros. Blending on this common
-bank gives continuous weights with uniform error at most \(e\).
-Approximating the weights to within \(\delta\) adds at most
-\(\delta\sum_\nu\|b_\nu\|_\infty\). Choose \(\delta\) to fit the remaining
-slack.
-
-Finally, compactness of \(\mathcal F\) gives uniform equicontinuity.
-On a sufficiently fine finite net, agreement at all sites forces
-\(\|f-g\|_\infty\) as small as desired by comparison at a nearest site.
-Uniform continuity of \(T\) at a common request gives the criterion.
+Equivalent tasks share every answer. For the converse, fix \(e\)
+above the right side. Among tasks with the same request, pairs with
+\(\|T_j-T_k\|_\infty\ge2e\) form a compact set. Each pair is
+distinguished by some probe, and that probe still distinguishes a
+neighborhood of the pair. A finite subcover supplies \(P\). Now use
+\eqref{eq:fiber} and Theorem~\ref{thm:muat}. The panel can grow as
+\(e\) decreases.
 \end{proof}
+
+For a compact family of continuous subject models, point evaluations
+distinguish distinct functions. Hence a finite panel suffices at each
+positive tolerance for any continuous transformation of those functions
+and a compact metric request. A dictionary of scalar features with
+dense linear span meets the mixture condition by concatenation with
+a generated linear head. For a prescribed panel the exact strict
+test is \(\|T_j-T_k\|_\infty<2\varepsilon\) whenever \(Oj=Ok\).
+Compactness turns these pointwise strict inequalities into a strict
+uniform bound. This recovers the finite-bank construction of the
+companion and the final-layer interpretation of operator networks
+\cite{chen,lu,hyperdeeponet}.

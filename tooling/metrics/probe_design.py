@@ -96,6 +96,57 @@ def assess(
     )
 
 
+def minimum_panel(
+    catalog: Rows,
+    targets: Rows,
+    noise: Number,
+    tolerance: Number,
+    lipschitz: Number,
+) -> tuple[int, ...] | None:
+    """A smallest set of scalar columns meeting every pair constraint.
+
+    Uses exact set cover for small finite designs. An empty tuple means
+    a constant answer suffices. None means even the full panel fails.
+    """
+    z, t = _matrix(catalog), _matrix(targets)
+    eta, eps, slope = map(_exact, (noise, tolerance, lipschitz))
+    if len(z) != len(t) or min(eta, eps, slope) < 0:
+        raise ValueError("match row counts and use nonnegative budgets")
+    covers = [0] * len(z[0])
+    required = 0
+    for i, j in combinations(range(len(z)), 2):
+        excess = max(abs(x - y) for x, y in zip(t[i], t[j], strict=True)) - 2 * eps
+        if excess <= 0:
+            continue
+        if not slope:
+            return None
+        threshold = 2 * eta + excess / slope
+        bit = required + 1
+        required |= bit
+        covered = False
+        for k, (x, y) in enumerate(zip(z[i], z[j], strict=True)):
+            if abs(x - y) >= threshold:
+                covers[k] |= bit
+                covered = True
+        if not covered:
+            return None
+    if not required:
+        return ()
+    # Keep the first representative of each nonempty coverage pattern.
+    unique: dict[int, int] = {}
+    for column, mask in enumerate(covers):
+        if mask:
+            unique.setdefault(mask, column)
+    for count in range(1, len(unique) + 1):
+        for masks in combinations(unique, count):
+            union = 0
+            for mask in masks:
+                union |= mask
+            if union == required:
+                return tuple(unique[mask] for mask in masks)
+    raise AssertionError("each required pair was covered")
+
+
 def main() -> None:
     """Keep decimal tokens exact and emit rational strings."""
     try:

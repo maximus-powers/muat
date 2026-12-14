@@ -1,0 +1,160 @@
+\section{How many probes and weights?}\label{sec:sizing}
+
+Consider a subject described by \(u\) in the closed Euclidean unit
+ball \(J\) of \(\R^p\). Let the readings and requested behavior be \(Au\)
+and \(Bu\), for real matrices with \(p\) columns. If the output
+model is a linear function \(x\mapsto\langle v,x\rangle\) on a
+unit ball, the uniform error is exactly \(\|v-Bu\|_2\). The same
+calculation handles ellipsoids by changing \(B\) and \(A\).
+
+Fix a subspace \(V\) of the target space. Allow any continuous
+hypernetwork \(H:A(J)\to\R^r\) and any continuous output realization
+\(R:\R^r\to V\). The integer \(r\ge0\) counts real coordinates that
+can vary with the task. The output model gets no other task information.
+Write \(\Pi_V\) for orthogonal projection and extend singular value
+lists by zeros. Use Euclidean norms and their induced operator norms.
+
+\begin{theorem}[Exact sizing on a ball]\label{thm:size}
+The minimum uniform error over \(R,H\) is
+\begin{equation}\label{eq:size}
+ \boxed{\displaystyle
+ \max\left\{
+ \underbrace{\|B|_{\ker A}\|_{\op}}_{\text{unobserved}},
+ \quad\underbrace{\|(I-\Pi_V)B\|_{\op}}_{\text{outside the output span}},
+ \quad\underbrace{\sigma_{r+1}(B)}_{\text{beyond the code dimension}}
+ \right\}.}
+\end{equation}
+Linear \(R,H\) attain it. With a prescribed linear output map onto
+\(V\), use its actual weight dimension \(r\ge\dim V\). The last
+term is then redundant and the same minimum holds.
+\end{theorem}
+
+The striking feature of \eqref{eq:size} is the maximum. A single
+design meets three separate lower bounds at their largest value.
+For linear maps the ingredients are classical matrix completion
+\cite{parrott,dkw} and reduced-rank regression
+\cite{sou,kacham}. The dimension bound extends to nonlinear continuous
+codes by the sphere argument of nonlinear width theory \cite{nonlinear}.
+
+\begin{proof}
+For \(u\in J\cap\ker A\) the two subjects \(u,-u\) share one answer, giving
+the first bound. Distance to \(V\) gives the second. For the third,
+when \(\sigma_{r+1}>0\), restrict \(u\mapsto H(Au)\) to the unit
+sphere in the first \(r+1\) right singular directions of \(B\).
+Borsuk--Ulam gives opposite points with the same code. Sharing an
+answer costs at least \(\|Bu\|\ge\sigma_{r+1}\).
+
+For the construction we first omit the dimension limit. Suppose a
+tolerance \(e\) covers the first two bounds. Put \(P=\Pi_V\) and
+\[
+                  C=(e^2 I-B\Tp(I-P)B)^{1/2}.
+\]
+For \(u\in\ker A\) we have \(\|PBu\|^2\le\|Cu\|^2\), since
+\(\|Bu\|\le e\|u\|\). Thus the rule \(Cu\mapsto PBu\) on \(C(\ker A)\)
+is a well-defined linear contraction. Extend it to a contraction
+\(G\) by zero on the orthogonal complement. The map
+\(M=PB-GC\) takes values in \(V\), vanishes on \(\ker A\) and satisfies
+\[
+        \|Bu-Mu\|^2
+         =\|(I-P)Bu\|^2+\|GCu\|^2\le e^2\|u\|^2.
+\]
+It therefore factors linearly through \(A\). A fixed linear receiver
+onto \(V\) can implement this factorization using a linear right inverse.
+
+Now let \(e\) cover all three bounds. Apply the construction first
+with \emph{temporary} readings along the first \(\min(r,p)\) right
+singular directions. Their kernel costs at most \(\sigma_{r+1}(B)\).
+The resulting map has range \(S\subset V\) of dimension at most \(r\)
+and error at most \(e\), so \(\|(I-\Pi_S)B\|\le e\).
+Apply the construction again, with the actual readings \(A\) and
+the smaller span \(S\). Express the answer in a basis of \(S\),
+padding with zeros. These coordinates are the generated weights.
+\end{proof}
+
+\paragraph{Counting measurements.}
+For error at most \(\varepsilon\ge0\), set
+\(k=\#\{i:\sigma_i(B)>\varepsilon\}\).
+Provided the span error is at most \(\varepsilon\), precisely \(k\)
+freely chosen scalar linear probes and \(k\) generated coordinates
+suffice, and neither count can be reduced. Measure the leading right
+singular directions. Fewer probes leave a nonzero vector in their
+span unseen. With a prescribed catalog of linear probes, the least
+count is the smallest row subset \(A\) with
+\(\|B|_{\ker A}\|\le\varepsilon\), or infinity if none works.
+
+Even deterministic adaptive choice from the catalog cannot reduce
+this count. Follow the probes chosen when every reply is zero. All
+subjects in their common kernel give exactly that transcript. This
+argument holds for arbitrary reconstruction. The dimension bound
+continues to require a continuous code as a function of the subject.
+
+\paragraph{One weight, many probes.}
+Let \(Bu=(u_1+\cdots+u_p)/\sqrt p\), with \(V=\R\).
+Measuring this very sum suffices. With only \(m\) distinct coordinate
+probes, the exact error with one weight is \(\sqrt{1-m/p}\).
+Indeed this is the length of the unobserved part of the row of \(B\).
+At \(p=100\), tolerance \(0.1\) requires exactly 99 coordinate probes.
+A hundred copies of a single coordinate would still cost \(\sqrt{0.99}\).
+
+\subsection{Back to finite mixtures}
+
+Suppose the mixtures from Theorem~\ref{thm:muat} are Euclidean.
+Stack the readings of the \(m\ge2\) individual models as columns of
+\(A\) and their targets as columns of \(B\). The problem is to generate
+\(Bp\) from \(Ap\) for every \(p\in\Delta_m\). This assumes both
+readings and targets mix linearly. Put \(D=\{u:\sum_i u_i=0\}\)
+and \(k=\operatorname{rank}(B|_D)\), the affine dimension of the targets.
+
+\begin{corollary}[The size of a mixture]\label{cor:mixture-size}
+For a continuous code in \(\R^r\) and a freely chosen continuous
+realization into the full target space,
+arbitrary accuracy on the simplex is possible exactly when
+\[
+        \ker(A|_D)\subseteq\ker(B|_D)
+                \qquad\text{and}\qquad r\ge k .
+\]
+In that case affine maps suffice for zero error. Otherwise the optimal
+error is positive. In fact it is at least
+\begin{equation}\label{eq:inscribed}
+  \frac{1}{\sqrt{m(m-1)}}\,
+  \max\left\{\|B|_{D\cap\ker A}\|_{\op},\ \sigma_{r+1}(B|_D)\right\}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+At the barycenter \(p_0=\mathbf 1/m\), the simplex contains the
+translated ball \(p_0+u\), \(u\in D,\ \|u\|\le1/\sqrt{m(m-1)}\).
+Indeed each coordinate of \(u\) has magnitude at most
+\(\sqrt{1-1/m}\,\|u\|\) by projecting the coordinate vector onto \(D\).
+Translate and rescale this ball in Theorem~\ref{thm:size}, allowing
+the full output space. This proves the bound. Conversely, the kernel
+condition makes \(Au\mapsto Bu\) a well-defined linear map on \(A(D)\)
+with \(k\)-dimensional range. Subtract \(Ap_0\), encode in a basis of
+that range and restore \(Bp_0\) at the output.
+\end{proof}
+
+Thus \(m\) affinely independent targets require \(m-1\) coordinates.
+Checking just the \(m\) vertices misses the entire dimension constraint.
+For distinct readings one can assign distinct scalar codes at finitely
+many points and interpolate both maps continuously.
+
+There is also an exact check for any proposed affine rule \(F\).
+Its worst error over \(\Delta_m\) is
+\(\max_i\|F(Ae_i)-Be_i\|\), since each residual is a convex mixture
+of vertex residuals. This supplies an upper bound to compare with
+\eqref{eq:inscribed}. Whenever a rule's error lies below the bound
+for one fewer coordinate and it uses \(k\) coordinates, it certifies
+that \(k\) are necessary at its achieved accuracy.
+
+\paragraph{Transferring a bound.}
+Suppose the observations and admissible maps stay fixed, but
+\(\sup_j\|T_j-\widetilde T_j\|\le\delta\). Each optimum in
+\eqref{eq:three} changes by at most \(\delta\), by applying the triangle
+inequality twice. Thus a uniform model of the targets with a proved
+remainder converts an exact calculation into a two-sided interval.
+Fit on finitely many points alone gives no such remainder.
+For instance, on \([0,1]\) with a constant reading, the zero target
+and a continuous tent of height two supported between sample sites
+can agree on every sample. Their observation errors are zero and one.
+
+The sizing bounds allow the output map to be designed. A prescribed
+nonlinear realization can demand more even when the observations are perfect.

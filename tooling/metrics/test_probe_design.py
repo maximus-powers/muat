@@ -117,3 +117,17 @@ def test_exact_json_endpoint(
     result = json.loads(capsys.readouterr().out)
     assert result["minimum_lipschitz"] == "80000000000000000000"
     assert result["meets_tolerance"] is True
+
+
+def test_smallest_panel_solves_all_constraints() -> None:
+    from tooling.metrics.probe_design import minimum_panel
+
+    # The first two scalar probes jointly separate four labels.
+    catalog = [[0, 0, 0], [0, 1, 1], [1, 0, 0], [1, 1, 1]]
+    targets = [[0], [1], [2], [3]]
+    assert minimum_panel(catalog, targets, 0, 0, 3) == (0, 1)
+    assert minimum_panel(catalog, targets, 0, 0, 2) is None
+    assert minimum_panel(catalog, targets, 0, 1.5, 0) == ()
+    assert minimum_panel(catalog, targets, 0, 1.49, 0) is None
+    assert minimum_panel([[0, 0], [0.01, 0.11]], [[0], [1]], 0.005, 0.1, 8) == (1,)
+    assert minimum_panel([[0, 0], [0.01, 0.109]], [[0], [1]], 0.005, 0.1, 8) is None

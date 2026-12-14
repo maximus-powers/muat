@@ -1,5 +1,5 @@
 \input{preamble}
-\hypersetup{pdftitle={From Observations to Weights: The Cost of Continuous Weight Selection}}
+\hypersetup{pdftitle={From Observations to Weights: A Meta Universal Approximation Theorem}}
 \newcommand{\Eo}{E_{\mathrm{obs}}}
 \newcommand{\Er}{E_{\mathrm{rep}}}
 \newcommand{\Es}{E_{\mathrm{sel}}}
@@ -10,70 +10,70 @@
 \newcommand{\PP}{\mathcal P}
 \newcommand{\dd}{d_\eta}
 \newcommand{\Tp}{^{\mathsf T}}
-\title{From Observations to Weights\\[3pt]\large The Cost of Continuous Weight Selection}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\sel}{E_{\mathrm{sel}}(\RR)}
+\title{From Observations to Weights\\[3pt]\large A Meta Universal Approximation Theorem}
 \author{Maximus Powers}
 \date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Knowing a function exactly can still leave a continuous weight generator
-unable to implement it. We compare the least uniform errors of predicting
-behavior, representing it in a prescribed receiver, and choosing the
-weights continuously. For a family of rank-one quadratics we compute
-all three errors in terms of measurement uncertainty, an output cap and
-receiver width. With unit gain and output cap, one squared linear
-form represents each target. Even with perfect measurements, a
-continuous generator needs \(n\) such forms in \(n\) dimensions to beat
-the zero predictor in the worst case. At fixed width \(r<n\) and
-dimension \(n\), the best mean of the worst-input errors over uniform
-directions has order \(L^{-r}\) as the generator Lipschitz budget
-\(L\) grows. We give an exact pairwise test of probe sufficiency
-for behavioral prediction and show how an edit can eliminate a measurement
-that copying requires.
+When can a hypernetwork generate the weights of an output model that
+reproduces or transforms a subject model's behavior? On compact task
+spaces we characterize exactly when the observations are the only
+limit to uniform accuracy. For every finite list of behaviors, a
+single output architecture must admit continuous weight choices
+approximating every convex mixture of the list. This condition is also
+sufficient. In fact, the worst extra error from generating weights
+equals the worst error on these mixture problems. We derive exact
+probe and dimension requirements on linear families. For rank-one
+quadratics one square represents each target, yet continuous weight
+generation requires \(n\) squares in \(n\) dimensions to improve on
+zero in the worst case. We quantify how an average can hide this failure.
 \end{abstract}
 
-\section{A decoder that knows the answer}
-How much of a model must we observe to reproduce or transform its
-behavior? Once we know the desired behavior, what can prevent us from
-turning it into executable weights?
+\section{When can one network generate another?}
+A neural network can approximate a continuous function on a compact
+domain under familiar conditions on its activation and width
+\cite{cybenko,hornik}. Suppose we want one network to supply the
+weights for a whole family of functions. What must it see, and what
+must the output architecture allow?
 
-Consider a model on the unit circle with one adjustable weight vector.
-It computes
-\[
-                 f_u(x)=(u\cdot x)^2,\qquad \|u\|_2=1 .
-\]
-Give the decoder the entire matrix \(P=uu\Tp\). It can answer every
-query exactly by returning \(x\Tp Px\). Now ask it to return a vector
-\(w(P)\) for a second copy of the model.
+Consider a subject model on the unit circle that computes
+\(f_u(x)=(u\cdot x)^2\) for a unit vector \(u\). Give a hypernetwork
+the entire matrix \(P=uu\Tp\). Every answer is known, since
+\(f_u(x)=x\Tp Px\). The request is simply to copy the subject model.
+Can the hypernetwork return a vector \(w(P)\) for an output model
+\(x\mapsto(w(P)\cdot x)^2\)?
 
-Rotate \(u\) through half a turn. The matrix comes back to its starting
-point. The vector \(u\) ends at its negative. If \(w\)
-depends continuously on \(P\), the scalar \(w(uu\Tp)\cdot u\) must
-therefore pass through zero. At that instant, test the model on \(x=u\).
-The desired answer is one. The generated model gives zero.
+Rotate \(u\) through half a turn. The matrix returns to its starting
+point. The vector ends at its negative. If \(w\) is continuous,
+\(w(uu\Tp)\cdot u\) must pass through zero. At that instant, try
+\(x=u\). The subject model returns one. The output model returns zero.
 
-This is the full worst-case error of returning zero on every task.
-Yet a second square eliminates the error. Use the two rows of \(P\) as
-weights and sum the squared responses. Since \(P\Tp P=P\), the answer is
-exact. The observations never changed.
+A second square eliminates the error. Take the two rows of \(P\) as
+weights and add the squared responses. Since \(P\Tp P=P\), the answer
+is exact. This example follows from Jenkinson Alvarez
+\cite[Prop.~27]{alvarez}. Its lesson is that being able to represent
+each function leaves a question about the family.
 
-This example is a scalar consequence of a projection theorem of
-Jenkinson Alvarez \cite[Prop.~27]{alvarez}. Section~\ref{sec:literature}
-gives the reduction. We ask how much error each constraint contributes
-and how the answer changes when performance is averaged over tasks.
+Our answer starts with a simpler task. Hand the hypernetwork the
+proportions in which to mix a finite list of known functions.
+\emph{Can it generate weights for every blend, continuously?}
+We show that solving just these problems to arbitrary accuracy suffices
+for every continuous request determined by the observations.
 
 \section{Three errors for one task}\label{sec:errors}
-We use \emph{Meta Universal Approximation Theory} (MUAT) for the study
-of one decoder choosing weights across a family. Let \(J\) be a
-nonempty compact metric space of tasks. A task \(j\)
-specifies a subject, a request and, when relevant, a measurement error.
-We observe \(Oj\) and seek a behavior \(T_j\). Assume \(O:J\to Z\)
-and \(T:J\to\BB\) are continuous, \(Z\) is metric, and \(\BB\) is a
-normed space of behaviors. Write \(Y=O(J)\) for the attainable readings.
-A receiver is a continuous map \(R:W\to\BB\) from a nonempty space of weights.
+Let \(J\) be a nonempty compact metric space of tasks. A task \(j\)
+specifies a subject model, a request and, when relevant, a measurement
+error. We observe \(Oj\) and seek a behavior \(T_j\). Assume
+\(O:J\to Z\) and \(T:J\to\BB\) are continuous, \(Z\) is metric, and
+\(\BB\) is a real normed space of behaviors. Write \(Y=O(J)\) for
+the attainable readings. An output model, or \emph{receiver}, is
+a continuous map \(R:W\to\BB\) from a nonempty space of weights.
 
-For \(A:Y\to\BB\), let \(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\).
-Give the decoder successively more restrictive output requirements.
+For \(A:Y\to\BB\), put \(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\).
+Compare three infima.
 \begin{equation}\label{eq:three}
  \boxed{\quad
  \underbrace{\inf_{A:Y\to\BB}\Loss(A)}_{\Eo}
@@ -86,27 +86,26 @@ Give the decoder successively more restrictive output requirements.
 \emph{Observation} allows any answer. \emph{Representation} requires one
 set of weights for all tasks with the same reading. \emph{Selection}
 requires those choices to vary continuously across readings.
-In the circle example these errors are \(0,0,1\) for one square and
-\(0,0,0\) for two. In general the infima need not be attained.
+On the circle these errors are \(0,0,1\) for one square and \(0,0,0\)
+for two. In general the infima need not be attained.
 A continuous hypernetwork \cite{ha2017hypernetworks} is one candidate
 for the last infimum, whatever its size or training procedure.
 
 \input{01_figure}
 
-In the bottom row, classical approximation \cite{cybenko,hornik}
-chooses weights for one function. In the lower right, one decoder chooses
-weights across a family, given probes and an edit \(q\)
-(Section~\ref{sec:edit}). The upper row motivates asking what observations
-determine \cite{yoneda}. The finite-probe conclusions below require their
-own hypotheses. The circle already shows how much can go wrong even
-when the observations determine every output.
+The top row asks what observations determine \cite{yoneda}. The bottom
+row moves from approximating a function to generating the weights
+for a requested transformation. Section~\ref{sec:edit} computes the
+effect of changing the request in the lower right. We first ask when
+the entire cost of the bottom right is already present in the readings.
 
-\input{quadratic}
-\input{averaging}
+\input{mixtures}
 \input{recovery}
 \input{affine}
+\input{sizing}
+\input{quadratic}
+\input{averaging}
 \input{editing}
-\clearpage
 \input{discussion}
 \clearpage
 \printbibliography
