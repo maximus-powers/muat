@@ -1,0 +1,40 @@
+\paragraph{Extremal extensions from finite readings.}
+Lawvere's metric viewpoint gives an exact all-probe identity for a real
+\(L\)-Lipschitz observable \(F\) on a pseudometric space \(X\), with \(L\ge0\):
+\[
+ \sup_{p\in X}\{F(p)-L d(p,a)\}=F(a)
+ =\inf_{p\in X}\{F(p)+L d(p,a)\}.
+\]
+The Lipschitz inequalities give both bounds, and \(p=a\) attains both.
+If only a nonempty finite panel \(P\) is observed, write \(s_p\) for its
+readings, with \(|s_p-s_q|\le Ld(p,q)\) on \(P\). The corresponding
+extremal extensions are the classical McShane--Whitney formulas
+\cite{mcshane,whitney}:
+\[
+ \ell(a)=\max_{p\in P}\{s_p-Ld(p,a)\},\qquad
+ u(a)=\min_{p\in P}\{s_p+Ld(p,a)\}.
+\]
+In the pointwise order these formulas are the left and right adjoints
+to restriction, the scalar metric form of extension along the probe
+inclusion. For every \(L\)-Lipschitz \(G\),
+\[
+ \ell\le G\ \Longleftrightarrow\ s\le G|_P,\qquad
+ G\le u\ \Longleftrightarrow\ G|_P\le s.
+\]
+Each cone has slope bounded by \(L\); the maximum
+and minimum preserve this bound. At a probe, compatibility of the labels
+and the cone based at that probe force equality with its reading.
+
+Consequently the possible values of \(G(a)\), over all \(L\)-Lipschitz
+extensions \(G\) of these readings, form exactly \([\ell(a),u(a)]\).
+The cone inequalities give inclusion. For any \(y\) in the interval,
+\(x\mapsto\max\{\ell(x),\min\{u(x),y\}\}\) is an extension attaining
+\(y\) at \(a\). Thus the unique minimax prediction and its conditional
+worst-case absolute error are
+\[
+ c(a)=\frac{\ell(a)+u(a)}{2},\qquad
+ r(a)=\frac{u(a)-\ell(a)}{2}\le L\min_{p\in P}d(p,a).
+\]
+Indeed a nearest probe bounds the interval width by \(2L d(p,a)\).
+Both endpoints are admissible, so every other prediction has strictly
+larger worst-case error, even when the interval consists of a single point.

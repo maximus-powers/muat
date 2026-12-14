@@ -159,7 +159,7 @@ example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
 
 end Activations
 
--- The paper indexes 126 results, including these 33 transfer and smooth receiver theorems.
+-- The paper indexes 155 results, including these 33 transfer and smooth receiver theorems.
 section SmoothReceivers
 
 -- Check recovery using evaluations of the realized networks at the stated inputs.
@@ -239,4 +239,38 @@ open Muat.ClassicalGeometry
 #print axioms modular_block_accuracy_budget
 
 end CompactFamilies
+section ExternalSynthesis
+open Muat.ClassicalGeometry
+
+#print axioms yoneda_identity_bijection
+#print axioms yoneda_identity_naturality
+#print axioms yoneda_fully_faithful_on_homs
+#print axioms yoneda_iso_iff
+#print axioms probe_nerve_restriction
+#print axioms probe_nerve_map_apply
+#print axioms probe_nerve_faithful_iff
+#print axioms probe_nerve_factor_iff
+#print axioms probe_nerve_iso_factor_iff
+#print axioms behavioral_quotient_descent
+#print axioms behavioral_readout_unique
+#print axioms behavioral_class_eq_iff
+#print axioms lawvere_metric_yoneda_sup
+#print axioms lawvere_metric_yoneda_inf
+#print axioms kan_envelopes_lipschitz
+#print axioms kan_envelopes_restriction_adjunction
+#print axioms kan_envelopes_bracket
+#print axioms kan_envelopes_interpolate
+#print axioms kan_attainable_interval
+#print axioms kan_midpoint_minimax_optimal
+#print axioms compact_metric_family_finite_panel
+#print axioms vector_compact_muat
+#print axioms cascade_composition_error_bound
+#print axioms cascade_affine_sharpness
+#print axioms min_norm_probe_interpolant
+#print axioms quantized_probe_cover_bound
+#print axioms unrestricted_bit_budget_iff
+#print axioms receiving_dimension_ratio
+#print axioms meta_scaling_resource_ledger
+
+end ExternalSynthesis
 end Muat.PaperOne

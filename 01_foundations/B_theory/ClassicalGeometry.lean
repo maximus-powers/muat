@@ -10,3 +10,7 @@ import ClassicalGeometry.QuadraticGauge
 import ClassicalGeometry.Conditioning
 import ClassicalGeometry.Saturation
 import ClassicalGeometry.RankAndBlocks
+import ClassicalGeometry.ProbeNerve
+import ClassicalGeometry.MetricEnvelopes
+import ClassicalGeometry.VectorFamily
+import ClassicalGeometry.SynthesisLaws

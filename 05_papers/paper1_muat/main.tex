@@ -72,8 +72,11 @@ Two evaluations recover canonical weights for tanh, SiLU, Gaussian GELU
 and scalar softmax pooling over two tokens on their stated domains.
 A quadratic family separates exact identification from continuous
 one-unit synthesis. We give bounds for noisy observations, recovery
-in an intrinsic span and parallel synthesis of independent blocks. The appendix
-indexes 126 machine-checked results in Lean~4.
+in an intrinsic span and parallel synthesis of independent blocks. The
+restricted Yoneda functor characterizes separating probes. Compatible
+scalar Lipschitz readings give an exact minimax radius; vector targets
+admit a common finite panel and receiving bank. The appendix indexes
+155 machine-checked results in Lean~4.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
@@ -84,6 +87,14 @@ determine it up to a reversible change of description \cite{yoneda}.
 When do two observations suffice to choose weights for another network?
 
 \input{01_figure}
+
+The analytic route is an encoder-decoder hypernetwork. The fixed
+behavioral encoder \(S\) evaluates the subject \(f\). The decoder \(H\)
+maps those readings and a request to receiving weights, so that
+\(R_*\circ H\) realizes the requested operator on the encoded family.
+For the identity target this gives a functional autoencoder: it
+reconstructs behavior to the stated accuracy. When a canonical weight
+section exists, its representatives can serve as the decoder targets.
 
 In the left column of Figure~\ref{fig:lift}, a rule on points specifies
 a function. In the upper right, an object \(A\) of a locally small category
@@ -182,7 +193,11 @@ For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
 read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
 depends only on \(v\).
 
+\input{03a_probe-nerve}
+
 \input{03_probe-coverage}
+
+\input{03b_metric-envelopes}
 
 \input{05_observation-figure}
 
@@ -335,6 +350,8 @@ that an alignment performs a prescribed edit. Stability under perturbing the dat
 
 \input{06b_compact-family}
 
+\input{06c_vector-family}
+
 \section{Operating Laws: Protected Modifications, Subspaces, and Sharp Obstructions}\label{sec:necessity}
 In the bilinear decoder, an exact observation of \(v\) preserves every
 value on \(P_0\) even as \(q\) changes. For a general edit the geometry
@@ -438,6 +455,8 @@ the subject gives one. The positive mesh assumption excludes this degeneracy.
 
 \input{08a_structural-laws}
 
+\input{08b_resources}
+
 \section{Related Literature and Outlook}
 A network can be observed from outside and a new realization synthesized
 from the answers. The four corners of Figure~\ref{fig:lift} trace the construction.
@@ -507,6 +526,27 @@ to protect specified directions \cite{meng2022rome,meng2023memit,fang2025alphaed
 Here protection on \(P_0\) follows directly from the vanishing of the two
 input coefficients carrying the edited coordinate, as in \eqref{eq:bil}.
 
+\paragraph{Five views of external synthesis.}
+The categorical restriction asks what data a target can depend on
+\cite{maclane}; the metric extension asks how far its possible values
+can vary \cite{lawvere,kelly}. The remaining steps concern choosing
+receiving weights and controlling their realization. The formal results
+address these questions under the following hypotheses.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+View & Question answered by the formalization\\
+\midrule
+Category theory & Which arrows are distinguished after restricting the Yoneda probes? Exactly those separated by precomposition with the available probe arrows.\\
+Quotient topology & Can one continuously select realizing weights? The quadratic loop forbids a one-unit section; three fixed features suffice exactly.\\
+Approximation theory & Can one decoder synthesize a continuous operator? Compactness and a dense receiving span suffice for scalar and finite vector outputs.\\
+Inverse conditioning & What error remains after observing a panel? For scalar Lipschitz labels, half the gap between the extremal extensions is the exact minimax radius.\\
+Information and dimension & What resources constrain synthesis? Transcript capacity and receiving rank give necessary bounds; independent blocks give a constructive gate count.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \paragraph{Outlook.}
 To extend Theorem~\ref{thm:main} to another family, one needs to identify
 behavioral coordinates on which the requested operation depends and exhibit
@@ -514,7 +554,7 @@ an admissible weight map stable in those coordinates. The two constructions
 show how these requirements can be met separately and how the corresponding
 errors combine. Theorem~\ref{thm:pullback-synthesis} isolates the transfer step:
 a continuous selection and a uniform receiver modulus suffice once
-decoder density is known. The appendix indexes 126 Lean~4 results,
+decoder density is known. The appendix indexes 155 Lean~4 results,
 including compact-family synthesis and the four structural laws. Compactness and
 density of the receiving span give existence; quantitative
 width and noise guarantees depend on diameters of observation fibers,
@@ -525,7 +565,7 @@ inverse stability where available, or target structure.
 The formal statements use Lean~4 \cite{lean} and the mathematical library
 mathlib \cite{mathlib}.
 
-The correspondence below lists 126 named results, including one local
+The correspondence below lists 155 named results, including one local
 multiplication lemma. Their proof terms use only \decl{propext},
 \decl{Classical.choice}, and \decl{Quot.sound}. The prefixes abbreviate namespaces under \decl{Muat}:
 \(T\) is \decl{ProbeTomography}, \(G\) is \decl{SymmetryCollapse},
@@ -671,6 +711,35 @@ Parallel gate count & M & \leanname{two_ray_parallel_gate_count}\\
 Two-ray hinge formula & M & \leanname{two_ray_decoder_hinge_form}\\
 Parallel block error & M & \leanname{modular_block_spline_rate}\\
 Size at prescribed accuracy & M & \leanname{modular_block_accuracy_budget}\\
+Identity evaluation & M & \leanname{yoneda_identity_bijection}\\
+Naturality in both arguments & M & \leanname{yoneda_identity_naturality}\\
+Yoneda on morphisms & M & \leanname{yoneda_fully_faithful_on_homs}\\
+Isomorphism determination & M & \leanname{yoneda_iso_iff}\\
+Restriction of natural maps & M & \leanname{probe_nerve_restriction}\\
+Action of the probe nerve & M & \leanname{probe_nerve_map_apply}\\
+Separating families & M & \leanname{probe_nerve_faithful_iff}\\
+Descent on attained profiles & M & \leanname{probe_nerve_factor_iff}\\
+Descent up to isomorphism & M & \leanname{probe_nerve_iso_factor_iff}\\
+Behavioral quotient descent & M & \leanname{behavioral_quotient_descent}\\
+Realized readout descent & M & \leanname{behavioral_readout_unique}\\
+Pointwise agreement & M & \leanname{behavioral_class_eq_iff}\\
+All-probe lower extremum & M & \leanname{lawvere_metric_yoneda_sup}\\
+All-probe upper extremum & M & \leanname{lawvere_metric_yoneda_inf}\\
+Lipschitz extensions & M & \leanname{kan_envelopes_lipschitz}\\
+Restriction adjunctions & M & \leanname{kan_envelopes_restriction_adjunction}\\
+Bounds on every extension & M & \leanname{kan_envelopes_bracket}\\
+Interpolation on the panel & M & \leanname{kan_envelopes_interpolate}\\
+Attainable interval & M & \leanname{kan_attainable_interval}\\
+Unique minimax prediction & M & \leanname{kan_midpoint_minimax_optimal}\\
+Metric-valued finite panel & M & \leanname{compact_metric_family_finite_panel}\\
+Vector-valued synthesis & M & \leanname{vector_compact_muat}\\
+Two-stage stability & M & \leanname{cascade_composition_error_bound}\\
+Affine equality case & M & \leanname{cascade_affine_sharpness}\\
+Minimum-norm interpolation & M & \leanname{min_norm_probe_interpolant}\\
+Quantized output cover & M & \leanname{quantized_probe_cover_bound}\\
+Unrestricted bit budget & M & \leanname{unrestricted_bit_budget_iff}\\
+Receiving dimension ratio & M & \leanname{receiving_dimension_ratio}\\
+Synthesis resource ledger & M & \leanname{meta_scaling_resource_ledger}\\
 \end{longtable}
 \endgroup
 
