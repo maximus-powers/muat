@@ -1,89 +1,120 @@
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
-  object/.style={circle,draw,minimum size=6mm,inner sep=1pt},
-  rep/.style={draw,double,double distance=.8pt,rounded corners=1pt,
-              minimum width=7mm,minimum height=5mm,inner sep=2pt},
-  probe/.style={diamond,aspect=1.55,draw,minimum height=6mm,inner sep=.9pt},
-  flow/.style={->,thin}, tag/.style={font=\scriptsize,above=4pt,inner sep=1pt},
-  title/.style={font=\small\bfseries,anchor=west},
-  axis/.style={font=\small\bfseries,align=center},
-  result/.style={align=center,font=\small}, font=\small]
-% Each local origin is the lower left of a cell. The object, representation,
-% evaluation and result share the same four horizontal positions throughout.
-\node[axis] at (3.64,6.30) {Single Object / Function};
-\node[axis] at (11.12,6.30) {External Probes Across Families};
-\node[axis,rotate=90] at (-.48,4.54) {Neural\\Approximation};
-\node[axis,rotate=90] at (-.48,1.44) {Algebra \&\\Category Theory};
-\draw[black!40] (0,3.04) rectangle (7.30,6.05);
-\draw[black!80,semithick,fill=black!3] (7.48,3.04) rectangle (14.78,6.05);
-\draw[black!40] (0,0) rectangle (7.30,2.87);
-\draw[black!40] (7.48,0) rectangle (14.78,2.87);
+\definecolor{probeGreen}{HTML}{20734E}
+\definecolor{mathAmber}{HTML}{976215}
+\definecolor{netBlue}{HTML}{275D97}
+% Draw a fully connected three-layer glyph at the current origin.
+% Arguments give outer and hidden widths, horizontal spacing, and vertical pitch.
+\newcommand{\networkglyph}[4]{%
+  \foreach \i in {1,...,#1} {
+    \foreach \j in {1,...,#2} {
+      \draw[edge] (-#3,{(\i-(#1+1)/2)*#4}) -- (0,{(\j-(#2+1)/2)*#4})
+        -- (#3,{(\i-(#1+1)/2)*#4});
+    }
+  }
+  \foreach \layer/\layerwidth in {-1/#1,0/#2,1/#1} {
+    \foreach \i in {1,...,\layerwidth} {
+      \filldraw[neuron] ({\layer*#3},{(\i-(\layerwidth+1)/2)*#4}) circle[radius=1.08pt];
+    }
+  }
+}
+\begin{tikzpicture}[x=.0221cm,y=-.0186cm,>=stealth,
+  every node/.style={inner sep=0pt,outer sep=0pt},
+  card/.style={draw=black!36,rounded corners=3pt},
+  column/.style={font=\small\bfseries}, title/.style={font=\footnotesize\bfseries,anchor=west},
+  note/.style={font=\scriptsize,align=center}, labeltext/.style={font=\fontsize{7.4}{8.6}\selectfont},
+  slot/.style={font=\fontsize{7.2}{8}\selectfont\sffamily},
+  exact/.style={draw=mathAmber,fill=mathAmber!9,rounded corners=2pt,semithick},
+  net/.style={draw=netBlue,fill=netBlue!7,rounded corners=2pt,semithick},
+  edge/.style={draw=netBlue!72,line width=.32pt},
+  neuron/.style={draw=netBlue,fill=white,line width=.4pt},
+  view/.style={draw=probeGreen,fill=probeGreen!7,rounded corners=6pt,semithick},
+  arrow/.style={->,semithick,shorten <=1pt,shorten >=1pt},
+  probe/.style={arrow,draw=probeGreen}]
+\node[column] at (156,12) {1. Functions (Morphisms)};
+\node[note] at (156,30) {Map domain \(X\) to codomain \(Y\)};
+\node[column,text=netBlue] at (504,12) {2. Yoneda Lemma (Probing Objects)};
+\node[note] at (504,30) {Know and transform \(f\) through external probes alone};
+\node[rotate=90,note] at (16,121) {\textcolor{mathAmber}{\textbf{Category Theory}}\\(exact math)};
+\node[rotate=90,note] at (16,305) {\textcolor{netBlue}{\textbf{Neural Networks}}\\(approx.\ within \(\varepsilon\))};
 
-\begin{scope}[shift={(0,3.04)}]
-  \node[title] at (.15,2.63) {Classical UAT (1989)};
-  \node[anchor=west] at (.15,2.08) {Cybenko \(\cdot\) Hornik, Stinchcombe and White};
-  \node[object] (f) at (.58,1.10) {\(f\)};
-  \node[rep] (w) at (3.06,1.10) {\(\theta\)};
-  \node[probe] (x) at (4.59,1.10) {\(x\)};
-  \node[result] (out) at (6.29,1.10) {\(R(\theta)(x)\)\\\(\approx f(x)\)};
-  \draw[flow] (f)--node[tag]{choose at \(\varepsilon\)}(w);
-  \draw[flow] (w)--node[tag]{eval.}(x);
-  \draw[flow] (x)--(out);
-\end{scope}
-\begin{scope}[shift={(7.48,3.04)}]
-  \node[title] at (.15,2.63) {Meta UAT (this paper)};
-  \node (task) at (.70,1.94) {\((F,\varepsilon)\)};
-  \node[rep] (decoder) at (3.06,1.94) {\(\phi\)};
-  \draw[flow] (task)--node[font=\scriptsize,above,inner sep=1.5pt]{choose}(decoder);
-  \node[object] (s) at (.58,1.10) {\(f\)};
-  \node[probe,font=\scriptsize,aspect=1.25,inner sep=.25pt] (panel) at (1.76,1.10) {\(S(f),q\)};
-  \node[rep] (receiver) at (3.06,1.10) {\(\theta'\)};
-  \node[probe] (mx) at (4.59,1.10) {\(x\)};
-  \node[result] (mo) at (6.29,1.10) {\(R_*(\theta')(x)\)\\\(\approx F(f,q)(x)\)};
-  \draw[flow] (s)--(panel);
-  \draw[flow] (panel)--(receiver);
-  \draw[flow] (decoder)--(receiver);
-  \draw[flow] (receiver)--node[tag]{eval.}(mx);
-  \draw[flow] (mx)--(mo);
-  \node at (3.06,.36) {\(\theta'=H_\phi(S(f),q)\)};
-\end{scope}
+\draw[card] (46,46) rectangle (266,196);
+\draw[card] (286,46) rectangle (722,196);
+\draw[card] (46,224) rectangle (266,386);
+\draw[card,draw=netBlue,thick,fill=netBlue!3] (286,224) rectangle (722,386);
+\foreach \x/\name in {156/UAT,504/Meta UAT} {
+  \draw[arrow,netBlue] (\x,197) -- (\x,222);
+  \node[labeltext,anchor=west,text=netBlue] at ({\x+8},210) {neuralize (\name)};
+}
+\node[title] at (58,64) {Function (Morphism)};
+\node[title] at (298,64) {Yoneda Lemma (1954)};
+\node[labeltext,anchor=east,text=mathAmber] at (712,64)
+  {\(\operatorname{Nat}(\operatorname{Hom}(-,f),F)\cong F(f)\)};
+\node[title] at (58,243) {Classical UAT (1989)};
+\node[title,text=netBlue] at (298,243) {Meta UAT: Yoneda for Neural Nets (This Paper)};
 
-\begin{scope}
-  \node[title] at (.15,2.48) {Cayley's theorem (1854)};
-  \node[object] (g) at (.58,1.44) {\(g\)};
-  \node[rep] (act) at (3.06,1.44) {\(L_g\)};
-  \node[probe] (e) at (4.59,1.44) {\(e\)};
-  \node[result] (go) at (6.29,1.44) {\(L_g(e)=g\)};
-  \draw[flow] (g)--node[tag]{left action}(act);
-  \draw[flow] (act)--node[tag]{eval.}(e);
-  \draw[flow] (e)--(go);
-  \node at (3.65,.52) {\(g\in G,\quad L_g\in\mathrm{Perm}(G)\)};
-\end{scope}
-\begin{scope}[shift={(7.48,0)}]
-  \node[title] at (.15,2.48) {Yoneda (1954) and Lawvere (1973)};
-  \node[object] (X) at (.58,1.44) {\(X\)};
-  \node[rep] (profile) at (3.06,1.44) {\(y(X)\)};
-  \node[probe] (tests) at (4.59,1.44) {\(T\)};
-  \node[result] (iso) at (6.29,1.44) {\(X\) up to iso.};
-  \draw[flow] (X)--node[tag]{form profile}(profile);
-  \draw[flow] (profile)--node[tag,yshift=3pt]{all \(T\)}(tests);
-  \draw[flow] (tests)--(iso);
-  \node[align=center] at (3.65,.51) {\(y(X)(T)=\mathrm{Hom}(T,X)\)\\
-      Metric profile: \(T\mapsto d(T,X)\)};
-\end{scope}
+% The two rows share the same horizontal coordinates for every diagram slot.
+\foreach \offset/\ink in {0/black!75,180/netBlue} {
+  \begin{scope}[shift={(0,\offset)}]
+    \foreach \x/\spacename in {82/X,230/Y}
+      \node[circle,draw=black!55,fill=black!3,minimum size=6mm] at (\x,116) {\(\spacename\)};
+    \draw[arrow,\ink] (97,116) -- (131,116);
+    \draw[arrow,\ink] (181,116) -- (215,116);
+    \foreach \dy in {-15,0,15}
+      \draw[probe] (302,{116+\dy}) -- (355,{116+\dy/2});
+    \draw[probe] (404,116) -- (433,116);
+    \draw[view] (433,102) rectangle (505,130);
+    \draw[arrow,\ink] (505,116) -- (535,116);
+    \draw[arrow,\ink] (593,116) -- (625,116);
+  \end{scope}
+}
+\draw[exact] (131,96) rectangle (181,136);
+\node at (156,116) {\(f\)};
+\draw[exact] (358,96) rectangle (404,136);
+\node at (381,116) {\(f\)};
+\node[font=\scriptsize] at (469,116) {\(\mathrm{Hom}(-,f)\)};
+\draw[exact] (535,94) rectangle (593,138);
+\node at (564,116) {\(F\)};
+\draw[exact] (625,96) rectangle (691,136);
+\node at (658,116) {\(F(f)\)};
+\node[labeltext,text=probeGreen] at (323,88) {all probes};
+\node[labeltext] at (323,148) {\(P_1,P_2,\ldots\)};
+\foreach \x/\name in {381/object,469/all probe views,564/Yoneda \(\cong\),658/target}
+  \node[slot] at (\x,149) {\name};
+\node[note] at (156,173) {A function is an arrow \(f:X\to Y\)\\given by \(x\mapsto f(x)\).};
+\node[note] at (504,174) {All probe views determine \(f\) up to isomorphism.\\
+  A natural map to \(F\) yields an element of \(F(f)\) at \(\mathrm{id}_f\).};
 
-\begin{scope}[yshift=-.42cm,font=\footnotesize]
-  \node[object,minimum size=3.2mm] at (1.64,0) {};
-  \node[anchor=west] at (1.85,0) {object or subject};
-  \node[rep,minimum width=5mm,minimum height=3mm,inner sep=0pt] at (6.01,0) {};
-  \node[anchor=west] at (6.35,0) {representation or weights};
-  \node[probe,minimum width=5mm,minimum height=3.5mm] at (11.35,0) {};
-  \node[anchor=west] at (11.65,0) {evaluation or probe};
+\draw[net] (131,276) rectangle (181,316);
+\draw[net,dashed] (358,276) rectangle (404,316);
+\draw[net,thick] (535,272) rectangle (593,320);
+\draw[net] (625,276) rectangle (691,316);
+\foreach \x in {156,381,658} {
+  \begin{scope}[shift={(\x,296)}]\networkglyph{2}{3}{14}{12}\end{scope}
+}
+\begin{scope}[shift={(564,296)}]\networkglyph{3}{4}{18}{11}\end{scope}
+\node[font=\footnotesize] at (469,296) {\(f(P)\)};
+\node[labeltext,text=probeGreen] at (326,267) {finite probes};
+\node[labeltext] at (321,328) {\(P_1,\!\ldots,\!P_m\)};
+\foreach \x/\name in {156/net \(\approx f\),381/any net \(f\),469/probe readout,564/fixed meta-net \(\varphi\),658/new net \(\approx F(f)\)}
+  \node[slot] at (\x,331) {\name};
+\node[note] at (156,360) {Networks approximate continuous\\real functions on the unit cube.};
+\node[note] at (504,360) {From \(f(P)\) and \(q\) alone, \(\varphi\) emits weights whose realization\\
+  approximates \(F(f)\) within \(\varepsilon\) throughout the family.};
+
+\draw[probe] (89,407) -- (117,407);
+\node[labeltext,anchor=west] at (123,407) {External probes};
+\draw[exact] (245,400) rectangle (261,414);
+\node[labeltext,anchor=west] at (269,407) {Exact math object / map};
+\begin{scope}[shift={(455,407)},scale=.48]
+  \draw[net] (-25,-20) rectangle (25,20);
+  \networkglyph{2}{3}{14}{11}
 \end{scope}
+\node[labeltext,anchor=west] at (474,407) {Neural network (approx.\ within \(\varepsilon\))};
 \end{tikzpicture}
-\caption{One choice of \(\theta\) serves every input. One choice of \(\phi\)
-serves every subject and request in the specified family. In the metric
-case the full distance profile is isometric. Identical readings on an
-\(h\)-net allow a separation of \(2h\).}\label{fig:lift}
+\caption{In each of two families, two evaluations of \(f_{u,v}\) and a
+coordinate \(q\) suffice to synthesize weights for \(F(f_{u,v})=f_{q,v}\)
+to any prescribed accuracy. For Lawvere's distance profiles, identical
+readings on an \(h\)-net leave ambiguity at most \(2h\)
+(Section~\ref{sec:probes}).}\label{fig:lift}
 \end{figure}

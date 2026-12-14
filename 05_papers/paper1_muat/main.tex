@@ -52,19 +52,20 @@ weights in a prescribed receiving architecture?
 
 \input{figure}
 
-The lower left of Figure~\ref{fig:lift} describes one group by its own
-action. Cayley's theorem represents each group element \(g\) by left
-translation: evaluating this permutation at the identity recovers \(g\)
-\cite{cayley}. In the lower right, the tests range over other objects.
-The Yoneda lemma determines an object up to isomorphism from the maps into
-it from all test objects and their action under precomposition \cite{yoneda}.
+The left column of Figure~\ref{fig:lift} passes from a function of points
+to its uniform approximation. The right column changes what is observed.
+Write \(f\) for an object of a locally small category and \(F\) for a
+set-valued presheaf. The Yoneda bijection evaluates a natural transformation
+\(\mathrm{Hom}(-,f)\to F\) at the identity of \(f\). The full profile of
+maps into \(f\), including their action under precomposition, determines
+\(f\) up to isomorphism \cite{yoneda}.
 In the symmetric metric instance of Lawvere's enriched formulation,
 distances to all landmarks recover the distance between two points
 \cite{lawvere}. Section~\ref{sec:probes} measures the price of sampling:
 two subjects with identical distance readings on a panel of covering radius
 \(h\) can be as far as \(2h\) apart, and this bound is sharp.
 
-The upper right combines uniform approximation with observation through
+The lower right poses a finite approximation problem for neural networks observed through
 probes. Fix a family \(\{f_{u,v}\}\) and the operation
 \((f_{u,v},q)\mapsto f_{q,v}\). At a given accuracy we seek one decoder
 whose input consists of probe values and \(q\), and whose output is a
