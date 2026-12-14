@@ -342,3 +342,144 @@ def basis_residuals(basis) -> np.ndarray:
     """Squared distance from each standard basis vector to the span of the columns."""
     q, _ = np.linalg.qr(np.asarray(basis, dtype=float))
     return 1.0 - np.sum(q * q, axis=1)
+
+
+# ------------------------------------------------- extremal extensions and observation fibers
+
+
+def minimax_prediction(probes, values, slope: float, x: float) -> tuple[float, float]:
+    """(c, r) at the input x: the midpoint of the interval [l(x), u(x)] of values that
+    functions of slope at most `slope` with these readings can take, and its half-width."""
+    lower, upper = lipschitz_envelope(probes, values, slope)
+    lo, hi = float(lower(x)), float(upper(x))
+    return (lo + hi) / 2.0, (hi - lo) / 2.0
+
+
+def fiber_floor(observations, targets) -> float:
+    """Half the largest distance between two targets whose observations are equal: the
+    error that no decoder of these observations can go below."""
+    worst = 0.0
+    for (o1, t1), (o2, t2) in itertools.combinations(zip(observations, targets), 2):
+        if np.allclose(o1, o2):
+            worst = max(worst, float(np.max(np.abs(np.subtract(t1, t2)))))
+    return worst / 2.0
+
+
+# ----------------------------------------------------------- softmax pooling over two tokens
+
+
+def logistic(t):
+    """s(t) = 1 / (1 + exp(-t))."""
+    return 1.0 / (1.0 + np.exp(-np.asarray(t, dtype=float)))
+
+
+def softmax_pool(q0: float, k: float, v: float, x1: float, x2: float) -> float:
+    """Two tokens with keys k x_i and values v x_i, pooled by the softmax of the logits
+    q0 k x_i for a query q0 that does not depend on the input."""
+    logits = np.array([q0 * k * x1, q0 * k * x2])
+    share = np.exp(logits - logits.max())
+    share = share / share.sum()
+    return float(v * (share[0] * x1 + share[1] * x2))
+
+
+def pool_readings(alpha: float, v: float) -> tuple[float, float]:
+    """The readings at the token pairs (1, 1) and (1, 0): (v, v s(alpha))."""
+    return softmax_pool(1.0, alpha, v, 1.0, 1.0), softmax_pool(1.0, alpha, v, 1.0, 0.0)
+
+
+def pool_weights(y1: float, y2: float) -> tuple[float, float]:
+    """(alpha, v) with v != 0 from those two readings: v = y1 and
+    alpha = log(y2 / (y1 - y2))."""
+    return math.log(y2 / (y1 - y2)), y1
+
+
+# ------------------------------------------------------- one quadratic unit and its fiber
+
+
+def quad_unit(w, x) -> float:
+    """f_w(x) = (w1 x1 + w2 x2)^2."""
+    return float(np.dot(np.asarray(w, dtype=float), np.asarray(x, dtype=float))) ** 2
+
+
+QUAD_PROBES = ((1.0, 0.0), (0.0, 1.0), (1.0, 1.0))
+
+
+def quad_readings(w) -> np.ndarray:
+    """The readings of f_w at (1, 0), (0, 1) and (1, 1)."""
+    return np.array([quad_unit(w, p) for p in QUAD_PROBES])
+
+
+def half_angle(theta: float) -> np.ndarray:
+    """u_theta = (cos(theta / 2), sin(theta / 2))."""
+    return np.array([math.cos(theta / 2.0), math.sin(theta / 2.0)])
+
+
+def three_feature_weights(s) -> np.ndarray:
+    """Weights of the features x1^2, x2^2, (x1 + x2)^2 from the three readings:
+    (s1 - c, s2 - c, c) with c = (s3 - s1 - s2) / 2."""
+    c = (s[2] - s[0] - s[1]) / 2.0
+    return np.array([s[0] - c, s[1] - c, c])
+
+
+def three_feature_value(weights, x) -> float:
+    return float(weights[0] * x[0] ** 2 + weights[1] * x[1] ** 2
+                 + weights[2] * (x[0] + x[1]) ** 2)
+
+
+# --------------------------------------------------------------- noise, stages and recovery
+
+
+def tanh_probe_gap(b: float, p: float) -> float:
+    """tanh(2 b p) - tanh(b p): what doubling the steepness changes at the probe p."""
+    return float(np.tanh(2.0 * b * p) - np.tanh(b * p))
+
+
+def saturation_bound(b: float, p: float) -> float:
+    """2 exp(-2 b p), the paper's bound on `tanh_probe_gap`."""
+    return 2.0 * math.exp(-2.0 * b * p)
+
+
+def two_stage_error(eps1: float, eps2: float, lipschitz: float) -> float:
+    """eps2 + L_g eps1: the error of a second stage fed by an approximate first one."""
+    return eps2 + lipschitz * eps1
+
+
+def row_sum_norm(left_inverse) -> float:
+    """Lambda = max_j sum_i |L_ji|."""
+    return float(np.max(np.sum(np.abs(np.asarray(left_inverse, dtype=float)), axis=1)))
+
+
+def recovery_bound(e: float, eta: float, rank: int, size: float, lam: float) -> float:
+    """e + r M Lambda (eta + e)."""
+    return e + rank * size * lam * (eta + e)
+
+
+def min_norm_fit(g, y) -> np.ndarray:
+    """w0 = G^T alpha with G w0 = y, for a matrix G with independent rows."""
+    g = np.atleast_2d(np.asarray(g, dtype=float))
+    alpha = np.linalg.solve(g @ g.T, np.atleast_1d(np.asarray(y, dtype=float)))
+    return g.T @ alpha
+
+
+# ------------------------------------------------------------------------- resource counts
+
+
+def block_gates(m: int) -> int:
+    """ReLU gates of one two-ray block: two clipping hinges, m - 1 reciprocal hinges and
+    two sets of 3m - 1 square hinges."""
+    return 2 + (m - 1) + 2 * (3 * m - 1)
+
+
+def block_mesh(blocks: int, eps: float) -> int:
+    """m = 1 + ceil(sqrt(5B / (2 eps)))."""
+    return 1 + math.ceil(math.sqrt(5.0 * blocks / (2.0 * eps)))
+
+
+def block_error(blocks: int, m: int, eta: float) -> float:
+    """B (eta + 5 / (4 m^2)): the bound for B blocks with coefficients of size at most 1."""
+    return blocks * (eta + 5.0 / (4.0 * m * m))
+
+
+def dimension_floor(eps: float, alpha: float) -> float:
+    """1 - (eps / alpha)^2: the least K / N in the dimension count."""
+    return 1.0 - (eps / alpha) ** 2

@@ -6,11 +6,12 @@ sets above, a network that approximates a continuous function below. The right c
 is about external probes, and each of its cells is a square with four corners. Along
 the top a map goes straight from a thing to its target. The detour goes down to what
 the probes read, across to what is made of the reading, and back up to the target.
-Above, the Yoneda lemma closes the square exactly. Below, the paper's theorem closes
-it within a tolerance, from two evaluations. The corners of the two squares stand at
-the same places. An object or a map is a plain box, a network is a blue box that holds
-a small layered graph, and whatever is read through probes is yellow. Every shape
-carries the symbol of the paper, and the words beside it are plain English.
+Above, the Yoneda lemma closes the square exactly. Below, the paper's two-probe
+construction closes it within a tolerance, from two evaluations and a request. The
+corners of the two squares stand at the same places. An object or a map is a plain
+box, a network is a blue box that holds a small layered graph, and whatever is read
+through probes is yellow. Every shape carries the symbol of the paper, and the words
+beside it are plain English.
 """
 from dataclasses import dataclass
 
@@ -24,8 +25,9 @@ FLOW_DY = -0.3                                   # the arrow of a left cell, bel
 CORNER_X, CORNER_DY = (-0.3, 4.0), (1.25, 2.37)
 # Where the corners go once the lower right cell has been opened up into one row.
 STAGE_X = {"obj": -5.45, "view": -2.5, "mid": 0.35, "out": 5.45}
-COLUMNS = (("functions", "from inputs to outputs"),
-           ("external probes", "take the detour through the probes, and the square closes"))
+COLUMNS = (("functions", "turn inputs into outputs"),
+           ("external probes, two routes",
+            "detour through the probes along the bottom, then close back up"))
 ROWS = (("category theory", "exact math rules", WHITE),
         ("neural networks", "learned approximations", C_W))
 ANALOGY = ("approximate $f$", "finite-probe analogue")
@@ -33,7 +35,7 @@ HEADS = {
     (0, 0): ("a function", r"a morphism in $\mathbf{Set}$"),
     (1, 0): ("universal approximation theorem", "Cybenko 1989; Hornik et al.\\ 1989"),
     (0, 1): ("Yoneda lemma", "Yoneda 1954"),
-    (1, 1): ("a meta universal approximation theorem", "this paper, two small families"),
+    (1, 1): ("two-probe construction", "Theorem 2 of the paper"),
 }
 # What the direct map of each square is, at the upper right of its cell.
 MAPS = (r"F:\mathcal{C}^{\mathrm{op}}\to\mathbf{Set}", r"T:\mathcal{F}\to\mathcal{F}")
@@ -43,11 +45,12 @@ ARROWS = (("X", "Y", ("inputs", r"rule $x\mapsto f(x)$", "outputs")),
 # Right column: the probes, then the words of a square by place.
 FANS = ((3, "all probes", r"g:P\to A"), (2, "two probes", r"p_1,\ p_2"))
 WORDS = (
-    {"obj": "object", "out": "value at $A$", "top": "direct map $F$", "down": "probe views",
+    {"obj": "object", "out": "value at $A$", "top": r"$A\mapsto F(A)$", "down": "probe views",
      "across": "maps from probes to $F$", "sign": r"\sim",
      "up": "1-to-1 match", "mid": ""},
     {"obj": "net $f$", "out": "net $T(f)$", "top": "target map $T$",
-     "down": "probe activations", "across": "readout $(f(p_1),f(p_2))$", "sign": r"\approx",
+     "down": "probe activations", "across": "probe readout $(f(p_1),f(p_2))$",
+     "sign": r"\approx",
      "up": r"within $\varepsilon$", "mid": "fixed meta-net $H_m$"},
 )
 
@@ -235,6 +238,11 @@ def probe_cell(row: int) -> Probed:
     }
     if text["mid"]:
         words["mid"] = word("mid").next_to(mid, DOWN, buff=0.1)
+    if row:
+        # The request enters the meta-net from the right, as in the paper's figure.
+        ask = link(mid.get_right() + RIGHT * 0.8, mid.get_right(), C_EDIT)
+        name = VGroup(M("q", size=24, color=C_EDIT), T("request", size=19, color=C_DIM))
+        words["ask"] = VGroup(ask, name.arrange(RIGHT, buff=0.12).next_to(ask, RIGHT, buff=0.1))
     bars = None if row else VGroup(bar(down, across=True), bar(across))
     return Probed(obj, out, seen, mid, down, across, up, top, bars, fan, words)
 

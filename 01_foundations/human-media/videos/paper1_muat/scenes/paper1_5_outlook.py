@@ -1,27 +1,25 @@
 """Section 5: related literature and outlook, with the summary.
 
 Source: the section "Related Literature and Outlook" and the appendix "Machine-Checked
-Formalization Index". The four groups of the first scene follow the section's
-paragraphs on approximation, identification through observations, symmetry and weight
-space, and synthesis and controlled modification. Every name and year on screen is an
-entry of the paper's reference list, which has 51 entries; the paper cites Cayley,
-Yoneda and Lawvere in section 2.1. The outlook paragraph: to extend the theorem to
-another family, identify behavioral coordinates on which the requested operation
-depends and exhibit an admissible weight map stable in those coordinates. The appendix
-lists 105 named results checked in Lean 4.
+Formalization Index". The groups of the first scene follow the section's paragraphs
+on approximation, identification, and symmetry and synthesis. Every name and year on
+screen is an entry of the paper's reference list, which has 55 entries. The paragraph
+"Open questions": which panels achieve a given target diameter with the fewest
+evaluations, and what continuous weight selection costs beyond the observation bound
+for a specified nonlinear architecture. The index lists 163 results checked in Lean 4.
 """
 from paper1_kit import *
 
-RESULTS, REFERENCES = 105, 51            # counts stated in the paper's appendix and list
+RESULTS, REFERENCES = 163, 55            # counts stated in the paper's index and list
 GROUPS = (
     ("approximation", C_W,
      ("Cybenko 1989", "Hornik, Stinchcombe and White 1989", "Chen and Chen 1995")),
-    ("identification through observations", C_S,
+    ("identification", C_S,
      ("Cayley 1854, Yoneda 1954, Lawvere 1973", "Ho and Kalman 1966",
       "Kriegeskorte et al. 2008")),
-    ("symmetry and weight space", C_ALT,
+    ("symmetry", C_ALT,
      ("Hecht-Nielsen 1990", "Sussmann 1992", "Kaushik et al. 2025")),
-    ("synthesis and controlled modification", C_EDIT,
+    ("synthesis", C_EDIT,
      ("Ha et al. 2017", "Meng et al. 2022", "Charakorn et al. 2025")),
 )
 
@@ -69,7 +67,7 @@ class Main(NarratedScene):
         steps = VGroup(*[chip(text, color=color, size=24, pad=0.55, height=0.8,
                               text_color=color)
                          for text, color in (("probe readings", C_S),
-                                             ("weights for a named receiver", C_W),
+                                             ("weights for a receiver", C_W),
                                              ("error bounded in advance", C_OK))])
         steps.arrange(RIGHT, buff=0.8).move_to([0, -2.9, 0])
         arrows = VGroup(*[flow_arrow(a.get_right(), b.get_left())
@@ -133,33 +131,32 @@ class Main(NarratedScene):
                                   lag_ratio=0.6), run_time=2.6)
 
         proved = VGroup(T(r"$\checkmark$", size=34, color=C_OK),
-                        lines(["proved for two small families, with explicit bounds and "
-                               + "limits,", "and for three smooth units"], size=26, color=WHITE,
-                              edge=LEFT)).arrange(RIGHT, buff=0.25)
-        extend = VGroup(T(r"$\rightarrow$", size=34, color=C_EDIT),
-                        lines(["to go further: find the coordinates of behavior the request "
-                               + "depends on,",
-                               "and a stable way to write weights from them"], size=26,
-                              edge=LEFT)).arrange(RIGHT, buff=0.25)
+                        lines(["proved for every compact family, with a receiver we may choose;",
+                               "built by hand from two probes, with explicit constants"],
+                              size=26, color=WHITE, edge=LEFT)).arrange(RIGHT, buff=0.25)
+        extend = VGroup(T("?", size=34, color=C_EDIT),
+                        lines(["open: which panels reach a given resolution with the fewest "
+                               + "evaluations,",
+                               "and what continuous weight selection costs in a prescribed "
+                               + "receiver"], size=26, edge=LEFT)).arrange(RIGHT, buff=0.25)
         open_q = VGroup(T("?", size=34, color=C_S),
-                        T("how far it stretches on large models: a separate, empirical question",
-                          size=26, color=C_DIM)).arrange(RIGHT, buff=0.25)
+                        T("how far it reaches on large trained models: a separate, empirical "
+                          "question", size=26, color=C_DIM)).arrange(RIGHT, buff=0.25)
         VGroup(proved, extend, open_q).arrange(DOWN, buff=0.26, aligned_edge=LEFT).move_to(
             [0, -2.75, 0])
         self.beat("outlook")
         with self.voice(
-            "We've proved it constructively for two clean families, complete with sharp "
-            "bounds and sharp failure modes, and carried the guarantee over to smooth "
-            "activations. And the blueprint for tackling richer "
-            "families is clear: identify the behavioral coordinates that the target map "
-            "depends on, and build a stable map from those coordinates into weights. How "
-            "far this scales on massive real-world models is a separate empirical "
-            "adventure."
+            "We proved it for every compact family, with a receiver we are free to "
+            "choose, built it by hand from two probes with every constant explicit, and "
+            "mapped where it stops. Two questions stay open. Which panels reach a given "
+            "resolution with the fewest evaluations? And for a prescribed nonlinear "
+            "receiver, what extra does continuous weight selection cost? How far all of "
+            "this reaches on large trained models is a separate, empirical question."
         ) as v:
             self.play(FadeIn(proved, shift=UP * 0.12), run_time=0.8)
-            v.until("And the blueprint")
+            v.until("Two questions stay open")
             self.play(FadeIn(extend, shift=UP * 0.12), run_time=0.8)
-            v.until("How far this scales")
+            v.until("How far all of this reaches")
             self.play(FadeIn(open_q, shift=UP * 0.12), run_time=0.8)
         self.wait(0.3)
         self.wipe()
@@ -170,20 +167,19 @@ class Main(NarratedScene):
         title = T("A Meta Universal Approximation Theorem", size=50)
         rule = Line(LEFT * 2.6, RIGHT * 2.6, color=C_S, stroke_width=3)
         lean = VGroup(T(r"$\checkmark$", size=34, color=C_OK),
-                      T(f"{RESULTS} named results, machine-checked in Lean 4", size=30))
+                      T(f"{RESULTS} results, machine-checked in Lean 4", size=30))
         lean.arrange(RIGHT, buff=0.25)
         short = VGroup(
             M(r"e+2Lh", size=34), M(r"\eta+\frac{5}{4m^{2}}", size=34),
             M(r"\frac{\delta^{2}}{1-c^{2}}", size=34),
-            M(r"\left\lceil\log_{2}\left\lceil\frac{1}{2\varepsilon}\right\rceil\right\rceil",
-              size=34),
+            M(r"k\,b\ge\lceil\log_{2}N_\varepsilon\rceil", size=34),
             M(r"1-\frac{K}{N}", size=34),
         ).arrange(RIGHT, buff=0.8).set_color(C_DIM)
         paper = T("full statements and proofs: in the paper", size=28, color=C_DIM)
         VGroup(title, rule, lean, short, paper).arrange(DOWN, buff=0.5).move_to(UP * 0.1)
 
         with self.voice(
-            "Altogether, the paper develops one hundred and five named results, and every "
+            "Altogether, the paper's index lists one hundred and sixty-three results, and every "
             "single one has been machine-checked in the Lean proof assistant. What you saw "
             "here is the visual roadmap; all of the formal statements and proofs are "
             "waiting in the paper."
@@ -198,9 +194,9 @@ class Main(NarratedScene):
             self.play(FadeIn(paper), run_time=0.7)
         with self.voice(
             "One fixed network that can read, write, and transform another purely from "
-            "external behavior. For two concrete families, that dream is no longer just "
-            "intuition: it is a machine-checked theorem, complete with the laws that "
-            "govern it."
+            "external behavior. For compact families of functions, that is no longer "
+            "just an intuition: it is a machine-checked theorem, complete with its limits "
+            "and its costs."
         ) as v:
             self.play(Indicate(title, color=C_S, scale_factor=1.04), run_time=1.6)
         self.wait(2.5)

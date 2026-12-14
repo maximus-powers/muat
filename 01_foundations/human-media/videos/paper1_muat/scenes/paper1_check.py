@@ -1,13 +1,15 @@
 """Numeric self-check for the film of "A Meta Universal Approximation Theorem".
 
 Tests the functions in `paper1_math.py` against the statements of the paper
-(`05_papers/paper1_muat`): the spline lemma and the bounds of the first theorem, the
-two-probe recovery formulas for the three smooth units of the second corollary, the
-coverage bound and its counterexamples, the symmetry examples, the rounding and
-editing examples, the other activations and the attention logits, the behavioral
-complexity example, the subspace floor and the counterexamples of the necessity
-section. It also tests the helpers of `paper1_speech.py` that cut a narration line
-into pieces, time its words and compare a transcript with the script. Run it with
+(`05_papers/paper1_muat`): the spline lemma and the bounds of the two-probe theorem,
+the two-probe recovery formulas for the smooth units and for softmax pooling, the
+coverage bound and its counterexamples, the extremal extensions and the sharp
+criterion, the symmetry examples, the one-unit obstruction and its three-feature
+bypass, saturation, rounding, editing and the two-stage bound, the conditioning of a
+small receiver and its minimum-norm fit, the bit, dimension and gate counts, and the
+counterexamples of the selection section. It also tests the helpers of
+`paper1_speech.py` that cut a narration line into pieces, time its words and compare
+a transcript with the script. Run it with
 
     modal run render_app.py --selfcheck
 
@@ -317,6 +319,158 @@ def subspace() -> None:
               f"{cells} cells, {bits} bits, farthest slope {reach:.4f} from a center")
 
 
+def extensions() -> None:
+    ends, readings = (0.0, 2.0), (0.0, 1.0)     # the example of the paper's second figure
+    middle, radius = minimax_prediction(ends, readings, 1.0, 1.0)
+    check("extremal extensions: the interval at x = 1 is [0, 1]",
+          abs(middle - 0.5) < TOL and abs(radius - 0.5) < TOL,
+          f"midpoint {middle:.2f}, radius {radius:.2f}")
+    lower, upper = lipschitz_envelope(ends, readings, 1.0)
+    xs = np.linspace(0, 2, 401)
+    step = xs[1] - xs[0]
+    check("extremal extensions: both fit the readings with slope at most 1",
+          all(abs(g(p) - y) < TOL for g in (lower, upper) for p, y in zip(ends, readings))
+          and all(np.max(np.abs(np.diff(g(xs)))) <= step + TOL for g in (lower, upper)))
+    check("extremal extensions: the radius is at most the distance to a probe",
+          bool(np.all((upper(xs) - lower(xs)) / 2 <= np.minimum(xs, 2 - xs) + TOL)))
+    rng = np.random.default_rng(17)
+    inside = True
+    for _ in range(300):        # slopes in [-1, 1] whose mean is 1/2, so f(0)=0 and f(2)=1
+        slopes = rng.uniform(-1, 1, len(xs) - 1)
+        mean = float(slopes.mean())
+        toward = 1.0 if mean <= 0.5 else -1.0
+        slopes += (0.5 - mean) / (toward - mean) * (toward - slopes)
+        fit = np.concatenate([[0.0], np.cumsum(slopes) * step])
+        inside = inside and bool(np.all(np.abs(slopes) <= 1 + 1e-12)
+                                 and abs(fit[-1] - 1) < 1e-9
+                                 and np.all(fit >= lower(xs) - 1e-9)
+                                 and np.all(fit <= upper(xs) + 1e-9))
+    check("extremal extensions: every admissible fit lies between them", inside,
+          "300 random fits of slope at most 1")
+    observations = [(0.0, 1.0), (0.0, 1.0), (0.5, 0.5), (0.0, 1.0)]
+    targets = [(0.0, 0.0), (1.0, 0.4), (3.0, 3.0), (0.2, 0.9)]
+    floor = fiber_floor(observations, targets)
+    best = min(max(float(np.max(np.abs(np.subtract(guess, targets[j])))) for j in (0, 1, 3))
+               for guess in ((a, b) for a in np.linspace(0, 1, 51)
+                             for b in np.linspace(0, 1, 51)))
+    check("sharp criterion: half the widest fiber is the floor", abs(floor - 0.5) < TOL
+          and abs(best - floor) < TOL, f"floor {floor:.2f}, best answer found {best:.2f}")
+
+
+def receivers() -> None:
+    rng = np.random.default_rng(19)
+    worst = closed = 0.0
+    for _ in range(500):
+        alpha = float(rng.uniform(-3, 3))
+        v = float(rng.choice([-1.0, 1.0]) * rng.uniform(0.2, 3))
+        back = pool_weights(*pool_readings(alpha, v))
+        worst = max(worst, abs(back[0] - alpha), abs(back[1] - v))
+        q0, k, x1, x2 = rng.uniform(-2, 2, 4)
+        form = v * (x2 + (x1 - x2) * float(logistic(q0 * k * (x1 - x2))))
+        closed = max(closed, abs(softmax_pool(q0, k, v, x1, x2) - form))
+    check("softmax pooling: two readings give back (alpha, v), v != 0", worst < 1e-9,
+          f"500 random units, largest gap {worst:.1e}")
+    check("softmax pooling: v (x2 + (x1 - x2) s(alpha (x1 - x2)))", closed < 1e-12,
+          f"largest gap {closed:.1e}")
+    y1, y2 = pool_readings(0.7, -1.3)
+    check("softmax pooling: the readings are (v, v s(alpha))",
+          abs(y1 + 1.3) < TOL and abs(y2 + 1.3 * float(logistic(0.7))) < TOL)
+
+
+def selection() -> None:
+    rng = np.random.default_rng(23)
+    check("quadratic unit: the loop of readings closes on opposite weights",
+          np.allclose(half_angle(2 * np.pi), -half_angle(0.0))
+          and np.allclose(quad_readings(half_angle(2 * np.pi)), quad_readings(half_angle(0.0))))
+    worst = 0.0
+    for _ in range(400):
+        w, x = rng.normal(0, 1, 2), rng.normal(0, 1, 2)
+        fit = three_feature_value(three_feature_weights(quad_readings(w)), x)
+        worst = max(worst, abs(fit - quad_unit(w, x)))
+    check("quadratic unit: three features reproduce it from three readings", worst < 1e-9,
+          f"400 random units, largest gap {worst:.1e}")
+    thetas = np.linspace(0, 2 * np.pi, 721)
+    circle = [np.array([np.cos(t), np.sin(t)]) for t in np.linspace(0, 2 * np.pi, 721)]
+    decoders = {
+        "a fixed weight": lambda s: np.array([1.0, 0.0]),
+        "the zero weight": lambda s: np.zeros(2),
+        "square roots of two readings": lambda s: np.sqrt(np.maximum(s[:2], 0.0)),
+        "a linear map of the readings": lambda s: np.array([s[0] - s[1], s[2] - 1.0]),
+    }
+    for name, decoder in decoders.items():
+        gap = max(abs(quad_unit(decoder(quad_readings(half_angle(t))), x)
+                      - quad_unit(half_angle(t), x)) for t in thetas for x in circle)
+        check(f"quadratic unit: {name} errs by at least 1", gap >= 1 - 1e-4, f"worst {gap:.4f}")
+
+
+def noise() -> None:
+    for b in (0.5, 1.0, 2.0, 4.0, 8.0):
+        for p in (0.5, 1.0, 2.0):
+            gap, limit = tanh_probe_gap(b, p), saturation_bound(b, p)
+            check(f"saturation: b={b:g}, p={p:g}", 0 <= gap <= limit,
+                  f"{gap:.2e} <= {limit:.2e}")
+        check(f"saturation: the functions differ at 1/b, b={b:g}",
+              abs(tanh_probe_gap(b, 1 / b) - (np.tanh(2) - np.tanh(1))) < 1e-12)
+    check("tanh 2 - tanh 1 > 1/5", np.tanh(2) - np.tanh(1) > 0.2,
+          f"{np.tanh(2) - np.tanh(1):.4f}")
+    for eps1, eps2, slope in ((0.1, 0.05, 2.0), (0.0, 0.2, 3.0), (0.3, 0.0, 0.5)):
+        x = np.linspace(-1, 1, 21)          # f(x) = x, g(y) = L y, each off by a constant
+        got = np.max(np.abs((slope * (x + eps1) + eps2) - slope * x))
+        check(f"two stages: the bound {eps2:g} + {slope:g} x {eps1:g} is attained",
+              abs(got - two_stage_error(eps1, eps2, slope)) < TOL)
+
+
+def recovery() -> None:
+    rng = np.random.default_rng(29)
+    for c in (0.0, 0.2, 0.5, 0.9):
+        lam = row_sum_norm(np.linalg.inv(np.array([[1.0, c], [c, 1.0]])))
+        check(f"two features that overlap by {c:g}: Lambda = 1 / (1 - c)",
+              abs(lam - 1 / (1 - c)) < 1e-9, f"{lam:.3f}")
+    worst = -1.0
+    for _ in range(300):        # features bounded by 1 on a grid, readings at chosen points
+        r = int(rng.integers(1, 4))
+        grid = np.linspace(-1, 1, 201)
+        phis = np.array([np.cos((j + 1) * grid + rng.uniform(0, 3)) for j in range(r)])
+        coeffs = rng.uniform(-1, 1, r)
+        e, eta = float(rng.uniform(0, 0.1)), float(rng.uniform(0, 0.1))
+        f = coeffs @ phis + e * np.sin(7 * grid)
+        at = rng.choice(len(grid), size=r + 2, replace=False)
+        g = phis[:, at].T
+        left = np.linalg.pinv(g)
+        if np.linalg.matrix_rank(g) < r:
+            continue
+        y = f[at] + rng.uniform(-eta, eta, len(at))
+        err = float(np.max(np.abs((left @ y) @ phis - f)))
+        worst = max(worst, err - recovery_bound(e, eta, r, 1.0, row_sum_norm(left)))
+    check("small receiver: error at most e + r M Lambda (eta + e)", worst <= 1e-9,
+          f"300 random panels, largest error minus bound {worst:.3f}")
+    for _ in range(200):
+        rows, size = int(rng.integers(1, 4)), int(rng.integers(4, 9))
+        g, y = rng.normal(0, 1, (rows, size)), rng.normal(0, 1, rows)
+        w0 = min_norm_fit(g, y)
+        null = np.linalg.svd(g)[2][rows:]
+        w = w0 + rng.normal(0, 1, len(null)) @ null
+        if not (np.allclose(g @ w0, y) and np.allclose(g @ w, y)
+                and abs(w @ w - w0 @ w0 - (w - w0) @ (w - w0)) < 1e-8):
+            check("minimum-norm fit", False)
+    check("minimum-norm fit: any other fit is longer, by Pythagoras", True, "200 random fits")
+
+
+def resources() -> None:
+    check("gates per block: 2 + (m - 1) + 2 (3m - 1) = 7m - 1",
+          all(block_gates(m) == 7 * m - 1 for m in range(1, 200)))
+    for blocks, eps in ((1, 0.5), (4, 0.1), (4, 0.01), (16, 0.05), (64, 0.001)):
+        m = block_mesh(blocks, eps)
+        slots = blocks * block_gates(m)
+        limit = 7 * blocks * (2 + np.sqrt(5 * blocks / (2 * eps)))
+        check(f"blocks: B={blocks}, eps={eps:g}",
+              block_error(blocks, m, 0.0) <= eps / 2 and slots <= limit,
+              f"m={m}, error {block_error(blocks, m, 0.0):.2e}, "
+              f"{slots} gates <= {limit:.0f}")
+    check("dimension count: K / N >= 1 - (eps / alpha)^2",
+          abs(dimension_floor(0.5, 1.0) - 0.75) < TOL and dimension_floor(1.0, 1.0) == 0.0)
+
+
 def necessity() -> None:
     e01, e10, e11 = np.array([0, 1.0, 0, 0]), np.array([0, 0, 1.0, 0]), np.array([0, 0, 0, 1.0])
     e00 = np.array([1.0, 0, 0, 0])
@@ -386,6 +540,22 @@ def speech() -> None:
                      "Yonada's lemma is 100% exact in 1954.")[0] == 1.0)
     check("transcript: a number said with and without 'and'",
           sp.compare("one hundred and five named results", "105 named results")[0] == 1.0)
+    check("transcript: a section number and a difference written with signs",
+          sp.compare("Section four point one has seven m minus one gates per block.",
+                     "Section 4.1 has 7M-1 gates per block.")[0] == 1.0)
+    check("transcript: SiLU and GELU as Whisper writes them",
+          sp.compare("built on SiLU or GELU", "built on Silloo or jell-u")[0] == 1.0
+          and sp.compare("built on SiLU or GELU", "built on silo or jello")[0] < 1.0)
+    said = "b ɪ l t ɔ n s ɪ l uː ɔːɹ dʒ ɛ l uː"
+    check("sounds: listed words said as listed", sp.unheard("built on SiLU or GELU", said) == [])
+    check("sounds: another vowel and a hard g are caught",
+          sp.unheard("built on SiLU or GELU", "b ɪ l t ɔ n s iː l uː ɔːɹ ɡ ɛ l uː")
+          == ["SiLU", "GELU"])
+    check("sounds: a line without a listed word is not checked",
+          sp.listed("built on hyperbolic tangent") == []
+          and sp.unheard("built on hyperbolic tangent", "") == [])
+    check("the voice is handed respelled words",
+          sp.spoken("Cybenko, SiLU and GELU", "zac") == "Cy-benko, Sill-oo and Jell-oo")
     check("transcript: a wrong word is caught",
           sp.compare("the Yoneda square", "the Canada square")[0] < 1.0)
 
@@ -407,6 +577,12 @@ if __name__ == "__main__":
     stability()
     subspace()
     necessity()
+    extensions()
+    receivers()
+    selection()
+    noise()
+    recovery()
+    resources()
     speech()
     table()
     print(f"\n{passed} checks passed")

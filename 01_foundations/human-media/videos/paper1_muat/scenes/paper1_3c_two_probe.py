@@ -1,15 +1,13 @@
-"""Section 3: constructive weight synthesis.
+"""Section 3.3: two-probe ReLU synthesis with noise.
 
-Source: the section "Constructive Weight Synthesis: A Meta Universal Approximation
-Theorem". The two-ray family, its two probes and the request; the spline lemma (the
-interpolant of r^2 with mesh 1/m lies within 1/(4m^2) of it); the first theorem's bound
-on the two rays, 5/(4m^2) with exact readings and eta + 5/(4m^2) when the second
-reading is off by at most eta; the first corollary's order of choice; the second family
-with its protected inputs (eta), its edit (2 eta + 1/(8m^2)) and its copy estimate
-4 eta + 1/(8m^2), which holds when both readings are within eta and the first reading
-is used as the request; and the subsection "Synthesis through a continuous weight map":
-the second theorem's three hypotheses and the second corollary's units a tanh(bx) with
-a, b > 0 (probes at 1 and 2) and a SiLU(bx), a GELU(bx) with ab != 0 (probes at 1, -1).
+Source: the subsection "Two-probe ReLU synthesis with noise". The two-ray family, its
+two probes and the request; Lemma 1 (spline accuracy: the interpolant of r^2 with mesh
+1/m lies within 1/(4m^2) of it); Theorem 2's bound on the two rays, 5/(4m^2) with
+exact readings and eta + 5/(4m^2) when the second reading is off by at most eta;
+Corollary 4's order of choice (one mesh m > max(1, 5/eps) for all subjects and
+requests, with exact readings); and the bilinear family with its protected inputs
+(eta), its edit (2 eta + 1/(8m^2)) and its copy estimate 4 eta + 1/(8m^2), which holds
+when both readings are within eta and the first reading is used as the request.
 
 "Largest error found" is a maximum over a finite grid of subjects, requests and
 inputs, so it is a lower estimate of the supremum that the bound controls.
@@ -31,11 +29,6 @@ def square_gap(m: int) -> float:
 
 SMOOTH = (("sigmoid", lambda x: 1 / (1 + np.exp(-x))), ("tanh", np.tanh), ("GELU", gelu),
           ("SiLU", silu))
-# The second corollary's units: name, activation, probe inputs, recovery formula, the
-# heights its panel spans, and the weights it needs.
-UNITS = (("tanh", np.tanh, (1.0, 2.0), tanh_weights, (-2.0, 2.0), r"needs $a>0$ and $b>0$"),
-         ("SiLU", silu, (1.0, -1.0), silu_weights, (-0.7, 2.9), r"needs $ab\neq 0$"),
-         ("GELU", gelu, (1.0, -1.0), gelu_weights, (-0.7, 2.9), r"needs $ab\neq 0$"))
 
 
 def activation_cards(xs, y: float, width: float = 1.7, height: float = 1.5) -> VGroup:
@@ -52,23 +45,19 @@ def activation_cards(xs, y: float, width: float = 1.7, height: float = 1.5) -> V
 
 
 class Main(NarratedScene):
-    section = "3"
+    section = "3.3"
 
     def construct(self):
-        self.enter_section(
-            "Section three: constructive weight synthesis. Returning to our opening grid, "
-            "we can actually close its bottom-right square, the one for neural networks: "
-            "one fixed decoder takes two probe activations and writes working weights for "
-            "a brand-new network, matching the target map within any tolerance you choose "
-            "in advance.", after="2")
+        self.next_subsection(
+            "Existence is one thing. The last part of section three builds a decoder by "
+            "hand, for two small families, so that every unit, every constant and every "
+            "effect of noise can be counted.")
         self.family()
         self.bending()
         self.statement()
         self.in_action()
         self.order()
         self.second_family()
-        self.other_activations()
-        self.smooth_units()
 
     # ------------------------------------------------------------------ the family
     def family(self):
@@ -163,7 +152,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------- what a ReLU network can do
     def bending(self):
-        self.beat("the spline construction")
+        self.beat("Lemma 1: spline accuracy")
         ops = VGroup(*[chip(tex, size=56, pad=0.6, height=1.25, math=True)
                        for tex in (r"\times", r"\div")]).arrange(RIGHT, buff=0.45)
         ops.move_to([-4.65, 0.75, 0])
@@ -187,10 +176,10 @@ class Main(NarratedScene):
             "Exact weights that do this certainly exist, and the map from probe readings "
             "to those weights is continuous. So a decoder built from any standard "
             "activation, like sigmoid, hyperbolic tangent, GELU, or SiLU, can approximate "
-            "that map, and a second theorem at the end of this section turns that into a "
-            "guarantee. But to make every error constant explicit, we first build the "
-            "decoder from ReLU units, which approximate multiplication and division by "
-            "piecing together straight lines."
+            "that map, which is exactly what the second corollary guarantees. But to "
+            "make every error constant explicit, we build this decoder from ReLU units, "
+            "which approximate multiplication and division by piecing together straight "
+            "lines."
         ) as v:
             self.play(FadeIn(ops, shift=UP * 0.15), FadeIn(ops_lab), run_time=0.9)
             v.until("is continuous")
@@ -206,7 +195,7 @@ class Main(NarratedScene):
                         for part in shape[:2]],
                       *[shape[2].animate.set_opacity(0.45) for shape in cards],
                       any_lab.animate.set_opacity(0.45), run_time=0.7)
-            v.until("we first build the decoder")
+            v.until("we build this decoder")
             self.play(FadeIn(hinge_box), Create(hinge), FadeIn(knee), FadeIn(hinge_name),
                       FadeIn(why, shift=LEFT * 0.12), run_time=1.0)
             v.until("approximate multiplication")
@@ -261,7 +250,7 @@ class Main(NarratedScene):
 
     # --------------------------------------------------------------- the statement
     def statement(self):
-        self.beat("Theorem 1: meta universal approximation on two families")
+        self.beat("Theorem 2: two-probe synthesis with noise")
         head = T("one fixed decoder", size=38).move_to(UP * 2.45)
         every = VGroup(*[chip(text, color=C_DIM, size=28, pad=0.6, height=0.8)
                          for text in ("every subject", "every request", "every input")])
@@ -444,7 +433,7 @@ class Main(NarratedScene):
 
     # --------------------------------------------------------------- order of choice
     def order(self):
-        self.beat("Corollary 1: one mesh for every subject and request")
+        self.beat("Corollary 4: one mesh for all")
         cols = (-3.9, 0.0, 4.1)
         heads = VGroup(*[T(text, size=24, color=GREY_C).move_to([x, 2.35, 0])
                          for x, text in zip(cols, ("chosen first", "fixed next",
@@ -463,6 +452,10 @@ class Main(NarratedScene):
                       "classical")
         meta = row(-0.55, (("accuracy", C_OK), ("decoder", C_W),
                            ("every subject and request", WHITE)), "one level up")
+        mesh = lines([r"with exact readings, any mesh $m>\max(1,\ 5/\varepsilon)$",
+                      r"gives error below $\varepsilon$ on both families"], size=24,
+                     color=C_DIM)
+        mesh.move_to([0, -2.2, 0])
         with self.voice(
             "Pay close attention to the order of choices here. You pick your target "
             "accuracy first, and that locks in one fixed decoder. Only afterward do the "
@@ -479,7 +472,7 @@ class Main(NarratedScene):
             self.play(FadeIn(heads[2]), GrowArrow(meta[1][1]),
                       FadeIn(meta[0][2], shift=UP * 0.12), run_time=0.8)
             v.until("It's the exact same")
-            self.play(FadeIn(classic, shift=DOWN * 0.15), run_time=1.0)
+            self.play(FadeIn(classic, shift=DOWN * 0.15), FadeIn(mesh), run_time=1.0)
         self.wait(0.3)
         self.wipe()
 
@@ -531,159 +524,5 @@ class Main(NarratedScene):
         ) as v:
             v.until("Choose the identity")
             self.play(FadeIn(rows[2], shift=LEFT * 0.15), run_time=0.8)
-        self.wait(0.3)
-        self.wipe()
-
-    # ------------------------------------------------------------ the second theorem
-    def other_activations(self):
-        self.beat("Theorem 2: activation-agnostic pullback synthesis")
-        head = T("the same guarantee, beyond ReLU", size=36).move_to(UP * 2.55)
-        claim = T("one fixed decoder, within any tolerance, for every subject and request",
-                  size=28).move_to(UP * 1.6)
-        claim_box = boxed(claim, buff=0.22)
-        texts = (["the right weights change continuously", "with the readings and the request",
-                  "(over a compact range)"],
-                 ["the receiver is stable: a small change", "in weights is a small change",
-                  "in behavior"],
-                 ["the decoder family can approximate", "any continuous map"])
-        needs = VGroup()
-        for x, rows in zip((-4.55, 0.0, 4.55), texts):
-            box = card(4.3, 1.45, color=C_OK, stroke=2).move_to([x, -0.05, 0])
-            needs.add(VGroup(box, lines(rows, size=22, color=WHITE, buff=0.1).move_to(box)))
-        needs_lab = T("it needs", size=24, color=C_OK).next_to(needs, UP, buff=0.14,
-                                                               aligned_edge=LEFT)
-        cards = activation_cards((1.35, 2.95, 4.55, 6.15), -1.85, width=1.4, height=1.15)
-        source = lines(["classical universal approximation", "supplies such decoder families"],
-                       size=24, edge=RIGHT).next_to(cards, LEFT, buff=0.45)
-        trade = VGroup(
-            T("Theorem 1, ReLU: weights and error rate in closed form", size=24, color=C_W),
-            T("Theorem 2: a decoder exists", size=24)).arrange(RIGHT, buff=0.9)
-        trade.move_to([0, -3.4, 0])
-
-        with self.voice(
-            "And none of this is tied to ReLU. A second theorem gives the same guarantee "
-            "for other activations: one fixed decoder, within any tolerance you choose, "
-            "for every subject and every request at once."
-        ) as v:
-            self.play(FadeIn(head, shift=UP * 0.15), run_time=0.8)
-            v.until("one fixed decoder")
-            self.play(FadeIn(claim), Create(claim_box), run_time=1.1)
-
-        with self.voice(
-            "It asks for three things. The right weights must change continuously with "
-            "the probe readings and the request. The receiving network must be stable, so "
-            "that a small change in weights is a small change in behavior. And the decoder "
-            "family must be able to approximate any continuous map, which classical "
-            "universal approximation provides for sigmoid, hyperbolic tangent, SiLU, and "
-            "GELU networks."
-        ) as v:
-            self.play(FadeIn(needs_lab), run_time=0.5)
-            for cue, need in zip(("The right weights must", "The receiving network must",
-                                  "And the decoder family"), needs, strict=True):
-                v.until(cue)
-                self.play(FadeIn(need, shift=UP * 0.12), run_time=0.8)
-            v.until("which classical universal")
-            self.play(FadeIn(source), run_time=0.6)
-            self.play(LaggedStart(*[FadeIn(shape, shift=UP * 0.1) for shape in cards],
-                                  lag_ratio=0.4), run_time=2.0)
-
-        with self.voice(
-            "The trade-off: ReLU gave us the decoder's weights and its error rate in "
-            "closed form, while this theorem, machine-checked like the first, guarantees "
-            "that such a decoder exists."
-        ) as v:
-            self.play(FadeIn(trade[0], shift=UP * 0.1), run_time=0.8)
-            v.until("while this theorem")
-            self.play(FadeIn(trade[1], shift=UP * 0.1), run_time=0.8)
-        self.wait(0.3)
-        self.wipe()
-
-    # ---------------------------------------------------------- the second corollary
-    def smooth_units(self):
-        self.beat("Corollary 2: two probes for three smooth receivers")
-        a, b = ValueTracker(1.2), ValueTracker(0.8)
-        wide, tall, reach = 3.3, 1.4, (-2.5, 2.5)
-        head = T("two probe activations recover both weights", size=36).move_to(UP * 2.6)
-        truth = VGroup(T(r"one unit $a\,\sigma(bx)$ with amplitude $a=$", size=28),
-                       live_number(a.get_value, size=34),
-                       T("and stretch $b=$", size=28), live_number(b.get_value, size=34))
-        truth.arrange(RIGHT, buff=0.14).move_to(UP * 1.85)
-
-        def panel(x: float, name, act, inputs, recover, heights, need):
-            mid = np.array([x, -0.2, 0.0])
-            box = card(4.2, 3.0).move_to([x, -0.45, 0])
-
-            def spot(at: float, value: float) -> np.ndarray:
-                return mid + np.array([wide * ((at - reach[0]) / (reach[1] - reach[0]) - 0.5),
-                                       tall * ((value - heights[0]) / (heights[1] - heights[0])
-                                               - 0.5), 0.0])
-
-            def unit(at):
-                return scaled_unit(act, a.get_value(), b.get_value(), at)
-
-            def readings() -> list[float]:
-                return [float(unit(at)) for at in inputs]
-
-            title = VGroup(T(name, size=26),
-                           T(f"probes at ${inputs[0]:g}$ and ${inputs[1]:g}$", size=22,
-                             color=C_S)).arrange(RIGHT, buff=0.3)
-            title.move_to(box.get_top() + DOWN * 0.3)
-            cross = VGroup(Line(spot(reach[0], 0), spot(reach[1], 0)),
-                           Line(spot(0, heights[0]), spot(0, heights[1])))
-            cross.set_stroke(GREY_D, 1.5)
-            curve = always_redraw(lambda: mini_curve(unit, wide, tall, x_range=reach,
-                                                     y_range=heights, stroke=4).shift(mid))
-            marks = always_redraw(lambda: VGroup(*[
-                VGroup(Line(spot(at, 0), spot(at, value), color=C_S, stroke_width=2.5),
-                       Dot(spot(at, value), radius=0.08, color=C_S))
-                for at, value in zip(inputs, readings())]))
-            got = VGroup(T("recovered", size=22, color=C_DIM), *[
-                VGroup(M(f"{name}=", size=30, color=C_S),
-                       live_number(lambda k=k: recover(*readings())[k], size=30,
-                                   color=C_S)).arrange(RIGHT, buff=0.1)
-                for k, name in enumerate("ab")])
-            got.arrange(RIGHT, buff=0.3).move_to(box.get_bottom() + UP * 0.32)
-            needs = T(need, size=24, color=C_OK).next_to(box, DOWN, buff=0.2)
-            return VGroup(box, title, cross, curve), VGroup(marks, got), needs
-
-        panels = [panel(x, *unit) for x, unit in zip((-4.55, 0.0, 4.55), UNITS, strict=True)]
-        proof = VGroup(T(r"$\checkmark$", size=30, color=C_OK),
-                       T("recovery formulas machine-checked in Lean 4", size=24, color=C_DIM))
-        proof.arrange(RIGHT, buff=0.2).move_to([0, -3.5, 0])
-
-        with self.voice(
-            "We also check it on three smooth units, each with two weights, an amplitude "
-            "and a stretch, built on hyperbolic tangent, SiLU, and GELU. In every case, "
-            "two probe activations recover both weights exactly, by a formula you can "
-            "write down."
-        ) as v:
-            self.play(FadeIn(truth), run_time=0.8)
-            for cue, (frame, _, _) in zip(("built on hyperbolic", "SiLU", "and GELU"), panels,
-                                          strict=True):
-                v.until(cue)
-                self.play(FadeIn(frame), run_time=0.6)
-            v.until("In every case")
-            self.play(FadeIn(head, shift=UP * 0.15),
-                      *[FadeIn(found) for _, found, _ in panels], run_time=0.9)
-            for aa, bb in ((0.7, 1.4), (1.6, 0.5)):
-                self.play(a.animate.set_value(aa), b.animate.set_value(bb), run_time=1.6)
-
-        with self.voice(
-            "The fine print is short. For hyperbolic tangent, both weights must be "
-            "positive, which picks one side of the sign symmetry from section two. For "
-            "SiLU and GELU, neither weight can be zero. These recovery formulas are "
-            "machine-checked too."
-        ) as v:
-            v.until("both weights must be")
-            self.play(FadeIn(panels[0][2], shift=UP * 0.1), run_time=0.7)
-            self.play(a.animate.set_value(1.2), b.animate.set_value(0.8), run_time=1.6)
-            v.until("For SiLU and GELU")
-            self.play(FadeIn(panels[1][2], shift=UP * 0.1),
-                      FadeIn(panels[2][2], shift=UP * 0.1), run_time=0.7)
-            v.until("These recovery formulas")
-            self.play(FadeIn(proof, shift=UP * 0.1), run_time=0.7)
-        for frame, found, _ in panels:
-            for sub in (*frame.get_family(), *found.get_family(), *truth.get_family()):
-                sub.clear_updaters()
-        self.wait(0.3)
+        self.wait(0.4)
         self.leave()

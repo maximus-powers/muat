@@ -8,12 +8,12 @@ Volume; the scenes are then timed to those recordings and mixed with ffmpeg.
 
 Usage (from the directory containing this file):
     modal run render_app.py --selfcheck
-    modal run render_app.py --parts paper1_2_weights --quality l
+    modal run render_app.py --parts paper1_2a_fibers --quality l
     modal run render_app.py --quality h --fetch --check
     modal run render_app.py --sections 3,4.2 --quality h
     modal run render_app.py --say "One line to audition.|And a second one."
 
-Without `--parts`, the eight parts render in parallel and are joined into `paper1.mp4`
+Without `--parts`, the eleven parts render in parallel and are joined into `paper1.mp4`
 with captions and a chapter list. Every part is also a video of its own with its own
 captions, `<part>.mp4` and `<part>.vtt`. `--sections` names parts by the paper's section
 numbers, renders only those and joins the film again from the parts already on the
@@ -43,21 +43,24 @@ VOICES = (*ORPHEUS_VOICES, *KOKORO_VOICES)   # the first is used
 ORPHEUS_REPO = "unsloth/orpheus-3b-0.1-ft-GGUF"
 ORPHEUS_FILE = "orpheus-3b-0.1-ft-Q8_0.gguf"
 ORPHEUS_CODEC = "hubertsiuzdak/snac_24khz"
+PHONE_MODEL = "facebook/wav2vec2-lv-60-espeak-cv-ft"   # writes speech out as phonemes
 SPEECH_CPU = 16
 SPEECH_BATCH = 5   # narration lines recorded by one container
 
 # Parts of the film in running order: scene file, the paper's section number, and the
 # title used for the chapter list.
 PARTS = (
-    ("paper1_1_idea", "1", "Introduction: lifting universal approximation one level higher"),
-    ("paper1_2_weights", "2.1", "Why raw weights mislead"),
-    ("paper1_3_probes", "2.2", "What external probes can see"),
-    ("paper1_4_theorem", "3",
-     "Constructive weight synthesis: a meta universal approximation theorem"),
-    ("paper1_5_stability", "4.1", "Quantization and protected sequential edits"),
-    ("paper1_6_subspace", "4.2", "Behavioral complexity, subspaces, and scaling ratios"),
-    ("paper1_7_limits", "4.3", "Sharp obstructions and necessity of the hypotheses"),
-    ("paper1_8_outlook", "5", "Related literature and outlook"),
+    ("paper1_1_question", "1", "From observations to weights"),
+    ("paper1_2a_fibers", "2.1", "External probes and realization fibers"),
+    ("paper1_2b_resolution", "2.2", "Resolution of a fixed observation"),
+    ("paper1_3a_compact", "3.1", "A common panel and feature bank"),
+    ("paper1_3b_receivers", "3.2", "Weight selection for a prescribed receiver"),
+    ("paper1_3c_two_probe", "3.3", "Two-probe ReLU synthesis with noise"),
+    ("paper1_4a_selection", "4.1", "What survives perfect identification?"),
+    ("paper1_4b_noise", "4.2", "What does noise cost?"),
+    ("paper1_4c_recovery", "4.3", "When is a small receiver enough?"),
+    ("paper1_4d_resources", "4.4", "Which resources are necessary, and which suffice?"),
+    ("paper1_5_outlook", "5", "Related literature and outlook"),
 )
 
 app = modal.App("paper1-film")
@@ -108,6 +111,14 @@ def _warm_speech(repo: str, file: str, codec: str) -> None:
     WhisperModel("small.en", device="cpu", compute_type="int8")
 
 
+def _warm_phones(name: str) -> None:
+    """Bake the phoneme recognizer into the image."""
+    from transformers import AutoModelForCTC, AutoProcessor
+
+    AutoProcessor.from_pretrained(name)
+    AutoModelForCTC.from_pretrained(name)
+
+
 speech_image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("build-essential", "cmake", "git", "ffmpeg")
@@ -116,6 +127,10 @@ speech_image = (
                  extra_index_url="https://abetlen.github.io/llama-cpp-python/whl/cpu")
     .pip_install("snac", "soundfile", "numpy", "scipy", "huggingface_hub", "faster-whisper")
     .run_function(_warm_speech, args=(ORPHEUS_REPO, ORPHEUS_FILE, ORPHEUS_CODEC))
+    # The phoneme recognizer that checks how the words listed in SOUNDS were said.
+    .apt_install("espeak-ng")
+    .pip_install("transformers==4.46.3", "phonemizer==3.3.0")
+    .run_function(_warm_phones, args=(PHONE_MODEL,))
     .env({"PYTHONPATH": SCENES_REMOTE})
     .add_local_dir(str(HERE / "scenes"), SCENES_REMOTE, ignore=["__pycache__"])
 )
@@ -243,11 +258,12 @@ def speak(texts: list[str], voice: str, redo: bool = False) -> list[dict]:
     import soundfile as sf
     from huggingface_hub import hf_hub_download
     from paper1_speech import SAMPLE_RATE as rate
-    from paper1_speech import Listener, Orpheus, cache_key, read_line
+    from paper1_speech import Listener, Orpheus, Phones, cache_key, read_line
 
     cache = Path("/vol/tts")
     cache.mkdir(parents=True, exist_ok=True)
     engine = listener = None
+    phones = Phones(PHONE_MODEL)
     reports = []
     for text in texts:
         key = cache_key(text, voice)
@@ -258,7 +274,7 @@ def speak(texts: list[str], voice: str, redo: bool = False) -> list[dict]:
         if engine is None:
             model = hf_hub_download(ORPHEUS_REPO, ORPHEUS_FILE)
             engine, listener = Orpheus(model, ORPHEUS_CODEC, SPEECH_CPU), Listener()
-        pcm, pieces = read_line(engine, listener, text, voice)
+        pcm, pieces = read_line(engine, listener, text, voice, phones=phones)
         tmp = cache / f"{key}.tmp.wav"
         sf.write(tmp, pcm, rate, subtype="PCM_16")
         tmp.replace(wav)
@@ -434,9 +450,11 @@ def selfcheck_remote() -> str:
 def _print_speech(name: str, report: list[dict], every: bool = False) -> None:
     """One line per recorded part, its pace, then each piece Whisper heard differently."""
     pieces = [p for line in report for p in line["pieces"]]
-    off = [p for p in pieces if p["match"] < 1.0]
+    off = [p for p in pieces if p["match"] < 1.0 or p.get("sounds")]
     print(f"-- speech {name}: {len(report)} lines, {sum(r['seconds'] for r in report):.1f}s, "
-          f"{len(pieces)} pieces, {len(off)} not heard word for word")
+          f"{len(pieces)} pieces, {sum(p['match'] < 1.0 for p in pieces)} not heard word for "
+          f"word, {sum(bool(p.get('sounds')) for p in pieces)} with a listed word that "
+          "sounds different")
     kept = sorted(p["pace"] for p in pieces if "pace" in p)
     if kept:
         first = sorted(p["first_pace"] for p in pieces if "first_pace" in p)
@@ -448,6 +466,8 @@ def _print_speech(name: str, report: list[dict], every: bool = False) -> None:
         print(f"     match {p['match']} on take {p['take']}, pace {p.get('pace', '-')}, pauses "
               f"{p.get('pauses', '-')}: {p['text']!r}\n"
               f"       heard {p['heard']!r} {p['diffs']}")
+        if p.get("phones"):
+            print(f"       sounds {p['phones']!r}, not as listed: {p['sounds'] or 'none'}")
 
 
 def _speak_all(scripts: list[list[str]], voice: str, redo: bool,

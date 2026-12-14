@@ -1,22 +1,33 @@
-"""Section 1: lifting universal approximation one level higher.
+"""Section 1: from observations to weights.
 
-Source: the introduction and Figure 1 of the paper. The opening builds the grid of
-Figure 1 one cell at a time (`paper1_grid.py`). The upper row is category theory and
-the lower row is neural networks. The left column is a function and the network that
-approximates it. The right column is the Yoneda lemma and, below it, the paper's
-theorem. Both cells of the right column are squares: a direct map along the top, and
-a detour through the probes that comes back to the same corner. In the paper's cell
-the detour is two evaluations of a subject and one fixed decoder, and it closes within
-a tolerance. That last cell is then opened up into the picture of a subject network, a
-decoder and a new network, and the classical recipe
+Source: the section "From Observations to Weights" and Figure 1 of the paper. The
+opening builds the grid of Figure 1 one cell at a time (`paper1_grid.py`). The upper
+row is category theory and the lower row is neural networks. The left column is a
+function and the network that approximates it. The right column is the Yoneda lemma
+and, below it, the two-probe construction of Theorem 2. Both cells of the right column
+are squares: a direct map along the top, and a detour through the probes that comes
+back to the same corner. In the paper's cell the detour is two evaluations of a
+subject, a request and one fixed decoder, and it closes within a tolerance. That last
+cell is then opened up into the picture of a subject network, a decoder and a new
+network: the encoder-decoder hypernetwork of the paper, with the fixed probes as the
+encoder, and a functional autoencoder for the identity request. The classical recipe
 (a target function, then weights, then every input) is set next to the same recipe one
-level up. The network cards are schematic.
+level up, and the five views of the paper's table close the part. The network cards
+are schematic.
 """
 from paper1_grid import *
 from paper1_kit import *
 
 PROBES = (0.3, 0.8)                              # two evaluations, as in the theorem
 Y_STAGE = -0.55                                  # the row of the opened lower right cell
+# The table of views in the paper: the view, its question, and where it is answered.
+VIEWS = (
+    ("category theory", "which maps do restricted probes tell apart?", "2.1"),
+    ("inverse conditioning", "how much ambiguity is left at fixed readings?", "2.2"),
+    ("approximation theory", "when does one decoder suffice?", "3"),
+    ("weight selection", "can the weights be chosen in a prescribed receiver?", "4.1"),
+    ("information and dimension", "how many bits, features and gates are needed?", "4.4"),
+)
 
 
 def target(x):
@@ -103,6 +114,7 @@ class Main(NarratedScene):
         self.one_level_up()
         self.two_rows()
         self.capabilities()
+        self.views()
 
     # ------------------------------------------------------ Figure 1, cell by cell
     def grid(self):
@@ -158,6 +170,8 @@ class Main(NarratedScene):
             extra = [FadeIn(sq.bars[1])] if sq.bars else []
             if "mid" in sq.words:
                 extra.append(FadeIn(sq.words["mid"]))
+            if "ask" in sq.words:
+                extra.append(FadeIn(sq.words["ask"]))
             self.play(GrowArrow(sq.across), enter, FadeIn(sq.words["across"]), *extra,
                       run_time=run_time)
 
@@ -258,17 +272,18 @@ class Main(NarratedScene):
             self.play(pulse(tr.view, 1.15), pulse(tr.obj, 1.15), run_time=1.0)
 
         with self.voice(
-            "That brings us to the missing corner in the bottom right: the exact same "
-            "square for neural networks, using just two probes instead of all of them. Our "
-            "paper proves a first concrete case for two small families of networks, where "
-            "every network is determined by just two numbers. Send in two probe inputs, "
-            "and the network's activations hand you those two numbers directly, without "
-            "ever peeking at its weights. Now fix a target map that sends each network in "
-            "the family to another one. For any tolerance you choose, a single fixed "
-            "decoder network reads those two probe activations and writes out brand-new "
-            "weights, and the resulting network stays within tolerance of the target for "
-            "every subject and every input. The square closes up to your tolerance, giving "
-            "us a meta universal approximation theorem."
+            "That brings us to the missing corner in the bottom right: the same square "
+            "for neural networks, with finitely many probes instead of all of them. The "
+            "paper proves it for whole compact families of functions, and the figure shows "
+            "its most concrete case, where every network in a small family is determined "
+            "by just two numbers. Send in two probe inputs, and the network's activations "
+            "hand you those two numbers directly, without ever peeking at its weights. Now "
+            "fix a target map that sends each network in the family to another one, "
+            "chosen by a request. For any tolerance you choose, a single fixed decoder "
+            "network reads those two probe activations and writes out brand-new weights, "
+            "and the resulting network stays within tolerance of the target for every "
+            "subject and every input. The square closes up to your tolerance: a meta "
+            "universal approximation theorem."
         ) as v:
             self.play(dim((0, 1)), gap.animate.set_stroke(C_S, 4),
                       Indicate(ask, color=C_S, scale_factor=1.3), run_time=0.9)
@@ -276,7 +291,7 @@ class Main(NarratedScene):
             frames[1, 1] = cell_frame(1, 1, color=C_W, stroke=3)
             self.play(FadeOut(ask), FadeOut(gap), FadeIn(frames[1, 1]), FadeIn(down[1]),
                       run_time=0.8)
-            v.until("Our paper proves")
+            v.until("The paper proves")
             self.play(FadeIn(head[1, 1][1]), run_time=0.6)
             v.until("where every network")
             thing(br, bl.box, run_time=1.0)
@@ -293,7 +308,7 @@ class Main(NarratedScene):
             detour(br, tr.mid)
             v.until("the resulting network stays")
             close(br)
-            v.until("us a meta universal")
+            v.until("a meta universal")
             self.play(Write(head[1, 1][0]), run_time=1.2)
         self.wait(0.6)
 
@@ -405,10 +420,38 @@ class Main(NarratedScene):
             v.until("its entire window")
             self.play(FadeTransform(st.view, read), run_time=0.8)
             self.play(Indicate(bars, color=C_S, scale_factor=1.15), run_time=0.9)
+
+        self.beat("an encoder-decoder hypernetwork")
+        y_span = y0 - 2.05
+
+        def span(x0, x1, color, text):
+            rule = Line([x0, y_span, 0], [x1, y_span, 0], color=color, stroke_width=3)
+            ends = VGroup(*[Line([x, y_span, 0], [x, y_span + 0.14, 0], color=color,
+                                 stroke_width=3) for x in (x0, x1)])
+            return VGroup(rule, ends, T(text, size=24, color=color).next_to(rule, DOWN, buff=0.14))
+
+        encoder = span(-6.7, -1.75, C_S, "encoder: the fixed probes")
+        decoder = span(-0.6, 6.7, C_W, "decoder: from readings and a request to weights")
+        auto = T("identity request: a functional autoencoder, which rebuilds the behavior",
+                 size=24).move_to([0, y_span - 1.0, 0])
+        with self.voice(
+            "In machine learning terms, this is an encoder-decoder hypernetwork. The fixed "
+            "probes are the encoder, turning a whole network into a short list of "
+            "readings, and the decoder turns those readings into weights. Ask it for the "
+            "identity, and you get an autoencoder for functions: it rebuilds the behavior, "
+            "even when many different weights would realize it."
+        ) as v:
+            v.until("The fixed probes are")
+            self.play(FadeIn(encoder, shift=UP * 0.1), run_time=0.8)
+            v.until("and the decoder turns")
+            self.play(FadeIn(decoder, shift=UP * 0.1), run_time=0.8)
+            v.until("Ask it for the identity")
+            self.play(FadeIn(auto, shift=UP * 0.1), run_time=0.8)
         self.wipe(*self.strip.parts())
 
     # ------------------------------------------------- the recipe, wrapped once more
     def two_rows(self):
+        self.beat("the classical recipe, one level up")
         xs, y1, y2 = (-5.45, -2.6, 3.2), 2.0, -1.3
         row1 = recipe_row(xs=xs, y=y1)
         tag1 = T("classical", size=24, color=GREY_C).move_to([xs[0], y1 + 1.12, 0])
@@ -470,9 +513,9 @@ class Main(NarratedScene):
                       TransformFromCopy(row1[0][2], inner[2]), run_time=1.0)
 
         with self.voice(
-            "Our paper proves that this actually works, establishing a full theorem of "
-            "this exact shape for two concrete families of networks, along with the "
-            "operating laws that govern it."
+            "The paper proves that this works: first for every compact family of "
+            "functions, then by hand with two probes and every constant explicit, and it "
+            "maps the limits and the costs that govern both."
         ) as v:
             v.until("proves that")
             self.play(Write(title), run_time=1.6)
@@ -554,19 +597,58 @@ class Main(NarratedScene):
             v.until("And it can change")
             self.play(FadeIn(edit, shift=UP * 0.15), run_time=0.9)
 
+        self.wait(0.3)
+        self.wipe()
+
+    # ------------------------------------------------------- five views of one question
+    def views(self):
+        self.beat("five views of one question")
+        ask = lines(["which evaluations of an unknown function suffice to synthesize weights",
+                     "for a prescribed transformation of it?"], size=30, color=WHITE)
+        ask.move_to([0, 2.35, 0])
+        table = VGroup()
+        for k, (view_name, question, where) in enumerate(VIEWS):
+            y = 1.05 - 0.78 * k
+            name = T(view_name, size=26, color=C_S).move_to([-6.3, y, 0], aligned_edge=LEFT)
+            what = T(question, size=26).move_to([-2.2, y, 0], aligned_edge=LEFT)
+            tag = T(f"section {where}", size=22, color=ACCENT[where[0]])
+            tag.move_to([6.3, y, 0], aligned_edge=RIGHT)
+            rule = Line([-6.3, y - 0.39, 0], [6.3, y - 0.39, 0], color=GREY_E, stroke_width=1)
+            table.add(VGroup(name, what, tag, rule))
+
+        with self.voice(
+            "The whole paper turns on one question: which evaluations of an unknown "
+            "function are enough to synthesize weights for a prescribed transformation "
+            "of it? It answers from five directions. Category theory says which maps a "
+            "restricted set of probes can tell apart. Inverse conditioning measures how "
+            "much ambiguity is left once the readings are fixed. Approximation theory "
+            "says when one decoder suffices. Weight selection asks whether those weights "
+            "can be chosen in a receiver you were handed. And information theory counts "
+            "the bits, features and gates."
+        ) as v:
+            self.play(FadeIn(ask, shift=UP * 0.12), run_time=0.9)
+            cues = ("Category theory says", "Inverse conditioning measures",
+                    "Approximation theory says", "Weight selection asks",
+                    "And information theory counts")
+            for cue, row in zip(cues, table, strict=True):
+                v.until(cue)
+                self.play(FadeIn(row, shift=UP * 0.1), run_time=0.6)
+        self.wait(0.3)
+        self.wipe()
+
         self.beat("the sections of the paper")
         order = list(SECTIONS)
         tiles = chapter_map("1", y=-0.1)
         with self.voice(
-            "From here, we'll walk through the paper section by section: observing models "
-            "from the outside in section two, proving the synthesis theorem in section "
-            "three, exploring its operating laws in section four, and placing it in the "
-            "broader literature in section five."
+            "From here, we'll walk through the paper section by section: what "
+            "observations determine in section two, synthesizing the receiver in section "
+            "three, limits and costs in section four, and the related literature in "
+            "section five."
         ) as v:
-            self.play(FadeOut(compare), FadeOut(generate), FadeOut(edit),
-                      FadeIn(tiles, scale=1.12), run_time=1.0)
-            for cue, major in (("observing models", "2"), ("proving the synthesis", "3"),
-                               ("exploring its operating", "4"), ("and placing it", "5")):
+            self.play(FadeIn(tiles, scale=1.12), run_time=1.0)
+            for cue, major in (("what observations determine", "2"),
+                               ("synthesizing the receiver", "3"),
+                               ("limits and costs", "4"), ("and the related literature", "5")):
                 v.until(cue)
                 k = order.index(major)
                 self.play(Transform(tiles[k], map_tile(major, "on").move_to(tiles[k])),

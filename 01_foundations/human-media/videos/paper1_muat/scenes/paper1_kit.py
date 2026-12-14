@@ -8,7 +8,7 @@ animations inside the `with` block play while it is spoken. The maths lives in
 The film is grouped the way the paper is. Each of the five sections has an accent
 colour and a background tint of its own, a chapter map opens it, and a running header
 names it for as long as it lasts. Subsections of one section share all three, and the
-header only moves on to the next chip.
+header only moves on to the next chip, which carries a short name of the subsection.
 """
 import contextlib
 import json
@@ -34,25 +34,36 @@ C_DIM = GREY_B      # secondary text
 C_ALT = PURPLE_B    # a second candidate
 C_EDIT = ORANGE     # the request and the edited target
 
-# The sections of the paper: short title and subsections.
+# The sections of the paper: title and subsections.
 SECTIONS = {
-    "1": ("Introduction", ()),
-    "2": ("Observing a model from the outside",
-          (("2.1", "Why raw weights mislead"), ("2.2", "What external probes can see"))),
-    "3": ("Constructive weight synthesis", ()),
-    "4": ("Operating laws",
-          (("4.1", "Quantization and protected sequential edits"),
-           ("4.2", "Behavioral complexity, subspaces, and scaling ratios"),
-           ("4.3", "Sharp obstructions and necessity of the hypotheses"))),
+    "1": ("From observations to weights", ()),
+    "2": ("What observations determine",
+          (("2.1", "External probes and realization fibers"),
+           ("2.2", "Resolution of a fixed observation"))),
+    "3": ("Synthesizing the receiver",
+          (("3.1", "A common panel and feature bank"),
+           ("3.2", "Weight selection for a prescribed receiver"),
+           ("3.3", "Two-probe ReLU synthesis with noise"))),
+    "4": ("Limits and costs",
+          (("4.1", "What survives perfect identification?"),
+           ("4.2", "What does noise cost?"),
+           ("4.3", "When is a small receiver enough?"),
+           ("4.4", "Which resources are necessary, and which suffice?"))),
     "5": ("Related literature and outlook", ()),
 }
 MAP_TITLE = {
-    "1": ("Introduction",),
-    "2": ("Observing a model", "from the outside"),
-    "3": ("Constructive", "weight synthesis"),
-    "4": ("Operating laws",),
+    "1": ("From observations", "to weights"),
+    "2": ("What observations", "determine"),
+    "3": ("Synthesizing", "the receiver"),
+    "4": ("Limits and costs",),
     "5": ("Related literature", "and outlook"),
 }
+# The running header has room for a short name only. The full title of a subsection is
+# shown when it opens.
+CHIP = {"2.1": "Probes and fibers", "2.2": "Resolution", "3.1": "Panel and feature bank",
+        "3.2": "Weight selection", "3.3": "Two-probe ReLU synthesis",
+        "4.1": "Perfect identification", "4.2": "Noise", "4.3": "Small receivers",
+        "4.4": "Resources"}
 # Chrome only: the header, the chapter map and the background. Pale on purpose, so
 # that the colours above keep their meaning.
 ACCENT = {"1": "#9db7d5", "2": "#b9a7e0", "3": "#86cfc4", "4": "#e0b98a", "5": "#a8d19a"}
@@ -238,7 +249,7 @@ class NarratedScene(Scene):
         for code, sub in subs:
             on = code == active
             done = bool(active) and codes.index(code) < codes.index(active)
-            lab = T(f"{code}\\ \\ {sub}" if on else code, size=20,
+            lab = T(f"{code}\\ \\ {CHIP.get(code, sub)}" if on else code, size=20,
                     color=WHITE if on else (accent if done else GREY_C))
             box = RoundedRectangle(width=lab.width + 0.3, height=0.32, corner_radius=0.09,
                                    stroke_color=accent if on else GREY_D, stroke_width=1.5,
@@ -346,7 +357,7 @@ class NarratedScene(Scene):
             label.next_to(self._keep[-1], RIGHT, buff=0.3)
             room = config.frame_width / 2 - 0.26 - label.get_left()[0]
             if label.width > room:
-                label.scale(max(0.78, room / label.width), about_edge=LEFT)
+                label.scale(max(0.62, room / label.width), about_edge=LEFT)
         else:
             label.to_corner(UL, buff=0.26)
         self._beats.append({"t": self.now(), "name": plain or name})

@@ -23,8 +23,8 @@ SENTENCE_GAP = 0.42    # seconds of quiet joined in after a sentence
 CLAUSE_GAP = 0.25      # and after a clause, where a long sentence was split
 
 # Spellings for speech, per speech model: (pattern, replacement). The captions keep
-# the original text. Orpheus reads digits unreliably and needs two surnames spelled
-# the way they sound.
+# the original text. Orpheus reads digits unreliably and needs some names spelled the
+# way they sound.
 KOKORO_SAY: list[tuple[str, str]] = [(r"\bReLU\b", "[ReLU](/ɹˈɛlu/)")]
 ORPHEUS_SAY: list[tuple[str, str]] = [
     (r"\b1989\b", "nineteen eighty-nine"),
@@ -33,18 +33,34 @@ ORPHEUS_SAY: list[tuple[str, str]] = [
     (r"\b1973\b", "nineteen seventy-three"),
     (r"\bYoneda\b", "Yo-neh-da"),
     (r"\bLawvere\b", "Law-veer"),
+    (r"\bCybenko\b", "Cy-benko"),
+    # Written as acronyms, these two come out garbled. Written like this they are read
+    # as two syllables each, most of the time with the sounds listed in SOUNDS.
+    (r"\bSiLU\b", "Sill-oo"),
+    (r"\bGELU\b", "Jell-oo"),
+    # Written in three parts, so that the letter in the middle is said.
+    (r"\bDeepONet\b", "Deep-O-Net"),
 ]
 # How Whisper writes a name it does not know when the name is said correctly, and
 # two spellings that are the same word.
 HEARD_AS = {"lavere": "lawvere", "laavere": "lawvere", "sibenko": "cybenko",
-            "cibenko": "cybenko", "hornick": "hornik", "kaylee": "cayley",
+            "cibenko": "cybenko", "sybenko": "cybenko", "hornick": "hornik",
+            "kaylee": "cayley",
             "afterwards": "afterward", "towards": "toward", "analog": "analogue"}
 # Yoneda as Whisper hears it: one word or three, with any of several vowels, and run
-# together with the word that follows.
+# together with the word that follows. Then SiLU and GELU, which it writes in one
+# piece or two, with a c, a j or a doubled l.
 HEARD_LIKE: list[tuple[str, str]] = [
     (r"\byona\s+dilemma\b", "yoneda lemma"),
     (r"\byo[\s-]*n[aeiouy]{1,2}h?[\s-]*d[aeiou]h?(?=(?:'?s)?\b)", "yoneda"),
+    (r"\b[sc]ill?[\s-]*(?:oo|u)\b", "silu"),
+    (r"\b[jg]ell?[\s-]*(?:oo|u)\b", "gelu"),
 ]
+# Words the voice says in more than one way from one reading to the next, and the
+# sounds a reading of each must have: phonemes as the recognizer of `Phones` writes
+# them, without the spaces. Whisper cannot tell these readings apart, because it writes
+# a name the way it expects to see it spelled.
+SOUNDS: dict[str, str] = {"SiLU": "sɪluː", "GELU": "dʒɛluː", "Cybenko": "saɪb"}
 
 
 def is_kokoro(voice: str) -> bool:
@@ -62,6 +78,17 @@ def cache_key(text: str, voice: str, speed: float = 1.0) -> str:
     """Name of the cached recording of one narration line."""
     said = f"{voice}|{speed}|{RECIPE}|{spoken(text, voice)}"
     return hashlib.sha1(said.encode()).hexdigest()[:20]
+
+
+def listed(script: str) -> list[str]:
+    """The words of `script` whose sounds are checked."""
+    return [word for word in SOUNDS if re.search(rf"\b{word}\b", script)]
+
+
+def unheard(script: str, phones: str) -> list[str]:
+    """The listed words of `script` whose sounds are missing from a phoneme transcript."""
+    run = phones.replace(" ", "")
+    return [word for word in listed(script) if SOUNDS[word] not in run]
 
 
 SPOKEN_BY = ("voice", "enter_section", "next_subsection")
@@ -149,6 +176,9 @@ def words(text: str) -> list[str]:
     text = text.lower()
     for pattern, replacement in HEARD_LIKE:
         text = re.sub(pattern, replacement, text)
+    # "4.1" is said "four point one", and "m-1" is said "m minus one".
+    text = re.sub(r"(\d)\.(\d)", r"\1 point \2", text)
+    text = re.sub(r"(?<=[a-z0-9])-(?=\d)", " minus ", text)
     text = re.sub(r"(\d),(\d{3})", r"\1\2", text.replace("-", " ").replace("%", " percent"))
     out: list[str] = []
     for token in re.findall(r"[a-z']+|\d+", text):
@@ -397,17 +427,43 @@ class Listener:
         return " ".join(s.text.strip() for s in segments)
 
 
+class Phones:
+    """A phoneme recognizer, used to check how a word listed in SOUNDS was said. The
+    model is loaded when the first such word comes up."""
+
+    def __init__(self, name: str):
+        self.name, self.loaded = name, None
+
+    def hear(self, pcm, rate: int) -> str:
+        import torch
+        from scipy.signal import resample_poly
+        from transformers import AutoModelForCTC, AutoProcessor
+
+        if self.loaded is None:
+            self.loaded = (AutoProcessor.from_pretrained(self.name),
+                           AutoModelForCTC.from_pretrained(self.name).eval())
+        processor, model = self.loaded
+        wide = resample_poly(pcm, 16_000, rate).astype("float32")
+        values = processor(wide, sampling_rate=16_000, return_tensors="pt").input_values
+        with torch.inference_mode():
+            ids = model(values).logits.argmax(-1)
+        return processor.batch_decode(ids)[0]
+
+
 def read_line(engine: Orpheus, listener: Listener, text: str, voice: str,
-              takes: int = TAKES) -> tuple:
+              takes: int = TAKES, phones: Phones | None = None) -> tuple:
     """Speak one narration line piece by piece.
 
     A piece is read until Whisper hears the script word for word at a pace within
-    PACE_BAND of PACE, up to `takes` readings. Otherwise the reading kept is the one
-    closest to the script and, among equals, closest to PACE. Each piece is brought to
-    the same loudness before the pieces are joined.
+    PACE_BAND of PACE, up to `takes` readings. With `phones`, a piece that contains a
+    word listed in SOUNDS must also have that word's sounds. Otherwise the reading kept
+    is the one closest to the script, then one with the listed sounds, then the one
+    closest to PACE. Each piece is brought to the same loudness before the pieces are
+    joined.
 
     Returns (48 kHz samples, report). The report lists every piece with the reading
-    kept, its pace, what was heard and where it differs from the script."""
+    kept, its pace, what was heard, where it differs from the script and the listed
+    words whose sounds were not heard."""
     import numpy as np
     from scipy.signal import resample_poly
 
@@ -424,15 +480,19 @@ def read_line(engine: Orpheus, listener: Listener, text: str, voice: str,
             pcm = tightened(trim(pcm, MODEL_RATE), MODEL_RATE)
             heard = listener.hear(pcm, MODEL_RATE)
             ratio, diffs = compare(script, heard)
+            said = phones.hear(pcm, MODEL_RATE) if phones and listed(script) else ""
+            wrong = unheard(script, said) if said else []
             speed = pace(piece, pcm, MODEL_RATE)
             off = abs(speed / PACE - 1)
             first = speed if first is None else first
-            if best is None or (ratio, -off) > (best["match"], -best["off"]):
+            rank = (ratio, not wrong, -off)
+            if best is None or rank > (best["match"], not best["sounds"], -best["off"]):
                 best = {"piece": n, "text": script, "take": attempt, "match": ratio,
-                        "heard": heard, "diffs": diffs, "pace": round(speed, 2),
-                        "off": off, "seconds": round(len(pcm) / MODEL_RATE, 2),
+                        "heard": heard, "diffs": diffs, "sounds": wrong, "phones": said,
+                        "pace": round(speed, 2), "off": off,
+                        "seconds": round(len(pcm) / MODEL_RATE, 2),
                         "pauses": pauses(pcm, MODEL_RATE), "pcm": pcm}
-            if ratio == 1.0 and off <= PACE_BAND:
+            if ratio == 1.0 and off <= PACE_BAND and not wrong:
                 break
         if best is None:
             raise RuntimeError(f"no usable reading of: {piece}")

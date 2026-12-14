@@ -1,21 +1,33 @@
-"""Section 2.2: what external probes can see.
+"""Section 2.2: resolution of a fixed observation.
 
-Source: the subsection "What External Probes Can See". The paragraph "From all
-observations to a finite panel": Cayley, Yoneda and Lawvere each identify a thing by
-its complete profile of responses, and Proposition (resolution of a distance panel)
-prices a finite panel: two points with equal readings at a landmark within h of one
-of them are at most 2h apart, and the points -h and h with the landmark 0 attain it.
-Proposition (coverage and ambiguity): two functions with slope at most L that agree
-within e at every probe differ by at most e + 2Lh, where h is the largest distance
-from an input to its nearest probe. Then two of the paper's examples of what probes
-miss: a value at a point that was not queried, and probes that lie on one line.
+Source: the subsection "Resolution of a fixed observation". Proposition 1 (resolution
+of a distance panel): with a landmark within h and readings that differ by at most
+delta, two points are at most delta + 2h apart, and the points -h and h with the
+landmark 0 show that the coefficient of h is sharp. Proposition 2 (coverage and
+ambiguity): two functions with slope at most L that agree within e at every probe
+differ by at most e + 2Lh, where h is the largest distance from an input to its
+nearest probe. Two of the paper's delimiting examples follow: a value at a point that
+was not queried, and probes that lie on one line.
 
-The subject curve is an arbitrary function chosen to respect the slope limit.
+The paragraph "Extremal extensions from finite readings": the McShane and Whitney
+formulas l(a) = max_p {s_p - L d(p, a)} and u(a) = min_p {s_p + L d(p, a)} are the left
+and right adjoints to restriction, the values of the admissible extensions at a form
+exactly [l(a), u(a)], and the minimax prediction is the midpoint with error half the
+width. The picture is the paper's example on [0, 2] with readings 0 and 1 and L = 1:
+at the input 1 the interval is [0, 1]. Propositions 3 and 4 (the sharp
+fixed-observation criterion): uniform error below eps is attainable with a finite
+bank and one decoder exactly when targets with equal observations are less than
+2 eps apart, so the infimum is half the largest target diameter in an observation
+fiber.
+
+The subject curve of the coverage scene is an arbitrary function chosen to respect the
+slope limit. The two target curves of the last scene are schematic.
 """
 from paper1_kit import *
 
 SLOPE = 2.5
 Y_LO, Y_HI = -0.2, 1.4
+ENDS, END_READINGS = (0.0, 2.0), (0.0, 1.0)       # the paper's example on [0, 2], with L = 1
 
 
 def subject(x):
@@ -26,48 +38,39 @@ def probes_for(n: int) -> np.ndarray:
     return (np.arange(n) + 0.5) / n
 
 
+def reading_tag() -> VGroup:
+    """A small probe profile, to stand for an observation."""
+    bars = VGroup(*[Rectangle(width=0.12, height=h, stroke_width=0, fill_color=C_S,
+                              fill_opacity=0.9) for h in (0.22, 0.42, 0.3)])
+    return bars.arrange(RIGHT, buff=0.07, aligned_edge=DOWN)
+
+
+def target_pair(x):
+    """Two schematic targets of subjects with one observation, and their midpoint."""
+    first = 0.95 + 0.25 * np.sin(2.6 * x)
+    second = 0.35 + 0.2 * np.sin(2.6 * x + 0.9)
+    return first, second, (first + second) / 2.0
+
+
 class Main(NarratedScene):
     section = "2.2"
 
     def construct(self):
         self.next_subsection(
-            "So raw weights are just non-unique internal coordinates, while external "
-            "probes give us the Yoneda view of a network. Now let's look at the second "
-            "half of section two: the exact conditions under which a finite panel of "
-            "probes still pins a network down.")
+            "So behavior is what we read, and probes are how we read it. Now the second "
+            "half of section two: with one fixed, finite panel of probes, how sharply is "
+            "a behavior pinned down?")
+        self.landmark()
         self.coverage()
         self.unseen_point()
         self.one_line()
-        self.outside()
+        self.envelope()
+        self.criterion()
 
-    # ------------------------------------------------- known by how it responds
-    def outside(self):
-        self.beat("from all observations to a finite panel")
-        head = T("known by how it responds", size=36, color=C_S).move_to([0, 2.6, 0])
-        notes = (("Cayley, 1854", "an element of a group,", "by how it acts"),
-                 ("Yoneda, 1954", "any mathematical object,", "by the maps into it"),
-                 ("Lawvere, 1973", "a point,", "by its distances"))
-        cards = VGroup()
-        for x, (who, what, how) in zip((-4.5, 0.0, 4.5), notes):
-            box = card(3.9, 1.75).move_to([x, 1.0, 0])
-            name = T(who, size=28).move_to(box.get_top() + DOWN * 0.42)
-            body = lines([what, how], size=24).move_to(box.get_center() + DOWN * 0.3)
-            cards.add(VGroup(box, name, body))
-
-        with self.voice(
-            "Step back for a second, and notice that this probe idea sits on a deep thread "
-            "running through pure mathematics: Cayley saw it for groups in 1854, Yoneda "
-            "generalized it to arbitrary objects in 1954, and Lawvere carried it over to "
-            "metric distances in 1973. The catch is that all three assume access to every "
-            "possible probe."
-        ) as v:
-            self.play(FadeIn(head, shift=UP * 0.12), run_time=0.8)
-            cues = ("Cayley saw", "Yoneda generalized", "and Lawvere carried")
-            for cue, one in zip(cues, cards, strict=True):
-                v.until(cue)
-                self.play(FadeIn(one, shift=UP * 0.12), run_time=0.7)
-
-        y, reach = -1.55, 2.6
+    # ------------------------------------------------------- one landmark, two points
+    def landmark(self):
+        self.beat("Proposition 1: resolution of a distance panel")
+        y, reach = 0.85, 2.6
         axis = Line([-5.2, y, 0], [5.2, y, 0], color=C_DIM, stroke_width=2)
         mark = Dot([0, y, 0], radius=0.11, color=C_S).set_z_index(3)
         mark_lab = T("one landmark", size=24, color=C_S).next_to(mark, DOWN, buff=0.25)
@@ -89,13 +92,20 @@ class Main(NarratedScene):
         span_lab = VGroup(T("as far apart as", size=26, color=C_BAD),
                           M(f"{gap / reach:g}h", size=34, color=C_BAD)).arrange(RIGHT, buff=0.2)
         span_lab.next_to(span, DOWN, buff=0.12)
+        formula = M(r"d(x,y)", r"\ \le\ ", r"\delta", "+", "2", "h", size=46)
+        formula.move_to([0, -2.75, 0])
+        frame = boxed(formula)
+        notes = VGroup(
+            T(r"$\delta$: how far the readings differ", size=22, color=C_DIM).next_to(
+                frame, LEFT, buff=0.45),
+            T("$h$: distance to the nearest landmark", size=22, color=C_DIM).next_to(
+                frame, RIGHT, buff=0.45))
 
         with self.voice(
-            "Once you restrict to a finite panel of probes, there is an unavoidable "
-            "geometric price. Take a single landmark: two subjects sitting at distance h "
-            "on opposite sides of it give the exact same distance reading, yet they sit "
-            "two h apart, the very same factor of two h we just uncovered in our "
-            "smoothness bound."
+            "Start with the simplest probe there is, the distance to a landmark, which is "
+            "how Lawvere carried the Yoneda idea over to metric spaces. Take a single "
+            "landmark: two subjects sitting at distance h on opposite sides of it give "
+            "the exact same reading, yet they sit two h apart."
         ) as v:
             v.until("Take a single landmark")
             self.play(Create(axis), FadeIn(mark, scale=2.0), FadeIn(mark_lab), run_time=0.9)
@@ -107,12 +117,26 @@ class Main(NarratedScene):
             self.play(FadeIn(same, shift=UP * 0.1), run_time=0.6)
             v.until("yet they sit")
             self.play(GrowFromCenter(span), FadeIn(span_lab), run_time=0.9)
-        self.wait(0.4)
-        self.leave()
+
+        with self.voice(
+            "That factor of two is the price of a finite panel, and it is sharp. If there "
+            "is a landmark within h, and the readings of two points differ by at most "
+            "delta, the points are at most delta plus two h apart, and no better bound "
+            "is true."
+        ) as v:
+            v.until("If there is a landmark")
+            self.play(FadeIn(notes[1]), run_time=0.6)
+            v.until("differ by at most delta")
+            self.play(FadeIn(notes[0]), run_time=0.6)
+            v.until("the points are at most")
+            self.play(Write(formula), run_time=1.3)
+            self.play(Create(frame), run_time=0.6)
+        self.wait(0.3)
+        self.wipe()
 
     # -------------------------------------------------------------------- coverage
     def coverage(self):
-        self.beat("Proposition: coverage and ambiguity")
+        self.beat("Proposition 2: coverage and ambiguity")
         ax = axes([0, 1, 0.5], [Y_LO, Y_HI, 0.4], 8.2, 4.0, numbers=False)
         ax.move_to([-2.0, 0.35, 0])
         x_lab = T("input", size=22, color=C_DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.15)
@@ -244,7 +268,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------------- a point nobody probed
     def unseen_point(self):
-        self.beat("examples of what probes miss")
+        self.beat("examples that delimit the two bounds")
         ax = axes([0, 1, 0.5], [0, 1.2, 1.0], 8.6, 3.0, numbers=False)
         ax.move_to([0, 0.45, 0])
         p = probes_for(8)
@@ -360,3 +384,156 @@ class Main(NarratedScene):
             self.play(FadeIn(aim, shift=UP * 0.15), run_time=0.7)
         self.wait(0.3)
         self.wipe(run_time=0.9)
+
+    # ------------------------------------------- the smallest and the largest extension
+    def envelope(self):
+        self.beat("extremal extensions from finite readings")
+        ax = axes([0, 2, 1], [-1, 2, 1], 6.0, 4.4).move_to([-2.2, -0.45, 0])
+        lower, upper = lipschitz_envelope(ENDS, END_READINGS, 1.0)
+        grid = np.linspace(0, 2, 201)
+        low = polyline(ax, [(x, float(lower(x))) for x in grid], color=C_ALT, stroke_width=4)
+        high = polyline(ax, [(x, float(upper(x))) for x in grid], color=C_EDIT, stroke_width=4)
+        region = band(ax, lower, upper, 0, 2, C_S, 0.16, n=201).set_z_index(-1)
+        dots = VGroup(*[Dot(ax.c2p(a, b), radius=0.1, color=C_S).set_z_index(4)
+                        for a, b in zip(ENDS, END_READINGS)])
+        reads = VGroup(
+            T("reading 0", size=22, color=C_S).next_to(dots[0], LEFT, buff=0.15),
+            T("reading 1", size=22, color=C_S).next_to(dots[1], UP, buff=0.15))
+        inside = VGroup(*[
+            polyline(ax, [(x, float(np.clip(fn(x), lower(x), upper(x)))) for x in grid],
+                     color=WHITE, stroke_width=2, stroke_opacity=0.55)
+            for fn in (lambda x: 0.5 * x, lambda x: 0.5 * x + 0.35 * np.sin(3.1 * x),
+                       lambda x: 0.5 * x - 0.3 * np.sin(1.6 * x))])
+        low_lab = T(r"smallest fit $\ell$", size=22, color=C_ALT).next_to(
+            ax.c2p(0.5, -0.5), DOWN, buff=0.12)
+        high_lab = T("largest fit $u$", size=22, color=C_EDIT).next_to(
+            ax.c2p(1.5, 1.5), UP, buff=0.12)
+
+        middle, radius = minimax_prediction(ENDS, END_READINGS, 1.0, 1.0)
+        bar = Line(ax.c2p(1, middle - radius), ax.c2p(1, middle + radius), color=WHITE,
+                   stroke_width=5).set_z_index(3)
+        guess = Dot(ax.c2p(1, middle), radius=0.11, color=C_OK).set_z_index(5)
+        col = 4.3
+        rows = VGroup(
+            T("slope at most $1$, readings $0$ and $1$", size=24, color=C_DIM),
+            T(rf"at the input $1$: any value from ${middle - radius:g}$ to "
+              rf"${middle + radius:g}$", size=26),
+            T(rf"best guess: the midpoint, ${middle:g}$", size=26, color=C_OK),
+            T(rf"worst-case error: half the width, ${radius:g}$", size=26, color=C_BAD),
+        ).arrange(DOWN, buff=0.34, aligned_edge=LEFT).move_to([col, -0.2, 0])
+        adjoint = lines(["left and right adjoints to restriction:",
+                         "the two extreme ways to extend the readings"], size=22,
+                        color=C_S, edge=LEFT)
+        adjoint.next_to(rows, UP, buff=0.55, aligned_edge=LEFT)
+
+        with self.voice(
+            "Category theory gives that envelope an exact shape. Fix the readings and the "
+            "slope limit. Among all the functions that fit, there is a smallest one and a "
+            "largest one, built from the cones below and above each probe."
+        ) as v:
+            v.until("Fix the readings")
+            self.play(Create(ax), FadeIn(dots, scale=2.0), FadeIn(reads), FadeIn(rows[0]),
+                      run_time=1.1)
+            v.until("there is a smallest one")
+            self.play(Create(low), FadeIn(low_lab), run_time=1.0)
+            v.until("and a largest one")
+            self.play(Create(high), FadeIn(high_lab), run_time=1.0)
+
+        with self.voice(
+            "These two are the left and right adjoints to restriction: the two extreme "
+            "ways of extending the readings from the probes to every input. Every "
+            "function that fits lies between them, and every value in between is taken "
+            "by some function that fits."
+        ) as v:
+            self.play(FadeIn(adjoint, shift=UP * 0.1), run_time=0.8)
+            v.until("Every function that fits lies")
+            self.play(FadeIn(region), run_time=0.9)
+            v.until("and every value in between")
+            self.play(LaggedStart(*[Create(c) for c in inside], lag_ratio=0.3), run_time=1.6)
+
+        with self.voice(
+            "So at any new input, the best possible guess is the midpoint of that "
+            "interval, and its worst-case error is half the width. Here the middle input "
+            "can take any value from zero to one. Guess one half, and you are off by at "
+            "most one half."
+        ) as v:
+            v.until("the best possible guess")
+            self.play(Create(bar), run_time=0.7)
+            v.until("Here the middle input")
+            self.play(FadeIn(rows[1], shift=LEFT * 0.12), run_time=0.7)
+            v.until("Guess one half")
+            self.play(FadeIn(guess, scale=2.0), FadeIn(rows[2], shift=LEFT * 0.12),
+                      run_time=0.7)
+            v.until("and you are off")
+            self.play(FadeIn(rows[3], shift=LEFT * 0.12), run_time=0.7)
+        self.wait(0.4)
+        self.wipe()
+
+    # ---------------------------------------------- what any fixed observation allows
+    def criterion(self):
+        self.beat("Propositions 3 and 4: the sharp criterion")
+        ax = axes([0, 2, 1], [0, 1.5, 0.5], 4.4, 3.0, numbers=False).move_to([-4.5, 0.45, 0])
+        grid = np.linspace(0, 2, 121)
+        curves = [polyline(ax, [(x, float(target_pair(x)[k])) for x in grid], color=color,
+                           stroke_width=stroke)
+                  for k, color, stroke in ((0, WHITE, 4), (1, C_ALT, 4), (2, C_W, 4))]
+        ends = target_pair(2.0)       # each curve is named at its right end
+        names = VGroup(*[
+            T(text, size=22, color=color).next_to(ax.c2p(2, ends[k]), RIGHT, buff=0.15)
+            for k, text, color in ((0, "target of subject 1", WHITE),
+                                   (1, "target of subject 2", C_ALT),
+                                   (2, "one answer for both", C_W))])
+        at = 1.45
+        first, second, mid = target_pair(at)
+        halves = VGroup(*[DoubleArrow(ax.c2p(at, a), ax.c2p(at, b), buff=0, color=C_BAD,
+                                      stroke_width=3, tip_length=0.12,
+                                      max_tip_length_to_length_ratio=0.3)
+                          for a, b in ((mid, first), (second, mid))])
+        same = VGroup(reading_tag(), T("the same observation for both subjects", size=22,
+                                       color=C_S)).arrange(RIGHT, buff=0.2)
+        same.next_to(ax, UP, buff=0.25)
+        claim = lines(["error below $\\varepsilon$ with a finite bank",
+                       "and one decoder"], size=26, color=WHITE, edge=LEFT)
+        iff = T("exactly when", size=24, color=C_DIM)
+        test = M(r"\|T_j-T_k\|_\infty<2\varepsilon", r"\ \ \text{whenever}\ \ ", "O_j=O_k",
+                 size=36)
+        test[2].set_color(C_S)
+        right = VGroup(claim, iff, test).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+        right.move_to([3.5, 0.75, 0])
+        frame = boxed(test, buff=0.2)
+        floor = M(r"\text{floor for a fixed panel}", "=", r"\tfrac12\max_{O_j=O_k}",
+                  r"\|T_j-T_k\|_\infty", size=38).move_to([0, -2.75, 0])
+        floor[2:].set_color(C_BAD)
+
+        with self.voice(
+            "Now the general version, for any fixed observation, not just values at "
+            "points. Suppose two subjects produce exactly the same observation, but their "
+            "targets differ. The decoder sees the same input for both, so it has to "
+            "return one answer for both, and the best it can do is split the difference."
+        ) as v:
+            v.until("Suppose two subjects")
+            self.play(Create(ax), FadeIn(same), run_time=0.9)
+            v.until("but their targets differ")
+            self.play(Create(curves[0]), Create(curves[1]), FadeIn(names[0]),
+                      FadeIn(names[1]), run_time=1.2)
+            v.until("return one answer for both")
+            self.play(Create(curves[2]), FadeIn(names[2]), run_time=1.0)
+            v.until("split the difference")
+            self.play(GrowFromCenter(halves[0]), GrowFromCenter(halves[1]), run_time=0.8)
+
+        with self.voice(
+            "The paper proves that this is the only obstruction. For a compact family, a "
+            "finite bank of features and one decoder reach error below epsilon exactly "
+            "when any two subjects with equal observations have targets less than two "
+            "epsilon apart. So the floor for a fixed panel is half the widest spread of "
+            "targets among subjects that look the same."
+        ) as v:
+            v.until("a finite bank of features")
+            self.play(FadeIn(claim, shift=LEFT * 0.12), run_time=0.8)
+            v.until("exactly when any two")
+            self.play(FadeIn(iff), Write(test), run_time=1.4)
+            self.play(Create(frame), run_time=0.6)
+            v.until("So the floor")
+            self.play(Write(floor), run_time=1.5)
+        self.wait(0.5)
+        self.leave()
