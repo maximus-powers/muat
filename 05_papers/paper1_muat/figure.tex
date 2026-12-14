@@ -97,7 +97,7 @@
 \draw[arrow,dashed,mathAmber] (406,103) -- node[above=2pt,slot]{direct map \(F\)} (584,103);
 \draw[|->,semithick,probeGreen] (384,124) -- node[right=3pt,slot]{probe views} (384,152);
 \draw[|->,semithick] (415,169) -- node[above=2pt,slot]{maps from probes to \(F\)} (578,169);
-\draw[arrow,mathAmber] (622,152) -- node[left=2pt]{\(\sim\)} node[right=2pt,labeltext,text=black]{\(\alpha\mapsto\alpha_A(\mathrm{id}_A)\)} (622,121);
+\draw[arrow,mathAmber] (622,152) -- node[left=2pt]{\(\sim\)} node[right=2pt,labeltext,text=black]{1-to-1 match} (622,121);
 \node[explanation] at (504,202)
   {\resizebox*{9.32cm}{\totalheight}{Detouring through external probes \(yA\) closes back up 1-to-1 onto \(F(A)\) (fixing \(A\) up to iso).}};
 
@@ -119,7 +119,7 @@
   \draw[arrow,dashed,netBlue] (408,103) -- node[above=2pt,slot]{target map \(T\)} (598,103);
   \draw[probe] (384,122) -- node[right=3pt,slot]{probe activations} (384,155);
   \draw[arrow,netBlue] (412,169) -- node[above=2pt,slot]{probe readout \((f(p_1),f(p_2))\)} (589,169);
-  \draw[arrow,netBlue] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{\(R_*(w)\), within \(\varepsilon\)} (622,122);
+  \draw[arrow,netBlue] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{within \(\varepsilon\)} (622,122);
 \end{scope}
 \node[explanation] at (504,417)
   {\resizebox*{9.32cm}{\totalheight}{For each fixed map \(T=T_q\) (\(f_{u,v}\mapsto f_{q,v}\)), one meta-net \(H_m\) reads \(S(f)\) and synthesizes \(T(f)\) within \(\varepsilon\).}};

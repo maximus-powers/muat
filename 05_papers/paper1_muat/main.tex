@@ -59,8 +59,8 @@ a function. In the upper right, an object \(A\) of a locally small category
 \(\mathcal C\) gives a presheaf \(yA=\mathcal C(-,A)\). Its values record
 all arrows \(g:P\to A\) as \(P\) varies, with precomposition giving the
 maps between them. For a presheaf \(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\),
-the Yoneda bijection sends each natural transformation \(\alpha:yA\to F\)
-to \(\alpha_A(\mathrm{id}_A)\in F(A)\). The presheaf \(yA\) determines
+the Yoneda bijection \(\mathrm{Nat}(yA,F)\to F(A)\) evaluates each natural
+transformation at the identity by \(\alpha\mapsto\alpha_A(\mathrm{id}_A)\). The presheaf \(yA\) determines
 \(A\) up to isomorphism \cite{yoneda}.
 
 In the symmetric metric instance of Lawvere's enriched formulation, distances
