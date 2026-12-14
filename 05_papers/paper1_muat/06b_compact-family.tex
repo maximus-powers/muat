@@ -1,0 +1,100 @@
+\subsection{Finite receivers for compact families}\label{sec:compact-family}
+How many weights does the receiving architecture need? If its last layer
+may grow with the desired accuracy, one can choose its features before
+choosing the decoder. The construction uses the finite observations of
+classical operator approximation \cite{chen,lu}. It identifies the output
+coefficients of that approximation as weights of a specified linear head.
+
+\begin{theorem}[Compact-family synthesis]\label{thm:compact-family}
+Let \(K\) be a nonempty compact metric space, \(\mathcal F\) a nonempty compact
+subset of \(C(K,\R)\) in the uniform norm, and \(Q\) a nonempty compact metric
+request space. Let \(T:\mathcal F\times Q\to C(K,\R)\) be continuous.
+Suppose \(\mathcal B\subseteq C(K,\R)\) satisfies
+\[
+ \overline{\operatorname{span}_{\R}\mathcal B}^{\|\cdot\|_\infty}=C(K,\R).
+\]
+For each \(\varepsilon>0\) there exist a finite panel \(P\subseteq K\), features
+\(\phi_1,\ldots,\phi_M\in\mathcal B\), and a continuous coefficient map
+\(\Phi:Y\to\R^M\), where \(Y=S_P(\mathcal F)\times Q\) and
+\(S_P(f)=(f(p))_{p\in P}\). Write \(R_*(w)=\sum_i w_i\phi_i\). Then
+\[
+ \|R_*(\Phi(S_P(f),q))-T(f,q)\|_\infty\le\varepsilon/2
+ \qquad(f\in\mathcal F,\ q\in Q).
+\]
+Every uniformly dense decoder class on \(Y\) with values in \(\R^M\)
+then contains one \(H\) satisfying
+\[
+ \sup_{f,q,x}\left|R_*(H(S_P(f),q))(x)-T(f,q)(x)\right|<\varepsilon .
+\]
+\end{theorem}
+
+\begin{proof}
+Evaluation \((f,x)\mapsto f(x)\) is continuous on the compact product
+\(\mathcal F\times K\), hence uniformly continuous. For any \(\gamma>0\)
+choose a finite spatial net so that moving from any point to a nearest
+probe changes every \(f\) by less than \(\gamma/4\). If two functions
+differ by less than \(\gamma/4\) on this panel, their uniform distance is
+less than \(\gamma\). By uniform continuity of \(T\), choose \(\gamma\),
+the panel \(P\), and a radius \(r>0\) with the following property.
+If \(d_Y((S_P(f),q),(S_P(g),q'))<r\), then
+\(\|T(f,q)-T(g,q')\|_\infty\le\varepsilon/4\).
+Here \(d_Y\) is the maximum of the panel and request metrics.
+
+Cover \(S_P(\mathcal F)\) and \(Q\) separately by finitely many open
+\(r\)-balls. For centers \(y_i\) of the panel image define
+\[
+ a_i(y)=\max\{0,r-d(y,y_i)\},\qquad
+ \rho_i(y)=a_i(y)\Big/\sum_k a_k(y).
+\]
+Use the same construction on \(Q\) to obtain \(\kappa_j(q)\) at centers
+\(q_j\). Each denominator is positive. Choose a subject over \(y_i\) and
+approximate its target at \(q_j\) within \(\varepsilon/4\) by a finite
+head \(v_{ij}\) from \(\mathcal B\). Whenever
+\(\rho_i(y)\kappa_j(q)>0\), both coordinates are within \(r\) of their
+centers, so \(v_{ij}\) is within \(\varepsilon/2\) of the true target.
+Concatenating all feature lists and multiplying the coefficients of
+\(v_{ij}\) by \(\rho_i(y)\kappa_j(q)\) gives continuous weights \(\Phi(y,q)\).
+Their realization is a convex combination with the stated error.
+Set \(L=\sum_i\|\phi_i\|_\infty\). Choosing a single decoder within
+\(\varepsilon/(4(L+1))\) of \(\Phi\) adds at most \(\varepsilon/4\)
+uniformly, which gives the strict bound.
+\end{proof}
+
+The source enters only through its realized functions. Its depth, width and
+parameterization can vary. The receiving features, panel and width depend
+on the tolerance and target. The proof supplies no general width rate.
+It avoids choosing a representative of each subject's original weights;
+Section~\ref{sec:gauge-bypass} exhibits the obstruction to doing so.
+
+\paragraph{Scalar softmax pooling over two tokens.}
+Let \(s(t)=(1+e^{-t})^{-1}\). For tokens \(x_1,x_2\in\R\), use an
+input-independent query \(q_0\), keys \(kx_i\), and values \(vx_i\).
+Put \(\alpha=q_0 k\) and define
+\[
+ R(q_0,k,v)(x_1,x_2)=v\{x_2+(x_1-x_2)s(\alpha(x_1-x_2))\}.
+\]
+Changing \((q_0,k)\) to \((c q_0,k/c)\) for \(c\ne0\) preserves the
+realization. At \((1,1)\) and \((1,0)\) the readings are \(y_1=v\) and
+\(y_2=v s(\alpha)\). For \(v\ne0\) the reduced parameters are
+\[
+ (\alpha,v)=\left(\log\frac{y_2}{y_1-y_2},y_1\right).
+\]
+The odds are positive for either sign of \(v\). This continuous inverse
+on the attainable readings gives the realization-equivalent representative
+\((1,\alpha,v)\). On \([-M,M]^2\) with \(M\ge0\), a perturbation
+of the pair \((\alpha,v)\) changes the output by at most
+\((M+V M^2)\) times the maximum parameter change when the reference
+value satisfies \(|v|\le V\). Indeed the token mixture has magnitude
+at most \(M\), and \(s'\le1/4\) bounds its change in \(\alpha\) by
+\((2M)^2/4\) times the change in \(\alpha\).
+Let \(P\subseteq\{(\alpha,v)\in\R^2:v\ne0\}\) and \(Q\) be compact,
+\(S(\alpha,v)=(v,v s(\alpha))\), and \(F:P\times Q\to\R^2\) continuous.
+Write \(R_*(a,b)=R(1,a,b)\). For each \(\varepsilon>0\), every uniformly
+dense decoder class from \(S(P)\times Q\) to \(\R^2\) contains an \(H\)
+satisfying
+\[
+ \sup_{w\in P,\,q\in Q}
+ \bigl\|R_*(H(S(w),q))-R_*(F(w,q))\bigr\|_{\infty,[-M,M]^2}<\varepsilon.
+\]
+For Theorem~\ref{thm:pullback-synthesis} take \(V=1+\sup |F_2|\) on a
+unit tube about the selected weights.

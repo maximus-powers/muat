@@ -34,7 +34,7 @@
   probe/.style={arrow,draw=black}]
 \node[column] at (156,12) {1. Functions};
 \node[note] at (156,30) {Turn inputs into outputs};
-\node[column,text=black] at (504,12) {2. External probes (commutative grid)};
+\node[column,text=black] at (504,12) {2. External probes (two routes)};
 \node[note] at (504,30) {Detour through probes along the bottom, close back up via \(\sim\) / \(\approx\)};
 \node[rotate=90,note] at (16,132) {\textcolor{black}{\textbf{Category theory}}\\Exact math rules};
 \node[rotate=90,note] at (16,338) {\textcolor{black}{\textbf{Neural networks}}\\Learned approximations};
@@ -92,12 +92,12 @@
 \node[slot,text=black] at (326,82) {all probes};
 \foreach \dy in {-11,0,11} \draw[probe] (304,{103+\dy}) -- (361,{103+\dy/2});
 \node[labeltext] at (326,125) {\(g:P\to A\)};
-\draw[arrow,dashed,black] (406,103) -- node[above=2pt,slot]{direct map \(F\)} (584,103);
+\draw[arrow,dashed,black] (406,103) -- node[above=2pt,slot]{\(A\mapsto F(A)\)} (584,103);
 \draw[|->,semithick,black] (384,124) -- node[right=3pt,slot]{probe views} (384,152);
 \draw[|->,semithick] (415,169) -- node[above=2pt,slot]{maps from probes to \(F\)} (578,169);
 \draw[arrow,black] (622,152) -- node[left=2pt]{\(\sim\)} node[right=2pt,labeltext,text=black]{1-to-1 match} (622,121);
 \node[explanation] at (504,202)
-  {\resizebox*{9.32cm}{\totalheight}{Detouring through external probes \(yA\) closes back up 1-to-1 onto \(F(A)\) (fixing \(A\) up to iso).}};
+  {\resizebox*{9.32cm}{\totalheight}{Evaluation at the identity gives \(\mathrm{Nat}(yA,F)\cong F(A)\). The presheaf \(yA\) determines \(A\) up to isomorphism.}};
 
 \begin{scope}[shift={(0,200)}]
   \draw[net,dashed] (360,84) rectangle (408,122);
