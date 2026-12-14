@@ -6,20 +6,30 @@ This is a mathematical audit of two subproblems from the [Yoneda pilot](https://
 
 The [registered split](https://github.com/maximus-powers/muat/blob/ad3b22506638a1ba08af1069ec65a0b21d0cace8/spaces/yoneda_pilot/preregistration.json) supplies 32 vision support rows. Let $X$ be their 32 by 768 matrix and $Y$ the corresponding 32 by 1024 text matrix. Ask for a rule that takes $X^T p$ to $Y^T p$ for **all probability vectors** $p$ on the support set. Measure worst Euclidean error in the original text feature units before normalization. A code is the only route from the reading to the output. The fixed support matrices and the means are available to the designer.
 
-**At tolerance 0.145, 31 continuous code coordinates are necessary and sufficient.** The following calculations place the two designs on opposite sides of this threshold. The threshold was picked to exhibit the separation. It has no special practical status.
+**The minimum worst error with 30 continuous coordinates lies in (0.915163, 0.915164]. With 31 coordinates it is zero.** The proposed regularized rule is also accurate enough to separate these dimensions. Any tolerance from 0.144793 through 0.915163 works for this comparison. The original illustrative threshold of 0.145 has no special practical status.
 
 | Question | Answer | Reason |
 | --- | --- | --- |
 | Can the mixtures be recovered exactly? | Yes, even from the first 31 scalar vision coordinates. | The 31 source differences relative to row zero have a nonsingular minor on those columns. Invert it, then apply the target differences. |
 | How many independent scalar readings are necessary? | 31 for linear probes, also 31 for a continuous measurement map into Euclidean space. | The 31 target differences are independent. A smaller code identifies antipodal points of an inscribed ball. |
-| Can a nonlinear hypernetwork compress this guarantee to 30 coordinates? | No. The worst error is greater than 0.146019. | [Paper 1, Section 6](../../05_papers/paper1_muat/main.pdf) gives a lower bound from the smallest singular value on the zero-sum subspace. |
+| Can a nonlinear hypernetwork match the regularized rule with 30 coordinates? | No. The smallest possible error exceeds 0.915163. | The disjoint mixtures and matching affine construction in [Paper 1, Section 6](../../05_papers/paper1_muat/main.pdf) give the exact value. |
 | What happens with the proposed regularized affine map? | Its worst error lies in (0.144792, 0.144793], at support index 25. | The residual on any mixture is a convex combination of the vertex residuals. The centered map factors through 31 coordinates. |
 
 One row of model responses can contain many scalar coordinates. This calculation does **not** say that 31 images, prompts or forward passes suffice to fingerprint an unseen model. It counts independent measurements of an already specified feature vector. For the 32 isolated pairs alone, one separating scalar and an unconstrained continuous interpolant could suffice. Requiring all mixtures changes the answer.
 
 ### Calculation from the design matrices
 
-Put $C=I-\mathbf 1\mathbf 1^T/32$, $G=CXX^T C$ and $K=CYY^T C$. Write $Q$ for any orthonormal basis matrix of the zero-sum subspace. Its unit ball maps to the target by $Y^T Q$. The simplex contains a translate of this ball scaled by $1/\sqrt{32\cdot31}$. The lower bound for 30 coordinates is therefore $\sigma_{31}(Y^TQ)/\sqrt{32\cdot31}$. The script certifies this number lies in (0.146019, 0.146020] by testing positive definiteness of $K-32\cdot31\, t^2 C$ on a complement of the constant direction. Both terms kill the constant vector, so deleting the last row and column suffices.
+Put $C=I-\mathbf 1\mathbf 1^T/32$, $G=CXX^T C$ and $K=CYY^T C$. Write $Q$ for any orthonormal basis matrix of the zero-sum subspace. On this subspace a unit vector in the one-norm represents the half-difference of two disjoint probability vectors. The sharper dimension bound $\sigma_{31}(Y^TQ)/\sqrt{32}$ lies in (0.812999, 0.813000]. For a threshold $t$ the script tests positive definiteness of $K-32t^2 C$ on a complement of the constant direction. Both terms annihilate the constant vector, so deleting the last row and column suffices.
+
+We can solve the problem exactly. The source differences have full rank, so the readings identify the proportions. With one coordinate missing, Corollary *One coordinate short* gives the optimum $e$. Its reciprocal has a convenient finite form,
+
+$$
+e^{-2}
+=\max_{\mathbf1^Tz=0,\ z\ne0}\frac{\|z\|_1^2}{z^T K z}
+=\max_{s\in\{-1,1\}^{32}}s^T K^\dagger s .
+$$
+
+Indeed $\|z\|_1=\max_s s^Tz$, and for fixed signs the squared quotient with numerator $(s^Tz)^2$ is maximized along $K^\dagger s$ whenever the centered sign vector is nonzero. The script computes $K^\dagger=(K+I-C)^{-1}-(I-C)$ exactly. It clears denominators, fixes one sign by symmetry, and maximizes the resulting integer quadratic form by branch and bound. At every split the best possible contribution among the remaining indices is already known from a smaller problem. The sum of absolute cross terms grouped by remaining index bounds the interaction with the assigned signs. The calculation is exponential in the worst case.
 
 The [proposed bridge](https://github.com/maximus-powers/muat/blob/ad3b22506638a1ba08af1069ec65a0b21d0cace8/spaces/yoneda_pilot/bridges.py#L10-L29) shrinks each left singular component of the centered support predictions by $s_i^2/(s_i^2+\lambda)$, where $s_i$ are the singular values of the centered source, with $\lambda=\operatorname{tr}(G)/3200$. Restore the target mean. Put $D=\lambda(G+\lambda I)^{-1}$. The exact squared error of this rule on the whole mixture family is
 
@@ -53,4 +63,4 @@ A 128-dimensional code can index arbitrarily many distinct finite cases if the r
 
 ## Reproduction
 
-With read access to the private pilot artifacts mounted at `/pilot`, run `python -m tooling.metrics.pilot_geometry /pilot` from the repository root with NumPy, SymPy and safetensors installed. The [script](pilot_geometry.py) checks the support indices and SHA-256 digests, uses only the first 32 vision and text rows, and reads the three saved overlays. It computes nonzero minors modulo $2^{31}-1$ directly from the stored binary rationals. A nonzero residue proves a nonzero minor over the rationals. Floating-point SVD proposes interval endpoints, then rational Gram matrices and elimination verify the displayed intervals. Other singular values and the condition number printed by the script are numerical diagnostics. No private matrices are included in the repository.
+With read access to the private pilot artifacts mounted at `/pilot`, run `python -m tooling.metrics.pilot_geometry /pilot` from the repository root with NumPy, SymPy and safetensors installed. The [script](pilot_geometry.py) checks the support indices and SHA-256 digests, uses only the first 32 vision and text rows, and reads the three saved overlays. It computes nonzero minors modulo $2^{31}-1$ directly from the stored binary rationals. A nonzero residue proves a nonzero minor over the rationals. Numerical estimates propose endpoints. Exact rational comparisons verify each reported interval for the regularized rule, the dimension calculation and the three compression errors. Other singular values and the condition number printed by the script are numerical diagnostics. No private matrices are included in the repository.

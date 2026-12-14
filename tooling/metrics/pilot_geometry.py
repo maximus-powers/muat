@@ -75,9 +75,49 @@ def _gram(x: Matrix, *, center: bool = False) -> sp.Matrix:
 def _enclose(estimate: float, exceeds: Callable[[sp.Rational], bool]) -> str:
     """Use a numerical guess only to propose endpoints, then prove both comparisons."""
     n = int(estimate * 10**6)
+    if not exceeds(sp.Rational(n, 10**6)):
+        n -= 1
     if not exceeds(sp.Rational(n, 10**6)) or exceeds(sp.Rational(n + 1, 10**6)):
         raise ArithmeticError("failed to verify the numerical bracket")
     return f"({n / 1e6:.6f}, {(n + 1) / 1e6:.6f}]"
+
+
+def _max_sign_form(q: sp.Matrix) -> sp.Rational:
+    """Maximize s.T @ q @ s over signs using exact integer branch and bound."""
+    n = q.rows
+    if n == 1:
+        return sp.Rational(q[0, 0])
+    scale = sp.ilcm(*(v.q for v in q))
+    order = sorted(range(n), key=lambda i: q[i, i], reverse=True)
+    w = [[int(scale * q[i, j]) for j in order] for i in order]
+    # suffix[i] stores the optimum of the off-diagonal terms i <= j < k.
+    # For any partial assignment, an upper bound on the remaining contribution
+    # is the best suffix score plus the sum of absolute cross terms per vertex.
+    suffix = [0] * (n + 1)
+
+    def search(i: int, score: int, fields: list[int], best: int) -> int:
+        if i == n:
+            return max(score, best)
+        if score + sum(map(abs, fields)) + suffix[i] <= best:
+            return best
+        preferred = 1 if fields[0] >= 0 else -1
+        for sign in (preferred, -preferred):
+            new_fields = [f + sign * w[i][j] for j, f in enumerate(fields[1:], i + 1)]
+            best = search(i + 1, score + sign * fields[0], new_fields, best)
+        return best
+
+    for i in range(n - 2, -1, -1):
+        # Fix the first sign to +1 by symmetry. Zero is a lower bound by averaging.
+        suffix[i] = search(i + 1, 0, w[i][i + 1 :], 0)
+    return sp.Rational(sum(w[i][i] for i in range(n)) + 2 * suffix[0], scale)
+
+
+def _drop_one(gram: sp.Matrix) -> str:
+    """For centered full affine rank targets with identifiable proportions."""
+    mean = sp.ones(gram.rows, gram.rows) / gram.rows
+    inverse = (gram + mean).inv() - mean
+    reciprocal = _max_sign_form(inverse)
+    return _enclose(float(reciprocal) ** (-0.5), lambda t: 1 > t**2 * reciprocal)
 
 
 def _bridge(x: Matrix, y: Matrix, lower: float) -> None:
@@ -85,6 +125,7 @@ def _bridge(x: Matrix, y: Matrix, lower: float) -> None:
     m = len(x)
     gx = _gram(x, center=True)
     gy = _gram(y, center=True)
+    print("30-coordinate exact minimum in", _drop_one(gy))
     lam = gx.trace() / (100 * m)
     residual = lam * (gx + lam * sp.eye(m)).inv()
     errors = (residual * gy * residual.T).diagonal()
@@ -100,10 +141,10 @@ def _bridge(x: Matrix, y: Matrix, lower: float) -> None:
     c = sp.eye(m) - sp.ones(m, m) / m
 
     def exceeds(t: sp.Rational) -> bool:
-        q = gy - m * (m - 1) * t**2 * c
+        q = gy - m * t**2 * c
         return _positive(q[:-1, :-1])
 
-    print("30-coordinate simplex lower bound", _enclose(lower, exceeds))
+    print("30-coordinate disjoint-mixture lower bound", _enclose(lower, exceeds))
 
 
 def _positive(q: sp.Matrix) -> bool:
@@ -158,10 +199,10 @@ def audit(root: Path) -> None:
             "unit ball",
             floor,
             "simplex lower bound",
-            floor / np.sqrt(32 * 31),
+            floor / np.sqrt(32),
         )
 
-    _bridge(panels["vision"], panels["text"], float(spectrum[-1] / np.sqrt(32 * 31)))
+    _bridge(panels["vision"], panels["text"], float(spectrum[-1] / np.sqrt(32)))
 
     for name, digest in OVERLAYS.items():
         path = root / "release" / f"{name}-overlay.safetensors"

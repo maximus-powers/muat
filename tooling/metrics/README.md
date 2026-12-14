@@ -65,3 +65,18 @@ The exact best error in the first example is 2. Generate three times the observe
 The checker uses rational orthogonal projections and counts positive eigenvalues of the shifted Gram form by congruence. Equality at the threshold passes. Treat input decimals as exact and model measurement uncertainty separately. Both panel searches can take exponential time. Use small catalogs. Run `python -m pytest -q tooling/metrics/test_*_design.py` for the checks.
 
 The [pilot calculation](pilot-geometry.md) applies the theory to paired support features and saved edit factors and separates what can be certified from what still requires evaluation.
+
+## Generating one squared linear form
+
+For a list of directions, [choose their signs](square_design.py) so one continuous hypernetwork can serve every convex mixture of the squared projections. The hypernetwork sees the proportions and returns one weight vector. Error is measured uniformly over the proportions and unit inputs. Section 7 of [Paper 1](../../05_papers/paper1_muat/main.pdf) proves the formula.
+
+```python
+from math import isclose, sqrt
+from tooling.metrics.square_design import orient_lines
+
+plan = orient_lines([[1, 0], [1, sqrt(3)], [-1, sqrt(3)]])
+assert isclose(plan.error, 0.75)
+weights = [0.25, 0.5, 0.25] @ plan.directions
+```
+
+The rows are normalized before the signs are chosen. Each pair in this example can achieve error 0.25 separately. A common continuous rule incurs 0.75. The returned `limiting_pair` identifies an edge whose midpoint realizes the worst error for this rule. The algorithm uses floating-point dot products and distances, so treat near ties and decimal thresholds accordingly.

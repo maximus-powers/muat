@@ -12,7 +12,7 @@ The [probe nerve](ClassicalGeometry/ProbeNerve.lean) compares observation by all
 
 - [Optimal recovery](ClassicalGeometry/OptimalRecovery.lean) characterizes the least uniform error at a fixed sensitivity. Run the [finite design check](../../tooling/metrics/README.md) for bounded probe uncertainty.
 - [Continuous selection](ClassicalGeometry/ContinuousSelection.lean) turns strict feasibility on every observation fiber into a single continuous choice when the feasible weight sets are convex.
-- [Finite mixtures](ClassicalGeometry/Mixture.lean) proves that the same extra error allowance suffices for every compact task problem exactly when it suffices on every finite simplex of behaviors.
+- [Finite mixtures](ClassicalGeometry/Mixture.lean) proves two exact criteria. For a fixed list, the error of generating its mixtures is the sharp extra allowance over free mixing on any compact task problem. Testing all finite lists gives the corresponding criterion relative to unrestricted prediction.
 - [Quadratic width](QuadraticWidth/README.md) computes all three sharp thresholds and bounds the loss near a zero on a spherical section. This separate Lean 4.28 package imports a pinned Borsuk–Ulam proof.
 - The [reading guide](../A_related_works/weight-synthesis.md) distinguishes the inherited results from the comparisons in [Paper 1](../../05_papers/paper1_muat/main.pdf).
 

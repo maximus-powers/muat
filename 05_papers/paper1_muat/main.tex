@@ -20,16 +20,16 @@
 \begin{abstract}
 When can a hypernetwork generate the weights of an output model that
 reproduces or transforms a subject model's behavior? On compact task
-spaces we characterize exactly when the observations are the only
-limit to uniform accuracy. For every finite list of behaviors, a
-single output architecture must admit continuous weight choices
-approximating every convex mixture of the list. This condition is also
-sufficient. In fact, the worst extra error from generating weights
-equals the worst error on these mixture problems. We derive exact
-probe and dimension requirements on linear families. For rank-one
-quadratics one square represents each target, yet continuous weight
-generation requires \(n\) squares in \(n\) dimensions to improve on
-zero in the worst case. We quantify how an average can hide this failure.
+spaces we give a necessary and sufficient condition for observations
+to be the only limit to uniform accuracy. For each finite list of
+behaviors and each tolerance, one output architecture must admit
+continuous weights approximating every convex mixture of the list.
+The error on a single list is exactly the worst penalty relative to a
+predictor free to mix that list. We compute this penalty for a single
+squared linear form. Every target on the list is individually exact,
+yet the worst list of length \(m\) costs \(\cos^2(\pi/(2m))\).
+We also give exact dimension requirements for linear tasks and
+quantify the cost of dropping one coordinate from a mixture code.
 \end{abstract}
 
 \section{When can one network generate another?}
@@ -103,8 +103,10 @@ the entire cost of the bottom right is already present in the readings.
 \input{recovery}
 \input{affine}
 \input{sizing}
+\input{orientation}
 \input{quadratic}
 \input{averaging}
+\clearpage
 \input{editing}
 \input{discussion}
 \clearpage

@@ -13,66 +13,84 @@ For a finite list \(b=(b_1,\ldots,b_m)\) in \(\BB\), let
   \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
              \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-We mix the \emph{behaviors}. The weights may follow any continuous path.
+For this same list, let \(E_b\) be the least error of a predictor
+allowed to mix its entries freely,
+\[
+ E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p).
+\]
+We impose no continuity on this predictor. Its coefficients can depend
+on the reading. The generated weights need never be mixtures of weights.
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
-For each real normed behavior space and family as above,
-\begin{equation}\label{eq:excess}
- \boxed{\displaystyle
-   \sup_{J,O,T}\bigl(\sel-\Eo\bigr)
-       =\sup_{m\ge1,\ b\in\BB^m}\mu(b) .}
-\end{equation}
-The left side ranges over the compact problems of
-Section~\ref{sec:errors}. Either side may be infinite. In particular
-the following conditions are equivalent.
+For every finite list \(b\), and then over all lists,
+\begin{align}
+ \sup_{J,O,T}\bigl(\sel-E_b\bigr)&=\mu(b),\label{eq:local}\\
+ \sup_{J,O,T}\bigl(\sel-\Eo\bigr)&=\sup_{m\ge1,\ b\in\BB^m}\mu(b).
+ \label{eq:excess}
+\end{align}
+The left sides range over the compact problems in
+Section~\ref{sec:errors}. In particular the following are equivalent.
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item For every finite list, \(\mu(b)=0\).
-\item For every problem, \(\sel=\Eo\).
-\item For every problem, \(\sel=0\) whenever
-      \(Oj=Ok\Rightarrow T_j=T_k\).
+\item Every finite list has \(\mu(b)=0\).
+\item Every problem has \(\sel=\Eo\).
+\item Every problem with \(Oj=Ok\Rightarrow T_j=T_k\) has \(\sel=0\).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Every mixture is itself a problem with \(J=Y=\Delta_m\), \(O\) the
-identity and \(T=M_b\). Its observation error is zero. This proves
-one inequality and shows that (iii) implies (i).
+\emph{A single list.}
+The mixture problem itself has \(J=Y=\Delta_m\), \(O\) the identity
+and \(T=M_b\). It has \(E_b=\Eo=0\) and selection error \(\mu(b)\).
+Thus each claimed supremum is at least its right side.
 
-Conversely, fix a problem and \(a>\Eo\). There is an answer \(A\)
-of error less than \(a\). For each reading \(y\), keep the single
-behavior \(A(y)\) fixed. It remains good on an open neighborhood,
-because the readings where it fails form the compact set
+Fix any problem and \(a>E_b\). At each reading \(y\) choose a single
+\(p_y\in\Delta_m\) with error below \(a\) on all of \(O^{-1}(y)\).
+This same choice works in an open neighborhood of \(y\), since the
+readings where it fails form a compact set,
 \[
-             O\bigl(\{j:\|A(y)-T_j\|\ge a\}\bigr).
+              O\bigl(\{j:\|M_b(p_y)-T_j\|\ge a\}\bigr).
 \]
-Choose a finite subcover \(U_1,\ldots,U_m\) of good neighborhoods,
-with answers \(b_1,\ldots,b_m\). Take a continuous partition of unity
-\(p_i\) subordinate to this cover. For instance, normalize the distances
-to \(Y\setminus U_i\), using one for an empty complement. Then
+Choose a finite subcover of good neighborhoods \(U_i\), with choices
+\(p_i\). Take continuous coefficients \(\lambda_i\) summing to one
+by normalizing distances to \(Y\setminus U_i\), using one for an
+empty complement. In \(p(y)=\sum_i\lambda_i(y)p_i\), every term of
+positive weight is good at \(y\). Linearity of mixing gives
 \[
-  \|M_b(p(Oj))-T_j\|
-  \le\sum_i p_i(Oj)\|b_i-T_j\|<a .
+   \|M_b(p(Oj))-T_j\|
+   \le\sum_i\lambda_i(Oj)\|M_b(p_i)-T_j\|<a .
 \]
-Only answers good for \(j\) have positive weight. Composing \(p\)
-with a generator for this single list gives the useful local bound
-\begin{equation}\label{eq:local}
-                    \sel\le a+\mu(b).
-\end{equation}
-Take the supremum over lists on the right before sending \(a\) down
-to \(\Eo\). This proves the identity and (i) implies (ii). Finally,
-when equal readings require equal answers, those answers define a
-map of error zero, proving (ii) implies (iii).
+Compose this continuous \(p\) with a generator for \(b\) and take
+infima. Then \(\sel\le a+\mu(b)\). Let \(a\) decrease to \(E_b\).
+
+\emph{All lists.}
+We have \(\inf_b E_b=\Eo\). Indeed for \(a>\Eo\) choose an arbitrary
+good behavioral answer at each reading. The same open neighborhoods
+give a finite list of answers covering \(Y\), so even choosing just a
+vertex at each reading suffices for error at most \(a\).
+Now \eqref{eq:local} gives \eqref{eq:excess}. The chain
+\eqref{eq:three} proves (i) implies (ii). If equal readings require
+equal answers, these define an exact prediction, proving (ii) implies
+(iii). Taking the mixture problems themselves proves (iii) implies (i).
 \end{proof}
 
-\paragraph{Reading the quantifiers.}
-The vertices require ordinary density. The interior asks for a
-coherent choice between them.
-Equation~\eqref{eq:local} needs only the list for the problem at hand.
-A family can fail the universal test and still solve a particular
-request exactly. The same proof restricts both suprema to any nonempty
-convex set of behaviors if we restrict the targets, the free answers
-and the mixture vertices to that set. This gives a bounded comparison
-on the unit ball.
+\paragraph{Why keep the list fixed?}
+If realizable generated behaviors are closed under positive rescaling,
+\(\mu(tb)=t\mu(b)\) for \(t>0\). The unrestricted supremum is then
+zero or infinite. For a specified list \eqref{eq:local} is finite,
+sharp and attained as a difference of infima on the mixture problem.
+On any given task \(E_b\) can exceed \(\sel\), since an output model
+can realize answers outside the convex hull.
+
+For a nonempty compact convex set \(C\subset\BB\), one can instead
+restrict targets, free answers and mixture vertices to \(C\).
+The same proof identifies the worst difference from this restricted
+benchmark with the cost of copying \(C\) from itself. Indeed every
+mixture in \(C\) can be passed through a generator for the identity on
+\(C\), and that identity is itself an allowed task with zero prediction
+error. Equality of the two errors on each task when this cost vanishes
+requires care. For example, it holds if all receiver outputs lie in \(C\).
+Without that constraint we conclude only that generation is at least
+as accurate as the restricted benchmark.
 
 \paragraph{From continuous maps to neural networks.}
 Suppose \(Y\) is a compact subset of Euclidean space and, for each

@@ -8,7 +8,7 @@
 
 ## Paper 1
 
-Start with the half-turn on page 1. Section 3 characterizes universal continuous weight generation through finite mixtures. Sections 4 and 5 determine what the observations can support. Section 6 computes exact size requirements for a Euclidean ball and gives a dimension test for mixtures. Sections 7 and 8 explain why a fixed parameterization can defeat an otherwise sufficient design and how a mean can hide that failure. Section 9 shows why editing and copying can require different probes.
+Start with the half-turn on page 1. Section 3 characterizes universal continuous weight generation through finite mixtures. Sections 4 and 5 determine what the observations can support. Section 6 computes exact size requirements for a Euclidean ball and gives a dimension test for mixtures, including the exact error of dropping one coordinate when the readings determine the proportions. Section 7 computes the exact cost of mixing squared linear forms and gives a maximum spanning tree algorithm. Sections 8 and 9 compare the continuous factor obstruction with its mean error. Section 10 shows why editing and copying can require different probes.
 
 The [reading guide](../01_foundations/A_related_works/weight-synthesis.md) identifies prior work. The [design checks](../tooling/metrics/README.md) and [pilot calculation](../tooling/metrics/pilot-geometry.md) are separate from the mathematical claims in the paper. The companion has its own theorem numbering and a Lean index.
 
@@ -30,7 +30,7 @@ The [quadratic proof](../01_foundations/B_theory/QuadraticWidth/README.md) has a
 (cd 01_foundations/B_theory/QuadraticWidth && lake exe cache get && lake build QuadraticWidth && lake env lean Audit.lean)
 ```
 
-The [Lean 4.16 correspondence file](paper1_muat/Correspondence.lean) audits the 166 public declarations in Appendix C. Its one private multiplication lemma is checked through the synthesis proof. The index includes the three domain examples. From the repository
+The [Lean 4.16 correspondence file](paper1_muat/Correspondence.lean) audits the 167 public declarations in Appendix C. Its one private multiplication lemma is checked through the synthesis proof. The index includes the three domain examples. From the repository
 root, build the four pinned packages and check the index with their compiled libraries.
 
 ```sh

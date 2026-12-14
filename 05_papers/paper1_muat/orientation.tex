@@ -1,0 +1,113 @@
+\section{The exact cost of mixing squares}\label{sec:orient}
+
+Return to the opening example. Fix \(m\) unit vectors \(u_i\) in
+\(\R^n\), \(n\ge2\). On the unit sphere let \(b_i(x)=(u_i\cdot x)^2\).
+The hypernetwork sees the mixture proportions \(p\) and must return
+one vector \(w(p)\). The desired and realized behaviors are
+\[
+       \sum_i p_i(u_i\cdot x)^2
+             \qquad\text{and}\qquad (w(p)\cdot x)^2 .
+\]
+How well can one continuous generator do? We can compute
+\(\mu(b)\) from the list alone. It applies with or without the cap
+\(\|w(p)\|\le1\).
+
+\begin{theorem}[Choosing signs]\label{thm:sign}
+Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
+\[
+   \boxed{\displaystyle \mu(b)=
+      \tfrac14\min_{v_i=\pm u_i}\ \max_{i,j}\|v_i-v_j\|_2^2 .}
+\]
+For optimal signs the linear generator \(w(p)=\sum_i p_i v_i\)
+is optimal among all continuous generators. The same minimum holds
+if we test only mixtures of at most two entries at a time, requiring
+the same continuous generator on the union of the edges.
+\end{theorem}
+
+\begin{proof}
+For the proposed generator the residual at \(x\) is the variance of
+the scalars \(v_i\cdot x\) with probabilities \(p_i\). Taking squared
+deviations about the midpoint of their range bounds the variance by
+one quarter of the squared range. This proves the upper bound.
+
+Conversely, suppose a continuous generator on the edges has error
+\(e<1\). At each vertex orient \(v_i\) so that \(w(e_i)\cdot v_i>0\),
+which is possible by testing \(x=u_i\). On the connected spherical cap
+\(v_i\cdot x>\sqrt e\), the response \(w(e_i)\cdot x\) cannot vanish,
+so it stays positive.
+
+If \(\|v_i-v_j\|>2\sqrt e\), test the entire edge at the single input
+\(x=(v_i-v_j)/\|v_i-v_j\|\). Since
+\[
+         v_i\cdot x=-v_j\cdot x=\tfrac12\|v_i-v_j\|>\sqrt e,
+\]
+the generated linear response has opposite signs at the endpoints.
+Somewhere it vanishes, yet the target is constant and greater than
+\(e\) along that edge. This contradiction proves the bound.
+For \(e\ge1\) the bound follows since unit vectors are at most two apart.
+\end{proof}
+
+\paragraph{Computing the signs.}
+Join every pair with edge weight \(|u_i\cdot u_j|\). Take a maximum
+spanning tree, orient its root arbitrarily and choose each child so
+its dot product with its parent is nonnegative. If all pairwise dots
+are nonnegative, every pair is as close as possible. Otherwise let
+\(-c\) be the smallest dot. Each edge on the tree path between this
+pair has weight at least \(c\), by the tree exchange property.
+Together they form a cycle with negative product of dot products.
+Any change of signs preserves that product. Some edge must therefore
+retain a dot at most \(-c\), proving optimality.
+
+This is the signed-cycle criterion \cite{harary}. Equivalently,
+one minimizes the larger diameter in a bipartition of the antipodal
+set \cite{asano}. Hoppe et al.\ \cite[Sec.~3.3]{hoppe} propagate
+orientations along a tree for surface reconstruction. Here the complete
+graph and the worst-pair objective give an exact guarantee.
+
+\begin{corollary}[A finite half-turn]\label{cor:halfturn}
+For a single square and every \(m\ge1\), the worst list satisfies
+\[
+          \boxed{\displaystyle
+          \max_{u_1,\ldots,u_m}\mu(b)=\cos^2\!\left(\frac{\pi}{2m}\right).}
+\]
+Equally spaced lines in a plane attain the maximum.
+\end{corollary}
+\begin{proof}
+One entry is exact. For \(m\ge2\) and nonnegative oriented dots the
+error is at most \(1/2\). Otherwise, follow the negative cycle above,
+choosing each successive lift to make the shorter turn. It ends at
+the negative of the starting vector. Each step turns by at most
+\(\arccos c\), and there are at most \(m\) steps. Thus
+\(\pi\le m\arccos c\), giving
+\(\mu(b)=(1+c)/2\le(1+\cos(\pi/m))/2\).
+The upper bound also follows from the zone theorem \cite{jiang}, which lets us
+orient all vectors into a common cap of radius \(\pi/2-\pi/(2m)\).
+
+For the reverse inequality use lines at angles \(j\pi/m\),
+\(0\le j<m\). Following successive short turns through all \(m\)
+steps reverses the starting direction. Some adjacent pair must
+therefore be oriented at angle at least \(\pi-\pi/m\).
+For \(m=2\) the two lines are orthogonal. Apply Theorem~\ref{thm:sign}.
+\end{proof}
+
+\paragraph{What the obstruction costs.}
+Even the worst list allows improvement over zero at every finite
+\(m\). With arbitrary weight choices at each reading the error is
+at most \(1/2\) for every list. Indeed, keep only the largest
+eigenvalue and its direction in \(\sum_i p_i u_i u_i\Tp\).
+The discarded eigenvalues are at most \(1/2\) since the trace is one.
+Two orthogonal lines mixed equally attain that pointwise bound.
+Continuity alone can therefore take the worst error from \(1/2\)
+to arbitrarily close to one.
+
+Take the three lines at \(0^\circ,60^\circ,120^\circ\) in the plane.
+On each edge separately the best error is \(1/4\), since the two
+directions can meet at \(60^\circ\). One generator must keep the
+same signs at shared vertices, forcing a \(120^\circ\) angle.
+At the center the mixture matrix is \(I/2\), so any single square
+misses by at least \(1/2\) on a perpendicular input. Thus
+\[
+                (\Eo,\Er,\Es)=(0,1/2,3/4).
+\]
+By \eqref{eq:local}, \(3/4\) is also the sharp worst penalty
+relative to free mixtures of these three behaviors.

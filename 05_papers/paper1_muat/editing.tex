@@ -33,7 +33,6 @@ For an edit it becomes \(qv\), so only the uncertainty in the retained
 coordinate can matter. This gives an exact comparison for the same
 receiver and loss.
 
-\newpage
 \begin{theorem}[Copy and edit from two probes]\label{thm:main}
 Let the readings be \(u+\delta_1,v+\delta_2\).
 Take the worst case over all \((\delta_1,\delta_2)\in[-\eta,\eta]^2\)
@@ -69,8 +68,8 @@ separated by \(h\) at reading \(1/2\), proving sharpness.
 
 For the bilinear receiver set \(w^+=(v_+,u_+,u_+v_+)\) and
 \(w^-=(v_-,u_-,u_-v_-)\). Every true coefficient lies between its two
-endpoints. Return \(w=(w^++w''^-)/2\). Rectification is \(1\)-Lipschitz,
-so the error is at most \(\|w^+-w''^-\|_1/2\). At the all-ones matrix
+endpoints. Return \(w=(w^++w^-)/2\). Rectification is \(1\)-Lipschitz,
+so the error is at most \(\|w^+-w^-\|_1/2\). At the all-ones matrix
 and \(s=0\), the two endpoint subjects differ by the entire
 \(\ell_1\) distance. Both are possible at the given readings.
 Thus the bound is exact on \emph{every} fiber.
@@ -94,7 +93,7 @@ ReLU hinges at its interior knots. For \(a,b\in I\),
 Use \(M_m(q,v)\) for the product in the edit of \(B\).
 For \(F\) take \(d=D_m(1+q)\in I\) and
 \(\beta=d+M_m(v,d)\). The second coefficient error is at most
-\(2(2/(4m^2)+1/(16m''^2))\le5/(4m^2)\). The first is zero.
+\(2(2/(4m^2)+1/(16m^2))\le5/(4m^2)\). The first is zero.
 \end{proof}
 
 For example, if both feasible intervals are \([0,1]\), the optimal

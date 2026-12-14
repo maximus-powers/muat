@@ -17,12 +17,15 @@ Nonlinear widths distinguish pointwise approximation from continuous
 encoding \cite{nonlinear}. Stable widths constrain both maps \cite{stable}.
 Best neural approximants can vary discontinuously \cite{kainen}, and
 symmetries can prevent continuous canonicalization \cite{frames}.
-When the output span is unrestricted, the linear case of
-\eqref{eq:size} is precisely the transpose of the operator-norm
-regression formula in \cite[Cor.~5]{kacham}, following \cite{sou}.
-The proof uses the same completion principle twice to accommodate
-a prescribed span, then rules out improvement by nonlinear coding.
-In contrast, Section~\ref{sec:quadratic} fixes the realization itself.
+For the linear case of \eqref{eq:size}, take \(U\) an orthonormal
+basis matrix of \(V\) and \(Q\) one for the row space of \(A\).
+The problem is exactly to approximate \(B\) by \(UXQ\Tp\) with
+\(\operatorname{rank}X\le r\). Sou and Rantzer \cite{sou} treat
+two-sided constraints at strict tolerance. The unrestricted-span
+case also follows by transposing \cite[Cor.~5]{kacham}. Our use
+is as an attained benchmark against all continuous encoders.
+Theorem~\ref{thm:sign} instead fixes the nonlinear realization and
+computes the best uniform error of a continuous generator on each list.
 
 \paragraph{The projection threshold.}
 Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one width
@@ -37,12 +40,12 @@ cap, and the mean error rate under a sensitivity bound.
 
 \paragraph{Verification.}
 The companion indexes the Lean proofs \cite{lean,mathlib}. They
-include the finite-mixture equivalence with an arbitrary error
-allowance, Theorem~\ref{thm:three} using \cite{hamsandwich} for
+include the fixed-list and universal criteria with an arbitrary
+error allowance, Theorem~\ref{thm:three} using \cite{hamsandwich} for
 Borsuk--Ulam, the local bound on spherical sections, the fixed-slope
-optimum and affine selection. The sizing and mixture dimension
-arguments, averaging step, adapter corollary and sharp noisy copy
-and edit calculations have analytic proofs here.
+optimum and affine selection. The sizing, sign and finite half-turn results, averaging step,
+adapter corollary and noisy copy and edit calculations have analytic
+proofs here.
 
 \section{What a guarantee requires}
 For a hypernetwork \cite{galanti} or generated adapter
@@ -55,9 +58,12 @@ feasibility, give the weights or prove they exist. In a universal
 family the finite mixture criterion reduces this last step to
 observation alone.
 
-The difference matters even for an unlimited hypernetwork. More
-probes cannot correct the half-turn. More weights cannot separate
-two identical readings. Changing the request can make a probe
-unnecessary. These statements concern the best possible approximation
-on a declared domain. They imply no convergence rate for an optimizer,
+In the half-turn example, adding continuous probes that agree on
+\(u\) and \(-u\) preserves the obstruction. Adding a second square
+removes it. No increase in output width can separate two tasks
+with identical readings, but changing the request can make that
+distinction unnecessary.
+
+These statements concern the best possible approximation on a
+declared domain. They imply no convergence rate for an optimizer,
 sample complexity or performance on a new population.

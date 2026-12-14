@@ -31,16 +31,16 @@ the behavior differently from blending their Gram matrices.
 
 Return to \(\BB=C(K,\R^d)\) with the coordinate maximum norm.
 Allow any collection of continuous real probes \(s\) on \(J\).
-Write \(j\sim k\) if all available probes agree. A continuous request given
-exactly can be included in every panel, in which case equivalence
-also requires equal requests.
+Let \(q:J\to Q\) be a continuous request in a metric space, constant
+if none is supplied. Write \(j\sim k\) if \(q(j)=q(k)\) and all
+available probes agree.
 
 \begin{corollary}[The information left after all finite panels]\label{cor:panels}
 For an output family satisfying Theorem~\ref{thm:muat}(i),
 \[
   \inf_{P\ {\rm finite}}\sel(O_P,T)
               =\tfrac12\max_{j\sim k}\|T_j-T_k\|_\infty,
-       \qquad O_Pj=(s(j))_{s\in P}.
+       \qquad O_Pj=(q(j),(s(j))_{s\in P}).
 \]
 In particular, arbitrarily accurate synthesis is possible exactly
 when agreement on all probes implies agreement on the request's answer.

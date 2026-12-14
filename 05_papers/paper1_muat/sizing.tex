@@ -24,17 +24,17 @@ The minimum uniform error over \(R,H\) is
  \quad\underbrace{\sigma_{r+1}(B)}_{\text{beyond the code dimension}}
  \right\}.}
 \end{equation}
-Linear \(R,H\) attain it. With a prescribed linear output map onto
+Linear \(R,H\) attain it. Allowing an arbitrary readout \(R\) with
+the same continuous code cannot lower the value. With a prescribed linear output map onto
 \(V\), use its actual weight dimension \(r\ge\dim V\). The last
 term is then redundant and the same minimum holds.
 \end{theorem}
 
-The striking feature of \eqref{eq:size} is the maximum. A single
-design meets three separate lower bounds at their largest value.
-For linear maps the ingredients are classical matrix completion
-\cite{parrott,dkw} and reduced-rank regression
-\cite{sou,kacham}. The dimension bound extends to nonlinear continuous
-codes by the sphere argument of nonlinear width theory \cite{nonlinear}.
+The maximum is the classical two-sided spectral approximation
+value \cite[Prop.~3.1 and Thm.~3.1]{sou}, with related endpoint
+results in \cite{wei}. The construction below uses norm-preserving
+completion \cite{parrott,dkw} twice. The sphere argument from nonlinear
+width theory \cite{nonlinear} shows why nonlinear codes do no better.
 
 \begin{proof}
 For \(u\in J\cap\ker A\) the two subjects \(u,-u\) share one answer, giving
@@ -96,54 +96,78 @@ Indeed this is the length of the unobserved part of the row of \(B\).
 At \(p=100\), tolerance \(0.1\) requires exactly 99 coordinate probes.
 A hundred copies of a single coordinate would still cost \(\sqrt{0.99}\).
 
-\subsection{Back to finite mixtures}
+\subsection{What does one missing coordinate cost?}
 
-Suppose the mixtures from Theorem~\ref{thm:muat} are Euclidean.
-Stack the readings of the \(m\ge2\) individual models as columns of
-\(A\) and their targets as columns of \(B\). The problem is to generate
-\(Bp\) from \(Ap\) for every \(p\in\Delta_m\). This assumes both
-readings and targets mix linearly. Put \(D=\{u:\sum_i u_i=0\}\)
-and \(k=\operatorname{rank}(B|_D)\), the affine dimension of the targets.
+Write \(A,B\) for matrices whose \(m\ge2\) columns are now the
+readings and the targets of individual models. Ask for \(Bp\) from
+\(Ap\) for every \(p\in\Delta_m\). Both quantities mix linearly.
+Allow a continuous code of dimension \(r\) and a freely chosen
+continuous output map into the full target space. Let \(D=\mathbf
+1^\perp\) and \(k=\operatorname{rank}(B|_D)\), the affine dimension
+of the target list.
 
-\begin{corollary}[The size of a mixture]\label{cor:mixture-size}
-For a continuous code in \(\R^r\) and a freely chosen continuous
-realization into the full target space,
-arbitrary accuracy on the simplex is possible exactly when
+\begin{prop}[Disjoint mixtures]\label{cor:mixture-size}
+The minimum requirements for arbitrary accuracy are
 \[
-        \ker(A|_D)\subseteq\ker(B|_D)
-                \qquad\text{and}\qquad r\ge k .
+ \ker(A|_D)\subseteq\ker(B|_D) \qquad\text{and}\qquad r\ge k .
 \]
-In that case affine maps suffice for zero error. Otherwise the optimal
-error is positive. In fact it is at least
+Together they allow exact affine reconstruction. Every uniform error
+\(e\), even with an arbitrary readout, satisfies
 \begin{equation}\label{eq:inscribed}
-  \frac{1}{\sqrt{m(m-1)}}\,
-  \max\left\{\|B|_{D\cap\ker A}\|_{\op},\ \sigma_{r+1}(B|_D)\right\}.
+ e\ge\max\left\{
+ \sup_{\substack{z\in D\cap\ker A\\\|z\|_1=1}}\|Bz\|_2,\quad
+ \sup_{\substack{L\subseteq D\\\dim L=r+1}}\,
+ \min_{\substack{z\in L\\\|z\|_1=1}}\|Bz\|_2
+ \right\}
 \end{equation}
-\end{corollary}
+with empty bounds taken as zero and \(L\) a linear subspace.
+\end{prop}
 \begin{proof}
-At the barycenter \(p_0=\mathbf 1/m\), the simplex contains the
-translated ball \(p_0+u\), \(u\in D,\ \|u\|\le1/\sqrt{m(m-1)}\).
-Indeed each coordinate of \(u\) has magnitude at most
-\(\sqrt{1-1/m}\,\|u\|\) by projecting the coordinate vector onto \(D\).
-Translate and rescale this ball in Theorem~\ref{thm:size}, allowing
-the full output space. This proves the bound. Conversely, the kernel
-condition makes \(Au\mapsto Bu\) a well-defined linear map on \(A(D)\)
-with \(k\)-dimensional range. Subtract \(Ap_0\), encode in a basis of
-that range and restore \(Bp_0\) at the output.
+Use the disjoint-face argument of the topological Radon theorem
+\cite{radon,guilbault}. For \(z\in D\) of unit \(\ell_1\) norm, its
+positive and negative parts each have mass \(1/2\). The mixtures
+\(p(z)=2z_+\) and \(p(-z)=2z_-\) share no entries and their targets
+differ by \(2Bz\). When \(Az=0\) the readings coincide. On any
+\((r+1)\)-plane in \(D\), the continuous code of \(Ap(z)\) agrees at
+some antipodal pair by Borsuk--Ulam, since radial normalization
+identifies the two unit spheres. This proves both bounds. The second
+is at least \(\sigma_{r+1}(B|_D)/\sqrt m\) by taking leading right
+singular directions and using \(\|z\|_1\le\sqrt m\|z\|_2\).
+
+Conversely, subtract the reading at \(\mathbf 1/m\). Under the kernel
+condition, \(Az\mapsto Bz\) is well defined on \(A(D)\). Encode that
+map in a basis of its range, then restore the target mean.
 \end{proof}
 
-Thus \(m\) affinely independent targets require \(m-1\) coordinates.
-Checking just the \(m\) vertices misses the entire dimension constraint.
-For distinct readings one can assign distinct scalar codes at finitely
-many points and interpolate both maps continuously.
+\begin{corollary}[One coordinate short]\label{cor:one-short}
+If \(A|_D\) is injective and \(r=m-2\), the exact minimum error is
+\[
+             \boxed{\displaystyle
+             \min_{z\in D,\ \|z\|_1=1}\|Bz\|_2 .}
+\]
+An affine code and readout attain it.
+\end{corollary}
+\begin{proof}
+Take \(L=D\) in \eqref{eq:inscribed}. For a minimizer \(z\) set
+\(s_i=\operatorname{sign}(z_i)\). The modified matrix
+\(M=B-(Bz)s\Tp\) kills \(z\), since \(s\Tp z=1\).
+Thus \(\operatorname{rank}(M|_D)\le m-2\), and the preceding construction
+implements \(Mp\) exactly. Its error is \(\|Bz\|_2|s\Tp p|\le\|Bz\|_2\).
+\end{proof}
 
-There is also an exact check for any proposed affine rule \(F\).
-Its worst error over \(\Delta_m\) is
-\(\max_i\|F(Ae_i)-Be_i\|\), since each residual is a convex mixture
-of vertex residuals. This supplies an upper bound to compare with
-\eqref{eq:inscribed}. Whenever a rule's error lies below the bound
-for one fewer coordinate and it uses \(k\) coordinates, it certifies
-that \(k\) are necessary at its achieved accuracy.
+Geometrically the answer is half the least distance between convex
+hulls of two disjoint nonempty groups of vertices. For three vertices
+forming a triangle, this is half the shortest altitude. A continuous
+code with one coordinate must identify some vertex with a point on
+the opposite edge. Projecting onto a line halfway across the narrowest
+strip attains the bound.
+
+For any proposed affine rule \(F\), its exact worst error on mixtures
+is \(\max_i\|F(Ae_i)-Be_i\|\) by convexity. Compare this upper bound
+with the lower bound for a smaller code. On isolated vertices alone,
+one scalar can distinguish any finite set of distinct readings by
+continuous interpolation. The requirement to serve all mixtures is
+essential.
 
 \paragraph{Transferring a bound.}
 Suppose the observations and admissible maps stay fixed, but

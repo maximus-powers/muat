@@ -363,4 +363,5 @@ end Muat.PaperOne
 #print axioms Muat.ClassicalGeometry.spectralBridge_mode_rotation
 #print axioms Muat.ClassicalGeometry.spectralBridge_sign_invariance
 #print axioms Muat.ClassicalGeometry.index_mask_breaks_degenerate_rotation
+#print axioms Muat.ClassicalGeometry.fixed_mixture_iff
 #print axioms Muat.ClassicalGeometry.finite_mixtures_iff
