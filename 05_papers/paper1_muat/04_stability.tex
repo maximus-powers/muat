@@ -1,0 +1,133 @@
+\subsection{What does noise cost?}\label{sec:quant}
+The operating tolerance depends on two maps: inversion of the readings
+and realization of the selected weights. Let \(Z_0\) be the clean readout-request set and
+\(\eta,e\ge0\). Assume \(R_*(w^*(z))=T(z)\) on \(Z_0\), with \(w^*\)
+extending \(L_w\)-Lipschitzly to its closed \(\eta\)-neighborhood, where
+\(H\) has weight error at most \(e\). Take \(z\in Z_0\) and
+\(d(\tilde z,z)\le\eta\). If the receiver is
+\(L_R\)-Lipschitz on a region containing the closed \(e\)-tube about
+the image of this entire observation tube, then
+\[
+ \|R_*(H(\tilde z))-T(z)\|_\infty\le L_R(L_w\eta+e).
+\]
+Indeed the two weight discrepancies are at most \(e\) and \(L_w\eta\).
+Fix the same request and allow all additive probe errors of norm at most
+\(\eta\). In a normed probe space, readings at distance at most
+\(2\eta\) share their midpoint as an admissible noisy reading.
+At that midpoint every deterministic prediction has error at least
+half the separation of the two targets on one subject, by the triangle
+inequality.
+
+For \(f_b(x)=\tanh(bx)\), \(b,p>0\), the distinction is quantitative:
+\[
+ |f_{2b}(p)-f_b(p)|\le 2e^{-2bp},\qquad
+ f_{2b}(1/b)-f_b(1/b)=\tanh(2)-\tanh(1)>1/5 .
+\]
+The first inequality follows from \(1-\tanh t=2/(e^{2t}+1)\).
+Since \(7.38<\exp(2)<7.4\) and \(\exp(4)>54\), \(\tanh 1<0.762\)
+and \(\tanh 2>0.963\). Noise of radius \(e^{-2bp}\) at this single saturated
+probe therefore permits a common reading, although the functions remain
+separated at the input \(1/b\).
+
+\paragraph{Rounding and protected observations.}
+One behavior can be changed while chosen observations are held fixed.
+Rounding identifies weights in the same cell. A panel identifies weights
+that give the same answers at its inputs. These two identifications
+can differ. When a second update acts on the weights left by the first,
+the order matters whenever the two update maps fail to commute.
+Fix a mesh \(\Delta>0\), and round each real weight by
+\(Q_\Delta(w)=\Delta\lfloor w/\Delta+1/2\rfloor\).
+Two distinct matrices strictly within \(\Delta/2\), entry by entry, of
+the same integer grid matrix \(\Delta K\) have identical rounded matrices.
+Every encoder of those rounded matrices therefore has identical outputs.
+Such pairs exist whenever both matrix dimensions are positive. In any
+column containing a differing entry, an input supported on that column can
+make the squared distance between the two original outputs exceed any
+prescribed \(M>0\), simply by scaling the input.
+
+For a fixed probe matrix \(H\) (one input per row) the actual error instead
+has an exact expression. With \(E=Q_\Delta(W)-W\),
+\begin{equation}\label{eq:quantgram}
+ \|EH^\top\|_F^2=\sum_{i,j,k} E_{ij}(H^\top H)_{jk}E_{ik}.
+\end{equation}
+Expanding the square proves the identity. At spacing one, \(W=(1/4,-1/4)\)
+rounds to zero, yet for \(H=(1,1)\) the observed error is exactly zero.
+The grid controls which weights coincide; the probe Gram matrix controls
+which changes affect the observations.
+
+\begin{prop}[Transfer between two linear fits]\label{prop:transfer}
+Suppose \(Aw=b\), \((A+E_A)w_q=b'\) over \(\R^d\). Write
+\(r=b'-b-E_Aw\). For any further perturbation \(e\) and test vector \(s\),
+\[
+ (A+E_A)(w_q-w)=r,\qquad
+ |\langle w_q+e-w,s\rangle|\le(\|w_q-w\|+\|e\|)\|s\|.
+\]
+If \(\lambda>0\) and \(\langle v,(A+E_A)v\rangle\ge\lambda\|v\|^2\)
+for every \(v\), then \(\|w_q-w\|\le\|r\|/\lambda\).
+\end{prop}
+\begin{proof}
+Subtract the two equations, and apply Cauchy--Schwarz. With \(v=w_q-w\)
+the last hypothesis gives \(\lambda\|v\|^2\le\|v\|\|r\|\); handle \(v=0\)
+separately. For a ridge normal matrix \(\widetilde S^\top\widetilde S+
+\lambda I\) the hypothesis follows from \(\|\widetilde S v\|^2\ge0\).
+\end{proof}
+
+\paragraph{Sequential edits and protected directions.}\label{sec:sequential}
+If \(S\) is constant on realization fibers, two distinct equivalent weights
+have the same signature. A deterministic function of this signature cannot
+return each original weight. A residual update
+\(\theta\mapsto\theta+\delta(\theta,q)\) returns the supplied
+\(\theta\) at zero request if \(\delta(\theta,0)=0\) for every \(\theta\).
+The distinction matters when a second edit acts on the result of the first.
+For \(A(x,y)=(x+1,y)\) and \(B(x,y)=(x,y+x)\), \(BA(0,0)=(1,1)\)
+whereas \(AB(0,0)=(1,0)\). Even commuting maps \(x\mapsto2x\) and
+\(x\mapsto3x\) give six at one; adding their two increments measured at
+one gives four. For two fixed translations the sum of these increments
+does equal the composed translation.
+
+\begin{prop}[Protected variation along a step]\label{prop:step}
+Let \(z,v\in\R^k\), \(H\ge0\), and suppose the target gain
+\(J(z+v)-J(z)\ge\alpha>0\). Suppose \(t\mapsto g(z+tv)\) has derivative
+\(d(t)\) at every \(t\in[0,1]\), with \(d(0)=0\) and
+\(|d(t)-d(0)|\le Ht\|v\|^2\). The prescribed gain then coexists with
+\(\abs{g(z+v)-g(z)}\le H\|v\|^2/2\).
+\end{prop}
+\begin{proof}
+Add and subtract \(Ht^2\|v\|^2/2\) along the segment. The resulting
+derivative signs bound the endpoint change on either side. In the two-ray
+family an exact recompile at \((u+\alpha,v_0)\) from \((u,v_0)\in I^2\),
+\(0<\alpha\le1-u\), gains \(\alpha\) at \((1,0)\) and has zero derivative
+and zero change on the protected ray. Tying the two slopes in
+\(\sigma(a(x_1+x_2)-1)\) instead gives a change of \(\alpha\) at both
+endpoints when \(a=1+u\), \(u\ge0\).
+\end{proof}
+\paragraph{Cost of exact protection.}
+Let \(u,v\) be unit vectors, \(c=\langle u,v\rangle\), \(|c|<1\).
+Among edits satisfying \(\langle w,v\rangle=0\) and
+\(\langle w,u\rangle=\delta\), the unique minimum-norm edit is
+\[
+ w_*=\frac{\delta}{1-c^2}(u-cv),\qquad
+ \|w_*\|^2=\frac{\delta^2}{1-c^2}.
+\]
+Indeed \(\delta=\langle w,u-cv\rangle\) and \(\|u-cv\|^2=1-c^2\);
+the difference \(w-w_*\) is orthogonal to \(w_*\). Unit vectors in
+\(\R^2\) realize every \(c\in(-1,1)\), so for fixed \(\delta\ne0\)
+the squared norm can exceed any prescribed positive bound for every
+feasible edit. At \(|c|=1\) a nonzero \(\delta\) is infeasible.
+\paragraph{Composition across two stages.}
+A synthesized function can supply the input to another. Ordinary map
+composition is exact; the following estimate controls composition after
+both maps have been approximated. Let \(f,\hat f\)
+map \(K_1\) into \(K_2\) with uniform error at most \(\varepsilon_1\).
+Suppose \(g\) is \(L_g\)-Lipschitz on \(K_2\), and \(\hat g\) is within
+\(\varepsilon_2\) of \(g\) there. Inserting \(g(\hat f(x))\) gives
+\[
+ d(\hat g(\hat f(x)),g(f(x)))\le \varepsilon_2+L_g\varepsilon_1
+ \qquad(x\in K_1).
+\]
+This bound is attained on \(\R\): take \(f(x)=x\),
+\(\hat f(x)=x+\varepsilon_1\), \(g(y)=L_g y\) and
+\(\hat g(y)=L_g y+\varepsilon_2\), with all three constants nonnegative.
+Repeating the two-stage estimate multiplies each earlier error by the
+Lipschitz constants of the stages that follow it. Each intermediate output
+must stay inside the next stage's certified domain.

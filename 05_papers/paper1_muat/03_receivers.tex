@@ -1,0 +1,105 @@
+\subsection{Weight selection for a prescribed receiver}\label{sec:receivers}
+With the receiver fixed in advance, one must select weights from the
+available observations. The selection may have a residual even if the
+decoder represents that selection exactly.
+
+\input{03_certificate}
+
+\begin{corollary}[Activation-agnostic pullback synthesis]\label{thm:pullback-synthesis}
+Let \(Y\) be a compact metric space of readings and requests, let \(W\)
+be a metric weight space, and let \(w^*:Y\to W\) be continuous with
+\(R_*(w^*(Oj))=T_j\) for every subject and request \(j\).
+Suppose \(R_*\) is uniformly continuous into bounded continuous functions
+on \(X\) with the sup metric on a set containing the open
+\(\rho\)-neighborhood of \(w^*(Y)\), for some \(\rho>0\).
+For each \(\varepsilon>0\), every uniformly dense decoder class on \(Y\)
+with values in \(W\) contains one \(H\) whose uniform realized error is
+strictly less than \(\varepsilon\).
+\end{corollary}
+\begin{proof}
+Apply the certificate with zero residual. Uniform continuity gives
+a weight radius on which the output varies by at most \(\varepsilon/2\).
+Reduce the radius to at most \(\rho\) before approximating \(w^*\).
+In particular, if every evaluation on the tube is \(L\)-Lipschitz in
+the weights with the same \(L\ge0\), then taking the supremum over
+inputs gives \(\|R_*(w)-R_*(v)\|_\infty\le Ld(w,v)\) there. A weight
+accuracy strictly below \(\min\{\rho,\varepsilon/(2(L+1))\}\) suffices.
+\end{proof}
+
+On a compact Euclidean observation domain, one hidden layer of arbitrary
+finite width with biases, linear readout and a fixed continuous
+nonpolynomial activation supplies the density hypothesis, by applying
+classical approximation coordinatewise \cite{cybenko,hornik,leshno}.
+Table~\ref{tab:receivers} gives six receivers with two external
+evaluations. In the first two, the construction also gives explicit
+weights and a rate.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Two-probe receivers. The symmetry reductions and exclusions concern
+the subject. The error bounds concern the function realized by the decoder's
+output weights.}\label{tab:receivers}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.16\linewidth}
+>{\raggedright\arraybackslash}p{.19\linewidth}
+>{\raggedright\arraybackslash}X
+>{\raggedright\arraybackslash}p{.22\linewidth}@{}}
+\toprule
+Receiver & Probe inputs & Recovered coordinates & Guarantee\\
+\midrule
+Two-ray ReLU & \((1,0),(0,1)\) & \(u,v\in[0,1]\) & Bound \eqref{eq:ray}\\
+Bilinear ReLU & \((E_{10},0)\), \((E_{01},0)\) & \(u,v\in[0,1]\) & Bound \eqref{eq:bil}\\
+\(\tanh\) unit & \(1,2\) & \(a,b>0\); positive sign branch & Uniform synthesis\\
+SiLU unit & \(1,-1\) & \(a,b\), with \(ab\ne0\) & Uniform synthesis\\
+Gaussian GELU unit & \(1,-1\) & \(a,b\), with \(ab\ne0\) & Uniform synthesis\\
+Scalar softmax pooling & \((1,1),(1,0)\) & \(q_0k,v\), with \(v\ne0\) & Uniform synthesis\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{corollary}[Two probes for smooth receiving units]\label{cor:smooth-probes}
+Fix \(M\ge0\). Define \(R_\sigma(a,b)(x)=a\sigma(bx)\) on \(\R\) and
+measure error on \([-M,M]\). Let \(P\) be a compact parameter box on
+the branch in Table~\ref{tab:receivers} for \(\tanh\), SiLU or exact
+Gaussian GELU. Write \(S_\sigma(a,b)\) for the two evaluations shown.
+For \(Q\) compact and \(F:P\times Q\to\R^2\) continuous, every uniformly
+dense decoder class from \(S_\sigma(P)\times Q\) to \(\R^2\) contains,
+for each \(\varepsilon>0\), a single \(H\) with
+\[
+ \sup_{\substack{(a,b)\in P,\,q\in Q\\|x|\le M}}
+ \big|R_\sigma(H(S_\sigma(a,b),q))(x)-R_\sigma(F((a,b),q))(x)\big|
+ <\varepsilon .
+\]
+\end{corollary}
+\begin{proof}
+The two evaluations have a continuous inverse on their attainable
+image. Compose that inverse and the request with \(F\) to select the
+target weights. On a box containing the unit tube about this compact
+selection, the receiver is Lipschitz uniformly over \(|x|\le M\).
+Appendix~\ref{app:receiver-algebra} derives each inverse and Lipschitz
+constant. Corollary~\ref{thm:pullback-synthesis} now applies.
+\end{proof}
+
+\paragraph{Scalar softmax pooling over two tokens.}
+For an input-independent query \(q_0\), keys \(kx_i\) and values \(vx_i\),
+put \(s(t)=(1+e^{-t})^{-1}\) and \(\alpha=q_0k\). Then
+\[
+ R(q_0,k,v)(x_1,x_2)=v\{x_2+(x_1-x_2)s(\alpha(x_1-x_2))\}.
+\]
+The replacement \((q_0,k)\mapsto(cq_0,k/c)\), \(c\ne0\), preserves the
+function. The readings \(S(\alpha,v)=(v,vs(\alpha))\) identify the
+representative \((1,\alpha,v)\) for either sign of \(v\ne0\).
+Let \(P\subset\{(\alpha,v):v\ne0\}\) and \(Q\) be compact, and let
+\(F:P\times Q\to\R^2\) be continuous. Write \(R_*(a,b)=R(1,a,b)\).
+For each \(\varepsilon>0\) and \(M\ge0\), every uniformly dense decoder
+class from \(S(P)\times Q\) to \(\R^2\) contains one \(H\) satisfying
+\[
+ \sup_{w\in P,\,q\in Q}
+ \|R_*(H(S(w),q))-R_*(F(w,q))\|_{\infty,[-M,M]^2}<\varepsilon .
+\]
+Indeed \(v=y_1\) and \(\alpha=\log(y_2/(y_1-y_2))\) continuously on the
+attainable readings. On the unit tube about the selected weights, take
+\(V=1+\sup |F_2|\). The convex token mixture is bounded by \(M\);
+since \(s'\le1/4\), its variation in \(\alpha\) is at most \(M^2\)
+times the parameter change. Hence \(M+VM^2\) is a receiver Lipschitz
+constant in maximum norm, as required by Corollary~\ref{thm:pullback-synthesis}.

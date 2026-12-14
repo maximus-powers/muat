@@ -2,7 +2,7 @@
 
 | Paper | Scope | Status |
 | --- | --- | --- |
-| 1. A Meta Universal Approximation Theorem | A constructive approximation theorem for two families, with proofs and counterexamples | [Manuscript](paper1_muat/main.tex) · [PDF](paper1_muat/main.pdf) · [Lean correspondence](paper1_muat/Correspondence.lean) |
+| 1. A Meta Universal Approximation Theorem | Compact-family weight synthesis, sharp fixed-panel recovery and two explicit decoder constructions | [Manuscript](paper1_muat/main.tex) · [PDF](paper1_muat/main.pdf) · [Lean correspondence](paper1_muat/Correspondence.lean) |
 | 2. Implemented system | Behavioral fingerprinting, weight decoding, and weight editing | Planned for `paper2_system/` after the Wave 3 weight-decoding study |
 | 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
 
@@ -10,9 +10,20 @@ The [foundations reading guide](../01_foundations/A_related_works/README.md) tra
 
 To rebuild Paper 1 in `paper1_muat/`, run `pdflatex -halt-on-error main.tex`,
 then `biber main`, followed by two more pdfLaTeX passes.
-From `01_foundations/B_theory/`, run `lake build`, then
-`lake env lean ../../05_papers/paper1_muat/Correspondence.lean` to check the
-manuscript's correspondence with the pinned Lean libraries.
+The correspondence index includes the three domain examples. From the repository
+root, build the four pinned packages and check the index with their compiled libraries.
+
+```sh
+for pkg in 0[1-4]_*/B_theory; do (cd "$pkg" && lake build) || exit 1; done
+(
+  cd 01_foundations/B_theory || exit 1
+  lake env bash -c '
+    for lib in ../../0[2-4]_*/B_theory/.lake/build/lib; do LEAN_PATH="$lib:$LEAN_PATH"; done
+    export LEAN_PATH
+    lean ../../05_papers/paper1_muat/Correspondence.lean
+  '
+)
+```
 
 ## Earlier manuscripts
 

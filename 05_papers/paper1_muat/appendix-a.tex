@@ -1,0 +1,114 @@
+\section{Receiver Formulas and Spline Estimates}\label{app:receiver-algebra}
+\subsection*{Continuous sections for smooth receivers}
+
+For \(\tanh\), take \(y_1=a\tanh b\), \(y_2=a\tanh(2b)\) at inputs
+\(1,2\). The double-angle identity gives \(y_2=2at/(1+t^2)\) for
+\(t=\tanh b\). On the positive branch \(0<t<1\), hence
+\[
+ t=\sqrt{(2y_1-y_2)/y_2},\qquad
+ b=\tfrac12\log\!\frac{1+t}{1-t},\qquad a=y_1/t .
+\]
+The choice of sign selects one representative of the sign symmetry in
+Section~\ref{sec:representatives}.
+
+For SiLU and GELU take \(y_+,y_-\) at \(1,-1\) and put
+\(d=y_+-y_-\). Write \(\sigma(t)=tG(t)\), where \(G\) is the logistic
+function or the standard normal distribution function \(\Phi\).
+In both cases \(G(-b)=1-G(b)\), so \(d=ab\ne0\) and \(a=d/b\).
+The remaining coordinate follows from
+\[
+ \begin{array}{ll}
+  \mathrm{SiLU}: & -y_+/y_-=\exp b,\qquad b=\log(-y_+/y_-),\\[2pt]
+  \mathrm{GELU}: & y_+/d=\Phi(b),\qquad b=\Phi^{-1}(y_+/d).
+ \end{array}
+\]
+The Gaussian distribution function is continuous and strictly increasing.
+Its inverse is continuous at every value attained at finite \(b\).
+Thus each recovery map is continuous at every admissible reading, and
+composing it with \(F\) gives the required continuous weight selection.
+
+To check stability, bound the exact target weights and enlarge the box
+by one unit on each side. Write \(A,B_0\ge0\) for the enlarged absolute
+bounds on amplitude and stretch, and \(C=B_0M\). On this box a change
+of weights of maximum norm \(r\) changes any output by at most
+\((U+A M D)r\), where \(U\) bounds \(|\sigma|\) and \(D\) bounds its
+Lipschitz constant on \([-C,C]\). Admissible pairs \((U,D)\) are
+\[
+   (1,1)\quad\text{for }\tanh,\qquad
+   (C,1+C/4)\quad\text{for SiLU},\qquad
+   (C,1+C)\quad\text{for GELU}.
+\]
+Indeed, vary the amplitude and then the stretch and apply the triangle
+inequality. The \(\tanh\) derivative is at most one in absolute value; the
+logistic derivative is at most \(1/4\), and the standard normal density is
+bounded by one. The enlarged box contains the required tube, so
+Corollary~\ref{thm:pullback-synthesis} applies.
+
+\subsection*{Explicit hinge circuit and endpoint estimates}
+Put \(h=1/m\) for an integer \(m\ge1\). On the grid
+\(r_j=r_0+jh\), \(0\le j\le K\), let \(s_j=(f(r_{j+1})-f(r_j))/h\).
+The linear interpolant has the hinge representation
+\begin{equation}\label{eq:hinge}
+ H_f(x)=f(r_0)+s_0(x-r_0)+
+ \sum_{j=1}^{K-1}(s_j-s_{j-1})\,\s(x-r_j).
+\end{equation}
+Use \(S_m=H_{r\mapsto r^2}\) on \([-1,2]\) and \(R_m=H_{r\mapsto 1/r}\)
+on \([1,2]\). Define
+\[
+ M_m(x,y)=\tfrac14\{S_m(x+y)-S_m(x-y)\}.
+\]
+
+On a cell \([l,r]\) the active slopes in \eqref{eq:hinge} telescope to
+the chord slope. Subtracting the square from its chord at \(s\) gives
+\((s-l)(r-s)\). Subtracting \(1/s\) from its chord gives
+\((s-l)(r-s)/(lrs)\); on the reciprocal grid \(lrs\ge1\).
+Both numerators lie in \([0,h^2/4]\). The reciprocal chord lies between
+its endpoint values. Finally \(x+y,x-y\in[-1,2]\), and their two square
+interpolation errors belong to the same interval \([0,h^2/4]\). Their
+difference has magnitude at most \(h^2/4\). Division by four and the
+identity \((x+y)^2-(x-y)^2=4xy\) give the claim.
+
+For the bounds in Theorem~\ref{thm:main}, write \(s=(u+\delta_1,v+\delta_2)\) and \(\hat v=c(s_2)\). Since \(v\in I\), clipping gives \(\abs{\hat v-v}\le\eta\).
+On \(D_1\) the coefficient \(b\) drops out. On \(D_2\) the coefficient
+of \(x_2\) is \(ab\). By Lemma~\ref{lem:spline},
+\[
+ \abs{ab-(1+\hat v)}
+ \le a(1+\hat v)\abs{d-1/a}
+     +a\abs{M_m(\hat v,d)-\hat v d}
+ \le \frac{1}{m^2}+\frac{1}{8m^2}\le\frac{5}{4m^2}.
+\]
+Using \(\abs{x_2}\le1\) and the unit Lipschitz constant of \(\s\) proves
+\eqref{eq:ray}, since \(F_{q,v}=F_{u,v}\) on \(D_2\).
+
+In \eqref{eq:bildecoder}, replacing the approximate product by \(q\hat v\)
+changes either preactivation by at most \(1/(16m^2)\). Replacing \(\hat v\)
+by \(v\) then changes the linear form by
+\((\hat v-v)(X_{01}+qX_{11})\), of magnitude at most \(2\eta\).
+Rectification and averaging preserve these bounds, giving \eqref{eq:bil}.
+On \(P_0\) only the term \((\hat v-v)X_{01}\) survives. For the two anchors,
+the identity assignment exceeds the swapped dot-product sum by
+\((w_+-w_-)\cdot(2e_5)=4\).
+For a copy set \(\hat u=c(s_1)\). The changes in the three coefficients
+\(v,u,uv\) are bounded by \(\eta,\eta,2\eta\), since
+\(\hat u\hat v-uv=\hat u(\hat v-v)+v(\hat u-u)\).
+Adding the spline error gives the stated bound.
+
+\paragraph{Alignment under changes of coordinates.}
+A receiver may express its weights in a different coordinate system.
+For a map between spectral frames, the transformation rule can be
+established independently of any approximation error.
+Let \(U_A,U_B\) have their rows in a common anchor coordinate system.
+Let \(V_A,V_B\) denote right frames and \(s_A,s_B\) the respective lists of
+singular values. For a scalar function \(g\), define
+\[
+  W=V_B\big[(g(s_{B,i},s_{A,j}))_{ij}\odot(U_B^\top U_A)\big]V_A^\top .
+\]
+Changing external coordinates \(V_D\mapsto Q_DV_D\), \(D\in\{A,B\}\),
+sends \(W\) to \(Q_BWQ_A^\top\). Pulling that matrix back by the two
+orthogonal maps recovers \(W\). Within either decomposition, paired sign
+changes of left and right singular vectors cancel. More generally an
+orthogonal rotation confined to an equal-value block cancels because the
+mask is constant on each pair of blocks. A mask indexed by mode can
+distinguish two equal modes and change under their interchange. These
+identities concern representations of the map; they require no assertion
+that an alignment performs a prescribed edit. Stability under perturbing the data is a separate spectral-gap question \cite{wedin}.

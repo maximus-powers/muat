@@ -1,6 +1,9 @@
 import MuatSynthesis
 import MuatExtensions
 import ClassicalGeometry
+import BehavioralFingerprinting.Examples
+import WeightDecoding.Examples
+import WeightEditing.Examples
 
 namespace Muat.PaperOne
 
@@ -271,6 +274,15 @@ open Muat.ClassicalGeometry
 #print axioms unrestricted_bit_budget_iff
 #print axioms receiving_dimension_ratio
 #print axioms meta_scaling_resource_ledger
+
+#print axioms Muat.ClassicalGeometry.WeightCertificate.synthesize
+#print axioms Muat.ClassicalGeometry.compact_fiber_affine_modulus
+#print axioms Muat.ClassicalGeometry.exists_lipschitz_predictor_iff
+#print axioms Muat.ClassicalGeometry.fixed_panel_synthesis_iff
+#print axioms Muat.BehavioralFingerprinting.indistinguishable_pair_floor
+#print axioms Muat.BehavioralFingerprinting.two_endpoint_midpoint
+#print axioms Muat.WeightDecoding.paired_channel_synthesis
+#print axioms Muat.WeightEditing.protected_cascade_synthesis
 
 end ExternalSynthesis
 end Muat.PaperOne

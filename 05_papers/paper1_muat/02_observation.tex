@@ -1,0 +1,54 @@
+\section{What Observations Determine}\label{sec:observation}
+\subsection{External probes and realization fibers}\label{sec:representatives}
+Fix a realization \(R:\Theta\to V^X\) and identify two parameters precisely
+when their functions agree at every input. Each ordinary evaluation acts on
+the quotient \(\Theta/{\sim_R}\). Any group action preserving realization
+has orbits contained in its fibers; a fiber can contain several orbits.
+Let \(J:\mathcal P\to\mathcal C\) be a functor between locally small
+categories. The restricted Yoneda functor, or \emph{nerve} of these probes,
+sends \(A\) to the presheaf
+\[
+ N_J(A)(P)=\mathcal C(JP,A).
+\]
+In the notation of Figure~\ref{fig:lift}, \(N_J=J^*\circ y\), where
+\(J^*F=F\circ J^{\mathrm{op}}\).
+Restricting a natural transformation \(\alpha:yA\to F\) takes its component at \(JP\).
+For a morphism \(g:A\to B\), the component of \(N_J(g)\) takes a probe
+arrow \(h:JP\to A\) to \(g\circ h\). Thus \(N_J\) is faithful exactly when the objects
+\(JP\) jointly separate parallel arrows of \(\mathcal C\): for parallel
+\(g,g'\), equality \(g\circ h=g'\circ h\) for every such \(h\) implies \(g=g'\). With all probes, evaluation at \(\mathrm{id}_A\)
+takes \(\alpha\) to \(\alpha_A(\mathrm{id}_A)\) and gives a bijection
+natural in both \(A\) and \(F\). The full Yoneda embedding
+is fully faithful, so \(yA\cong yB\) implies \(A\cong B\) \cite{yoneda}.
+For a restricted family the stronger condition, full faithfulness of
+\(N_J\), is equivalent to density of \(J\) \cite[Theorem~5.1]{kelly}.
+
+For labels \(t(A)\) in a fixed set \(V\), a decoder
+on the attained profiles with \(D(N_J(A))=t(A)\) exists uniquely if and
+only if equal profiles give equal labels. If profiles are supplied up to
+natural isomorphism, the corresponding condition is equality of labels
+for naturally isomorphic profiles. In each case the proof assigns to a
+profile the label of any representative. Constancy makes the choice
+independent of the representative, and every attained profile has one.
+
+For a realization \(R:\Theta\to V^X\), the same descent principle says
+that a map on weights factors uniquely through the behavioral quotient
+precisely when it is constant on the fibers of \(R\). Two weights have
+the same class exactly when their outputs agree at every \(x\in X\).
+Thus every readout \(S\circ R\) and every target \(T_q\circ R\) descends.
+Descent gives a well-defined target on classes; continuity and uniform
+approximation require the analytic hypotheses of Section~\ref{sec:compact-family}.
+Cayley's regular action is a concrete predecessor: an element is recovered
+by evaluating its left translation at the identity \cite{cayley,maclane}.
+For neural realizations, the distinction between an object and its
+representative can already be seen with one unit.
+For a bias-free layer \(f(x)=V\tanh(Wx)\), apply \(\tanh\) coordinatewise.
+Oddness gives \((-V)\tanh((-W)x)=V\tanh(Wx)\) at every input. Averaging
+the two pairs of maps gives \((0,0)\), whose realization vanishes everywhere.
+For instance \(W=V=1\) realizes a nonzero function. The pair thus belongs
+to one fiber while its midpoint lies outside it. Positive rescaling would
+require \(\tanh(2)=2\tanh(1)\) even in this scalar case. The double-angle
+formula gives \(2t/(1+t^2)\), with \(t=\tanh(1)>0\).
+Figure~\ref{fig:observation-fibers} shows the midpoint explicitly.
+Appendix~\ref{app:geometry} treats other activation symmetries,
+the ordering obstruction and the kernel of the measurement Jacobian.

@@ -1,0 +1,70 @@
+\section{Synthesizing the Receiver}\label{sec:compact-family}
+Which weights can a decoder synthesize from finitely many evaluations?
+For a compact family, the receiving network can use a fixed bank of
+features at each prescribed accuracy. The same spatial probes and the
+same features suffice for every output coordinate.
+
+\subsection{A common panel and feature bank}
+\begin{theorem}[Meta universal approximation theorem for compact families]\label{thm:vector-compact}
+Let \(K,Q\) be nonempty compact metric spaces, \(d\ge1\), and
+\(\mathcal F\subset C(K,\R^d)\) nonempty and compact in the uniform
+maximum norm. Suppose \(T:\mathcal F\times Q\to C(K,\R^d)\) is
+continuous and the real linear span of \(\mathcal B\subset C(K,\R)\)
+is uniformly dense in \(C(K,\R)\).
+For every \(\varepsilon>0\) there are a finite spatial panel \(P\subset K\),
+a finite list \(b_1,\ldots,b_M\in\mathcal B\), and a continuous
+coefficient map \(\Phi:Y\to\R^{d\times M}\), where
+\(S_P(f)=(f(p))_{p\in P}\) and \(Y=S_P(\mathcal F)\times Q\).
+For the linear head \(R_*(W)(x)_i=\sum_{k=1}^M W_{ik}b_k(x)\),
+\[
+ \sup_{f,q}\|R_*(\Phi(S_P(f),q))-T(f,q)\|_\infty\le\varepsilon/2 .
+\]
+For these choices, every uniformly dense matrix-decoder class on
+\(Y\) contains a single \(H\) with
+\[
+ \sup_{f,q,x,i}|R_*(H(S_P(f),q))(x)_i-T(f,q)(x)_i|<\varepsilon .
+\]
+\end{theorem}
+\begin{proof}
+Choose \(\gamma>0\) so that moving by less than \(\gamma\) in the
+product maximum metric changes \(T\) by at most \(\varepsilon/4\).
+Joint evaluation on the compact product \(\mathcal F\times K\) is
+uniformly continuous. Choose a finite spatial net \(P\) fine enough
+that moving from any point to its nearest probe changes every \(f\) by
+less than \(\gamma/4\) in each coordinate. Set \(r=\gamma/4\).
+If two panel readings are less than \(r\) apart, comparison at the
+nearest probe gives \(\|f-g\|_\infty\le3\gamma/4\). Thus
+\[
+ d_Y((S_P(f),q),(S_P(g),q'))<r
+ \ \Longrightarrow\ \|T(f,q)-T(g,q')\|_\infty\le\varepsilon/4 .
+\]
+
+Cover the compact space \(Y\) by finitely many open \(r\)-balls with
+centers \(y_\nu=(S_P(f_\nu),q_\nu)\). At each center approximate each
+coordinate of \(T(f_\nu,q_\nu)\) within \(\varepsilon/4\) by a finite
+linear combination from \(\mathcal B\). Concatenate the feature lists
+and extend each coefficient row by zeros to get matrices \(W_\nu\)
+on a common bank. Put
+\[
+ a_\nu(y)=\max(0,r-d_Y(y,y_\nu)),\qquad
+ \Phi(y)=\frac{\sum_\nu a_\nu(y)W_\nu}{\sum_\nu a_\nu(y)} .
+\]
+The denominator is positive throughout \(Y\). Each active center
+contributes at most \(\varepsilon/2\) error at \(y\), so their convex
+combination has this accuracy. Finally let \(L=\sum_k\|b_k\|_\infty\).
+A decoder within \(\varepsilon/(4(L+1))\) of \(\Phi\) in maximum entry
+norm adds at most \(\varepsilon/4\) to the uniform output error.
+\end{proof}
+
+\begin{corollary}[Scalar compact families]\label{thm:compact-family}
+For \(d=1\) the same conclusion holds with a single coefficient vector
+in \(\R^M\) and scalar receiver \(R_*(w)=\sum_k w_k b_k\).
+\end{corollary}
+
+As in the operator approximation of Chen and Chen and the branch
+evaluations of DeepONet \cite{chen,lu}, the source enters through
+point values. Here the output of the decoder is a matrix of receiving
+weights. A panel of \(|P|\) sites returns \(d|P|\) scalars. The finite
+bank may grow with accuracy and output dimension. When the panel is
+prescribed, the criterion of Proposition~\ref{prop:fixed-panel}
+determines which tolerances remain attainable with a growing bank.

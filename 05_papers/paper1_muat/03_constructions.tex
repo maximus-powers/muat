@@ -1,0 +1,110 @@
+\subsection{Two-probe ReLU synthesis with noise}\label{sec:constructive}
+In the lower right of Figure~\ref{fig:lift}, two observations determine
+a subject \(f_{u,v}\), and a request selects \(T_q f_{u,v}=f_{q,v}\).
+Here \(I=[0,1]\), \((u,v)\in I^2\), \(q\in I\), and
+\(\s(r)=\max(0,r)\). A reciprocal and a product determine the coefficients
+of the two receivers. A common mesh gives an explicit decoder for each.
+
+\paragraph{Two rays.}
+Let \(D_1=I\times\{0\}\), \(D_2=\{0\}\times I\), and \(D=D_1\cup D_2\).
+The subject and the network receiving two weights are respectively
+\[
+ F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1),\qquad
+ G_{a,b}(x)=\s(a(x_1+b x_2)-1).
+\]
+The observations \(F_{u,v}(1,0)\) and \(F_{u,v}(0,1)\) read out \(u,v\).
+The exact weights for a request are \(a=1+q\), \(b=(1+v)/(1+q)\).
+Thus changing \(a\) also requires changing the coefficient multiplying \(x_2\)
+inside the parentheses.
+
+\paragraph{A bilinear coefficient.}
+Let \(P\) consist of pairs \((X,t)\) with \(X\in[-1,1]^{2\times2}\) and
+\(\abs t\le1\). Index rows and columns by \(0,1\). Set
+\[
+ L_{u,v}(X)=X_{00}+vX_{01}+uX_{10}+uvX_{11},\qquad
+ B_{u,v}(X,t)=\tfrac12\{\s(L_{u,v}(X)+t)+\s(L_{u,v}(X)-t)\}.
+\]
+For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
+read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
+depends only on \(v\).
+
+\paragraph{Spline weights.}
+Let \(m\ge1\) be an integer and \(h=1/m\). Let \(S_m\) interpolate
+the square on \([-1,2]\) and \(R_m\) the reciprocal on \([1,2]\)
+linearly on uniform grids of step \(h\). Set
+\(M_m(x,y)=(S_m(x+y)-S_m(x-y))/4\).
+
+\begin{lemma}[Spline accuracy]\label{lem:spline}
+The square and reciprocal formulas have \(3m-1\) and \(m-1\) interior
+hinges, respectively. On their indicated intervals each interpolant exceeds
+or equals its target by at most \(1/(4m^2)\), and \(1/2\le R_m\le1\).
+For \(x,y\in I\), \(\abs{M_m(x,y)-xy}\le1/(16m^2)\).
+\end{lemma}
+
+\begin{proof}
+On each cell the square and reciprocal chords have nonnegative errors
+bounded by \(h^2/4\). Polarizing the square takes the difference of
+two errors in that interval and divides by four.
+Appendix~\ref{app:receiver-algebra} gives the hinge formula and the
+cell identities.
+\end{proof}
+
+\paragraph{Weights from observations.}
+In either family write \(s=(u+\delta_1,v+\delta_2)\) for the measured pair.
+Put \(c(r)=\max(0,\min(1,r))\), \(\hat v=c(s_2)\). For the two-ray network
+return
+\begin{equation}\label{eq:raydecoder}
+ a=1+q,\qquad d=R_m(a),\qquad b=d+M_m(\hat v,d).
+\end{equation}
+For the bilinear family return the two rows
+\begin{equation}\label{eq:bildecoder}
+ w_\pm=(1,\hat v,q,M_m(q,\hat v),\pm1).
+\end{equation}
+Writing \(p=(X_{00},X_{01},X_{10},X_{11},t)\), their realization is
+\(N_w(p)=(\s(w_+\cdot p)+\s(w_-\cdot p))/2\).
+We use \(G\) and \(N\) for the respective outputs of
+\eqref{eq:raydecoder} and \eqref{eq:bildecoder}. Each decoder is a finite
+composition of affine maps and rectifications, including the clipping map
+\(c(r)=\s(r)-\s(r-1)\). Increasing \(m\) refines its computation while the
+dimensions of the returned weights stay fixed.
+
+\begin{theorem}[Two-probe ReLU synthesis with noise]\label{thm:main}
+Fix \(m\ge1\) and \(\eta\ge0\). For every \(z=(u,v)\in I^2\), every
+\(q\in I\), every \(\delta_1\in\R\) and every \(\abs{\delta_2}\le\eta\),
+the weights in \eqref{eq:raydecoder} and \eqref{eq:bildecoder} satisfy
+\begin{align}
+ G|_{D_1}&=F_{q,v}|_{D_1},&
+ \err{G-F_{u,v}}{D_2},\ \err{G-F_{q,v}}{D}
+ &\le \eta+\frac{5}{4m^2},\label{eq:ray}\\
+ \err{N-B_{u,v}}{P_0}&\le\eta,&
+ \err{N-B_{q,v}}{P}&\le 2\eta+\frac{1}{8m^2}.\label{eq:bil}
+\end{align}
+The row assignment in \eqref{eq:bildecoder} has margin at least four for
+the anchors \(e_5,-e_5\), where \(e_5=(0,0,0,0,1)\). If also
+\(\abs{\delta_1}\le\eta\), choosing \(q=c(s_1)\) gives the copy estimate
+\(\err{N-B_{u,v}}P\le 4\eta+1/(8m^2)\).
+\end{theorem}
+
+\begin{proof}
+Clipping gives \(|\hat v-v|\le\eta\). On \(D_1\) the coefficient \(b\)
+disappears; on \(D_2\) its contribution is through \(ab\).
+The reciprocal and product errors in Lemma~\ref{lem:spline} give
+\(|ab-(1+\hat v)|\le 5/(4m^2)\). For the bilinear receiver the
+approximate product changes each preactivation by at most \(1/(16m^2)\),
+and replacing \(\hat v\) by \(v\) changes it by at most \(2\eta\).
+On \(P_0\) the product term vanishes. Rectification is \(1\)-Lipschitz.
+Appendix~\ref{app:receiver-algebra} gives the coefficient estimates,
+anchor comparison and copy calculation.
+\end{proof}
+
+\begin{corollary}\label{cor:uniform}
+For every \(\epsilon>0\) one mesh suffices for all subjects and requests
+in both families. With exact observations the error on \(D\) and on \(P\)
+is strictly less than \(\epsilon\).
+\end{corollary}
+\begin{proof}
+Choose an integer \(m>\max(1,5/\epsilon)\). Both remainder terms in
+Theorem~\ref{thm:main} are then smaller than \(\epsilon\). Set \(\eta=0\).
+\end{proof}
+
+\input{06_synthesis-figure}
