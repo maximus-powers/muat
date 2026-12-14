@@ -42,7 +42,11 @@ def curves(data: dict, metric: str) -> Any:
 def feedback(data: dict) -> tuple[Any, Any, Any]:
     """Plot pre-batch drift and compare cost only for fully observed prefixes."""
     drift = chart("Frozen Yoneda encoder", "Batch", "Code distance")
-    control = chart("Raw 64-probe diagnostic", "Batch", "CKA + ½ RMS byte loss")
+    control = chart(
+        "Raw 64-probe diagnostic",
+        "Batch",
+        "Normalized Gram distance + ½ RMS byte-NLL change",
+    )
     cost = chart("Refresh cost vs retention", "Covariance + SVD (s)", "Retention")
     for name, color in zip(ARMS, COLORS, strict=True):
         if name not in data["arms"]:
@@ -168,7 +172,7 @@ def build() -> Any:
         with gr.Tab("3,000-Edit Sequential Cliff"):
             for metric in METRICS:
                 gr.Plot(value=curves(data, metric))
-        with gr.Tab("Closed-Loop Yoneda Drift & Compute Pareto"):
+        with gr.Tab("Closed-Loop Yoneda Drift & Refresh Cost vs Retention"):
             arm = data["arms"].get(ADAPTIVE)
             if arm:
                 gr.Markdown(f"**{arm['refresh_count']} refreshes** since batch 1")

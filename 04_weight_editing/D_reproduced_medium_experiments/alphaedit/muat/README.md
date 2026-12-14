@@ -3,9 +3,10 @@
 After **1,000 MultiCounterFact edits**, refreshing activation moments before
 each layer solve raised the preference score S from **0.8587 to 0.8638**
 relative to a matched clean-weight control. It also lowered held-out
-Wikipedia perplexity from **15.7164 to 15.4863**. The original AlphaEdit
-projector had the highest S (**0.8659**) and neighborhood specificity
-(**0.7059**), alongside the highest perplexity (**15.9220**).
+Wikipedia perplexity from **15.7164 to 15.4863**. Among the three arms in the
+original 1,000-edit study, the original AlphaEdit projector had the highest S
+(**0.8659**) and neighborhood specificity (**0.7059**), alongside the highest
+perplexity (**15.9220**).
 
 ## What the comparison isolates
 
@@ -296,14 +297,14 @@ the archived JSON records relative to the volume root.
 
 ## Yoneda.edit 3,000-edit sequential extension
 
-Extending sequential editing from `1,000` to **`3,000` MultiCounterFact edits** (`30` batches of `100` edits) exposes cumulative nullspace drift in the static `AlphaEdit` projector (`S` dropping from `0.8659` at `1,000` edits to `0.8198` at `3,000` edits, harmonic greedy accuracy `H` dropping from `0.2201` to `0.1510`, early retention dropping from `0.9450` to `0.8250`, and held-out Wikipedia perplexity rising from `15.9220` to `20.5917` against unedited `Origin` `14.4467`).
+Extending sequential editing from `1,000` to **`3,000` MultiCounterFact edits** (`30` batches of `100` edits) exposes cumulative drift of live activation moments relative to the fixed static `AlphaEdit` projector (`S` dropping from `0.8659` at `1,000` edits to `0.8198` at `3,000` edits, harmonic greedy accuracy `H` dropping from `0.2201` to `0.1510`, early retention dropping from `0.9450` to `0.8250`, and held-out Wikipedia perplexity rising from `15.9220` to `20.5917` against unedited `Origin` `14.4467`).
 
 **`Yoneda-AdaptiveCascade`** couples the frozen spectral projector settings (`beta = 0.25, gamma = 0.01, power = 2`) to closed-loop drift feedback from the frozen shared `Yoneda` behavioral encoder (`/vol_yoneda/atlas_v1/trunk/yoneda_trunk_v1.safetensors`, SHA-256 `ef528020d87e21d6af674d972cc18722109b16aa33c10291f5fc3a8ab92d8de7`). At Batch 1 (clean weights), `Feedback` seeds `cached_projectors` with the clean large-corpus hard projectors `P_0` and records the clean 128-dimensional behavioral code on the `120` target-decontaminated Rosetta prompts (`[128..247]`, `panel_sha256 = 3aafd3c510e4e99a52389dc0280b4b73f84a8affefc1dc166c339b141872c18f`). Before each subsequent batch (`2..30`), a live spectral refresh triggers strictly when Euclidean code distance from the `last_build` reference exceeds the development-calibrated threshold $\tau = 0.1059046206$ (`1.5` times the mean adjacent drift across four 100-edit development batches); otherwise the cached projectors are reused at zero covariance and SVD cost.
 
 ### Summary at 3,000 sequential edits (Batch 30)
 
-- **Closed-Loop Retention and Capability vs Static `AlphaEdit`:** At `3,000` edits, `Yoneda-AdaptiveCascade` achieves **`S = 0.8297`** (vs `AlphaEdit` `0.8198`, **`+0.99` percentage points**), **`H = 0.1781`** (vs `0.1510`, **`+2.71` pp**), **`early_retention = 0.8650`** (vs `0.8250`, **`+4.00` pp** on the first 200 rewrites), and **`anchor_ppl = 19.0340`** (vs `20.5917`, reducing excess perplexity increase over `Origin` `14.4467` by **`25.4%`**; `ngram_entropy` `5.7803` vs `5.8186`).
-- **Compute Pareto vs Every-Batch Refresh (`AlphaEdit-SpectralCascade` and `AlphaEdit-CascadeCov`):** Across the `29` post-seed batches (`2..30`), `Yoneda-AdaptiveCascade` triggered **`9` spectral refreshes** (`Batches 4, 6, 10, 12, 13, 18, 23, 27, 29`) and **`20` projector reuses (`69.0%` reuse rate)**, reducing cumulative 30-batch covariance + SVD time from **`2256.85 s`** (`AlphaEdit-SpectralCascade`, refreshing all 30 batches) to **`674.87 s`** (**`3.34x` faster projector maintenance**, or **`2.79x` faster** including `139.72 s` total behavioral probe time) while finishing slightly ahead of `AlphaEdit-SpectralCascade` on `S` (`0.8297` vs `0.8284`), `early_retention` (`0.8650` vs `0.8450`, `+2.00` pp), and `anchor_ppl` (`19.0340` vs `19.0937`), and ahead of every-batch hard `AlphaEdit-CascadeCov` on `S` (`0.8297` vs `0.8261`) and `H` (`0.1781` vs `0.1556`, `+2.25` pp; matched `0.8650` retention; `CascadeCov` `anchor_ppl` `19.0081`, `ngram_entropy` `5.8729`).
+- **Closed-Loop Retention and Capability vs Static `AlphaEdit`:** At `3,000` edits, `Yoneda-AdaptiveCascade` achieves **`S = 0.8297`** (vs `AlphaEdit` `0.8198`, **`+0.99` percentage points**), **`H = 0.1781`** (vs `0.1510`, **`+2.71` pp**), **`early_retention = 0.8650`** (vs `0.8250`, **`+4.00` pp** on the first 200 rewrites), and **`anchor_ppl = 19.0340`** (vs `20.5917`, reducing excess perplexity increase over `Origin` `14.4467` by **`25.35%`**; `ngram_entropy` `5.7803` vs `5.8186`).
+- **Refresh Cost and Quality Trade-Offs vs Every-Batch Refresh (`AlphaEdit-SpectralCascade` and `AlphaEdit-CascadeCov`):** Across the `29` post-seed batches (`2..30`), `Yoneda-AdaptiveCascade` triggered **`9` spectral refreshes** (`Batches 4, 6, 10, 12, 13, 18, 23, 27, 29`) and **`20` projector reuses (`69.0%` reuse rate)**, reducing cumulative 30-batch covariance + SVD maintenance time from **`2256.85 s`** (`AlphaEdit-SpectralCascade`, refreshing all 30 batches) to **`674.87 s`** (**`3.34x` faster projector maintenance**, or **`2.77x` faster** across projector maintenance plus measured behavioral probes `674.87 + 139.72 = 814.59 s`). At `3,000` edits, `Yoneda-AdaptiveCascade` finishes slightly ahead of `AlphaEdit-SpectralCascade` on `S` (`0.8297` vs `0.8284`), `early_retention` (`0.8650` vs `0.8450`, `+2.00` pp), and `anchor_ppl` (`19.0340` vs `19.0937`), while `AlphaEdit-SpectralCascade` has slightly higher `H` (`0.1790` vs `0.1781`); compared with every-batch hard `AlphaEdit-CascadeCov` (which lacks a complete 30-batch timing prefix due to its inherited `1..10` state), `Yoneda-AdaptiveCascade` leads on `S` (`0.8297` vs `0.8261`) and `H` (`0.1781` vs `0.1556`, `+2.25` pp) with matched `0.8650` retention, while `AlphaEdit-CascadeCov` has slightly lower `anchor_ppl` (`19.0081` vs `19.0340`) and higher `ngram_entropy` (`5.8729` vs `5.7803`).
 - **Measured Endpoints and Unscored Arms:** `AlphaEdit-StaticAnchor` was evaluated through Batch `10` (`1,000` edits) only (`[1, 2, 5, 10]`) and has no Batch `15..30` observations. `MEMIT_seq`, `NSE`, `AlphaEdit-InterBatchCov` and `AlphaEdit-RandomNullControl` remain unscored in confirmation.
 
 ### Extension split, decontamination, and development micro-gate
@@ -488,7 +489,7 @@ Extending sequential editing from `1,000` to **`3,000` MultiCounterFact edits** 
 | `AlphaEdit-SpectralCascade` | 17 | 0.0835 | 0.3232 | 0.3403 | 0.2622 | 0.1416 | 1.3559 |
 | `Yoneda-AdaptiveCascade` | 17 | 0.1040 | 0.3222 | 0.3422 | 0.2612 | 0.1417 | 1.3709 |
 
-By layer 17 after `3,000` edits, paired activation-moment drift reached `0.1636` under static `AlphaEdit` (`stale_leakage = used_leakage = 0.3401`), compared with `0.0680` for `AlphaEdit-CascadeCov` (`used_leakage = 0.2583`), `0.0663` for `AlphaEdit-SpectralCascade` (`used_leakage = 0.1369`), and `0.0706` for `Yoneda-AdaptiveCascade` (`used_leakage = 0.1419`).
+By layer 17 after `3,000` edits, paired activation-moment drift reached `0.1824` under static `AlphaEdit` (`stale_leakage = used_leakage = 0.3533`), compared with `0.1083` for `AlphaEdit-CascadeCov` (`used_leakage = 0.2578`), `0.0835` for `AlphaEdit-SpectralCascade` (`used_leakage = 0.1416`), and `0.1040` for `Yoneda-AdaptiveCascade` (`used_leakage = 0.1417`).
 
 ### Closed-loop behavioral drift trajectory (`Yoneda-AdaptiveCascade`, Batches 1–30)
 

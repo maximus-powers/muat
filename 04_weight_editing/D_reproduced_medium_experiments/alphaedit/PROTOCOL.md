@@ -16,7 +16,7 @@ Reserve the first 1,000 valid MultiCounterFact rows in dataset order for
 confirmation. Their case IDs span 0–1054 with gaps. From the remaining rows,
 take the first 400 whose normalized subjects are absent from the reserved
 prefix (IDs 1055–1474). Reject duplicate IDs and any subject overlap across
-splits. Development uses only split metadata from confirmation. Fit and score
+splits. In the initial 1,000-edit study, development inspects only confirmation case IDs and normalized subjects; the 3,000-edit extension additionally inspects confirmation target strings strictly for Rosetta prompt decontamination screening (opening zero confirmation edits, forward passes or scores). Fit and score
 each trial on four successive batches of 100 development cases. Freeze both
 selected settings before evaluating ten confirmation batches of 100 cases.
 
@@ -151,14 +151,31 @@ place of the fork option. Retain the arm list and batch count.
 ```sh
 modal run modal_app.py --mode extend-anchor-pool
 modal run modal_app.py --mode micro-gate --confirm-gpu-approved
-arms=Origin,AlphaEdit,AlphaEdit-StaticAnchor,AlphaEdit-CascadeCov
-arms=$arms,AlphaEdit-SpectralCascade,Yoneda-AdaptiveCascade
-modal run modal_app.py --mode hillclimb --num-batches 10 --arms "$arms" \
+
+# Stage 1: fork the 10-batch triad and advance Origin, SpectralCascade, AdaptiveCascade to Batch 10
+stage1_arms=Origin,AlphaEdit-SpectralCascade,Yoneda-AdaptiveCascade
+modal run modal_app.py --mode hillclimb --num-batches 10 --arms "$stage1_arms" \
   --fork-from-run d4353680f80f49bb9ba00b7bcea0cbd5 --calibration-run GATE_ID \
   --skip-dev --confirm-gpu-approved
-modal run modal_app.py --mode hillclimb --num-batches 30 --arms "$arms" \
-  --fork-from-run TEN_BATCH_ID --skip-dev --confirm-gpu-approved
+# If Stage 1 pauses at the worker budget check, resume the same TEN_BATCH_ID:
+modal run modal_app.py --mode hillclimb --num-batches 10 --arms "$stage1_arms" \
+  --resume-run TEN_BATCH_ID --calibration-run GATE_ID \
+  --skip-dev --confirm-gpu-approved
+
+# Stage 2: four independent sequential 30-batch forks from TEN_BATCH_ID (omit --calibration-run)
+for group in "Origin,AlphaEdit" "Yoneda-AdaptiveCascade" \
+  "AlphaEdit-CascadeCov" "AlphaEdit-SpectralCascade"; do
+  modal run modal_app.py --mode hillclimb --num-batches 30 --arms "$group" \
+    --fork-from-run TEN_BATCH_ID --skip-dev --confirm-gpu-approved
+done
 ```
+
+Join the completed viewer summary (`yoneda_edit_summary.json`) via
+`muat.summary.space_summary` after verifying identical `tree`, `dev_hash`,
+`trunk_sha256`, `test_ids_sha256`, `pool_sha256` and 30-batch `anchor_digests`,
+taking only each 30-batch fork's advanced trajectories (`Origin` and `AlphaEdit`;
+`Yoneda-AdaptiveCascade`; `AlphaEdit-CascadeCov`; `AlphaEdit-SpectralCascade`)
+and retaining Stage 1's `AlphaEdit-StaticAnchor` trajectory through Batch 10.
 
 The longer run requires a ten-batch source with ten anchor digests and
 finite preference, harmonic accuracy, retention and perplexity at all four
