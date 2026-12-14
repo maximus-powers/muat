@@ -55,6 +55,7 @@
   {\(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\)};
 \node[title] at (58,263) {Classical UAT (1989)};
 \node[title,text=netBlue] at (298,261) {Meta UAT on two families (Theorem~\ref{thm:main})};
+\node[labeltext,anchor=east,text=netBlue] at (712,261) {\(T:\mathcal F\to\mathcal F\)};
 
 % One arrow from domain to codomain, with its label or glyph on the shaft.
 \foreach \y/\domain/\codomain/\ink in {126/X/Y/black!75,332/I^d/\mathbb R/netBlue} {
@@ -116,7 +117,7 @@
   \foreach \dy in {-9,9} \draw[probe] (304,{103+\dy}) -- (359,{103+\dy/2});
   \node[labeltext] at (326,125) {\(p_1,p_2\)};
   \draw[arrow,dashed,netBlue] (408,103) -- node[above=2pt,slot]{target map \(T\)} (598,103);
-  \draw[probe] (384,122) -- node[right=3pt,slot]{2 probe outputs} (384,155);
+  \draw[probe] (384,122) -- node[right=3pt,slot]{probe activations} (384,155);
   \draw[arrow,netBlue] (412,169) -- node[above=2pt,slot]{probe readout \((f(p_1),f(p_2))\)} (589,169);
   \draw[arrow,netBlue] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{\(R_*(w)\), within \(\varepsilon\)} (622,122);
 \end{scope}
