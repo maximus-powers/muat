@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weight-editing"
-version = "0.1.0"
+version = "0.2.0"
 description = "Projection operators for constrained weight edits"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.0"]
@@ -15,3 +15,6 @@ namespaces = false
 
 [tool.setuptools.data-files]
 "share/weight-editing/configs" = ["configs/*.json"]
+
+[project.optional-dependencies]
+yoneda = ["behavioral-fingerprinting==0.2.0"]

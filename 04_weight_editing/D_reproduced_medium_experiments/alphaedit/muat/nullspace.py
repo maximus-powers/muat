@@ -9,6 +9,8 @@ from weight_editing.projection import (
     random_project as random_project,
 )
 
+from .reporting import ADAPTIVE as ADAPTIVE
+
 STATIC = "AlphaEdit"
 STATIC_ANCHOR = "AlphaEdit-StaticAnchor"
 INTER = "AlphaEdit-InterBatchCov"
@@ -71,7 +73,8 @@ class Projectors:
     """Upstream reads P twice per layer, immediately before the weight write."""
 
     def __init__(self, arm, names, clean, static, threshold, setting, measure,
-                 batch, device, matched=None):
+                 batch, device, matched=None, *, triggered=False):
+        self.triggered = triggered
         self.arm = arm
         self.names = names
         self.clean = clean
@@ -99,6 +102,9 @@ class Projectors:
         return self.used[i]
 
     def build(self, i):
+        if self.arm == ADAPTIVE and not self.triggered:
+            p = self.static[i]
+            return p, p.trace().item()
         if self.arm in (STATIC, STATIC_ANCHOR) or (
             self.arm == INTER and self.batch == 1
         ):
