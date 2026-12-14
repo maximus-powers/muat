@@ -1,9 +1,14 @@
 \section{The finite mixture criterion}\label{sec:mixtures}
 
+Suppose two different answers both work near a reading. On the
+overlap we may move gradually from one answer to the other. A convex
+blend stays within the same error bound. Can we generate weights for
+the blend? This is the only extra question we will need to ask.
+
 Fix a nonempty family \(\RR\) of output architectures with behaviors
 in \(\BB\). Write \(\sel=\inf_{R\in\RR}\Es(R)\), using the weight
-space \(W_R\) of the chosen architecture. We can change architecture
-with the desired accuracy. We must use the same one for all readings.
+space \(W_R\) of the chosen architecture. One architecture must serve
+all readings. It may change with the problem and tolerance.
 
 For a finite list \(b=(b_1,\ldots,b_m)\) in \(\BB\), let
 \(\Delta_m=\{p\in[0,1]^m:\sum_i p_i=1\}\). Give the hypernetwork
@@ -13,13 +18,14 @@ For a finite list \(b=(b_1,\ldots,b_m)\) in \(\BB\), let
   \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
              \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-For this same list, let \(E_b\) be the least error of a predictor
-allowed to mix its entries freely,
+Here the behaviors are mixed. Their weights need not be.
+For comparison, let a predictor choose proportions freely on the
+original problem. Its best error is
 \[
- E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p).
+  E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p).
 \]
-We impose no continuity on this predictor. Its coefficients can depend
-on the reading. The generated weights need never be mixtures of weights.
+These proportions need not even be continuous. How much can it cost
+to replace this freedom by one continuous weight generator?
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
 For every finite list \(b\), and then over all lists,
@@ -38,10 +44,21 @@ Section~\ref{sec:errors}. In particular the following are equivalent.
 \end{theorem}
 
 \begin{proof}
-\emph{A single list.}
-The mixture problem itself has \(J=Y=\Delta_m\), \(O\) the identity
-and \(T=M_b\). It has \(E_b=\Eo=0\) and selection error \(\mu(b)\).
-Thus each claimed supremum is at least its right side.
+\emph{Why the bound is necessary.}
+Make the test itself the entire problem. Take \(J=Y=\Delta_m\),
+\(O\) the identity and \(T=M_b\). The free predictor simply returns
+the requested blend. Thus \(E_b=\Eo=0\) and the selection error is
+\(\mu(b)\). This gives both lower bounds.
+
+\emph{Why the test suffices.}
+We will put a continuous choice of proportions between the reading
+and the generator,
+\[
+ y\ \longmapsto\ p(y)\ \longmapsto\ H(p(y))\
+             \longmapsto\ R(H(p(y))).
+\]
+Choosing the proportions will cost at most \(E_b\) up to any slack.
+Implementing the blend adds at most \(\mu(b)\) up to any slack.
 
 Fix any problem and \(a>E_b\). At each reading \(y\) choose a single
 \(p_y\in\Delta_m\) with error below \(a\) on all of \(O^{-1}(y)\).
@@ -50,19 +67,23 @@ readings where it fails form a compact set,
 \[
               O\bigl(\{j:\|M_b(p_y)-T_j\|\ge a\}\bigr).
 \]
-Choose a finite subcover of good neighborhoods \(U_i\), with choices
-\(p_i\). Take continuous coefficients \(\lambda_i\) summing to one
-by normalizing distances to \(Y\setminus U_i\), using one for an
-empty complement. In \(p(y)=\sum_i\lambda_i(y)p_i\), every term of
-positive weight is good at \(y\). Linearity of mixing gives
+Compactness now gives finitely many such neighborhoods \(U_i\) with
+choices \(p_i\). Give each choice a weight that fades to zero as we
+leave its neighborhood. Specifically, normalize the distances
+\(d(y,Y\setminus U_i)\) to sum to one, using one for an empty
+complement. Call the resulting continuous weights \(\lambda_i(y)\).
+At least one is positive. For \(p(y)=\sum_i\lambda_i(y)p_i\), each
+active choice works at \(y\). Hence
 \[
    \|M_b(p(Oj))-T_j\|
    \le\sum_i\lambda_i(Oj)\|M_b(p_i)-T_j\|<a .
 \]
-Compose this continuous \(p\) with a generator for \(b\) and take
-infima. Then \(\sel\le a+\mu(b)\). Let \(a\) decrease to \(E_b\).
+A generator with mixture error below \(\mu(b)+\delta\), for
+\(\delta>0\), now gives total error at most \(a+\mu(b)+\delta\)
+by the triangle inequality. Let \(\delta\downarrow0\) and
+\(a\downarrow E_b\).
 
-\emph{All lists.}
+\emph{Where the list comes from.}
 We have \(\inf_b E_b=\Eo\). Indeed for \(a>\Eo\) choose an arbitrary
 good behavioral answer at each reading. The same open neighborhoods
 give a finite list of answers covering \(Y\), so even choosing just a
@@ -123,18 +144,22 @@ approximation passes to continuous weight generation for this family.
 
 \subsection{Why two at a time is insufficient}
 
-Identify the Euclidean plane with \(\mathbb C\). Consider the single
-output model \(R(w)=w^2\), or in real coordinates
-\((s,t)\mapsto(s^2-t^2,2st)\). It represents every point in the plane.
-On every line segment one can choose square roots continuously.
+It is tempting to check only two behaviors at a time. Could every
+segment pass while the triangle they bound fails?
+
+Identify the Euclidean plane with \(\mathbb C\). Take \(R(w)=w^2\),
+or in real coordinates \((s,t)\mapsto(s^2-t^2,2st)\). Every point
+has a square root. On every line segment one can choose square roots continuously.
 For a segment missing zero, take a continuous argument in a half-plane.
 For a segment through zero, take roots separately on the two rays.
 They meet at zero. Thus every two-way mixture has zero error.
 
-Now mix the three cube roots of unity. Their triangle contains the
-circle \(|z|=1/2\). Each \(z\) in the triangle has unique continuous
-barycentric coordinates, so a generator on the simplex gives a
-continuous \(w(z)\). The real function
+Now mix the three cube roots of unity. The triangle contains the
+circle \(|z|=1/2\). A continuous generator gives continuous \(w(z)\)
+because every point has unique, continuously varying barycentric
+coordinates. As \(z=e^{2i\theta}/2\) goes once around this circle,
+a candidate root direction \(e^{i\theta}\) makes just half a turn.
+We are back at the sign change on page one. The real function
 \[
  \theta\ \longmapsto\
        \operatorname{Re}\bigl(e^{-i\theta}w(e^{2i\theta}/2)\bigr)

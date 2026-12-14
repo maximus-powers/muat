@@ -18,52 +18,94 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-When can a hypernetwork generate the weights of an output model that
-reproduces or transforms a subject model's behavior? On compact task
-spaces we give a necessary and sufficient condition for observations
-to be the only limit to uniform accuracy. For each finite list of
-behaviors and each tolerance, one output architecture must admit
-continuous weights approximating every convex mixture of the list.
-The error on a single list is exactly the worst penalty relative to a
-predictor free to mix that list. We compute this penalty for a single
-squared linear form. Every target on the list is individually exact,
-yet the worst list of length \(m\) costs \(\cos^2(\pi/(2m))\).
-We also give exact dimension requirements for linear tasks and
-quantify the cost of dropping one coordinate from a mixture code.
+A hypernetwork sees observations of a subject model and writes the
+weights of an output model. When can it reproduce or transform the
+subject's behavior as accurately as the observations allow?
+For continuous observations and targets on compact metric task
+spaces, we reduce this universal question to a single kind of test.
+Give the hypernetwork the proportions of a mixture of finitely many
+known behaviors. Can it choose weights continuously for every mixture,
+to any prescribed uniform accuracy? An architecture family reaches the
+observation limit on every problem if and only if it passes this test
+for every list. For a fixed list, the test error equals the largest
+excess error over a predictor free to mix that list. For one squared
+linear form, even though each entry is realizable, the worst list of
+\(m\) unit directions costs \(\cos^2(\pi/(2m))\). We also obtain exact
+probe and code dimensions for linear tasks on Euclidean balls.
 \end{abstract}
 
 \section{When can one network generate another?}
-A neural network can approximate a continuous function on a compact
-domain under familiar conditions on its activation and width
-\cite{cybenko,hornik}. Suppose we want one network to supply the
-weights for a whole family of functions. What must it see, and what
-must the output architecture allow?
+For each continuous function on a compact domain we can choose
+neural network weights to approximate it, under familiar assumptions
+on width and activation \cite{cybenko,hornik}. Can we choose those
+weights \emph{continuously as the function varies}?
 
-Consider a subject model on the unit circle that computes
-\(f_u(x)=(u\cdot x)^2\) for a unit vector \(u\). Give a hypernetwork
-the entire matrix \(P=uu\Tp\). Every answer is known, since
-\(f_u(x)=x\Tp Px\). The request is simply to copy the subject model.
-Can the hypernetwork return a vector \(w(P)\) for an output model
-\(x\mapsto(w(P)\cdot x)^2\)?
+Give the hypernetwork every answer the subject model could ever give.
+Even then, copying can fail.
 
-Rotate \(u\) through half a turn. The matrix returns to its starting
-point. The vector ends at its negative. If \(w\) is continuous,
-\(w(uu\Tp)\cdot u\) must pass through zero. At that instant, try
-\(x=u\). The subject model returns one. The output model returns zero.
+\paragraph{One line, two directions.}
+Let \(u\) and the input \(x\) be unit vectors in the plane. The subject
+returns \(f_u(x)=(u\cdot x)^2\). The hypernetwork sees \(P=uu\Tp\),
+which determines every answer by \(f_u(x)=x\Tp Px\). It must supply
+one vector \(w(P)\) for the output model \(x\mapsto(w(P)\cdot x)^2\).
+Either \(u\) or \(-u\) works. The difficulty is choosing between them.
 
-A second square eliminates the error. Take the two rows of \(P\) as
-weights and add the squared responses. Since \(P\Tp P=P\), the answer
-is exact. This example follows from Jenkinson Alvarez
-\cite[Prop.~27]{alvarez}. Its lesson is that being able to represent
-each function leaves a question about the family.
+Rotate \(u\) through half a turn. The line returns to itself, so the
+matrix \(P=P(u)\) and the generated vector return to their initial
+values. The moving vector \(u\) has reversed. Follow the unsquared
+response \(g(u)=w(P(u))\cdot u\) along the turn.
+\[
+           P(-u)=P(u),\qquad w(P(-u))=w(P(u)),\qquad g(-u)=-g(u).
+\]
+If the generator is continuous, this scalar must pass through zero.
+At that instant use the moving vector itself as input. The subject
+returns one and the output model returns zero. No continuous choice
+beats the worst error of always returning zero.
 
-Our answer starts with a simpler task. Hand the hypernetwork the
-proportions in which to mix a finite list of known functions.
-\emph{Can it generate weights for every blend, continuously?}
-We show that solving just these problems to arbitrary accuracy suffices
-for every continuous request determined by the observations.
+\paragraph{The same observations, one more square.}
+Let the output model add two squared responses. Return the two rows
+of \(P\) as weights. Now \(\|Px\|_2^2=x\Tp P x\) since \(P\Tp P=P\).
+The rule is continuous and exact. The obstruction for one square
+follows from Jenkinson Alvarez \cite[Prop.~27]{alvarez}.
 
+This example separates two questions. What do the observations
+determine? What can we turn into weights without a discontinuity?
+Theorem~\ref{thm:muat} characterizes when the answers always agree.
+
+\clearpage
+\paragraph{Read Figure~\ref{fig:lift} one column at a time.}
+On the left, keep the input and output in place. Replace the rule
+between them by a network. Classical approximation asks how closely
+the network can follow a given function. Where does the function
+come from if we can only probe the subject?
+
+\input{01_figure}
+
+In the upper right, follow the dashed arrow and then the three sides
+below it. For a presheaf \(F\), a value in \(F(A)\) determines a
+compatible assignment to every probe into \(A\). Evaluating that
+assignment at the identity recovers the value. This is the exact
+correspondence of the Yoneda lemma \cite{yoneda}.
+
+In the lower right, the dashed arrow specifies the behavior we want.
+The other route reads the subject, turns the readings and request into
+weights, then runs the output model. With finitely many probes,
+\emph{how closely can the two routes agree?} The analogy supplies the
+question. Answering it requires a bound on behavior and a continuous
+choice of weights. Section~\ref{sec:edit} works out the two-probe case.
+
+\paragraph{Which probe can we afford to lose?}
+Suppose two probes return \(u\) and \(v\). Copying a subject
+\(f_{u,v}\) requires both readings if changing either one changes
+its behavior. Now ask for \(f_{q,v}\), supplying \(q\) as part of the
+request. The first probe becomes dispensable. The same subject can require
+different probes for different requests.
+
+\clearpage
 \section{Three errors for one task}\label{sec:errors}
+Imagine receiving the same reading twice. You must give the same
+answer both times, even if the hidden subjects differ.
+
 Let \(J\) be a nonempty compact metric space of tasks. A task \(j\)
 specifies a subject model, a request and, when relevant, a measurement
 error. We observe \(Oj\) and seek a behavior \(T_j\). Assume
@@ -72,8 +114,9 @@ error. We observe \(Oj\) and seek a behavior \(T_j\). Assume
 the attainable readings. An output model, or \emph{receiver}, is
 a continuous map \(R:W\to\BB\) from a nonempty space of weights.
 
-For \(A:Y\to\BB\), put \(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\).
-Compare three infima.
+For a prediction \(A:Y\to\BB\), write
+\(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\). Keep the tasks, readings
+and loss fixed. Change only the kind of answer allowed.
 \begin{equation}\label{eq:three}
  \boxed{\quad
  \underbrace{\inf_{A:Y\to\BB}\Loss(A)}_{\Eo}
@@ -83,21 +126,20 @@ Compare three infima.
  \underbrace{\inf_{H\in C(Y,W)}\Loss(R\circ H)}_{\Es}
  \quad}
 \end{equation}
-\emph{Observation} allows any answer. \emph{Representation} requires one
-set of weights for all tasks with the same reading. \emph{Selection}
-requires those choices to vary continuously across readings.
-On the circle these errors are \(0,0,1\) for one square and \(0,0,0\)
-for two. In general the infima need not be attained.
-A continuous hypernetwork \cite{ha2017hypernetworks} is one candidate
-for the last infimum, whatever its size or training procedure.
+\emph{Observation.} Choose any behavior for each reading.
+How far apart are the targets that must share it?
 
-\input{01_figure}
+\emph{Representation.} Supply weights for that answer.
+Can the output model realize a common answer of the same quality?
 
-The top row asks what observations determine \cite{yoneda}. The bottom
-row moves from approximating a function to generating the weights
-for a requested transformation. Section~\ref{sec:edit} computes the
-effect of changing the request in the lower right. We first ask when
-the entire cost of the bottom right is already present in the readings.
+\emph{Selection.} Make one continuous choice of weights across readings.
+Do the choices that work separately fit together?
+
+Each restriction shrinks the set of rules, giving the inequalities.
+For the half-turn these three errors are \(0,0,1\) with one square
+and \(0,0,0\) with two. A continuous hypernetwork
+\cite{ha2017hypernetworks} is a candidate for the last infimum,
+whatever its training procedure. An infimum need not be attained.
 
 \input{mixtures}
 \input{recovery}

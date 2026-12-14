@@ -1,6 +1,6 @@
 \section{Relation to earlier work and scope}\label{sec:literature}
 
-\paragraph{Recovery and approximation.}
+\paragraph{What can the readings tell us?}
 For a given observation map the free error is the radius of information
 \cite{traub}. Probe-based neural functionals \cite{sarangi} and
 operator approximation \cite{chen,lu} address what can be inferred from
@@ -12,7 +12,7 @@ uses that construction to ask a converse question about an arbitrary
 family of realization maps. The finite lists also measure exactly the
 worst excess over free recovery when that family falls short.
 
-\paragraph{Continuous parameters and dimension.}
+\paragraph{Who chooses the output map?}
 Nonlinear widths distinguish pointwise approximation from continuous
 encoding \cite{nonlinear}. Stable widths constrain both maps \cite{stable}.
 Best neural approximants can vary discontinuously \cite{kainen}, and
@@ -27,7 +27,7 @@ is as an attained benchmark against all continuous encoders.
 Theorem~\ref{thm:sign} instead fixes the nonlinear realization and
 computes the best uniform error of a continuous generator on each list.
 
-\paragraph{The projection threshold.}
+\paragraph{What information reaches the decoder?}
 Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one width
 law for transmitting \(Px\) through a continuous code when the decoder
 retains \(P\). This implies the noiseless lower bound in
@@ -50,20 +50,29 @@ proofs here.
 \section{What a guarantee requires}
 For a hypernetwork \cite{galanti} or generated adapter
 \cite{charakorn2025texttolora}, fix the subjects, request, readings,
-output model and loss. To rule out a tolerance, it suffices to find
-one indispensable distinction the readings lose, one reading for
-which no common output exists, or a family on which those outputs
-admit no sufficiently accurate continuous weight choice. To establish
-feasibility, give the weights or prove they exist. In a universal
-family the finite mixture criterion reduces this last step to
-observation alone.
+output model, loss and tolerance. Which change can improve the optimum?
 
-In the half-turn example, adding continuous probes that agree on
-\(u\) and \(-u\) preserves the obstruction. Adding a second square
-removes it. No increase in output width can separate two tasks
-with identical readings, but changing the request can make that
-distinction unnecessary.
+\medskip
+\noindent\emph{Can we tell the tasks apart?}
+Identical readings force a shared answer. If the target gap exceeds
+twice the tolerance, no output width helps. Add a distinguishing
+probe or ask if the request removes the distinction.
 
-These statements concern the best possible approximation on a
-declared domain. They imply no convergence rate for an optimizer,
-sample complexity or performance on a new population.
+\smallskip
+\noindent\emph{Can the output model give an adequate answer?}
+Look for weights that work for every task sharing one reading.
+Even perfect measurements can leave a cap or a missing direction
+in the way.
+
+\smallskip
+\noindent\emph{Can we choose the weights together?}
+On page one, every task has an exact answer. Yet the best continuous
+generator has error one. Adding a second square makes the choice exact.
+
+\medskip
+Theorem~\ref{thm:muat} gives a single test for when the last two
+constraints add no error on any compact problem. Can the family
+generate all mixtures of every finite list to arbitrary accuracy,
+continuously in the proportions? This characterizes an infimum.
+It gives no optimization rate, sample complexity or guarantee on
+a new population.

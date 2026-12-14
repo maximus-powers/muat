@@ -1,16 +1,21 @@
 \section{The exact cost of mixing squares}\label{sec:orient}
 
-Return to the opening example. Fix \(m\) unit vectors \(u_i\) in
-\(\R^n\), \(n\ge2\). On the unit sphere let \(b_i(x)=(u_i\cdot x)^2\).
+One square copied any one line exactly on page one. A continuous
+generator for \emph{all} lines could do no better than zero output.
+How many lines does it take to see the difficulty?
+
+Take unit vectors \(u_1,\ldots,u_m\) in \(\R^n\), \(n\ge2\).
+On the unit sphere set \(b_i(x)=(u_i\cdot x)^2\).
 The hypernetwork sees the mixture proportions \(p\) and must return
 one vector \(w(p)\). The desired and realized behaviors are
 \[
        \sum_i p_i(u_i\cdot x)^2
              \qquad\text{and}\qquad (w(p)\cdot x)^2 .
 \]
-How well can one continuous generator do? We can compute
-\(\mu(b)\) from the list alone. It applies with or without the cap
-\(\|w(p)\|\le1\).
+Each entry gives us a free choice of sign. We may exercise that
+choice once per vertex. If two edges meet there, they inherit
+the \emph{same} sign. The following formula holds with or without
+the cap \(\|w(p)\|\le1\).
 
 \begin{theorem}[Choosing signs]\label{thm:sign}
 Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
@@ -25,11 +30,19 @@ the same continuous generator on the union of the edges.
 \end{theorem}
 
 \begin{proof}
-For the proposed generator the residual at \(x\) is the variance of
-the scalars \(v_i\cdot x\) with probabilities \(p_i\). Taking squared
-deviations about the midpoint of their range bounds the variance by
-one quarter of the squared range. This proves the upper bound.
+\emph{What does averaging the weights lose?}
+Fix \(x\) and put \(a_i=v_i\cdot x\). The difference between
+averaging the squares and squaring the average is exactly
+\[
+   \sum_i p_i a_i^2-\Big(\sum_i p_i a_i\Big)^2
+     =\operatorname{Var}_p(a_i)
+     \le\tfrac14(\max_i a_i-\min_i a_i)^2 .
+\]
+The midpoint of the range gives the bound since the mean minimizes
+squared deviations. The range is at most the longest distance between
+oriented vectors. This proves the upper bound.
 
+\emph{Why must every generator pay this much?}
 Conversely, suppose a continuous generator on the edges has error
 \(e<1\). At each vertex orient \(v_i\) so that \(w(e_i)\cdot v_i>0\),
 which is possible by testing \(x=u_i\). On the connected spherical cap
@@ -48,12 +61,17 @@ For \(e\ge1\) the bound follows since unit vectors are at most two apart.
 \end{proof}
 
 \paragraph{Computing the signs.}
-Join every pair with edge weight \(|u_i\cdot u_j|\). Take a maximum
-spanning tree, orient its root arbitrarily and choose each child so
+Which pairs should decide the signs first? Flipping a nearly
+orthogonal pair changes little. A pair with large absolute dot
+product has much more to lose.
+
+Join every pair with weight \(|u_i\cdot u_j|\). Take a maximum
+spanning tree, orient the root arbitrarily and choose each child so
 its dot product with its parent is nonnegative. If all pairwise dots
-are nonnegative, every pair is as close as possible. Otherwise let
-\(-c\) be the smallest dot. Each edge on the tree path between this
-pair has weight at least \(c\), by the tree exchange property.
+are nonnegative, each distance is minimal. Otherwise let \(-c\) be
+the smallest dot. Every edge on the tree path joining that pair has
+weight at least \(c\), since replacing a lighter one would improve
+the tree.
 Together they form a cycle with negative product of dot products.
 Any change of signs preserves that product. Some edge must therefore
 retain a dot at most \(-c\), proving optimality.
@@ -100,12 +118,45 @@ Two orthogonal lines mixed equally attain that pointwise bound.
 Continuity alone can therefore take the worst error from \(1/2\)
 to arbitrarily close to one.
 
-Take the three lines at \(0^\circ,60^\circ,120^\circ\) in the plane.
-On each edge separately the best error is \(1/4\), since the two
-directions can meet at \(60^\circ\). One generator must keep the
-same signs at shared vertices, forcing a \(120^\circ\) angle.
-At the center the mixture matrix is \(I/2\), so any single square
-misses by at least \(1/2\) on a perpendicular input. Thus
+\paragraph{Three lines are enough to separate all three errors.}
+Take the lines at \(0^\circ,60^\circ,120^\circ\).
+With one edge to serve we can orient its two lines \(60^\circ\)
+apart, giving error \(1/4\). Try to keep all three edges that short.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+  \foreach \dx/\cap in {0/{Choose \(A\)},4.55/{Keep \(B\) close to \(A\)},9.1/{Keep \(C\) close to \(B\)}}{
+    \begin{scope}[shift={(\dx,0)}]
+      \draw[black!22] (0,0) circle (1.06);
+      \foreach \a in {0,60,120} \draw[black!40] (\a:1.18)--(\a:-1.18);
+      \draw[->,very thick] (0,0)--(0:1.06) node[right] {\(A\)};
+      \ifdim\dx pt>0pt
+        \draw[->,very thick] (0,0)--(60:1.06) node[above] {\(B\)};
+        \draw (0:.42) arc (0:60:.42);
+      \fi
+      \ifdim\dx pt>5pt
+        \draw[->,very thick] (0,0)--(120:1.06) node[above] {\(C\)};
+        \draw (60:.42) arc (60:120:.42);
+        \draw[dashed,thick] (120:1.06)--(0:1.06);
+      \fi
+      \fill (0,0) circle (1.3pt);
+      \node at (0,-1.47) {\cap};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Three fixed lines. After two short turns, the remaining
+pair is \(120^\circ\) apart. The dashed chord has squared length
+three. Reversing an arrow moves the long chord to another pair
+or makes all three long.}\label{fig:signs}
+\end{figure}
+
+The readings give the exact mixture, so \(\Eo=0\).
+At the center the mixture matrix is \(I/2\). Test any proposed
+single square on a unit input perpendicular to its weight. The
+error is \(1/2\), attaining the pointwise bound above.
+Figure~\ref{fig:signs} and Theorem~\ref{thm:sign} give the cost of
+using one continuous rule on the triangle,
 \[
                 (\Eo,\Er,\Es)=(0,1/2,3/4).
 \]

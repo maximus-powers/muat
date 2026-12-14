@@ -1,6 +1,12 @@
 \section{When two tasks settle the question}\label{sec:recovery}
-For observation alone, pairs can settle feasibility completely.
-The key is the norm. Take a nonempty compact metric input space \(K\), \(d\ge1\), and
+Three roots of unity defeated a generator that could handle every
+pair. If we only have to \emph{predict}, when can pairs settle the
+whole question? For scalar answers the reason is elementary. At a
+given reading, each task permits an interval of answers. If every
+two intervals meet, a common answer exists. The same argument can
+work at every input and in every output coordinate.
+
+Take a nonempty compact metric input space \(K\), \(d\ge1\), and
 \[
  \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
 \]
@@ -19,11 +25,20 @@ Both are attained. In \eqref{eq:fiber} one can even choose \(A\)
 continuous on \(Y\).
 \end{prop}
 \begin{proof}
-An \(L\)-Lipschitz answer of error \(e\) implies
-\(\Delta_{jk}\le2e+Ls_{jk}\) by the triangle inequality. At equal
-readings the same inequality with \(s_{jk}=0\) holds for every answer.
-The maxima exist by compactness and include the diagonal.
+\emph{How much of the target gap can the readings explain?}
+Suppose the error is at most \(e\). Travel from \(T_j\) to the first
+prediction, across to the second prediction, then to \(T_k\).
+The three distances give
+\[
+ \Delta_{jk}\le
+ \underbrace{\|T_j-A(Oj)\|}_{\le e}
+ +\underbrace{\|A(Oj)-A(Ok)\|}_{\le Ls_{jk}}
+ +\underbrace{\|A(Ok)-T_k\|}_{\le e}.
+\]
+At equal readings the middle term vanishes even without a slope
+bound. The maxima exist by compactness and include the diagonal.
 
+\emph{One answer for all pairs.}
 For \eqref{eq:L}, take \(e\) equal to the right side. A translated
 McShane--Whitney envelope \cite{mcshane,whitney} gives the prediction
 \[
@@ -35,7 +50,9 @@ The maximum is continuous in \(x\) by compactness, and is
 \(j=k\) gives \(A(Ok)_i(x)\ge T_k(x)_i-e\). The pair inequality
 bounds every term after translation by \(T_k(x)_i+e\).
 
-For \eqref{eq:fiber}, take \(e\) equal to its right side. Fix \(i\).
+For \eqref{eq:fiber}, the remaining issue is to pick a point in the
+common interval continuously. Take \(e\) equal to the right side and
+fix \(i\).
 Over tasks with \(Oj=y\), let \(M(y,x)\) and \(m(y,x)\) be the maximum
 and minimum of \(T_j(x)_i\). Then \(M-e\le m+e\). The first function
 is upper semicontinuous and the second lower semicontinuous. Indeed,
@@ -76,9 +93,11 @@ slope is the largest \((\Delta_{ij}-2\varepsilon)_+/g_{ij}\) over
 positive gaps, with an empty maximum taken as zero.
 
 \paragraph{A probe worth adding.}
-Consider two targets \(0,1\) and tolerance \(0.1\). The first probe
-differs by \(0.01\) between tasks. A candidate second probe differs by
-\(0.11\). All entries below follow from \eqref{eq:check}.
+Take two targets, \(0\) and \(1\), and allow error \(0.1\).
+The two predictions must still differ by \(0.8\). Can we make that
+change at slope eight? We need a reading gap of at least \(0.10\).
+The first probe gives \(0.01\). A second probe offers \(0.11\).
+With noise \(0.005\) at each end, exactly \(0.10\) survives.
 \begin{center}
 \small
 \begin{tabular}{@{}lccccc@{}}

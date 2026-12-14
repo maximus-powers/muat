@@ -1,7 +1,10 @@
 \section{When continuous weights cost nothing}\label{sec:affine}
-There is a useful reason to start with a fixed bank of features and
-generate only the final layer. For this receiver one can settle the
-selection question before fitting any weights.
+We made predictions continuous by blending nearby answers. What
+happens if we blend the \emph{weights} instead? For a fixed bank of
+features and a generated linear head, either order gives the same
+behavior. For one square, \(u\) and \(-u\) give identical behaviors,
+yet averaging their weights gives zero. The distinction is whether
+the weights that work for a task can safely be averaged.
 
 \begin{prop}[Convex error sets]\label{prop:affine}
 In Section~\ref{sec:errors}, let \(W\) be a convex subset of a real
@@ -22,12 +25,14 @@ uniform error below \(e\) by compactness. Let \(e\) decrease to \(\Er\).
 For affine \(R\), the error sets are convex by the triangle inequality.
 \end{proof}
 
-The proof uses slack. It supplies no continuous choice of exact minimizers.
-It also explains why the positive result for linear heads is compatible
-with the negative result for factors. Blending factors generally changes
-the behavior differently from blending their Gram matrices.
+The slack matters. We can approach the best error continuously even
+when there is no continuous choice of exact minimizers.
 
 \subsection{Finite probes for a compact family}
+
+A library of probes might distinguish every pair of subjects.
+Can one finite panel do enough for the whole family? Fix the tolerance
+first. Only pairs whose answers are far enough apart need separating.
 
 Return to \(\BB=C(K,\R^d)\) with the coordinate maximum norm.
 Allow any collection of continuous real probes \(s\) on \(J\).
@@ -46,11 +51,12 @@ In particular, arbitrarily accurate synthesis is possible exactly
 when agreement on all probes implies agreement on the request's answer.
 \end{corollary}
 \begin{proof}
-Equivalent tasks share every answer. For the converse, fix \(e\)
-above the right side. Among tasks with the same request, pairs with
-\(\|T_j-T_k\|_\infty\ge2e\) form a compact set. Each pair is
-distinguished by some probe, and that probe still distinguishes a
-neighborhood of the pair. A finite subcover supplies \(P\). Now use
+Equivalent tasks share every \emph{prediction}, so their target gap
+gives the lower bound. Conversely, fix \(e\) above the right side.
+Among tasks with the same request, the pairs with
+\(\|T_j-T_k\|_\infty\ge2e\) form a compact set. Each such pair is
+distinguished by some probe, which still works on a neighborhood of
+the pair. A finite subcover supplies \(P\). Now use
 \eqref{eq:fiber} and Theorem~\ref{thm:muat}. The panel can grow as
 \(e\) decreases.
 \end{proof}

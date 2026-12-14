@@ -1,4 +1,8 @@
 \section{The cost of generating a factor}\label{sec:quadratic}
+One square fails on the full family of lines in the plane. Two
+squares succeed. Does a second square still suffice in a hundred
+dimensions? Each target still has rank one.
+
 Fix \(n\ge2\) and \(r\ge1\). Let \(\PP=\{uu\Tp:u\in S^{n-1}\}\).
 A task is a triple \((P,a,t)\in\PP\times[0,1]^2\) with
 \(|t-a|\le\eta\), where \(\eta\ge0\). The decoder sees \(P\) exactly
@@ -6,10 +10,11 @@ and a reading \(t\) of the unknown gain \(a\). On unit inputs, set
 \[
        O(P,a,t)=(P,t),\qquad T_{P,a,t}(x)=a\,x\Tp P x .
 \]
-Here \(\BB=C(S^{n-1},\R)\) has the uniform norm. The entries of \(P\)
-can themselves be probed. For \(f(x)=x\Tp Px\), the readings \(f(e_i)\)
-give the diagonal, and
+Here \(\BB=C(S^{n-1},\R)\) has the uniform norm. We distinguish
+knowledge of the line from knowledge of its gain. For the unscaled
+\(f(x)=x\Tp Px\), probes \(f(e_i)\) give the diagonal and
 \(f((e_i+e_j)/\sqrt2)-(f(e_i)+f(e_j))/2=P_{ij}\) for \(i\ne j\).
+The gain is observed separately.
 
 The receiver sums \(r\) squares, with no bias. Its output on unit inputs
 is capped at \(b\ge0\). Equivalently,
@@ -41,7 +46,9 @@ the error only when \(a>b\), in which case the increased error is
 \(u\) of each \(P\), use \(\sqrt{g(t)}\,u\Tp\) as the first row and set
 all other rows to zero. This realizes \(g(t)x\Tp Px\).
 
-\emph{Selection.} Suppose \(r<n\). For any continuous generator, the map
+\emph{Selection.} On the circle we followed one scalar through
+zero. Now all \(r\) responses must vanish at the \emph{same} input.
+Suppose \(r<n\). For any continuous generator, the map
 \[
                 u\longmapsto H(uu\Tp,1)u\in\R^r
 \]
@@ -61,18 +68,27 @@ exists with error at most \(\varepsilon\) exactly when
 \[
     \dd\le\varepsilon,\qquad b\ge1-\varepsilon,\qquad r\ge n .
 \]
-Thus raising the output cap alone in this example leaves the best
-continuous generator at error one. Increasing the size of the network
-that generates the \(r\) rows has the same limitation.
+For example, to reach \(0.1\) in the case above, we must both
+supply \(n\) rows and raise the cap to at least \(0.9\). With fewer
+rows, even removing the cap leaves the best worst-case error at one.
+Adding capacity to the hypernetwork cannot alter that bound.
 
 \paragraph{Keep every attainable behavior.}
-Replace the factor \(H\) by a symmetric positive semidefinite matrix
-\(M\) of rank at most \(r\) and operator norm at most \(b\), and evaluate
-\(x\Tp Mx\). The two receivers realize exactly the same functions by
-the factorization \(M=H\Tp H\). Yet \(M(P,t)=g(t)P\) is a continuous
-optimal choice for every \(r\ge1\). The selection error falls to \(c\).
-This change can cost storage. It isolates the role of the coordinates
-in which we ask the decoder to deliver its answer.
+Change only what we ask the hypernetwork to return. Compare a
+factor \(D\) with its Gram matrix \(M=D\Tp D\),
+\[
+ \begin{array}{rcll}
+ (P,t)&\longmapsto&D&\longmapsto\ \|Dx\|^2,\\
+ (P,t)&\longmapsto&M&\longmapsto\ x\Tp M x .
+ \end{array}
+\]
+Allow every positive semidefinite \(M\) of rank at most \(r\)
+and operator norm at most \(b\). Factoring \(M\) shows that the two
+receivers realize exactly the same functions. Yet \(M(P,t)=g(t)P\)
+is continuous and optimal for every \(r\ge1\). We recover error \(c\)
+at a possible cost in storage. For \(r<n\) and noiseless, uncapped
+tasks these same behaviors allow error one or zero solely by changing
+how the weights are specified.
 
 \paragraph{Change the readout.}
 At \(\eta=0,\ b=1,\ r<n\), allow an additive scalar bias, with the same
