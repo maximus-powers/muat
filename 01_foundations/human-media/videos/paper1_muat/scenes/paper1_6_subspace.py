@@ -47,8 +47,10 @@ class Main(NarratedScene):
 
     def construct(self):
         self.next_subsection(
-            "That was the first part of section four: protecting behavior while you "
-            "edit. Here is the second.")
+            "That covers composing and protecting updates. Now for scale, and a second "
+            "payoff of the Yoneda view: when a model's behavior is simple, a decoder can "
+            "read and represent it using far less information than its internal weight "
+            "count, however large the model is.")
         self.complexity()
         self.bits()
         self.shared()
@@ -90,24 +92,24 @@ class Main(NarratedScene):
             c.move_to(counts[0])
 
         with self.voice(
-            "Now the laws of scale. How much must a decoder learn about a subject? It "
-            "depends on the complexity of the behavior, and that can be far smaller "
-            "than the number of weights. Here is the paper's example: a model whose "
-            "output is a straight line, with a slope equal to the sum of all of its "
-            "weights."
+            "Because the Yoneda view looks only at external behavior and never at internal "
+            "coordinates, the information a decoder needs depends on the complexity of the "
+            "observable behavior, not on how many weights sit inside. Take this simple "
+            "example: a model whose output is a straight line whose slope is just the sum "
+            "of all of its weights."
         ) as v:
-            v.until(0.08)
+            v.until("the Yoneda view")
             self.play(FadeIn(ask[0], shift=UP * 0.12), run_time=0.8)
-            v.until(0.25)
+            v.until("depends on the complexity")
             self.play(FadeIn(ask[1], shift=UP * 0.12), run_time=0.7)
-            v.until(0.38)
+            v.until("not on how many")
             self.play(FadeIn(ask[2], shift=UP * 0.12), run_time=0.7)
-            v.until(0.54)
+            v.until("Take this simple example")
             self.play(FadeOut(ask), run_time=0.5)
             self.play(Write(formula), run_time=1.2)
-            v.until(0.7)
+            v.until("a model whose output")
             self.play(Create(ax), FadeIn(ax_lab), Create(graph), run_time=1.0)
-            v.until(0.82)
+            v.until("whose slope is just")
             self.play(FadeIn(grid), FadeIn(grid_lab), FadeIn(counts[0]), run_time=0.8)
             self.play(GrowArrow(add), FadeIn(add_lab), FadeIn(slope_box), GrowArrow(draw),
                       run_time=0.9)
@@ -116,11 +118,12 @@ class Main(NarratedScene):
         stem = DashedLine(ax.c2p(1, 0), ax.c2p(1, SLOPE), color=C_S, stroke_width=2)
         probe_lab = T("one probe", size=22, color=C_S).next_to(probe, UP, buff=0.15)
         with self.voice(
-            "Give it four weights, or sixty-four, or more than a thousand. The behavior "
-            "still has one degree of freedom, and one probe reads it exactly."
+            "Whether you give it four weights, sixty-four weights, or more than a "
+            "thousand, the observable behavior still has just one degree of freedom, and a "
+            "single probe recovers it completely."
         ) as v:
-            for k, until in ((1, 0.12), (2, 0.28)):
-                v.until(until)
+            for k, cue in ((1, "sixty-four weights"), (2, "or more than a thousand")):
+                v.until(cue)
                 new = weight_grid(thetas[k], size, spot)
                 value = M(f"{sum_slope(thetas[k]):.2f}", size=44).move_to(slope_num)
                 self.play(FadeOut(grid), FadeIn(new), FadeOut(counts[k - 1]),
@@ -128,9 +131,9 @@ class Main(NarratedScene):
                 grid, slope_num = new, value
             flash = graph.copy().set_color(C_OK).set_stroke(width=9)
             self.play(ShowPassingFlash(flash, time_width=0.6), run_time=1.0)
-            v.until(0.52)
+            v.until("the observable behavior still")
             self.play(FadeIn(freedom, shift=UP * 0.12), run_time=0.7)
-            v.until(0.78)
+            v.until("and a single probe")
             self.play(Create(stem), FadeIn(probe, scale=2.0), FadeIn(probe_lab),
                       FadeIn(needed, shift=UP * 0.12), run_time=0.9)
         self.wait(0.3)
@@ -183,24 +186,25 @@ class Main(NarratedScene):
                     r"\frac{1}{2\varepsilon}\right\rceil\right\rceil", size=44)
         formula.move_to([-2.0, -1.75, 0])
         with self.voice(
-            "If the readings have to travel as bits, there is a second count. Ask for "
-            "the slope to within a tolerance, epsilon, and the possible behaviors fall "
-            "into cells. To name a cell takes bits: one, then two, then three. Each time "
-            "the tolerance halves, the price goes up by one bit."
+            "If those readings have to be sent as finite bits, there's a second natural "
+            "count. Asking for the slope within a tolerance epsilon divides the space of "
+            "possible behaviors into discrete cells. Naming which cell you're in costs "
+            "bits, one, then two, then three, adding one extra bit every time you cut the "
+            "tolerance in half."
         ) as v:
             self.play(FadeIn(bar), FadeIn(ends), FadeIn(bar_lab), FadeIn(subject),
                       run_time=1.0)
-            v.until(0.26)
+            v.until("Asking for the slope")
             self.play(FadeIn(grid), FadeIn(numbers[0]), FadeIn(numbers[1]), run_time=0.9)
-            v.until(0.57)
+            v.until("costs bits")
             self.play(FadeIn(numbers[2], shift=UP * 0.1), run_time=0.6)
-            for (eps, tex), until in zip(TOLERANCES[1:], (0.65, 0.72)):
-                v.until(until)
+            for (eps, tex), cue in zip(TOLERANCES[1:], ("then two", "then three")):
+                v.until(cue)
                 new_grid, new_numbers = cells(eps), readout(eps, tex)
                 self.play(FadeOut(grid), FadeIn(new_grid), FadeOut(numbers),
                           FadeIn(new_numbers), run_time=0.7)
                 grid, numbers = new_grid, new_numbers
-            v.until(0.82)
+            v.until("adding one extra bit")
             self.play(Write(formula), run_time=1.4)
 
         absent = T("the number of weights does not appear", size=26, color=C_OK)
@@ -210,12 +214,12 @@ class Main(NarratedScene):
         credit = T(r"the $\varepsilon$-entropy of Kolmogorov and Tikhomirov, 1959", size=20,
                    color=GREY_C).next_to(name, DOWN, buff=0.14)
         with self.voice(
-            "That count is the behavioral complexity of the family, measured in bits. "
-            "Here it depends only on the accuracy you ask for. The number of weights "
-            "never enters."
+            "That count measures the behavioral complexity of the family in bits. Notice "
+            "that here it depends solely on the accuracy you ask for; the total number of "
+            "weights never even shows up."
         ) as v:
             self.play(FadeIn(name, shift=UP * 0.12), FadeIn(credit), run_time=0.8)
-            v.until(0.7)
+            v.until("the total number of weights")
             self.play(FadeIn(absent, shift=LEFT * 0.12), run_time=0.7)
         self.wait(0.3)
         self.wipe()
@@ -251,20 +255,21 @@ class Main(NarratedScene):
         credit = T("Kaushik et al. 2025", size=20, color=GREY_C).next_to(name, DOWN, buff=0.14)
 
         with self.voice(
-            "The same question can be asked on the writing side. Recent work on trained "
-            "models proposes the universal weight subspace hypothesis: that their weights "
-            "sit close to a shared subspace with far fewer dimensions. If so, a decoder "
-            "could write a few coordinates in place of all of them."
+            "We can ask the exact same scaling question on the writing side. Recent "
+            "empirical work has floated the universal weight subspace hypothesis: the idea "
+            "that trained models all live close to a shared low-dimensional subspace. If "
+            "that's true, a decoder would only need to write a handful of coordinates "
+            "instead of every single weight."
         ) as v:
             self.play(Create(frame), run_time=0.7)
-            v.until(0.14)
+            v.until("Recent empirical work")
             self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in cloud], lag_ratio=0.04),
                       FadeIn(cloud_lab), run_time=1.5)
-            v.until(0.32)
+            v.until("the universal weight subspace")
             self.play(FadeIn(name), FadeIn(credit), run_time=0.6)
-            v.until(0.5)
+            v.until("live close to a shared")
             self.play(Create(sub), FadeIn(sub_lab), run_time=1.0)
-            v.until(0.74)
+            v.until("If that's true")
             self.play(FadeIn(full), FadeIn(full_lab), run_time=0.7)
             self.play(GrowArrow(arrow), FadeIn(few), FadeIn(few_lab), run_time=0.9)
         self.wipe()
@@ -339,21 +344,23 @@ class Main(NarratedScene):
                                                                          buff=0.2)
 
         with self.voice(
-            "The paper measures what that shortcut can cost. Keep K dimensions out of N, "
-            "and some target direction is missed by at least one minus K over N."
+            "We prove an exact geometric floor on what that shortcut can cost. If you keep "
+            "only K dimensions out of an N dimensional weight space, there is always some "
+            "unit target direction that is missed by at least one minus K over N of its "
+            "squared length."
         ) as v:
             self.play(FadeIn(arrows), FadeIn(arrow_labs), FadeIn(picture), FadeIn(sub_lab),
                       run_time=1.0)
-            v.until(0.3)
+            v.until("If you keep only K")
             self.play(FadeIn(bars_title), FadeIn(bars), FadeIn(bar_labs), run_time=0.9)
-            v.until(0.62)
+            v.until("there is always some")
             self.play(Write(formula), run_time=1.3)
             self.play(Create(frame), FadeIn(here), Create(floor_line), FadeIn(floor_lab),
                       run_time=0.9)
 
         with self.voice(
-            "Rotate the subspace however you like. What one direction gains, another "
-            "loses."
+            "No matter how cleverly you rotate that subspace, whatever you gain in one "
+            "direction you inevitably give up in another."
         ) as v:
             self.play(theta.animate.set_value(72.0), run_time=2.4)
             self.play(theta.animate.set_value(45.0), run_time=1.6)
@@ -362,13 +369,14 @@ class Main(NarratedScene):
                       chip("in which coordinates?", color=C_S, size=28, pad=0.6, height=0.8))
         asks.arrange(RIGHT, buff=0.5).move_to([left + length / 2 - 0.4, -3.3, 0])
         with self.voice(
-            "So a shared subspace is a saving only for targets that live near it. A "
-            "claim of that kind has to say which targets, and in which coordinates."
+            "So a shared subspace only buys you real compression for targets that "
+            "genuinely stay near it. Any claim of that sort has to specify which family of "
+            "models it covers, and in which coordinates."
         ) as v:
             self.play(FadeOut(here), run_time=0.4)
-            v.until(0.55)
+            v.until("which family of models")
             self.play(FadeIn(asks[0], shift=UP * 0.12), run_time=0.6)
-            v.until(0.78)
+            v.until("and in which coordinates")
             self.play(FadeIn(asks[1], shift=UP * 0.12), run_time=0.6)
         for m in (picture, sub_lab, *bars):
             m.clear_updaters()
@@ -395,13 +403,13 @@ class Main(NarratedScene):
                         ["coordinates the decoder", "writes, per weight", "of the receiver"],
                         "some target missed by $1-K/N$", C_BAD)
         with self.voice(
-            "So two ratios govern scale. One is the complexity of the behavior against "
-            "the size of the model. The other is K against N: the coordinates a decoder "
-            "writes, against the weights it must set."
+            "Putting both sides together, scale comes down to two ratios: how complex the "
+            "behavior is compared to the size of the model, and K over N, the coordinates "
+            "your decoder writes compared to the total weights it has to set."
         ) as v:
-            v.until(0.12)
+            v.until("how complex the behavior")
             self.play(FadeIn(behavior, shift=UP * 0.12), run_time=0.9)
-            v.until(0.5)
+            v.until("and K over N")
             self.play(FadeIn(written, shift=UP * 0.12), run_time=0.9)
 
         hope = lines(["if behavior stays simple while models grow, the information a decoder",
@@ -411,13 +419,14 @@ class Main(NarratedScene):
                      T("whether large trained models are like that: to be measured", size=26,
                        color=C_DIM)).arrange(RIGHT, buff=0.25).move_to([0, -2.85, 0])
         with self.voice(
-            "If behavior stays simple while models grow, the information a decoder needs "
-            "is set by the behavior, not by the size, and that holds even for a single "
-            "very large model. Whether today's large models are like that is an "
-            "empirical question. The theory says what to measure."
+            "Whenever behavior stays low-dimensional as models grow larger, the "
+            "information a decoder needs is set by the behavior rather than the parameter "
+            "count, even for a single massive model. Whether today's frontier models "
+            "actually have that structure is an empirical question, and this theory tells "
+            "us exactly what to measure."
         ) as v:
             self.play(FadeIn(hope, shift=UP * 0.12), run_time=0.9)
-            v.until(0.62)
+            v.until("Whether today's frontier")
             self.play(FadeIn(ask, shift=UP * 0.12), run_time=0.8)
         self.wait(0.4)
         self.leave(stay=True)

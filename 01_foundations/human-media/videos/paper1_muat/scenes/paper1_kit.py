@@ -16,7 +16,7 @@ import os
 
 from manim import *
 from paper1_math import *
-from paper1_speech import cache_key, is_kokoro, spoken
+from paper1_speech import cache_key, find_cue, is_kokoro, spoken, word_times
 
 BG = "#0d1117"
 PANEL = "#141a22"
@@ -132,15 +132,37 @@ def synthesize(text: str, voice: str, speed: float = 1.0) -> tuple[str, float]:
     return wav, float(sf.info(wav).duration)
 
 
+def recorded_pieces(wav: str) -> list[tuple[str, float]] | None:
+    """The text and length of each piece of a recorded line, from the note the speech
+    step leaves beside the recording. None when there is no note."""
+    note = os.path.splitext(wav)[0] + ".json"
+    if not wav or not os.path.exists(note):
+        return None
+    with open(note) as handle:
+        return [(piece["text"], piece["seconds"]) for piece in json.load(handle)["pieces"]]
+
+
 class _Line:
     """One spoken line while it plays."""
 
-    def __init__(self, scene: "NarratedScene", start: float, seconds: float):
-        self.scene, self.start, self.seconds = scene, start, seconds
+    def __init__(self, scene: "NarratedScene", start: float, seconds: float, text: str,
+                 wav: str = ""):
+        self.scene, self.start, self.seconds, self.text = scene, start, seconds, text
+        self.times = word_times(text, seconds, recorded_pieces(wav))
+        self.reached = 0
 
-    def until(self, frac: float) -> None:
-        """Hold until `frac` of the line has been spoken."""
-        left = self.start + frac * self.seconds - self.scene.now()
+    def until(self, cue: str | float) -> None:
+        """Hold until the words `cue` are about to be spoken. Cues are given in the
+        order of the line. A number holds until that share of the line has passed."""
+        if isinstance(cue, str):
+            found = find_cue(self.times, cue, self.reached)
+            if found < 0:
+                raise ValueError(f"cue {cue!r} is not in the rest of: {self.text[:60]}")
+            self.reached = found
+            when = min(self.times[found][1], self.seconds)
+        else:
+            when = cue * self.seconds
+        left = self.start + when - self.scene.now()
         if left > 1 / 30:
             self.scene.wait(left)
 
@@ -179,7 +201,7 @@ class NarratedScene(Scene):
         wav, seconds = synthesize(text, self.voice_name)
         start = self.now()
         self._cues.append({"t": start, "wav": wav, "dur": seconds, "text": text})
-        yield _Line(self, start, seconds)
+        yield _Line(self, start, seconds, text, wav)
         left = start + seconds + pad - self.now()
         if left > 1 / 30:
             self.wait(left)

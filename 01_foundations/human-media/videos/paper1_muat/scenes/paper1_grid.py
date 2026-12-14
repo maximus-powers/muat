@@ -26,8 +26,8 @@ CORNER_X, CORNER_DY = (-0.3, 4.0), (1.25, 2.37)
 STAGE_X = {"obj": -5.45, "view": -2.5, "mid": 0.35, "out": 5.45}
 COLUMNS = (("functions", "from inputs to outputs"),
            ("external probes", "take the detour through the probes, and the square closes"))
-ROWS = (("category theory", "exact statements", WHITE),
-        ("neural networks", "within a tolerance", C_W))
+ROWS = (("category theory", "exact math rules", WHITE),
+        ("neural networks", "learned approximations", C_W))
 ANALOGY = ("approximate $f$", "finite-probe analogue")
 HEADS = {
     (0, 0): ("a function", r"a morphism in $\mathbf{Set}$"),
@@ -48,7 +48,7 @@ WORDS = (
      "up": "1-to-1 match", "mid": ""},
     {"obj": "net $f$", "out": "net $T(f)$", "top": "target map $T$",
      "down": "probe activations", "across": "readout $(f(p_1),f(p_2))$", "sign": r"\approx",
-     "up": r"within $\varepsilon$", "mid": "fixed decoder $H_m$"},
+     "up": r"within $\varepsilon$", "mid": "fixed meta-net $H_m$"},
 )
 
 

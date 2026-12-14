@@ -31,8 +31,10 @@ class Main(NarratedScene):
 
     def construct(self):
         self.next_subsection(
-            "That was the first half of section two: raw weights mislead. Now the "
-            "second half, the way out: what external probes can see.")
+            "So raw weights are just non-unique internal coordinates, while external "
+            "probes give us the Yoneda view of a network. Now let's look at the second "
+            "half of section two: the exact conditions under which a finite panel of "
+            "probes still pins a network down.")
         self.coverage()
         self.unseen_point()
         self.one_line()
@@ -53,15 +55,17 @@ class Main(NarratedScene):
             cards.add(VGroup(box, name, body))
 
         with self.voice(
-            "Recall the Yoneda lemma from the opening grid: an object is known by "
-            "every map into it. Cayley saw the same thing for groups in 1854, and "
-            "Lawvere carried it over to distances in 1973. But all three use every "
+            "Step back for a second, and notice that this probe idea sits on a deep thread "
+            "running through pure mathematics: Cayley saw it for groups in 1854, Yoneda "
+            "generalized it to arbitrary objects in 1954, and Lawvere carried it over to "
+            "metric distances in 1973. The catch is that all three assume access to every "
             "possible probe."
         ) as v:
             self.play(FadeIn(head, shift=UP * 0.12), run_time=0.8)
-            v.until(0.3)
-            self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in cards],
-                                  lag_ratio=0.4), run_time=1.8)
+            cues = ("Cayley saw", "Yoneda generalized", "and Lawvere carried")
+            for cue, one in zip(cues, cards, strict=True):
+                v.until(cue)
+                self.play(FadeIn(one, shift=UP * 0.12), run_time=0.7)
 
         y, reach = -1.55, 2.6
         axis = Line([-5.2, y, 0], [5.2, y, 0], color=C_DIM, stroke_width=2)
@@ -87,20 +91,21 @@ class Main(NarratedScene):
         span_lab.next_to(span, DOWN, buff=0.12)
 
         with self.voice(
-            "A finite set of probes takes a sample of that complete picture, and the "
-            "sampling has an exact price. Take one landmark. Two subjects, each at "
-            "distance h from it, give the same reading. They can be as far as two h "
-            "apart, and no farther. It is the same two h as in the formula a moment ago."
+            "Once you restrict to a finite panel of probes, there is an unavoidable "
+            "geometric price. Take a single landmark: two subjects sitting at distance h "
+            "on opposite sides of it give the exact same distance reading, yet they sit "
+            "two h apart, the very same factor of two h we just uncovered in our "
+            "smoothness bound."
         ) as v:
-            v.until(0.24)
+            v.until("Take a single landmark")
             self.play(Create(axis), FadeIn(mark, scale=2.0), FadeIn(mark_lab), run_time=0.9)
-            v.until(0.36)
+            v.until("two subjects sitting")
             self.play(FadeIn(pair, scale=2.0), FadeIn(pair_labs), run_time=0.7)
             self.play(GrowFromCenter(arms[0]), GrowFromCenter(arms[1]), FadeIn(arm_labs),
                       run_time=0.8)
-            v.until(0.54)
+            v.until("give the exact same")
             self.play(FadeIn(same, shift=UP * 0.1), run_time=0.6)
-            v.until(0.64)
+            v.until("yet they sit")
             self.play(GrowFromCenter(span), FadeIn(span_lab), run_time=0.9)
         self.wait(0.4)
         self.leave()
@@ -152,18 +157,18 @@ class Main(NarratedScene):
                         legend_row("h", "farthest gap to a probe", 1.35),
                         legend_row("e", "error in a reading", 0.7))
         with self.voice(
-            "Can you know a model purely by how it responds, without ever opening it "
-            "up? The decoder never sees the subject itself. It sees a handful of "
-            "readings. How much do they pin down?"
+            "In pure category theory, the Yoneda embedding uses every possible probe into "
+            "an object. With a neural network, our decoder only gets a finite handful of "
+            "probe readings, so how tightly do those finite probes lock the function down?"
         ) as v:
-            v.until(0.08)
+            v.until("the Yoneda embedding")
             self.play(Create(ax), FadeIn(x_lab), run_time=0.9)
             self.play(Create(curve), run_time=1.3)
-            v.until(0.66)
+            v.until("a finite handful")
             self.play(LaggedStart(*[AnimationGroup(Create(s), FadeIn(d, scale=2.0))
                                     for s, d in zip(pic["stems"], pic["dots"])],
                                   lag_ratio=0.3), run_time=1.3)
-            v.until(0.84)
+            v.until("so how tightly")
             self.play(curve.animate.set_stroke(opacity=0.12), run_time=0.9)
 
         cones = VGroup()
@@ -174,12 +179,12 @@ class Main(NarratedScene):
                                ax.c2p(a + d, b + sign * SLOPE * d), color=C_S,
                                stroke_width=2.5))
         with self.voice(
-            "If the subject can only change so fast, each reading pins down its "
-            "neighborhood. Everything consistent with the readings lies inside this "
-            "shaded region."
+            "If the subject can only change at a bounded rate, each probe reading "
+            "constrains the curve throughout its neighborhood. Every function that agrees "
+            "with our probes has to live inside this shaded envelope."
         ) as v:
             self.play(LaggedStart(*[Create(c) for c in cones], lag_ratio=0.12), run_time=1.6)
-            v.until(0.55)
+            v.until("Every function that agrees")
             self.play(FadeIn(pic["region"]), run_time=1.2)
 
         xw, lo, hi, p0 = pic["widest"]
@@ -191,17 +196,18 @@ class Main(NarratedScene):
                             max_tip_length_to_length_ratio=0.3)
         reach_lab = M("h", size=30).next_to(reach, DOWN, buff=0.08)
         with self.voice(
-            "Two subjects with the same readings can differ by the height of that "
-            "region, and no more. That height is set by the slope limit, L, and by h, "
-            "the distance from the farthest input to its nearest probe."
+            "That means any two subjects with the same probe readings can differ by at "
+            "most the height of this envelope. And that height is controlled by two "
+            "numbers: the maximum slope, L, and the spacing, h, meaning the farthest any "
+            "input can sit from its nearest probe."
         ) as v:
             self.play(curve.animate.set_stroke(opacity=1.0), FadeOut(cones), run_time=0.8)
             self.play(Create(pic["other"]), run_time=1.1)
-            v.until(0.28)
+            v.until("can differ by at most")
             self.play(GrowFromCenter(span), run_time=0.8)
-            v.until(0.58)
+            v.until("the maximum slope")
             self.play(FadeIn(legend[0], shift=LEFT * 0.15), run_time=0.6)
-            v.until(0.74)
+            v.until("and the spacing")
             self.play(GrowFromCenter(reach), FadeIn(reach_lab),
                       FadeIn(legend[1], shift=LEFT * 0.15), run_time=0.8)
 
@@ -209,16 +215,18 @@ class Main(NarratedScene):
         formula.move_to([-2.0, -2.95, 0])
         frame = boxed(formula)
         with self.voice(
-            "Allow each reading an error e, and you get the first formula of this video. "
-            "The gap is at most e, plus two L h."
+            "If we also allow up to an error of e in each probe measurement, we get our "
+            "first quantitative law: the worst-case gap between two models is at most e, "
+            "plus two L h."
         ) as v:
             self.play(FadeIn(legend[2], shift=LEFT * 0.15), run_time=0.6)
-            v.until(0.5)
+            v.until("the worst-case gap")
             self.play(Write(formula), run_time=1.5)
             self.play(Create(frame), run_time=0.7)
 
         count = counter(3, pic["h"])
-        with self.voice("Add probes, and the region closes in on the truth.") as v:
+        with self.voice("Add more probes, and the envelope pinches down tightly around the "
+                        "true function.") as v:
             self.play(FadeOut(span), FadeOut(reach), FadeOut(reach_lab), FadeIn(count),
                       run_time=0.7)
             for n in (6, 12, 24):
@@ -257,18 +265,18 @@ class Main(NarratedScene):
         same.next_to(zeros, DOWN, buff=0.4)
 
         with self.voice(
-            "But that guarantee rests entirely on the slope limit. Without it, a subject "
-            "can differ at a single point that no probe happens to touch, and every "
-            "reading stays the same."
+            "Of course, that bound relies completely on having a slope limit. Drop that "
+            "smoothness assumption, and a model could spike at a single point between your "
+            "probes while leaving every single measurement unchanged."
         ) as v:
             self.play(Create(ax), FadeIn(one), Create(flat), run_time=1.0)
             self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in dots], lag_ratio=0.08),
                       FadeIn(zeros), FadeIn(read_lab), run_time=1.1)
-            v.until(0.42)
+            v.until("a model could spike")
             self.play(jump.animate.move_to(ax.c2p(x_star, 1)), Create(rise),
                       FadeIn(hole), run_time=1.0)
             self.play(FadeIn(note), run_time=0.6)
-            v.until(0.8)
+            v.until("while leaving every")
             self.play(Indicate(zeros, color=C_OK, scale_factor=1.12), FadeIn(same),
                       run_time=1.1)
         self.wipe()
@@ -321,21 +329,21 @@ class Main(NarratedScene):
                      color=C_DIM, stroke_width=3, tip_length=0.18)
 
         with self.voice(
-            "Direction matters as well. If every probe lies along one line, the probes "
-            "are blind to anything that varies across it. These two subjects are "
-            "different, and their readings are identical."
+            "Geometry matters too. If all of your probes sit along a single line, you're "
+            "completely blind to anything that varies perpendicular to it. These two "
+            "functions look totally different, yet they produce the exact same readings."
         ) as v:
             self.play(FadeIn(fields["one"]), FadeIn(fields["two"]), FadeIn(names["one"]),
                       FadeIn(names["two"]), run_time=1.0)
-            v.until(0.16)
+            v.until("If all of your probes")
             self.play(Create(marks["one"][0]), Create(marks["two"][0]),
                       FadeIn(marks["one"][1], scale=2.0), FadeIn(marks["two"][1], scale=2.0),
                       run_time=1.0)
-            v.until(0.48)
+            v.until("that varies perpendicular")
             self.play(GrowArrow(grow), run_time=0.7)
-            v.until(0.66)
+            v.until("These two functions")
             self.play(FadeIn(differ, scale=1.4), run_time=0.6)
-            v.until(0.84)
+            v.until("yet they produce")
             self.play(FadeIn(reads["one"]), FadeIn(reads["two"]), FadeIn(agree, scale=1.4),
                       run_time=0.8)
 
@@ -343,12 +351,12 @@ class Main(NarratedScene):
         aim = chip("aim where candidates disagree", color=C_S, size=28, pad=0.6, height=0.8)
         VGroup(cover, aim).arrange(RIGHT, buff=0.7).move_to([0, -2.95, 0])
         with self.voice(
-            "So good probes do two things. They cover the inputs, and they land where "
-            "candidate subjects disagree."
+            "So good probes have two jobs: they need to cover the input space, and they "
+            "need to land in the directions where candidate models actually disagree."
         ) as v:
-            v.until(0.32)
+            v.until("they need to cover")
             self.play(FadeIn(cover, shift=UP * 0.15), run_time=0.7)
-            v.until(0.62)
+            v.until("and they need to land")
             self.play(FadeIn(aim, shift=UP * 0.15), run_time=0.7)
         self.wait(0.3)
         self.wipe(run_time=0.9)

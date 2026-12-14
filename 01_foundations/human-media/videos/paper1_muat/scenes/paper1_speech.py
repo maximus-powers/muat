@@ -11,6 +11,16 @@ from difflib import SequenceMatcher
 
 SAMPLE_RATE = 48_000
 MODEL_RATE = 24_000
+# How a line is recorded. Change RECIPE with any of these, so that recordings made
+# another way are not reused.
+RECIPE = "3"
+TEMPERATURE = 0.45     # sampling temperature: lower keeps pitch and speed steadier
+TAKES = 8              # readings tried for one piece
+PACE = 14.7            # letters per second of speech: the mean of the voice's first readings
+PACE_BAND = 0.07       # a reading this close to PACE, as a share of it, is kept at once
+LONGEST_PAUSE = 0.55   # seconds: a longer pause inside a piece is shortened to this
+SENTENCE_GAP = 0.42    # seconds of quiet joined in after a sentence
+CLAUSE_GAP = 0.25      # and after a clause, where a long sentence was split
 
 # Spellings for speech, per speech model: (pattern, replacement). The captions keep
 # the original text. Orpheus reads digits unreliably and needs two surnames spelled
@@ -24,10 +34,17 @@ ORPHEUS_SAY: list[tuple[str, str]] = [
     (r"\bYoneda\b", "Yo-neh-da"),
     (r"\bLawvere\b", "Law-veer"),
 ]
-# How Whisper writes a name it does not know when the name is said correctly.
-HEARD_AS = {"yonada": "yoneda", "lavere": "lawvere", "laavere": "lawvere",
-            "sibenko": "cybenko", "cibenko": "cybenko", "hornick": "hornik",
-            "kaylee": "cayley"}
+# How Whisper writes a name it does not know when the name is said correctly, and
+# two spellings that are the same word.
+HEARD_AS = {"lavere": "lawvere", "laavere": "lawvere", "sibenko": "cybenko",
+            "cibenko": "cybenko", "hornick": "hornik", "kaylee": "cayley",
+            "afterwards": "afterward", "towards": "toward", "analog": "analogue"}
+# Yoneda as Whisper hears it: one word or three, with any of several vowels, and run
+# together with the word that follows.
+HEARD_LIKE: list[tuple[str, str]] = [
+    (r"\byona\s+dilemma\b", "yoneda lemma"),
+    (r"\byo[\s-]*n[aeiouy]{1,2}h?[\s-]*d[aeiou]h?(?=(?:'?s)?\b)", "yoneda"),
+]
 
 
 def is_kokoro(voice: str) -> bool:
@@ -43,7 +60,8 @@ def spoken(text: str, voice: str) -> str:
 
 def cache_key(text: str, voice: str, speed: float = 1.0) -> str:
     """Name of the cached recording of one narration line."""
-    return hashlib.sha1(f"{voice}|{speed}|{spoken(text, voice)}".encode()).hexdigest()[:20]
+    said = f"{voice}|{speed}|{RECIPE}|{spoken(text, voice)}"
+    return hashlib.sha1(said.encode()).hexdigest()[:20]
 
 
 SPOKEN_BY = ("voice", "enter_section", "next_subsection")
@@ -64,17 +82,44 @@ def narration(source: str) -> list[str]:
     return [text for _, _, text in sorted(found)]
 
 
-def chunks(text: str, limit: int = 26) -> list[str]:
-    """Split a line at sentence ends into pieces of at most about `limit` words."""
+def _halves(sentence: str, most: int) -> list[str]:
+    """A sentence of more than `most` words, split at the clause mark nearest its
+    middle; each half is split again while it is still too long."""
+    count = len(sentence.split())
+    if count <= most:
+        return [sentence]
+    marks = [m.end() for m in re.finditer(r"[,;:]\s", sentence)]
+    sizes = [(abs(len(sentence[:m].split()) - count / 2), m) for m in marks
+             if 6 <= len(sentence[:m].split()) <= count - 6]
+    if not sizes:
+        return [sentence]
+    cut = min(sizes)[1]
+    return [*_halves(sentence[:cut].strip(), most), *_halves(sentence[cut:].strip(), most)]
+
+
+def chunks(text: str, limit: int = 26, most: int = 34, least: int = 6) -> list[str]:
+    """Split a line into pieces of about `limit` words, each read on its own.
+
+    Pieces end at sentence ends. A sentence of more than `most` words is split at a
+    clause mark, and a last piece of fewer than `least` words joins the piece before
+    it, so that no stub of a few words is read alone."""
+    sentences = [half for sentence in re.split(r"(?<=[.?!])\s+", text.strip())
+                 for half in _halves(sentence, most)]
     pieces, current = [], ""
-    for sentence in re.split(r"(?<=[.?!])\s+", text.strip()):
+    for sentence in sentences:
         joined = f"{current} {sentence}".strip()
-        if current and len(joined.split()) > limit:
+        whole = not current or current[-1] in ".?!"
+        if current and (len(joined.split()) > limit or not whole):
             pieces.append(current)
             current = sentence
         else:
             current = joined
-    return [*pieces, current] if current else pieces
+    if current:
+        pieces.append(current)
+    if (len(pieces) > 1 and len(pieces[-1].split()) < least and pieces[-2][-1] in ".?!"
+            and len(f"{pieces[-2]} {pieces[-1]}".split()) <= most):
+        pieces[-2:] = [f"{pieces[-2]} {pieces[-1]}"]
+    return pieces
 
 
 _ONES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
@@ -101,27 +146,100 @@ def _year(n: int) -> str:
 
 def words(text: str) -> list[str]:
     """Lower-case words with numbers spelled out, for comparing script and transcript."""
-    text = re.sub(r"(\d),(\d{3})", r"\1\2", text.lower().replace("-", " "))
+    text = text.lower()
+    for pattern, replacement in HEARD_LIKE:
+        text = re.sub(pattern, replacement, text)
+    text = re.sub(r"(\d),(\d{3})", r"\1\2", text.replace("-", " ").replace("%", " percent"))
     out: list[str] = []
     for token in re.findall(r"[a-z']+|\d+", text):
         if token.isdigit():
             n = int(token)
             out += (_year(n) if 1100 <= n <= 2099 else _number(n)).split()
         elif token.strip("'"):
-            out.append(token.replace("'", ""))
-    return out
+            word = token.replace("'", "")
+            out.append(HEARD_AS.get(word, word))
+    # "one hundred and five" and "105" are the same number.
+    return [w for i, w in enumerate(out) if not (w == "and" and i and out[i - 1] == "hundred")]
 
 
 def compare(script: str, heard: str) -> tuple[float, list[str]]:
     """Match ratio of two texts and the places where they differ. Word breaks are
     ignored when nothing else differs, so "two L h" and "2LH" count as equal."""
-    a, b = words(script), [HEARD_AS.get(w, w) for w in words(heard)]
+    a, b = words(script), words(heard)
     if "".join(a) == "".join(b):
         return 1.0, []
     match = SequenceMatcher(None, a, b, autojunk=False)
     diffs = [f"{' '.join(a[i:j]) or '-'} > {' '.join(b[k:m]) or '-'}"
              for op, i, j, k, m in match.get_opcodes() if op != "equal"]
     return round(match.ratio(), 4), diffs
+
+
+def _plain(token: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", token.lower())
+
+
+def word_times(text: str, seconds: float,
+               pieces: list[tuple[str, float]] | None = None) -> list[tuple[str, float]]:
+    """Each written word of a line, in lower case without punctuation, with the second
+    at which it is spoken.
+
+    `pieces` holds the text and length of each piece the line was recorded in. A piece
+    begins where the recording puts it, and its words share its length by their spoken
+    letters, with room for the pause after a clause or a sentence. Without `pieces`
+    the whole line is spread that way, which is how a silent preview is timed."""
+    out: list[tuple[str, float]] = []
+    start = 0.0
+    for piece, length in pieces or [(text, seconds)]:
+        tokens = [t for t in piece.split() if _plain(t)]
+        shares = [len("".join(words(t))) + 1.0
+                  + (6.0 if t[-1] in ".?!:" else 3.0 if t[-1] in ",;" else 0.0)
+                  for t in tokens[:-1]]
+        shares.append(len("".join(words(tokens[-1]))) + 1.0)
+        run, total = 0.0, sum(shares)
+        for token, share in zip(tokens, shares, strict=True):
+            out.append((_plain(token), start + length * run / total))
+            run += share
+        start += length + (SENTENCE_GAP if piece[-1] in ".?!" else CLAUSE_GAP)
+    return out
+
+
+def find_cue(times: list[tuple[str, float]], cue: str, begin: int = 0) -> int:
+    """Index of the first word of `cue` in `times`, at or after `begin`; -1 if the
+    words of the cue do not come up there."""
+    want = [_plain(t) for t in cue.split() if _plain(t)]
+    have = [word for word, _ in times]
+    for i in range(begin, len(have) - len(want) + 1):
+        if want and have[i:i + len(want)] == want:
+            return i
+    return -1
+
+
+def cue_errors(source: str) -> list[str]:
+    """The word cues of a scene file that their line does not hold, in order. A cue is
+    the string handed to `until` inside a `with self.voice(...) as v:` block."""
+    errors = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.With):
+            continue
+        call = node.items[0].context_expr
+        if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                and call.func.attr == "voice" and call.args
+                and isinstance(call.args[0], ast.Constant)):
+            continue
+        text = call.args[0].value
+        times, begin = word_times(text, 1.0), 0
+        cues = sorted((c.lineno, c.col_offset, c.args[0].value) for c in ast.walk(node)
+                      if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+                      and c.func.attr == "until" and c.args
+                      and isinstance(c.args[0], ast.Constant)
+                      and isinstance(c.args[0].value, str))
+        for line, _, cue in cues:
+            found = find_cue(times, cue, begin)
+            if found < 0:
+                errors.append(f"line {line}: cue {cue!r} is not in the rest of: {text[:60]}")
+            else:
+                begin = found
+    return errors
 
 
 def trim(pcm, rate: int, pad: float = 0.05):
@@ -149,6 +267,65 @@ def level(pcm, target_db: float = -20.0, peak: float = 0.95):
     active = rms[rms > 0.05 * float(rms.max() or 1.0)]
     gain = 10 ** (target_db / 20) / float(np.sqrt(np.mean(active ** 2)) or 1.0)
     return pcm * min(gain, peak / float(np.abs(pcm).max() or 1.0))
+
+
+def pauses(pcm, rate: int, least: float = 0.15) -> list[float]:
+    """Lengths in seconds of the quiet stretches of at least `least` seconds."""
+    import numpy as np
+
+    frame = rate // 50
+    usable = len(pcm) // frame * frame
+    if usable == 0:
+        return []
+    rms = np.sqrt(np.mean(pcm[:usable].reshape(-1, frame) ** 2, axis=1))
+    quiet = np.concatenate([[False], rms < 0.06 * float(np.percentile(rms, 95) or 1.0),
+                            [False]])
+    edges = np.flatnonzero(np.diff(quiet.astype(np.int8)))
+    runs = (edges[1::2] - edges[0::2]) * frame / rate
+    return [round(float(r), 2) for r in runs if r >= least]
+
+
+def tightened(pcm, rate: int, most: float = LONGEST_PAUSE):
+    """The samples with every quiet stretch longer than `most` seconds cut down to
+    `most`. The cut is made in the middle of the quiet, with a short fade on each side."""
+    import numpy as np
+
+    frame = rate // 50
+    usable = len(pcm) // frame * frame
+    if usable == 0:
+        return pcm
+    rms = np.sqrt(np.mean(pcm[:usable].reshape(-1, frame) ** 2, axis=1))
+    quiet = np.concatenate([[False], rms < 0.06 * float(np.percentile(rms, 95) or 1.0),
+                            [False]])
+    edges = np.flatnonzero(np.diff(quiet.astype(np.int8)))
+    keep, at = [], 0
+    for lo, hi in zip(edges[0::2] * frame, edges[1::2] * frame, strict=True):
+        extra = (hi - lo) - int(most * rate)
+        if extra <= 0 or lo == 0 or hi >= usable:
+            continue
+        cut = lo + (hi - lo - extra) // 2
+        keep.append(faded(pcm[at:cut], rate, 0.005))
+        at = cut + extra
+    keep.append(faded(pcm[at:], rate, 0.005) if keep else pcm)
+    return np.concatenate(keep)
+
+
+def pace(script: str, pcm, rate: int) -> float:
+    """Letters spoken per second, not counting the pauses."""
+    speaking = len(pcm) / rate - sum(pauses(pcm, rate))
+    return len("".join(words(script))) / max(speaking, 0.1)
+
+
+def faded(pcm, rate: int, ramp: float = 0.01):
+    """The samples with a short ramp up at the start and down at the end."""
+    import numpy as np
+
+    n = min(int(ramp * rate), len(pcm) // 2)
+    out = pcm.copy()
+    if n:
+        out[:n] *= np.linspace(0.0, 1.0, n, dtype=np.float32)
+        out[-n:] *= np.linspace(1.0, 0.0, n, dtype=np.float32)
+    return out
 
 
 class Orpheus:
@@ -181,7 +358,7 @@ class Orpheus:
                   self.START_AI, self.START_SPEECH]
         self.llm.set_seed(seed)
         got: list[int] = []
-        for token in self.llm.generate(prompt, top_k=40, top_p=0.9, temp=0.6,
+        for token in self.llm.generate(prompt, top_k=40, top_p=0.9, temp=TEMPERATURE,
                                        repeat_penalty=1.1, reset=True):
             if token == self.END_SPEECH:
                 break
@@ -221,42 +398,49 @@ class Listener:
 
 
 def read_line(engine: Orpheus, listener: Listener, text: str, voice: str,
-              takes: int = 5) -> tuple:
-    """Speak one narration line piece by piece. Each piece is read until Whisper hears
-    the script word for word, up to `takes` readings, and the closest reading is kept.
+              takes: int = TAKES) -> tuple:
+    """Speak one narration line piece by piece.
+
+    A piece is read until Whisper hears the script word for word at a pace within
+    PACE_BAND of PACE, up to `takes` readings. Otherwise the reading kept is the one
+    closest to the script and, among equals, closest to PACE. Each piece is brought to
+    the same loudness before the pieces are joined.
 
     Returns (48 kHz samples, report). The report lists every piece with the reading
-    kept, what was heard and where it differs from the script."""
+    kept, its pace, what was heard and where it differs from the script."""
     import numpy as np
     from scipy.signal import resample_poly
 
     parts, report = [], []
     for n, script in enumerate(chunks(text)):
         piece = spoken(script, voice)
-        best = None
+        best, first, read = None, None, 0
         for attempt in range(takes):
             seed = int(hashlib.sha1(f"{voice}|{piece}|{attempt}".encode()).hexdigest()[:8], 16)
             pcm = engine.take(piece, voice, seed % 2_000_000_000)
             if pcm is None:
                 continue
-            pcm = trim(pcm, MODEL_RATE)
+            read += 1
+            pcm = tightened(trim(pcm, MODEL_RATE), MODEL_RATE)
             heard = listener.hear(pcm, MODEL_RATE)
             ratio, diffs = compare(script, heard)
-            pace = len(piece.split()) / max(len(pcm) / MODEL_RATE, 0.1)
-            if not 1.3 <= pace <= 4.5:   # words per second outside any natural reading
-                ratio = min(ratio, 0.5)
-                diffs = [*diffs, f"pace {pace:.1f} words per second"]
-            if best is None or ratio > best["match"]:
+            speed = pace(piece, pcm, MODEL_RATE)
+            off = abs(speed / PACE - 1)
+            first = speed if first is None else first
+            if best is None or (ratio, -off) > (best["match"], -best["off"]):
                 best = {"piece": n, "text": script, "take": attempt, "match": ratio,
-                        "heard": heard, "diffs": diffs, "pcm": pcm}
-            if ratio == 1.0:
+                        "heard": heard, "diffs": diffs, "pace": round(speed, 2),
+                        "off": off, "seconds": round(len(pcm) / MODEL_RATE, 2),
+                        "pauses": pauses(pcm, MODEL_RATE), "pcm": pcm}
+            if ratio == 1.0 and off <= PACE_BAND:
                 break
         if best is None:
             raise RuntimeError(f"no usable reading of: {piece}")
-        parts.append(best.pop("pcm"))
+        parts.append(faded(level(best.pop("pcm")), MODEL_RATE))
+        best.update(off=round(best["off"], 3), first_pace=round(first, 2), readings=read)
         report.append(best)
-    gap = np.zeros(int(0.3 * MODEL_RATE), dtype=np.float32)
     joined = parts[0]
-    for part in parts[1:]:
-        joined = np.concatenate([joined, gap, part])
-    return resample_poly(level(joined), 2, 1).astype(np.float32), report
+    for before, part in zip(report, parts[1:], strict=False):
+        gap = SENTENCE_GAP if before["text"][-1] in ".?!" else CLAUSE_GAP
+        joined = np.concatenate([joined, np.zeros(int(gap * MODEL_RATE), np.float32), part])
+    return resample_poly(joined, 2, 1).astype(np.float32), report

@@ -169,129 +169,131 @@ class Main(NarratedScene):
         big_uat = T("the universal approximation theorem", size=40).move_to([-2.6, -1.3, 0])
         big_yon = T("the Yoneda lemma", size=40).move_to([3.0, 1.2, 0])
         with self.voice(
-            "Maybe you have heard of the universal approximation theorem, from Cybenko "
-            "and Hornik in 1989. Or maybe of the Yoneda lemma, from category theory. "
-            "They sit in different parts of mathematics. Set them on one grid, and one "
-            "corner is left open. That corner is where this video is going."
+            "You've probably heard of the universal approximation theorem, proved by "
+            "Cybenko and Hornik back in 1989. And you may also have heard of the Yoneda "
+            "lemma from category theory. Normally they live in completely different "
+            "worlds, but if you place them on the same grid, one corner is left empty. "
+            "Filling in that corner is what this video is all about."
         ) as v:
             self.play(FadeIn(big_uat, shift=UP * 0.2), run_time=0.9)
-            v.until(0.36)
+            v.until("you may also")
             self.play(FadeIn(big_yon, shift=UP * 0.2), run_time=0.9)
-            v.until(0.64)
+            v.until("but if you place")
             self.play(LaggedStart(*[FadeIn(frames[c]) for c in cells[:3]], lag_ratio=0.15),
                       FadeIn(cols), FadeIn(rows),
                       Transform(big_uat, head[1, 0][0]), Transform(big_yon, head[0, 1][0]),
                       run_time=1.6)
-            v.until(0.8)
+            v.until("one corner is left")
             self.play(Create(gap), FadeIn(ask, scale=1.4), run_time=0.9)
             self.open_header()
         self.beat("Figure 1: functions and external probes")
 
         with self.voice(
-            "Start at the top left, with the plainest thing in mathematics: a function. "
-            "In category theory it is an arrow, from one set to another. And the rule "
-            "that says where each input goes determines it completely."
+            "Let's start in the top left with the simplest idea in all of mathematics: a "
+            "function. In category theory, a function between sets is just an arrow, and "
+            "it's completely defined by the rule that sends each input to its output."
         ) as v:
             self.play(light((0, 0)), FadeIn(head[0, 0]), run_time=0.7)
-            v.until(0.36)
+            v.until("In category theory, a function")
             self.play(FadeIn(tl.box, scale=0.7), run_time=0.7)
-            v.until(0.5)
+            v.until("just an arrow")
             self.play(FadeIn(tl.source, scale=0.7), Create(tl.stem), FadeIn(tl.words[0]),
                       run_time=0.6)
             self.play(GrowArrow(tl.tip), FadeIn(tl.target, scale=0.7), FadeIn(tl.words[2]),
                       run_time=0.6)
-            v.until(0.76)
+            v.until("the rule that sends")
             self.play(Write(tl.words[1]), run_time=0.9)
 
         with self.voice(
-            "Now go down a row, from exact mathematics to neural networks. A neural "
-            "network is a function built from many adjustable numbers, called weights. "
-            "The universal approximation theorem says such a network can stand in for "
-            "that arrow. Pick any continuous function on the unit cube, and any "
-            "tolerance. A network with one hidden layer, made wide enough and given "
-            "the right weights, stays within that tolerance at every input."
+            "Now step down a row, from exact mathematics to neural networks. A neural "
+            "network is just a function built out of many tunable numbers called weights. "
+            "The classical universal approximation theorem tells us that a network like "
+            "this can stand in for that arrow. Pick any continuous function on the unit "
+            "cube and any error tolerance you like, and a single hidden layer made wide "
+            "enough with the right weights will stay within that tolerance everywhere."
         ) as v:
             self.play(dim((0, 0)), light((1, 0)), FadeIn(head[1, 0][1]), FadeIn(down[0]),
                       run_time=0.8)
-            v.until(0.15)
+            v.until("A neural network is just")
             self.play(drop(tl.source, bl.source), drop(tl.target, bl.target),
                       drop(tl.stem, bl.stem), drop(tl.tip, bl.tip),
                       FadeIn(bl.words[0]), FadeIn(bl.words[2]), run_time=0.9)
             self.play(drop(tl.box, bl.box), run_time=1.0)
-            v.until(0.4)
+            v.until("theorem tells us")
             self.play(pulse(bl.box), run_time=1.0)
-            v.until(0.84)
+            v.until("with the right weights")
             self.play(Write(bl.words[1]), run_time=0.9)
 
         with self.voice(
-            "Back to the top row, and one step to the right. In the left column, the "
-            "function was the arrow. Here the thing you study sits still, and the "
-            "arrows come to it. That is the Yoneda lemma, from 1954. Take any object, "
-            "and never open it. Every arrow that arrives from outside is a probe of "
-            "it. Collect what all the probes see. Now take any quantity that is "
-            "defined on objects. You can read it off at the object directly, along "
-            "the top. Or you can take the detour, and work only from what the probes "
-            "see. The lemma says the two routes match, one to one. The square closes. "
-            "And two objects that every probe sees alike are isomorphic: the same for "
-            "every purpose."
+            "Now hop back to the top row and move one column to the right. On the left, "
+            "the function itself was the arrow. Here, the object we care about sits still "
+            "while arrows flow into it from the outside. That's the Yoneda lemma, from "
+            "1954. Imagine you never open the object up; instead, you treat every incoming "
+            "arrow as a probe, and collect everything those probes can see. Now pick any "
+            "property defined on objects. You can look it up directly along the top, or "
+            "take the detour along the bottom using only what the probes revealed. "
+            "Yoneda's lemma says those two paths match one to one, so the square closes. "
+            "And any two objects that look identical to every probe must be isomorphic, "
+            "meaning interchangeable for every mathematical purpose."
         ) as v:
             self.play(dim((1, 0)), light((0, 1)), FadeIn(head[0, 1][1]), run_time=0.8)
-            v.until(0.08)
+            v.until("the function itself")
             self.play(pulse(tl.box, 1.25), run_time=0.9)
-            v.until(0.16)
+            v.until("the object we care")
             thing(tr)
-            v.until(0.21)
+            v.until("while arrows flow")
             probes(tr)
-            v.until(0.4)
+            v.until("every incoming arrow")
             self.play(*[pulse(a, 1.15) for a in tr.fan], run_time=0.8)
-            v.until(0.47)
+            v.until("collect everything")
             reading(tr)
-            v.until(0.56)
+            v.until("Now pick any property")
             direct(tr)
             self.play(FadeIn(maps[0]), run_time=0.5)
-            v.until(0.69)
+            v.until("take the detour")
             detour(tr)
-            v.until(0.8)
+            v.until("match one to one")
             close(tr)
-            v.until(0.9)
+            v.until("look identical")
             self.play(pulse(tr.view, 1.15), pulse(tr.obj, 1.15), run_time=1.0)
 
         with self.voice(
-            "That leaves the corner below it: the same square for neural networks, "
-            "with two probes in place of all of them. This paper proves a first case, "
-            "for two small families of networks. Each network in a family is fixed by "
-            "two numbers. Send in two probe inputs, and the two answers are exactly "
-            "those numbers. You never look at its weights. Now fix a target map, which "
-            "sends each network of the family to another one. For any tolerance, one "
-            "fixed network, the decoder, reads the two answers and writes weights. "
-            "And the network with those weights stays within tolerance of the target, "
-            "for every subject and every input. The square closes, approximately. It "
-            "is a meta universal approximation theorem."
+            "That brings us to the missing corner in the bottom right: the exact same "
+            "square for neural networks, using just two probes instead of all of them. Our "
+            "paper proves a first concrete case for two small families of networks, where "
+            "every network is determined by just two numbers. Send in two probe inputs, "
+            "and the network's activations hand you those two numbers directly, without "
+            "ever peeking at its weights. Now fix a target map that sends each network in "
+            "the family to another one. For any tolerance you choose, a single fixed "
+            "decoder network reads those two probe activations and writes out brand-new "
+            "weights, and the resulting network stays within tolerance of the target for "
+            "every subject and every input. The square closes up to your tolerance, giving "
+            "us a meta universal approximation theorem."
         ) as v:
             self.play(dim((0, 1)), gap.animate.set_stroke(C_S, 4),
                       Indicate(ask, color=C_S, scale_factor=1.3), run_time=0.9)
-            v.until(0.06)
+            v.until("corner in the bottom")
             frames[1, 1] = cell_frame(1, 1, color=C_W, stroke=3)
             self.play(FadeOut(ask), FadeOut(gap), FadeIn(frames[1, 1]), FadeIn(down[1]),
                       run_time=0.8)
-            v.until(0.17)
+            v.until("Our paper proves")
             self.play(FadeIn(head[1, 1][1]), run_time=0.6)
-            v.until(0.26)
+            v.until("where every network")
             thing(br, bl.box, run_time=1.0)
-            v.until(0.35)
+            v.until("Send in two")
             probes(br)
-            v.until(0.4)
+            v.until("the network's activations")
             reading(br, tr.view)
-            v.until(0.46)
+            v.until("without ever peeking")
             self.play(pulse(br.obj), run_time=0.9)
-            v.until(0.52)
+            v.until("Now fix a target")
             direct(br, br.obj)
             self.play(FadeIn(maps[1]), run_time=0.5)
-            v.until(0.65)
+            v.until("a single fixed decoder")
             detour(br, tr.mid)
-            v.until(0.78)
+            v.until("the resulting network stays")
             close(br)
-            v.until(0.94)
+            v.until("us a meta universal")
             self.play(Write(head[1, 1][0]), run_time=1.2)
         self.wait(0.6)
 
@@ -356,48 +358,51 @@ class Main(NarratedScene):
         a_out = flow_arrow(cells.get_right(), recv_card[0].get_left())
 
         with self.voice(
-            "The classical recipe hands back weights for one function. Now raise it one level. "
-            "Let a whole network be the thing you start from, and a new network be the "
-            "thing you ask for."
+            "Let's zoom into that bottom-right corner to see what it actually looks like "
+            "in motion. The classical recipe takes a target function and hands back "
+            "weights for one network. Lifting that idea up one level means a whole neural "
+            "network goes in, and a whole new neural network comes out."
         ) as v:
             self.play(self.strip.box.animate(rate_func=there_and_back).scale(1.3), run_time=1.3)
-            v.until(0.44)
+            v.until("Lifting that idea")
             self.play(FadeTransform(st.obj, subj_card), ReplacementTransform(st.down, a_see),
                       run_time=0.9)
             self.play(Create(subj), run_time=0.9)
-            v.until(0.74)
+            v.until("and a whole new")
             shell = VGroup(recv_card[0], recv_card[1], recv_card[3])
             self.play(FadeTransform(st.out, shell), ReplacementTransform(st.up, a_far),
                       run_time=1.0)
             self.play(Create(goal), FadeIn(wanted), run_time=0.8)
 
         with self.voice(
-            "Picture a second network, a decoder, standing in between. It looks at the "
-            "subject, takes a request, and writes out the weights of a new network."
+            "Right in the middle sits our fixed decoder network. You give it a subject "
+            "model together with a request that picks which target map you want, and it "
+            "writes out the weights of the new network."
         ) as v:
-            v.until(0.1)
+            v.until("sits our fixed")
             self.play(FadeTransform(st.mid, dec), ReplacementTransform(st.across, a_in),
                       run_time=1.1)
-            v.until(0.42)
+            v.until("You give it")
             self.play(Indicate(a_see, color=WHITE, scale_factor=1.15),
                       Indicate(a_in, color=WHITE, scale_factor=1.15), run_time=0.8)
-            v.until(0.56)
+            v.until("together with a request")
             self.play(FadeIn(req, shift=DOWN * 0.2), GrowArrow(a_req), run_time=0.7)
-            v.until(0.7)
+            v.until("and it writes out")
             self.play(FadeIn(cells, scale=0.7), FadeIn(cells_lab),
                       ReplacementTransform(a_far, a_w), GrowArrow(a_out), run_time=1.0)
             self.play(FadeIn(recv_card[2]), Create(made), run_time=1.1)
 
         with self.voice(
-            "And it does not look at the subject's weights. It sends in a few fixed test "
-            "inputs, called probes, and reads only how the subject responds."
+            "And remember the Yoneda twist: it never touches the subject's internal "
+            "weights at all. Those few fixed probe inputs are its entire window into what "
+            "the model does."
         ) as v:
             self.play(subj_card[2].animate.set_opacity(0.18), run_time=0.9)
-            v.until(0.38)
+            v.until("Those few fixed")
             self.play(LaggedStart(*[AnimationGroup(Create(s), FadeIn(d, scale=2.5))
                                     for s, d in zip(stems, dots)], lag_ratio=0.35),
                       run_time=1.5)
-            v.until(0.72)
+            v.until("its entire window")
             self.play(FadeTransform(st.view, read), run_time=0.8)
             self.play(Indicate(bars, color=C_S, scale_factor=1.15), run_time=0.9)
         self.wipe(*self.strip.parts())
@@ -442,33 +447,34 @@ class Main(NarratedScene):
 
         strip = self.strip
         with self.voice(
-            "That gives the classical recipe, wrapped in one more layer. A target "
-            "operation goes in. One set of decoder weights comes out. Those serve every "
-            "subject and every request. And the weights they write serve every input."
+            "Set that right next to the classical recipe, and you see the extra layer. "
+            "Instead of finding weights for one function at a time, you choose a target "
+            "operation once and get one fixed set of decoder weights, which then handles "
+            "every subject and every request across every input."
         ) as v:
             rest = [m for m in strip.parts() if m is not strip.box]
             self.play(FadeTransform(strip.box, row1[0][1][2]), *[FadeOut(m) for m in rest],
                       *[FadeIn(VGroup(s[0], s[1])) for s in row1[0]],
                       *[GrowArrow(a) for a in row1[1]], FadeIn(tag1), run_time=1.3)
-            v.until(0.25)
+            v.until("you choose a target operation")
             self.play(FadeIn(tag2), FadeIn(outer[0], shift=UP * 0.15), run_time=0.8)
-            v.until(0.42)
+            v.until("get one fixed set")
             self.play(GrowArrow(a_ab), FadeIn(outer[1], shift=UP * 0.15), run_time=0.8)
-            v.until(0.6)
+            v.until("which then handles")
             self.play(GrowArrow(a_bw), FadeIn(wide), FadeIn(wide_lab), FadeIn(inner[0]),
                       run_time=1.0)
-            v.until(0.8)
+            v.until("across every input")
             self.play(GrowArrow(inner_arrows[0]),
                       TransformFromCopy(row1[0][1], inner[1]), run_time=1.0)
             self.play(GrowArrow(inner_arrows[1]),
                       TransformFromCopy(row1[0][2], inner[2]), run_time=1.0)
 
         with self.voice(
-            "The paper behind this video proves that this can be done. It is a theorem "
-            "of exactly that shape, for two small families of networks, with the laws "
-            "it operates under worked out alongside."
+            "Our paper proves that this actually works, establishing a full theorem of "
+            "this exact shape for two concrete families of networks, along with the "
+            "operating laws that govern it."
         ) as v:
-            v.until(0.12)
+            v.until("proves that")
             self.play(Write(title), run_time=1.6)
         self.wipe()
 
@@ -534,31 +540,34 @@ class Main(NarratedScene):
                       after, kept_lab, edit_lab)
 
         with self.voice(
-            "So what can one fixed decoder do, from behavior alone? Three things. Read "
-            "a model: a few probe readings pin it down, however its weights happen to "
-            "be arranged. Write a model: turn those readings into weights for a new "
-            "network. And change a model, while the behavior you want kept stays in "
-            "place."
+            "From external behavior alone, one fixed decoder unlocks three core "
+            "capabilities. It can read a model, using a handful of probes to pin down what "
+            "it does regardless of how its weights are arranged. It can write a model, "
+            "turning those probe readings directly into weights for a new network. And it "
+            "can change a model, updating one behavior while keeping everything else you "
+            "care about intact."
         ) as v:
-            v.until(0.24)
+            v.until("It can read")
             self.play(FadeIn(compare, shift=UP * 0.15), run_time=0.9)
-            v.until(0.55)
+            v.until("It can write")
             self.play(FadeIn(generate, shift=UP * 0.15), run_time=0.9)
-            v.until(0.76)
+            v.until("And it can change")
             self.play(FadeIn(edit, shift=UP * 0.15), run_time=0.9)
 
         self.beat("the sections of the paper")
         order = list(SECTIONS)
         tiles = chapter_map("1", y=-0.1)
         with self.voice(
-            "The rest of this video follows the paper, section by section. Section two: "
-            "observing a model from the outside. Section three: the theorem. Section "
-            "four: its operating laws. And section five: the earlier work it builds on."
+            "From here, we'll walk through the paper section by section: observing models "
+            "from the outside in section two, proving the synthesis theorem in section "
+            "three, exploring its operating laws in section four, and placing it in the "
+            "broader literature in section five."
         ) as v:
             self.play(FadeOut(compare), FadeOut(generate), FadeOut(edit),
                       FadeIn(tiles, scale=1.12), run_time=1.0)
-            for frac, major in ((0.3, "2"), (0.52, "3"), (0.66, "4"), (0.82, "5")):
-                v.until(frac)
+            for cue, major in (("observing models", "2"), ("proving the synthesis", "3"),
+                               ("exploring its operating", "4"), ("and placing it", "5")):
+                v.until(cue)
                 k = order.index(major)
                 self.play(Transform(tiles[k], map_tile(major, "on").move_to(tiles[k])),
                           run_time=0.5)

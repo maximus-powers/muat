@@ -30,8 +30,10 @@ class Main(NarratedScene):
 
     def construct(self):
         self.enter_section(
-            "Section four: the operating laws, in three parts. Protecting what a model "
-            "already does. Scale. And the conditions of the theorem itself.", after="3")
+            "Section four: what closing that square makes possible in practice, and the "
+            "operating laws that govern it, in three parts: composing and protecting "
+            "updates, scaling with behavior instead of parameter count, and the exact "
+            "conditions that synthesis requires.", after="3")
         self.promise()
         self.grid()
         self.one_cell()
@@ -47,14 +49,14 @@ class Main(NarratedScene):
                       chip("law 2: edits in sequence", color=C_S, size=28, pad=0.6,
                            height=0.8)).arrange(RIGHT, buff=0.6).move_to([0, -1.3, 0])
         with self.voice(
-            "Now the third capability: changing a model while protecting what it "
-            "already does. The theorem showed that it can be done. Doing it in "
-            "practice comes with two laws."
+            "First, you can update one behavior of a model while keeping everything else "
+            "you care about protected. That's the third capability from our opening, and "
+            "making it work cleanly in weight space comes down to two exact laws."
         ) as v:
             self.play(FadeIn(goal[0], shift=UP * 0.12), run_time=0.8)
-            v.until(0.2)
+            v.until("while keeping everything")
             self.play(FadeIn(goal[1], shift=UP * 0.12), run_time=0.8)
-            v.until(0.82)
+            v.until("comes down to two")
             self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in laws],
                                   lag_ratio=0.5), run_time=1.2)
         self.wipe()
@@ -92,15 +94,16 @@ class Main(NarratedScene):
         ).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([3.5, -1.0, 0])
 
         with self.voice(
-            "The first concerns quantization. Stored weights are rounded to a grid, so "
-            "weights that start out different can end up identical."
+            "The first law is about quantization. When weights are stored on a discrete "
+            "grid, rounding can collapse two different weight arrays onto the exact same "
+            "point."
         ) as v:
-            v.until(0.1)
+            v.until("When weights are stored")
             self.play(Create(borders), FadeIn(nodes), FadeIn(plane_lab), FadeIn(notes[1]),
                       run_time=1.1)
             self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in dots], lag_ratio=0.1),
                       FadeIn(notes[0]), FadeIn(tally[0]), run_time=1.1)
-            v.until(0.55)
+            v.until("rounding can collapse")
             self.play(*[d.animate.move_to(at(s)) for d, s in zip(dots, stored)],
                       run_time=1.5)
             self.play(FadeIn(tally[1]), run_time=0.6)
@@ -127,13 +130,14 @@ class Main(NarratedScene):
         error_lab = T("rounding", size=22, color=C_BAD).move_to(at(WEIGHTS / 2) + UR * 0.38)
 
         with self.voice(
-            "Whether that matters depends on where you look. Take the pair of weights "
-            "one quarter and minus one quarter. Both round to zero."
+            "Whether that rounding actually hurts depends on where you probe. Imagine two "
+            "weights at plus one quarter and minus one quarter, both of which round to "
+            "zero."
         ) as v:
             self.play(FadeIn(cell), FadeIn(cell_lab), FadeIn(node), run_time=0.9)
-            v.until(0.38)
+            v.until("Imagine two weights")
             self.play(FadeIn(w_dot, scale=2.0), FadeIn(w_lab), run_time=0.8)
-            v.until(0.8)
+            v.until("both of which round")
             self.play(GrowArrow(error), FadeIn(error_lab), FadeIn(node_lab), run_time=0.9)
 
         angle = ValueTracker(45.0)
@@ -182,18 +186,19 @@ class Main(NarratedScene):
         turned_lab = T("the same probe, turned", size=26, color=C_S).move_to(probe_lab)
 
         with self.voice(
-            "Now probe with an input that adds the two weights together. Before "
-            "rounding, the answer is zero. After rounding, it is still zero. This probe "
-            "cannot see the change. Turn the probe, and the same rounding error shows up."
+            "If your probe input simply adds those two weights together, the answer was "
+            "zero before rounding and it's still zero afterward, so that probe is totally "
+            "blind to the error. Rotate the probe direction, though, and the rounding "
+            "error jumps right out."
         ) as v:
             self.play(FadeIn(marks), FadeIn(probe_lab), run_time=0.9)
-            v.until(0.26)
+            v.until("the answer was zero")
             self.play(FadeIn(labels[0]), FadeIn(before), run_time=0.6)
-            v.until(0.42)
+            v.until("and it's still zero")
             self.play(FadeIn(labels[1]), FadeIn(after), run_time=0.6)
-            v.until(0.56)
+            v.until("so that probe is")
             self.play(FadeIn(labels[2]), FadeIn(seen), run_time=0.6)
-            v.until(0.74)
+            v.until("Rotate the probe")
             self.play(FadeOut(probe_lab), FadeIn(turned_lab),
                       angle.animate.set_value(-45.0), run_time=2.4)
 
@@ -202,11 +207,12 @@ class Main(NarratedScene):
             T("the probes decide which collisions show", size=28, color=C_S),
         ).arrange(DOWN, buff=0.28).move_to([(col_l + col_r) / 2, -1.9, 0])
         with self.voice(
-            "The grid decides which weights collide. The probes decide which collisions "
-            "anyone can observe."
+            "In short, the quantization grid decides which internal weight coordinates "
+            "collide, while your choice of probes decides which collisions remain visible "
+            "from outside."
         ) as v:
             self.play(FadeIn(rules[0], shift=UP * 0.12), run_time=0.7)
-            v.until(0.45)
+            v.until("while your choice of probes")
             self.play(FadeIn(rules[1], shift=UP * 0.12), run_time=0.7)
         for m in (marks, before, after, seen):
             m.clear_updaters()
@@ -265,16 +271,17 @@ class Main(NarratedScene):
         verdict.move_to([0, -2.85, 0])
 
         with self.voice(
-            "The second law concerns editing more than once. Edits do not simply add "
-            "up. Apply edit A and then edit B, and you can land somewhere different from "
-            "B and then A."
+            "The second law is about composition, the heart of category theory. Each edit "
+            "is an arrow from weight space back to itself, and when you stack edits, those "
+            "arrows don't simply commute: applying edit A and then edit B can leave you "
+            "with a different network than applying B and then A."
         ) as v:
             self.play(FadeIn(legend), FadeIn(left), FadeIn(right), run_time=1.0)
-            v.until(0.46)
+            v.until("applying edit A")
             self.play(GrowArrow(l_a), run_time=0.8)
             self.play(GrowArrow(l_b), run_time=0.8)
             self.play(FadeIn(l_end, scale=1.6), FadeIn(l_lab), run_time=0.5)
-            v.until(0.82)
+            v.until("than applying B")
             self.play(Create(r_b), FadeIn(r_b_lab), run_time=0.7)
             self.play(GrowArrow(r_a), run_time=0.8)
             self.play(FadeIn(r_end, scale=1.6), FadeIn(r_lab), FadeIn(verdict), run_time=0.6)
@@ -343,22 +350,24 @@ class Main(NarratedScene):
                                            radius=0.1, color=C_S).set_z_index(4))
 
         with self.voice(
-            "And protecting behavior has a price. Suppose an edit must change the "
-            "response along one direction, and leave another direction exactly alone."
+            "On top of that, protecting existing behavior carries an exact geometric "
+            "price. Suppose an update has to shift the model's output along one direction "
+            "while leaving another direction completely unchanged."
         ) as v:
-            v.until(0.3)
+            v.until("Suppose an update")
             self.play(FadeIn(picture), FadeIn(u_lab), run_time=0.9)
-            v.until(0.68)
+            v.until("while leaving another")
             self.play(GrowArrow(v_vec), FadeIn(v_lab), Create(no_touch), run_time=1.0)
             self.play(FadeIn(edit_lab), run_time=0.5)
 
         with self.voice(
-            "When the two directions are far apart, a small edit does it. As they line "
-            "up, the smallest edit that works grows, and grows without limit."
+            "When those two directions sit far apart, a small weight update gets the job "
+            "done. But as the directions rotate closer together, the smallest update that "
+            "satisfies both constraints grows larger and larger without bound."
         ) as v:
             self.play(Create(ax), FadeIn(x_lab), FadeIn(y_lab), Create(cost_curve),
                       FadeIn(tracer), run_time=1.3)
-            v.until(0.36)
+            v.until("But as the directions")
             self.play(phi.animate.set_value(low), run_time=v.left() - 0.2,
                       rate_func=smooth)
 
@@ -366,12 +375,13 @@ class Main(NarratedScene):
         formula.move_to([3.9, -2.45, 0])
         frame = boxed(formula, buff=0.25)
         with self.voice(
-            "The cost is delta squared, over one minus c squared, where c is the overlap "
-            "between the two directions. At full overlap, no edit can do both."
+            "Its exact cost, the squared size of that smallest update, is delta squared "
+            "divided by one minus c squared, where c measures the overlap between the two "
+            "directions. Once they align completely, no update can satisfy both."
         ) as v:
             self.play(Write(formula), run_time=1.4)
             self.play(Create(frame), run_time=0.6)
-            v.until(0.72)
+            v.until("Once they align")
             self.play(Create(wall), FadeIn(wall_lab), run_time=0.9)
         for m in (picture, tracer, u_lab, edit_lab):
             m.clear_updaters()

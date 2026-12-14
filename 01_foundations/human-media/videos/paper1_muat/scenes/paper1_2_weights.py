@@ -62,9 +62,12 @@ class Main(NarratedScene):
 
     def construct(self):
         self.enter_section(
-            "Section two: observing a model from the outside. It has two halves. First "
-            "the problem: why raw weights mislead. Then the way out: what external "
-            "probes can see.", after="1")
+            "Section two: observing a model from the outside. Just as the Yoneda lemma "
+            "identifies a mathematical object purely through incoming probes without "
+            "opening it, meta universal approximation lets you pin down what a neural "
+            "network does purely from its probe activations. First let's see why internal "
+            "weights act like arbitrary coordinates that mislead us, and then the exact "
+            "conditions under which external probes are enough.", after="1")
         self.swap()
         self.average()
         self.rescale()
@@ -119,17 +122,21 @@ class Main(NarratedScene):
         reads.next_to(same, DOWN, buff=0.2)
 
         with self.voice(
-            "Why not hand the decoder the subject's weights directly? Because raw "
-            "weights are a poor description of what a network does. Swap two hidden "
+            "External probes give us a coordinate-free Yoneda view of any model. To see "
+            "why we need that instead of handing the decoder the subject's raw weights, "
+            "notice that many different internal weight representations can implement the "
+            "exact same function, the same arrow from our grid. Simply swap two hidden "
             "units, and the weight array changes."
         ) as v:
-            v.until(0.12)
+            v.until("give us a coordinate-free")
             self.play(FadeIn(ends), FadeIn(end_labs), FadeIn(hid["A"]), FadeIn(hid["B"]),
                       FadeIn(edges), run_time=0.9)
+            v.until("the subject's raw weights")
             self.play(FadeIn(array_lab), FadeIn(head), FadeIn(rows["A"], shift=UP * 0.1),
                       FadeIn(rows["B"], shift=UP * 0.1), run_time=0.9)
+            v.until("the exact same function")
             self.play(Create(ax), Create(curve), FadeIn(fn_lab), run_time=1.1)
-            v.until(0.66)
+            v.until("Simply swap")
             self.play(
                 hid["A"].animate(path_arc=PI * 0.7).move_to(spot["B"]),
                 hid["B"].animate(path_arc=PI * 0.7).move_to(spot["A"]),
@@ -139,11 +146,12 @@ class Main(NarratedScene):
             self.play(FadeIn(changed), run_time=0.5)
 
         with self.voice(
-            "The function does not change at all, and neither do the probe readings."
+            "Yet the function itself hasn't budged at all, and every probe reading stays "
+            "completely identical."
         ) as v:
             flash = curve.copy().set_color(C_OK).set_stroke(width=8)
             self.play(ShowPassingFlash(flash, time_width=0.5), FadeIn(same), run_time=1.4)
-            v.until(0.5)
+            v.until("and every probe reading")
             self.play(FadeIn(probes, scale=2.0), FadeIn(reads), run_time=0.8)
             self.play(Indicate(probes, color=C_S, scale_factor=1.5), run_time=0.9)
         edges.clear_updaters()
@@ -187,25 +195,26 @@ class Main(NarratedScene):
                                                                   buff=0.6)
 
         with self.voice(
-            "So one function can have several correct weight arrays. Here are two for "
-            "the same function: the same pair of hidden units, listed in opposite orders."
+            "That means a single function can hide behind many completely different weight "
+            "arrays. Here are two different arrays for the exact same function, just "
+            "listing the same pair of hidden units in opposite order."
         ) as v:
             self.play(Create(ax), FadeIn(title), run_time=0.9)
             self.play(Create(ramps[0]), Create(ramps[1]), run_time=0.9)
             self.play(Create(vee), run_time=0.9)
-            v.until(0.45)
+            v.until("Here are two")
             self.play(FadeIn(one, shift=RIGHT * 0.15), FadeIn(names[0]), run_time=0.8)
-            v.until(0.74)
+            v.until("just listing")
             self.play(TransformFromCopy(one[0], two[1], path_arc=-PI * 0.35),
                       TransformFromCopy(one[1], two[0], path_arc=-PI * 0.35),
                       FadeIn(names[2]), run_time=1.5)
 
         with self.voice(
-            "Both are exactly right. So take their average, entry by entry. In weight "
-            "space it sits as close as possible to both."
+            "Both arrays are one hundred percent exact. So what happens if we average them "
+            "entry by entry, landing right at the midpoint between them in weight space?"
         ) as v:
             self.play(FadeIn(ticks, scale=1.4), FadeIn(vee_lab), run_time=0.8)
-            v.until(0.3)
+            v.until("average them entry")
             twin = mean.copy()
             self.play(ReplacementTransform(one.copy(), mean),
                       ReplacementTransform(two.copy(), twin), FadeIn(names[1]),
@@ -215,12 +224,12 @@ class Main(NarratedScene):
                                scale_factor=1.5), run_time=1.0)
 
         with self.voice(
-            "And it computes a different function. The V has collapsed to a flat line. "
-            "The midpoint of two correct answers is a wrong answer."
+            "The function breaks completely. That sharp V collapses into a flat line, so "
+            "the exact midpoint of two perfect answers turns out to be completely wrong."
         ) as v:
             self.play(FadeOut(ramps), ReplacementTransform(vee.copy(), flat),
                       FadeIn(flat_lab), run_time=1.5)
-            v.until(0.5)
+            v.until("so the exact midpoint")
             self.play(GrowFromCenter(gap), FadeIn(gap_lab), FadeIn(wrong, scale=1.4),
                       run_time=0.9)
         self.wait(0.3)
@@ -285,22 +294,23 @@ class Main(NarratedScene):
                   edge=RIGHT).move_to([left - 0.35, heights[1], 0], aligned_edge=RIGHT))
 
         with self.voice(
-            "There is a second symmetry, and this one is continuous. Scale up the weight "
-            "going into a ReLU unit, scale down the weight coming out, and the function "
-            "is untouched."
+            "And there's a second symmetry, which is continuous. If you scale up the "
+            "weight entering a ReLU unit and scale down the weight leaving it by the same "
+            "factor, the network's output doesn't change by a hair."
         ) as v:
             self.play(FadeIn(ends), FadeIn(unit), FadeIn(unit_lab), FadeIn(edges),
                       FadeIn(tags), FadeIn(w_in), FadeIn(w_out), run_time=0.9)
             self.play(Create(ax), FadeIn(fn_lab), FadeIn(curve), run_time=0.9)
-            v.until(0.32)
+            v.until("If you scale up")
             self.play(s.animate.set_value(3.0), run_time=2.6)
-            v.until(0.8)
+            v.until("the network's output")
             self.play(FadeIn(same), run_time=0.5)
             self.play(s.animate.set_value(1.0), run_time=1.4)
 
         with self.voice(
-            "Meanwhile the raw size of the weights grows without limit. Anything that "
-            "measures, averages, or penalizes raw weights is exposed to this."
+            "Meanwhile, the raw size of those weights can blow up without bound. Any "
+            "method that compares, averages, or penalizes raw weight values is immediately "
+            "tripped up by this."
         ) as v:
             self.play(FadeIn(raw_bar), FadeIn(bal_bar), FadeIn(bar_labs), run_time=0.8)
             self.play(s.animate.set_value(4.0), run_time=v.left() * 0.55)
@@ -394,39 +404,40 @@ class Main(NarratedScene):
         attn_notes.shift(DOWN * 0.12)
 
         with self.voice(
-            "Which symmetries a network has depends on its activation, and the paper "
-            "works through four cases. With the hyperbolic tangent, flip the sign of the "
-            "weights on both sides of one unit, and nothing changes. Yet the average of "
-            "those two settings is the zero function."
+            "The exact symmetries depend on the activation function, and we work through "
+            "four key cases. For hyperbolic tangent units, flipping the signs of the "
+            "weights on both sides of a neuron leaves the function untouched, even though "
+            "averaging those two valid settings gives you the zero function."
         ) as v:
             self.play(FadeIn(head), LaggedStart(*[FadeIn(f[0]) for f in frames],
                                                  lag_ratio=0.2), run_time=1.2)
-            v.until(0.3)
+            v.until("For hyperbolic tangent")
             self.play(FadeIn(frames[0][1]), Create(base(xs[0])), Create(tanh_one),
                       run_time=1.0)
-            v.until(0.52)
+            v.until("flipping the signs")
             self.play(Create(tanh_two), FadeIn(tanh_notes[0]), run_time=1.0)
-            v.until(0.8)
+            v.until("even though averaging")
             self.play(ReplacementTransform(tanh_one.copy(), tanh_mid), FadeIn(tanh_notes[1]),
                       run_time=1.1)
 
         with self.voice(
-            "With ReLU, the rescaling is exact, as you just saw. With the smoother units "
-            "of modern networks, GELU and SiLU, it is no longer exact, but on large "
-            "inputs its effect dies off exponentially. And in attention, the queries and "
-            "the keys can change basis together, and every score stays the same."
+            "For ReLU units, the rescaling symmetry is exact, just as we saw. For smooth "
+            "modern activations like GELU and SiLU, it isn't quite exact, though the "
+            "discrepancy fades exponentially fast on large inputs. And inside attention "
+            "layers, queries and keys can change basis together while every single "
+            "attention score remains unchanged."
         ) as v:
             self.play(FadeIn(frames[1][1]), Create(base(xs[1]).shift(DOWN * 0.55)),
                       Create(relu_curve), FadeIn(relu_notes), run_time=1.0)
-            v.until(0.2)
+            v.until("For smooth modern")
             self.play(FadeIn(frames[2][1]), Create(ax), FadeIn(ax_lab), run_time=0.8)
             self.play(Create(gaps[0]), Create(gaps[1]), FadeIn(gap_labs),
                       FadeIn(smooth_notes[0]), run_time=1.4)
-            v.until(0.48)
+            v.until("though the discrepancy")
             self.play(Create(bound), FadeIn(bound_lab), FadeIn(smooth_notes[1]), run_time=1.0)
-            v.until(0.66)
+            v.until("And inside attention")
             self.play(FadeIn(frames[3][1]), FadeIn(blocks), FadeIn(block_labs), run_time=0.8)
-            v.until(0.8)
+            v.until("can change basis")
             self.play(FadeIn(turn, shift=UP * 0.1), FadeIn(attn_notes), run_time=0.9)
         self.wait(0.4)
         self.wipe()
@@ -487,14 +498,15 @@ class Main(NarratedScene):
               color=C_DIM).move_to([x2, cy - 1.6, 0]))
 
         with self.voice(
-            "The paper's answer has two parts. Compare networks by their behavior, "
-            "which is immune by construction. And when weights have to be written, fix "
-            "one representative by an explicit rule, and measure the error on the "
-            "function, not on the array."
+            "Our answer follows the Yoneda playbook in two steps. First, we identify "
+            "networks through their external probe behavior, which automatically quotients "
+            "out all of those internal weight symmetries. Second, whenever we do need to "
+            "write weights out, we fix one canonical representative by an explicit rule "
+            "and measure error on the function itself, never on the raw array."
         ) as v:
-            v.until(0.18)
+            v.until("First, we identify")
             self.play(FadeIn(compare, shift=UP * 0.15), run_time=0.9)
-            v.until(0.5)
+            v.until("Second, whenever")
             self.play(FadeIn(write, shift=UP * 0.15), run_time=0.9)
         self.wait(0.3)
         self.leave(stay=True)

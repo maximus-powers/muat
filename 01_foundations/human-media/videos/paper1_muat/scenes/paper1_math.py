@@ -7,6 +7,7 @@ can test it on its own.
 import itertools
 import math
 from functools import cache
+from statistics import NormalDist
 
 import numpy as np
 
@@ -214,6 +215,37 @@ def gelu(x):
     distribution function."""
     x = np.asarray(x, dtype=float)
     return x * 0.5 * (1.0 + np.vectorize(math.erf)(x / math.sqrt(2.0)))
+
+
+def scaled_unit(act, a: float, b: float, x):
+    """a * act(b * x): one unit with amplitude a and stretch b."""
+    return a * act(b * np.asarray(x, dtype=float))
+
+
+def tanh_weights(y1: float, y2: float) -> tuple[float, float]:
+    """(a, b) with a, b > 0 from the readings a tanh(b) and a tanh(2b) at inputs 1, 2.
+
+    With t = tanh(b) the double-angle identity gives y2 = 2 a t / (1 + t^2), so
+    t^2 = (2 y1 - y2) / y2."""
+    t = math.sqrt((2 * y1 - y2) / y2)
+    return y1 / t, 0.5 * math.log((1 + t) / (1 - t))
+
+
+def silu_weights(y_plus: float, y_minus: float) -> tuple[float, float]:
+    """(a, b) with a b != 0 from the readings of a silu(b x) at inputs 1 and -1.
+
+    Their difference is a b and minus their ratio is exp(b)."""
+    b = math.log(-y_plus / y_minus)
+    return (y_plus - y_minus) / b, b
+
+
+def gelu_weights(y_plus: float, y_minus: float) -> tuple[float, float]:
+    """(a, b) with a b != 0 from the readings of a gelu(b x) at inputs 1 and -1.
+
+    Their difference d is a b, and y_plus / d = Phi(b)."""
+    d = y_plus - y_minus
+    b = NormalDist().inv_cdf(y_plus / d)
+    return d / b, b
 
 
 def rescale_gap(act, a: float, x):

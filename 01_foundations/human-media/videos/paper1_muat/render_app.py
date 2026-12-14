@@ -10,14 +10,19 @@ Usage (from the directory containing this file):
     modal run render_app.py --selfcheck
     modal run render_app.py --parts paper1_2_weights --quality l
     modal run render_app.py --quality h --fetch --check
+    modal run render_app.py --sections 3,4.2 --quality h
     modal run render_app.py --say "One line to audition.|And a second one."
 
 Without `--parts`, the eight parts render in parallel and are joined into `paper1.mp4`
-with captions and a chapter list. `--check` transcribes the result with Whisper and
-prints every place where the speech differs from the script. `--voice` picks one of
-`VOICES`; the Kokoro voices need no recording step. `--record-only` stops after the
-recording step and `--redo-speech` records every line again. `--selfcheck` runs
-`scenes/paper1_check.py` and prints its output.
+with captions and a chapter list. Every part is also a video of its own with its own
+captions, `<part>.mp4` and `<part>.vtt`. `--sections` names parts by the paper's section
+numbers, renders only those and joins the film again from the parts already on the
+volume, so a change to one section costs one render. `--join` joins the parts on the
+volume without rendering any. `--check` transcribes the result
+with Whisper and prints every place where the speech differs from the script. `--voice`
+picks one of `VOICES`; the Kokoro voices need no recording step. `--record-only` stops
+after the recording step and `--redo-speech` records every line again. `--selfcheck`
+runs `scenes/paper1_check.py` and prints its output.
 """
 from __future__ import annotations
 
@@ -39,6 +44,7 @@ ORPHEUS_REPO = "unsloth/orpheus-3b-0.1-ft-GGUF"
 ORPHEUS_FILE = "orpheus-3b-0.1-ft-Q8_0.gguf"
 ORPHEUS_CODEC = "hubertsiuzdak/snac_24khz"
 SPEECH_CPU = 16
+SPEECH_BATCH = 5   # narration lines recorded by one container
 
 # Parts of the film in running order: scene file, the paper's section number, and the
 # title used for the chapter list.
@@ -323,6 +329,7 @@ def render(part: str, quality: str = "l", voice: str = VOICES[0], fetch: bool = 
     (outdir / f"{part}.mp4").write_bytes(Path(final).read_bytes())
     (outdir / f"{part}.json").write_text(json.dumps(
         {"cues": cues, "beats": meta.get("beats", []), "duration": total}))
+    (outdir / f"{part}.vtt").write_text(_vtt(_captions(cues)))
     vol.commit()
     result = {"part": part, "ok": True, "duration": total, "lines": len(cues),
               "words": sum(len(c["text"].split()) for c in cues),
@@ -425,41 +432,80 @@ def selfcheck_remote() -> str:
 
 
 def _print_speech(name: str, report: list[dict], every: bool = False) -> None:
-    """One line per recorded part, then each piece Whisper heard differently."""
+    """One line per recorded part, its pace, then each piece Whisper heard differently."""
     pieces = [p for line in report for p in line["pieces"]]
     off = [p for p in pieces if p["match"] < 1.0]
     print(f"-- speech {name}: {len(report)} lines, {sum(r['seconds'] for r in report):.1f}s, "
           f"{len(pieces)} pieces, {len(off)} not heard word for word")
+    kept = sorted(p["pace"] for p in pieces if "pace" in p)
+    if kept:
+        first = sorted(p["first_pace"] for p in pieces if "first_pace" in p)
+        print(f"     pace in letters per second: kept {kept[0]:.1f} to {kept[-1]:.1f}, median "
+              f"{kept[len(kept) // 2]:.1f}; first readings {first[0]:.1f} to {first[-1]:.1f}, "
+              f"median {first[len(first) // 2]:.1f}; "
+              f"{sum(p.get('readings', 1) for p in pieces)} readings")
     for p in pieces if every else off:
-        print(f"     match {p['match']} on take {p['take']}: {p['text']!r}\n"
+        print(f"     match {p['match']} on take {p['take']}, pace {p.get('pace', '-')}, pauses "
+              f"{p.get('pauses', '-')}: {p['text']!r}\n"
               f"       heard {p['heard']!r} {p['diffs']}")
 
 
+def _speak_all(scripts: list[list[str]], voice: str, redo: bool,
+               batch: int = SPEECH_BATCH) -> list[list[dict]]:
+    """Record every line of every script, `batch` lines to a container, and return the
+    reports script by script."""
+    lines = [text for script in scripts for text in script]
+    jobs = [(lines[i:i + batch], voice, redo) for i in range(0, len(lines), batch)]
+    flat = iter([r for batch in speak.starmap(jobs) for r in batch])
+    return [[next(flat) for _ in script] for script in scripts]
+
+
+def _names(parts: str, sections: str) -> list[str]:
+    """The scene files to render: all of them, those listed in `parts`, or those whose
+    section numbers are listed in `sections`."""
+    if sections:
+        by_number = {number: name for name, number, _ in PARTS}
+        asked = [s for s in sections.split(",") if s]
+        unknown = [s for s in asked if s not in by_number]
+        if unknown:
+            raise SystemExit(f"--sections takes {', '.join(by_number)}; "
+                             f"not {', '.join(unknown)}")
+        return [by_number[s] for s in asked]
+    if parts == "all":
+        return [name for name, *_ in PARTS]
+    return [p for p in parts.split(",") if p]
+
+
 @app.local_entrypoint()
-def main(parts: str = "all", quality: str = "l", voice: str = VOICES[0],
+def main(parts: str = "all", sections: str = "", quality: str = "l", voice: str = VOICES[0],
          fetch: bool = False, check: bool = False, selfcheck: bool = False,
          speech: bool = True, frames: str = "", outdir: str = str(HERE / "out"),
-         say: str = "", record_only: bool = False, redo_speech: bool = False) -> None:
+         say: str = "", record_only: bool = False, redo_speech: bool = False,
+         join: bool = False) -> None:
     if selfcheck:
         print(selfcheck_remote.remote())
         return
     if voice not in VOICES:
         raise SystemExit(f"--voice must be one of {', '.join(VOICES)}")
     if say:
-        _print_speech("say", speak.remote([s for s in say.split("|") if s], voice, True),
+        said = [[s] for s in say.split("|") if s]
+        _print_speech("say", [r for one in _speak_all(said, voice, True, 1) for r in one],
                       every=True)
         return
-    whole = parts == "all"
-    names = [name for name, *_ in PARTS] if whole else [p for p in parts.split(",") if p]
+    whole = parts == "all" and not sections and not join
+    names = [] if join else _names(parts, sections)
     out = Path(outdir)
     (out / "sheets").mkdir(parents=True, exist_ok=True)
-    if speech and voice in ORPHEUS_VOICES:
-        sys.path.insert(0, str(HERE / "scenes"))
-        from paper1_speech import narration
+    sys.path.insert(0, str(HERE / "scenes"))
+    from paper1_speech import cue_errors, narration
 
+    lost = [f"{n}: {error}" for n in names
+            for error in cue_errors((HERE / "scenes" / f"{n}.py").read_text())]
+    if lost:
+        raise SystemExit("cues that their line does not hold:\n" + "\n".join(lost))
+    if speech and voice in ORPHEUS_VOICES and names:
         scripts = [narration((HERE / "scenes" / f"{n}.py").read_text()) for n in names]
-        jobs = [(script, voice, redo_speech) for script in scripts]
-        reports = dict(zip(names, speak.starmap(jobs), strict=True))
+        reports = dict(zip(names, _speak_all(scripts, voice, redo_speech), strict=True))
         (out / f"speech_{voice}.json").write_text(json.dumps(reports, indent=1))
         for name, report in reports.items():
             _print_speech(name, report)
@@ -487,7 +533,7 @@ def main(parts: str = "all", quality: str = "l", voice: str = VOICES[0],
             (out / "sheets" / f"{part}_at_{t:.2f}.png").write_bytes(png)
         if "mp4" in res:
             (out / f"{part}_q{quality}.mp4").write_bytes(res["mp4"])
-    if not whole or failed:
+    if failed or not (whole or sections or join):
         return
     res = stitch.remote(quality, fetch)
     if not res["ok"]:

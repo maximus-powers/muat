@@ -30,7 +30,9 @@ class Main(NarratedScene):
     section = "4.3"
 
     def construct(self):
-        self.next_subsection("Still in section four, one part is left.")
+        self.next_subsection("That brings us to the final part of section four: the exact "
+                             "checklist of conditions that makes uniform weight synthesis "
+                             "possible.")
         self.obstacles()
 
     def panel(self, k: int, title: str, floor: str) -> VGroup:
@@ -101,49 +103,60 @@ class Main(NarratedScene):
         vee_lab = T("target", size=20).next_to(spot(1, 0.5), UP, buff=0.1)
         unit_lab = T("one unit", size=20, color=C_W).move_to(spot(0.65, 0.09))
 
+        needs = VGroup(*[
+            lines(rows, size=24, color=C_OK).move_to(frame[0])
+            for rows, frame in zip((("probes that", "separate", "distinct models"),
+                                    ("a target map", "well defined", "on behavior"),
+                                    ("a receiver with", "enough capacity")), frames)])
         with self.voice(
-            "The last law is about the theorem's own conditions. Each one is there for a "
-            "reason, and the paper proves it. Take away any of three things, and the "
-            "result fails by a definite amount."
+            "In our two families the square closes uniformly, and that rests on three "
+            "sharp conditions: probes faithful enough to separate distinct models, a "
+            "target map that is well defined on behavior, and enough capacity in the "
+            "receiving architecture. Each one is necessary: drop any one of the three, and "
+            "an exact failure floor kicks in."
         ) as v:
-            v.until(0.56)
-            self.play(LaggedStart(*[FadeIn(f[0]) for f in frames], lag_ratio=0.25),
-                      run_time=1.2)
+            cues = ("probes faithful enough", "a target map that", "and enough capacity")
+            for cue, frame, need in zip(cues, frames, needs, strict=True):
+                v.until(cue)
+                self.play(FadeIn(frame[0]), FadeIn(need, shift=UP * 0.1), run_time=0.7)
 
         self.beat("Proposition: one continuous scalar observation")
         with self.voice(
-            "First, the probes can lose information. Give the decoder one reading in "
-            "place of two, and some pair of very different subjects looks identical. "
-            "Whatever it writes, it is wrong by at least one half for one of them."
+            "First, the probes might lose information. Give the decoder only one "
+            "measurement instead of two, and pairs of very different models become "
+            "indistinguishable, forcing any decoder to be off by at least one half on one "
+            "of them."
         ) as v:
-            self.play(FadeIn(frames[0][1]), FadeIn(square), FadeIn(levels), run_time=0.9)
-            v.until(0.42)
+            self.play(FadeOut(needs[0]), FadeIn(frames[0][1]), FadeIn(square), FadeIn(levels),
+                      run_time=0.9)
+            v.until("and pairs of very different")
             self.play(Create(shared), FadeIn(pair, scale=2.0), FadeIn(same), run_time=1.0)
-            v.until(0.72)
+            v.until("forcing any decoder")
             self.play(FadeIn(frames[0][2], shift=UP * 0.1), run_time=0.7)
 
         self.beat("Proposition: an unknown interaction")
         with self.voice(
-            "Second, the family can be ambiguous. If two candidate rules agree at every "
-            "probe, no decoder can know which one it is facing."
+            "Second, the family itself can be ambiguous. If two distinct candidate rules "
+            "agree on every single probe, no decoder on earth can tell which one it's "
+            "looking at."
         ) as v:
-            self.play(FadeIn(frames[1][1]), FadeIn(rules), run_time=0.9)
-            v.until(0.36)
+            self.play(FadeOut(needs[1]), FadeIn(frames[1][1]), FadeIn(rules), run_time=0.9)
+            v.until("If two distinct candidate")
             self.play(FadeIn(probed), run_time=0.5)
-            v.until(0.6)
+            v.until("no decoder on earth")
             self.play(FadeIn(unseen), FadeIn(frames[1][2], shift=UP * 0.1), run_time=0.8)
 
         self.beat("Proposition: two restrictions on the receiving network")
         with self.voice(
-            "Third, the receiving network can be too small. A single ReLU unit cannot "
-            "make this V shape, whatever weights it is given. It is always off by at "
-            "least one quarter."
+            "Third, the receiving architecture can simply lack capacity. A single ReLU "
+            "unit can never bend into this V shape no matter how you tune its weights, "
+            "leaving an unavoidable error of at least one quarter."
         ) as v:
-            self.play(FadeIn(frames[2][1]), FadeIn(base), Create(vee), FadeIn(vee_lab),
-                      run_time=1.0)
-            v.until(0.34)
+            self.play(FadeOut(needs[2]), FadeIn(frames[2][1]), FadeIn(base), Create(vee),
+                      FadeIn(vee_lab), run_time=1.0)
+            v.until("A single ReLU unit")
             self.play(Create(unit), FadeIn(unit_lab), run_time=1.0)
-            v.until(0.72)
+            v.until("leaving an unavoidable")
             self.play(FadeIn(misses), FadeIn(frames[2][2], shift=UP * 0.1), run_time=0.8)
         self.wait(0.5)
         self.leave()

@@ -1,11 +1,13 @@
 """Numeric self-check for the film of "A Meta Universal Approximation Theorem".
 
 Tests the functions in `paper1_math.py` against the statements of the paper
-(`05_papers/paper1_muat`): the spline lemma and both bounds of the theorem, the
+(`05_papers/paper1_muat`): the spline lemma and the bounds of the first theorem, the
+two-probe recovery formulas for the three smooth units of the second corollary, the
 coverage bound and its counterexamples, the symmetry examples, the rounding and
 editing examples, the other activations and the attention logits, the behavioral
 complexity example, the subspace floor and the counterexamples of the necessity
-section. Run it with
+section. It also tests the helpers of `paper1_speech.py` that cut a narration line
+into pieces, time its words and compare a transcript with the script. Run it with
 
     modal run render_app.py --selfcheck
 
@@ -93,6 +95,43 @@ def theorem() -> None:
         t = rng.uniform(-1, 1)
         worst = max(worst, abs(bil_value(w, xin, t) - bil_value(bil_coeffs(u, v), xin, t)))
     check("bilinear protected inputs, eta=0.2", worst <= 0.2 + TOL, f"worst {worst:.4f}")
+    # A copy: the request is the clipped first reading, and both readings are off by
+    # at most eta.
+    worst, m, eta = 0.0, 3, 0.1
+    for _ in range(4000):
+        u, v = rng.uniform(0, 1, 2)
+        q = float(clip01(u + rng.choice([-eta, eta])))
+        w = bil_decoder(m, v + rng.choice([-eta, eta]), q)
+        xin, t = rng.choice([-1.0, 1.0], 4), rng.choice([0.0, 1.0])
+        worst = max(worst, abs(bil_value(w, xin, t) - bil_value(bil_coeffs(u, v), xin, t)))
+    limit = 4 * eta + 1 / (8 * m * m)
+    check("bilinear copy, eta=0.1", worst <= limit + TOL, f"worst {worst:.4f} <= {limit:.4f}")
+
+
+def smooth() -> None:
+    """Two probes recover the two weights of a smooth unit a * act(b x)."""
+    grid = (0.3, 0.8, 1.0, 1.7, 2.5)
+    worst = 0.0
+    for a, b in itertools.product(grid, grid):
+        got = tanh_weights(a * math.tanh(b), a * math.tanh(2 * b))
+        worst = max(worst, abs(got[0] - a), abs(got[1] - b))
+    check("tanh: readings at 1 and 2 give back (a, b), a, b > 0", worst < 1e-9,
+          f"largest gap {worst:.1e}")
+    signed = tuple(sign * g for g in grid for sign in (1.0, -1.0))
+    for name, act, recover in (("SiLU", silu, silu_weights), ("GELU", gelu, gelu_weights)):
+        worst = 0.0
+        for a, b in itertools.product(signed, signed):
+            y_plus, y_minus = (float(scaled_unit(act, a, b, x)) for x in (1.0, -1.0))
+            product_gap = abs((y_plus - y_minus) - a * b)
+            got = recover(y_plus, y_minus)
+            worst = max(worst, product_gap, abs(got[0] - a), abs(got[1] - b))
+        check(f"{name}: readings at 1 and -1 give back (a, b), a b != 0", worst < 1e-8,
+              f"largest gap {worst:.1e}")
+    # tanh cannot tell (a, b) from (-a, -b): the positive branch is a choice.
+    x = np.linspace(-3, 3, 61)
+    check("tanh: (a, b) and (-a, -b) are one function",
+          np.max(np.abs(scaled_unit(np.tanh, 1.3, 0.7, x)
+                        - scaled_unit(np.tanh, -1.3, -0.7, x))) < TOL)
 
 
 def probes() -> None:
@@ -312,6 +351,45 @@ def necessity() -> None:
     check("one unit: error at least 1/4", best >= 0.25 - TOL, f"best found {best:.4f}")
 
 
+def speech() -> None:
+    import paper1_speech as sp
+
+    line = ("One fixed decoder reads two probe activations. It writes the weights of a new "
+            "network, and that network stays within the tolerance you chose, for every "
+            "subject, every request and every input of the family, as the theorem states.")
+    parts = sp.chunks(line)
+    sizes = [len(part.split()) for part in parts]
+    check("narration pieces: none shorter than six words", len(parts) > 1 and min(sizes) >= 6,
+          str(sizes))
+    check("narration pieces: the line is kept whole", " ".join(parts) == line)
+    times = sp.word_times(line, 20.0, [(part, 6.0) for part in parts])
+    starts = [start for _, start in times]
+    check("word times: one per word, in order",
+          len(times) == len(line.split()) and starts == sorted(starts))
+    gap = sp.SENTENCE_GAP if parts[0][-1] in ".?!" else sp.CLAUSE_GAP
+    begins = times[sp.find_cue(times, " ".join(parts[1].split()[:3]))][1]
+    check("word times: a piece begins where it was recorded", abs(begins - (6.0 + gap)) < TOL)
+    check("word times: words that are not in the line", sp.find_cue(times, "no such words") == -1)
+
+    rate = 24_000
+    tone = (0.3 * np.sin(2 * np.pi * 220 * np.arange(rate) / rate)).astype(np.float32)
+
+    def spaced(seconds: float) -> np.ndarray:
+        return np.concatenate([tone, np.zeros(int(seconds * rate), np.float32), tone])
+
+    long = sp.pauses(sp.tightened(spaced(1.2), rate), rate)
+    check("a long pause is shortened", len(long) == 1 and abs(long[0] - sp.LONGEST_PAUSE) <= 0.04,
+          str(long))
+    check("a short pause is kept", len(sp.tightened(spaced(0.3), rate)) == len(spaced(0.3)))
+    check("transcript: digits and a name Whisper respells",
+          sp.compare("Yoneda's lemma is one hundred percent exact in 1954.",
+                     "Yonada's lemma is 100% exact in 1954.")[0] == 1.0)
+    check("transcript: a number said with and without 'and'",
+          sp.compare("one hundred and five named results", "105 named results")[0] == 1.0)
+    check("transcript: a wrong word is caught",
+          sp.compare("the Yoneda square", "the Canada square")[0] < 1.0)
+
+
 def table() -> None:
     print("\n m   two rays worst   bound 5/(4m^2)   bilinear worst   bound 1/(8m^2)")
     for m in (1, 2, 4, 8, 16, 32, 64):
@@ -322,11 +400,13 @@ def table() -> None:
 if __name__ == "__main__":
     lemma()
     theorem()
+    smooth()
     probes()
     symmetries()
     activations()
     stability()
     subspace()
     necessity()
+    speech()
     table()
     print(f"\n{passed} checks passed")
