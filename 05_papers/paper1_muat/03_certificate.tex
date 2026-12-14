@@ -1,0 +1,22 @@
+\begin{prop}[Receiver certificate]\label{prop:weight-certificate}
+Let \(O:J\to Z\) give the observation of each index, \(T_j:X\to\mathbb R\) its
+target, and \(R:W\to\mathbb R^X\) the receiver, with \(Z\) topological and
+\(W\) pseudometric. Suppose continuous weights \(w:Z\to W\) satisfy
+\(\lvert R(w(Oj))(x)-T_j(x)\rvert\le a\) for all \(j,x\), where \(a\ge0\).
+For every \(e>0\) assume there is a \(\delta>0\) such that
+\(d(v,w(z))<\delta\) implies \(\lvert R(v)(x)-R(w(z))(x)\rvert\le e\)
+for every \(z,v,x\).
+For each \(t>0\), every decoder class uniformly dense in continuous maps
+\(Z\to W\) contains one \(H\) with pointwise error at most \(a+t/2\) and
+uniform error strictly below \(a+t\).
+\end{prop}
+\begin{proof}
+Take the receiver modulus at \(e=t/2\) and choose \(H\) within its
+\(\delta\) of \(w\) uniformly. At every \(j,x\), the triangle inequality
+adds at most \(t/2\) to the residual \(a\). Taking the supremum gives the claim.
+\end{proof}
+An exact weight selection gives \(a=0\). If the receiver is \(L\)-Lipschitz
+uniformly in \(x\) on a region containing every open ball of radius
+\(\rho>0\) about \(w(z)\), take \(\delta=\min\{\rho,e/(L+1)\}\).
+For a finite dictionary with the maximum norm on coefficients the global
+Lipschitz constant \(\sum_i\lVert b_i\rVert_\infty\) suffices.

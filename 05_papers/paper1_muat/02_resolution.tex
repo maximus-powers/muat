@@ -1,0 +1,108 @@
+\subsection{Resolution of a fixed observation}\label{sec:probes}
+In Lawvere's symmetric metric setting \cite{lawvere}, distance to a
+landmark is itself an observation. An ordinary function evaluation need
+not measure such a distance. Write \(\|g\|_D=\sup_{x\in D}|g(x)|\)
+for a bounded scalar function on a nonempty domain.
+Put \(s_p(x)=d(x,p)\) for \(p\in X\).
+
+\begin{prop}[Resolution of a distance panel]\label{prop:distancepanel}
+For any \(x,y\in X\),
+\[
+ d(x,y)=\sup_{p\in X}|s_p(x)-s_p(y)|.
+\]
+Suppose \(P\subseteq X\) contains a landmark within \(h\) of \(x\), and that
+\(|s_p(x)-s_p(y)|\leq\delta\) for every \(p\in P\). Then
+\(d(x,y)\leq\delta+2h\). The coefficient of \(h\) is sharp.
+If \(P\) covers \(X\) to radius \(h\) and both subjects agree with the
+same readings to accuracy \(\eta\), their distance is at most \(2\eta+2h\).
+\end{prop}
+\begin{proof}
+The reverse triangle inequality bounds each coordinate difference by
+\(d(x,y)\), with equality at \(p=y\). At the chosen landmark,
+\(d(y,p)\leq \delta+d(x,p)\). Adding \(d(x,p)\) proves the finite bound.
+The two points \(-h,h\) on the real line, \(h>0\), have equal readings at
+zero and distance \(2h\). For the last assertion the triangle inequality
+on each pair of readings gives \(\delta=2\eta\).
+\end{proof}
+\begin{prop}[Coverage and ambiguity]\label{prop:coverage}
+Let \(D\subset X\) in a pseudometric space. Let \(f,g:X\to\R\) be
+\(L\)-Lipschitz on \(X\), and \(L,h,e\ge0\). Suppose that every \(x\in D\)
+lies within \(h\) of one of finitely many probes \(p_i\), and
+\(\abs{f(p_i)-g(p_i)}\le e\) for each \(i\). Then
+\(\abs{f(x)-g(x)}\le e+2Lh\) throughout \(D\).
+
+More generally, fix an admissible set \(A\), an observation map \(O\), a
+real-valued discrepancy \(d_S\), and a measurement \(s\) at tolerance \(\eta\).
+Let \(\theta_1,\theta_2\) belong to
+\(\{\theta\in A:d_S(O(\theta),s)\le\eta\}\).
+Let \(b_i=T(R(\theta_i))\) in a pseudometric behavior space. For every
+receiving weight \(w\),
+\[
+ \tfrac12 d(b_1,b_2)\le
+ \max\{d(R_*(w),b_1),d(R_*(w),b_2)\}.
+\]
+\end{prop}
+\begin{proof}
+Insert \(f(p_i)\) and \(g(p_i)\) between \(f(x)\) and \(g(x)\) for a
+probe within \(h\) of \(x\). For the second assertion use \(R_*(w)\) as
+the intermediate point in the triangle inequality for \(b_1,b_2\).
+\end{proof}
+
+Choosing the next observation to reduce \(h\) tightens the first bound
+when \(L>0\). The second bound gives a separate reason to choose a probe
+at which two candidate subjects differ. Three examples delimit these criteria.
+Every linear \(E:\R^k\to\R^M\) with \(M<k\) has a nonzero kernel vector,
+so it identifies two distinct coefficients. Even for \(k=M=2\), the probes
+\((1,0),(2,0)\) applied to \(x\mapsto z\cdot x\) cannot distinguish
+\(z=(0,0)\) from \(z=(0,1)\). Finally, on any set with decidable equality,
+if \(x_*\) was not queried, the zero function and the indicator of
+\(\{x_*\}\) agree on every probe and differ by one at \(x_*\).
+Coverage controls this last ambiguity only through a regularity hypothesis.
+\paragraph{Extremal extensions from finite readings.}
+Lawvere's metric viewpoint gives an exact all-probe identity for a real
+\(L\)-Lipschitz observable \(F\) on a pseudometric space \(X\), with \(L\ge0\):
+\[
+ \sup_{p\in X}\{F(p)-L d(p,a)\}=F(a)
+ =\inf_{p\in X}\{F(p)+L d(p,a)\}.
+\]
+The Lipschitz inequalities give both bounds, and \(p=a\) attains both.
+If only a nonempty finite panel \(P\) is observed, write \(s_p\) for its
+readings, with \(|s_p-s_q|\le Ld(p,q)\) on \(P\). The corresponding
+extremal extensions are the classical McShane--Whitney formulas
+\cite{mcshane,whitney}:
+\[
+ \ell(a)=\max_{p\in P}\{s_p-Ld(p,a)\},\qquad
+ u(a)=\min_{p\in P}\{s_p+Ld(p,a)\}.
+\]
+In the pointwise order these formulas are the left and right adjoints
+to restriction, the scalar metric form of extension along the probe
+inclusion. For every \(L\)-Lipschitz \(G\),
+\[
+ \ell\le G\ \Longleftrightarrow\ s\le G|_P,\qquad
+ G\le u\ \Longleftrightarrow\ G|_P\le s.
+\]
+Each cone has slope bounded by \(L\); the maximum
+and minimum preserve this bound. At a probe, compatibility of the labels
+and the cone based at that probe force equality with its reading.
+
+Consequently the possible values of \(G(a)\), over all \(L\)-Lipschitz
+extensions \(G\) of these readings, form exactly \([\ell(a),u(a)]\).
+The cone inequalities give inclusion. For any \(y\) in the interval,
+\(x\mapsto\max\{\ell(x),\min\{u(x),y\}\}\) is an extension attaining
+\(y\) at \(a\). Thus the unique minimax prediction and its conditional
+worst-case absolute error are
+\[
+ c(a)=\frac{\ell(a)+u(a)}{2},\qquad
+ r(a)=\frac{u(a)-\ell(a)}{2}\le L\min_{p\in P}d(p,a).
+\]
+Indeed a nearest probe bounds the interval width by \(2L d(p,a)\).
+Both endpoints are admissible, so every other prediction has strictly
+larger worst-case error, even when the interval consists of a single point.
+\input{05_observation-figure}
+
+For an arbitrary fixed observation, the second part of
+Proposition~\ref{prop:coverage} bounds the error from below by half a
+target diameter. For continuous vector targets on compact subjects we
+can determine exactly when there is room above this bound for a finite
+receiving dictionary and one decoder.
+\input{02_fixed-panel}

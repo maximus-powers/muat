@@ -1,0 +1,28 @@
+\subsection{When is a small receiver enough?}\label{sec:recovery}
+Let \(f=R(\theta)\) be within \(e\) uniformly of
+\(\sum_{j=1}^r c_j\phi_j\), where \(|\phi_j|\le M_\phi\). Suppose the
+panel matrix \(G_{ij}=\phi_j(p_i)\) has a left inverse \(L\), and write
+\(\Lambda=\max_j\sum_i|L_{ji}|\) for positive rank. If the \(k\) readings
+\(y\) each have error at most \(\eta\), then
+\[
+ \left\|\sum_j (Ly)_j\phi_j-f\right\|_\infty
+ \le e+rM_\phi\Lambda(\eta+e).
+\]
+Indeed \(\|y-Gc\|_\infty\le\eta+e\) and \(LGc=c\).
+Applying \(L\), then the basis bound, gives the estimate. The original
+parameter space does not enter it; the conditioning of the measured
+basis enters through \(\Lambda\).
+\paragraph{Selecting a minimum-norm receiver.}
+For a finite measurement matrix \(G\), suppose \(w_0=G^\top\alpha\)
+satisfies \(G w_0=y\). For every other fit \(G w=y\),
+\[
+ \langle w_0,w-w_0\rangle=\alpha^\top G(w-w_0)=0,\qquad
+ \|w\|_2^2=\|w_0\|_2^2+\|w-w_0\|_2^2 .
+\]
+Thus \(w_0\) minimizes the Euclidean norm uniquely, including when the
+probe rows are dependent. The proof in the formalization takes the rows
+to be vectors in a real inner product space. Existence of a fitting
+representer is the hypothesis; equality of norms forces \(w=w_0\).
+This is the finite linear instance of the representer principle
+\cite{wahba}. It selects a point of a linear fiber; nonlinear fibers can
+have the obstruction in Section~\ref{sec:gauge-bypass}.

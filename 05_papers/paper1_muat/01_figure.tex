@@ -52,7 +52,7 @@
 \node[labeltext,anchor=east,text=black] at (712,64)
   {\(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\)};
 \node[title] at (58,263) {Classical UAT (1989)};
-\node[title,text=black] at (298,261) {Meta UAT on two families (Theorem~\ref{thm:main})};
+\node[title,text=black] at (298,261) {Two-probe construction (Theorem~\ref{thm:main})};
 \node[labeltext,anchor=east,text=black] at (712,261) {\(T:\mathcal F\to\mathcal F\)};
 
 % One arrow from domain to codomain, with its label or glyph on the shaft.
@@ -117,6 +117,7 @@
   \draw[arrow,dashed,black] (408,103) -- node[above=2pt,slot]{target map \(T\)} (598,103);
   \draw[probe] (384,122) -- node[right=3pt,slot]{probe activations} (384,155);
   \draw[arrow,black] (412,169) -- node[above=2pt,slot]{probe readout \((f(p_1),f(p_2))\)} (589,169);
+  \draw[arrow,black] (691,169) -- node[above=1pt,slot]{\(q\)} (655,169);
   \draw[arrow,black] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{within \(\varepsilon\)} (622,122);
 \end{scope}
 \node[explanation] at (504,417)
@@ -127,7 +128,5 @@
 width, a fixed continuous sigmoidal activation and a linear readout. For each
 \(\varepsilon>0\), one \(m\) suffices for both families. With exact evaluations,
 each family's decoder satisfies
-\(\sup_{u,v,q\in I}\|R_*(H_m(S(f_{u,v}),q))-f_{q,v}\|_\infty<\varepsilon\).
-For distance profiles, equal readings on an \(h\)-net imply the sharp bound
-\(d(x,y)\le 2h\).}\label{fig:lift}
+\(\sup_{u,v,q\in I}\|R_*(H_m(S(f_{u,v}),q))-f_{q,v}\|_\infty<\varepsilon\).}\label{fig:lift}
 \end{figure}

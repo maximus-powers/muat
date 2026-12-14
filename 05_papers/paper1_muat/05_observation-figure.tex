@@ -27,47 +27,36 @@
 \node[lab] at (7.47,.55) {one distance landmark at \(h\)};
 \node at (13.005,1.18) {\(s_h(0)=s_h(2h)=h\)};
 \node[lab] at (13.005,.55) {hidden separation \(2h\)};
-% Insets use different axes: weights, scale, discrepancy, orbit.
-\draw[line width=.25pt] (0,-.35)--(15.12,-.35);
-\foreach \x in {3.78,7.56,11.34}{\draw[line width=.25pt] (\x,-.55)--(\x,-2.64);}
-\node[title] at (1.89,-.70) {\(\tanh\)};
-\node[title] at (5.67,-.70) {ReLU};
-\node[title] at (9.45,-.70) {SiLU / GELU};
-\node[title] at (13.23,-.70) {Attention logits};
-\draw[dashed,black] (1.13,-1.98)--(2.65,-1.18);
-\fill (1.13,-1.98) circle (1.8pt) (2.65,-1.18) circle (1.8pt);
-\draw[fill=white] (1.89,-1.58) circle (1.8pt);
-\node[lab] at (1.89,-2.48) {paired signs, equal outputs};
-\begin{scope}[shift={(4.56,-2.09)}]
-\draw[->,black] (0,0)--(2.32,0);
-\draw[->,black] (0,0)--(0,1.05);
-\draw[semithick,domain=.3:2.17,samples=45] plot (\x,{.28/\x});
+
+\draw[line width=.35pt] (0,-.32)--(15.12,-.32);
+\node[title,anchor=west] at (.10,-.72) {Scalar metric envelope on \([0,2]\)};
+\begin{scope}[shift={(1.0,-3.0)},x=2.15cm,y=1.10cm]
+  \draw[->,thin] (-.13,0)--(2.25,0) node[right,lab]{\(x\)};
+  \draw[->,thin] (0,-.65)--(0,1.65) node[above,lab]{value};
+  \draw[thick] (0,0)--(.5,-.5)--(2,1);
+  \draw[densely dashed,thick] (0,0)--(1.5,1.5)--(2,1);
+  \draw[line width=1.15pt] (1,0)--(1,1);
+  \foreach \y in {0,1}{\draw[fill=white] (1,\y) circle (2pt);}
+  \fill (1,.5) circle (2.3pt);
+  \foreach \x/\y in {0/0,2/1}{\fill (\x,\y) circle (2.2pt);}
+  \node[lab,below left] at (0,0) {0};
+  \node[lab,below] at (1,-.05) {1};
+  \node[lab,below] at (2,0) {2};
 \end{scope}
-\node[lab] at (5.67,-2.48) {exact ray \((sa,b/s)\), \(s>0\)};
-\begin{scope}[shift={(8.29,-2.03)}]
-\path[pattern=north east lines] (0,0)--(0,.92) to[out=-48,in=176] (2.12,.035)--(2.12,0)--cycle;
-\draw[semithick] (0,.92) to[out=-48,in=176] (2.12,.035);
-\draw[->,black] (0,0)--(2.38,0) node[right,lab]{\(x\)};
-\end{scope}
-\node[lab] at (9.45,-2.48) {positive-tail discrepancy};
-\begin{scope}[shift={(12.01,-2.09)}]
-\fill[white] (.12,.2) to[out=10,in=160] (1.68,.12)
-   --(2.28,.82) to[out=160,in=10] (.72,.90)--cycle;
-\foreach \t in {0,.33,.67,1}{
-  \draw[black,thin] ({.12+.6*\t},{.2+.7*\t})
-    to[out=10,in=160] ({1.68+.6*\t},{.12+.7*\t});
-  \draw[black,thin] ({.12+1.56*\t},{.2-.08*\t+.13*sin(180*\t)})
-      --++(.6,.7);
-}
-\end{scope}
-\node[lab] at (13.23,-2.48) {\(\mathrm{GL}(d_k)\) change of basis};
+\node[anchor=west] at (6.40,-1.20) {Observed values: \(s_0=0,\ s_2=1,\quad L=1\).};
+\draw[thick] (6.50,-1.81)--(7.10,-1.81);
+\node[anchor=west] at (7.20,-1.81) {\(\ell(x)=\max(-x,x-1)\)};
+\draw[densely dashed,thick] (6.50,-2.35)--(7.10,-2.35);
+\node[anchor=west] at (7.20,-2.35) {\(u(x)=\min(x,3-x)\)};
+\node[anchor=west] at (6.40,-2.94) {At \(x=1\): interval \([0,1]\), midpoint \(1/2\).};
+\node[anchor=west] at (6.40,-3.50) {Radius \(1/2<1=L\,d(1,P)\).};
 \end{tikzpicture}
 \end{adjustbox}
-\caption{A sign symmetry followed by one distance probe. At the single input
-\(x=1\), the map \(R(w,v)=v\tanh(w)\) sends both \(\theta=(1,1)\) and
-\(-\theta\) to \(2h=\tanh(1)\). Their midpoint realizes zero. On the
-displayed interval, distance to \(h\) identifies the two endpoints.
-The insets show four forms of parameter symmetry or near-invariance.
-Proposition~\ref{prop:pullback} gives the transverse observability condition
-for a gauge tangent space to exhaust the measurement kernel.}\label{fig:observation-fibers}
+\caption{Two kinds of ambiguity. Above, the parameters \(\pm(1,1)\)
+give the same \(\tanh\) output \(2h=\tanh(1)\) at input one, while their
+midpoint gives zero. Distance to landmark \(h\) cannot distinguish those
+two output values. Below, the solid and dashed extensions agree at both
+probes. At the central input each endpoint of the vertical interval is
+attainable, and the filled midpoint minimizes worst-case absolute error.}
+\label{fig:observation-fibers}
 \end{figure}

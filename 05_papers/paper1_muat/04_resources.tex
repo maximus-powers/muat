@@ -1,0 +1,56 @@
+\subsection{Which resources are necessary, and which suffice?}\label{sec:resources}\label{sec:subspace}
+The three counts below concern different objects. Fix a tolerance
+\(\varepsilon>0\). An observation budget counts distinguishable transcripts,
+a receiving dimension counts writable coordinates, and a gate count refers
+to a particular construction.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Resource & Bound and hypotheses\\
+\midrule
+Transcript (necessary) & \(kb\ge\lceil\log_2 N_\varepsilon\rceil\) for \(k\)
+observations of \(b\) bits at fixed request, using allowed output centers.\\
+Dimension (necessary) & \(K/N\ge1-(\varepsilon/\alpha)^2\) when a linear
+\(K\)-coordinate receiver approximates all \(N\) coordinate directions
+and realization separates the residuals by factor \(\alpha>0\).\\
+Gates (sufficient) & \(2B\) scalar probe slots and \(B(7m-1)\) rectifiers for
+\(B\) independent two-ray blocks with normalized second-reading error
+at most \(\eta\).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For a nonempty target set, \(N_\varepsilon\) is the least cardinality of a
+finite cover by closed radius-\(\varepsilon\) balls centered at allowed
+outputs. The \(2^{kb}\) possible transcripts must supply such a cover.
+Without a finite cover, finite transcripts cannot suffice. An unrestricted
+encoder can send the index of a covering center; specified probes may fail
+to determine that index \cite{kolmogorovtikhomirov}.
+For \(0<N,\ K\le N\) and linear \(U:\R^K\to\R^N\), assume
+\(\forall j\,\exists c\in\R^K:\ d(R(e_j),R(Uc))\le\varepsilon\).
+If \(d(R(e_j),R(Uc))\ge\alpha\|e_j-Uc\|_2\) for all \(j,c\),
+Proposition~\ref{prop:subspace} gives the stated dimension bound.
+
+\paragraph{Independent blocks.}
+For the two-ray family of Theorem~\ref{thm:main}, form the weighted sum of
+\(B\) blocks on disjoint input coordinates with known coefficients
+\(\alpha_j\). Let \(m\ge1\) be an integer, \(\eta\ge0\),
+\((u_j,v_j)\in I^2\), \(q_j\in I\), and \(x_j\in D_1\cup D_2\).
+The target is \(\sum_j\alpha_j F_{q_j,v_j}(x_j)\).
+Only the normalized second reading must be accurate. The two block probes extend by zero on all other blocks,
+whose outputs then vanish. For \(\alpha_j\ne0\), divide by \(\alpha_j\)
+to read block \(j\); a raw error at most \(|\alpha_j|\eta\) gives normalized
+error at most \(\eta\). Blocks of coefficient zero may be omitted.
+Use the same mesh \(1/m\) in each block and retain a separate request \(q_j\).
+The triangle inequality and the one-block estimate give uniform error
+at most
+\[
+  \left(\sum_j|\alpha_j|\right)\left(\eta+\frac{5}{4m^2}\right).
+\]
+The implementation uses two clipping hinges, \(m-1\) reciprocal spline
+hinges and two sets of \(3m-1\) square spline hinges per block, hence
+\(B(7m-1)\) ReLU gate slots in parallel modules with affine readouts.
+For \(\varepsilon>0\), if \(|\alpha_j|\le1\) and \(B\eta\le\varepsilon/2\), taking
+\(m=1+\lceil\sqrt{5B/(2\varepsilon)}\rceil\) gives error at most
+\(\varepsilon\) with at most \(7B(2+\sqrt{5B/(2\varepsilon)})\) slots.
+This rate uses the additive decomposition and access to isolated block
+probes. Compactness alone gives neither assumption.

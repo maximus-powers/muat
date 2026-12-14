@@ -1,0 +1,84 @@
+\subsection{What survives perfect identification?}\label{sec:gauge-bypass}
+A panel can identify the entire target function and still fail to provide
+continuous weights for a minimal receiver. Take
+\(f_w(x)=(w_1x_1+w_2x_2)^2\). Its readings \(s_1,s_2,s_3\) at
+\((1,0),(0,1),(1,1)\) determine the diagonal entries of \(ww^\top\)
+and the off-diagonal entry \(c=(s_3-s_1-s_2)/2\). They determine \(f_w\)
+at every input.
+
+\begin{prop}[A sharp one-unit obstruction]
+Let \(u_\theta=(\cos(\theta/2),\sin(\theta/2))\). Set
+\[
+ s_\theta=S_3(f_{u_\theta})
+ =\bigl(f_{u_\theta}(1,0),f_{u_\theta}(0,1),f_{u_\theta}(1,1)\bigr).
+\]
+For every continuous \(H:\R^3\to\R^2\) there exist
+\(\theta\in[0,2\pi]\) and \(\|x\|_2=1\) with
+\(\lvert f_{H(s_\theta)}(x)-f_{u_\theta}(x)\rvert\ge1\).
+The same three probes admit a continuous linear decoder with zero error
+for a three-unit receiver.
+\end{prop}
+\begin{proof}
+At the endpoints \(u_{2\pi}=-u_0\), so the three readings agree.
+The continuous scalar \(H(s_\theta)\cdot u_\theta\) has opposite
+endpoint values and vanishes somewhere. At that angle take \(x=u_\theta\):
+the receiver gives zero and the target gives one. The zero predictor
+attains worst-case error one on the unit circle. With features
+\(x_1^2,x_2^2,(x_1+x_2)^2\), the weights \((s_1-c,s_2-c,c)\)
+recover every coefficient of \(f_w\) by expansion.
+\end{proof}
+Here the target diameter of each observation fiber is zero. The error one
+arises entirely from requiring a continuous decoder into the single-unit
+receiver. Three fixed features remove that obstruction for the same readings.
+Other failures occur already at the level of observations or of individual
+reachable functions.
+\begin{prop}[One continuous scalar observation]\label{prop:scalar}
+For every continuous \(o:\R^2\to\R\) there exist \(z,z'\in I^2\)
+at sup distance one with \(o(z)=o(z')\). For every prediction
+\(g:\R^{2\times2}\!\times\R\to\R\), its error on at least one of \(B_z,B_{z'}\) is at least
+\(1/2\) at some point of \(P\).
+\end{prop}
+\begin{proof}
+Traverse the boundary from \((0,1)\) to \((1,0)\) along the top and right
+edges while traversing the opposite edges at the same speed from \((1,0)\)
+to \((0,1)\). At each instant one pair of coordinates differs by one.
+The difference of the two observations is continuous and has opposite
+endpoint values, so it vanishes somewhere. A coordinate probe distinguishes
+the two resulting subjects by one. Apply the triangle inequality there.
+\end{proof}
+
+\begin{prop}[An unknown interaction]\label{prop:sign}
+Replace the coefficient \(uv\) in \(L_{u,v}\) by \(\lambda uv\).
+The laws for \(\lambda=\pm1\) agree on both parameter axes and give the
+same two coordinate probes throughout \(I^2\). For any common prediction
+at \(z=(1,1)\), at least one of these laws has pointwise error at least
+\(1/2\) somewhere on \(P\).
+\end{prop}
+\begin{proof}
+On the axes the product vanishes. Both probe matrices have \(X_{11}=0\).
+At \((E_{11},0)\) the two values are one and zero. At
+\((E_{00}+E_{11},0)\) the values for \(\lambda=1,0,-1\) are two, one,
+and zero, respectively; this joint observation distinguishes the signs.
+\end{proof}
+
+\begin{prop}[Two restrictions on the receiving network]\label{prop:capacity}
+For every \(z\in I^2\) and every \(g(p)=c+A\s(n\cdot p+b)\) with
+\(c,A,b\in\R,\ n\in\R^5\), some \(p\in P\) satisfies
+\(\abs{g(p)-B_z(p)}\ge1/4\).
+For any discrete topological space \(Q\), every continuous
+\(d:\R^2\to Q\) is constant on \(I^2\). For any realization
+\(R:Q\to(\R^2\to\R)\), some \(z\in I^2,\ x\in D\) satisfy
+\(\abs{R(d(z))(x)-F_z(x)}\ge1/2\).
+\end{prop}
+\begin{proof}
+On the line \(X=0\), the target takes values \(1/2,0,1/2\) at
+\(t=-1,0,1\). A single rectified affine function with scalar output
+weight is monotone on this line, so its middle value lies between the
+other two. Errors strictly below \(1/4\) at all three points would violate
+this order. For the second assertion, the image of each line segment in
+\(I^2\) is connected and hence a singleton in \(Q\). At \(x=(1,0)\) the
+subjects \((0,0),(1,0)\) have values zero and one, forcing the bound.
+\end{proof}
+\input{08_obstruction-figure}
+The endpoint examples in Appendix~\ref{app:geometry} give the corresponding
+failures when the noise, input or mesh assumptions are relaxed.

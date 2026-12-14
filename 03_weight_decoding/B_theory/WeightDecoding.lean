@@ -1,2 +1,3 @@
+import WeightDecoding.Examples
 import SymmetryCollapse
 import MuatSynthesis

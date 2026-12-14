@@ -1,0 +1,61 @@
+\begin{prop}[A predictor of prescribed Lipschitz constant]\label{prop:lipschitz-recovery}
+Let \(J,K\) be nonempty compact metric spaces, \(Z\) a metric space,
+\(O:J\to Z\) continuous, and \(T:J\to C(K,\mathbb R^d)\) continuous,
+with \(d\ge1\) and the supremum norm over inputs and coordinates.
+For \(L,r\ge0\), there is an \(L\)-Lipschitz map
+\(A:Z\to C(K,\mathbb R^d)\) with \(\|A(Oj)-T_j\|_\infty\le r\)
+for every \(j\) if and only if
+\[
+  \|T_j-T_k\|_\infty\le 2r+L\,d_Z(Oj,Ok)\qquad(j,k\in J).
+\]
+\end{prop}
+\begin{proof}
+The triangle inequality gives necessity. Conversely, use the classical
+lower Lipschitz envelope \cite{mcshane,whitney} in each coordinate, translated by the error allowance:
+\[
+ A(z)(x)_i=\max_{k\in J}\bigl\{T_k(x)_i-L\,d_Z(z,Ok)\bigr\}-r.
+\]
+The maximum of this continuous integrand over compact \(J\) varies
+continuously with \(x\). Changing \(z\) to \(z'\) changes every entry
+by at most \(L\,d_Z(z,z')\), hence the same holds in supremum norm.
+At \(z=Oj\), the entry \(k=j\) gives the lower bound \(T_j(x)_i-r\).
+The pairwise inequality bounds every entry after translation by
+\(T_j(x)_i+r\).
+\end{proof}
+
+\begin{prop}[Sharp fixed-observation criterion]\label{prop:fixed-panel}
+Under the preceding hypotheses, fix \(\varepsilon>0\) and a dictionary
+\(\mathcal B\subset C(K,\mathbb R)\) with dense real linear span.
+A finite bank \(b_1,\ldots,b_M\in\mathcal B\) can be chosen so that
+every uniformly dense class of decoders \(O(J)\to\mathbb R^{d\times M}\)
+contains an \(H\) satisfying
+\[
+ \sup_{j,x,i}\left|\sum_{\nu=1}^M H(Oj)_{i\nu} b_\nu(x)-T_j(x)_i\right|
+ <\varepsilon
+\]
+if and only if \(\|T_j-T_k\|_\infty<2\varepsilon\) whenever \(Oj=Ok\).
+\end{prop}
+\begin{proof}
+One prediction serves both members of each observation fiber, so twice
+its uniform error bounds their separation. Conversely, the compact set
+of pairs with equal observations has a largest target separation strictly
+below \(2\varepsilon\). Choose \(r<\varepsilon\) with \(2r\) strictly
+above this maximum. On the compact set of pairs with target separation
+at least \(2r\), the observation distance has a positive minimum if this
+set is nonempty. Since the target diameter is finite, some finite \(L\)
+then satisfies Proposition~\ref{prop:lipschitz-recovery}; the empty case
+allows \(L=0\). This gives a continuous predictor on \(O(J)\) with error
+at most \(r\).
+
+To spend the remaining margin, take a finite cover of the predictor's
+compact image by balls of radius \((\varepsilon-r)/4\).
+Approximate each center coordinate by a finite dictionary sum to the
+same accuracy, and concatenate their banks. A continuous partition of
+unity subordinate to the pulled-back cover blends the coefficients,
+with uniform output error at most \((\varepsilon-r)/2\).
+The fixed finite bank defines a bounded linear readout, so uniform decoder
+density makes the remaining output perturbation strictly smaller than
+\((\varepsilon-r)/2\). Consequently the infimum over growing finite banks is
+\(\tfrac12\max_{Oj=Ok}\|T_j-T_k\|_\infty\). Attainment by a single
+finite bank at this radius requires a separate argument.
+\end{proof}

@@ -14,3 +14,5 @@ import ClassicalGeometry.ProbeNerve
 import ClassicalGeometry.MetricEnvelopes
 import ClassicalGeometry.VectorFamily
 import ClassicalGeometry.SynthesisLaws
+import ClassicalGeometry.SynthesisKit
+import ClassicalGeometry.OptimalRecovery

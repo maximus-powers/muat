@@ -1,0 +1,245 @@
+\section{Geometry, Stability and Endpoint Examples}\label{app:geometry}
+\subsection{Symmetries and measured geometry}
+\begin{prop}[Ordering a pair]\label{prop:pair}
+There is no continuous map on ordered pairs of points in \(\R^2\) that
+is invariant under interchange and always returns one of the two orderings.
+For the bilinear subject \(B_{u,v}\) defined in Section~\ref{sec:constructive}, the exact rows
+\(w_\pm=(1,v,u,uv,\pm1)\), for \((u,v)\in [0,1]^2\), admit the fixed anchor
+assignment of Theorem~\ref{thm:main} with margin four. Either ordering
+realizes \(B_{u,v}\) at every matrix and scalar input. The arithmetic mean
+of the two ordered arrays minimizes the sum of squared distances to them,
+yet realizes zero at \((0,1)\) (zero matrix, unit scalar), where
+\(B_{u,v}=1/2\).
+\end{prop}
+\begin{proof}
+Let \(a(t)=(1-2t,t(1-t))\) for \(0\le t\le1\). The two points
+\(a(t),-a(t)\) stay distinct and exchange places between the endpoints.
+By continuity, the choice of which point comes first is locally constant
+along the path, hence constant. Interchange invariance requires opposite
+choices at the endpoints. For the bilinear rows, interchange merely
+reorders the two summands. The midpoint minimizes the quadratic loss by
+completing the square in each entry. Averaging cancels the last coordinate
+of each row; its two rectifiers then both vanish at the stated input.
+\end{proof}
+In a one-hidden-layer ReLU network, let \(a_i,b_i,c_i\) denote incoming
+row, bias and outgoing column of unit \(i\). Permuting the units and
+replacing each triple by \((s_i a_i,s_i b_i,c_i/s_i)\), \(s_i>0\),
+preserves every output and the sorted multiset of
+\(\|c_i\|^2(\|a_i\|^2+b_i^2)\). This follows from positive homogeneity.
+One scalar unit with \(a=c=1,b=0\) retains balanced energy one while the
+raw squared sum \(s^2+s^{-2}\) exceeds any prescribed positive bound.
+
+For the sigmoid linear unit, put \(s(x)=x/(1+e^{-x})\). We have
+\(s(2)>2s(1)\) because \(e^{-2}<e^{-1}\). Yet on large positive
+preactivations a fixed rescaling is nearly invisible. For \(a>0\),
+\(b=\min(a,1)\), and \(x\ge0\),
+\begin{equation}\label{eq:silutail}
+ \left|\frac{s(ax)}a-s(x)\right| \le \frac{4}{b}\,e^{-bx/2}.
+\end{equation}
+Indeed \(0\le x-s(x)\le xe^{-x}\). Insert \(x\) between the two
+outputs to bound the discrepancy by \(x(e^{-ax}+e^{-x})\le2xe^{-bx}\).
+The inequality \(bx/2\le e^{bx/2}\) yields \eqref{eq:silutail}.
+Thus a fixed change of parameter scale can have exponentially small effect
+on these observations while changing the function at other inputs. This is
+one precise comparison with the weakly observed parameter directions in
+sloppy-model analysis \cite{machta}.
+
+\paragraph{Gaussian gating.}
+The Gaussian error linear unit has the form \(g(x)=x\Phi(x)\), where
+\(\Phi\) is the standard normal distribution function \cite{gelu}.
+The Gaussian mass of \((1,2]\) is positive, so \(g(2)>2g(1)\).
+For a standard normal \(Z\) and \(t>0\), the moment generating function
+gives \(\Pr(Z\ge x)\le\exp(t^2/2-tx)\). Choosing \(t=x\) yields
+\(1-\Phi(x)\le e^{-x^2/2}\le e^{-x}\) for \(x\ge2\).
+Thus \(0\le x-g(x)\le xe^{-x}\) on that range. Applying the same
+two-point estimate as in \eqref{eq:silutail} gives
+\[
+  \left|\frac{g(ax)}a-g(x)\right|\le (4/b)e^{-bx/2}
+       \qquad (a>0,\ b=\min(a,1),\ x\ge2,\ ax\ge2).
+\]
+At each fixed positive scale the right-hand side tends to zero. An
+exact realization fiber would require equality on the entire input domain.
+
+\paragraph{Change of basis in attention logits.}
+For real square matrices with \(MN=I\), replacing \((W_Q,W_K)\) by
+\((W_QM,W_KN^\top)\) preserves each logit
+\(q^\top W_QW_K^\top k\). With an intervening matrix \(J\) the same
+argument requires \(MJ=JM\) to pass \(M\) through \(J\). For the quarter
+turn \(J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\),
+\(M=\operatorname{diag}(2,1)\), identity weights and \(q=e_1,k=e_2\)
+(in one-based indexing), the logit changes from \(-1\) to \(-2\).
+Simultaneously negating both weights preserves even the intervening-matrix
+logit, although averaging the two representatives annihilates the query
+matrix.
+
+\paragraph{Which tangent directions are visible?}
+\begin{prop}[Null directions]\label{prop:pullback}
+Let \(J\) be a real measurement Jacobian at a parameter point. The pullback
+of the Euclidean form has matrix \(J^\top J\) and kernel \(\ker J\).
+If a differentiable realization is locally constant along a differentiable
+curve through the point, its derivative annihilates the curve's tangent.
+Suppose a subspace \(G\) of invisible directions and a subspace \(T\) span
+parameter space and \(J|_T\) is injective. Then \(\ker(J^\top J)=G\).
+\end{prop}
+\begin{proof}
+For parameter vectors \(v,w\), \(v^\top J^\top Jw=\langle Jv,Jw\rangle\).
+Setting \(v=w\) gives the kernel identity. The chain rule gives the
+assertion about curves. If \(v=g+t\) is invisible, \(Jt=0\), hence \(t=0\).
+Conversely every \(g\in G\) is invisible by assumption. For the measurement
+\((x,y)\mapsto x\) and trivial gauge, the unit vector \((0,1)\) is invisible.
+\end{proof}
+\paragraph{Matching two sets of measurements.}
+Suppose two nonempty compact metric spaces admit isometries into a shared
+pseudometric space. If a matched set covers the first space to radius \(h_X\)
+and its images cover the second to radius \(h_Y\), and each matched pair
+is at most \(r\) apart after embedding, then
+\(d_{\mathrm{GH}}(X,Y)\leq h_X+r+h_Y\).
+Two triangle inequalities bound the pairwise distance distortion on the
+anchors by \(2r\); the approximate-subset bound for Gromov--Hausdorff
+distance gives the result in the compact metric setting \cite{gromov}. In Euclidean coordinates the orthogonal
+Procrustes objective satisfies
+\(\|XQ-Y\|_F^2=\|X\|_F^2+\|Y\|_F^2-2\langle XQ,Y\rangle_F\).
+Thus one can compare two orthogonal maps by their anchor correlations
+\cite{schonemann}. A small fitted residual supplies neither covering radius.
+\subsection{Quantization, protection and subspace bounds}
+
+Take \(W=\left(\begin{smallmatrix}2&1/3\\-1&2/3\end{smallmatrix}\right)\),
+probe \(e_1\), label \(We_1\), test direction \(e_2\), and unit rounding.
+The original columns are orthogonal; the rounded columns \((2,-1)^\top\)
+and \((0,1)^\top\) have nonzero inner product. In a ridge fit on both
+columns the coefficient on \(e_2\) changes from zero to nonzero for each
+\(\lambda>0\). The observed first column is unchanged, so fitting only that
+column gives identical ridge predictions. The one-column least-squares coefficient
+is \(1\), so the prediction for any test row \(w\in\R^2\) is \(w\cdot e_1\).
+
+\paragraph{When a rank-one update is reversible.}
+The rank-one inverse formula extends the elementary matrix update studied by Sherman and Morrison \cite{sherman}. For an update of the identity \(z\mapsto z+v(z)u\) with \(v\)
+linear, the inverse is \(z\mapsto z-v(z)u/(1+v(u))\) when \(1+v(u)\ne0\).
+The denominator gives an algebraic condition to check before interpreting
+an update as a reversible change of coordinates.
+
+\paragraph{Changes in the protected Gram matrix.}
+Let \(H\in\R^{m\times d}\), \(Y\in\R^{m\times c}\),
+\(W=\operatorname{diag}(w_i)\) with \(w_i>0\), \(C=W^{1/2}\), and
+\(\lambda>0\). Define \(P=H^\top WH+\lambda I\),
+\(D=CHH^\top C+\lambda I\). With \(U=H^\top C\), \(UD=PU\);
+also \(H^\top W(HH^\top W+\lambda I)=P H^\top W\).
+Both systems \(D a=CY\) and \(P V=H^\top WY\) have unique solutions,
+and \(V=Ua\). Indeed their quadratic forms are positive definite, and
+multiplication of the dual system by \(U\) gives the primal one.
+If later edits change the protected features, write the new primal matrix
+as \(P+E_A\) and the new right-hand side as \(b'\) for one target column.
+For the old solution \(w\), the residual driving the change is exactly
+\(b'-b-E_Aw\), as in Proposition~\ref{prop:transfer}. A change in the
+Gram matrix alone does not determine the change in the fitted update.
+
+For two nonempty groups of rows, weighting each row by its group's
+reciprocal size makes the Gram matrix and right-hand side invariant under
+repeating every row and label of the first group \(k\ge1\) times. Each
+group then contributes its own mean. In the shared scalar fit with unit
+features, group sizes \(n_1,n_2\ge1\), and targets \(0,\delta\ne0\),
+the squared errors on the second group are
+\[
+ E_{\rm bal}=\left(\frac{1+\lambda}{2+\lambda}\right)^2\delta^2,\qquad
+ E_{\rm raw}=\left(\frac{n_1+\lambda}{n_1+n_2+\lambda}\right)^2\delta^2.
+\]
+The minimizers follow by completing the square. Replicating the first
+group \(k\ge2\) times strictly increases \(E_{\rm raw}\).
+Here \(E_{\rm bal}<E_{\rm raw}\) exactly when
+\((1+\lambda)n_2<n_1+\lambda\). This is a change in an uncentered
+second moment caused by replication, with no assumption about a time
+series of edits.
+\paragraph{Degrees of freedom seen by probes.}
+For \(\mathcal B\) in a normed space of functions, define
+\(d_{\rm beh}(\varepsilon)\) to be the least dimension of an affine subspace
+\(L\) such that each \(b\in\mathcal B\) lies within \(\varepsilon\) of some
+point of \(L\). Set it to infinity if no finite-dimensional space suffices.
+This is an effective \emph{affine} dimension at the chosen accuracy.
+For an exact \(d\)-dimensional affine model with known offset and basis
+\(g_1,\ldots,g_d\), scalar evaluations at \(p_i\) recover the coefficients
+precisely when \((g_j(p_i))_{ij}\) has column rank \(d\), assuming the
+coefficients range freely. Thus \(d\) independent scalar measurements
+suffice to solve for the coordinates. To identify an unrestricted linear alignment on these coordinates, the
+source anchor coordinates must span the space: otherwise two maps can
+agree on every anchor and differ on a missing direction.
+For noisy data the conditioning of that solve matters, and an approximate
+subspace also leaves a residual. The rank alone specifies neither error.
+For \(f_\theta(t)=(\sum_j\theta_j)t\) on \([0,1]\), suppose the slope
+ranges over \([0,1]\). The uniform distance is the slope difference.
+For \(0<\varepsilon<1/2\), the affine dimension is one: a line suffices,
+and no point covers both endpoints. A single exact reading at \(t=1\)
+recovers the slope. Closed balls cover slope intervals of length at most
+\(2\varepsilon\); partition into equal intervals and use their midpoints.
+The optimal binary description therefore takes
+\(\lceil\log_2\lceil1/(2\varepsilon)\rceil\rceil\) bits, independently
+of the number of summands.
+
+\paragraph{Receiving subspaces and the ratio \(K/N\).}
+These counts describe the target family in function space. Synthesis imposes a
+further constraint when the decoder may write only \(K\) coordinates in an
+\(N\)-dimensional weight space.
+Let \(R_*\) map weights to a pseudometric space of behaviors, \(U:\R^K
+\to\R^N\) be linear, and \(\psi:\R^k\to\R^K\) be any coefficient map.
+For \(a=\theta_0+U\psi(\Delta z)\), \(p=\theta_0+Uc\), any reference
+weight \(\theta_*\), and target \(f_*\), the triangle inequality gives
+\[
+ d(R_*a,f_*)\le d(R_*a,R_*p)+d(R_*p,R_*\theta_*)+d(R_*\theta_*,f_*).
+\]
+The three terms separate coefficient error, error from the chosen subspace
+representative, and error already present at the reference. The comparison
+holds for any \(c\). When \(\psi:\R^k\to\R^K\) fixes zero, a zero request
+returns \(\theta_0\). (For setup cost \(A>0\), per-use costs \(b>c_0\)
+and \(n\) uses, the algebraic break-even condition is \(n>A/(b-c_0)\).)
+
+\begin{prop}[A subspace floor]\label{prop:subspace}
+For every linear \(U:\R^K\to\R^N\) with \(K<N\), some unit vector
+is at Euclidean distance at least one from every \(Uc\). For \(N>0\)
+and \(K\le N\), some standard basis vector \(e_j\) satisfies
+\(\|e_j-Uc\|^2\ge1-K/N\) for every \(c\).
+For \(N\ge2\) and each \(j\) there is a zero-sum vector \(w\) satisfying
+\(\|e_j-w\|^2=1/N\).
+\end{prop}
+\begin{proof}
+Take a unit vector perpendicular to the image of \(U\). For the second
+assertion let \(\Pi\) be orthogonal projection onto that image. The sum
+of \(\|\Pi e_j\|^2\) over all \(j\) is its rank, at most \(K\); some
+squared residual is at least \(1-K/N\). For the last assertion take
+\(w=e_j-\mathbf1/N\).
+\end{proof}
+To transfer a weight floor to behavior, take target updates \(V\), a
+nonempty admissible set \(W\), and \(B,\alpha\ge0\). Suppose some
+\(v\in V\) has \(\|v-w\|\ge B\) for all \(w\in W\).
+If \(d(R_*(\theta_0+v'),R_*(\theta_0+w))\ge\alpha\|v'-w\|\)
+for all \(v'\in V,w\in W\), that same target has behavioral error at
+least \(\alpha B\) against every admissible update. The lower Lipschitz
+hypothesis is where the choice of weight coordinates enters the conclusion.
+\subsection{Boundary cases for the constructive decoders}
+\paragraph{Why the copy bound has a second noise hypothesis.}
+A request fixes the edited coordinate independently of its observation. A copy
+uses the observation to choose the request. For \(z=(1,0)\), an error of
+\(-1\) in the first probe and zero error in the second gives \(s=(0,0)\).
+The decoded copy takes value zero at \((E_{10},0)\), where the subject
+takes value one, for every mesh.
+
+\paragraph{Why the input norm enters.}
+For \(z=(0,0)\), \(q=0\), and \(s=(0,1)\), evaluate the decoded bilinear
+network at \((tE_{01},0)\) with \(t\ge0\). Its value is \(t\) and the
+subject's value is zero. Extending \eqref{eq:bil} to arbitrary matrices
+would therefore give an unbounded error at fixed observation error.
+
+The two coordinates play different roles. A request supplies the first one.
+Without control of the second observation, the subjects \((0,0)\) and
+\((0,1)\) can give the same measured pair, by errors \(0\) and \(-1\)
+in that coordinate. At the protected endpoint \((0,1)\) their values are
+zero and one. For any common prediction \(y\),
+\(\max(\abs y,\abs{y-1})\ge1/2\), with equality at \(y=1/2\).
+\paragraph{Limits of the parameter ranges.}
+The compact intervals determine both the readout and the interpolation grid.
+Three endpoint calculations locate the failures. If the request is \(q=-1\),
+the first weight in \eqref{eq:raydecoder} vanishes and \(G(0,1)=0\), while
+\(F_{-1,1}(0,1)=1\). If \(v=2\), clipping an exact observation gives one:
+at \((E_{01},0)\) the decoded bilinear network for \(u=q=0\) gives one
+and the subject gives two. Finally, at \(m=0\) the formal convention
+\(1/0=0\) makes the two square splines in the polarization formula equal.
+For \(s=(0,1), q=0\) the two-ray decoder then gives zero at \((0,1)\);
+the subject gives one. The positive mesh assumption excludes this degeneracy.
