@@ -52,3 +52,61 @@ space. Train a trunk with `fit_yoneda_trunk_train_only`, passing disjoint
 family lists, and persist it with `save_yoneda_trunk`. Mode and bank identity
 travel with the SafeTensors checkpoint. The study protocol is under
 `../E_empirical_large_experiments/yoneda_atlas/`.
+
+## Which prefixes does the fingerprint see?
+
+A probe reads the next-token law at a prefix. A fixed continuation supplies
+all its prefixes in advance. A rollout uses the subject's answer to choose
+the next prefix. A bank constructed from other subjects can be scored in
+one nonadaptive round once frozen.
+
+```python
+from random import Random
+
+from behavioral_fingerprinting.trajectories import (
+    binary_path_limit, fixed_panel, log_probability, path_prefixes,
+    rollout, shared_prefixes,
+)
+
+# Each callable accepts a tuple of IDs and returns next-token probabilities.
+static = fixed_panel(subject, path_prefixes(prompt, answer))
+own = rollout(subject, prompt, len(answer), rng=Random(7))
+bank = shared_prefixes(training_traces, budget=len(answer))
+shared = fixed_panel(subject, bank)
+path = own.generated
+log_ratio = log_probability(subject, prompt, path) - log_probability(output, prompt, path)
+```
+
+Use fresh prompts and fresh sampled paths for evaluation. The expectation
+of the log ratio over subject draws is forward sequence KL in nats for a
+common vocabulary and stopping rule. Greedy decoding is the default when
+no RNG is passed. Greedy paths alone cannot estimate that expectation.
+A panel may make many scalar calls in the reference implementation. Its
+round count measures how often previous answers are required.
+
+[The three-bit experiment](../C_controlled_small_experiments/prefix_coverage.py)
+enumerates all 128 deterministic binary tables. Run it from this directory
+with `python ../C_controlled_small_experiments/prefix_coverage.py`.
+[Independent tests](tests/test_trajectories.py) search adaptive protocols
+by splitting the set of possible subjects after each panel.
+
+A two-token counterexample helps interpret a null result. Let both subjects
+start with 1 with probability 0.9. After 0 they agree. After 1 their
+probabilities of 1 are 0.9 and 0.1. Scoring the prefixes of 00 gives
+identical readings. The laws of complete words are 0.9 × 0.8 = 0.72 apart
+in total variation. Any one law returned for both subjects must miss by at
+least 0.36 on one of them, attained by the equal mixture. Scoring the
+prefixes of 10 instead distinguishes them at exactly the same cost.
+Adaptivity is one way to find an informative history.
+
+For a deterministic binary subject with an unrestricted prefix table,
+`binary_path_limit(6, [3, 3])` gives four compatible words in the worst
+case and minimax total variation 3/4. Each round of q probes guarantees
+floor(log₂(q + 1)) bits, up to the remaining horizon. For a fixed number of
+rounds the cheapest exact schedule divides the bits as evenly as possible.
+Covering k levels costs 2ᵏ − 1, so moving one level from a longer round
+to a shorter one saves probes whenever the lengths differ by at least two.
+Six bits therefore cost 63, 14, 9 or 6 probes in one, two, three or six
+rounds. This worst case follows the complete-tree argument of
+[Gerbner and Keszegh, Theorem 3](https://arxiv.org/pdf/1104.5098#page=7).
+It gives no lower bound for a particular trained language model.

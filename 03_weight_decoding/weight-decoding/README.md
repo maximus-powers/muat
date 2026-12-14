@@ -85,3 +85,46 @@ accumulates gradients. Clear them before the next optimization step. At test
 time use `decoder(*encoder(teacher_logits))` for a single full state emission.
 The independent control varies one tensor at a time around the template.
 See the [study](../E_empirical_large_experiments/yoneda_decode/README.md).
+
+## Replaying a generated chain
+
+The coupled decoder above assembles the output model and its weight
+gradients. When a model can also be evaluated one block at a time,
+[streaming.py](src/weight_decoding/streaming.py) provides a separate
+reference schedule. It requires deterministic blocks and independently
+reproducible emissions.
+
+```python
+from weight_decoding.streaming import generated_chain_backward
+
+optimizer.zero_grad(set_to_none=True)
+z = encoder(readings)
+loss = generated_chain_backward(
+    z, inputs, chunks_per_block, emit, apply, objective, boundaries="bisect"
+)
+optimizer.step()
+```
+
+- `emit(z, i, c)` returns one chunk of output block i using a fresh graph.
+  All trainable dependencies enter here or through z. Reuse parameter
+  leaves, and recompute any intermediate that carries a gradient.
+- `apply(i, state, weights)` returns the next state without side effects.
+  Include every live dependency in the state. Pass a fixed input batch and
+  a scalar objective on the final state. The function accumulates gradients
+  and returns a detached loss.
+- `all` saves every block input. `bisect` saves logarithmically many
+  boundaries and replays to midpoints. Local storage still includes one
+  block and its weight adjoints. A chunk can be generated three times
+  before midpoint replay. Optimizer state, the code graph and permanently
+  resident templates remain part of the memory budget.
+
+`stream_panel` takes a lazy loader and advances all supplied inputs one
+block at a time. `streamed_sum` accumulates independently accessible
+weighted outputs. Both are inference-only. The [tests](tests/test_streaming.py)
+check gradient equality against ordinary autograd, emission counts and
+release of loaded tensors. They do not measure hardware peak memory.
+
+The schedules use [reverse-mode checkpointing](https://doi.org/10.1145/347837.347846),
+[recursive replay](https://arxiv.org/abs/1604.06174),
+[chunked hypernetworks](https://arxiv.org/abs/1906.00695) and
+[regeneration of weight matrices](https://arxiv.org/pdf/2612.12167#page=3).
