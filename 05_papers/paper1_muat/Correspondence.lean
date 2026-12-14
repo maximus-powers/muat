@@ -159,7 +159,7 @@ example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
 
 end Activations
 
--- The paper indexes 105 results, including these 33 transfer and smooth receiver theorems.
+-- The paper indexes 126 results, including these 33 transfer and smooth receiver theorems.
 section SmoothReceivers
 
 -- Check recovery using evaluations of the realized networks at the stated inputs.
@@ -213,4 +213,30 @@ example {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
 #print axioms gelu_two_probe_synthesis
 
 end SmoothReceivers
+section CompactFamilies
+open Muat.ClassicalGeometry
+
+#print axioms compact_family_finite_panel
+#print axioms general_compact_muat
+#print axioms softmax_attention_gauge
+#print axioms softmax_attention_probe_evaluations
+#print axioms softmax_attention_two_probe_inverse
+#print axioms softmax_attention_section_continuous
+#print axioms softmax_attention_box_lipschitz
+#print axioms softmax_attention_two_probe_synthesis
+#print axioms quadratic_three_probe_identifiability
+#print axioms quadratic_circle_monodromy_obstruction
+#print axioms quadratic_three_unit_exact_bypass
+#print axioms noisy_decoder_pullback_bound
+#print axioms noisy_probe_minimax_floor
+#print axioms tanh_saturation_ill_conditioning
+#print axioms low_rank_probe_recovery
+#print axioms two_ray_block_probe
+#print axioms two_ray_block_normalized_noise
+#print axioms two_ray_parallel_gate_count
+#print axioms two_ray_decoder_hinge_form
+#print axioms modular_block_spline_rate
+#print axioms modular_block_accuracy_budget
+
+end CompactFamilies
 end Muat.PaperOne

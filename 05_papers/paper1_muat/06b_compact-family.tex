@@ -1,0 +1,86 @@
+\subsection{Finite receivers for compact families}\label{sec:compact-family}
+How many weights does the receiving architecture need? If its last layer
+may grow with the desired accuracy, one can choose its features before
+choosing the decoder. The construction uses the finite observations of
+classical operator approximation \cite{chen,lu}. It identifies the output
+coefficients of that approximation as weights of a specified linear head.
+
+\begin{theorem}[Compact-family synthesis]\label{thm:compact-family}
+Let \(K\) be a nonempty compact metric space, \(\mathcal F\) a compact subset
+of \(C(K,\R)\) in the uniform norm, and \(Q\) a compact metric request space.
+Let \(T:\mathcal F\times Q\to C(K,\R)\) be continuous. Suppose the finite
+linear span of \(\mathcal B\subset C(K,\R)\) is dense. For each
+\(\varepsilon>0\) there exist a finite panel \(P\subset K\), features
+\(\phi_1,\ldots,\phi_M\in\mathcal B\), and a continuous selection
+\(\Phi:Y\to\R^M\), where \(Y=S_P(\mathcal F)\times Q\) and
+\(S_P(f)=(f(p))_{p\in P}\). Write \(R_*(w)=\sum_i w_i\phi_i\).
+The selection gives uniform error at most \(\varepsilon/2\).
+Every uniformly dense decoder class on \(Y\) with values in \(\R^M\)
+then contains one \(H\) satisfying
+\[
+ \sup_{f,q,x}\left|R_*(H(S_P(f),q))(x)-T(f,q)(x)\right|<\varepsilon .
+\]
+\end{theorem}
+
+\begin{proof}
+Evaluation \((f,x)\mapsto f(x)\) is continuous on the compact product
+\(\mathcal F\times K\), hence uniformly continuous. For any \(\gamma>0\)
+choose a finite spatial net so that moving from any point to a nearest
+probe changes every \(f\) by less than \(\gamma/4\). If two functions
+differ by less than \(\gamma/4\) on this panel, their uniform distance is
+less than \(\gamma\). By uniform continuity of \(T\), choose \(\gamma\),
+the panel \(P\), and a radius \(r>0\) so that observations in \(Y\) at
+distance less than \(r\) have targets within \(\varepsilon/4\).
+Here \(Y\) carries the maximum of the panel and request metrics.
+
+Cover \(S_P(\mathcal F)\) and \(Q\) separately by finitely many open
+\(r\)-balls. For centers \(y_i\) of the panel image define
+\[
+ a_i(y)=\max\{0,r-d(y,y_i)\},\qquad
+ \rho_i(y)=a_i(y)\Big/\sum_k a_k(y).
+\]
+Use the same construction on \(Q\) to obtain \(\kappa_j(q)\) at centers
+\(q_j\). Each denominator is positive. Choose a subject over \(y_i\) and
+approximate its target at \(q_j\) within \(\varepsilon/4\) by a finite
+head \(v_{ij}\) from \(\mathcal B\). Whenever
+\(\rho_i(y)\kappa_j(q)>0\), both coordinates are within \(r\) of their
+centers, so \(v_{ij}\) is within \(\varepsilon/2\) of the true target.
+Concatenating all feature lists and multiplying the coefficients of
+\(v_{ij}\) by \(\rho_i(y)\kappa_j(q)\) gives continuous weights \(\Phi(y,q)\).
+Their realization is a convex combination with the stated error.
+Set \(L=\sum_i\|\phi_i\|_\infty\). Choosing a single decoder within
+\(\varepsilon/(4(L+1))\) of \(\Phi\) adds at most \(\varepsilon/4\)
+uniformly, which gives the strict bound.
+\end{proof}
+
+The source enters only through its realized functions. Its depth, width and
+parameterization can vary. The receiving features, panel and width depend
+on the tolerance and target. The proof supplies no general width rate.
+It avoids choosing a representative of each subject's original weights;
+Section~\ref{sec:gauge-bypass} exhibits the obstruction to doing so.
+
+\paragraph{A two-token attention receiver.}
+Let \(s(t)=(1+e^{-t})^{-1}\). For a scalar query weight \(q_0\), key weight
+\(k\), value weight \(v\), and two real tokens, put \(\alpha=q_0 k\) and
+\[
+ R(q_0,k,v)(x_1,x_2)=v\{x_2+(x_1-x_2)s(\alpha(x_1-x_2))\}.
+\]
+Changing \((q_0,k)\) to \((c q_0,k/c)\) for \(c\ne0\) preserves the
+realization. At \((1,1)\) and \((1,0)\) the readings are \(y_1=v\) and
+\(y_2=v s(\alpha)\). For \(v\ne0\) the canonical parameters are
+\[
+ (q_0,k,v)=\left(1,\log\frac{y_2}{y_1-y_2},y_1\right).
+\]
+The ratio is positive even for \(v<0\), and the inverse is continuous at
+each attainable reading. On \([-M,M]^2\) with \(M\ge0\), a perturbation
+of the pair \((\alpha,v)\) changes the output by at most
+\((M+V M^2)\) times the maximum parameter change when the reference
+value satisfies \(|v|\le V\). Indeed the token mixture has magnitude
+at most \(M\), and \(s'\le1/4\) bounds its change in \(\alpha\) by
+\((2M)^2/4\) times the change in \(\alpha\).
+On a compact parameter set with \(v\ne0\) and compact request space,
+every continuous target transformation into canonical parameter pairs
+therefore satisfies Theorem~\ref{thm:pullback-synthesis}. One member of
+each uniformly dense decoder class synthesizes that target to any
+prescribed uniform accuracy. This conclusion concerns the scalar
+two-token head defined above.

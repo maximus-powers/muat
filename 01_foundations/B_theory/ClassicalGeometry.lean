@@ -4,3 +4,9 @@ import ClassicalGeometry.Pullback
 import ClassicalGeometry.Bridge
 import ClassicalGeometry.Activations
 import ClassicalGeometry.SmoothSynthesis
+import ClassicalGeometry.CompactFamily
+import ClassicalGeometry.AttentionSynthesis
+import ClassicalGeometry.QuadraticGauge
+import ClassicalGeometry.Conditioning
+import ClassicalGeometry.Saturation
+import ClassicalGeometry.RankAndBlocks

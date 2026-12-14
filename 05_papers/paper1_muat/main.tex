@@ -60,19 +60,18 @@
 \begin{abstract}
 Classical universal approximation chooses weights for one target function.
 Can one network synthesize weights for a whole family from external probes?
-For each of two explicit two-parameter families and each mesh width \(1/m\),
-we construct a fixed rectified linear decoder. From two evaluations of
-\(f_{u,v}\) and a target coordinate \(q\), it produces fixed-dimensional
-weights in a prescribed architecture approximating \(f_{q,v}\) uniformly
-in \(u,v,q\) and the input, with error \(O(m^{-2})\) for exact probes.
-For a receiver uniformly continuous near the selected weights, a continuous
-weight selection transfers decoder density to uniform synthesis. Two probes
-recover the weights of \(a\sigma(bx)\) for \(\tanh\) with \(a,b>0\), and
-for SiLU and exact Gaussian GELU with \(ab\neq 0\).
-We bound probe resolution, stability and behavioral dimension. Sharp obstructions arise from probe
-collisions and insufficient receiver width. A subspace approximation bound
-quantifies the cost of restricting the receiving weights. The appendix
-indexes 105 machine-checked results in Lean~4.
+For any compact family of continuous functions on a compact metric domain,
+a continuous target operator admits uniform synthesis from finitely many
+evaluations into a finite linear head whose dictionary has dense span.
+For two explicit families a rectified linear decoder with mesh \(1/m\)
+attains error \(O(m^{-2})\) from two probes. A continuous weight section
+transfers decoder density through a uniformly continuous receiver.
+Two evaluations recover canonical weights for tanh, SiLU, Gaussian GELU
+and a scalar two-token attention head on their stated domains.
+A quadratic family separates exact identification from continuous
+one-unit synthesis. We give bounds for noisy observations, recovery
+in an intrinsic span and parallel synthesis of independent blocks. The appendix
+indexes 126 machine-checked results in Lean~4.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
@@ -108,7 +107,9 @@ subjects, requests, and inputs in each of the two families.
 
 Classical operator approximation already uses
 finite input evaluations \cite{chen,lu}. The extra realization requirement
-has consequences: in our bilinear example two rectifiers realize the target
+can be met for arbitrary compact source families if the dictionary has
+dense span and the output width can vary (Theorem~\ref{thm:compact-family}).
+A fixed smaller receiver can fail: in our bilinear example two rectifiers realize the target
 exactly, while one incurs uniform error at least \(1/4\).
 
 In both constructions two observations recover coordinates \((u,v)\).
@@ -330,6 +331,8 @@ that an alignment performs a prescribed edit. Stability under perturbing the dat
 
 \input{06a_smooth-synthesis}
 
+\input{06b_compact-family}
+
 \section{Operating Laws: Protected Modifications, Subspaces, and Sharp Obstructions}\label{sec:necessity}
 In the bilinear decoder, an exact observation of \(v\) preserves every
 value on \(P_0\) even as \(q\) changes. For a general edit the geometry
@@ -431,6 +434,8 @@ and the subject gives two. Finally, at \(m=0\) the formal convention
 For \(s=(0,1), q=0\) the two-ray decoder then gives zero at \((0,1)\);
 the subject gives one. The positive mesh assumption excludes this degeneracy.
 
+\input{08a_structural-laws}
+
 \section{Related Literature and Outlook}
 A network can be observed from outside and a new realization synthesized
 from the answers. The four corners of Figure~\ref{fig:lift} trace the construction.
@@ -507,15 +512,18 @@ an admissible weight map stable in those coordinates. The two constructions
 show how these requirements can be met separately and how the corresponding
 errors combine. Theorem~\ref{thm:pullback-synthesis} isolates the transfer step:
 a continuous selection and a uniform receiver modulus suffice once
-decoder density is known. The appendix indexes 105 Lean~4 results,
-including the inverses and stability bounds for the three smooth receivers.
+decoder density is known. The appendix indexes 126 Lean~4 results,
+including compact-family synthesis and the four structural laws. Compactness and
+density of the receiving span give existence; quantitative
+width and noise guarantees require information about the panel, the
+condition of its inverse or the structure of the target.
 
 \appendix
 \section{Machine-Checked Formalization Index}
 The formal statements use Lean~4 \cite{lean} and the mathematical library
 mathlib \cite{mathlib}.
 
-The correspondence below lists 105 named results, including one local
+The correspondence below lists 126 named results, including one local
 multiplication lemma. Their proof terms use only \decl{propext},
 \decl{Classical.choice}, and \decl{Quot.sound}. The prefixes abbreviate namespaces under \decl{Muat}:
 \(T\) is \decl{ProbeTomography}, \(G\) is \decl{SymmetryCollapse},
@@ -640,6 +648,27 @@ SiLU synthesis & M & \leanname{silu_two_probe_synthesis}\\
 GELU probe inputs & M & \leanname{gelu_panel_evaluations}\\
 GELU weight stability & M & \leanname{gelu_receiver_box_lipschitz}\\
 GELU synthesis & M & \leanname{gelu_two_probe_synthesis}\\
+Finite panel on a compact family & M & \leanname{compact_family_finite_panel}\\
+Compact-family synthesis & M & \leanname{general_compact_muat}\\
+Query-key gauge & M & \leanname{softmax_attention_gauge}\\
+Attention probe inputs & M & \leanname{softmax_attention_probe_evaluations}\\
+Attention inverse & M & \leanname{softmax_attention_two_probe_inverse}\\
+Attention section continuity & M & \leanname{softmax_attention_section_continuous}\\
+Attention weight stability & M & \leanname{softmax_attention_box_lipschitz}\\
+Two-token synthesis & M & \leanname{softmax_attention_two_probe_synthesis}\\
+Quadratic probe coordinates & M & \leanname{quadratic_three_probe_identifiability}\\
+One-unit monodromy & M & \leanname{quadratic_circle_monodromy_obstruction}\\
+Three-unit linear decoder & M & \leanname{quadratic_three_unit_exact_bypass}\\
+Noisy section transfer & M & \leanname{noisy_decoder_pullback_bound}\\
+Common noisy reading & M & \leanname{noisy_probe_minimax_floor}\\
+Saturation and separation & M & \leanname{tanh_saturation_ill_conditioning}\\
+Intrinsic span recovery & M & \leanname{low_rank_probe_recovery}\\
+Isolated block probe & M & \leanname{two_ray_block_probe}\\
+Normalization of block noise & M & \leanname{two_ray_block_normalized_noise}\\
+Parallel gate count & M & \leanname{two_ray_parallel_gate_count}\\
+Two-ray hinge formula & M & \leanname{two_ray_decoder_hinge_form}\\
+Parallel block error & M & \leanname{modular_block_spline_rate}\\
+Size at prescribed accuracy & M & \leanname{modular_block_accuracy_budget}\\
 \end{longtable}
 \endgroup
 

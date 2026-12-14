@@ -1,0 +1,90 @@
+\subsection{Receiver width and the topology of weight selection}\label{sec:gauge-bypass}
+A panel can identify the entire target function and still fail to provide
+continuous weights for a minimal receiver. Take
+\(f_w(x)=(w_1x_1+w_2x_2)^2\). Its readings \(s_1,s_2,s_3\) at
+\((1,0),(0,1),(1,1)\) determine the diagonal entries of \(ww^\top\)
+and the off-diagonal entry \(c=(s_3-s_1-s_2)/2\). They determine \(f_w\)
+at every input.
+
+\begin{prop}[A sharp one-unit obstruction]
+For \(u_\theta=(\cos(\theta/2),\sin(\theta/2))\), every continuous
+\(H:\R^3\to\R^2\) has error at least one at some
+\(\theta\in[0,2\pi]\) and some unit input when its receiver is \(f_{H(s)}\).
+The same three probes admit a continuous linear decoder with zero error
+for a three-unit receiver.
+\end{prop}
+\begin{proof}
+At the endpoints \(u_{2\pi}=-u_0\), so the three readings agree.
+The continuous scalar \(H(S(f_{u_\theta}))\cdot u_\theta\) has opposite
+endpoint values and vanishes somewhere. At that angle take \(x=u_\theta\):
+the receiver gives zero and the target gives one. The zero predictor
+attains worst-case error one on the unit circle. With features
+\(x_1^2,x_2^2,(x_1+x_2)^2\), the weights \((s_1-c,s_2-c,c)\)
+recover every coefficient of \(f_w\) by expansion.
+\end{proof}
+
+\subsection{Conditioning of external observations}
+The operating tolerance depends on two maps: inversion of the readings
+and realization of the selected weights. Let \(z\) be a true
+readout-request pair and \(d(\tilde z,z)\le\eta\). Suppose the exact
+section \(w^*\) is \(L_w\)-Lipschitz on the closed observation tube and
+the decoder is within \(e\) of \(w^*\) there. If the receiver is
+\(L_R\)-Lipschitz on a region containing the closed \(e\)-tube about
+the image of this entire observation tube, then
+\[
+ \|R_*(H(\tilde z))-T(z)\|_\infty\le L_R(L_w\eta+e).
+\]
+Indeed the two weight discrepancies are at most \(e\) and \(L_w\eta\).
+Conversely, in a normed probe space, readings at distance at most
+\(2\eta\) share their midpoint as an admissible noisy reading.
+At that midpoint every deterministic prediction has error at least
+half the separation of the two targets on one subject, by the triangle
+inequality.
+
+For \(f_b(x)=\tanh(bx)\), \(b,p>0\), the distinction is quantitative:
+\[
+ |f_{2b}(p)-f_b(p)|\le 2e^{-2bp},\qquad
+ f_{2b}(1/b)-f_b(1/b)=\tanh(2)-\tanh(1)>1/5 .
+\]
+The first inequality follows from \(1-\tanh t=2/(e^{2t}+1)\);
+the second follows by substituting bounded values for \(e\) into the
+same identity. Noise of radius \(e^{-2bp}\) at this single saturated
+probe therefore permits a common reading, although the functions remain
+separated at the input \(1/b\).
+
+\subsection{Recovery in an intrinsic span}
+Let \(f=R(\theta)\) be within \(e\) uniformly of
+\(\sum_{j=1}^r c_j\phi_j\), where \(|\phi_j|\le M_\phi\). Suppose the
+panel matrix \(G_{ij}=\phi_j(p_i)\) has a left inverse \(L\), and write
+\(\Lambda=\max_j\sum_i|L_{ji}|\) for positive rank. If the \(k\) readings
+\(y\) each have error at most \(\eta\), then
+\[
+ \left\|\sum_j (Ly)_j\phi_j-f\right\|_\infty
+ \le e+rM_\phi\Lambda(\eta+e).
+\]
+Indeed \(\|y-Gc\|_\infty\le\eta+e\) and \(LGc=c\).
+Applying \(L\), then the basis bound, gives the estimate. The original
+parameter space does not enter it; the conditioning of the measured
+basis enters through \(\Lambda\).
+
+\subsection{Parallel synthesis of independent blocks}
+For the two-ray family of Theorem~\ref{thm:main}, form the weighted sum of
+\(B\) blocks on disjoint input coordinates with known coefficients
+\(\alpha_j\). The two block probes extend by zero on all other blocks,
+whose outputs then vanish. For \(\alpha_j\ne0\), divide by \(\alpha_j\)
+to read block \(j\); a raw error at most \(|\alpha_j|\eta\) gives normalized
+error at most \(\eta\). Blocks of coefficient zero may be omitted.
+Use the same mesh \(1/m\) in each block and retain a separate request \(q_j\).
+The triangle inequality and the one-block estimate give uniform error
+at most
+\[
+  \left(\sum_j|\alpha_j|\right)\left(\eta+\frac{5}{4m^2}\right).
+\]
+The implementation uses two clipping hinges, \(m-1\) reciprocal spline
+hinges and two sets of \(3m-1\) square spline hinges per block, hence
+\(B(7m-1)\) ReLU gate slots in parallel modules with affine readouts.
+When \(|\alpha_j|\le1\) and \(B\eta\le\varepsilon/2\), taking
+\(m=1+\lceil\sqrt{5B/(2\varepsilon)}\rceil\) gives error at most
+\(\varepsilon\) with at most \(7B(2+\sqrt{5B/(2\varepsilon)})\) slots.
+This rate uses the additive decomposition and access to isolated block
+probes. Compactness alone gives neither assumption.
