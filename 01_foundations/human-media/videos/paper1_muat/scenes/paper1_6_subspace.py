@@ -43,9 +43,12 @@ def tally(label: str, value: str, color) -> VGroup:
 
 
 class Main(NarratedScene):
+    section = "4.2"
+
     def construct(self):
-        self.chapter("4.2", "Behavioral complexity, subspaces, and scaling ratios",
-                     parent="4\\ \\ $\\cdot$\\ \\ Operating laws")
+        self.next_subsection(
+            "That was the first part of section four: protecting behavior while you "
+            "edit. Here is the second.")
         self.complexity()
         self.bits()
         self.shared()
@@ -417,4 +420,4 @@ class Main(NarratedScene):
             v.until(0.62)
             self.play(FadeIn(ask, shift=UP * 0.12), run_time=0.8)
         self.wait(0.4)
-        self.wipe(run_time=0.9)
+        self.leave(stay=True)

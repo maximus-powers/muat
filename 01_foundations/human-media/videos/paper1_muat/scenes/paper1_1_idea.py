@@ -1,15 +1,22 @@
 """Section 1: lifting universal approximation one level higher.
 
-Source: the introduction and Figure 1 of the paper. The classical recipe (a target
-function, then weights, then every input) is placed next to the same recipe one level
-up (a target operation, then decoder weights, then every subject and request, whose
-returned weights serve every input). The curve fitted in the classical recap is a
-least-squares fit computed here, and the network cards are schematic.
+Source: the introduction and Figure 1 of the paper. The opening builds the grid of
+Figure 1 one cell at a time (`paper1_grid.py`). The upper row is category theory and
+the lower row is neural networks. The left column is a function and the network that
+approximates it. The right column is the Yoneda lemma and, below it, the paper's
+theorem. Both cells of the right column are squares: a direct map along the top, and
+a detour through the probes that comes back to the same corner. In the paper's cell
+the detour is two evaluations of a subject and one fixed decoder, and it closes within
+a tolerance. That last cell is then opened up into the picture of a subject network, a
+decoder and a new network, and the classical recipe
+(a target function, then weights, then every input) is set next to the same recipe one
+level up. The network cards are schematic.
 """
+from paper1_grid import *
 from paper1_kit import *
 
-TOLERANCES = (0.2, 0.08, 0.03)
-PROBES = (0.3, 0.6, 0.9)
+PROBES = (0.3, 0.8)                              # two evaluations, as in the theorem
+Y_STAGE = -0.55                                  # the row of the opened lower right cell
 
 
 def target(x):
@@ -38,11 +45,6 @@ def sigmoid_fit(n: int):
     return fit, float(np.max(np.abs(fit(xs) - target(xs))))
 
 
-def units_for(eps: float) -> int:
-    """Fewest units (up to 80) whose fit stays within eps of the target on the grid."""
-    return next(n for n in range(1, 81) if sigmoid_fit(n)[1] < eps)
-
-
 def kinked(k1: float, k2: float):
     """A schematic subject: flat, then rising, then bending over."""
     return lambda x: 0.15 + k1 * relu(x - 0.25) - k2 * relu(x - 0.65)
@@ -62,16 +64,23 @@ def inputs_icon(width: float = 1.5, height: float = 0.8, color=C_W) -> VGroup:
     return VGroup(base, stems, curve)
 
 
-def stage(icon: Mobject, label: str, x: float, y: float, size: float = 24) -> VGroup:
-    """An icon with its name underneath, centred on column x."""
+def stage(icon: Mobject, label: str, x: float, y: float, size: float = 24,
+          kind: str = "") -> VGroup:
+    """An icon with its name underneath, centred on column x. With `kind` the small
+    network or probe shape of the opening grid stands in front of the name. Returns
+    VGroup(icon, name) or VGroup(icon, name, shape)."""
     icon.move_to([x, y + 0.3, 0])
-    return VGroup(icon, T(label, size=size, color=C_DIM).move_to([x, y - 0.62, 0]))
+    name = T(label, size=size, color=C_DIM)
+    if not kind:
+        return VGroup(icon, name.move_to([x, y - 0.62, 0]))
+    tag = VGroup(mark(kind), name).arrange(RIGHT, buff=0.14).move_to([x, y - 0.62, 0])
+    return VGroup(icon, tag[1], tag[0])
 
 
 def chain(stages: VGroup, y: float) -> VGroup:
-    """Arrows joining neighbouring stages at the height of their icons."""
+    """Arrows joining the icons of neighbouring stages."""
     return VGroup(*[
-        flow_arrow([a.get_right()[0] + 0.1, y + 0.3, 0], [b.get_left()[0] - 0.1, y + 0.3, 0])
+        flow_arrow([a[0].get_right()[0] + 0.1, y + 0.3, 0], [b[0].get_left()[0] - 0.1, y + 0.3, 0])
         for a, b in itertools.pairwise(stages)
     ])
 
@@ -81,150 +90,223 @@ def recipe_row(xs=(-4.2, 0.0, 4.2), y: float = 0.0) -> VGroup:
     goal = mini_curve(target, 1.5, 0.8, y_range=(0, 1.1), stroke=3)
     cells = weight_cells((0.85, 0.3, 0.6, 0.15, 0.7, 0.45, 0.9, 0.25, 0.55, 0.35), cols=5)
     stages = VGroup(stage(goal, "target function", xs[0], y),
-                    stage(cells, "weights", xs[1], y),
+                    stage(cells, "weights", xs[1], y, kind="net"),
                     stage(inputs_icon(), "every input", xs[2], y))
     return VGroup(stages, chain(stages, y))
 
 
 class Main(NarratedScene):
+    section = "1"
+
     def construct(self):
-        self.cold_open()
-        self.chapter("1", "Introduction",
-                     sub="Lifting universal approximation one level higher")
-        self.classical()
+        self.grid()
         self.one_level_up()
         self.two_rows()
         self.capabilities()
 
-    # ---------------------------------------------------------------- the promise
-    def cold_open(self):
-        y = 0.4
-        spot = np.array([-2.3, y, 0])
-        net = net_icon((1, 5, 1), width=1.7, height=1.6).move_to([-5.3, y, 0])
-        goal = mini_curve(target, 2.8, 1.5, y_range=(0, 1.1), stroke=6).shift(spot)
-        made = mini_curve(sigmoid_fit(14)[0], 2.8, 1.5, y_range=(0, 1.1), color=C_W,
-                          stroke=3).shift(spot)
-        to_fn = flow_arrow(net.get_right(), [goal.get_left()[0], y, 0])
-        left_lab = lines(["a network", "imitating a function"], size=26)
-        left_lab.move_to([-3.6, -1.45, 0])
-        year = T("known since 1989", size=22, color=GREY_C).next_to(left_lab, DOWN, buff=0.22)
-        subj = net_icon((2, 3, 1), width=1.1, height=0.9, color=WHITE).move_to([1.6, y, 0])
-        dec = net_icon((3, 5, 3), width=1.8, height=1.6).move_to([3.95, y, 0])
-        out = net_icon((2, 3, 1), width=1.1, height=0.9, color=C_EDIT).move_to([6.3, y, 0])
-        arrows = VGroup(flow_arrow(subj.get_right(), dec.get_left()),
-                        flow_arrow(dec.get_right(), out.get_left()))
-        right_lab = lines(["a network", "writing other networks"], size=26)
-        right_lab.move_to([3.95, -1.45, 0])
-        mark = T("?", size=64, color=C_S).move_to([3.95, 2.05, 0])
-        divider = Line([0.35, 2.3, 0], [0.35, -2.3, 0], color=GREY_D, stroke_width=1.5)
+    # ------------------------------------------------------ Figure 1, cell by cell
+    def grid(self):
+        cells = [(0, 0), (1, 0), (0, 1), (1, 1)]
+        frames = {c: cell_frame(*c) for c in cells[:3]}
+        gap = gap_frame()
+        cols, rows = axis_labels()
+        head = {c: heading(*c) for c in cells[:3]}
+        head[1, 1] = heading(1, 1, color=C_W)
+        tl, bl, tr, br = function_cell(0), function_cell(1), probe_cell(0), probe_cell(1)
+        down = [analogy(0), analogy(1)]
+        maps = [corner_note(0), corner_note(1)]
+        ask = T("?", size=72, color=C_S).move_to(spot(1, 1))
 
+        def light(cell, color=WHITE):
+            return frames[cell].animate.set_stroke(color, 3)
+
+        def dim(cell):
+            return frames[cell].animate.set_stroke(GREY_D, 1.5)
+
+        def drop(source, shape):
+            """Bring in a shape as a copy of the one that stands above it, or beside it."""
+            return FadeTransform(source.copy(), shape)
+
+        def pulse(shape, factor=1.2):
+            return shape.animate(rate_func=there_and_back).scale(factor)
+
+        def thing(sq, source=None, run_time=0.9):
+            """The upper left corner of a square: the thing that is studied."""
+            enter = drop(source, sq.obj) if source is not None else FadeIn(sq.obj, scale=0.7)
+            self.play(enter, FadeIn(sq.words["obj"]), run_time=run_time)
+
+        def probes(sq, run_time=1.0):
+            self.play(LaggedStart(*[GrowArrow(a) for a in sq.fan], lag_ratio=0.3),
+                      FadeIn(sq.words["fan"]), run_time=run_time)
+
+        def reading(sq, source=None, run_time=0.9):
+            """Down the left side: what the probes read."""
+            enter = drop(source, sq.view) if source is not None else FadeIn(sq.view, scale=0.7)
+            bars = [FadeIn(sq.bars[0])] if sq.bars else []
+            self.play(GrowArrow(sq.down), enter, FadeIn(sq.words["down"]), *bars,
+                      run_time=run_time)
+
+        def direct(sq, source=None, run_time=1.0):
+            """Along the top: the map that goes straight to the target."""
+            enter = drop(source, sq.out) if source is not None else FadeIn(sq.out, scale=0.7)
+            self.play(Create(sq.top[0]), GrowArrow(sq.top[1]), enter, FadeIn(sq.words["top"]),
+                      FadeIn(sq.words["out"]), run_time=run_time)
+
+        def detour(sq, source=None, run_time=1.0):
+            """Along the bottom: what is made of the reading."""
+            enter = drop(source, sq.mid) if source is not None else FadeIn(sq.mid, scale=0.7)
+            extra = [FadeIn(sq.bars[1])] if sq.bars else []
+            if "mid" in sq.words:
+                extra.append(FadeIn(sq.words["mid"]))
+            self.play(GrowArrow(sq.across), enter, FadeIn(sq.words["across"]), *extra,
+                      run_time=run_time)
+
+        def close(sq, run_time=0.9):
+            """Back up the right side: the detour arrives at the target."""
+            self.play(GrowArrow(sq.up), FadeIn(sq.words["up"]), run_time=run_time)
+            self.play(pulse(sq.out, 1.25), pulse(sq.words["up"][0], 1.6), run_time=0.9)
+
+        big_uat = T("the universal approximation theorem", size=40).move_to([-2.6, -1.3, 0])
+        big_yon = T("the Yoneda lemma", size=40).move_to([3.0, 1.2, 0])
         with self.voice(
-            "A big enough neural network can imitate any continuous function. That has "
-            "been known since 1989. This video is about a newer question, one level up. "
-            "Can one network take in another network, and write out a new one, to order?"
+            "Maybe you have heard of the universal approximation theorem, from Cybenko "
+            "and Hornik in 1989. Or maybe of the Yoneda lemma, from category theory. "
+            "They sit in different parts of mathematics. Set them on one grid, and one "
+            "corner is left open. That corner is where this video is going."
         ) as v:
-            self.play(FadeIn(net), run_time=0.6)
-            self.play(GrowArrow(to_fn), Create(goal), run_time=1.0)
-            self.play(Create(made), FadeIn(left_lab), run_time=1.3)
-            v.until(0.3)
-            self.play(FadeIn(year), run_time=0.5)
-            v.until(0.5)
-            self.play(Create(divider), FadeIn(dec), run_time=0.8)
-            v.until(0.68)
-            self.play(FadeIn(subj), GrowArrow(arrows[0]), run_time=0.7)
-            self.play(GrowArrow(arrows[1]), FadeIn(out), FadeIn(right_lab), run_time=0.8)
-            self.play(FadeIn(mark, scale=1.5), run_time=0.5)
-        self.wipe()
-
-    # ------------------------------------------------------------- classical recap
-    def classical(self):
-        self.beat("the classical theorem")
-        ax = axes([0, 1, 0.5], [0, 1.2, 0.4], 7.4, 3.9, places=1, xplaces=1)
-        ax.move_to(LEFT * 2.3 + DOWN * 0.2)
-        curve = ax.plot(target, x_range=[0, 1, 0.005], color=WHITE, stroke_width=4)
-        plan = [(eps, units_for(eps)) for eps in TOLERANCES]
-
-        def tube(eps):
-            return band(ax, lambda x: target(x) - eps, lambda x: target(x) + eps, 0, 1,
-                        C_OK, 0.2).set_z_index(-1)
-
-        def fitted(n):
-            return ax.plot(sigmoid_fit(n)[0], x_range=[0, 1, 0.005], color=C_W,
-                           stroke_width=3.5)
-
-        def readout(eps, n):
-            tol = VGroup(T("allowed gap", size=24, color=C_DIM),
-                         M(f"{eps:g}", size=38, color=C_OK)).arrange(DOWN, buff=0.14)
-            units = VGroup(T("hidden units", size=24, color=C_DIM),
-                           M(str(n), size=38, color=C_W)).arrange(DOWN, buff=0.14)
-            return VGroup(tol, units).arrange(DOWN, buff=0.55).move_to(RIGHT * 5.0 + DOWN * 0.1)
-
-        eps, n = plan[0]
-        tb, fit, rd = tube(eps), fitted(n), readout(eps, n)
-        with self.voice(
-            "Start with the classical result. Pick any continuous curve on a bounded "
-            "range, and say how close you need to be."
-        ) as v:
-            self.play(Create(ax), run_time=1.0)
-            v.until(0.3)
-            self.play(Create(curve), run_time=1.6)
-            v.until(0.72)
-            self.play(FadeIn(tb), FadeIn(rd[0]), run_time=0.9)
-
-        with self.voice(
-            "Some network with one hidden layer stays inside that band everywhere. A "
-            "tighter band just takes more hidden units."
-        ) as v:
-            self.play(Create(fit), FadeIn(rd[1]), run_time=1.5)
-            xt = ValueTracker(0.0)
-            fit_fn = sigmoid_fit(n)[0]
-            scan = always_redraw(lambda: VGroup(
-                Line(ax.c2p(xt.get_value(), 0), ax.c2p(xt.get_value(), 1.2), color=WHITE,
-                     stroke_width=1.5, stroke_opacity=0.6),
-                Dot(ax.c2p(xt.get_value(), target(xt.get_value())), radius=0.07, color=WHITE),
-                Dot(ax.c2p(xt.get_value(), float(fit_fn(xt.get_value()))), radius=0.07,
-                    color=C_W),
-            ))
-            self.add(scan)
-            self.play(xt.animate.set_value(1.0), run_time=1.8, rate_func=linear)
-            scan.clear_updaters()
-            self.play(FadeOut(scan), run_time=0.3)
-            v.until(0.55)
-            for eps, n in plan[1:]:
-                new_rd = readout(eps, n)
-                self.play(Transform(tb, tube(eps)), Transform(fit, fitted(n)), FadeOut(rd),
-                          FadeIn(new_rd), run_time=1.2)
-                rd = new_rd
-                self.wait(0.4)
-
-        plot = VGroup(ax, curve, tb, fit)
-        row = recipe_row(y=-2.3)
-        name = T("the universal approximation theorem", size=34).move_to(UP * 3.0)
-        credit = T("Cybenko 1989; Hornik, Stinchcombe and White 1989", size=22, color=GREY_C)
-        credit.next_to(name, DOWN, buff=0.16)
-        with self.voice(
-            "This is the universal approximation theorem. Think of it as a recipe. A "
-            "target function goes in. A set of weights comes out. And those weights "
-            "answer for every input."
-        ) as v:
-            self.play(FadeOut(rd), plot.animate.scale(0.62).move_to(UP * 0.7),
-                      FadeIn(name), FadeIn(credit), run_time=1.2)
+            self.play(FadeIn(big_uat, shift=UP * 0.2), run_time=0.9)
             v.until(0.36)
-            self.play(FadeIn(row[0][0], shift=UP * 0.15),
-                      Indicate(curve, color=WHITE, scale_factor=1.04), run_time=0.9)
-            v.until(0.55)
-            self.play(GrowArrow(row[1][0]), FadeIn(row[0][1], shift=UP * 0.15),
-                      Indicate(fit, color=C_W, scale_factor=1.04), run_time=0.9)
-            v.until(0.75)
-            self.play(GrowArrow(row[1][1]), FadeIn(row[0][2], shift=UP * 0.15), run_time=0.9)
-        self.play(FadeOut(plot), FadeOut(name), FadeOut(credit),
-                  row.animate.scale(0.6).move_to(UP * 2.9), run_time=0.9)
-        self.strip = row
+            self.play(FadeIn(big_yon, shift=UP * 0.2), run_time=0.9)
+            v.until(0.64)
+            self.play(LaggedStart(*[FadeIn(frames[c]) for c in cells[:3]], lag_ratio=0.15),
+                      FadeIn(cols), FadeIn(rows),
+                      Transform(big_uat, head[1, 0][0]), Transform(big_yon, head[0, 1][0]),
+                      run_time=1.6)
+            v.until(0.8)
+            self.play(Create(gap), FadeIn(ask, scale=1.4), run_time=0.9)
+            self.open_header()
+        self.beat("Figure 1: functions and external probes")
+
+        with self.voice(
+            "Start at the top left, with the plainest thing in mathematics: a function. "
+            "In category theory it is an arrow, from one set to another. And the rule "
+            "that says where each input goes determines it completely."
+        ) as v:
+            self.play(light((0, 0)), FadeIn(head[0, 0]), run_time=0.7)
+            v.until(0.36)
+            self.play(FadeIn(tl.box, scale=0.7), run_time=0.7)
+            v.until(0.5)
+            self.play(FadeIn(tl.source, scale=0.7), Create(tl.stem), FadeIn(tl.words[0]),
+                      run_time=0.6)
+            self.play(GrowArrow(tl.tip), FadeIn(tl.target, scale=0.7), FadeIn(tl.words[2]),
+                      run_time=0.6)
+            v.until(0.76)
+            self.play(Write(tl.words[1]), run_time=0.9)
+
+        with self.voice(
+            "Now go down a row, from exact mathematics to neural networks. A neural "
+            "network is a function built from many adjustable numbers, called weights. "
+            "The universal approximation theorem says such a network can stand in for "
+            "that arrow. Pick any continuous function on the unit cube, and any "
+            "tolerance. A network with one hidden layer, made wide enough and given "
+            "the right weights, stays within that tolerance at every input."
+        ) as v:
+            self.play(dim((0, 0)), light((1, 0)), FadeIn(head[1, 0][1]), FadeIn(down[0]),
+                      run_time=0.8)
+            v.until(0.15)
+            self.play(drop(tl.source, bl.source), drop(tl.target, bl.target),
+                      drop(tl.stem, bl.stem), drop(tl.tip, bl.tip),
+                      FadeIn(bl.words[0]), FadeIn(bl.words[2]), run_time=0.9)
+            self.play(drop(tl.box, bl.box), run_time=1.0)
+            v.until(0.4)
+            self.play(pulse(bl.box), run_time=1.0)
+            v.until(0.84)
+            self.play(Write(bl.words[1]), run_time=0.9)
+
+        with self.voice(
+            "Back to the top row, and one step to the right. In the left column, the "
+            "function was the arrow. Here the thing you study sits still, and the "
+            "arrows come to it. That is the Yoneda lemma, from 1954. Take any object, "
+            "and never open it. Every arrow that arrives from outside is a probe of "
+            "it. Collect what all the probes see. Now take any quantity that is "
+            "defined on objects. You can read it off at the object directly, along "
+            "the top. Or you can take the detour, and work only from what the probes "
+            "see. The lemma says the two routes match, one to one. The square closes. "
+            "And two objects that every probe sees alike are isomorphic: the same for "
+            "every purpose."
+        ) as v:
+            self.play(dim((1, 0)), light((0, 1)), FadeIn(head[0, 1][1]), run_time=0.8)
+            v.until(0.08)
+            self.play(pulse(tl.box, 1.25), run_time=0.9)
+            v.until(0.16)
+            thing(tr)
+            v.until(0.21)
+            probes(tr)
+            v.until(0.4)
+            self.play(*[pulse(a, 1.15) for a in tr.fan], run_time=0.8)
+            v.until(0.47)
+            reading(tr)
+            v.until(0.56)
+            direct(tr)
+            self.play(FadeIn(maps[0]), run_time=0.5)
+            v.until(0.69)
+            detour(tr)
+            v.until(0.8)
+            close(tr)
+            v.until(0.9)
+            self.play(pulse(tr.view, 1.15), pulse(tr.obj, 1.15), run_time=1.0)
+
+        with self.voice(
+            "That leaves the corner below it: the same square for neural networks, "
+            "with two probes in place of all of them. This paper proves a first case, "
+            "for two small families of networks. Each network in a family is fixed by "
+            "two numbers. Send in two probe inputs, and the two answers are exactly "
+            "those numbers. You never look at its weights. Now fix a target map, which "
+            "sends each network of the family to another one. For any tolerance, one "
+            "fixed network, the decoder, reads the two answers and writes weights. "
+            "And the network with those weights stays within tolerance of the target, "
+            "for every subject and every input. The square closes, approximately. It "
+            "is a meta universal approximation theorem."
+        ) as v:
+            self.play(dim((0, 1)), gap.animate.set_stroke(C_S, 4),
+                      Indicate(ask, color=C_S, scale_factor=1.3), run_time=0.9)
+            v.until(0.06)
+            frames[1, 1] = cell_frame(1, 1, color=C_W, stroke=3)
+            self.play(FadeOut(ask), FadeOut(gap), FadeIn(frames[1, 1]), FadeIn(down[1]),
+                      run_time=0.8)
+            v.until(0.17)
+            self.play(FadeIn(head[1, 1][1]), run_time=0.6)
+            v.until(0.26)
+            thing(br, bl.box, run_time=1.0)
+            v.until(0.35)
+            probes(br)
+            v.until(0.4)
+            reading(br, tr.view)
+            v.until(0.46)
+            self.play(pulse(br.obj), run_time=0.9)
+            v.until(0.52)
+            direct(br, br.obj)
+            self.play(FadeIn(maps[1]), run_time=0.5)
+            v.until(0.65)
+            detour(br, tr.mid)
+            v.until(0.78)
+            close(br)
+            v.until(0.94)
+            self.play(Write(head[1, 1][0]), run_time=1.2)
+        self.wait(0.6)
+
+        # The lower row stays. The classical cell becomes a strip at the top, and the
+        # square of the paper's cell opens up into one row that fills the frame.
+        strip = function_cell(1, x=0.0, y=3.0)
+        opened = opened_row(Y_STAGE)
+        self.wipe(*bl.parts(), *br.shapes(), run_time=0.8)
+        self.play(*bl.morph(strip), *br.morph(opened), run_time=1.3)
+        self.strip, self.opened = strip, opened
 
     # ---------------------------------------------------------------- one level up
     def one_level_up(self):
         self.beat("one level higher")
-        y0 = -0.55
+        y0, st = Y_STAGE, self.opened
         f, g = kinked(0.9, 0.7), kinked(1.5, 0.7)
         yr, pw, ph = (0.0, 1.25), 2.0, 1.1
 
@@ -266,39 +348,45 @@ class Main(NarratedScene):
         req.move_to([0.35, y0 + 2.05, 0])
         cells = weight_cells((0.85, 0.3, 0.6, 0.15, 0.7)).move_to([2.75, y0, 0])
         cells_lab = T("weights", size=20, color=C_DIM).next_to(cells, DOWN, buff=0.14)
-        a_in = flow_arrow(subj_card[0].get_right(), dec_box.get_left())
+        a_see = flow_arrow(subj_card[0].get_right(), st.view.get_left())
+        a_in = flow_arrow(st.view.get_right(), dec_box.get_left())
         a_req = flow_arrow(req.get_bottom(), dec_box.get_top(), color=C_EDIT)
+        a_far = flow_arrow(dec_box.get_right(), recv_card[0].get_left())
         a_w = flow_arrow(dec_box.get_right(), cells.get_left())
         a_out = flow_arrow(cells.get_right(), recv_card[0].get_left())
 
         with self.voice(
-            "That recipe hands back weights for one function. Now raise it one level. "
+            "The classical recipe hands back weights for one function. Now raise it one level. "
             "Let a whole network be the thing you start from, and a new network be the "
             "thing you ask for."
         ) as v:
-            self.play(Indicate(self.strip[0][1], color=C_W, scale_factor=1.25), run_time=1.3)
-            v.until(0.3)
-            self.play(FadeIn(subj_card), run_time=0.8)
+            self.play(self.strip.box.animate(rate_func=there_and_back).scale(1.3), run_time=1.3)
+            v.until(0.44)
+            self.play(FadeTransform(st.obj, subj_card), ReplacementTransform(st.down, a_see),
+                      run_time=0.9)
             self.play(Create(subj), run_time=0.9)
-            v.until(0.7)
-            self.play(FadeIn(recv_card[0]), FadeIn(recv_card[1]), FadeIn(recv_card[3]),
-                      Create(goal), FadeIn(wanted), run_time=1.2)
+            v.until(0.74)
+            shell = VGroup(recv_card[0], recv_card[1], recv_card[3])
+            self.play(FadeTransform(st.out, shell), ReplacementTransform(st.up, a_far),
+                      run_time=1.0)
+            self.play(Create(goal), FadeIn(wanted), run_time=0.8)
 
         with self.voice(
             "Picture a second network, a decoder, standing in between. It looks at the "
             "subject, takes a request, and writes out the weights of a new network."
         ) as v:
             v.until(0.1)
-            self.play(FadeIn(dec, scale=0.9), run_time=0.9)
+            self.play(FadeTransform(st.mid, dec), ReplacementTransform(st.across, a_in),
+                      run_time=1.1)
             v.until(0.42)
-            self.play(GrowArrow(a_in), run_time=0.7)
+            self.play(Indicate(a_see, color=WHITE, scale_factor=1.15),
+                      Indicate(a_in, color=WHITE, scale_factor=1.15), run_time=0.8)
             v.until(0.56)
             self.play(FadeIn(req, shift=DOWN * 0.2), GrowArrow(a_req), run_time=0.7)
             v.until(0.7)
-            self.play(GrowArrow(a_w),
-                      LaggedStart(*[FadeIn(c, shift=RIGHT * 0.15) for c in cells],
-                                  lag_ratio=0.15), FadeIn(cells_lab), run_time=1.0)
-            self.play(GrowArrow(a_out), FadeIn(recv_card[2]), Create(made), run_time=1.1)
+            self.play(FadeIn(cells, scale=0.7), FadeIn(cells_lab),
+                      ReplacementTransform(a_far, a_w), GrowArrow(a_out), run_time=1.0)
+            self.play(FadeIn(recv_card[2]), Create(made), run_time=1.1)
 
         with self.voice(
             "And it does not look at the subject's weights. It sends in a few fixed test "
@@ -310,9 +398,9 @@ class Main(NarratedScene):
                                     for s, d in zip(stems, dots)], lag_ratio=0.35),
                       run_time=1.5)
             v.until(0.72)
-            self.play(FadeIn(read, scale=0.9), run_time=0.8)
+            self.play(FadeTransform(st.view, read), run_time=0.8)
             self.play(Indicate(bars, color=C_S, scale_factor=1.15), run_time=0.9)
-        self.wipe(self.strip)
+        self.wipe(*self.strip.parts())
 
     # ------------------------------------------------- the recipe, wrapped once more
     def two_rows(self):
@@ -329,7 +417,7 @@ class Main(NarratedScene):
         rng = np.random.default_rng(4)
         dec_cells = weight_cells(rng.uniform(0.15, 0.95, 15), cols=5)
         outer = VGroup(stage(op_icon, "target operation", xs[0], y2),
-                       stage(dec_cells, "decoder weights", xs[1], y2))
+                       stage(dec_cells, "decoder weights", xs[1], y2, kind="net"))
         wide = card(7.3, 2.9, color=C_W, stroke=2).move_to([xs[2], y2 - 0.1, 0])
         wide_lab = T("for every subject and every request", size=22, color=C_W)
         wide_lab.move_to(wide.get_top() + DOWN * 0.32)
@@ -341,9 +429,9 @@ class Main(NarratedScene):
         ])
         y_in = y2 - 0.4
         inner = VGroup(
-            stage(probe_icon, "probe readings", xs[2] - 2.35, y_in, size=20),
+            stage(probe_icon, "probe readings", xs[2] - 2.35, y_in, size=20, kind="probe"),
             stage(weight_cells((0.85, 0.3, 0.6, 0.15, 0.7), cols=5), "new weights", xs[2],
-                  y_in, size=20),
+                  y_in, size=20, kind="net"),
             stage(inputs_icon(1.3, 0.7), "every input", xs[2] + 2.35, y_in, size=20),
         )
         inner_arrows = chain(inner, y_in)
@@ -352,12 +440,16 @@ class Main(NarratedScene):
                           [wide.get_left()[0], y2 + 0.3, 0])
         title = T("A Meta Universal Approximation Theorem", size=40).move_to(DOWN * 3.4)
 
+        strip = self.strip
         with self.voice(
             "That gives the classical recipe, wrapped in one more layer. A target "
             "operation goes in. One set of decoder weights comes out. Those serve every "
             "subject and every request. And the weights they write serve every input."
         ) as v:
-            self.play(Transform(self.strip, row1), FadeIn(tag1), run_time=1.3)
+            rest = [m for m in strip.parts() if m is not strip.box]
+            self.play(FadeTransform(strip.box, row1[0][1][2]), *[FadeOut(m) for m in rest],
+                      *[FadeIn(VGroup(s[0], s[1])) for s in row1[0]],
+                      *[GrowArrow(a) for a in row1[1]], FadeIn(tag1), run_time=1.3)
             v.until(0.25)
             self.play(FadeIn(tag2), FadeIn(outer[0], shift=UP * 0.15), run_time=0.8)
             v.until(0.42)
@@ -367,9 +459,9 @@ class Main(NarratedScene):
                       run_time=1.0)
             v.until(0.8)
             self.play(GrowArrow(inner_arrows[0]),
-                      TransformFromCopy(self.strip[0][1], inner[1]), run_time=1.0)
+                      TransformFromCopy(row1[0][1], inner[1]), run_time=1.0)
             self.play(GrowArrow(inner_arrows[1]),
-                      TransformFromCopy(self.strip[0][2], inner[2]), run_time=1.0)
+                      TransformFromCopy(row1[0][2], inner[2]), run_time=1.0)
 
         with self.voice(
             "The paper behind this video proves that this can be done. It is a theorem "
@@ -455,15 +547,20 @@ class Main(NarratedScene):
             v.until(0.76)
             self.play(FadeIn(edit, shift=UP * 0.15), run_time=0.9)
 
-        yes = T("what it can do", size=32, color=C_OK).move_to([-2.6, -2.45, 0])
-        no = T("the laws it obeys", size=32, color=C_S).move_to([2.9, -2.45, 0])
+        self.beat("the sections of the paper")
+        order = list(SECTIONS)
+        tiles = chapter_map("1", y=-0.1)
         with self.voice(
-            "The rest of this video takes those one at a time, following the paper "
-            "section by section: first what becomes possible, then the laws it obeys."
+            "The rest of this video follows the paper, section by section. Section two: "
+            "observing a model from the outside. Section three: the theorem. Section "
+            "four: its operating laws. And section five: the earlier work it builds on."
         ) as v:
-            v.until(0.62)
-            self.play(FadeIn(yes, shift=UP * 0.1), run_time=0.7)
-            v.until(0.82)
-            self.play(FadeIn(no, shift=UP * 0.1), run_time=0.7)
-        self.wait(0.3)
-        self.wipe(run_time=0.9)
+            self.play(FadeOut(compare), FadeOut(generate), FadeOut(edit),
+                      FadeIn(tiles, scale=1.12), run_time=1.0)
+            for frac, major in ((0.3, "2"), (0.52, "3"), (0.66, "4"), (0.82, "5")):
+                v.until(frac)
+                k = order.index(major)
+                self.play(Transform(tiles[k], map_tile(major, "on").move_to(tiles[k])),
+                          run_time=0.5)
+        self.wait(0.4)
+        self.leave()

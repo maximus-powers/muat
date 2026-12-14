@@ -26,9 +26,12 @@ def square_gap(m: int) -> float:
 
 
 class Main(NarratedScene):
+    section = "3"
+
     def construct(self):
-        self.chapter("3", "Constructive weight synthesis",
-                     sub="A meta universal approximation theorem")
+        self.enter_section(
+            "Section three: constructive weight synthesis. The readings are in hand. "
+            "Can a decoder turn them into weights?", after="2")
         self.family()
         self.bending()
         self.statement()
@@ -430,4 +433,4 @@ class Main(NarratedScene):
             v.until(0.22)
             self.play(FadeIn(rows[2], shift=LEFT * 0.15), run_time=0.8)
         self.wait(0.3)
-        self.wipe(run_time=0.9)
+        self.leave()

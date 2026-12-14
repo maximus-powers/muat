@@ -27,9 +27,10 @@ def target_v(t: float) -> float:
 
 
 class Main(NarratedScene):
+    section = "4.3"
+
     def construct(self):
-        self.chapter("4.3", "Sharp obstructions and necessity of the hypotheses",
-                     parent="4\\ \\ $\\cdot$\\ \\ Operating laws")
+        self.next_subsection("Still in section four, one part is left.")
         self.obstacles()
 
     def panel(self, k: int, title: str, floor: str) -> VGroup:
@@ -145,4 +146,4 @@ class Main(NarratedScene):
             v.until(0.72)
             self.play(FadeIn(misses), FadeIn(frames[2][2], shift=UP * 0.1), run_time=0.8)
         self.wait(0.5)
-        self.wipe(run_time=0.9)
+        self.leave()

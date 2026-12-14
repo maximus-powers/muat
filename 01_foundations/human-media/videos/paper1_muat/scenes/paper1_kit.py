@@ -4,6 +4,11 @@
 A scene is paced by its narration. `NarratedScene.voice` speaks one line, and the
 animations inside the `with` block play while it is spoken. The maths lives in
 `paper1_math.py`.
+
+The film is grouped the way the paper is. Each of the five sections has an accent
+colour and a background tint of its own, a chapter map opens it, and a running header
+names it for as long as it lasts. Subsections of one section share all three, and the
+header only moves on to the next chip.
 """
 import contextlib
 import json
@@ -28,6 +33,30 @@ C_BAD = RED_C       # error and failure
 C_DIM = GREY_B      # secondary text
 C_ALT = PURPLE_B    # a second candidate
 C_EDIT = ORANGE     # the request and the edited target
+
+# The sections of the paper: short title and subsections.
+SECTIONS = {
+    "1": ("Introduction", ()),
+    "2": ("Observing a model from the outside",
+          (("2.1", "Why raw weights mislead"), ("2.2", "What external probes can see"))),
+    "3": ("Constructive weight synthesis", ()),
+    "4": ("Operating laws",
+          (("4.1", "Quantization and protected sequential edits"),
+           ("4.2", "Behavioral complexity, subspaces, and scaling ratios"),
+           ("4.3", "Sharp obstructions and necessity of the hypotheses"))),
+    "5": ("Related literature and outlook", ()),
+}
+MAP_TITLE = {
+    "1": ("Introduction",),
+    "2": ("Observing a model", "from the outside"),
+    "3": ("Constructive", "weight synthesis"),
+    "4": ("Operating laws",),
+    "5": ("Related literature", "and outlook"),
+}
+# Chrome only: the header, the chapter map and the background. Pale on purpose, so
+# that the colours above keep their meaning.
+ACCENT = {"1": "#9db7d5", "2": "#b9a7e0", "3": "#86cfc4", "4": "#e0b98a", "5": "#a8d19a"}
+ROOM = {"1": BG, "2": "#110f1a", "3": "#0b1415", "4": "#16110d", "5": "#0e140f"}
 
 
 def T(s: str, size: float = 34, color=WHITE, **kw) -> Tex:
@@ -121,12 +150,19 @@ class _Line:
 
 
 class NarratedScene(Scene):
-    """A Scene whose pacing is driven by spoken narration."""
+    """A Scene whose pacing is driven by spoken narration. `section` is the number of
+    the paper's section or subsection that the part covers."""
 
     voice_name = os.environ.get("MUAT_VOICE", "zac")
+    section = "1"
+
+    @property
+    def major(self) -> str:
+        return self.section.split(".")[0]
 
     def setup(self):
         super().setup()
+        self.camera.background_color = ROOM[self.major]
         self._cues: list[dict] = []
         self._marks: list[float] = []
         self._beats: list[dict] = []
@@ -150,48 +186,147 @@ class NarratedScene(Scene):
         self._marks.append(self.now() - 0.05)
 
     def wipe(self, *keep: Mobject, run_time: float = 0.7) -> None:
-        """Fade everything out except `keep` and the chapter mark."""
+        """Clear the stage inside a section: everything drifts out except `keep`, the
+        running header and the statement label."""
         stay = [*keep, *self._keep, *([self._beat] if self._beat is not None else [])]
+        self._clear(stay, run_time, lambda m: FadeOut(m, shift=LEFT * 0.25))
+
+    def _clear(self, stay: list, run_time: float, how) -> None:
         gone = [m for m in self.mobjects if not any(m is k for k in stay)]
         for m in gone:
             for sub in m.get_family():
                 sub.clear_updaters()
         if gone:
-            self.play(*[FadeOut(m) for m in gone], run_time=run_time)
+            self.play(*[how(m) for m in gone], run_time=run_time)
 
-    def chapter(self, number: str, title: str, parent: str = "", sub: str = "",
-                hold: float = 1.3, mark_width: float = 6.0) -> None:
-        """Chapter card carrying the paper's section number and title. `parent` names
-        the enclosing section above the title and `sub` adds a line below it. The
-        title then shrinks into a mark in the top left corner."""
-        big = T(f"{number}\\ \\ $\\cdot$\\ \\ {title}", size=50)
-        if big.width > 12.4:
-            big.scale_to_fit_width(12.4)
-        extra = VGroup()
-        if parent:
-            extra.add(T(parent, size=30, color=C_DIM).next_to(big, UP, buff=0.45))
-        if sub:
-            extra.add(T(sub, size=32, color=C_DIM).next_to(big, DOWN, buff=0.4))
-        self.play(FadeIn(big, shift=UP * 0.2), FadeIn(extra), run_time=0.7)
-        self.wait(hold)
-        self._marks.append(self.now() - 0.05)
-        small = big.copy().scale(0.48).set_color(C_DIM)
-        if small.width > mark_width:
-            small.scale_to_fit_width(mark_width)
-        small.to_corner(UL, buff=0.3)
-        self.play(Transform(big, small), FadeOut(extra), run_time=0.8)
-        self._keep.append(big)
+    # ------------------------------------------------------------ section grouping
+    def header(self, active: str = "") -> list[VMobject]:
+        """The running header: the section in its accent colour and, for a section
+        with subsections, one chip each. The chip of `active` carries its title."""
+        title, subs = SECTIONS[self.major]
+        accent = ACCENT[self.major]
+        tick = Rectangle(width=0.06, height=0.3, stroke_width=0, fill_color=accent,
+                         fill_opacity=1.0)
+        name = T(f"{self.major}\\ \\ $\\cdot$\\ \\ {title}", size=22, color=accent)
+        head = VGroup(tick, name).arrange(RIGHT, buff=0.16).to_corner(UL, buff=0.26)
+        if not subs:
+            return [head]
+        codes = [code for code, _ in subs]
+        chips = VGroup()
+        for code, sub in subs:
+            on = code == active
+            done = bool(active) and codes.index(code) < codes.index(active)
+            lab = T(f"{code}\\ \\ {sub}" if on else code, size=20,
+                    color=WHITE if on else (accent if done else GREY_C))
+            box = RoundedRectangle(width=lab.width + 0.3, height=0.32, corner_radius=0.09,
+                                   stroke_color=accent if on else GREY_D, stroke_width=1.5,
+                                   fill_color=accent,
+                                   fill_opacity=0.22 if on else (0.08 if done else 0.0))
+            chips.add(VGroup(box, lab.move_to(box)))
+        chips.arrange(RIGHT, buff=0.12).next_to(head, RIGHT, buff=0.26)
+        return [head, chips]
+
+    def _chip(self) -> VMobject:
+        """The chip of this part's subsection in the header on screen."""
+        codes = [code for code, _ in SECTIONS[self.major][1]]
+        return self._keep[-1][codes.index(self.section)]
+
+    def _subsection_card(self) -> Tex:
+        name = dict(SECTIONS[self.major][1])[self.section]
+        big = T(f"{self.section}\\ \\ $\\cdot$\\ \\ {name}", size=46)
+        if big.width > 12.2:
+            big.scale_to_fit_width(12.2)
+        return big
+
+    def open_header(self, run_time: float = 0.8) -> None:
+        """Bring in the running header without a chapter map."""
+        self._keep = self.header(self.section if "." in self.section else "")
+        self.play(*[FadeIn(m) for m in self._keep], run_time=run_time)
+
+    def enter_section(self, line: str = "", after: str = "", hold: float = 1.0) -> None:
+        """Open a section of the paper. The chapter map appears with this section lit
+        and `line` is spoken over it. Its tile then becomes the running header. `after`
+        names the section the film comes from, whose background fades into this one."""
+        order = list(SECTIONS)
+        tiles = chapter_map(self.major)
+        mine = tiles[order.index(self.major)]
+        veil = []
+        if after:
+            veil = [Rectangle(width=config.frame_width + 1, height=config.frame_height + 1,
+                              stroke_width=0, fill_color=ROOM[after],
+                              fill_opacity=1.0).set_z_index(-100)]
+            self.add(*veil)
+        self.play(FadeIn(tiles, scale=1.12), *[FadeOut(v) for v in veil], run_time=0.9)
+        if line:
+            with self.voice(line, pad=0.25):
+                self.play(mine.animate.scale(1.06), run_time=0.8)
+        else:
+            self.wait(hold)
+            self._marks.append(self.now() - 0.05)
+        rest = [t for t in tiles if t is not mine]
+        self.play(*[FadeOut(t) for t in rest], mine.animate.scale(1.3).move_to(ORIGIN),
+                  run_time=0.7)
+        self.wait(0.35)
+        self._keep = self.header(self.section if "." in self.section else "")
+        self.play(FadeOut(mine, target_position=self._keep[0].get_center(), scale=0.2),
+                  *[FadeIn(m) for m in self._keep], run_time=0.8)
+        if "." in self.section:
+            big = self._subsection_card()
+            self.play(FadeIn(big, shift=UP * 0.2), run_time=0.6)
+            self.wait(hold)
+            self._marks.append(self.now() - 0.05)
+            self.play(FadeOut(big, target_position=self._chip().get_center(), scale=0.3),
+                      run_time=0.7)
+
+    def next_subsection(self, line: str = "", hold: float = 1.0) -> None:
+        """Move on inside the same section. The header is on screen from the part
+        before. Its chips step to this subsection while `line` is spoken."""
+        codes = [code for code, _ in SECTIONS[self.major][1]]
+        before = self.header(codes[codes.index(self.section) - 1])
+        self._keep = self.header(self.section)
+        self.add(before[0], before[1])
+        self.wait(0.2)
+        big = self._subsection_card()
+        step = [FadeOut(before[1]), FadeIn(self._keep[1]), FadeIn(big, shift=LEFT * 0.4)]
+        if line:
+            with self.voice(line, pad=0.25):
+                self.play(*step, run_time=0.9)
+        else:
+            self.play(*step, run_time=0.9)
+            self.wait(hold)
+            self._marks.append(self.now() - 0.05)
+        self.remove(before[0])
+        self.add(self._keep[0])
+        self.play(FadeOut(big, target_position=self._chip().get_center(), scale=0.3),
+                  run_time=0.7)
+
+    def leave(self, stay: bool = False, run_time: float = 0.9) -> None:
+        """End a part. With `stay` the running header remains, because the next part
+        is a subsection of the same section. Otherwise everything recedes, as if the
+        view pulled back to the chapter map."""
+        self._beat = None
+        if stay:
+            self._clear(list(self._keep), run_time, lambda m: FadeOut(m, shift=LEFT * 0.25))
+        else:
+            self._clear([], run_time,
+                        lambda m: FadeOut(m, target_position=0.85 * m.get_center(), scale=0.85))
+        self.wait(0.25)
 
     def beat(self, name: str, plain: str = "") -> None:
         """Name the paragraph or statement of the paper that is now on screen. The
-        name sits beside the chapter mark and goes into the section breakdown, where
-        `plain` replaces a name that contains TeX."""
-        label = VGroup(M(r"\triangleright", size=22, color=C_S), T(name, size=22, color=C_DIM))
+        name sits at the end of the running header and goes into the section
+        breakdown, where `plain` replaces a name that contains TeX."""
+        accent = ACCENT[self.major]
+        label = VGroup(M(r"\triangleright", size=22, color=accent),
+                       T(name, size=22, color=C_DIM))
         label.arrange(RIGHT, buff=0.14)
         if self._keep:
             label.next_to(self._keep[-1], RIGHT, buff=0.3)
+            room = config.frame_width / 2 - 0.26 - label.get_left()[0]
+            if label.width > room:
+                label.scale(max(0.78, room / label.width), about_edge=LEFT)
         else:
-            label.to_corner(UL, buff=0.3)
+            label.to_corner(UL, buff=0.26)
         self._beats.append({"t": self.now(), "name": plain or name})
         old, self._beat = self._beat, label
         self.play(FadeIn(label), *([FadeOut(old)] if old is not None else []), run_time=0.3)
@@ -203,6 +338,40 @@ class NarratedScene(Scene):
                 json.dump({"cues": self._cues, "marks": self._marks,
                            "beats": self._beats}, f)
         super().tear_down()
+
+
+# ------------------------------------------------------------------------ chapter map
+
+
+def map_tile(major: str, state: str) -> VGroup:
+    """One tile of the chapter map: the section number, its title and a pip for each
+    subsection. `state` is "on", "done" or "next"."""
+    accent, on, done = ACCENT[major], state == "on", state == "done"
+    box = RoundedRectangle(width=2.5, height=2.7, corner_radius=0.14,
+                           stroke_color=accent if on else GREY_D,
+                           stroke_width=2.5 if on else 1.5,
+                           fill_color=accent if on or done else PANEL,
+                           fill_opacity=0.16 if on else (0.06 if done else 1.0))
+    number = T(major, size=46, color=accent if on or done else GREY_B)
+    number.set_opacity(1.0 if on else 0.6).move_to(box.get_top() + DOWN * 0.55)
+    title = lines(MAP_TITLE[major], size=22, color=WHITE if on else GREY_B, buff=0.08)
+    title.move_to(box.get_center() + DOWN * 0.15)
+    tile = VGroup(box, number, title)
+    subs = SECTIONS[major][1]
+    if subs:
+        pips = VGroup(*[T(code, size=18, color=accent if on else GREY_C) for code, _ in subs])
+        tile.add(pips.arrange(RIGHT, buff=0.22).move_to(box.get_bottom() + UP * 0.38))
+    return tile
+
+
+def chapter_map(active: str, y: float = 0.1) -> VGroup:
+    """The five sections of the paper side by side. Sections before `active` are
+    marked as done, `active` is lit in its accent, later ones wait."""
+    order = list(SECTIONS)
+    at = order.index(active)
+    tiles = VGroup(*[map_tile(m, "on" if k == at else ("done" if k < at else "next"))
+                     for k, m in enumerate(order)])
+    return tiles.arrange(RIGHT, buff=0.2).move_to([0, y, 0])
 
 
 # ---------------------------------------------------------------------------- drawing

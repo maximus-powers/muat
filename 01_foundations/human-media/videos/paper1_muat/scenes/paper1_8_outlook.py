@@ -27,8 +27,11 @@ GROUPS = (
 
 
 class Main(NarratedScene):
+    section = "5"
+
     def construct(self):
-        self.chapter("5", "Related literature and outlook")
+        self.enter_section("Section five, the last: the earlier work, and the outlook.",
+                           after="4")
         self.lineage()
         self.recap()
         self.credits()
@@ -190,5 +193,4 @@ class Main(NarratedScene):
             self.play(Indicate(title, color=C_S, scale_factor=1.04), run_time=1.6)
         self.wait(2.5)
         self._marks.append(self.now() - 0.05)
-        self.wipe(run_time=1.2)
-        self.wait(0.3)
+        self.leave(run_time=1.2)

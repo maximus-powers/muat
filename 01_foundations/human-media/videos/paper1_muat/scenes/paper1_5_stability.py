@@ -26,9 +26,12 @@ def turned_probe(degrees: float) -> np.ndarray:
 
 
 class Main(NarratedScene):
+    section = "4.1"
+
     def construct(self):
-        self.chapter("4.1", "Quantization and protected sequential edits",
-                     parent="4\\ \\ $\\cdot$\\ \\ Operating laws")
+        self.enter_section(
+            "Section four: the operating laws, in three parts. Protecting what a model "
+            "already does. Scale. And the conditions of the theorem itself.", after="3")
         self.promise()
         self.grid()
         self.one_cell()
@@ -45,8 +48,8 @@ class Main(NarratedScene):
                            height=0.8)).arrange(RIGHT, buff=0.6).move_to([0, -1.3, 0])
         with self.voice(
             "Now the third capability: changing a model while protecting what it "
-            "already does. The theorem showed that it can be done. This section gives "
-            "the laws for doing it in practice, and there are two."
+            "already does. The theorem showed that it can be done. Doing it in "
+            "practice comes with two laws."
         ) as v:
             self.play(FadeIn(goal[0], shift=UP * 0.12), run_time=0.8)
             v.until(0.2)
@@ -373,4 +376,4 @@ class Main(NarratedScene):
         for m in (picture, tracer, u_lab, edit_lab):
             m.clear_updaters()
         self.wait(0.3)
-        self.wipe(run_time=0.9)
+        self.leave(stay=True)

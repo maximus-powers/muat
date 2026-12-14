@@ -1,4 +1,4 @@
-"""Section 2.2: why raw weights mislead.
+"""Section 2.1: why raw weights mislead.
 
 Source: the subsection "Why Raw Weights Mislead". Proposition (ordering a pair): the
 two orderings of the exact bilinear rows realize the same function, and their entrywise
@@ -58,9 +58,13 @@ def array_rows(lasts, center) -> VGroup:
 
 
 class Main(NarratedScene):
+    section = "2.1"
+
     def construct(self):
-        self.chapter("2.2", "Why raw weights mislead",
-                     parent="2\\ \\ $\\cdot$\\ \\ Observing a model from the outside")
+        self.enter_section(
+            "Section two: observing a model from the outside. It has two halves. First "
+            "the problem: why raw weights mislead. Then the way out: what external "
+            "probes can see.", after="1")
         self.swap()
         self.average()
         self.rescale()
@@ -115,9 +119,9 @@ class Main(NarratedScene):
         reads.next_to(same, DOWN, buff=0.2)
 
         with self.voice(
-            "There is another reason to work from behavior. Raw weights are a poor "
-            "description of what a network does. Swap two hidden units, and the weight "
-            "array changes."
+            "Why not hand the decoder the subject's weights directly? Because raw "
+            "weights are a poor description of what a network does. Swap two hidden "
+            "units, and the weight array changes."
         ) as v:
             v.until(0.12)
             self.play(FadeIn(ends), FadeIn(end_labs), FadeIn(hid["A"]), FadeIn(hid["B"]),
@@ -493,4 +497,4 @@ class Main(NarratedScene):
             v.until(0.5)
             self.play(FadeIn(write, shift=UP * 0.15), run_time=0.9)
         self.wait(0.3)
-        self.wipe(run_time=0.9)
+        self.leave(stay=True)

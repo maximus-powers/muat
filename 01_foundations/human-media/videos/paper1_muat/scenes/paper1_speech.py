@@ -25,7 +25,9 @@ ORPHEUS_SAY: list[tuple[str, str]] = [
     (r"\bLawvere\b", "Law-veer"),
 ]
 # How Whisper writes a name it does not know when the name is said correctly.
-HEARD_AS = {"yonada": "yoneda", "lavere": "lawvere"}
+HEARD_AS = {"yonada": "yoneda", "lavere": "lawvere", "laavere": "lawvere",
+            "sibenko": "cybenko", "cibenko": "cybenko", "hornick": "hornik",
+            "kaylee": "cayley"}
 
 
 def is_kokoro(voice: str) -> bool:
@@ -44,16 +46,21 @@ def cache_key(text: str, voice: str, speed: float = 1.0) -> str:
     return hashlib.sha1(f"{voice}|{speed}|{spoken(text, voice)}".encode()).hexdigest()[:20]
 
 
+SPOKEN_BY = ("voice", "enter_section", "next_subsection")
+
+
 def narration(source: str) -> list[str]:
-    """Every line a scene file passes to `voice(...)`, in source order."""
+    """Every line a scene file has spoken, in source order: the first argument of
+    `voice(...)` and of the two section openers, which speak the line they are given."""
     found = []
     for node in ast.walk(ast.parse(source)):
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                and node.func.attr == "voice" and node.args):
+                and node.func.attr in SPOKEN_BY and node.args):
             arg = node.args[0]
             if not (isinstance(arg, ast.Constant) and isinstance(arg.value, str)):
                 raise ValueError(f"line {node.lineno}: narration must be a string literal")
-            found.append((node.lineno, node.col_offset, arg.value))
+            if arg.value:
+                found.append((node.lineno, node.col_offset, arg.value))
     return [text for _, _, text in sorted(found)]
 
 

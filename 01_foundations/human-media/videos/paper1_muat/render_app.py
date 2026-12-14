@@ -8,7 +8,7 @@ Volume; the scenes are then timed to those recordings and mixed with ffmpeg.
 
 Usage (from the directory containing this file):
     modal run render_app.py --selfcheck
-    modal run render_app.py --parts paper1_2_probes --quality l
+    modal run render_app.py --parts paper1_2_weights --quality l
     modal run render_app.py --quality h --fetch --check
     modal run render_app.py --say "One line to audition.|And a second one."
 
@@ -44,8 +44,8 @@ SPEECH_CPU = 16
 # title used for the chapter list.
 PARTS = (
     ("paper1_1_idea", "1", "Introduction: lifting universal approximation one level higher"),
-    ("paper1_2_probes", "2.1", "What external probes can see"),
-    ("paper1_3_weights", "2.2", "Why raw weights mislead"),
+    ("paper1_2_weights", "2.1", "Why raw weights mislead"),
+    ("paper1_3_probes", "2.2", "What external probes can see"),
     ("paper1_4_theorem", "3",
      "Constructive weight synthesis: a meta universal approximation theorem"),
     ("paper1_5_stability", "4.1", "Quantization and protected sequential edits"),

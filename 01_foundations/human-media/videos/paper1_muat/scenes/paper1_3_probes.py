@@ -1,4 +1,4 @@
-"""Section 2.1: what external probes can see.
+"""Section 2.2: what external probes can see.
 
 Source: the subsection "What External Probes Can See". The paragraph "From all
 observations to a finite panel": Cayley, Yoneda and Lawvere each identify a thing by
@@ -27,9 +27,12 @@ def probes_for(n: int) -> np.ndarray:
 
 
 class Main(NarratedScene):
+    section = "2.2"
+
     def construct(self):
-        self.chapter("2.1", "What external probes can see",
-                     parent="2\\ \\ $\\cdot$\\ \\ Observing a model from the outside")
+        self.next_subsection(
+            "That was the first half of section two: raw weights mislead. Now the "
+            "second half, the way out: what external probes can see.")
         self.coverage()
         self.unseen_point()
         self.one_line()
@@ -50,19 +53,15 @@ class Main(NarratedScene):
             cards.add(VGroup(box, name, body))
 
         with self.voice(
-            "Knowing a thing by how it responds is an old idea in mathematics, and a "
-            "deep one. In 1854, Cayley showed that an element of a group is known by "
-            "how it acts. A century later, Yoneda showed the same for any mathematical "
-            "object: it is known by how everything else maps into it. And Lawvere "
-            "carried the idea over to distances."
+            "Recall the Yoneda lemma from the opening grid: an object is known by "
+            "every map into it. Cayley saw the same thing for groups in 1854, and "
+            "Lawvere carried it over to distances in 1973. But all three use every "
+            "possible probe."
         ) as v:
             self.play(FadeIn(head, shift=UP * 0.12), run_time=0.8)
-            v.until(0.27)
-            self.play(FadeIn(cards[0], shift=UP * 0.12), run_time=0.8)
-            v.until(0.52)
-            self.play(FadeIn(cards[1], shift=UP * 0.12), run_time=0.8)
-            v.until(0.86)
-            self.play(FadeIn(cards[2], shift=UP * 0.12), run_time=0.8)
+            v.until(0.3)
+            self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in cards],
+                                  lag_ratio=0.4), run_time=1.8)
 
         y, reach = -1.55, 2.6
         axis = Line([-5.2, y, 0], [5.2, y, 0], color=C_DIM, stroke_width=2)
@@ -104,7 +103,7 @@ class Main(NarratedScene):
             v.until(0.64)
             self.play(GrowFromCenter(span), FadeIn(span_lab), run_time=0.9)
         self.wait(0.4)
-        self.wipe(run_time=0.9)
+        self.leave()
 
     # -------------------------------------------------------------------- coverage
     def coverage(self):
@@ -153,9 +152,9 @@ class Main(NarratedScene):
                         legend_row("h", "farthest gap to a probe", 1.35),
                         legend_row("e", "error in a reading", 0.7))
         with self.voice(
-            "First, reading. Can you know a model purely by how it responds, without "
-            "ever opening it up? The decoder never sees the subject itself. It sees a "
-            "handful of readings. How much do they pin down?"
+            "Can you know a model purely by how it responds, without ever opening it "
+            "up? The decoder never sees the subject itself. It sees a handful of "
+            "readings. How much do they pin down?"
         ) as v:
             v.until(0.08)
             self.play(Create(ax), FadeIn(x_lab), run_time=0.9)
