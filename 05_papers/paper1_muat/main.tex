@@ -183,14 +183,20 @@ depends only on \(v\).
 
 \section{Constructive Weight Synthesis: A Meta Universal Approximation Theorem}
 One fixed decoder per family can synthesize the requested function from
-two evaluations. Theorem~\ref{thm:main} describes the lower right of Figure~\ref{fig:lift}. Following
-the probe route through \(H_m\) yields receiving weights whose realization
-agrees with the direct target to within \(\varepsilon\), uniformly for a
-sufficiently fine common mesh. This is the finite-probe analytic analogue
-of the upper square, where evaluation at the identity gives an exact
-bijection. With exact probes, choosing \(q=u\) for each subject makes the
-target the subject itself. Corollary~\ref{cor:uniform} then gives uniform
-approximation of the identity on each family.
+two evaluations. In Figure~\ref{fig:lift} the Yoneda square closes by
+evaluation at the identity. Its finite-probe analogue closes to within
+\(\varepsilon\): Theorem~\ref{thm:main} bounds the realized error of
+\(H_m\) uniformly on each family. With exact probes and \(q=u\) for each
+subject, Corollary~\ref{cor:uniform} gives uniform approximation of the
+identity on that family.
+
+ReLU gives \(H_m\) closed-form weights and explicit \(O(m^{-2})\) error
+constants verified in Lean~4. The exact receiving weights vary continuously
+on the compact probe and request box \(I^3\), so classical
+approximation~\cite{cybenko,hornik,leshno} gives arbitrarily accurate
+decoders with biases and any continuous nonpolynomial activation (including
+sigmoids, \(\tanh\), GELU and SiLU), coordinatewise in weights and hence
+uniformly in behavior by continuity of the receiver on compact sets.
 \paragraph{The spline construction.}\label{sec:constructive}
 A direct realization of the requested weights involves a quotient in the first
 family and a product in the second. Both can be approximated with the same
