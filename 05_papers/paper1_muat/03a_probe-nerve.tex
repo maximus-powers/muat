@@ -1,0 +1,33 @@
+\paragraph{Restriction of the external view.}
+Let \(J:\mathcal P\to\mathcal C\) be a functor between locally small
+categories. The restricted Yoneda functor, or \emph{nerve} of these probes,
+sends \(A\) to the presheaf
+\[
+ N_J(A)(P)=\mathcal C(JP,A).
+\]
+In the notation of Figure~\ref{fig:lift}, \(N_J=J^*\circ y\), where
+\(J^*F=F\circ J^{\mathrm{op}}\).
+Restricting a natural transformation \(\alpha:yA\to F\) takes its component at \(JP\).
+For a morphism \(g:A\to B\), the component of \(N_J(g)\) takes a probe
+arrow \(h:JP\to A\) to \(g\circ h\). Thus \(N_J\) is faithful exactly when the objects
+\(JP\) jointly separate parallel arrows of \(\mathcal C\): for parallel
+\(g,g'\), equality \(g\circ h=g'\circ h\) for every such \(h\) implies \(g=g'\). With all probes, evaluation at \(\mathrm{id}_A\)
+is a bijection natural in both \(A\) and \(F\). The full Yoneda embedding
+is fully faithful, so an isomorphism \(yA\cong yB\) gives
+\(A\cong B\) \cite{yoneda}.
+
+For labels \(t(A)\) in a fixed set \(V\), a decoder
+on the attained profiles with \(D(N_J(A))=t(A)\) exists uniquely if and
+only if equal profiles give equal labels. If profiles are supplied up to
+natural isomorphism, the corresponding condition is equality of labels
+for naturally isomorphic profiles. In each case the proof assigns to a
+profile the label of any representative. Constancy makes the choice
+independent of the representative, and every attained profile has one.
+
+For a realization \(R:\Theta\to V^X\), the same descent principle says
+that a map on weights factors uniquely through the behavioral quotient
+precisely when it is constant on the fibers of \(R\). Two weights have
+the same class exactly when their outputs agree at every \(x\in X\).
+Thus every readout \(S\circ R\) and every target \(T_q\circ R\) descends.
+Descent gives a well-defined target on classes; continuity and uniform
+approximation require the analytic hypotheses of Section~3.

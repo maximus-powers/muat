@@ -5,10 +5,10 @@ import Mathlib.Tactic
 namespace Muat.ClassicalGeometry
 
 /-- On a compact uniform family, a finite panel tests closeness at any prescribed scale. -/
-theorem compact_family_finite_panel {K : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
-    (F : Set C(K, ℝ)) (hF : IsCompact F) {η : ℝ} (hη : 0 < η) :
+theorem compact_metric_family_finite_panel {K E : Type*} [PseudoMetricSpace E] [MetricSpace K] [CompactSpace K] [Nonempty K]
+    (F : Set C(K, E)) (hF : IsCompact F) {η : ℝ} (hη : 0 < η) :
     ∃ P : Finset K, ∃ δ : ℝ, 0 < δ ∧ ∀ f g : F,
-      (∀ p ∈ P, |f.val p - g.val p| < δ) → dist f.val g.val < η := by
+      (∀ p ∈ P, dist (f.val p) (g.val p) < δ) → dist f.val g.val < η := by
   classical
   letI : CompactSpace F := isCompact_iff_compactSpace.mp hF
   have hc : Continuous (fun t : F × K => t.1.val t.2) :=
@@ -26,10 +26,16 @@ theorem compact_family_finite_panel {K : Type*} [MetricSpace K] [CompactSpace K]
   have close (a : F) : dist (a.val x) (a.val p) < η / 4 :=
     hu (a := (a,x)) (b := (a,p)) (by simpa [Prod.dist_eq] using And.intro hr hxp)
   have hm := h p (hA.mem_toFinset.mpr hp)
-  rw [← Real.dist_eq] at hm
   have ht := dist_triangle (f.val x) (f.val p) (g.val x)
   have ht' := dist_triangle (f.val p) (g.val p) (g.val x)
   rw [dist_comm (g.val p) (g.val x)] at ht'
   linarith [close f, close g]
+
+/-- On a compact uniform family, a finite panel tests closeness at any prescribed scale. -/
+theorem compact_family_finite_panel {K : Type*} [MetricSpace K] [CompactSpace K] [Nonempty K]
+    (F : Set C(K, ℝ)) (hF : IsCompact F) {η : ℝ} (hη : 0 < η) :
+    ∃ P : Finset K, ∃ δ : ℝ, 0 < δ ∧ ∀ f g : F,
+      (∀ p ∈ P, |f.val p - g.val p| < δ) → dist f.val g.val < η := by
+  simpa only [Real.dist_eq] using compact_metric_family_finite_panel F hF hη
 
 end Muat.ClassicalGeometry

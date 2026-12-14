@@ -34,7 +34,8 @@ private theorem finite_heads_of_dense_span {E : Type*} [NormedAddCommGroup E] [N
     exact equiv.symm.sum_comp (fun i : a.support => a i.val • (i.val : E))
   rwa [expansion, dist_comm]
 
-private theorem basisHead_stable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- Uniform coefficient errors propagate through a fixed linear head. -/
+theorem basisHead_stable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [Fintype ι] (b : ι → E) (u v : ι → ℝ) :
     dist (basisHead b u) (basisHead b v) ≤ dist u v * ∑ i, ‖b i‖ := by
   rw [dist_eq_norm, basisHead, basisHead, ← Finset.sum_sub_distrib, Finset.mul_sum]
@@ -100,9 +101,9 @@ private theorem convex_head_error {E ι : Type*} [NormedAddCommGroup E] [NormedS
 
 /-- Tensor the partitions on readings and requests. Each pair of centers
 contributes one local dictionary to the common finite receiver. -/
-private theorem blend_finite_heads {J Y Q E : Type*} [PseudoMetricSpace Y] [CompactSpace Y]
+theorem blend_finite_heads {J Y Q E : Type*} [PseudoMetricSpace Y] [CompactSpace Y]
     [PseudoMetricSpace Q] [CompactSpace Q]
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {B : Set E} (dense : DenseBasisHeads B)
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {B : Set E} (dense : Dense (Submodule.span ℝ B : Set E))
     (read : J → Y × Q) (onto : Function.Surjective read) (T : J → E)
     {r e : ℝ} (hr : 0 < r) (he : 0 < e)
     (near : ∀ a b, dist (read a) (read b) < r → dist (T a) (T b) ≤ e) :
@@ -122,7 +123,7 @@ private theorem blend_finite_heads {J Y Q E : Type*} [PseudoMetricSpace Y] [Comp
     rw [Prod.dist_eq, max_lt_iff]
     exact ⟨ρnear _ _ (left_ne_zero_of_mul hi), κnear _ _ (right_ne_zero_of_mul hi)⟩
   choose center hcenter using (fun i : s × t => onto (i.1.val, i.2.val))
-  choose n b a happ using (fun i : s × t => dense (T (center i)) e he)
+  choose n b a happ using (fun i : s × t => finite_heads_of_dense_span dense (T (center i)) e he)
   let Γ := (i : s × t) × Fin (n i)
   let equiv := Fintype.equivFin Γ
   let basis (k : Fin (Fintype.card Γ)) := b (equiv.symm k).1 (equiv.symm k).2
@@ -190,7 +191,7 @@ theorem general_compact_muat {K Q : Type*} [MetricSpace K] [CompactSpace K] [Non
     rw [← Real.dist_eq]
     exact (dist_le_pi_dist (panelReading P a.1) (panelReading P b.1) ⟨p, ph⟩).trans_lt
       (hd.1.trans_le (min_le_right ..))
-  obtain ⟨M, b, Φ, hΦ, blend⟩ := blend_finite_heads (finite_heads_of_dense_span dense) read onto T (lt_min hη hδ) he near
+  obtain ⟨M, b, Φ, hΦ, blend⟩ := blend_finite_heads dense read onto T (lt_min hη hδ) he near
   let basis := fun i => (b i : C(K, ℝ))
   have interp (j : F × Q) : dist (basisHead basis (Φ (read j))) (T j) ≤ ε/2 := by
     linarith only [blend j]
