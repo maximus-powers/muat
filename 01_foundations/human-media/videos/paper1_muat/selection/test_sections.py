@@ -46,6 +46,15 @@ class SectionTests(unittest.TestCase):
             self.assertEqual((out / "chapters.txt").read_text().count("[CHAPTER]"), 1)
             self.assertEqual(read_script((out / "SCRIPT.md").read_text(), 1), selected)
 
+    def test_double_digit_section_uses_its_own_lines(self) -> None:
+        source = HERE / "SCRIPT.md"
+        for section in (10, 11, 12):
+            selected = script_for(source, section)
+            turns = read_script(selected, section)
+            self.assertEqual(turns[0]["id"], f"{section}.01")
+            self.assertEqual({t["chapter"] for t in turns}, {section})
+            self.assertEqual(selected.count("## "), 1)
+
     def test_missing_section_aborts(self) -> None:
         with self.assertRaisesRegex(ValueError, "Missing section"):
             script_for(HERE / "SCRIPT.md", 99)

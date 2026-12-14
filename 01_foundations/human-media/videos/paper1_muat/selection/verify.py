@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from itertools import product
 import math
 import re
 import subprocess
@@ -85,13 +86,33 @@ def check_examples() -> None:
     for k in range(61):
         a = math.pi * k / 60
         assert math.isclose(math.cos(a) ** 2 + math.sin(a) ** 2, 1.0)
+    # A sum of 100 coordinates divided by ten, with coordinate probes only.
+    assert min(m for m in range(101) if math.sqrt((100 - m) / 100) <= 0.1) == 99
+
+    # For three lines, check all orientations and compare with a single pair.
+    def cost(angles: list[float]) -> float:
+        return min(
+            max(
+                (1 - signs[i] * signs[j] * math.cos(u - v)) / 2
+                for i, u in enumerate(angles)
+                for j, v in enumerate(angles)
+            )
+            for signs in product((-1, 1), repeat=len(angles))
+        )
+
+    angles = [0.0, math.pi / 3, 2 * math.pi / 3]
+    assert math.isclose(cost(angles[:2]), 0.25)
+    assert math.isclose(cost(angles), 0.75)
+    for i in range(31):
+        values = [math.cos(i * math.pi / 31 - a) ** 2 for a in angles]
+        assert math.isclose(sum(values) / len(values), 0.5)
     assert round(100 * (1 - 0.01) ** 100) == 37
     assert math.isclose((1 - 2 * 0.1) / 0.01, 80)
     assert 0.01 - 2 * 0.005 == 0
     assert math.isclose((1 - 2 * 0.1) / (0.11 - 2 * 0.005), 8)
     for low, high, expected in [(1.8, 2, 0.38), (1.5, 1.5, 0.15)]:
         assert math.isclose((2 * high - 1.8 * low) / 2, expected)
-    print("Circle, evaluation, probe and editing examples passed")
+    print("Circle, sizing, orientation, evaluation, probe and editing examples passed")
 
 
 if __name__ == "__main__":

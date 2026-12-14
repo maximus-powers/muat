@@ -1,33 +1,43 @@
 # From Observations to Weights
 
-*The Cost of Continuous Weight Selection* · MUAT Paper 1
+*A Meta Universal Approximation Theorem* · MUAT Paper 1
 
-[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6/05_papers/paper1_muat/main.pdf) · [Earlier full cut](https://github.com/maximus-powers/muat/tree/4e9d7847c96b10fc512e376ff50ae20d0abd6257/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
+[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/435f449361ee00db5235e3a883bc1c3b3d2ed4db/05_papers/paper1_muat/main.pdf) · [Previous introduction](https://github.com/maximus-powers/muat/tree/1eece8f0c645e7ed4624760d2710900d8cd772b9/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
 
 How many questions would you have to ask a neural network before you
 could build a working copy? Could editing it take fewer questions?
 
-The opening grid connects universal approximation and the Yoneda lemma.
-In the lower right, a hypernetwork reads the subject model's responses
-and generates weights for the output model. The two slopes illustrate
-how a request can change which probes matter. The half-turn then shows
-why even perfect observations can leave a continuous generator unable
-to choose a single weight vector. Orpheus **Zac** narrates the film.
+The opening grid connects universal approximation with the Yoneda lemma.
+A hypernetwork reads the subject model’s responses and writes the weights
+of the output model. The half-turn shows how this can fail even with
+perfect readings. Section 3 asks what an output architecture must allow
+for the readings to be the only limit. Sections 6 and 7 compute the cost
+of two particular constraints.
 
-## Review Section 1
+## Review by section
 
-This standalone cut runs 4 minutes 14 seconds. The timecodes for Sections
-2–9 in the script still refer to the previous full recording.
+The twelve chapters follow the paper in order. Orpheus **Zac** narrates
+the 20m 44s film. Times below give the nearest second.
 
-| Start | Topic |
-| --- | --- |
-| 00:00 | How many questions would it take to make a copy? |
-| 00:28 | The Meta Universal Approximation Theorem |
-| 00:40 | Functions and external probes |
-| 01:33 | Two independent slopes, two different requests |
-| 02:06 | A test before training |
-| 02:31 | What changes when we generate different weights? |
-| 02:47 | A half-turn on the unit circle |
+| Start | Section | Question to review |
+| --- | --- | --- |
+| 00:00 | 1. When can one network generate another? | Does the grid explain the question behind the half-turn? |
+| 04:14 | 2. Three errors for one task | Which constraint raises the error? |
+| 05:24 | 3. The finite mixture criterion | Why do finite lists suffice, and what does the sharp penalty compare? |
+| 07:49 | 4. When two tasks settle the question | What probe separation survives measurement noise? |
+| 09:14 | 5. When continuous weights cost nothing | When can we blend weights safely? |
+| 10:38 | 6. How many probes and weights? | Why might one code coordinate require 99 probes? |
+| 12:22 | 7. The exact cost of mixing squares | Why can three lines cost more than any pair alone? |
+| 14:07 | 8. The cost of generating a factor | How does the number of squared responses change the best error? |
+| 16:15 | 9. What an average can hide | How can a hundred tests miss the entire failure region? |
+| 17:43 | 10. A probe needed for copying can be discarded for editing | Which part of the answer does the edit supply? |
+| 19:12 | 11. Relation to earlier work and scope | Which conclusions use earlier results? |
+| 20:08 | 12. What a guarantee requires | What can we decide before training? |
+
+Section 3 compares infima. A single architecture must handle all mixtures
+of a given list at a given tolerance. The family may supply another
+architecture at a different tolerance. The film sketches arguments and
+examples. The manuscript gives the complete hypotheses and proofs.
 
 Open `animation.html` for the smaller review copy or `paper1_review.html`
 for the 1080p MP4 with captions. Tap a timestamp to play a line.
@@ -59,16 +69,18 @@ and the matching entry in `TURN_COUNTS`. Only Section 2 needs the paper
 figure, supplied as `figure.png` in its output directory or via an
 absolute `PAPER_PDF` environment variable.
 
-The private `paper1-film` volume contains the earlier recordings in
-`tts/selection-zac` and the selected opening takes in `tts/intro-probes`.
-Use a writable copy of the takes. Each file is keyed by voice and
+The private `paper1-film` volume holds the recordings for this cut in
+`tts/mixtures-435f449/takes.tar`. Extract into a writable directory. Each file is keyed by voice and
 pronunciation. An unchanged line reuses its existing audio.
 
 ```bash
 section=1
 takes="$PWD/out/takes"
 mkdir -p "$takes"
-cp /vol/tts/intro-probes/* "$takes/"
+tar -xf /vol/tts/mixtures-435f449/takes.tar -C "$takes"
+paper=435f449361ee00db5235e3a883bc1c3b3d2ed4db
+git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
+export PAPER_PDF="$PWD/out/manuscript.pdf"
 # For an edit with new words, first generate the missing recordings.
 # python selection/record.py "$MODEL" "$takes" --section "$section"
 PREVIEW_ONLY=1 bash selection/section.sh "$section" "$takes" out/sections
@@ -101,18 +113,18 @@ comes from the revision shown above.
 
 ```bash
 mkdir -p out/full
-cp /vol/tts/selection-zac/* "$takes/"
-cp /vol/tts/intro-probes/* "$takes/"
-paper=ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6
-git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
-python selection/figure.py out/manuscript.pdf out/full/figure.png
+python selection/figure.py "$PAPER_PDF" out/full/figure.png
 python selection/narrate.py "$takes" --out out/full
+ffmpeg -y -i out/full/narration.wav -c:a aac -b:a 54k -ar 24000 -ac 1 -movflags +faststart out/full/voice.m4a
+node selection/package.cjs out/full --animated
+node selection/test_review.cjs out/full/animation.html
 bash selection/encode.sh "$PWD/out/full"
 python selection/verify.py out/full
 node selection/package.cjs out/full
 python selection/sections.py out/full
 ```
 
+The private review copies for this revision are under `out/mixtures-435f449/`.
 The prior full MP4 and per-section players remain in
 `out/selection-zac/` on the volume. The eight-section film with
 the original grid is in `out/h_reworded/`.

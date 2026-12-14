@@ -439,6 +439,546 @@ const film = (() => {
         : "Best worst-case error can only increase as requirements tighten.",
     );
   }
+  // All coordinates in this triangle are barycentric. The same three
+  // proportions set both the marker location and the plotted function.
+  const V = [
+    [108, 514],
+    [570, 514],
+    [339, 212],
+  ];
+  const blend = (pts, q) => pts[0].map((_, j) => q.reduce((a, v, i) => a + v * pts[i][j], 0));
+  const pointOn = (a, b, f) => a.map((v, i) => mix(v, b[i], f));
+  const seg = (a, b, c, w = 3, dash = "") => line(a[0], a[1], b[0], b[1], c, w, dash);
+  function triangle(q) {
+    for (let i = 0; i < 3; i++) {
+      for (let j = 1; j <= 4; j++)
+        seg(pointOn(V[i], V[(i + 1) % 3], j / 5), pointOn(V[i], V[(i + 2) % 3], j / 5), grid, 1);
+      seg(V[i], V[(i + 1) % 3], dim, 2);
+    }
+    const xy = blend(V, q);
+    V.forEach(([x, y], i) => {
+      dot(x, y, 9, color[i]);
+      eq(x, y + (i === 2 ? -22 : 48), ["A", "B", "C"][i], color[i], 28, "middle");
+    });
+    dot(...xy, 15, ink, bg, 3);
+    dot(...xy, 6, ink);
+  }
+  function mixtures() {
+    const a = [1, 0, 0],
+      b = [0, 1, 0],
+      c = [0, 0, 1],
+      mid = [0.5, 0.5, 0],
+      inside = [0.2, 0.3, 0.5];
+    const travel = (frames, f = p) => {
+      const s = clamp(f) * (frames.length - 1),
+        j = min(frames.length - 2, Math.floor(s));
+      return pointOn(frames[j], frames[j + 1], ease(s - j));
+    };
+    if (k <= 5 || k === 8 || k === 13 || k === 14 || k === 15) {
+      const q =
+        k === 1
+          ? travel([a, mid, inside])
+          : k === 2
+            ? travel([inside, [0.5, 0.3, 0.2], inside])
+            : k === 3
+              ? travel([a, a, mid, mid, inside, inside])
+              : k === 4
+                ? inside
+                : travel([inside, a, c, b, inside]);
+      title(
+        k === 1
+          ? "When are the readings the only limit?"
+          : k === 8
+            ? "The converse is a mixture problem"
+            : k === 13 || k === 14
+              ? "What if mixtures cost us something?"
+              : k === 15
+                ? "One way to pass every mixture test"
+                : "A whole family of requests in one triangle",
+      );
+      triangle(q);
+      if (k === 13 || k === 14) {
+        column(662, 246, "Free predictor", "Choose any blend", gold, 31);
+        column(662, 374, "Continuous hypernetwork", "Return weights", green, 31);
+        group(k === 14 ? ease(p * 4) : 0, () => eq(662, 549, "max penalty = μ(b)", ink, 36));
+        note(
+          k === 13
+            ? "Fix the list of behaviors. Allow both rules to see the same reading."
+            : "The mixture task itself attains the largest penalty for this list.",
+          gold,
+        );
+        return;
+      }
+      if (k === 15) {
+        q.forEach((v, i) => {
+          const y = 247 + i * 125;
+          rect(672, y - 37, 130, 72, "#192c3c", 11);
+          eq(737, y + 10, ["A(x)", "B(x)", "C(x)"][i], color[i], 29, "middle");
+          line(803, y, 1038, y, color[i], 2 + v * 4);
+          eq(914, y - 15, Math.round(v * 100) + "%", color[i], 23, "middle");
+          line(1038, y, 1093, 372, color[i], 2);
+        });
+        dot(1093, 372, 35, ink, bg);
+        eq(1093, 383, "Σ", ink, 32, "middle");
+        note("One fixed bank of networks. Generate just the final coefficients.");
+        return;
+      }
+      const fs = [(x) => 0.85 * sin(PI * x), (x) => 0.74 * cos(1.46 * PI * x), (x) => 1.4 * x * x - 0.6];
+      const coord = (x, h) => [914 + x * 241, 402 - h * 105];
+      label(669, 227, "Proportions", dim);
+      q.forEach((v, i) => {
+        eq(675 + i * 181, 282, "ABC"[i] + " " + Math.round(v * 100) + "%", color[i], 25);
+      });
+      line(653, 402, 1175, 402, grid);
+      fs.forEach((f, i) => group(0.42, () => curve((x) => coord(x, f(x)), -1, 1, color[i], 2.6)));
+      curve(
+        (x) =>
+          coord(
+            x,
+            fs.reduce((s, f, i) => s + q[i] * f(x), 0),
+          ),
+        -1,
+        1,
+        ink,
+        5,
+      );
+      text(915, 564, "Requested behavior", 24, ink, "middle");
+      note(
+        {
+          1: "What would the output architecture have to guarantee?",
+          2: "Each point specifies a different request.",
+          3: "A corner, an edge and an interior point.",
+          4: "Mix the answers at each input. Then look for weights.",
+          5: "One continuous rule must work on the entire triangle.",
+          8: "The proportions determine the target exactly.",
+        }[k],
+      );
+      return;
+    }
+    if (k === 6 || k === 7) {
+      title("The Meta Universal Approximation Theorem");
+      label(90, 212, "For every finite list and every positive tolerance", gold);
+      text(90, 268, "One architecture can generate all its mixtures continuously.", 34, ink, "start", 700);
+      group(k === 7 ? ease(p * 4) : 0.17, () => {
+        eq(640, 354, "⇕", blue, 62, "middle");
+        label(90, 430, "For every compact problem with continuous readings and targets", green);
+        text(90, 486, "The best weight generator matches the information limit.", 34, ink, "start", 700);
+        eq(640, 558, "selection  =  observation", green, 32, "middle");
+      });
+      note(
+        k === 6
+          ? "The architecture may change with the list and tolerance."
+          : "Compare infima. Neural hypernetworks need to approximate the continuous maps.",
+      );
+      return;
+    }
+    if (k <= 12) {
+      title(
+        k < 11 ? "One answer can work for nearby readings" : "Blend answers where the neighborhoods overlap",
+      );
+      const y = 399,
+        centers = [235, 620, 1005],
+        wid = 275;
+      const x =
+        k === 9
+          ? 235
+          : k === 10
+            ? 235 + 140 * ease(p)
+            : k === 11
+              ? mix(235, 805, ease(p))
+              : mix(805, 1100, ease(p));
+      const weights = centers.map((z) => max(0, 1 - abs(x - z) / wid)),
+        sum = weights.reduce((a, b) => a + b);
+      for (let i = 0; i < 3; i++) {
+        const cx = centers[i],
+          left = max(77, cx - wid),
+          right = min(1204, cx + wid);
+        const show =
+          k === 9 ? 0 : k === 10 ? (i === 0 ? ease(p * 4) : 0) : k === 11 ? ease((p - i * 0.12) * 5) : 1;
+        group(show, () => {
+          curve((v) => [v, y - 123 * max(0, 1 - abs(v - cx) / wid)], left, right, color[i], 4);
+          line(left, y + 25 + i * 18, right, y + 25 + i * 18, color[i], 6);
+        });
+        group(k < 11 && i !== 0 ? 0.12 : k === 11 && i > 0 ? show : 1, () => {
+          text(cx, 229, "Answer " + "ABC"[i], 29, color[i], "middle", 700);
+          if (k >= 11) eq(cx, 539, Math.round((100 * weights[i]) / sum) + "%", color[i], 32, "middle");
+        });
+      }
+      line(77, y, 1204, y, dim);
+      line(x, 242, x, 473, ink, 2, "4 6");
+      dot(x, y, 8, ink);
+      note(
+        [
+          "Choose answers with a little slack in the tolerance.",
+          "The same choice stays good in an open neighborhood.",
+          "Only the answers valid at this reading receive positive weight.",
+          "Continuous proportions go in. Weights for the output model come out.",
+        ][k - 9],
+      );
+      return;
+    }
+    title(k === 16 ? "Would testing every pair suffice?" : "A loop that a square root cannot close");
+    const X = 324,
+      Y = 383,
+      R = 168,
+      xx = 943;
+    ring(X, Y, R);
+    ring(xx, Y, R);
+    const pts = [0, 1, 2].map((i) => [X + R * cos((2 * i * PI) / 3), Y - R * sin((2 * i * PI) / 3)]);
+    pts.forEach((pt, i) => {
+      seg(pt, pts[(i + 1) % 3], k === 16 && i > 0 ? grid : blue, 3);
+      dot(...pt, 7, blue);
+    });
+    if (k === 16) {
+      const z = pointOn(pts[0], pts[1], ease(p)),
+        w = (z[0] - X) / R,
+        v = (Y - z[1]) / R;
+      dot(...z, 9, ink);
+      unit(xx, Y, R * Math.sqrt(Math.hypot(w, v)), Math.atan2(v, w) / 2, gold);
+      eq(637, 368, "z = w²", ink, 30, "middle");
+    } else {
+      const fraction = k === 17 ? ease(p) * 0.42 : 0.42 + 0.58 * ease(p / 0.77),
+        arc = 2 * PI * fraction;
+      curve((a) => [X + 0.5 * R * cos(a), Y - 0.5 * R * sin(a)], 0, arc, green, 4);
+      curve((a) => [xx + 0.7071 * R * cos(a), Y - 0.7071 * R * sin(a)], 0, arc / 2, gold, 4);
+      dot(X + 0.5 * R * cos(arc), Y - 0.5 * R * sin(arc), 9, green);
+      dot(xx + 0.7071 * R, Y, 8, dim, bg);
+      unit(xx, Y, R / sqrt(2), arc / 2, gold);
+      eq(635, 365, "z = w²", ink, 31, "middle");
+      if (k === 18) group(ease((p - 0.68) * 6), () => eq(635, 434, "μ = ½", green, 34, "middle"));
+    }
+    label(X, 579, "Desired value  z", blue, "middle");
+    label(xx, 579, "One root  w", gold, "middle");
+    note(
+      k === 16
+        ? "Every segment admits a continuous choice."
+        : k === 17
+          ? "Take the circle of radius ½ inside the triangle."
+          : "An error below ½ would require a continuous choice all the way around.",
+    );
+  }
+  function sizing() {
+    if (k <= 7) {
+      title(
+        k === 1
+          ? "Two budgets, one accuracy goal"
+          : k < 4
+            ? "All task information passes through the code"
+            : "Three limits. The largest one decides.",
+      );
+      const blocks = [
+        ["Subject", "u"],
+        ["Readings", "Au"],
+        ["Code", "H(Au)"],
+        ["Output", "R(H(Au))"],
+      ];
+      blocks.forEach(([s, v], i) => {
+        const x = 74 + i * 295,
+          cc = [ink, gold, blue, green][i];
+        label(x + 111, 219, s, cc, "middle");
+        rect(x, 239, 222, 76, "#1c2b3b", 10);
+        eq(x + 111, 288, v, cc, 29, "middle");
+        if (i < 3) arrow(x + 233, 277, x + 281, 277, dim, 3);
+      });
+      if (k <= 3) {
+        column(116, 417, "Target", "Bu", gold, 40);
+        column(460, 417, "Input constraint", "‖u‖ ≤ 1", blue, 40);
+        column(857, 417, "Allowed outputs", "V", green, 40);
+        note(
+          [
+            "How many readings? How many generated coordinates?",
+            "Worst Euclidean distance over the entire unit ball.",
+            "The output map gets the code and no other task information.",
+          ][k - 1],
+        );
+        return;
+      }
+      const labs = ["Unseen by probes", "Outside output span", "Beyond code size"];
+      const vals = ["‖B on ker A‖", "‖(I − Π)B‖", "σᵣ₊₁(B)"];
+      for (let i = 0; i < 3; i++) {
+        const x = 232 + i * 404;
+        group(i <= k - 4 ? 1 : 0.15, () => {
+          label(x, 418, labs[i], color[i], "middle");
+          eq(x, 493, vals[i], ink, 34, "middle");
+          line(x - 121, 530, x + 121, 530, color[i], 4);
+        });
+      }
+      note(
+        [
+          "Opposite unseen inputs produce the same readings.",
+          "Some targets extend beyond what any output can express.",
+          "A continuous code of size r must lose at least the next singular value.",
+          "Theorem 2    ·    A linear rule attains the largest of the three bounds.",
+        ][k - 4],
+        k === 7 ? gold : ink,
+      );
+      return;
+    }
+    if (k <= 10) {
+      title("How many probes for a single sum?");
+      const n =
+        k === 8
+          ? 0
+          : k === 9
+            ? Math.round(75 * ease((p - 0.32) / 0.58))
+            : Math.round(75 + 24 * ease(p / 0.76));
+      for (let i = 0; i < 100; i++) {
+        const x = 117 + (i % 10) * 36,
+          y = 204 + Math.floor(i / 10) * 36;
+        rect(x, y, 27, 27, k === 8 ? blue : i < n ? green : grid, 5);
+      }
+      label(607, 221, "Target", gold);
+      eq(607, 287, "(u₁ + ⋯ + u₁₀₀) / 10", ink, 38);
+      label(607, 369, k === 8 ? "One direct measurement" : n + " observed coordinates", green);
+      eq(607, 437, k === 8 ? "Error = 0" : "√(1 − " + n + " / 100)", ink, 40);
+      if (k !== 8) eq(607, 521, "= " + num(sqrt(1 - n / 100)), n === 99 ? green : orange, 40);
+      note(
+        k === 8
+          ? "The output needs one number."
+          : k === 9
+            ? "Measuring an individual coordinate reveals just one term."
+            : "A tolerance of 0.1 requires 99 coordinate probes.",
+        k === 10 ? green : ink,
+      );
+      return;
+    }
+    title(
+      k === 11
+        ? "Can one number encode a triangle?"
+        : k === 12
+          ? "Two different blends, one answer"
+          : "The cost of one missing coordinate",
+    );
+    const corners = [
+        [112, 514],
+        [697, 514],
+        [310, 233],
+      ],
+      foot = [310, 514],
+      mid = [310, 373.5];
+    const height = k === 11 ? 0 : k === 12 ? ease(p / 0.54) : 1;
+    const collapse = k === 13 ? ease((p - 0.4) / 0.5) : k === 14 ? 1 : 0;
+    for (let i = 0; i < 3; i++) {
+      seg(corners[i], corners[(i + 1) % 3], dim, 2);
+      dot(...corners[i], 8, color[i]);
+      eq(corners[i][0], corners[i][1] + (i === 2 ? -20 : 44), "ABC"[i], color[i], 25, "middle");
+    }
+    if (k === 11) {
+      const q = [0.4 + 0.25 * sin(p * PI * 2), 0.29],
+        xy = blend(corners, [...q, 1 - q[0] - q[1]]);
+      dot(...xy, 10, ink);
+      arrow(743, 373, 864, 373, dim);
+      line(913, 373, 1150, 373, blue, 5);
+      dot(913 + 237 * q[0], 373, 9, ink);
+      label(1030, 304, "One coordinate", blue, "middle");
+    } else {
+      seg(corners[2], pointOn(corners[2], foot, height), gold, 4, "7 6");
+      group(height, () => {
+        dot(...foot, 9, gold);
+        line(foot[0] + 7, foot[1] - 18, foot[0] + 19, foot[1] - 18, dim);
+        line(foot[0] + 19, foot[1] - 18, foot[0] + 19, foot[1] - 6, dim);
+        column(798, 263, "One vertex", "C", green, 34);
+        column(798, 392, "Opposite edge", "A and B", gold, 34);
+      });
+      group(collapse, () => {
+        line(112, mid[1], 697, mid[1], blue, 4);
+        for (const pt of [...corners, foot]) {
+          const end = pointOn(pt, [pt[0], mid[1]], collapse);
+          seg(pt, end, blue, 2, "4 5");
+          dot(...end, 8, ink);
+        }
+        label(525, 354, "Halfway", blue, "middle");
+      });
+    }
+    note(
+      [
+        "Known mixture proportions. One continuous coordinate. A freely chosen readout.",
+        "Some vertex and some point on the opposite edge must have the same code.",
+        "Minimum worst error = half the shortest altitude.",
+        "Corollary 3    ·    m items, m − 2 coordinates, identifiable proportions.",
+      ][k - 11],
+    );
+  }
+  function squares() {
+    const a = PI / 3,
+      x = 337,
+      y = 380,
+      r = 166;
+    if (k === 13) {
+      title("A finite list approaches the half-turn");
+      const n = [3, 4, 6, 10, 18, 36][Math.min(5, Math.floor(p * 6))];
+      ring(x, y, r);
+      for (let i = 0; i < n; i++) {
+        const angle = ((i - (n - 1) / 2) * PI) / n;
+        axis(x, y, r, angle, grid);
+        unit(x, y, r, angle, gold);
+      }
+      column(700, 254, "Equally spaced lines", "m = " + n, gold, 37);
+      label(700, 415, "Worst list of length m", green);
+      eq(700, 485, "cos²(π / 2m)  ≈  " + (cos(PI / (2 * n)) ** 2).toFixed(3), ink, 37);
+      note("Corollary 4    ·    Every finite list costs less than one. The limit is one.");
+      return;
+    }
+    if (k === 2) {
+      title("One square for a blend of three squares");
+      const q = [0.35 + 0.24 * cos(2 * PI * p), 0.29 + 0.12 * sin(2 * PI * p)];
+      q.push(1 - q[0] - q[1]);
+      triangle(q);
+      label(668, 244, "Requested behavior", gold);
+      q.forEach((v, i) =>
+        eq(
+          675,
+          296 + i * 51,
+          (i === 0 ? "   " : "+ ") + v.toFixed(2) + " × " + "ABC"[i] + "(x)",
+          color[i],
+          31,
+        ),
+      );
+      column(675, 491, "Output model", "(w · x)²", ink, 37);
+      note("The proportions are known exactly. The output gets a single weight vector.");
+      return;
+    }
+    title(
+      [
+        "",
+        "Three lines, three squared projections",
+        "",
+        "Which way should the arrow point?",
+        "Choose the short angle for one pair",
+        "The gap is a variance",
+        "Can all three pairs take the short angle?",
+        "One pair has to take the long angle",
+        "Choose the closest set of arrow tips",
+        "One distance gives the exact error",
+        "What costs us the three quarters?",
+        "The center forces a representation error",
+        "The cost of a shared choice",
+      ][k],
+    );
+    const angles = [0, a, -a];
+    let flip = 1;
+    if (k === 7 && p > 0.37 && p < 0.79) flip = -1;
+    const dirs = [0, flip === 1 ? a : a + PI, -a];
+    const xy = (a, t = 1) => [x + r * cos(a) * t, y - r * sin(a) * t];
+    ring(x, y, r);
+    if (k === 11) {
+      dot(x, y, r / 2, blue, "none", 3);
+      const ang = (p - 0.5) * PI * 0.75;
+      unit(x, y, r, ang, green);
+      unit(x, y, r, ang + PI / 2, gold);
+      label(x, 577, "Gold input perpendicular to the weight", gold, "middle");
+      column(690, 263, "Desired on every unit input", "½", blue, 46);
+      column(690, 415, "Output on the gold input", "0", gold, 46);
+      note("The equal blend is the matrix I / 2. One square always misses a direction.");
+      return;
+    }
+    for (let i = 0; i < 3; i++) {
+      if ((k === 4 || k === 5) && i === 2) continue;
+      group(k === 1 ? ease((p - i * 0.21) * 6) : 1, () => axis(x, y, r, angles[i], color[i]));
+      if (k > 1)
+        group(k === 6 && i !== 0 ? ease((p - i * 0.21) * 5) : 1, () => {
+          const angle = k === 3 && p > 0.48 && i === 1 ? a + PI : dirs[i];
+          unit(x, y, r, angle, color[i]);
+          eq(...xy(angle, 1.19), "ABC"[i], color[i], 23, "middle");
+        });
+    }
+    if (k === 1 || k === 3) {
+      column(
+        672,
+        256,
+        k === 1 ? "Subject models" : "Two choices per line",
+        k === 1 ? "f(x) = (u · x)²" : "u   or   −u",
+        gold,
+        39,
+      );
+      column(
+        672,
+        423,
+        k === 1 ? "Angles" : "Same behavior",
+        k === 1 ? "0°    60°    120°" : "(−u · x)² = (u · x)²",
+        blue,
+        34,
+      );
+      note(
+        k === 1
+          ? "Each function by itself needs just one square."
+          : "Either direction works at the corner. A shared edge must respect that choice.",
+      );
+      return;
+    }
+    if (k === 4 || k === 5) {
+      const s = k === 4 ? ease(p) : 0.5;
+      seg(xy(0), xy(a), ink, 3, "4 5");
+      const w = pointOn(xy(0), xy(a), s);
+      arrow(x, y, ...w, ink, 4);
+      dot(...w, 7, ink);
+      column(690, 245, "Angle between arrows", "60°", blue, 40);
+      column(
+        690,
+        411,
+        k === 4 ? "Generated weight" : "Maximum variance",
+        k === 4 ? "(1 − t) u  +  t v" : "¼ × 1²  =  ¼",
+        green,
+        35,
+      );
+      note(
+        k === 4
+          ? "Move from one direction to the other along the chord."
+          : "The two arrow tips are one unit apart. The worst blend is halfway.",
+      );
+      return;
+    }
+    if (k >= 7) {
+      const from = xy(flip === 1 ? a : 0),
+        to = xy(flip === 1 ? -a : a + PI);
+      seg(from, to, red, 4, "6 5");
+      if (k === 9) {
+        const v = pointOn(from, to, ease((p - 0.43) / 0.46)),
+          h = [x, v[1]];
+        line(x, y - r, x, y + r, dim, 2, "5 5");
+        seg([x, y], v, ink, 3);
+        seg(v, h, dim, 2, "4 4");
+        dot(...v, 8, ink);
+        dot(...h, 7, gold);
+      }
+    }
+    if (k <= 9) {
+      column(
+        699,
+        247,
+        k === 6 ? "A to B and A to C" : "Farthest pair",
+        k === 6 ? "60°    and    60°" : k === 7 ? "120°" : "Distance  √3",
+        gold,
+        37,
+      );
+      column(
+        699,
+        411,
+        k === 6 ? "B to C" : k === 7 ? "Angle after one flip" : "Optimal uniform error",
+        k < 8 ? "120°" : "¼ × (√3)²  =  ¾",
+        red,
+        35,
+      );
+      note(
+        k === 6
+          ? "A single choice must agree at each shared corner."
+          : k === 7
+            ? "The long edge changes places. It never disappears."
+            : k === 8
+              ? "Choose the signs that minimize the longest chord."
+              : "Theorem 3    ·    Average the signed vectors to attain the bound.",
+      );
+      return;
+    }
+    chart([0, 0.5, 0.75], k === 10 ? 1 : 3, 657, 1182, 242);
+    note(
+      k === 10
+        ? "The proportions identify the desired behavior without error."
+        : "The same three lines separate all three limits.",
+      k === 12 ? gold : ink,
+    );
+  }
+
   function factors() {
     if (k <= 5) {
       const cap = k >= 4,
@@ -535,7 +1075,7 @@ const film = (() => {
             : mix(0.4, 0.1, ease((p - 0.54) / 0.32));
       const b = k === 11 ? 1 - v : 0.6;
       chart([0.1, k === 11 ? v : 0.4, v], 3, 88, 670, 241);
-      label(798, 229, "Theorem 1    /    three sharp errors", gold);
+      label(798, 229, "Theorem 4    /    three sharp errors", gold);
       eq(798, 302, k === 9 ? "r < n" : "r ≥ n", blue, 38);
       eq(798, 371, "b = " + num(b), ink, 33);
       eq(798, 433, "η = 0.10", ink, 33);
@@ -585,7 +1125,7 @@ const film = (() => {
     dot(mix(pts[i] + 72, pts[i + 1] - 76, travel - i), Y, 7, gold);
     note(
       k === 14
-        ? "Corollary 1   ·   Target aPx, both factors generated from (P, t)."
+        ? "Corollary 5   ·   Target aPx, both factors generated from (P, t)."
         : "The guarantee concerns all projection tasks and all unit inputs.",
     );
   }
@@ -699,7 +1239,7 @@ const film = (() => {
       note(
         k === 8
           ? "Limit how quickly the returned matrix changes."
-          : "Theorem 2    ·    Fixed n and r as L grows. The constants can depend on dimension.",
+          : "Theorem 5    ·    Fixed n and r as L grows. The constants can depend on dimension.",
       );
     }
   }
@@ -795,7 +1335,7 @@ const film = (() => {
       }
       note(
         k === 4
-          ? "The slope here concerns the prediction. Theorem 2 bounds the hypernetwork."
+          ? "Bound the slope of the behavior as a function of the readings."
           : k === 5 || k === 6
             ? "One admissible reading now has two incompatible targets."
             : adding
@@ -892,6 +1432,18 @@ const film = (() => {
       note("Two perfect weight vectors can have a useless midpoint.", red);
       return;
     }
+    if (k === 10) {
+      title("Can finitely many probes suffice?");
+      label(90,218,"All available probes",gold);
+      text(90,274,"Every pair needing different answers can be told apart.",34,ink);
+      arrow(120,320,120,397,blue,4);
+      group(ease((p-.33)*4),()=>{
+        label(90,459,"One finite panel at each positive tolerance",green);
+        text(90,514,"The panel may grow as the tolerance shrinks.",35,ink);
+      });
+      note("Corollary 2    ·    Compact tasks, continuous data, maximum norm and the mixture criterion.");
+      return;
+    }
     title("Which fixed panels suffice?");
     label(90, 207, "Same observations", gold);
     label(765, 207, "Target separation", orange);
@@ -927,7 +1479,7 @@ const film = (() => {
           ? "Compact task and input spaces, continuous observations and targets, maximum norm."
           : k === 8
             ? "A pair this far apart rules out error strictly below ε."
-            : "Theorem 3    ·    If every equal-reading pair passes, a finite feature bank suffices.",
+            : "Section 5    ·    If every equal-reading pair passes, a finite feature bank suffices.",
     );
   }
   function editing() {
@@ -1047,12 +1599,12 @@ const film = (() => {
           ? "The distance is 0.76. Any shared answer must lose at least 0.38."
           : k === 10
             ? "Here the first value comes from the request. Only v can vary."
-            : "Theorem 4    ·    Copy 0.38    /    Edit 0.15    /    No first probe needed for the edit.",
+            : "Theorem 6    ·    Copy 0.38    /    Edit 0.15    /    No first probe needed for the edit.",
       k >= 10 ? green : ink,
     );
   }
   function scope() {
-    title(k <= 3 ? "Where the argument comes from" : "What the bounds tell us");
+    title(k <= 4 ? "Where the argument comes from" : "What the bounds tell us");
     const readings = [
       [
         "Recovery from observations",
@@ -1066,6 +1618,8 @@ const film = (() => {
       ],
       ["Samples to coefficients", "Operator approximation", "Chen & Chen   ·   DeepONet"],
       ["Coefficients as weights", "Generating network layers", "HyperDeepONet   ·   Sections 3.3 and 4.1"],
+      ["Spectral approximation", "The two-sided linear optimum", "Sou and Rantzer   ·   Proposition 3.1 and Theorem 3.1"],
+      ["Nonlinear widths", "Why continuous coding cannot improve the linear value", "Borsuk–Ulam on the leading singular directions   ·   Section 6"],
       [
         "Noiseless width threshold",
         "A projection transmitted through a short code",
@@ -1077,14 +1631,14 @@ const film = (() => {
         "Worst quadratic error equals the operator norm of HᵀH − P.",
       ],
       [
-        "Hold the observation and output model fixed",
-        "Separate three optimal errors",
-        "Measurement uncertainty   ·   Output cap   ·   Output model width",
+        "The finite mixture criterion",
+        "Fix the behaviors. Vary the proportions.",
+        "The mixture cost is the sharp penalty relative to free mixing.",
       ],
       [
-        "Change the evaluation",
-        "Average over tasks at a fixed sensitivity",
-        "The worst input within each task still counts.",
+        "Choosing signs",
+        "One square for every blend of a list of squares",
+        "The worst list of three directions costs three quarters.",
       ],
       [
         "Established here",
@@ -1111,14 +1665,24 @@ const film = (() => {
         "",
         "The distinction between individual and continuous choices has a history.",
         "Prior work already interprets generated coefficients as weights.",
+        "Theorem 2    ·    Linear maps attain the bound even among nonlinear continuous codes.",
         "The scalar lower bound follows from this projection result.",
-        "Theorems 1 and 2    ·    Sharp uniform errors and an asymptotic mean rate.",
+        "Theorems 1 and 3    ·    A general criterion and one exact calculation.",
         "An existence theorem leaves the training problem open.",
       ][k],
     );
   }
   function closing() {
     if (k === 3) {
+      title("One test for an entire family of output models");
+      const q = [.38+.23*cos(PI*2*p),.30+.16*sin(PI*2*p)];
+      triangle([...q,1-q[0]-q[1]]);
+      column(665,246,"Every finite list","All convex mixtures",gold,34);
+      column(665,404,"Every positive tolerance","One continuous rule",green,34);
+      note("When every list passes, the readings are the only limit on uniform accuracy.");
+      return;
+    }
+    if (k === 4) {
       const a = 0.56 + PI * ease(p / 0.78),
         X = 348,
         Y = 368,
@@ -1170,9 +1734,9 @@ const film = (() => {
     if (chapter === 1) k -= 21;
     label(66, 50, "MUAT    /    PAPER 1", gold);
     text(257, 50, "§ " + chapter + "    " + cue.title, 22, dim, "start", 700);
-    for (let j = 1; j <= 9; j++)
-      rect(995 + j * 22, 39, 16, 5, j === chapter ? gold : j < chapter ? dim : grid, 2);
-    const chapters = [opening, errors, factors, means, recovery, affine, editing, scope, closing];
+    for (let j = 1; j <= 12; j++)
+      rect(992 + j * 18, 39, 13, 5, j === chapter ? gold : j < chapter ? dim : grid, 2);
+    const chapters = [opening, errors, mixtures, recovery, affine, sizing, squares, factors, means, editing, scope, closing];
     chapters[chapter - 1]();
     return svg + "</svg>";
   }

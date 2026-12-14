@@ -16,7 +16,9 @@ const dir = join(folder, "frames");
 mkdirSync(dir, { recursive: true });
 const font = { defaultFontFamily: "Lato" };
 function paint(svg, file) {
-  if (/NaN|undefined|Infinity/.test(svg)) throw Error("Invalid geometry in " + file);
+  // An embedded PNG may contain "NaN" by chance in its Base64 payload.
+  const geometry = figure ? svg.replace(figure, "") : svg;
+  if (/NaN|undefined|Infinity/.test(geometry)) throw Error("Invalid geometry in " + file);
   const resvg = new Resvg(svg, { fitTo: { mode: "width", value: width }, font });
   writeFileSync(file, resvg.render().asPng());
 }

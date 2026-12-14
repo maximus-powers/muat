@@ -10,7 +10,7 @@ from PIL import Image
 def extract(source: Path, output: Path) -> None:
     with pymupdf.open(source) as pdf:
         page = pdf[1]
-        crop = pymupdf.Rect(82, 229, 530, 446)
+        crop = pymupdf.Rect(82, 226, 530, 443)
         if "Classical UAT" not in page.get_text(clip=crop):
             raise ValueError("Figure 1 moved. Check the manuscript version and crop.")
         pix = page.get_pixmap(matrix=pymupdf.Matrix(4, 4), clip=crop)

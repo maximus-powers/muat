@@ -199,7 +199,7 @@ media.addEventListener("timeupdate",()=>sync());
 window.addEventListener("resize",()=>{for(const b of scriptBox.querySelectorAll("textarea"))fit(b);});
 window.addEventListener("pagehide",persist);
 function markdown(full) {
-  const lines=["# From Observations to Weights", "", full?"*The Cost of Continuous Weight Selection* · MUAT Paper 1":"Review notes · MUAT Paper 1",""];
+  const lines=["# From Observations to Weights", "", full?"*A Meta Universal Approximation Theorem* · MUAT Paper 1":"Review notes · MUAT Paper 1",""];
   for (const c of chapters) {
     const rows=turns.filter(t=>t.chapter===c.chapter&&(full||t.id in changes));
     if(!rows.length && !notes[c.chapter]) continue;

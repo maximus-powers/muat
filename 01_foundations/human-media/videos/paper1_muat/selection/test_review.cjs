@@ -106,10 +106,10 @@ async function test() {
       await page.evaluate(() => document.querySelector(".row:last-child .jump").click());
       await page.waitForFunction("turns[last].id === turns.filter(t=>t.chapter===chapter).at(-1).id && !media.paused");
       if(!single) {
-        await page.select("#chapters","9");
+        await page.select("#chapters", "12");
         await page.click(".jump");
-        await page.waitForFunction("!media.paused && media.currentTime>turns.find(t=>t.chapter===9).start+0.2");
-        assert.equal(await page.$eval(".active", (el) => el.id), "line-9.01");
+        await page.waitForFunction("!media.paused && media.currentTime>turns.find(t=>t.chapter===12).start+0.2");
+        assert.equal(await page.$eval(".active", (el) => el.id), "line-12.01");
       }
       await page.evaluate(() => {
         media.pause();

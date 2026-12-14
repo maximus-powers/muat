@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Render a single section from the takes it actually uses.
 set -euo pipefail
-section=${1:?Pass a section number from 1 to 9}
-[[ $section =~ ^[1-9]$ ]] || { echo "Expected section 1–9" >&2; exit 2; }
+section=${1:?Pass a section number from 1 to 12}
+[[ $section =~ ^([1-9]|1[0-2])$ ]] || { echo "Expected section 1–12" >&2; exit 2; }
 takes=$(realpath "${2:?Pass the directory of Zac recordings}")
 root=${3:-out/sections}
 mkdir -p "$root"
-out="$(realpath "$root")/0$section"
+out="$(realpath "$root")/$(printf %02d "$section")"
 mkdir -p "$out"
 cd "$(dirname "$0")"
 if [[ $section == 2 && ! -f $out/figure.png ]]; then
