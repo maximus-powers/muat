@@ -60,14 +60,16 @@
 \begin{abstract}
 Classical universal approximation chooses weights for one target function.
 Can one network synthesize weights for a whole family from external probes?
-For any compact family of continuous functions on a compact metric domain,
-a continuous target operator admits uniform synthesis from finitely many
-evaluations into a finite linear head whose dictionary has dense span.
+For compact function families and compact request spaces, a continuous target
+operator admits uniform approximation from finitely many evaluations. At each
+tolerance we select finitely many features from a dictionary with dense linear
+span before choosing a uniformly dense decoder class to synthesize their
+coefficients.
 For two explicit families a rectified linear decoder with mesh \(1/m\)
 attains error \(O(m^{-2})\) from two probes. A continuous weight section
 transfers decoder density through a uniformly continuous receiver.
 Two evaluations recover canonical weights for tanh, SiLU, Gaussian GELU
-and a scalar two-token attention head on their stated domains.
+and scalar softmax pooling over two tokens on their stated domains.
 A quadratic family separates exact identification from continuous
 one-unit synthesis. We give bounds for noisy observations, recovery
 in an intrinsic span and parallel synthesis of independent blocks. The appendix
@@ -108,7 +110,7 @@ subjects, requests, and inputs in each of the two families.
 Classical operator approximation already uses
 finite input evaluations \cite{chen,lu}. The extra realization requirement
 can be met for arbitrary compact source families if the dictionary has
-dense span and the output width can vary (Theorem~\ref{thm:compact-family}).
+dense span and the number of input features of the linear readout can vary (Theorem~\ref{thm:compact-family}).
 A fixed smaller receiver can fail: in our bilinear example two rectifiers realize the target
 exactly, while one incurs uniform error at least \(1/4\).
 
@@ -515,8 +517,8 @@ a continuous selection and a uniform receiver modulus suffice once
 decoder density is known. The appendix indexes 126 Lean~4 results,
 including compact-family synthesis and the four structural laws. Compactness and
 density of the receiving span give existence; quantitative
-width and noise guarantees require information about the panel, the
-condition of its inverse or the structure of the target.
+width and noise guarantees depend on diameters of observation fibers,
+inverse stability where available, or target structure.
 
 \appendix
 \section{Machine-Checked Formalization Index}
