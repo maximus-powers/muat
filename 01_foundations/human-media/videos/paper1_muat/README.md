@@ -17,22 +17,29 @@ of two particular constraints.
 ## Review by section
 
 The twelve chapters follow the paper in order. Orpheus **Zac** narrates
-the 20m 44s film. Times below give the nearest second.
+the film. Times below follow the revised script, rounded to the nearest
+second. Only Section 1 has been rendered with the new introduction.
+The previous full cut runs 20m 44s.
+
+In the standalone introduction, choose **Theorem** for the proposal,
+**Figure 1** for the grid or **Both routes** to replay both diagrams together.
+The Yoneda correspondence is exact. In the two-probe example the
+comparison is between the requested and generated behaviors.
 
 | Start | Section | Question to review |
 | --- | --- | --- |
 | 00:00 | 1. When can one network generate another? | Does the grid explain the question behind the half-turn? |
-| 04:14 | 2. Three errors for one task | Which constraint raises the error? |
-| 05:24 | 3. The finite mixture criterion | Why do finite lists suffice, and what does the sharp penalty compare? |
-| 07:49 | 4. When two tasks settle the question | What probe separation survives measurement noise? |
-| 09:14 | 5. When continuous weights cost nothing | When can we blend weights safely? |
-| 10:38 | 6. How many probes and weights? | Why might one code coordinate require 99 probes? |
-| 12:22 | 7. The exact cost of mixing squares | Why can three lines cost more than any pair alone? |
-| 14:07 | 8. The cost of generating a factor | How does the number of squared responses change the best error? |
-| 16:15 | 9. What an average can hide | How can a hundred tests miss the entire failure region? |
-| 17:43 | 10. A probe needed for copying can be discarded for editing | Which part of the answer does the edit supply? |
-| 19:12 | 11. Relation to earlier work and scope | Which conclusions use earlier results? |
-| 20:08 | 12. What a guarantee requires | What can we decide before training? |
+| 04:22 | 2. Three errors for one task | Which constraint raises the error? |
+| 05:32 | 3. The finite mixture criterion | Why do finite lists suffice, and what does the sharp penalty compare? |
+| 07:57 | 4. When two tasks settle the question | What probe separation survives measurement noise? |
+| 09:22 | 5. When continuous weights cost nothing | When can we blend weights safely? |
+| 10:46 | 6. How many probes and weights? | Why might one code coordinate require 99 probes? |
+| 12:30 | 7. The exact cost of mixing squares | Why can three lines cost more than any pair alone? |
+| 14:15 | 8. The cost of generating a factor | How does the number of squared responses change the best error? |
+| 16:23 | 9. What an average can hide | How can a hundred tests miss the entire failure region? |
+| 17:51 | 10. A probe needed for copying can be discarded for editing | Which part of the answer does the edit supply? |
+| 19:20 | 11. Relation to earlier work and scope | Which conclusions use earlier results? |
+| 20:16 | 12. What a guarantee requires | What can we decide before training? |
 
 Section 3 compares infima. A single architecture must handle all mixtures
 of a given list at a given tolerance. The family may supply another
@@ -70,14 +77,16 @@ figure, supplied as `figure.png` in its output directory or via an
 absolute `PAPER_PDF` environment variable.
 
 The private `paper1-film` volume holds the recordings for this cut in
-`tts/mixtures-435f449/takes.tar`. Extract into a writable directory. Each file is keyed by voice and
-pronunciation. An unchanged line reuses its existing audio.
+`tts/intro-four-corners/takes.tar`. Extract into a writable directory.
+Each file is keyed by voice and pronunciation. An unchanged line reuses
+its existing audio. During review, `PREVIEW_ONLY=1` plays the drawings
+against the section audio and skips the MP4 render.
 
 ```bash
 section=1
 takes="$PWD/out/takes"
 mkdir -p "$takes"
-tar -xf /vol/tts/mixtures-435f449/takes.tar -C "$takes"
+tar -xf /vol/tts/intro-four-corners/takes.tar -C "$takes"
 paper=435f449361ee00db5235e3a883bc1c3b3d2ed4db
 git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
 export PAPER_PDF="$PWD/out/manuscript.pdf"
@@ -124,7 +133,8 @@ node selection/package.cjs out/full
 python selection/sections.py out/full
 ```
 
-The private review copies for this revision are under `out/mixtures-435f449/`.
+The private Section 1 review is under `out/intro-four-corners/`.
+The previous twelve-section review is under `out/mixtures-435f449/`.
 The prior full MP4 and per-section players remain in
 `out/selection-zac/` on the volume. The eight-section film with
 the original grid is in `out/h_reworded/`.

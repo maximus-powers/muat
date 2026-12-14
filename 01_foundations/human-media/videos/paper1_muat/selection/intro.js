@@ -130,142 +130,168 @@ function drawIntro(k, p, g) {
   }
   if (k===6) {
     heading("From observations to weights");
-    title("The Meta Universal Approximation Theorem");
-    const fade=show(6,.18,.23);
-    const left=[.8,.45,.6],right=[.4,.9,.25];
+    title("A Meta Universal Approximation Theorem");
+    middle(640,218,"One continuous hypernetwork for a family of subject models",30,ink,700);
+    const left=[.8,.45,.6], right=[.4,.9,.25];
+    const probes=show(6,.23,.16), copy=show(6,.38,.14);
     left.forEach((a,i)=>{
       const x=248+i*392;
       graph(x,467,143,188);
       branch(x,467,143,188,a,right[i],dim,3);
-      const edit=show(6,.55,.25);
-      group(fade,()=>branch(x,467,143,188,a,right[i]*(1-edit),edit>0?green:cyan,5));
+      group(copy,()=>branch(x,467,143,188,a,right[i],cyan,5));
+      group(probes,()=>{
+        point(x-143,467-188*a,gold);
+        point(x+143,467-188*right[i],gold);
+      });
     });
-    middle(640,218,"One hypernetwork for a family of subject models",30,ink,700);
-    note("How accurately can we copy or edit every member of the family?",gold);
+    const change=show(6,.55,.08);
+    group(1-change,()=>note("When are observations the only limit on accuracy?",gold));
+    group(change,()=>note("Can the output model force an error even with perfect information?",gold));
     return;
   }
-  // The vertical axis follows Figure 1. The right column asks what a
-  // collection of observations determines, with a different premise in each row.
-  if(k<=13) {
-    const exact=.6+.4*show(8,0,.15), neural=.55+.45*show(9,0,.14);
-    const yoneda=.54+.46*show(11,0,.12);
-    const focus=show(13,.03,.16), filled=show(13,.48,.18);
-    const left=88, right=565, top=112, bottom=391, w=438, W=660, h=234;
-    const activeLeft=k<=10;
-    const cell=(x,y,width,active)=>{
+  // Figure 1. The direct and probe routes share endpoints in both rows.
+  if (k<=13) {
+    const left=82, right=465, top=99, bottom=395, w=355, W=779, h=255;
+    const reveal=show(13,.06,.12);
+    label(55,39,"MUAT    /    PAPER 1",gold);
+    text(255,39,"§ 1     Figure 1.  Functions and external probes",23,dim);
+    middle(left+w/2,81,"Functions",28,k<=10?cyan:ink,700);
+    middle(right+W/2,81,"External probes",28,k>10?lemon:ink,700);
+    const cell=(x,y,width,c=grid)=>{
       rect(x,y,width,h,panel,14);
-      stroke(x,y,width,h,active?ink:grid);
+      stroke(x,y,width,h,c);
     };
-    label(55,46,"MUAT    /    PAPER 1",gold);
-    text(242,46,"From functions to observations",23,dim);
-    middle(307,94,"Functions",29,activeLeft?cyan:ink,700);
-    middle(895,94,"External probes",29,activeLeft?ink:lemon,700);
-    for (let i=0;i<2;i++) {
-      raw('<g transform="translate(49 '+(229+279*i)+') rotate(-90)">');
-      middle(0,0,i?"Neural networks":"Category theory",24,i?cyan:ink,700);
+    const math=(x,y,s,size,c=ink)=>text(x,y,s,size,c,"middle",400,serif);
+    for (const y of [top,bottom]) {
+      const neural=y===bottom;
+      raw('<g transform="translate(49 '+(y+h/2)+') rotate(-90)">');
+      middle(0,0,neural?"Neural networks":"Category theory",24,neural?cyan:ink,700);
       raw("</g>");
+      cell(left,y,w,k===(neural?9:8)?cyan:grid);
     }
-    cell(left,top,w,k===8);
-    cell(left,bottom,w,k===9);
-    cell(right,top,W,k===11||k===12);
-    const topAlpha=k===7?.64+.36*ease((p-.16)/.19)-.4*ease((p-.61)/.16):activeLeft||k===13?1:.68;
-    const compact=(x,y,c,s)=>{
-      dot(x,y,26,c,bg,2);eq(x,y+8,s,c,24,"middle");
-    };
-    function relation(x,y,model){
-      compact(x,y,ink,"X");
-      compact(x+292,y,ink,"Y");
-      line(x+27,y,x+94,y,dim,2.5);
-      arrow(x+195,y,x+262,y,dim,2.5);
-      if (model) net(x+146,y,.56,cyan,.65);
-      else { stroke(x+102,y-28,88,56,dim);eq(x+146,y+10,"f",ink,32,"middle"); }
-    }
-    // The lower curve is a piecewise linear ReLU interpolant of the same f.
-    function trace(y,model,alpha) {
-      group(alpha,()=>{
-        const f=q=>y-50*Math.sin(q*2.31+.5)*Math.cos(.85*q);
-        const x=q=>left+219+155*q;
-        line(x(-1),y+47,x(1),y+47,grid,2);
-        curve(q=>[x(q),f(q)],-1,1,model?dim:ink,model?2:4);
+    cell(right,top,W,k===11||k===12?lemon:grid);
+
+    // As the approximation improves, the lower graph follows the same curve.
+    // Restore the arrows when we move to the right column.
+    function functions(y,model) {
+      const x=left+w/2, Y=y+132;
+      text(left+19,y+38,model?"Universal approximation":"A function",29,model?cyan:ink,"start",400,serif);
+      const tracing=(model?show(9,.31,.12):show(8,.47,.12))*(1-show(10,.05,.16));
+      group(1-tracing,()=>{
+        for (const sign of [-1,1]) {
+          const X=x+sign*128;
+          dot(X,Y,25,ink,bg,2);
+          math(X,Y+9,sign<0?(model?"I":"X"):(model?"ℝ":"Y"),28);
+          middle(X,Y+57,sign<0?"Input":"Output",20,dim);
+        }
+        line(x-102,Y,x-44,Y,dim,2.5);
+        arrow(x+44,Y,x+100,Y,dim,2.5);
+        if(model) net(x,Y,.56,cyan,.65);
+        else { stroke(x-42,Y-28,84,56,dim);math(x,Y+9,"f",32); }
+        middle(x,Y+57,model?"Network":"Rule",20,dim);
+      });
+      group(tracing,()=>{
+        const f=q=>Y-49*Math.sin(q*2.31+.5)*Math.cos(.85*q);
+        const X=q=>x+146*q;
+        line(X(-1),Y+47,X(1),Y+47,grid,2);
+        curve(q=>[X(q),f(q)],-1,1,model?dim:ink,model?2:4);
         if(model){
           const steps=[2,4,8,16,32][Math.floor(4*show(9,.40,.44))];
-          for(let i=0; i<steps; i++) {
+          for(let i=0;i<steps;i++){
             const a=-1+2*i/steps,b=a+2/steps;
-            line(x(a),f(a),x(b),f(b),cyan,3.8);
-            if(steps<16) dot(x(a),f(a),3,cyan);
+            line(X(a),f(a),X(b),f(b),cyan,3.8);
+            if(steps<16) dot(X(a),f(a),3,cyan);
           }
         } else {
           const z=-1+2*show(8,.55,.34);
-          dot(x(z),f(z),6,gold);
+          dot(X(z),f(z),6,gold);
         }
+      });
+      middle(x,y+232,model?"Choose weights for one function":"Each input has an output",21,model?cyan:ink);
+    }
+    group(k>=11?.78:1,()=>{
+      functions(top,false);
+      functions(bottom,true);
+      group(show(9,.07),()=>{
+        arrow(166,top+h+5,166,bottom-6,cyan,2.5);
+        text(183,381,"Approximate f",20,cyan);
+      });
+    });
+
+    // One clock drives both diagrams. In the lower row the final arrow
+    // supplies weights. The approximation is in behavior, not in weight space.
+    function square(y,model) {
+      const x=661, X=1063, a=y+98, b=y+193;
+      const c=model?cyan:ink;
+      const box=(cx,cy,width,s,size,color=ink)=>{
+        rect(cx-width/2,cy-24,width,48,bg,14);
+        stroke(cx-width/2,cy-24,width,48,color);
+        math(cx,cy+9,s,size,color);
+      };
+      text(right+20,y+35,model?"Meta universal approximation":"Yoneda lemma",29,c,"start",400,serif);
+      if(model) text(right+W-20,y+34,"Two-probe example",21,dim,"end");
+      else raw('<text x="1224" y="'+(y+34)+'" fill="'+dim+'" font-family="'+serif+
+        '" font-size="22" text-anchor="end">F : C<tspan dy="-8" font-size="15">op</tspan><tspan dy="8"> → Set</tspan></text>');
+      middle(x,y+64,model?"Subject model":"Object",20,c,700);
+      if(model) net(x,a,.48,cyan,.8,true);
+      else box(x,a,74,"A",29);
+      const fan=model?[-1,1]:[-1,0,1];
+      middle(535,y+64,model?"Two probes":"All probes",19,lemon);
+      fan.forEach((s,i)=>group(model?1:.4+.6*show(11,.18+i*.14,.16),()=>{
+        arrow(488,a+21*s,x-44,a+10*s,lemon,2.5);
+      }));
+      if(model) eq(538,a+52,"p₁, p₂",dim,21,"middle");
+      else math(538,a+52,"g : P → A",22,dim);
+      group(model?1:show(12,.02,.14),()=>{
+        middle(X,y+64,model?"Output model":"Value at A",20,c,700);
+        if(model) net(X,a,.48,blue,.95);
+        else box(X,a,108,"F(A)",29);
+        const end=X-(model?45:62);
+        line(x+44,a,end,a,c,2.3,"8 9");
+        for(const s of [-1,1]) line(end-11,a+6*s,end,a,c,2.3);
+        middle(852,a-13,model?"Target behavior  T(f)":"A  ↦  F(A)",22,c);
+        group(model?1:show(12,.24,.13),()=>{
+          arrow(x,a+30,x,b-30,lemon,2.7);
+          text(x+16,a+55,model?"Responses":"Probe views",20,lemon);
+          box(x,b,110,model?"S(f)":"yA",28,lemon);
+          const dest=X-(model?49:85);
+          arrow(x+62,b,dest,b,c,2.6);
+          middle(857,b+30,model?"f(p₁),  f(p₂)":"Consistent assignments",21,c);
+          if(model){
+            net(X,b,.54,green,.93);
+            middle(X,b+51,"Hypernetwork",20,green,700);
+            arrow(1210,b,X+50,b,green,2.6);
+            middle(1167,b-12,"Request q",19,green);
+          } else box(X,b,156,"Nat(yA, F)",25);
+          group(model?1:show(12,.61,.13),()=>{
+            arrow(X,b-(model?36:29),X,a+31,model?green:c,2.7);
+            if(model) text(X-51,a+55,"Weights",19,green,"end",700);
+            eq(X-29,a+56,model?"≈":"≅",c,28,"middle");
+            text(X+15,a+55,model?"Within ε":"Exact match",20,c,"start",700);
+          });
+        });
+        const pulse=(lo,hi,x1,y1,x2,y2,color)=>{
+          const t=(p-lo)/(hi-lo);
+          if(t>0 && t<1) group(Math.min(1,t*7,(1-t)*7),()=>{
+            point(mix(x1,x2,t),mix(y1,y2,t),color);
+          });
+        };
+        pulse(.18,.39,x+47,a,X-66,a,gold);
+        pulse(.42,.53,x,a+29,x,b-30,lemon);
+        pulse(.53,.75,x+62,b,X-85,b,lemon);
+        pulse(.75,.85,X,b-36,X,a+31,model?green:lemon);
       });
     }
-    group(topAlpha,()=>{
-      text(left+22,top+40,"A function",30,ink,"start",400,serif);
-      group(exact,()=>{
-        const graphTime=show(8,.48,.12);
-        group(1-graphTime,()=>relation(left+73,top+119,false));
-        trace(top+118,false,graphTime);
-        middle(left+w/2,top+209,"Each input has an output",22,dim);
-      });
-      text(left+22,bottom+40,"Universal approximation",30,cyan,"start",400,serif);
-      group(neural,()=>{
-        const graphTime=show(9,.32,.13);
-        group(1-graphTime,()=>relation(left+73,bottom+119,true));
-        trace(bottom+118,true,graphTime);
-        middle(left+w/2,bottom+209,"Choose weights for one function",22,ink);
-      });
-    });
-    group(show(9,.07),()=>arrow(307,350,307,384,cyan,3));
-    group(k===7?.56+.44*ease((p-.6)/.16):1,()=>{
-      text(right+24,top+40,"Yoneda lemma",30,ink,"start",400,serif);
-      group(yoneda,()=>{
-        const fan=.42+.58*show(11,.26,.22);
-        const X=760,Y=top+115;
-        rect(X-35,Y-28,70,56,bg,10);
-        stroke(X-35,Y-28,70,56,ink);
-        eq(X,Y+10,"A",ink,31,"middle");
-        for(let i=-1;i<=1;i++) {
-          const y=Y+40*i;
-          group(.35+.65*ease(3*fan-i-1),()=>{
-            dot(618,y,6,lemon,panel,2);
-            arrow(634,y,716,Y+i*15,lemon,2.7);
-          });
-        }
-        group(fan,()=>{
-          middle(655,top+205,"All probes",22,lemon);
-          middle(X,top+68,"Object",20,dim);
-        });
-        group(show(12,.06,.23),()=>{
-          arrow(811,Y,909,Y,dim,2.6);
-          eq(1050,Y+9,"P ↦ Hom(P, A)",ink,29,"middle");
-          middle(1027,top+205,"Up to isomorphism",23,ink,700);
-        });
-      });
-    });
-    group(1-filled,()=>{
+    group(k<11?.65:1,()=>square(top,false));
+    group(1-reveal,()=>{
       stroke(right,bottom,W,h,lemon,"12 11");
-      text(895,535,"?",82+8*focus,lemon,"middle",400,serif);
+      math(right+W/2,bottom+160,"?",88,lemon);
     });
-    group(focus,()=>{
-      arrow(895,350,895,385,lemon,2.8);
-      arrow(531,508,560,508,cyan,2.8);
-    });
-    group(filled,()=>{
-      rect(right,bottom,W,h,panel,14);
-      stroke(right,bottom,W,h,cyan);
-      text(right+22,bottom+39,"Meta universal approximation",30,cyan,"start",400,serif);
-      const x=722, y=478, X=1063, Y=577;
-      middle(x,y,"Subject model",23,ink,700);
-      middle(X,y,"Output model",23,ink,700);
-      arrow(823,y-8,958,y-8,dim,2.5);
-      middle(891,y-19,"request",19,dim);
-      arrow(x,y+13,x,Y-30,lemon,2.7);
-      middle(x,Y,"Finite probes",23,lemon,700);
-      arrow(815,Y-8,956,Y-8,cyan,2.8);
-      middle(X,Y,"Hypernetwork",23,green,700);
-      arrow(X,Y-31,X,y+16,green,2.8);
-      text(X+12,526,"weights",18,green);
+    group(reveal,()=>{
+      arrow(716,top+h+5,716,bottom-6,cyan,2.5);
+      text(733,381,"Finite-probe analogue",20,cyan);
+      cell(right,bottom,W,cyan);
+      square(bottom,true);
     });
     const prompts=[
       "Which function? Which weights?",
@@ -273,10 +299,10 @@ function drawIntro(k, p, g) {
       "A wide enough ReLU network can follow any continuous curve on this interval.",
       "What if the function is known only through observations?",
       "Each arrow into the object is a probe.",
-      "Use every probe and keep track of how the arrows compose.",
-      "Which finite observations suffice for the requested behavior?",
+      "The value at the identity probe determines the whole assignment.",
+      "How closely can the route through the probes match the target?",
     ];
-    middle(640,684,prompts[k-7],26,k===13?gold:ink,700);
+    middle(640,694,prompts[k-7],25,k===13?gold:ink,700);
     return;
   }
   if (k<=18) {

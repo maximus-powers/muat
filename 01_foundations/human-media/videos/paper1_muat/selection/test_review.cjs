@@ -70,6 +70,18 @@ async function test() {
       if (process.env.CAPTURE)
         await page.screenshot({ path: process.env.CAPTURE + "-" + width + ".png", fullPage: true });
       const target = single ? await page.evaluate(() => turns[0].chapter) : 5;
+      const shortcuts = await page.$$eval("nav button", buttons => buttons.map(b => b.textContent));
+      if (single && target === 1) {
+        const ids = ["1.06", "1.07", "1.13"];
+        assert.deepEqual(shortcuts.map(s => s.split(" · ")[0]), ["Theorem", "Figure 1", "Both routes"]);
+        for (const [i, id] of ids.entries()) {
+          await page.click("nav button:nth-child(" + (i + 1) + ")");
+          await page.waitForFunction(id => !media.paused && turns[last].id === id, {}, id);
+          await page.evaluate(() => media.pause());
+        }
+      } else {
+        assert.equal(shortcuts.length, 0);
+      }
       const value = String(target);
       if (!single) await page.select("#chapters", value);
       assert.equal(await page.$eval("#chapters", (el) => el.value), value);
