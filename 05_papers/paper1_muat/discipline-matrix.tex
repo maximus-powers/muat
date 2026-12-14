@@ -1,0 +1,17 @@
+\begin{center}
+\begin{tikzpicture}[x=1.08cm,y=1cm,
+  heading/.style={font=\small\bfseries,align=center},
+  cell/.style={font=\small,align=center}]
+\fill[black!6] (8.4,0) rectangle (13.9,1.15);
+\draw[black!45] (2.9,-1.15) rectangle (13.9,1.15);
+\draw[black!45] (8.4,-1.15)--(8.4,1.15) (2.9,0)--(13.9,0);
+\node[heading] at (5.65,1.69) {Single Object /\\Single Function};
+\node[heading] at (11.15,1.69) {External Probes\\Across Families};
+\node[heading,anchor=east] at (2.75,.575) {Neural\\Approximation};
+\node[heading,anchor=east] at (2.75,-.575) {Algebra \&\\Category Theory};
+\node[cell] at (5.65,.575) {\textbf{Classical UAT (1989)}\\One function, all inputs};
+\node[cell] at (5.65,-.575) {\textbf{Cayley (1854)}\\One group, its regular action};
+\node[cell] at (11.15,-.575) {\textbf{Yoneda (1954), Lawvere (1973)}\\An object through all probes};
+\node[cell] at (11.15,.575) {\textbf{Meta universal approximation}\\One decoder, a family of subjects};
+\end{tikzpicture}
+\end{center}

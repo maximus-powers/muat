@@ -44,21 +44,31 @@ protected direction.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
-A network can itself be the input to an approximation problem. Suppose we
-can evaluate a subject at two points and ask that one aspect of its behavior
-be changed while another is preserved. Can a fixed map send those two values
-and the request directly to weights that realize the edit? Theorem~\ref{thm:main}
-constructs such a map for two explicit families. Its weights depend on the
-desired accuracy. Once chosen, they serve every subject in the family.
+Classical universal approximation begins with one function \(f\). Given an
+accuracy, one chooses weights that approximate \(f(x)\) uniformly in \(x\)
+under the hypotheses of Cybenko and of Hornik, Stinchcombe and White
+\cite{cybenko,hornik}. How does the problem change when the input is itself
+a network and the output must be the weights of another?
 
-The order of these choices comes from classical universal approximation.
-Cybenko \cite{cybenko} proved uniform density of finite sums of sigmoidal
-ridge functions on the unit cube. Hornik, Stinchcombe and White \cite{hornik}
-proved approximation results for feedforward networks with one hidden
-layer. Given a function \(f\) and precision \(\epsilon\), the approximating
-weights must serve every input \(x\). Here one first fixes an operator \(F\)
-and an accuracy. The decoder chosen at that stage must serve every
-subject \(f\), request \(q\), and evaluation point \(x\) in the stated domains.
+\input{discipline-matrix}
+
+The lower left gives a second way to describe a single object. Cayley's
+theorem represents
+one group faithfully by permutations of its own elements: left translation
+by \(g\) sends the identity to \(g\) \cite{cayley}. Moving to the lower
+right changes the range of observations. In the Yoneda lemma, the maps
+into an object from all test objects, together with their action under
+precomposition, determine it up to isomorphism \cite{yoneda}. In the
+symmetric metric instance of Lawvere's enriched formulation \cite{lawvere},
+distances to all landmarks recover the distance between two points.
+Section~\ref{sec:probes} measures the price of sampling: two subjects with
+identical distance readings on a panel of covering radius \(h\) can be as
+far as \(2h\) apart, and this bound is sharp.
+
+The upper right asks whether a fixed metanetwork can take a subject's
+probe values and an edit request and return weights that realize the edit.
+Theorem~\ref{thm:main} constructs one decoder per accuracy for each of two
+two-parameter families, uniformly over subjects, requests, and inputs.
 
 \input{figure}
 
@@ -79,18 +89,18 @@ Section~4 quantifies preservation and the sharp costs of losing a coordinate,
 a receiving unit, or a protected direction.
 
 \section{Observing a Model From the Outside: Quotients, Fibers, and Probes}
-Which coordinates of a network can an observer recover from its values?
-For the two families below the answer is explicit: two probes read out two
-coordinates exactly. We first give the coordinates and then examine what
-a finite panel can determine for a general family.
+Two parameter vectors can give identical answers at every input. To see
+what this permits, fix an input domain \(D\) and a realization map
+\(R:\Theta\to\R^D\). Write \(\theta\sim\theta'\) when they realize the
+same function on \(D\). Each symmetry preserving \(R\) moves a parameter
+within its realization fiber.
+
+\input{observations}
 
 \subsection{What External Probes Can See}\label{sec:probes}
-Fix an input domain \(D\). For a bounded real function \(h\) on \(D\), write
-\(\err{h}{D}=\sup_{x\in D}|h(x)|\). Let \(R:\Theta\to\R^D\) be the
-realization map of a network family.
-Write \(\theta\sim\theta'\) when \(R(\theta)=R(\theta')\) on \(D\).
-If a group acts on \(\Theta\) and preserves \(R\), every orbit lies in
-an equivalence class. For points
+An evaluation depends only on the class of a subject in \(\Theta/{\sim}\).
+For a bounded real function \(h\) on \(D\), write
+\(\err{h}{D}=\sup_{x\in D}|h(x)|\). For points
 \(p_1,p_2\in D\), write \(S(f)=(f(p_1),f(p_2))\).
 Then \(S\circ R\) is constant on each equivalence class, by evaluation at
 the two points. In each family below \(S(f_{u,v})=(u,v)\), so
@@ -134,7 +144,7 @@ For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
 read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
 depends only on \(v\).
 
-\input{observations}
+\input{probe-coverage}
 
 \input{observation-figure}
 
