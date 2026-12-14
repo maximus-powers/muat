@@ -1,4 +1,4 @@
-"""Render the narrated film of "A Meta Universal Approximation Theorem" on Modal (CPU only).
+"""Render the earlier Manim film of "A Meta Universal Approximation Theorem" on Modal (CPU only).
 
 Each part is a Manim scene in `scenes/<part>.py` exposing a `Main` class. The
 narration is synthesized inside the container with an open-source speech model, so

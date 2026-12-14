@@ -1,0 +1,94 @@
+"""Validate one completed review cut, including the streams in the MP4."""
+
+import argparse
+import json
+import math
+import re
+import subprocess
+import wave
+from pathlib import Path
+
+from narrate import FPS, HERE, RATE, read_script, stamp
+
+
+def check(out: Path) -> None:
+    script = (out / "SCRIPT.md").read_text()
+    turns = json.loads((out / "turns.json").read_text())
+    original = read_script((HERE / "SCRIPT.md").read_text())
+    assert read_script(script) == original
+    times = re.findall(r"(?m)^- \x60([0-9:.]+)\x60 ", script)
+    cursor = 0.0
+    for source, cue, time in zip(original, turns, times, strict=True):
+        assert all(cue[key] == value for key, value in source.items())
+        assert stamp(round(cursor * RATE), hours=False) == time == cue["time"]
+        assert cursor == cue["start"] < cue["speech"] < cue["stop"] < cue["end"]
+        cursor = cue["end"]
+    with wave.open(str(out / "narration.wav")) as wav:
+        assert wav.getnframes() / wav.getframerate() == cursor
+    movie = str(out / "paper1.mp4")
+    data = json.loads(
+        subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_streams",
+                "-show_chapters",
+                "-of",
+                "json",
+                movie,
+            ]
+        )
+    )
+    streams = {s["codec_type"]: s for s in data["streams"]}
+    video = streams["video"]
+    assert (video["width"], video["height"]) == (1920, 1080)
+    assert int(video["nb_frames"]) == round(cursor * FPS)
+    for track in [video, streams["audio"]]:
+        assert abs(float(track["duration"]) - cursor) < 0.001
+    assert streams["subtitle"]["codec_name"] == "mov_text"
+    starts = [cue for cue in turns if cue["id"].endswith(".01")]
+    for cue, chapter in zip(starts, data["chapters"], strict=True):
+        assert abs(float(chapter["start_time"]) - cue["start"]) < 0.001
+        assert chapter["tags"]["title"] == f"{cue['chapter']}. {cue['title']}"
+    text = " ".join(turn["text"] for turn in turns)
+    embedded = subprocess.check_output(
+        ["ffmpeg", "-v", "error", "-i", movie, "-map", "0:s:0", "-f", "srt", "-"],
+        text=True,
+    )
+    srt = (out / "paper1.srt").read_text()
+    vtt = (out / "paper1.vtt").read_text()
+    assert embedded.strip() == srt.strip()
+    captions = vtt.strip().split("\n\n")[1:]
+    words = []
+    for cap in captions:
+        timing, *lines = cap.splitlines()
+        assert 1 <= len(lines) <= 2 and max(map(len, lines)) <= 40
+        assert timing.replace(".", ",") in srt
+        words.extend(lines)
+    assert " ".join(words) == text
+    print(
+        f"{len(turns)} turns, {len(starts)} chapters, {len(captions)} captions, "
+        f"{video['nb_frames']} frames, {cursor:.3f} s of video and audio"
+    )
+
+
+def check_examples() -> None:
+    for k in range(61):
+        a = math.pi * k / 60
+        assert math.isclose(math.cos(a) ** 2 + math.sin(a) ** 2, 1.0)
+    assert round(100 * (1 - 0.01) ** 100) == 37
+    assert math.isclose((1 - 2 * 0.1) / 0.01, 80)
+    assert 0.01 - 2 * 0.005 == 0
+    assert math.isclose((1 - 2 * 0.1) / (0.11 - 2 * 0.005), 8)
+    for low, high, expected in [(1.8, 2, 0.38), (1.5, 1.5, 0.15)]:
+        assert math.isclose((2 * high - 1.8 * low) / 2, expected)
+    print("Circle, evaluation, probe and editing examples passed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    args = parser.parse_args()
+    check_examples()
+    check(args.out)

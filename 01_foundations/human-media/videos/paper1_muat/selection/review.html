@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Observations to Weights · Review copy</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 auto; color:var(--foreground,#263544); font:15px/1.4 var(--font-sans,system-ui,sans-serif); max-width:960px }
+button,select,textarea { color:inherit; font:inherit; background:var(--card,white); border:1px solid var(--border,#d2dce5); border-radius:var(--radius,8px); padding:6px 9px }
+button,select { cursor:pointer; min-height:34px; font-size:14px; font-weight:540 }
+button:hover,button:focus-visible,select:focus-visible,textarea:focus { outline:2px solid var(--ring,#3778a2); outline-offset:1px }
+button:disabled { opacity:.5 }
+#stage { position:relative; overflow:hidden; border-radius:var(--radius,10px); aspect-ratio:16/9; cursor:pointer; line-height:0 }
+#stage svg,video {display:block; width:100%;height:auto}
+audio { display:block; width:100%; height:38px; margin:6px 0 0 }
+#stage:has(video) { aspect-ratio:auto }
+#stage video { aspect-ratio:1.52; object-fit:contain; object-position:top center; background:#0d151f }
+#stage #play { position:absolute; bottom:15%; right:4%; border:1px solid #ffffff55; border-radius:24px; padding:7px 14px; font-size:14px; color:#0d151f; background:#ffda74 }
+#stage #play[hidden] { display:none }
+#tools,#actions,#transport,.controls {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#tools { margin:10px 0 7px }
+#chapters { flex:1 1 100px; min-width:0;max-width:100% }
+#speed {max-width:89px}
+#script { height:278px; overflow:auto; overscroll-behavior:contain; border-block:1px solid var(--border,#d2dce5); scrollbar-gutter:stable }
+.row { display:grid;grid-template-columns:auto minmax(0,1fr); gap:9px; align-items:start; border-left:3px solid transparent; border-bottom:1px solid var(--border,#d2dce5);padding:8px 5px }
+.row:last-child { border-bottom:0 }
+.row.active { background:var(--info-surface,#e8f4fc); border-left-color:var(--info,#2369a0) }
+.row.edited { border-left-color:var(--warning,#a66b19) }
+.row textarea { padding:3px 4px 4px; width:100%; display:block; overflow:hidden; border:1px solid transparent; resize:none; background:none; line-height:1.43; font-size:16px }
+.row textarea:focus { background:var(--card,white) }
+.jump { font:13px var(--font-mono,monospace); padding:4px 7px; font-variant-numeric:tabular-nums }
+.undo {display:block;margin-top:5px;font-size:12px;border:none;background:transparent;padding:3px; min-height:0;text-decoration:underline}
+.undo[hidden] {display:none}
+small,.help,#state {font-size:13px;color:var(--muted-foreground,#526374)}
+.help { margin:5px 0 7px }
+details {margin:8px 0} summary {cursor:pointer;font-size:14px;color:var(--foreground,#253743);font-weight:550}
+#notes,#export {width:100%;display:block;resize:vertical;font-size:16px;margin-top:6px;line-height:1.5}
+#export[hidden] { display:none }
+#actions {margin:8px 0}#state {margin:3px 0;min-height:1.45em}
+#follow[aria-pressed=true] {background:var(--primary,#18496a);color:var(--primary-foreground,white)}
+#changes {font-weight:650}
+#detail {margin-top:8px}
+@media(max-width:490px) {
+ #tools {gap:4px}button,select { padding:5px 6px; font-size:13px }
+ #stage #play { padding:5px 9px; font-size:12px; min-height:28px }
+ .row {gap:4px; padding:6px 3px} .jump {padding:4px 4px;font-size:12px}
+ #script {height:242px}
+}
+</style></head>
+<body>
+<!-- MEDIA -->
+<div id="tools">
+<select id="chapters" aria-label="Go to a section"></select>
+<select id="speed" aria-label="Playback speed"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
+<button type="button" id="follow" aria-pressed="true" title="Follow the spoken line">Follow</button>
+</div>
+<p class="help">Tap a timestamp to play. Edit the text to pause. Clear a line to mark a cut.</p>
+<div id="script" role="region" aria-label="Editable narration"></div>
+<details id="detail"><summary id="section"></summary><textarea id="notes" rows="3" aria-label="Notes for this section" placeholder="Comments on the argument, pace or drawing…"></textarea></details>
+<div id="actions">
+<button id="changes">Copy feedback</button>
+<button id="save">Save edits</button>
+<button id="whole">Save script</button>
+</div>
+<div id="state" role="status"></div>
+<textarea readonly id="export" rows="5" hidden aria-label="Exported feedback"></textarea>
+<script>
+/* DRAWING */
+const turns=/* CUES */;
+const picture=/* FIGURE */;
+const key="muat-selection-/* VERSION */";
+const $=id=>document.getElementById(id);
+const media=$("media"),stage=$("stage"),scriptBox=$("script");
+const inline=media.tagName==="AUDIO";
+let canStore=true;
+let changes={},notes={},resume=0;
+try {
+  const data=JSON.parse(localStorage.getItem(key)||"{}");
+  changes=data.changes||{}; notes=data.notes||{}; resume=data.resume||0;
+} catch { canStore=false; }
+const chapters=turns.filter(t=>t.id.endsWith(".01"));
+// A browser can quantize media time to microseconds. Match the audio sample.
+const at=s=>turns.findLastIndex(t=>Math.round(24000*t.start)<=Math.round(24000*s));
+let chapter=0,last=-1,following=true,lastTime=-1,raf=0;
+const lineText=t=>changes[t.id]??t.text;
+const clock=t=>t.time.slice(0,5);
+const name=t=>t.chapter+". "+t.title;
+for (const t of chapters) $("chapters").add(new Option(name(t),t.chapter));
+function status() {
+  const n=Object.keys(changes).length, c=Object.keys(notes).length;
+  $("state").textContent=n+" line"+(n===1?"":"s")+" changed · "+c+" section note"+(c===1?"":"s")+
+    (canStore?" · Saved in this browser":" · Export before closing");
+}
+function persist() {
+  if(canStore) {
+    try {localStorage.setItem(key,JSON.stringify({changes,notes,resume:media.currentTime||0}));}
+    catch {canStore=false;}
+  }
+  status();
+}
+function mark() { $("section").textContent="Notes for section "+chapter+(notes[chapter]?" •":""); }
+function fit(box) {
+  box.style.height="auto";
+  box.style.height=Math.max(35,box.scrollHeight+4)+"px";
+}
+function follow(value) {
+  following=value;
+  $("follow").setAttribute("aria-pressed",String(value));
+}
+function edit() {media.pause();follow(false);}
+function show(n) {
+  if(chapter===n) return;
+  chapter=n;$("chapters").value=n;$("notes").value=notes[n]||"";mark();
+  scriptBox.replaceChildren();
+  for (const turn of turns.filter(t=>t.chapter===n)) {
+    const row=document.createElement("div");row.className="row";row.id="line-"+turn.id;
+    const column=document.createElement("div");
+    const stamp=document.createElement("button");stamp.textContent=clock(turn);stamp.className="jump";
+    stamp.setAttribute("aria-label","Play from "+turn.time);stamp.onclick=()=>seek(turn,true);
+    const undo=document.createElement("button");undo.textContent="Restore";undo.className="undo";
+    const box=document.createElement("textarea");
+    box.value=lineText(turn);box.rows=1;box.placeholder="Marked for removal";
+    box.setAttribute("aria-label","Line "+turn.id+" at "+turn.time);
+    column.append(stamp,undo);row.append(column,box);scriptBox.append(row);
+    const update=()=>{
+      undo.hidden=!(turn.id in changes);
+      row.classList.toggle("edited",!undo.hidden);
+      fit(box);
+    };
+    box.onfocus=edit;
+    box.oninput=()=>{
+      if(box.value.trim()===turn.text) delete changes[turn.id];else changes[turn.id]=box.value;
+      update();persist();
+    };
+    undo.onclick=()=>{media.pause();box.value=turn.text;box.oninput();};
+    update();
+  }
+  scriptBox.scrollTop=0;
+}
+function active(i,center) {
+  const turn=turns[i];
+  if(following) show(turn.chapter);
+  for(const row of scriptBox.children) row.classList.toggle("active",row.id==="line-"+turn.id);
+  const row=$("line-"+turn.id);
+  if (center && row) {
+    const a=row.getBoundingClientRect(),b=scriptBox.getBoundingClientRect();
+    scriptBox.scrollTop+=a.top-b.top-Math.max(0,(b.height-a.height)/2);
+  }
+  last=i;
+}
+function sync(force=false) {
+  const now=media.currentTime||0,i=Math.max(0,at(now));
+  if(last!==i||force) active(i,following);
+  if(inline&&Math.floor(now*24)!==lastTime) {
+    lastTime=Math.floor(now*24);
+    $("frame").innerHTML=film.draw(turns[i],lastTime/24,picture);
+  }
+}
+function tick() {
+  sync();
+  if(!media.paused && !media.ended) raf=requestAnimationFrame(tick);
+}
+function play() {media.play().catch(()=>{$("state").textContent="Playback is unavailable in this viewer. Use the downloaded review copy.";});}
+function seek(turn,run) {
+  follow(true);show(turn.chapter);media.currentTime=turn.start+(turn.start ? 0.002 : 0);sync(true);
+  if(run) play();
+}
+$("speed").onchange=()=>{media.playbackRate=Number($("speed").value);};
+$("chapters").onchange=()=>seek(chapters[Number($("chapters").value)-1],!media.paused);
+$("follow").onclick=()=>{follow(!following);sync(true);};
+$("notes").onfocus=edit;
+$("notes").oninput=()=>{
+  if($("notes").value.trim()) notes[chapter]=$("notes").value; else delete notes[chapter];
+  mark();persist();
+};
+for (const e of ["wheel","touchmove"]) scriptBox.addEventListener(e,()=>follow(false),{passive:true});
+media.addEventListener("play",()=>{
+  follow(true);if(inline)$("play").hidden=true;
+  sync(true);cancelAnimationFrame(raf);tick();
+});
+media.addEventListener("pause",()=>{
+  if(inline)$("play").hidden=media.currentTime>.05;
+  cancelAnimationFrame(raf);sync();persist();
+});
+media.addEventListener("seeked",()=>{follow(true);sync(true);});
+media.addEventListener("timeupdate",()=>sync());
+if(inline) {
+  stage.onclick=()=>media.paused?play():media.pause();
+  $("play").onclick=e=>{e.stopPropagation();play();};
+}
+window.addEventListener("resize",()=>{for(const b of scriptBox.querySelectorAll("textarea"))fit(b);});
+window.addEventListener("pagehide",persist);
+function markdown(full) {
+  const lines=["# From Observations to Weights", "", full?"*The Cost of Continuous Weight Selection* · MUAT Paper 1":"Review notes · MUAT Paper 1",""];
+  for (const c of chapters) {
+    const rows=turns.filter(t=>t.chapter===c.chapter&&(full||t.id in changes));
+    if(!rows.length && !notes[c.chapter]) continue;
+    lines.push("## "+name(c),"");
+    if(!full&&notes[c.chapter]) lines.push(notes[c.chapter].trim(),"");
+    for(const turn of rows) {
+      const src=lineText(turn).trim().replace(/\s*\n\s*/g," ");
+      if(full&&src)lines.push("- \x60"+turn.time+"\x60 "+src);
+      if(!full)lines.push("### "+turn.time+" · "+turn.id,"","Original — "+turn.text,"",src?"Revision — "+src:"Remove this line.","");
+    }
+    lines.push("");
+  }
+  return lines.join("\n").trim()+"\n";
+}
+function fallback(s) { const box=$("export");box.value=s;box.hidden=false;box.focus();box.select(); }
+function save(full) {
+  const s=markdown(full),link=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([s],{type:"text/markdown;charset=utf-8"}));
+  link.href=url;link.download=full?"SCRIPT.md":"MUAT-feedback.md";
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  $("state").textContent="If the download did not open, copy the text below.";
+  fallback(s);
+}
+$("save").onclick=()=>save(false);$("whole").onclick=()=>save(true);
+$("changes").onclick=async()=>{
+  const s=markdown(false);
+  try {await navigator.clipboard.writeText(s);$("state").textContent="Feedback copied. Paste it into the conversation."; $("export").hidden=true;}
+  catch {fallback(s);$("state").textContent="Copy the selected text below to share your feedback.";}
+};
+if(resume>0&&resume<turns.at(-1).end-1) media.currentTime=resume;
+show(1);sync(true);status();
+</script></body></html>
