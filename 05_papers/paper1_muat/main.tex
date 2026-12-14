@@ -10,6 +10,7 @@
 \usepackage{float}
 \usepackage[hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
 \usepackage{enumitem,tikz,longtable}
+\usetikzlibrary{shapes.geometric}
 \usepackage{titlesec}
 \titleformat*{\section}{\normalfont\Large\bfseries\raggedright}
 \newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
@@ -29,53 +30,49 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Two evaluations of a subject network suffice to construct the weights of a
-second network that carries out a requested edit. We prove this for two
-families parametrized by the unit square. For each family and accuracy, one
-fixed rectified linear decoder serves every subject and every requested
-value of the edited coordinate. The receiving weights have fixed dimension.
-With exact observations, the error is uniform of order \(m^{-2}\) on a
-mesh of width \(1/m\). In the bilinear family the edit preserves a specified
-set of inputs exactly, and feeding back a measured coordinate gives a copy
-in the receiving architecture. We give explicit bounds for noisy observations.
-Three quantities delimit these constructions: the diameter of an observation
-fiber, the capacity of the receiver, and the angle between an edit and a
-protected direction.
+Classical universal approximation chooses weights for one target function.
+Can one network synthesize weights for a whole family from external probes?
+For each of two explicit two-parameter families and each mesh width \(1/m\),
+we construct a fixed rectified linear decoder. From two evaluations of
+\(f_{u,v}\) and a target coordinate \(q\), it produces fixed-dimensional
+weights in a prescribed architecture approximating \(f_{q,v}\) uniformly
+in \(u,v,q\) and the input, with error \(O(m^{-2})\) for exact probes.
+We bound finite-probe resolution and sensitivity to noise, and examine activation symmetries, coordinate
+alignment, and behavioral dimension. Sharp obstructions arise from probe
+collisions and insufficient receiver width. A subspace approximation bound
+quantifies the cost of restricting the receiving weights. The appendix
+indexes 72 machine-checked results in Lean~4.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
-Classical universal approximation begins with one function \(f\). Given an
-accuracy, one chooses weights that approximate \(f(x)\) uniformly in \(x\)
-under the hypotheses of Cybenko and of Hornik, Stinchcombe and White
-\cite{cybenko,hornik}. How does the problem change when the input is itself
-a network and the output must be the weights of another?
-
-\input{discipline-matrix}
-
-The lower left gives a second way to describe a single object. Cayley's
-theorem represents
-one group faithfully by permutations of its own elements: left translation
-by \(g\) sends the identity to \(g\) \cite{cayley}. Moving to the lower
-right changes the range of observations. In the Yoneda lemma, the maps
-into an object from all test objects, together with their action under
-precomposition, determine it up to isomorphism \cite{yoneda}. In the
-symmetric metric instance of Lawvere's enriched formulation \cite{lawvere},
-distances to all landmarks recover the distance between two points.
-Section~\ref{sec:probes} measures the price of sampling: two subjects with
-identical distance readings on a panel of covering radius \(h\) can be as
-far as \(2h\) apart, and this bound is sharp.
-
-The upper right asks whether a fixed metanetwork can take a subject's
-probe values and an edit request and return weights that realize the edit.
-Theorem~\ref{thm:main} constructs one decoder per accuracy for each of two
-two-parameter families, uniformly over subjects, requests, and inputs.
+Classical approximation chooses weights for a continuous function on the
+unit cube, uniformly over its inputs \cite{cybenko,hornik}. If the input
+is itself a function, which external observations suffice to synthesize
+weights in a prescribed receiving architecture?
 
 \input{figure}
 
-The lower map in Figure~\ref{fig:lift} has two obligations. Its input must
-identify the behavior needed for the edit, even when different weights
-realize the same function. Its output must belong to the parameter space
-of a prescribed receiver. Classical operator approximation already uses
+The lower left of Figure~\ref{fig:lift} describes one group by its own
+action. Cayley's theorem represents each group element \(g\) by left
+translation: evaluating this permutation at the identity recovers \(g\)
+\cite{cayley}. In the lower right, the tests range over other objects.
+The Yoneda lemma determines an object up to isomorphism from the maps into
+it from all test objects and their action under precomposition \cite{yoneda}.
+In the symmetric metric instance of Lawvere's enriched formulation,
+distances to all landmarks recover the distance between two points
+\cite{lawvere}. Section~\ref{sec:probes} measures the price of sampling:
+two subjects with identical distance readings on a panel of covering radius
+\(h\) can be as far as \(2h\) apart, and this bound is sharp.
+
+The upper right combines uniform approximation with observation through
+probes. Fix a family \(\{f_{u,v}\}\) and the operation
+\((f_{u,v},q)\mapsto f_{q,v}\). At a given accuracy we seek one decoder
+whose input consists of probe values and \(q\), and whose output is a
+parameter of the receiver. The approximation must hold for every subject,
+target coordinate, and evaluation point. Theorem~\ref{thm:main} exhibits
+a decoder for each of two explicit families.
+
+Classical operator approximation already uses
 finite input evaluations \cite{chen,lu}. The extra realization requirement
 has consequences: in our bilinear example two rectifiers realize the target
 exactly, while one incurs uniform error at least \(1/4\).

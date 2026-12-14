@@ -1,30 +1,89 @@
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
- stage/.style={draw=black!55,rounded corners=1pt,fill=black!3,
-               minimum height=7mm,inner xsep=5pt,font=\small},
- cue/.style={font=\small\bfseries,anchor=west},
- flow/.style={->,semithick}]
-\node[cue] at (0,2.3) {Classical approximation};
-\node[stage] (f) at (.9,1.65) {\(f,\epsilon\)};
-\node[stage] (theta) at (4,1.65) {\(\theta\)};
-\node[stage] (val) at (8.5,1.65) {\(R(\theta)(x)\approx f(x)\)};
-\draw[flow] (f)--node[above,font=\scriptsize]{choose weights}(theta);
-\draw[flow] (theta)--node[above,font=\scriptsize]{evaluate at \(x\)}(val);
-\node[cue] at (0,.85) {Meta approximation};
-\node[stage] (F) at (.9,.1) {\(F,\epsilon\)};
-\node[stage] (phi) at (4,.1) {\(\phi\)};
-\draw[flow] (F)--node[above,font=\scriptsize]{choose decoder}(phi);
-\node[stage] (sub) at (.9,-1) {subject \(f\)};
-\node[stage] (measure) at (3.05,-1) {\(S(f),q\)};
-\node[stage] (weights) at (6.3,-1) {\(\theta'=H_\phi(S(f),q)\)};
-\node[stage] (out) at (11.5,-1) {\(R_*(\theta')(x)\approx F(f,q)(x)\)};
-\draw[flow] (sub)--(measure);
-\draw[flow] (measure)--(weights);
-\draw[flow] (phi)-|(weights);
-\draw[flow] (weights)--node[above,font=\scriptsize]{evaluate at \(x\)}(out);
+  object/.style={circle,draw,minimum size=6mm,inner sep=1pt},
+  rep/.style={draw,double,double distance=.8pt,rounded corners=1pt,
+              minimum width=7mm,minimum height=5mm,inner sep=2pt},
+  probe/.style={diamond,aspect=1.55,draw,minimum height=6mm,inner sep=.9pt},
+  flow/.style={->,thin}, tag/.style={font=\scriptsize,above=4pt,inner sep=1pt},
+  title/.style={font=\small\bfseries,anchor=west},
+  axis/.style={font=\small\bfseries,align=center},
+  result/.style={align=center,font=\small}, font=\small]
+% Each local origin is the lower left of a cell. The object, representation,
+% evaluation and result share the same four horizontal positions throughout.
+\node[axis] at (3.64,6.30) {Single Object / Function};
+\node[axis] at (11.12,6.30) {External Probes Across Families};
+\node[axis,rotate=90] at (-.48,4.54) {Neural\\Approximation};
+\node[axis,rotate=90] at (-.48,1.44) {Algebra \&\\Category Theory};
+\draw[black!40] (0,3.04) rectangle (7.30,6.05);
+\draw[black!80,semithick,fill=black!3] (7.48,3.04) rectangle (14.78,6.05);
+\draw[black!40] (0,0) rectangle (7.30,2.87);
+\draw[black!40] (7.48,0) rectangle (14.78,2.87);
+
+\begin{scope}[shift={(0,3.04)}]
+  \node[title] at (.15,2.63) {Classical UAT (1989)};
+  \node[anchor=west] at (.15,2.08) {Cybenko \(\cdot\) Hornik, Stinchcombe and White};
+  \node[object] (f) at (.58,1.10) {\(f\)};
+  \node[rep] (w) at (3.06,1.10) {\(\theta\)};
+  \node[probe] (x) at (4.59,1.10) {\(x\)};
+  \node[result] (out) at (6.29,1.10) {\(R(\theta)(x)\)\\\(\approx f(x)\)};
+  \draw[flow] (f)--node[tag]{choose at \(\varepsilon\)}(w);
+  \draw[flow] (w)--node[tag]{eval.}(x);
+  \draw[flow] (x)--(out);
+\end{scope}
+\begin{scope}[shift={(7.48,3.04)}]
+  \node[title] at (.15,2.63) {Meta UAT (this paper)};
+  \node (task) at (.70,1.94) {\((F,\varepsilon)\)};
+  \node[rep] (decoder) at (3.06,1.94) {\(\phi\)};
+  \draw[flow] (task)--node[font=\scriptsize,above,inner sep=1.5pt]{choose}(decoder);
+  \node[object] (s) at (.58,1.10) {\(f\)};
+  \node[probe,font=\scriptsize,aspect=1.25,inner sep=.25pt] (panel) at (1.76,1.10) {\(S(f),q\)};
+  \node[rep] (receiver) at (3.06,1.10) {\(\theta'\)};
+  \node[probe] (mx) at (4.59,1.10) {\(x\)};
+  \node[result] (mo) at (6.29,1.10) {\(R_*(\theta')(x)\)\\\(\approx F(f,q)(x)\)};
+  \draw[flow] (s)--(panel);
+  \draw[flow] (panel)--(receiver);
+  \draw[flow] (decoder)--(receiver);
+  \draw[flow] (receiver)--node[tag]{eval.}(mx);
+  \draw[flow] (mx)--(mo);
+  \node at (3.06,.36) {\(\theta'=H_\phi(S(f),q)\)};
+\end{scope}
+
+\begin{scope}
+  \node[title] at (.15,2.48) {Cayley's theorem (1854)};
+  \node[object] (g) at (.58,1.44) {\(g\)};
+  \node[rep] (act) at (3.06,1.44) {\(L_g\)};
+  \node[probe] (e) at (4.59,1.44) {\(e\)};
+  \node[result] (go) at (6.29,1.44) {\(L_g(e)=g\)};
+  \draw[flow] (g)--node[tag]{left action}(act);
+  \draw[flow] (act)--node[tag]{eval.}(e);
+  \draw[flow] (e)--(go);
+  \node at (3.65,.52) {\(g\in G,\quad L_g\in\mathrm{Perm}(G)\)};
+\end{scope}
+\begin{scope}[shift={(7.48,0)}]
+  \node[title] at (.15,2.48) {Yoneda (1954) and Lawvere (1973)};
+  \node[object] (X) at (.58,1.44) {\(X\)};
+  \node[rep] (profile) at (3.06,1.44) {\(y(X)\)};
+  \node[probe] (tests) at (4.59,1.44) {\(T\)};
+  \node[result] (iso) at (6.29,1.44) {\(X\) up to iso.};
+  \draw[flow] (X)--node[tag]{form profile}(profile);
+  \draw[flow] (profile)--node[tag,yshift=3pt]{all \(T\)}(tests);
+  \draw[flow] (tests)--(iso);
+  \node[align=center] at (3.65,.51) {\(y(X)(T)=\mathrm{Hom}(T,X)\)\\
+      Metric profile: \(T\mapsto d(T,X)\)};
+\end{scope}
+
+\begin{scope}[yshift=-.42cm,font=\footnotesize]
+  \node[object,minimum size=3.2mm] at (1.64,0) {};
+  \node[anchor=west] at (1.85,0) {object or subject};
+  \node[rep,minimum width=5mm,minimum height=3mm,inner sep=0pt] at (6.01,0) {};
+  \node[anchor=west] at (6.35,0) {representation or weights};
+  \node[probe,minimum width=5mm,minimum height=3.5mm] at (11.35,0) {};
+  \node[anchor=west] at (11.65,0) {evaluation or probe};
+\end{scope}
 \end{tikzpicture}
-\caption{The upper weights serve every input. The lower decoder serves every
-subject and request in the specified family; its returned weights serve every
-input. The lower approximation target is \(F(f,q)(x)\).}\label{fig:lift}
+\caption{One choice of \(\theta\) serves every input. One choice of \(\phi\)
+serves every subject and request in the specified family. In the metric
+case the full distance profile is isometric. Identical readings on an
+\(h\)-net allow a separation of \(2h\).}\label{fig:lift}
 \end{figure}
