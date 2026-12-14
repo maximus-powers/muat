@@ -39,6 +39,10 @@ Four related studies use different outcomes. Keep their results separate from th
 - [Text-to-LoRA](../../03_weight_decoding/D_reproduced_medium_experiments/text_to_lora/README.md) separates the released checkpoint from local conditioning and reconstruction trials.
 - [Dense Qwen fine-tunes](../../03_weight_decoding/E_empirical_large_experiments/llm_weight_decoding/README.md) hold out checkpoint lineages. No candidate qualified for the generalist test, so the reserved 640-item panel remains unscored.
 
+## Trajectory probes
+
+[Proposed comparison](trajectories.md) of fixed texts, subject rollouts and shared training paths. The existing Pythia scores use fixed choices. No new model results are implied by the protocol.
+
 ## Before submission
 
 Retain paired subject and output predictions on fresh tasks, vary label order independently, repeat across seeds and compare a shared emulator, a frozen-feature readout and a hypernetwork under equal query budgets. The proof of the counting bounds uses only the recorded marginals. It cannot identify which of those baselines would win.

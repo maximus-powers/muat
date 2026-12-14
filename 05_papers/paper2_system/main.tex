@@ -477,6 +477,20 @@ using weight changes. It is a useful comparator when related checkpoint
 weights are available. None of these proposed comparisons has been run
 under the full matched protocol.
 
+\topic{Who chooses the next prefix?}
+A fixed continuation tests the probabilities a subject assigns along a
+path we supply. A rollout lets the subject choose the path. The two
+can visit different histories, a concern also in on-policy distillation
+\cite{agarmistakes}. We propose to change only how the hypernetwork's
+observations are acquired. Compare fixed texts, the subject's own
+continuations and shared continuations from training subjects. Match
+the number of scored prefixes and record the rounds and token costs.
+On fresh prompts, score the same subject-generated text under the
+subject and each output model. Does the subject's own fingerprint
+reduce the log loss relative to a within-task swap? Repeat with the
+roles of generator and scorer reversed to expose errors on paths the
+output model takes. These are proposed tests.
+
 \topic{Hold the intervention fixed.}
 Ok and Lee~\cite[Table~5]{ok} remove entries from a writable fact table.
 For a learned editor, suppressing a stored update and refitting with one
