@@ -4,6 +4,7 @@ Two parameter vectors can realize the same function. Two different functions can
 
 | Question | Reading path |
 | --- | --- |
+| Can a planned experiment deliver executable weights? | [From a measurement to executable weights](weight-synthesis.md) links optimal recovery, operator learning, nonlinear widths and canonicalization to specific controls and the closest projection result. |
 | What can an approximation theorem promise about an operator that emits weights? | [Classical mathematical foundations](classical-foundations.md), from function spaces and gauge quotients to adaptive sensors and finite-probe error. |
 | What can we compare in different coordinates? | [Modern representation geometry, 2019–2026](representation-geometry.md), from centered kernels and relative anchors to spectral alignment, weight subspaces, and held-out stitching controls. |
 | Which sciences also face partial identification? | [Interdisciplinary connections](interdisciplinary-connections.md), from dynamical systems and gauge theory to neural population geometry, neutral fibers, and predictive states. |

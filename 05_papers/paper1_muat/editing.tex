@@ -28,6 +28,12 @@ Probes \((E_{10},0),(E_{01},0)\) return \(u,v\). The edit must
 recompute a product. It preserves the subject wherever
 \(X_{10}=X_{11}=0\). The receiver permits three independent coefficients.
 
+For copying, the unknown coefficient \(uv\) varies with both readings.
+For an edit it becomes \(qv\), so only the uncertainty in the retained
+coordinate can matter. This gives an exact comparison for the same
+receiver and loss.
+
+\newpage
 \begin{theorem}[Copy and edit from two probes]\label{thm:main}
 Let the readings be \(u+\delta_1,v+\delta_2\).
 Take the worst case over all \((\delta_1,\delta_2)\in[-\eta,\eta]^2\)
@@ -95,6 +101,12 @@ For example, if both feasible intervals are \([0,1]\), the optimal
 copy above returns \((1/2,1/2,1/2)\). Multiplying the two midpoint
 estimates gives \((1/2,1/2,1/4)\) and error \(7/4\) at \(u=v=1\)
 on the all-ones input, exceeding the optimum \(3/2\).
-With the first probe removed, copying either family incurs at least
-\(1/2\) error even without noise, by comparing \(u=0,1\) at the
-omitted probe.
+This loss belongs to the midpoint rule. Appendix~A of the mathematical
+companion constructs a continuous, equally optimal copy with the
+constraint \(w_3=w_1w_2\) by shifting both midpoints.
+
+Removing the first probe leaves the edit unchanged. For copying,
+compare \(u=0,1\) at a common \(v\). The retained probe agrees,
+yet the omitted probe differs by one in either family. Thus even
+noiseless copying from the retained probe alone costs at least \(1/2\).
+A panel should be designed for the requested operation.

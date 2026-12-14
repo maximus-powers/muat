@@ -10,6 +10,7 @@ from itertools import combinations
 
 Number = int | float | Decimal | Fraction
 Rows = Sequence[Sequence[Number]]
+Witness = tuple[int, int, int]
 
 
 @dataclass(frozen=True)
@@ -19,7 +20,9 @@ class Assessment:
     observation_error: Fraction
     lipschitz_error: Fraction
     minimum_lipschitz: Fraction | None
-    limiting_pair: tuple[int, int, int] | None
+    limiting_pair: Witness | None
+    minimum_lipschitz_pair: Witness | None
+    required_probe_separation: Fraction | None
     meets_tolerance: bool
 
 
@@ -58,23 +61,39 @@ def assess(
         raise ValueError("match row counts and use nonnegative budgets")
     obs = error = Fraction(0)
     required: Fraction | None = Fraction(0)
-    witness = None
+    witness: Witness | None = None
+    slope_witness: Witness | None = None
+    needed: Fraction | None = None
     for i, j in combinations(range(len(z)), 2):
         separation = max(abs(x - y) for x, y in zip(z[i], z[j], strict=True))
         gap = max(Fraction(0), separation - 2 * eta)
         delta = [abs(x - y) for x, y in zip(t[i], t[j], strict=True)]
         difference = max(delta)
+        pair = (i, j, delta.index(difference))
+        excess = difference - 2 * eps
         if not gap:
             obs = max(obs, difference / 2)
-            if difference > 2 * eps:
+            if excess > 0 and required is not None:
                 required = None
-        elif required is not None:
-            required = max(required, (difference - 2 * eps) / gap)
+                slope_witness = pair
+        elif required is not None and excess > required * gap:
+            required = excess / gap
+            slope_witness = pair
         bound = (difference - slope * gap) / 2
         if bound > error:
             error = bound
-            witness = (i, j, delta.index(difference))
-    return Assessment(obs, error, required, witness, error <= eps)
+            witness = pair
+            if error > eps and slope > 0:
+                needed = 2 * eta + excess / slope
+    return Assessment(
+        observation_error=obs,
+        lipschitz_error=error,
+        minimum_lipschitz=required,
+        limiting_pair=witness,
+        minimum_lipschitz_pair=slope_witness,
+        required_probe_separation=needed,
+        meets_tolerance=error <= eps,
+    )
 
 
 def main() -> None:

@@ -18,7 +18,11 @@ The [calculation](probe_design.py) uses the maximum norm for both spaces. For ta
 | `[[0],[0.01]]` | 0.005 | 0.5 | 0.5 | impossible |
 | `[[0,0],[0.01,0.11]]` | 0.005 | 0 | 0.1 | 8 |
 
-Numbers are emitted as exact rational strings. `minimum_lipschitz` is null for an impossible tolerance. `limiting_pair` gives zero-based rows and a target coordinate witnessing a positive error at the supplied slope. A zero lower bound returns null. Inspect that pair and rerun with a proposed extra column. At positive L a pair with Δ > 2ε needs at least one coordinate separated by `2η + (Δ − 2ε)/L`. At L = 0 only the spread of the targets matters.
+Numbers are emitted as exact rational strings. Each witness lists two zero-based row indices followed by the target coordinate. A zero bound needs no witness.
+
+- `limiting_pair` shows where the error at the supplied slope comes from.
+- `minimum_lipschitz_pair` explains the least required slope. When `minimum_lipschitz` is null, that witness identifies an overlap that makes the tolerance impossible at every slope. This can be a different pair.
+- `required_probe_separation` gives the nominal gap a new coordinate must reach for the limiting pair at positive L. It equals `2η + (Δ − 2ε)/L` for a violation. In the example the required gap is `11/100`. Rerun the whole design after adding the column. A different pair may become limiting. This field is null on a pass or at L = 0, where only the target spread matters.
 
 A failure rules out the stated uniform guarantee if the rows and noise boxes really belong to the problem. A pass establishes feasibility only for an unrestricted readout on the supplied design. Check the receiving architecture and continuity of the generated weights separately. The slope bounds the realized output as a function of the readings. A bound on the decoder alone needs a receiver bound too. Keep design and held-out evaluation separate. Sampling a few inputs can miss the worst case.
 

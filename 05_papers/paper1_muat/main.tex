@@ -9,7 +9,6 @@
 \newcommand{\Loss}{\mathcal E}
 \newcommand{\PP}{\mathcal P}
 \newcommand{\dd}{d_\eta}
-\newcommand{\id}{\mathrm{id}}
 \newcommand{\Tp}{^{\mathsf T}}
 \title{From Observations to Weights\\[3pt]\large The Cost of Continuous Weight Selection}
 \author{Maximus Powers}
@@ -22,12 +21,13 @@ unable to implement it. We compare the least uniform errors of predicting
 behavior, representing it in a prescribed receiver, and choosing the
 weights continuously. For a family of rank-one quadratics we compute
 all three errors in terms of measurement uncertainty, an output cap and
-receiver width. Each target needs just one squared linear form. Even
-with perfect measurements, a continuous generator in \(n\) dimensions
-needs \(n\) such forms to beat the zero predictor in the worst case.
-For \(r<n\) forms and uniformly distributed directions, the optimal
-mean of the worst-input errors instead has order \(L^{-r}\) at generator
-Lipschitz budget \(L\). We give an exact pairwise test of probe sufficiency
+receiver width. With unit gain and output cap, one squared linear
+form represents each target. Even with perfect measurements, a
+continuous generator needs \(n\) such forms in \(n\) dimensions to beat
+the zero predictor in the worst case. At fixed width \(r<n\) and
+dimension \(n\), the best mean of the worst-input errors over uniform
+directions has order \(L^{-r}\) as the generator Lipschitz budget
+\(L\) grows. We give an exact pairwise test of probe sufficiency
 for behavioral prediction and show how an edit can eliminate a measurement
 that copying requires.
 \end{abstract}
@@ -47,7 +47,7 @@ query exactly by returning \(x\Tp Px\). Now ask it to return a vector
 \(w(P)\) for a second copy of the model.
 
 Rotate \(u\) through half a turn. The matrix comes back to its starting
-point. The vector \(u\) comes back with the opposite sign. If \(w\)
+point. The vector \(u\) ends at its negative. If \(w\)
 depends continuously on \(P\), the scalar \(w(uu\Tp)\cdot u\) must
 therefore pass through zero. At that instant, test the model on \(x=u\).
 The desired answer is one. The generated model gives zero.
@@ -106,6 +106,8 @@ when the observations determine every output.
 \input{recovery}
 \input{affine}
 \input{editing}
+\clearpage
 \input{discussion}
+\clearpage
 \printbibliography
 \end{document}

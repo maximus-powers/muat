@@ -8,7 +8,7 @@ For a unit vector `u`, a panel contains the orthogonal projector `P = uuᵀ` and
 | [`representation_radius`](QuadraticWidth/Bounds.lean) for arbitrary weight choices, `r ≥ 1` | `c = max(d, 1−b)` |
 | [`selection_radius`](QuadraticWidth.lean) for continuous weight choices | `1` if `r < n`, otherwise `c` |
 
-The last theorem writes the input dimension as `n + 2` to cover every dimension at least two. Continuity and the cap apply on attainable panels. The first theorem allows even predictions discontinuous in the test input. Its witness is continuous there. The zero, clipped and padded constructions attain the endpoints. The vector adapter variant and the average over random tasks in [Paper 1](../../../05_papers/paper1_muat/main.pdf) are separate analytic arguments.
+The last theorem writes the input dimension as `n + 2` to cover every dimension at least two. Continuity and the cap apply on attainable panels. The first theorem allows even predictions discontinuous in the test input. Its witness is continuous there. The zero, clipped and padded constructions attain the endpoints. The lemma `killed_on_slice` applies to every great sphere of dimension at least the row count and at least one. Under a generator Lipschitz bound L, `small_output_near_zero` bounds the response by 1/4 within chordal radius 1/(4L+2) of such a zero. The vector adapter variant and the integration over random tasks in [Paper 1](../../../05_papers/paper1_muat/main.pdf) are separate analytic arguments.
 
 ## Reproduce
 
@@ -20,6 +20,6 @@ lake build QuadraticWidth
 lake env lean Audit.lean
 ```
 
-The [manifest](lake-manifest.json) pins [HamSandwich](https://github.com/akopjan/HamSandwich/tree/76202dbbb6610ffcebbccfbf7a56f833a4c2a376) (Apache-2.0) and its mathlib dependencies. A separate Lake package lets the shared foundations keep Lean 4.16. The proof applies `SphereOddDegree.borsuk_ulam` to the odd map `u ↦ H(uuᵀ,1)u`. The audit checks the imported theorem and the three feasibility statements. Each depends only on `propext`, `Classical.choice` and `Quot.sound`.
+The [manifest](lake-manifest.json) pins [HamSandwich](https://github.com/akopjan/HamSandwich/tree/76202dbbb6610ffcebbccfbf7a56f833a4c2a376) (Apache-2.0) and its mathlib dependencies. A separate Lake package lets the shared foundations keep Lean 4.16. The proof applies `SphereOddDegree.borsuk_ulam` to the odd map `u ↦ H(uuᵀ,1)u`. The audit checks the imported theorem, the three feasibility statements and the two local estimates. Each depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
 For the closely related contextual projection theorem see [Jenkinson Alvarez, Proposition 27](https://arxiv.org/pdf/2610.13881#page=32). Paper 1 explains the reduction to that result and the additional measurement and output constraints.

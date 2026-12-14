@@ -26,8 +26,8 @@ An \(L\)-Lipschitz answer of error \(e\) implies
 readings the same inequality with \(s_{jk}=0\) holds for every answer.
 The maxima exist by compactness and include the diagonal.
 
-For \eqref{eq:L}, take \(e\) equal to the right side and translate
-the McShane--Whitney envelope \cite{mcshane,whitney} by \(e\):
+For \eqref{eq:L}, take \(e\) equal to the right side. A translated
+McShane--Whitney envelope \cite{mcshane,whitney} gives the prediction
 \[
        A(y)_i(x)=\max_{j\in J}
        \{T_j(x)_i-Ld_Z(y,Oj)\}-e .
@@ -72,11 +72,10 @@ Proposition~\ref{prop:recovery} gives the exact test
    \quad\Longleftrightarrow\quad
    \Delta_{ij}\le2\varepsilon+L g_{ij}\quad\text{for every pair}.
 \end{equation}
-For an unlimited slope, only pairs with \(g_{ij}=0\) constrain the error.
-Otherwise the least required slope is the largest
-\((\Delta_{ij}-2\varepsilon)_+/g_{ij}\) over positive gaps, with an
-empty maximum taken as zero. An overlapping pair with
-\(\Delta_{ij}>2\varepsilon\) makes the tolerance impossible at any slope.
+If an overlapping pair has \(\Delta_{ij}>2\varepsilon\), the tolerance
+is impossible even without a slope limit. Otherwise the least required
+slope is the largest \((\Delta_{ij}-2\varepsilon)_+/g_{ij}\) over
+positive gaps, with an empty maximum taken as zero.
 
 \paragraph{A probe worth adding.}
 Consider two targets \(0,1\) and tolerance \(0.1\). The first probe
@@ -99,6 +98,10 @@ probe whose readings differ by at least
 \(2\eta+(\Delta_{ij}-2\varepsilon)/L\). Thus a least-cost panel from
 a finite catalog is a set cover problem. Each probe covers the pairs
 for which it meets this threshold. At \(L=0\), only target spread matters.
+The same calculation applies to ordinary regression. Use covariates
+as the readings and responses as the targets. Two records whose
+measurement ranges overlap and whose responses differ by more than
+\(2\varepsilon\) rule out the requested uniform accuracy.
 
 \paragraph{What the test licenses.}
 Fix the request, coordinate scales, uncertainty model and loss before

@@ -117,10 +117,8 @@ test with uncertain readings and a prescribed Lipschitz constant. The
 examples in Section~\ref{sec:gauge-bypass} distinguish this information
 constraint from restrictions imposed by the receiver.
 
-\clearpage
 \appendix
 \input{appendix-a}
-\clearpage
 \input{appendix-b}
 \clearpage
 \section{Machine-Checked Formalization Index}\label{app:index}
@@ -132,9 +130,10 @@ The table lists 166 results in the shared Lean~4.16 libraries and the
 correspondence file. The separate Lean~4.28 package
 \decl{Muat.QuadraticWidth} proves \decl{observation_radius},
 \decl{representation_radius} and \decl{selection_radius} for the main
-paper's quadratic receiver using the Borsuk--Ulam formalization
-in \cite{hamsandwich}. The local multiplication lemma belongs to
-\decl{MuatSynthesis.Proofs}. The audited declarations depend only on \decl{propext},
+paper's quadratic receiver using \cite{hamsandwich} for Borsuk--Ulam.
+The local multiplication lemma in \decl{MuatSynthesis.Proofs} is
+private and checked through synthesis. The 165 public declarations
+in the table depend only on \decl{propext},
 \decl{Classical.choice} and \decl{Quot.sound}. The text writes uniform
 pointwise bounds as sup norms. Prefixes refer to namespaces under \decl{Muat}.
 \end{flushleft}
@@ -152,7 +151,7 @@ pointwise bounds as sup norms. Prefixes refer to namespaces under \decl{Muat}.
 
 \begingroup
 \small
-\renewcommand{\arraystretch}{.94}
+\renewcommand{\arraystretch}{.89}
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{\fill}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}c>{\raggedright\arraybackslash}p{.60\linewidth}@{}}
@@ -331,5 +330,6 @@ Protected cascade & W & \leanname{protected_cascade_synthesis}\\
 \endgroup
 
 \clearpage
+\renewcommand*{\bibfont}{\normalfont\fontsize{9.6}{11.5}\selectfont}
 \printbibliography
 \end{document}

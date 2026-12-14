@@ -4,9 +4,16 @@ The shared package builds the five original libraries and MuatExtensions with th
 
 Run `lake build` here with elan. The package uses the toolchain specified in `lean-toolchain`.
 
-[Classical measurement geometry](ClassicalGeometry/README.md) collects the classical sources and precise hypotheses for orbit-invariant probes, finite observation budgets, Hilbert features, pullback geometry and alignment of spectral frames. Import `ClassicalGeometry` for these results and the two-probe synthesis theorems for tanh, SiLU, exact Gaussian GELU and scalar two-token attention. The compact-family theorem constructs a finite receiver dictionary for each tolerance. The structural laws give explicit bounds for minimal receivers, noisy readings, low-rank recovery and independent blocks. The [Paper 1 index](../../05_papers/paper1_muat/main.pdf) covers 163 results across the foundations, three domain examples and the manuscript correspondence file.
+[Classical measurement geometry](ClassicalGeometry/README.md) collects the classical sources and precise hypotheses for orbit-invariant probes, finite observation budgets, Hilbert features, pullback geometry and alignment of spectral frames. Import `ClassicalGeometry` for these results and the two-probe synthesis theorems for tanh, SiLU, exact Gaussian GELU and scalar two-token attention. The compact-family theorem constructs a finite receiver dictionary for each tolerance. The structural laws give explicit bounds for minimal receivers, noisy readings, low-rank recovery and independent blocks. The [Paper 1 companion index](../../05_papers/paper1_muat/companion.pdf) covers 166 results across the foundations, three domain examples and the manuscript correspondence file.
 
 The [probe nerve](ClassicalGeometry/ProbeNerve.lean) compares observation by all incoming arrows with a restricted family of probes, and gives the universal descent property of realization-equivalence classes. For finite scalar measurements, [metric envelopes](ClassicalGeometry/MetricEnvelopes.lean) compute the full feasible interval and its exact pointwise minimax radius. [Vector synthesis](ClassicalGeometry/VectorFamily.lean) uses a shared panel and receiving bank across finitely many output coordinates. [Composition, interpolation and resource bounds](ClassicalGeometry/SynthesisLaws.lean) gives a sharp two-stage error law, the minimum-norm fit to linear measurements, and a ledger stating separate hypotheses for bits, receiving dimension and decoder gates.
+
+## Before training a decoder
+
+- [Optimal recovery](ClassicalGeometry/OptimalRecovery.lean) characterizes the least uniform error at a fixed sensitivity. Run the [finite design check](../../tooling/metrics/README.md) for bounded probe uncertainty.
+- [Continuous selection](ClassicalGeometry/ContinuousSelection.lean) turns strict feasibility on every observation fiber into a single continuous choice when the feasible weight sets are convex.
+- [Quadratic width](QuadraticWidth/README.md) computes all three sharp thresholds and bounds the loss near a zero on a spherical section. This separate Lean 4.28 package imports a pinned Borsuk–Ulam proof.
+- The [reading guide](../A_related_works/weight-synthesis.md) distinguishes the inherited results from the comparisons in [Paper 1](../../05_papers/paper1_muat/main.pdf).
 
 ## Certifying a receiver
 
