@@ -1,8 +1,9 @@
 \begin{figure}[H]
 \centering
+\begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
   title/.style={font=\small\bfseries}, lab/.style={font=\scriptsize},
-  box/.style={draw=black!48,rounded corners=1pt,fill=black!2},
+  box/.style={draw=black,line width=.6pt,fill=white},
   dot/.style={circle,fill=black,inner sep=1.5pt}]
 % Top row: three different spaces and the two maps between them.
 \draw[box] (0,0) rectangle (4.05,2.35);
@@ -27,40 +28,41 @@
 \node at (13.005,1.18) {\(s_h(0)=s_h(2h)=h\)};
 \node[lab] at (13.005,.55) {hidden separation \(2h\)};
 % Insets use different axes: weights, scale, discrepancy, orbit.
-\draw[black!40] (0,-.35)--(15.12,-.35);
-\foreach \x in {3.78,7.56,11.34}{\draw[black!22] (\x,-.55)--(\x,-2.64);}
+\draw[line width=.25pt] (0,-.35)--(15.12,-.35);
+\foreach \x in {3.78,7.56,11.34}{\draw[line width=.25pt] (\x,-.55)--(\x,-2.64);}
 \node[title] at (1.89,-.70) {\(\tanh\)};
 \node[title] at (5.67,-.70) {ReLU};
 \node[title] at (9.45,-.70) {SiLU / GELU};
 \node[title] at (13.23,-.70) {Attention logits};
-\draw[dashed,black!55] (1.13,-1.98)--(2.65,-1.18);
+\draw[dashed,black] (1.13,-1.98)--(2.65,-1.18);
 \fill (1.13,-1.98) circle (1.8pt) (2.65,-1.18) circle (1.8pt);
 \draw[fill=white] (1.89,-1.58) circle (1.8pt);
 \node[lab] at (1.89,-2.48) {paired signs, equal outputs};
 \begin{scope}[shift={(4.56,-2.09)}]
-\draw[->,black!48] (0,0)--(2.32,0);
-\draw[->,black!48] (0,0)--(0,1.05);
+\draw[->,black] (0,0)--(2.32,0);
+\draw[->,black] (0,0)--(0,1.05);
 \draw[semithick,domain=.3:2.17,samples=45] plot (\x,{.28/\x});
 \end{scope}
 \node[lab] at (5.67,-2.48) {exact ray \((sa,b/s)\), \(s>0\)};
 \begin{scope}[shift={(8.29,-2.03)}]
-\fill[black!15] (0,0)--(0,.92) to[out=-48,in=176] (2.12,.035)--(2.12,0)--cycle;
+\path[pattern=north east lines] (0,0)--(0,.92) to[out=-48,in=176] (2.12,.035)--(2.12,0)--cycle;
 \draw[semithick] (0,.92) to[out=-48,in=176] (2.12,.035);
-\draw[->,black!60] (0,0)--(2.38,0) node[right,lab]{\(x\)};
+\draw[->,black] (0,0)--(2.38,0) node[right,lab]{\(x\)};
 \end{scope}
 \node[lab] at (9.45,-2.48) {positive-tail discrepancy};
 \begin{scope}[shift={(12.01,-2.09)}]
-\fill[black!10] (.12,.2) to[out=10,in=160] (1.68,.12)
+\fill[white] (.12,.2) to[out=10,in=160] (1.68,.12)
    --(2.28,.82) to[out=160,in=10] (.72,.90)--cycle;
 \foreach \t in {0,.33,.67,1}{
-  \draw[black!55,thin] ({.12+.6*\t},{.2+.7*\t})
+  \draw[black,thin] ({.12+.6*\t},{.2+.7*\t})
     to[out=10,in=160] ({1.68+.6*\t},{.12+.7*\t});
-  \draw[black!55,thin] ({.12+1.56*\t},{.2-.08*\t+.13*sin(180*\t)})
+  \draw[black,thin] ({.12+1.56*\t},{.2-.08*\t+.13*sin(180*\t)})
       --++(.6,.7);
 }
 \end{scope}
 \node[lab] at (13.23,-2.48) {\(\mathrm{GL}(d_k)\) change of basis};
 \end{tikzpicture}
+\end{adjustbox}
 \caption{A sign symmetry followed by one distance probe. At the single input
 \(x=1\), the map \(R(w,v)=v\tanh(w)\) sends both \(\theta=(1,1)\) and
 \(-\theta\) to \(2h=\tanh(1)\). Their midpoint realizes zero. On the
