@@ -7,6 +7,7 @@
   maxbibnames=4,minbibnames=2,doi=false,url=false,isbn=false]{biblatex}
 \addbibresource{references.bib}
 \renewcommand*{\bibfont}{\normalfont\small}
+\setlength{\bibitemsep}{3pt}
 \AtBeginBibliography{\raggedright}
 \DeclareFieldFormat*{title}{\iffieldundef{doi}
   {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
