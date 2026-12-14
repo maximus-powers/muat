@@ -1,8 +1,9 @@
 \begin{figure}[H]
 \centering
+\begin{adjustbox}{max width=\linewidth}
 \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
   title/.style={font=\small\bfseries},lab/.style={font=\scriptsize}]
-\foreach \x in {4.97,10.16}{\draw[black!32] (\x,.25)--(\x,4.55);}
+\foreach \x in {4.97,10.16}{\draw[line width=.25pt] (\x,.25)--(\x,4.55);}
 \node[title] at (2.37,4.34) {A.\ One scalar probe};
 \node[title] at (7.56,4.34) {B.\ One receiving unit};
 \node[title] at (12.76,4.34) {C.\ Protected edit};
@@ -24,8 +25,8 @@
 \node[lab] at (2.37,.39) {worst error \(\ge 1/2\)};
 % Zero-matrix slice: the dashed constant is also a one-unit realization.
 \begin{scope}[shift={(7.52,1.64)}]
-\draw[->,black!55] (-1.69,0)--(1.77,0) node[right,lab]{\(t\)};
-\draw[->,black!55] (-1.41,-.13)--(-1.41,1.98);
+\draw[->,black] (-1.69,0)--(1.77,0) node[right,lab]{\(t\)};
+\draw[->,black] (-1.41,-.13)--(-1.41,1.98);
 \draw[semithick] (-1.41,1.54)--(0,0)--(1.41,1.54);
 \draw[semithick,dashed] (-1.41,.77)--(1.41,.77);
 \foreach \xx/\tt in {-1.41/{-1},0/0,1.41/1}{
@@ -43,14 +44,15 @@
 \draw[->,semithick] (0,0)--(3.20,0) node[right,lab]{\(v\)};
 \draw[->,semithick] (0,0)--(2.36,1.55) node[above,lab]{\(u\)};
 \draw[->,dashed,semithick] (2.36,0)--(2.36,1.55);
-\draw[black!65] (2.15,0)--(2.15,.21)--(2.36,.21);
+\draw[black] (2.15,0)--(2.15,.21)--(2.36,.21);
 \node[lab,anchor=west] at (2.47,.80) {\(u-cv\)};
-\draw[black!65] (.74,0) arc[start angle=0,end angle=33.3,radius=.74];
+\draw[black] (.74,0) arc[start angle=0,end angle=33.3,radius=.74];
 \node[lab] at (.97,.22) {\(\alpha\)};
 \end{scope}
 \node at (12.76,.90) {\(\|w_*\|^2=\delta^2/(1-c^2)\)};
 \node[lab] at (12.76,.39) {\(c=\cos\alpha,\quad |c|<1\)};
 \end{tikzpicture}
+\end{adjustbox}
 \caption{A continuous scalar takes the same value somewhere on two
 opposite boundary traversals of \(I^2\). A single rectified affine unit is
 monotone on the illustrated slice; the dashed constant attains the
