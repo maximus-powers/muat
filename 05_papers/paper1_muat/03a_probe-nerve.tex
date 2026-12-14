@@ -5,12 +5,13 @@ sends \(A\) to the presheaf
 \[
  N_J(A)(P)=\mathcal C(JP,A).
 \]
-In the notation of Figure~\ref{fig:lift}, \(N_J(A)=yA\circ J^{\rm op}\).
-Restricting a natural map \(\alpha:yA\to F\) takes its component at \(JP\).
-For a subject map \(g:A\to B\), the component of \(N_J(g)\) takes a probe
-arrow \(h:JP\to A\) to \(g\circ h\). Consequently the nerve is faithful
-exactly when \(g\circ h=g'\circ h\) for every such \(h\) implies \(g=g'\)
-for parallel \(g,g'\). With all probes, evaluation at \(\mathrm{id}_A\)
+In the notation of Figure~\ref{fig:lift}, \(N_J=J^*\circ y\), where
+\(J^*F=F\circ J^{\mathrm{op}}\).
+Restricting a natural transformation \(\alpha:yA\to F\) takes its component at \(JP\).
+For a morphism \(g:A\to B\), the component of \(N_J(g)\) takes a probe
+arrow \(h:JP\to A\) to \(g\circ h\). Thus \(N_J\) is faithful exactly when the objects
+\(JP\) jointly separate parallel arrows of \(\mathcal C\): for parallel
+\(g,g'\), equality \(g\circ h=g'\circ h\) for every such \(h\) implies \(g=g'\). With all probes, evaluation at \(\mathrm{id}_A\)
 is a bijection natural in both \(A\) and \(F\). The full Yoneda embedding
 is fully faithful, so an isomorphism \(yA\cong yB\) gives
 \(A\cong B\) \cite{yoneda}.

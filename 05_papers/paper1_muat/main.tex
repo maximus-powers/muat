@@ -88,13 +88,12 @@ When do two observations suffice to choose weights for another network?
 
 \input{01_figure}
 
-The analytic route is an encoder-decoder hypernetwork. The fixed
-behavioral encoder \(S\) evaluates the subject \(f\). The decoder \(H\)
-maps those readings and a request to receiving weights, so that
-\(R_*\circ H\) realizes the requested operator on the encoded family.
-For the identity target this gives a functional autoencoder: it
-reconstructs behavior to the stated accuracy. When a canonical weight
-section exists, its representatives can serve as the decoder targets.
+The analytic route is an encoder-decoder hypernetwork. The behavioral
+encoder \(S\) evaluates \(f\) on a fixed panel. For each tolerance, one
+decoder \(H\) maps readings and requests to weights so that
+\(R_*(H(S(f),q))\) approximates \(T_q(f)\) uniformly under the stated
+hypotheses. For the identity target the resulting functional autoencoder
+reconstructs the realized function. Original weights need not be identifiable.
 
 In the left column of Figure~\ref{fig:lift}, a rule on points specifies
 a function. In the upper right, an object \(A\) of a locally small category
@@ -539,10 +538,10 @@ address these questions under the following hypotheses.
 View & Question answered by the formalization\\
 \midrule
 Category theory & Which arrows are distinguished after restricting the Yoneda probes? Exactly those separated by precomposition with the available probe arrows.\\
-Quotient topology & Can one continuously select realizing weights? The quadratic loop forbids a one-unit section; three fixed features suffice exactly.\\
-Approximation theory & Can one decoder synthesize a continuous operator? Compactness and a dense receiving span suffice for scalar and finite vector outputs.\\
-Inverse conditioning & What error remains after observing a panel? For scalar Lipschitz labels, half the gap between the extremal extensions is the exact minimax radius.\\
-Information and dimension & What resources constrain synthesis? Transcript capacity and receiving rank give necessary bounds; independent blocks give a constructive gate count.\\
+Continuous weight selection & Can one continuously select realizing weights? The quadratic loop forbids a one-unit section; three fixed features suffice exactly.\\
+Approximation theory & Can one decoder synthesize a continuous operator? At each tolerance, a compact source family, compact requests and a dense receiving span yield continuous coefficients. Any uniformly dense decoder class then supplies one approximant.\\
+Inverse conditioning & What error remains after observing a panel? Half the gap between the extremal extensions is the exact pointwise minimax radius for compatible scalar readings and fixed \(L\).\\
+Information and dimension & What resources constrain synthesis? Transcript capacity and receiving dimension under a lower Lipschitz bound give necessary bounds. Independent blocks give a constructive gate count.\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -555,10 +554,11 @@ show how these requirements can be met separately and how the corresponding
 errors combine. Theorem~\ref{thm:pullback-synthesis} isolates the transfer step:
 a continuous selection and a uniform receiver modulus suffice once
 decoder density is known. The appendix indexes 155 Lean~4 results,
-including compact-family synthesis and the four structural laws. Compactness and
-density of the receiving span give existence; quantitative
-width and noise guarantees depend on diameters of observation fibers,
-inverse stability where available, or target structure.
+including compact-family synthesis and the four structural laws. For a continuous target on a compact source family and compact request space,
+density of the receiving span supplies continuous coefficients at each tolerance.
+A uniformly dense decoder class then supplies one uniform approximant.
+Quantitative width and noise guarantees depend on diameters of observation
+fibers, inverse stability where available, or target structure.
 
 \appendix
 \section{Machine-Checked Formalization Index}

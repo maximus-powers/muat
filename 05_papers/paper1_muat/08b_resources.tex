@@ -32,14 +32,15 @@ This is the finite linear instance of the representer principle
 have the obstruction in Section~\ref{sec:gauge-bypass}.
 
 \paragraph{A resource ledger at accuracy \(\varepsilon>0\).}
-Fix the request. The target set, reconstruction metric, and allowed
-output behaviors determine the least finite covering count
-\(n=N_\varepsilon\). The following bounds account for three different
-resources.
+Fix the request. Suppose the nonempty target set admits a finite cover by
+closed radius-\(\varepsilon\) balls centered at allowed outputs, and let
+\(n=N_\varepsilon\) be the least such cardinality. If no such cover exists,
+no finite transcript suffices.
 \begin{enumerate}[leftmargin=*,label=\textup{(\roman*)}]
-\item \emph{Transcript bits.} If \(k\) observations carry \(b\) bits each,
-there are at most \(2^{kb}\) complete transcripts. One decoded output
-per word covers the targets, so \(kb\ge\lceil\log_2 n\rceil\) for \(n>0\).
+\item \emph{Transcript bits.} For a deterministic scheme achieving error
+at most \(\varepsilon\), \(k\) observations of \(b\) bits each give at most
+\(2^{kb}\) transcripts. Their allowed decoded outputs cover the targets, so
+\(kb\ge\lceil\log_2 n\rceil\).
 For unrestricted encoders the inequality is sufficient as well: encode
 the index of an allowed covering center within \(\varepsilon\). A prescribed
 probe family may lack the observations needed to find that index.
