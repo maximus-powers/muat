@@ -29,6 +29,7 @@
 \date{}
 \begin{document}
 \maketitle
+\vspace{-1.5\baselineskip}
 \begin{abstract}
 Classical universal approximation chooses weights for one target function.
 Can one network synthesize weights for a whole family from external probes?
@@ -52,26 +53,27 @@ weights in a prescribed receiving architecture?
 
 \input{figure}
 
-The left column of Figure~\ref{fig:lift} passes from a function of points
-to its uniform approximation. The right column changes what is observed.
-Write \(f\) for an object of a locally small category and \(F\) for a
-set-valued presheaf. The Yoneda bijection evaluates a natural transformation
-\(\mathrm{Hom}(-,f)\to F\) at the identity of \(f\). The full profile of
-maps into \(f\), including their action under precomposition, determines
-\(f\) up to isomorphism \cite{yoneda}.
-In the symmetric metric instance of Lawvere's enriched formulation,
-distances to all landmarks recover the distance between two points
-\cite{lawvere}. Section~\ref{sec:probes} measures the price of sampling:
-two subjects with identical distance readings on a panel of covering radius
-\(h\) can be as far as \(2h\) apart, and this bound is sharp.
+In the left column of Figure~\ref{fig:lift}, a rule on points specifies
+a function. In the upper right, an object \(A\) of a locally small category
+\(\mathcal C\) gives a presheaf \(yA=\mathcal C(-,A)\). Its values record
+all arrows \(g:P\to A\) as \(P\) varies, with precomposition giving the
+maps between them. For a presheaf \(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\),
+the Yoneda bijection sends each natural transformation \(\alpha:yA\to F\)
+to \(\alpha_A(\mathrm{id}_A)\in F(A)\). The presheaf \(yA\) determines
+\(A\) up to isomorphism \cite{yoneda}.
 
-The lower right poses a finite approximation problem for neural networks observed through
-probes. Fix a family \(\{f_{u,v}\}\) and the operation
-\((f_{u,v},q)\mapsto f_{q,v}\). At a given accuracy we seek one decoder
-whose input consists of probe values and \(q\), and whose output is a
-parameter of the receiver. The approximation must hold for every subject,
-target coordinate, and evaluation point. Theorem~\ref{thm:main} exhibits
-a decoder for each of two explicit families.
+In the symmetric metric instance of Lawvere's enriched formulation, distances
+to all landmarks recover the distance between two points \cite{lawvere}.
+Section~\ref{sec:probes} gives the finite-panel result: if the landmarks form
+an \(h\)-net, two points with identical distance readings can be at most
+\(2h\) apart, and this bound is sharp.
+
+The lower right uses two function evaluations. In each family they give
+\(S(f_{u,v})=(u,v)\). The request \(q\) specifies the target \(f_{q,v}\).
+At mesh width \(1/m\), the fixed decoder \(H_m\) takes \(S(f_{u,v})\)
+and \(q\) to weights \(w\) of the prescribed receiver.
+Theorem~\ref{thm:main} bounds the error of \(R_*(w)\) uniformly over
+subjects, requests, and inputs in each of the two families.
 
 Classical operator approximation already uses
 finite input evaluations \cite{chen,lu}. The extra realization requirement
