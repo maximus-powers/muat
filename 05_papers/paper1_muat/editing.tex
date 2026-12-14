@@ -1,0 +1,100 @@
+\section{A probe needed for copying can be discarded for editing}\label{sec:edit}
+Consider the lower right of Figure~\ref{fig:lift}. A subject has
+coordinates \(u,v\in I=[0,1]\). Copying preserves both. Editing
+replaces \(u\) by a supplied \(q\in I\) and preserves \(v\). We ask
+how much of the noise in the two measured coordinates must reach
+the output. Let \(\s(s)=\max(0,s)\).
+
+On the two coordinate segments \(D=([0,1]\times\{0\})\cup
+(\{0\}\times[0,1])\), take the subject and receiver
+\[
+ F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1),\qquad
+ G_{\alpha,\beta}(x)=\s(\alpha(x_1+\beta x_2)-1).
+\]
+The endpoints read out \(u,v\). An exact edit returns
+\(\alpha=1+q,\ \beta=(1+v)/(1+q)\). Changing the first weight also requires
+changing the second to preserve the response on the second segment.
+
+For a second subject, let \(X\in[-1,1]^{2\times2}\) with indices
+\(0,1\), and \(|s|\le1\). Use the receiver
+\[
+ \begin{split}
+  L_w(X)&=X_{00}+w_1 X_{01}+w_2 X_{10}+w_3 X_{11},\\
+  N_w(X,s)&=\tfrac12\{\s(L_w(X)+s)+\s(L_w(X)-s)\},\\
+  B_{u,v}&=N_{(v,u,uv)} .
+ \end{split}
+\]
+Probes \((E_{10},0),(E_{01},0)\) return \(u,v\). The edit must
+recompute a product. It preserves the subject wherever
+\(X_{10}=X_{11}=0\). The receiver permits three independent coefficients.
+
+\begin{theorem}[Copy and edit from two probes]\label{thm:main}
+Let the readings be \(u+\delta_1,v+\delta_2\).
+Take the worst case over all \((\delta_1,\delta_2)\in[-\eta,\eta]^2\)
+for known \(\eta\ge0\). Put \(\dd=\min(\eta,1/2)\). With uniform loss,
+the observation, representation and selection errors coincide in each
+entry of the following table.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Subject & Copy & Edit at fixed \(q\)\\
+\midrule
+Two rays \(F\) & \(\dd\) & \(\dd\)\\
+Bilinear \(B\) & \(4\dd-2\dd^2\) & \((1+q)\dd\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The edit column remains valid with the first probe removed.
+For exact readings, a common mesh of step \(1/m\) gives ReLU weight
+decoders \(H_m\) with uniform edit errors at most \(5/(4m^2)\) and
+\(1/(8m^2)\), respectively, simultaneously for all \(q\).
+\end{theorem}
+
+\begin{proof}
+Given readings, write \([u_-,u_+]\) and \([v_-,v_+]\) for the feasible
+intervals, intersecting each noise interval with \(I\). For an edit
+replace the first interval by \([q,q]\). Their endpoints vary
+continuously and each length is at most \(h=2\dd\).
+
+For the rays, return the exact weights for the interval midpoints.
+At most one coordinate is active on an input, so the error is at most
+\(h/2\). The second endpoint distinguishes two feasible \(v\)'s
+separated by \(h\) at reading \(1/2\), proving sharpness.
+
+For the bilinear receiver set \(w^+=(v_+,u_+,u_+v_+)\) and
+\(w^-=(v_-,u_-,u_-v_-)\). Every true coefficient lies between its two
+endpoints. Return \(w=(w^++w''^-)/2\). Rectification is \(1\)-Lipschitz,
+so the error is at most \(\|w^+-w''^-\|_1/2\). At the all-ones matrix
+and \(s=0\), the two endpoint subjects differ by the entire
+\(\ell_1\) distance. Both are possible at the given readings.
+Thus the bound is exact on \emph{every} fiber.
+
+For an edit this distance is \((1+q)(v_+-v_-)\). For copying it is
+\((1+u_+)(1+v_+)-(1+u_-)(1+v_-)\). For fixed interval lengths the
+latter increases with the upper endpoints, and at upper endpoints one
+it increases with the lengths. The largest value is
+\(4-(2-h)^2\), attained when both intervals are \([1-h,1]\).
+Halving gives the table.
+
+Finally interpolate \(s^2\) on \([-1,2]\) and \(1/s\) on \([1,2]\)
+linearly at step \(1/m\), calling the splines \(S_m,D_m\).
+Both chord errors lie in \([0,1/(4m^2)]\) by convexity and the
+second-derivative bound two. Each spline is an affine function plus
+ReLU hinges at its interior knots. For \(a,b\in I\),
+\[
+  M_m(a,b)=\tfrac14\{S_m(a+b)-S_m(a-b)\},\qquad
+       |M_m(a,b)-ab|\le 1/(16m^2).
+\]
+Use \(M_m(q,v)\) for the product in the edit of \(B\).
+For \(F\) take \(d=D_m(1+q)\in I\) and
+\(\beta=d+M_m(v,d)\). The second coefficient error is at most
+\(2(2/(4m^2)+1/(16m''^2))\le5/(4m^2)\). The first is zero.
+\end{proof}
+
+For example, if both feasible intervals are \([0,1]\), the optimal
+copy above returns \((1/2,1/2,1/2)\). Multiplying the two midpoint
+estimates gives \((1/2,1/2,1/4)\) and error \(7/4\) at \(u=v=1\)
+on the all-ones input, exceeding the optimum \(3/2\).
+With the first probe removed, copying either family incurs at least
+\(1/2\) error even without noise, by comparing \(u=0,1\) at the
+omitted probe.

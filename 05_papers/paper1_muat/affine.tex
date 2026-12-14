@@ -1,0 +1,71 @@
+\section{When continuous weights cost nothing}\label{sec:affine}
+There is a useful reason to start with a fixed bank of features and
+generate only the final layer. For this receiver one can settle the
+selection question before fitting any weights.
+
+\begin{prop}[Affine receivers]\label{prop:affine}
+In Section~\ref{sec:errors}, let \(W\) be a convex subset of a real
+normed space and \(R\) affine. Then \(\Es=\Er\). More generally the
+equality holds whenever, for each task \(j\) and each \(e>\Er\),
+the set \(\{w\in W:\|R(w)-T_j\|<e\}\) is convex.
+\end{prop}
+\begin{proof}
+Fix \(e>\Er\). For each \(y\) choose \(w_y\) giving error strictly
+below \(e\) throughout \(O^{-1}(y)\). It still works on a neighborhood
+of \(y\). Indeed the readings where it fails form the compact set
+\(O(\{j:\|R(w_y)-T_j\|\ge e\})\). Take a finite subcover of the good
+neighborhoods and a continuous partition of unity subordinate to it.
+Blend the corresponding weights with these coefficients. At \(Oj\)
+all active weights belong to the strict error set for \(j\), so their
+blend belongs to it by convexity. The resulting continuous choice has
+uniform error below \(e\) by compactness. Let \(e\) decrease to \(\Er\).
+For affine \(R\), the error sets are convex by the triangle inequality.
+\end{proof}
+
+The proof uses slack. It supplies no continuous choice of exact minimizers.
+It also explains why the positive result for linear heads is compatible
+with the negative result for factors. Blending factors generally changes
+the behavior differently from blending their Gram matrices.
+
+\subsection{A compact-family consequence}
+Let \(\BB\) have the coordinate maximum norm of Section~\ref{sec:recovery}.
+Suppose \(\mathcal D\subset C(K,\R)\) has dense real linear span.
+For a finite list \(b_1,\ldots,b_M\) from \(\mathcal D\), let
+\[
+       R_*(W)(x)_i=\sum_{\nu=1}^M W_{i\nu} b_\nu(x).
+\]
+A decoder class on \(Y\) is uniformly dense if it can approximate every
+continuous matrix map on \(Y\) uniformly in maximum entry norm.
+
+\begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
+For a prescribed \(O\) and \(\varepsilon>0\), there is a finite bank
+for which every uniformly dense decoder class contains an \(H\) with
+\(\Loss(R_*\circ H)<\varepsilon\) if and only if
+\[
+             Oj=Ok\quad\Longrightarrow\quad
+             \|T_j-T_k\|_\infty<2\varepsilon .
+\]
+In particular, let \(\mathcal F\subset\BB\) be nonempty and compact,
+\(Q\) a nonempty compact metric request space, and
+\(T:\mathcal F\times Q\to\BB\) continuous. At each \(\varepsilon>0\)
+a finite set \(P\subset K\) of point probes suffices with
+\(O(f,q)=((f(p))_{p\in P},q)\).
+\end{theorem}
+\begin{proof}
+Necessity follows by sharing an answer. For sufficiency the maximum
+in \eqref{eq:fiber} is attained, so \(\Eo<\varepsilon\). Choose an
+intermediate tolerance \(e\). On each fiber approximate its optimal
+behavioral answer by dictionary elements in finite linear combination,
+with error less than \(e-\Eo\). The same open neighborhoods as in
+Proposition~\ref{prop:affine} give a finite subcover. Combine the lists
+of features, padding coefficients by zeros. Blending on this common
+bank gives continuous weights with uniform error at most \(e\).
+Approximating the weights to within \(\delta\) adds at most
+\(\delta\sum_\nu\|b_\nu\|_\infty\). Choose \(\delta\) to fit the remaining
+slack.
+
+Finally, compactness of \(\mathcal F\) gives uniform equicontinuity.
+On a sufficiently fine finite net, agreement at all sites forces
+\(\|f-g\|_\infty\) as small as desired by comparison at a nearest site.
+Uniform continuity of \(T\) at a common request gives the criterion.
+\end{proof}

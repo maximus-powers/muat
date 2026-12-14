@@ -1,0 +1,71 @@
+\section{Relation to earlier work and scope}\label{sec:literature}
+\paragraph{The closest projection result.}
+Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the same zero--one
+width threshold for transmitting \(Px\) through a continuous code
+while retaining \(P\) at the decoder. That theorem allows a nonlinear
+encoder and an arbitrary decoder. It already implies the lower bound
+in the noiseless, uncapped case of Theorem~\ref{thm:three}. Encode
+\(H(P)x\) and decode \(H(P)\Tp z\). The worst Euclidean error on the
+unit ball is
+\[
+             \|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P).
+\]
+Thus the scalar conclusion follows by symmetry even though the scalar
+target agrees at \(u\) and \(-u\). We use the common obstruction to
+compare the three optima with a noisy gain and an output cap, and
+to quantify mean loss under a bound on the generating map.
+An unrestricted scalar encoder could simply transmit \(x\Tp Px\).
+
+\paragraph{Selecting parameters.}
+Nonlinear widths already distinguish approximation by individual
+parameters from approximation by a continuous assignment
+\cite{nonlinear}. Stable widths place quantitative constraints on
+encoding and reconstruction \cite{stable}. Best neural approximants
+can themselves vary discontinuously \cite{kainen}. The impossibility
+of continuous canonicalization \cite{frames} concerns choosing
+representatives under symmetry. Here both the observation map and the
+receiver are prescribed. A continuous behavioral answer can be exact,
+and we allow \emph{any} approximate weights for it. The error can still
+be one. The matrix comparison in Section~\ref{sec:quadratic} changes
+that error while leaving the entire set of realizable behaviors fixed.
+
+\paragraph{Probes and operators.}
+Sarangi et al.\ \cite{sarangi} study identification and universality of
+probe-based neural functionals. Chen and Chen \cite{chen} and DeepONet
+\cite{lu} supply the finite-sensor operator approximation setting.
+HyperDeepONet explicitly reads branch outputs as final-layer weights
+and also generates deeper layers \cite[Secs.~3.3 and 4.1]{hyperdeeponet}.
+Our use of that interpretation in Theorem~\ref{thm:muat} gives an
+if-and-only-if test for a \emph{prescribed} panel while allowing the
+bank to grow. The radius and extension arguments in
+Section~\ref{sec:recovery} are classical. Their use here separates a
+failure of the probes from a failure of the weight parameterization.
+
+\paragraph{What to test.}
+Hypernetwork approximation complexity \cite{galanti} and systems that
+generate adapters from descriptions \cite{charakorn2025texttolora}
+motivate the question of which resource to increase. First seek
+incompatible observations. Then check whether the receiver can
+represent a common answer on each fiber. Finally ask whether the
+weights can be chosen continuously. If the last step fails, an
+experiment comparing wider generators at fixed receiver width can
+miss the variable that matters. None of these existence statements
+guarantees optimization, sample efficiency or generalization.
+
+\paragraph{Verification.}
+The mathematical companion gives the extended proofs and Lean index.
+Lean and mathlib \cite{lean,mathlib} check the three thresholds in
+Theorem~\ref{thm:three}, using \cite{hamsandwich} for Borsuk--Ulam,
+as well as the fixed-slope criterion, the finite-bank approximation
+result and the spline bounds. Lean also checks the affine selection criterion and the zero and
+neighborhood estimates on spherical sections. The averaging argument,
+adapter corollary and sharp noisy copy and edit formulas have analytic
+proofs here.
+
+\section{Conclusion}
+A single quadratic unit suffices for every member of a family.
+It can take \(n\) units to generate weights continuously for the same
+family. Changing the delivered weights from a factor to its Gram matrix
+removes that cost. Thus a question about the size of an individual
+model has a different answer when asked of a family. The three errors
+in \eqref{eq:three} make the difference measurable.

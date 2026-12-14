@@ -1,0 +1,111 @@
+\section{A test before training}\label{sec:recovery}
+We now return to arbitrary compact task spaces. Suppose an experiment
+requires error at most \(\varepsilon\). Can any two tasks already rule
+it out? For behavioral prediction the answer is exact in the following
+norm. Take a nonempty compact metric input space \(K\), \(d\ge1\), and
+\[
+ \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
+\]
+Write \(\Delta_{jk}=\|T_j-T_k\|_\infty\) and \(s_{jk}=d_Z(Oj,Ok)\).
+Here a sensitivity bound \(L\) concerns the \emph{realized behavior}
+\(A\). If \(A=R\circ H\), bounds on the two maps multiply.
+
+\begin{prop}[Recovery from pairs]\label{prop:recovery}
+Under the hypotheses of Section~\ref{sec:errors}, the optimum with
+\(\Lip(A)\le L\), \(L\ge0\), and the unrestricted optimum are
+\begin{align}
+ E_L&=\tfrac12\max_{j,k\in J}\{\Delta_{jk}-Ls_{jk}\},\label{eq:L}\\
+ \Eo&=\tfrac12\max_{Oj=Ok}\Delta_{jk}.\label{eq:fiber}
+\end{align}
+Both are attained. In \eqref{eq:fiber} one can even choose \(A\)
+continuous on \(Y\).
+\end{prop}
+\begin{proof}
+An \(L\)-Lipschitz answer of error \(e\) implies
+\(\Delta_{jk}\le2e+Ls_{jk}\) by the triangle inequality. At equal
+readings the same inequality with \(s_{jk}=0\) holds for every answer.
+The maxima exist by compactness and include the diagonal.
+
+For \eqref{eq:L}, take \(e\) equal to the right side and translate
+the McShane--Whitney envelope \cite{mcshane,whitney} by \(e\):
+\[
+       A(y)_i(x)=\max_{j\in J}
+       \{T_j(x)_i-Ld_Z(y,Oj)\}-e .
+\]
+The maximum is continuous in \(x\) by compactness, and is
+\(L\)-Lipschitz in \(y\) uniformly in \(x,i\). At \(y=Ok\), the term
+\(j=k\) gives \(A(Ok)_i(x)\ge T_k(x)_i-e\). The pair inequality
+bounds every term after translation by \(T_k(x)_i+e\).
+
+For \eqref{eq:fiber}, take \(e\) equal to its right side. Fix \(i\).
+Over tasks with \(Oj=y\), let \(M(y,x)\) and \(m(y,x)\) be the maximum
+and minimum of \(T_j(x)_i\). Then \(M-e\le m+e\). The first function
+is upper semicontinuous and the second lower semicontinuous. Indeed,
+the superlevel sets of \(M\) and sublevel sets of \(m\) are images of
+compact subsets of \(J\times K\) under \((j,x)\mapsto(Oj,x)\).
+The Kat\v{e}tov--Tong insertion theorem \cite{insertion} gives a
+continuous function between them on \(Y\times K\). Combine the
+coordinates. Uniform continuity on this compact product gives continuity
+into \(\BB\), and the two bounds give error at most \(e\).
+\end{proof}
+
+The second formula is the radius of information \cite[Sec.~2]{traub}
+in a setting where coordinate intervals suffice. The norm matters.
+Three indistinguishable constant targets forming a unit equilateral
+triangle have Euclidean radius \(1/\sqrt3\), larger than \(1/2\).
+
+\subsection{Choosing probes under uncertainty}
+For a finite design, row \(i\) has target vector \(t_i\) and nominal
+probe vector \(z_i\). The true reading may be anywhere in the closed
+maximum-norm box of radius \(\eta\) about \(z_i\). Put
+\[
+       \Delta_{ij}=\|t_i-t_j\|_\infty,\qquad
+       g_{ij}=(\|z_i-z_j\|_\infty-2\eta)_+ .
+\]
+Treat each box as a separate compact set of tasks with a constant target
+and observe the point in the box. Distinct boxes can give the same
+reading. The closest possible readings of rows \(i,j\) are at distance
+\(g_{ij}\), by moving each coordinate toward the other box.
+Proposition~\ref{prop:recovery} gives the exact test
+\begin{equation}\label{eq:check}
+   \text{error at most }\varepsilon\text{ at slope at most }L
+   \quad\Longleftrightarrow\quad
+   \Delta_{ij}\le2\varepsilon+L g_{ij}\quad\text{for every pair}.
+\end{equation}
+For an unlimited slope, only pairs with \(g_{ij}=0\) constrain the error.
+Otherwise the least required slope is the largest
+\((\Delta_{ij}-2\varepsilon)_+/g_{ij}\) over positive gaps, with an
+empty maximum taken as zero. An overlapping pair with
+\(\Delta_{ij}>2\varepsilon\) makes the tolerance impossible at any slope.
+
+\paragraph{A probe worth adding.}
+Consider two targets \(0,1\) and tolerance \(0.1\). The first probe
+differs by \(0.01\) between tasks. A candidate second probe differs by
+\(0.11\). All entries below follow from \eqref{eq:check}.
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Panel & Noise & Closest gap & \(\Eo\) & \(E_8\) & Least \(L\)\\
+\midrule
+First probe & 0 & 0.01 & 0 & 0.46 & 80\\
+First probe & 0.005 & 0 & 0.5 & 0.5 & impossible\\
+Both probes & 0.005 & 0.10 & 0 & 0.10 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(L>0\), a pair with \(\Delta_{ij}>2\varepsilon\) needs some
+probe whose readings differ by at least
+\(2\eta+(\Delta_{ij}-2\varepsilon)/L\). Thus a least-cost panel from
+a finite catalog is a set cover problem. Each probe covers the pairs
+for which it meets this threshold. At \(L=0\), only target spread matters.
+
+\paragraph{What the test licenses.}
+Fix the request, coordinate scales, uncertainty model and loss before
+inspecting candidate panels. Use design cases separate from the final
+evaluation. A violating pair disproves a uniform guarantee on any larger
+problem containing those possibilities. Passing on a subset certifies
+only that subset, for a free behavioral predictor. In particular, every
+pair in the noiseless projection example passes at slope one in the
+operator metric, even when no continuous narrow factor achieves error
+below one.

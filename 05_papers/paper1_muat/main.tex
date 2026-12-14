@@ -1,394 +1,111 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,tgschola,microtype,amsmath,amssymb,amsthm,booktabs,tabularx}
-\usepackage[letterpaper,textwidth=6.05in,top=1.0in,bottom=1.02in,headheight=15pt,headsep=17pt]{geometry}
-\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,
-  maxbibnames=99,doi=false,url=false,isbn=false]{biblatex}
-\addbibresource{references.bib}
-\renewcommand*{\bibfont}{\normalfont\small}
-\AtBeginBibliography{\raggedright}
-\DeclareFieldFormat*{title}{\iffieldundef{doi}
-  {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
-\usepackage{float}
-\usepackage[linkcolor=black,citecolor=black,urlcolor=black,hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
-\usepackage{enumitem,tikz,longtable}
-\usetikzlibrary{shapes.geometric,patterns}
-\usepackage{adjustbox,caption,fancyhdr}
-\captionsetup[figure]{name=Fig.,labelsep=period,labelfont=sc,font=small,
-  justification=justified,singlelinecheck=false}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\footnotesize\scshape MUAT}
-\fancyhead[R]{\footnotesize\scshape\nouppercase{\leftmark}}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
-\renewcommand{\headrulewidth}{.3pt}
-\usepackage{titlesec}
-\titleformat{\section}[block]{\centering\large\scshape}{\thesection.}{.55em}{}
-\titleformat{\subsection}[hang]{\normalsize\itshape}{\thesubsection.}{.55em}{}
-\titlespacing*{\section}{0pt}{2ex plus .5ex}{1.2ex}
-\titlespacing*{\subsection}{0pt}{1.8ex plus .5ex}{.8ex}
-\renewenvironment{abstract}
-  {\begin{quotation}\small\noindent\textsc{Abstract.}\enspace\ignorespaces}
-  {\end{quotation}}
-\makeatletter
-\renewcommand{\maketitle}{%
-  \thispagestyle{plain}%
-  \begin{center}
-    {\LARGE\@title\par}\vspace{.65em}
-    {\normalsize\scshape\@author\par}\smallskip
-    {\small\@date\par}\vspace{.4em}
-    \rule{4em}{.4pt}
-  \end{center}}
-\makeatother
-\newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
-\setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.4em}
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{prop}{Proposition}
-\newtheorem{corollary}{Corollary}
-\newcommand{\R}{\mathbb R}
-\newcommand{\s}{\sigma}
-\newcommand{\abs}[1]{\lvert #1\rvert}
-\newcommand{\err}[2]{\lVert #1\rVert_{#2}}
-\newcommand{\decl}[1]{{\small\ttfamily\detokenize{#1}}}
-\title{A Meta Universal Approximation Theorem}
+\input{preamble}
+\hypersetup{pdftitle={From Observations to Weights: The Cost of Continuous Weight Selection}}
+\newcommand{\Eo}{E_{\mathrm{obs}}}
+\newcommand{\Er}{E_{\mathrm{rep}}}
+\newcommand{\Es}{E_{\mathrm{sel}}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\Loss}{\mathcal E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\dd}{d_\eta}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Tp}{^{\mathsf T}}
+\title{From Observations to Weights\\[3pt]\large The Cost of Continuous Weight Selection}
 \author{Maximus Powers}
 \date{December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Which evaluations of an unknown function suffice to synthesize weights
-for a prescribed transformation of it? Fix a continuous target operator on a compact family of
-continuous functions with compact requests. At each tolerance we choose a
-finite evaluation panel and a finite feature bank from a dictionary with
-dense linear span. Every uniformly dense coefficient-decoder class then
-supplies one approximant. For a prescribed panel and growing banks, the
-infimal error in the uniform coordinate maximum norm is half the largest
-target diameter within an observation fiber. A prescribed nonlinear receiver can
-have a larger error even when the panel identifies the function exactly.
-Two explicit families admit closed-form rectified decoders from two evaluations,
-with uniform error of order \(m^{-2}\) at mesh width \(1/m\).
+Knowing a function exactly can still leave a continuous weight generator
+unable to implement it. We compare the least uniform errors of predicting
+behavior, representing it in a prescribed receiver, and choosing the
+weights continuously. For a family of rank-one quadratics we compute
+all three errors in terms of measurement uncertainty, an output cap and
+receiver width. Each target needs just one squared linear form. Even
+with perfect measurements, a continuous generator in \(n\) dimensions
+needs \(n\) such forms to beat the zero predictor in the worst case.
+For \(r<n\) forms and uniformly distributed directions, the optimal
+mean of the worst-input errors instead has order \(L^{-r}\) at generator
+Lipschitz budget \(L\). We give an exact pairwise test of probe sufficiency
+for behavioral prediction and show how an edit can eliminate a measurement
+that copying requires.
 \end{abstract}
 
-\section{From Observations to Weights}\label{sec:intro}
-A neural network is a circuit whose weights determine the function it computes.
-Classical universal approximation chooses weights for one continuous function
-\cite{cybenko,hornik}. Here one decoder must choose weights for every member of
-a family using only its measured values and a request. Yoneda's lemma gives
-the exact categorical comparison: all incoming maps determine an object up to
-isomorphism \cite{yoneda}. What remains possible with finitely many evaluations?
+\section{A decoder that knows the answer}
+How much of a model must we observe to reproduce or transform its
+behavior? Once we know the desired behavior, what can prevent us from
+turning it into executable weights?
+
+Consider a model on the unit circle with one adjustable weight vector.
+It computes
+\[
+                 f_u(x)=(u\cdot x)^2,\qquad \|u\|_2=1 .
+\]
+Give the decoder the entire matrix \(P=uu\Tp\). It can answer every
+query exactly by returning \(x\Tp Px\). Now ask it to return a vector
+\(w(P)\) for a second copy of the model.
+
+Rotate \(u\) through half a turn. The matrix comes back to its starting
+point. The vector \(u\) comes back with the opposite sign. If \(w\)
+depends continuously on \(P\), the scalar \(w(uu\Tp)\cdot u\) must
+therefore pass through zero. At that instant, test the model on \(x=u\).
+The desired answer is one. The generated model gives zero.
+
+This is the full worst-case error of returning zero on every task.
+Yet a second square eliminates the error. Use the two rows of \(P\) as
+weights and sum the squared responses. Since \(P\Tp P=P\), the answer is
+exact. The observations never changed.
+
+This example is a scalar consequence of a projection theorem of
+Jenkinson Alvarez \cite[Prop.~27]{alvarez}. Section~\ref{sec:literature}
+gives the reduction. We ask how much error each constraint contributes
+and how the answer changes when performance is averaged over tasks.
+
+\section{Three errors for one task}\label{sec:errors}
+We use \emph{Meta Universal Approximation Theory} (MUAT) for the study
+of one decoder choosing weights across a family. Let \(J\) be a
+nonempty compact metric space of tasks. A task \(j\)
+specifies a subject, a request and, when relevant, a measurement error.
+We observe \(Oj\) and seek a behavior \(T_j\). Assume \(O:J\to Z\)
+and \(T:J\to\BB\) are continuous, \(Z\) is metric, and \(\BB\) is a
+normed space of behaviors. Write \(Y=O(J)\) for the attainable readings.
+A receiver is a continuous map \(R:W\to\BB\) from a nonempty space of weights.
+
+For \(A:Y\to\BB\), let \(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\).
+Give the decoder successively more restrictive output requirements.
+\begin{equation}\label{eq:three}
+ \boxed{\quad
+ \underbrace{\inf_{A:Y\to\BB}\Loss(A)}_{\Eo}
+ \ \le\
+ \underbrace{\inf_{H:Y\to W}\Loss(R\circ H)}_{\Er}
+ \ \le\
+ \underbrace{\inf_{H\in C(Y,W)}\Loss(R\circ H)}_{\Es}
+ \quad}
+\end{equation}
+\emph{Observation} allows any answer. \emph{Representation} requires one
+set of weights for all tasks with the same reading. \emph{Selection}
+requires those choices to vary continuously across readings.
+In the circle example these errors are \(0,0,1\) for one square and
+\(0,0,0\) for two. In general the infima need not be attained.
+A continuous hypernetwork \cite{ha2017hypernetworks} is one candidate
+for the last infimum, whatever its size or training procedure.
 
 \input{01_figure}
 
-Write \(j=(f,q)\) for a subject and request, \(S_P f=(f(p))_{p\in P}\)
-for the fixed probe encoder, \(O_Pj=(S_P f,q)\) for the data available to
-the decoder, and \(T_j=T(f,q)\) for the target. The encoder-decoder
-hypernetwork follows the route
-\[
-             O_Pj \longmapsto H(O_Pj) \longmapsto R_*(H(O_Pj)).
-\]
-The last map realizes the selected weights in the receiving architecture.
-Accuracy is measured uniformly over subjects, requests, inputs and output
-coordinates. For the identity request the route is a functional autoencoder:
-it reconstructs behavior, even when many weights realize the subject.
-In Figure~\ref{fig:lift} the target preserves each displayed family,
-so \(T_q\) is a self-map there. In general the target can lie outside
-the source family.
+In the bottom row, classical approximation \cite{cybenko,hornik}
+chooses weights for one function. In the lower right, one decoder chooses
+weights across a family, given probes and an edit \(q\)
+(Section~\ref{sec:edit}). The upper row motivates asking what observations
+determine \cite{yoneda}. The finite-probe conclusions below require their
+own hypotheses. The circle already shows how much can go wrong even
+when the observations determine every output.
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-View & Question and result\\
-\midrule
-Category theory & Which morphisms do restricted probes distinguish?
-Joint separation is the criterion (\S\ref{sec:representatives}).\\
-Inverse conditioning & How much ambiguity remains at fixed readings?
-Scalar envelopes and observation fibers give sharp bounds (\S\ref{sec:probes}).\\
-Approximation theory & When does one decoder suffice? Compactness and a
-dense receiving span supply coefficients at each tolerance (\S\ref{sec:compact-family}).\\
-Weight selection & Can those coefficients be chosen in a prescribed receiver?
-One quadratic unit already presents a topological obstruction (\S\ref{sec:gauge-bypass}).\\
-Information and dimension & How many bits, features and gates are needed?
-Covering and subspace bounds constrain the first two; independent blocks
-give an explicit gate count (\S\ref{sec:resources}).\\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\input{02_observation}
-\input{02_resolution}
-\input{03_compact}
-\input{03_receivers}
-\input{03_constructions}
-\section{Limits and Costs}\label{sec:necessity}
-\input{04_selection}
-\input{04_stability}
-\input{04_recovery}
-\input{04_resources}
-
-\section{Related Literature and Outlook}\label{sec:literature}
-
-\paragraph{Approximation.}
-Cybenko and Hornik, Stinchcombe and White ask for one choice of weights
-valid on an input domain \cite{cybenko,hornik}. Density depends on the
-activation and the approximation norm \cite{hornik91,leshno}; rates require
-more structure, as in Barron's Fourier moment condition \cite{barron,pinkus}.
-Here the rate in Theorem~\ref{thm:main} comes from the bounded curvature
-of a reciprocal and a square. Chen and Chen approximate nonlinear operators
-from finite evaluations \cite{chen}. DeepONet separates branch observations
-from output coordinates \cite{lu}; neural operators study approximation
-across discretizations \cite{kovachki}. Theorem~\ref{thm:vector-compact}
-asks which receiving weights realize the approximant.
-
-\paragraph{Identification.}
-Willems describes systems by admissible trajectories \cite{willems};
-Ho and Kalman reconstruct minimal linear realizations under rank
-hypotheses \cite{hokalman}. In a Hilbert feature space, projection onto the
-closed sampled span preserves every sampled inner product and minimizes
-norm \cite{aronszajn,wahba}. A related choice arises in measurement
-geometry: our pullback uses a specified measurement map, whereas Amari's
-natural gradient uses a statistical metric and Watanabe treats singular
-statistical models \cite{amari,watanabe}. Representational similarity
-analysis and shape metrics compare systems through dissimilarities and
-allowed alignments \cite{rsa,shape}. Agreement on a model-stitching task
-can leave representations unidentified \cite{stitching}.
-
-\paragraph{Symmetry and synthesis.}
-Weight symmetries and identifiability depend on architecture and parameter
-restrictions \cite{hecht,sussmann,fefferman}. Permutation alignment changes
-weight interpolation \cite{entezari,ainsworth2023gitrebasin}; graph
-metanetworks encode allowable permutations \cite{kofinas,lim}, and mode
-connectivity studies paths of low loss \cite{garipov}. The hypotheses of
-Huh et al.\ on representation alignment and Kaushik et al.\ on shared
-weight subspaces concern different spaces \cite{platonic,uwh}.
-Proposition~\ref{prop:subspace} requires a lower realization bound to
-transfer a weight-space obstruction to behavior.
-
-HyperNetworks and Text-to-LoRA generate weights from a supplied description
-\cite{ha2017hypernetworks,charakorn2025texttolora}. Weight statistics,
-equivariant maps, encodings and parameter probes offer other observations
-\cite{unterthiner,navon2023dwsnet,zhou2023nfn,schurholt2024sane,horwitz2025probex}.
-Task arithmetic combines weight differences \cite{ilharco2023taskarithmetic}.
-ROME, MEMIT and AlphaEdit seek localized changes to a realization
-\cite{meng2022rome,meng2023memit,fang2025alphaedit}. For the two-probe
-construction, preservation instead follows from the vanishing input
-coefficients on the specified protected set.
-
-\paragraph{Open questions.}
-The fixed-panel criterion puts a number on the value of an extra observation:
-it can reduce the largest target diameter among the remaining fibers. Which
-panels achieve a given diameter with the fewest evaluations? A second question
-concerns receiver choice. For a specified nonlinear architecture, one needs
-to determine the additional cost of continuous weight selection beyond the
-observation bound. The loop in Section~\ref{sec:gauge-bypass} gives an example
-where changing only the receiving features removes that cost.
-
-\clearpage
-\appendix
-\input{appendix-a}
-\clearpage
-\input{appendix-b}
-\clearpage
-\section{Machine-Checked Formalization Index}\label{app:index}
-The formal statements use Lean~4 \cite{lean} and the mathematical library
-mathlib \cite{mathlib}.
-
-\begin{flushleft}
-The index lists 163 results. The local multiplication lemma belongs to
-\decl{MuatSynthesis.Proofs}. The proofs use only \decl{propext},
-\decl{Classical.choice} and \decl{Quot.sound}. The text writes uniform
-pointwise bounds as sup norms. Prefixes refer to namespaces under \decl{Muat}.
-\end{flushleft}
-
-\begin{center}\small
-\begin{tabular}{@{}ll@{\qquad}ll@{}}
-\(T\)&\decl{ProbeTomography}        &\(M\)&\decl{ClassicalGeometry}\\
-\(G\)&\decl{SymmetryCollapse}       &\(P\)&\decl{PaperOne}\\
-\(S\)&\decl{Synthesis}              &\(F\)&\decl{BehavioralFingerprinting}\\
-\(E\)&\decl{Extensions}             &\(D\)&\decl{WeightDecoding}\\
-\(A\)&\decl{AdditiveSuperposition}  &\(W\)&\decl{WeightEditing}\\
-\(C\)&\decl{ComputeLeverage}        &&\\
-\end{tabular}
-\end{center}
-
-\begingroup
-\small
-\renewcommand{\arraystretch}{.94}
-\setlength{\LTleft}{0pt}
-\setlength{\LTright}{\fill}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}c>{\raggedright\arraybackslash}p{.60\linewidth}@{}}
-\toprule
-Result & Prefix & Lean declaration\\
-\midrule\endfirsthead
-\toprule Result & Prefix & Lean declaration\\\midrule\endhead
-\bottomrule\endfoot
-Realization-invariant probes & T & \leanname{probe_gauge_and_cross_arch_invariant}\\
-Two-ray coordinates & T & \leanname{two_ray_exact_geometry}\\
-Bilinear coordinates and noise & T & \leanname{bilinear_bi_lipschitz_and_noise}\\
-Probe coverage & T & \leanname{lipschitz_fill_distance_bound}\\
-Indistinguishable targets & T & \leanname{fiber_radius_pointwise_lower_bound}\\
-Rank obstruction & T & \leanname{probe_lower_bound_collision}\\
-Collinear probes & T & \leanname{collinear_probe_collision}\\
-Unobserved spike & T & \leanname{drop_smoothness_spike_counterexample}\\
-Continuous ordering & G & \leanname{no_continuous_s2_quotient_section_2d}\\
-Row mean and anchor margin & G & \leanname{witness2_s2_collapse_and_gap4_lift}\\
-Bilinear logit symmetry & G & \leanname{attention_head_gauge_scope}\\
-Odd layer sign gauge & M & \leanname{tanh_layer_sign_flip}\\
-Parameter midpoint collapse & M & \leanname{tanh_layer_midpoint_zero}\\
-Tanh scaling witness & M & \leanname{tanh_two_ne_double}\\
-SiLU scaling witness & M & \leanname{silu_two_ne_double}\\
-SiLU tail under rescaling & M & \leanname{silu_rescaling_exp_bound}\\
-GELU scaling witness & M & \leanname{gelu_two_ne_double}\\
-GELU tail under rescaling & M & \leanname{gelu_rescaling_exp_bound}\\
-Balanced unit energy & E & \leanname{balanced_relu_gauge_invariance_vs_raw_weight_fragility}\\
-Spline interpolation & S & \leanname{relu_spline_circuit_accuracy}\\
-Polarization (local lemma) & S & \leanname{relu_mul_spline_err}\\
-Constructive edit and copy & S & \leanname{muat_dual_witness_synthesis}\\
-Common accuracy parameter & P & \leanname{common_precision}\\
-Uniform edits & P & \leanname{uniform_edits}\\
-Cell collisions and probe Gram & E & \leanname{quantization_cell_margin_weight_collapse_vs_h_norm}\\
-Perturbed linear fits & E & \leanname{quantized_subject_encoder_training_transfer_to_fp32_bound}\\
-Order and residual updates & A & \leanname{dual_mode_and_ordered_history}\\
-Protected variation & A & \leanname{pre_tuning_jacobian_certificate}\\
-Weighted systems and replication & E & \leanname{subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding}\\
-Cost of exact protection & E & \leanname{pre_edit_mri_subspace_cosine_min_norm_blowup_bound}\\
-Behavioral error decomposition & C & \leanname{subspace_edit_error_decomposition}\\
-Break-even condition & C & \leanname{subspace_break_even_law}\\
-Subspace floor & C & \leanname{subspace_approximation_floor}\\
-Lost retained coordinate & P & \leanname{missing_retained_coordinate}\\
-Lost copy coordinate & P & \leanname{copy_loses_first}\\
-Unbounded inputs & P & \leanname{unbounded_input}\\
-One scalar observation & T & \leanname{one_scalar_square_lower_bound}\\
-Unknown interaction sign & A & \leanname{axis_only_interaction_non_identifiability}\\
-Single-unit receiver & S & \leanname{witness2_width_one_capacity_floor}\\
-Discrete receiving space & S & \leanname{discrete_quantized_target_floor}\\
-Singular request & P & \leanname{singular_request}\\
-Clipped subject & P & \leanname{clipped_subject}\\
-Degenerate mesh & P & \leanname{zero_mesh}\\
-Regular representation & M & \leanname{cayley_faithful}\\
-Readout on orbits & M & \leanname{orbitReadout_mk}\\
-Evaluation at the identity & M & \leanname{yoneda_identity_determines}\\
-One distance coordinate & M & \leanname{distance_coordinate_contraction}\\
-All distance coordinates & M & \leanname{all_distance_probes_isometry}\\
-Resolution at a landmark & M & \leanname{net_probe_resolution}\\
-Adding landmarks & M & \leanname{consistent_set_antitone}\\
-Noisy observation fiber & M & \leanname{noisy_net_fiber_diameter}\\
-Sharp additive loss & M & \leanname{midpoint_probe_ambiguity}\\
-Binary transcript count & M & \leanname{binary_transcript_capacity}\\
-Compact metric alignment & M & \leanname{gh_of_aligned_anchors}\\
-Feature evaluation & M & \leanname{representer_evaluation}\\
-Gram quadratic form & M & \leanname{gram_energy}\\
-Projection of features & M & \leanname{projection_preserves_data}\\
-Inverse of a rank-one update & M & \leanname{rank_one_inverse_apply}\\
-Pullback form & M & \leanname{pullback_inner}\\
-Invisible directions & M & \leanname{pullback_null_iff}\\
-Tangent of a constant realization & M & \leanname{realization_gauge_tangent}\\
-Transverse observability & M & \leanname{pullback_gauge_exact_of_transverse}\\
-Extra null direction & M & \leanname{projection_has_extra_null_direction}\\
-Orthogonal Gram identity & M & \leanname{orthogonal_alignment_gram}\\
-Alignment residual & M & \leanname{procrustes_residual_identity}\\
-Ordering orthogonal fits & M & \leanname{procrustes_order_iff}\\
-External coordinate change & M & \leanname{spectralBridge_change_coordinates}\\
-Orthogonal pullback & M & \leanname{spectralBridge_orthogonal_pullback}\\
-Common anchor frame & M & \leanname{spectralBridge_common_anchors}\\
-Equal-value blocks & M & \leanname{spectralBridge_mode_rotation}\\
-Independent signs & M & \leanname{spectralBridge_sign_invariance}\\
-Index-mask counterexample & M & \leanname{index_mask_breaks_degenerate_rotation}\\
-Uniform error transfer & M & \leanname{realization_lipschitz_transfer}\\
-Uniform modulus at the section & M & \leanname{decoder_pullback_synthesis}\\
-Uniformly continuous receiver & M & \leanname{uniform_decoder_pullback}\\
-Lipschitz receiver on a tube & M & \leanname{lipschitz_decoder_pullback}\\
-Scalar receiver estimate & M & \leanname{scalar_unit_box_transfer}\\
-Continuous recovered section & M & \leanname{recovered_section_continuous}\\
-Two-probe synthesis criterion & M & \leanname{two_probe_decoder_synthesis}\\
-Tanh double angle & M & \leanname{tanh_double_angle}\\
-Positive branch inversion & M & \leanname{tanh_two_probe_inverse}\\
-Tanh inverse continuity & M & \leanname{tanh_weights_continuousAt}\\
-Tanh slope & M & \leanname{tanh_abs_sub_le}\\
-Tanh magnitude & M & \leanname{tanh_abs_le_one}\\
-SiLU probe identities & M & \leanname{silu_readout_identities}\\
-SiLU inversion & M & \leanname{silu_inverse_readout}\\
-SiLU inverse continuity & M & \leanname{silu_inverse_continuousAt}\\
-SiLU magnitude & M & \leanname{silu_abs_le}\\
-SiLU slope & M & \leanname{silu_lipschitz_on_box}\\
-Gaussian CDF monotonicity & M & \leanname{gaussian_cdf_strictMono}\\
-Gaussian CDF reflection & M & \leanname{gaussian_cdf_neg}\\
-GELU probe identities & M & \leanname{gelu_readout_identities}\\
-GELU inversion & M & \leanname{gelu_two_probe_inverse}\\
-GELU inverse continuity & M & \leanname{geluProbeInverse_continuousAt}\\
-GELU magnitude & M & \leanname{gelu_abs_le}\\
-GELU slope & M & \leanname{gelu_scalar_lipschitz}\\
-Tanh probe inputs & M & \leanname{tanh_panel_evaluations}\\
-SiLU probe inputs & M & \leanname{silu_panel_evaluations}\\
-Tanh weight stability & M & \leanname{tanh_receiver_box_lipschitz}\\
-SiLU weight stability & M & \leanname{silu_receiver_box_lipschitz}\\
-Tanh synthesis & M & \leanname{tanh_two_probe_synthesis}\\
-SiLU synthesis & M & \leanname{silu_two_probe_synthesis}\\
-GELU probe inputs & M & \leanname{gelu_panel_evaluations}\\
-GELU weight stability & M & \leanname{gelu_receiver_box_lipschitz}\\
-GELU synthesis & M & \leanname{gelu_two_probe_synthesis}\\
-Finite panel on a compact family & M & \leanname{compact_family_finite_panel}\\
-Compact-family synthesis & M & \leanname{general_compact_muat}\\
-Query-key gauge & M & \leanname{softmax_attention_gauge}\\
-Attention probe inputs & M & \leanname{softmax_attention_probe_evaluations}\\
-Attention inverse & M & \leanname{softmax_attention_two_probe_inverse}\\
-Attention section continuity & M & \leanname{softmax_attention_section_continuous}\\
-Attention weight stability & M & \leanname{softmax_attention_box_lipschitz}\\
-Two-token synthesis & M & \leanname{softmax_attention_two_probe_synthesis}\\
-Quadratic probe coordinates & M & \leanname{quadratic_three_probe_identifiability}\\
-One-unit monodromy & M & \leanname{quadratic_circle_monodromy_obstruction}\\
-Three-unit linear decoder & M & \leanname{quadratic_three_unit_exact_bypass}\\
-Noisy section transfer & M & \leanname{noisy_decoder_pullback_bound}\\
-Common noisy reading & M & \leanname{noisy_probe_minimax_floor}\\
-Saturation and separation & M & \leanname{tanh_saturation_ill_conditioning}\\
-Intrinsic span recovery & M & \leanname{low_rank_probe_recovery}\\
-Isolated block probe & M & \leanname{two_ray_block_probe}\\
-Normalization of block noise & M & \leanname{two_ray_block_normalized_noise}\\
-Parallel gate count & M & \leanname{two_ray_parallel_gate_count}\\
-Two-ray hinge formula & M & \leanname{two_ray_decoder_hinge_form}\\
-Parallel block error & M & \leanname{modular_block_spline_rate}\\
-Size at prescribed accuracy & M & \leanname{modular_block_accuracy_budget}\\
-Identity evaluation & M & \leanname{yoneda_identity_bijection}\\
-Naturality in both arguments & M & \leanname{yoneda_identity_naturality}\\
-Yoneda on morphisms & M & \leanname{yoneda_fully_faithful_on_homs}\\
-Isomorphism determination & M & \leanname{yoneda_iso_iff}\\
-Restriction of natural maps & M & \leanname{probe_nerve_restriction}\\
-Action of the probe nerve & M & \leanname{probe_nerve_map_apply}\\
-Separating families & M & \leanname{probe_nerve_faithful_iff}\\
-Descent on attained profiles & M & \leanname{probe_nerve_factor_iff}\\
-Descent up to isomorphism & M & \leanname{probe_nerve_iso_factor_iff}\\
-Behavioral quotient descent & M & \leanname{behavioral_quotient_descent}\\
-Realized readout descent & M & \leanname{behavioral_readout_unique}\\
-Pointwise agreement & M & \leanname{behavioral_class_eq_iff}\\
-All-probe lower extremum & M & \leanname{lawvere_metric_yoneda_sup}\\
-All-probe upper extremum & M & \leanname{lawvere_metric_yoneda_inf}\\
-Lipschitz extensions & M & \leanname{kan_envelopes_lipschitz}\\
-Restriction adjunctions & M & \leanname{kan_envelopes_restriction_adjunction}\\
-Bounds on every extension & M & \leanname{kan_envelopes_bracket}\\
-Interpolation on the panel & M & \leanname{kan_envelopes_interpolate}\\
-Attainable interval & M & \leanname{kan_attainable_interval}\\
-Unique minimax prediction & M & \leanname{kan_midpoint_minimax_optimal}\\
-Metric-valued finite panel & M & \leanname{compact_metric_family_finite_panel}\\
-Vector-valued synthesis & M & \leanname{vector_compact_muat}\\
-Two-stage stability & M & \leanname{cascade_composition_error_bound}\\
-Affine equality case & M & \leanname{cascade_affine_sharpness}\\
-Minimum-norm interpolation & M & \leanname{min_norm_probe_interpolant}\\
-Quantized output cover & M & \leanname{quantized_probe_cover_bound}\\
-Unrestricted bit budget & M & \leanname{unrestricted_bit_budget_iff}\\
-Receiving dimension ratio & M & \leanname{receiving_dimension_ratio}\\
-Synthesis resource ledger & M & \leanname{meta_scaling_resource_ledger}\\
-Uniform residual synthesis & M & \leanname{WeightCertificate.synthesize}\\
-Compact fiber modulus & M & \leanname{compact_fiber_affine_modulus}\\
-Lipschitz prediction criterion & M & \leanname{exists_lipschitz_predictor_iff}\\
-Fixed-panel synthesis criterion & M & \leanname{fixed_panel_synthesis_iff}\\
-Shared fingerprint floor & F & \leanname{indistinguishable_pair_floor}\\
-Two-endpoint envelope & F & \leanname{two_endpoint_midpoint}\\
-Two-channel synthesis & D & \leanname{paired_channel_synthesis}\\
-Protected cascade & W & \leanname{protected_cascade_synthesis}\\
-\end{longtable}
-\endgroup
-
-\clearpage
+\input{quadratic}
+\input{averaging}
+\input{recovery}
+\input{affine}
+\input{editing}
+\input{discussion}
 \printbibliography
 \end{document}

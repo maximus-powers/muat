@@ -162,7 +162,7 @@ example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
 
 end Activations
 
--- The paper indexes 155 results, including these 33 transfer and smooth receiver theorems.
+-- Transfer and smooth receiver theorems in the companion index.
 section SmoothReceivers
 
 -- Check recovery using evaluations of the realized networks at the stated inputs.
@@ -278,6 +278,9 @@ open Muat.ClassicalGeometry
 #print axioms Muat.ClassicalGeometry.WeightCertificate.synthesize
 #print axioms Muat.ClassicalGeometry.compact_fiber_affine_modulus
 #print axioms Muat.ClassicalGeometry.exists_lipschitz_predictor_iff
+#print axioms Muat.ClassicalGeometry.optimal_lipschitz_radius
+#print axioms Muat.ClassicalGeometry.convex_selection_iff
+#print axioms Muat.ClassicalGeometry.affine_selection_iff
 #print axioms Muat.ClassicalGeometry.fixed_panel_synthesis_iff
 #print axioms Muat.BehavioralFingerprinting.indistinguishable_pair_floor
 #print axioms Muat.BehavioralFingerprinting.two_endpoint_midpoint

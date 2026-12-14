@@ -1,0 +1,107 @@
+\section{The cost of generating a factor}\label{sec:quadratic}
+Fix \(n\ge2\) and \(r\ge1\). Let \(\PP=\{uu\Tp:u\in S^{n-1}\}\).
+A task is a triple \((P,a,t)\in\PP\times[0,1]^2\) with
+\(|t-a|\le\eta\), where \(\eta\ge0\). The decoder sees \(P\) exactly
+and a reading \(t\) of the unknown gain \(a\). On unit inputs, set
+\[
+       O(P,a,t)=(P,t),\qquad T_{P,a,t}(x)=a\,x\Tp P x .
+\]
+Here \(\BB=C(S^{n-1},\R)\) has the uniform norm. The entries of \(P\)
+can themselves be probed. For \(f(x)=x\Tp Px\), the readings \(f(e_i)\)
+give the diagonal, and
+\(f((e_i+e_j)/\sqrt2)-(f(e_i)+f(e_j))/2=P_{ij}\) for \(i\ne j\).
+
+The receiver sums \(r\) squares, with no bias. Its output on unit inputs
+is capped at \(b\ge0\). Equivalently,
+\[
+       W=\{H\in\R^{r\times n}:\|H\|_{\op}^2\le b\},
+       \qquad R(H)(x)=\|Hx\|_2^2 .
+\]
+We use \(H(P,t)\) for the matrix returned at a particular reading.
+
+\begin{theorem}[Three sharp errors]\label{thm:three}
+Put \(\dd=\min\{\eta,1/2\}\) and \(c=\max\{\dd,1-b\}\).
+All three infima are attained, with
+\begin{equation}\label{eq:law}
+ \boxed{\quad \Eo=\dd,\qquad \Er=c,\qquad
+ \Es=\begin{cases}1&r<n,\\ c&r\ge n.\end{cases}\quad}
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{Observation.} At \(t=1/2\), both gains \(1/2\pm\dd\) are
+possible. At \(x=u\) their outputs differ by \(2\dd\). A common answer
+must err by at least \(\dd\). Conversely, estimate the gain by
+\(s(t)=t\) if \(\eta\le1/2\) and by \(s(t)=1/2\) otherwise. Then
+\(s(t)x\Tp Px\) has error at most \(\dd\).
+
+\emph{Representation.} At \(a=t=1\), the cap forces error at least
+\(1-b\) at \(x=u\). Let \(g(t)=\min\{s(t),b\}\). Clipping can increase
+the error only when \(a>b\), in which case the increased error is
+\(a-b\le1-b\). Hence \(|a-g(t)|\le c\). Choose either unit representative
+\(u\) of each \(P\), use \(\sqrt{g(t)}\,u\Tp\) as the first row and set
+all other rows to zero. This realizes \(g(t)x\Tp Px\).
+
+\emph{Selection.} Suppose \(r<n\). For any continuous generator, the map
+\[
+                u\longmapsto H(uu\Tp,1)u\in\R^r
+\]
+is continuous and odd. By Borsuk--Ulam \cite{borsuk} it has a zero
+(pad to \(n-1\) coordinates). There \(a=t=1\) and \(x=u\) give error
+one. The zero matrix attains this bound. For \(r\ge n\), return
+\(\sqrt{g(t)}\,P\) with zero rows appended. This choice is continuous
+and its Gram matrix is \(g(t)P\).
+\end{proof}
+
+\subsection{Which change would help?}
+At \(\eta=0.1\), \(b=0.6\) and \(r<n\), the three errors are
+\(0.1,\ 0.4,\ 1\). More generally both inequalities in
+\eqref{eq:three} are strict exactly when \(r<n\) and \(0<b<1-\dd\).
+For a desired uniform error \(\varepsilon<1\), a continuous generator
+exists with error at most \(\varepsilon\) exactly when
+\[
+    \dd\le\varepsilon,\qquad b\ge1-\varepsilon,\qquad r\ge n .
+\]
+Thus raising the output cap alone in this example leaves the best
+continuous generator at error one. Increasing the size of the network
+that generates the \(r\) rows has the same limitation.
+
+\paragraph{Keep every attainable behavior.}
+Replace the factor \(H\) by a symmetric positive semidefinite matrix
+\(M\) of rank at most \(r\) and operator norm at most \(b\), and evaluate
+\(x\Tp Mx\). The two receivers realize exactly the same functions by
+the factorization \(M=H\Tp H\). Yet \(M(P,t)=g(t)P\) is a continuous
+optimal choice for every \(r\ge1\). The selection error falls to \(c\).
+This change can cost storage. It isolates the role of the coordinates
+in which we ask the decoder to deliver its answer.
+
+\paragraph{Change the readout.}
+At \(\eta=0,\ b=1,\ r<n\), allow an additive scalar bias, with the same
+upper bound on the total output. The best continuous error becomes
+\(1/2\). At the zero direction from the proof, the bias alone must
+approximate one. At any perpendicular input the output is at least
+that bias and the target is zero. The constant \(1/2\) attains the bound.
+An oriented input \(u\) in place of \(P\) would instead allow one row
+\(\sqrt{g(t)}\,u\Tp\) with error at most \(c\).
+
+\subsection{A low-rank update}
+Low-rank adaptation writes a matrix update as a product of thin factors
+\cite{lora}. Consider generating both factors from the same reading.
+Measure error on the update alone, in the worst Euclidean norm over
+unit inputs.
+
+\begin{corollary}[Generated factors]\label{cor:adapter}
+For the vector target \(aPx\) and receiver \(UVx\), with
+\(U\in\R^{n\times r}\), \(V\in\R^{r\times n}\) and
+\(\|UV\|_{\op}\le b\), all three values in \eqref{eq:law} hold.
+\end{corollary}
+\begin{proof}
+The same two gains and the cap give the first two lower bounds.
+The free prediction \(s(t)Px\) attains \(\dd\).
+The constructions above give \(V=H,\ U=H\Tp\), with
+\(UV=g(t)P\). Below width \(n\), the odd map
+\(u\mapsto V(uu\Tp,1)u\) vanishes somewhere, forcing the
+update to vanish on that input. The zero update attains worst-case error one.
+\end{proof}
+The conclusion concerns the full family of projection updates. A finite
+training list, a task prompt carrying orientation, or a loss evaluated only
+on a restricted set of activations changes the problem.
