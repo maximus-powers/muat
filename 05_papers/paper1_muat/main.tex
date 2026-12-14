@@ -65,11 +65,12 @@ we construct a fixed rectified linear decoder. From two evaluations of
 \(f_{u,v}\) and a target coordinate \(q\), it produces fixed-dimensional
 weights in a prescribed architecture approximating \(f_{q,v}\) uniformly
 in \(u,v,q\) and the input, with error \(O(m^{-2})\) for exact probes.
-We bound finite-probe resolution and sensitivity to noise, and examine activation symmetries, coordinate
-alignment, and behavioral dimension. Sharp obstructions arise from probe
+A continuous weight selection transfers decoder density to uniform synthesis.
+Two probes recover weights for smooth tanh, SiLU and Gaussian GELU receivers.
+We bound probe resolution, stability and behavioral dimension. Sharp obstructions arise from probe
 collisions and insufficient receiver width. A subspace approximation bound
 quantifies the cost of restricting the receiving weights. The appendix
-indexes 72 machine-checked results in Lean~4.
+indexes 105 machine-checked results in Lean~4.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
@@ -190,13 +191,10 @@ evaluation at the identity. Its finite-probe analogue closes to within
 subject, Corollary~\ref{cor:uniform} gives uniform approximation of the
 identity on that family.
 
-ReLU gives \(H_m\) closed-form weights and explicit \(O(m^{-2})\) error
-constants verified in Lean~4. The exact receiving weights vary continuously
-on the compact probe and request box \(I^3\), so classical
-approximation~\cite{cybenko,hornik,leshno} gives arbitrarily accurate
-decoders with biases and any continuous nonpolynomial activation (including
-sigmoids, \(\tanh\), GELU and SiLU), coordinatewise in weights and hence
-uniformly in behavior by continuity of the receiver on compact sets.
+The rectifier gives explicit weights and a mesh rate. After the
+construction, Theorem~\ref{thm:pullback-synthesis} separates decoder
+density from receiver stability, and Corollary~\ref{cor:smooth-probes}
+recovers three smooth receivers from two external evaluations each.
 \paragraph{The spline construction.}\label{sec:constructive}
 A direct realization of the requested weights involves a quotient in the first
 family and a product in the second. Both can be approximated with the same
@@ -328,6 +326,8 @@ mask is constant on each pair of blocks. A mask indexed by mode can
 distinguish two equal modes and change under their interchange. These
 identities concern representations of the map; they require no assertion
 that an alignment performs a prescribed edit. Stability under perturbing the data is a separate spectral-gap question \cite{wedin}.
+
+\input{06a_smooth-synthesis}
 
 \section{Operating Laws: Protected Modifications, Subspaces, and Sharp Obstructions}\label{sec:necessity}
 In the bilinear decoder, an exact observation of \(v\) preserves every
@@ -504,15 +504,17 @@ To extend Theorem~\ref{thm:main} to another family, one needs to identify
 behavioral coordinates on which the requested operation depends and exhibit
 an admissible weight map stable in those coordinates. The two constructions
 show how these requirements can be met separately and how the corresponding
-errors combine. The appendix identifies the Lean~4 declarations that
-machine-check the stated results and their hypotheses.
+errors combine. Theorem~\ref{thm:pullback-synthesis} isolates the transfer step:
+a continuous selection and a uniform receiver modulus suffice once
+decoder density is known. The appendix indexes 105 Lean~4 results,
+including the inverses and stability bounds for the three smooth receivers.
 
 \appendix
 \section{Machine-Checked Formalization Index}
 The formal statements use Lean~4 \cite{lean} and the mathematical library
 mathlib \cite{mathlib}.
 
-The correspondence below lists 72 named results, including one local
+The correspondence below lists 105 named results, including one local
 multiplication lemma. Their proof terms use only \decl{propext},
 \decl{Classical.choice}, and \decl{Quot.sound}. The prefixes abbreviate namespaces under \decl{Muat}:
 \(T\) is \decl{ProbeTomography}, \(G\) is \decl{SymmetryCollapse},
@@ -604,6 +606,39 @@ Common anchor frame & M & \leanname{spectralBridge_common_anchors}\\
 Equal-value blocks & M & \leanname{spectralBridge_mode_rotation}\\
 Independent signs & M & \leanname{spectralBridge_sign_invariance}\\
 Index-mask counterexample & M & \leanname{index_mask_breaks_degenerate_rotation}\\
+Uniform error transfer & M & \leanname{realization_lipschitz_transfer}\\
+Uniform modulus at the section & M & \leanname{decoder_pullback_synthesis}\\
+Uniformly continuous receiver & M & \leanname{uniform_decoder_pullback}\\
+Lipschitz receiver on a tube & M & \leanname{lipschitz_decoder_pullback}\\
+Scalar receiver estimate & M & \leanname{scalar_unit_box_transfer}\\
+Continuous recovered section & M & \leanname{recovered_section_continuous}\\
+Two-probe synthesis criterion & M & \leanname{two_probe_decoder_synthesis}\\
+Tanh double angle & M & \leanname{tanh_double_angle}\\
+Positive branch inversion & M & \leanname{tanh_two_probe_inverse}\\
+Tanh inverse continuity & M & \leanname{tanh_weights_continuousAt}\\
+Tanh slope & M & \leanname{tanh_abs_sub_le}\\
+Tanh magnitude & M & \leanname{tanh_abs_le_one}\\
+SiLU probe identities & M & \leanname{silu_readout_identities}\\
+SiLU inversion & M & \leanname{silu_inverse_readout}\\
+SiLU inverse continuity & M & \leanname{silu_inverse_continuousAt}\\
+SiLU magnitude & M & \leanname{silu_abs_le}\\
+SiLU slope & M & \leanname{silu_lipschitz_on_box}\\
+Gaussian CDF monotonicity & M & \leanname{gaussian_cdf_strictMono}\\
+Gaussian CDF reflection & M & \leanname{gaussian_cdf_neg}\\
+GELU probe identities & M & \leanname{gelu_readout_identities}\\
+GELU inversion & M & \leanname{gelu_two_probe_inverse}\\
+GELU inverse continuity & M & \leanname{geluProbeInverse_continuousAt}\\
+GELU magnitude & M & \leanname{gelu_abs_le}\\
+GELU slope & M & \leanname{gelu_scalar_lipschitz}\\
+Tanh probe inputs & M & \leanname{tanh_panel_evaluations}\\
+SiLU probe inputs & M & \leanname{silu_panel_evaluations}\\
+Tanh weight stability & M & \leanname{tanh_receiver_box_lipschitz}\\
+SiLU weight stability & M & \leanname{silu_receiver_box_lipschitz}\\
+Tanh synthesis & M & \leanname{tanh_two_probe_synthesis}\\
+SiLU synthesis & M & \leanname{silu_two_probe_synthesis}\\
+GELU probe inputs & M & \leanname{gelu_panel_evaluations}\\
+GELU weight stability & M & \leanname{gelu_receiver_box_lipschitz}\\
+GELU synthesis & M & \leanname{gelu_two_probe_synthesis}\\
 \end{longtable}
 \endgroup
 
