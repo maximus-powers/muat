@@ -10,7 +10,35 @@ from typing import Any
 from narrate import FPS, HERE, RATE, chunks, stamp
 
 
-def write_chapter(out: Path, number: int, turns: list[dict[str, Any]]) -> None:
+def keyframes(movie: Path) -> set[int]:
+    """Return exact access points on the film's 24 Hz timeline."""
+    output = subprocess.check_output(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "packet=pts_time,flags",
+            "-of",
+            "csv=p=0",
+            str(movie),
+        ],
+        text=True,
+    )
+    return {
+        round(float(pts) * FPS)
+        for pts, flags in (
+            row.split(",", 1) for row in output.splitlines() if "," in row
+        )
+        if flags.startswith("K")
+    }
+
+
+def write_chapter(
+    out: Path, number: int, turns: list[dict[str, Any]], access: set[int]
+) -> None:
     start = turns[0]["start"]
     duration = turns[-1]["end"] - start
     frames = round(duration * FPS)
@@ -36,8 +64,23 @@ def write_chapter(out: Path, number: int, turns: list[dict[str, Any]]) -> None:
     (dest / "turns.json").write_text(json.dumps(turns, ensure_ascii=False))
     (dest / "SCRIPT.md").write_text("\n".join(lines) + "\n")
     (dest / "paper1.vtt").write_text("\n".join(captions))
-    # encode.sh puts an IDR frame at every section start. Seek exactly to it
-    # and take the audio from the original PCM to avoid AAC boundary drift.
+    # Older masters can have a keyframe one frame late. Decode accurately
+    # only for affected chapters. Always slice the original PCM for audio.
+    video_args = ["-c:v", "copy", "-frames:v", str(frames)]
+    if round(start * FPS) not in access:
+        print(f"Decoding section {number} for a frame-accurate cut", flush=True)
+        video_args = [
+            "-t",
+            str(duration),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-threads:v",
+            "4",
+            "-crf",
+            "17",
+        ]
     subprocess.run(
         [
             "ffmpeg",
@@ -66,10 +109,7 @@ def write_chapter(out: Path, number: int, turns: list[dict[str, Any]]) -> None:
             "-1",
             "-map_chapters",
             "-1",
-            "-frames:v",
-            str(frames),
-            "-c:v",
-            "copy",
+            *video_args,
             "-c:a",
             "aac",
             "-b:a",
@@ -126,5 +166,6 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     root = parser.parse_args().out
     all_turns = json.loads((root / "turns.json").read_text())
+    access = keyframes(root / "paper1.mp4")
     for chapter, segment in groupby(all_turns, key=lambda t: t["chapter"]):
-        write_chapter(root, chapter, list(segment))
+        write_chapter(root, chapter, list(segment), access)
