@@ -20,7 +20,7 @@
     }
   }
 }
-\begin{tikzpicture}[x=.0221cm,y=-.0186cm,>=stealth,
+\begin{tikzpicture}[x=.0221cm,y=-.0176cm,>=stealth,
   every node/.style={inner sep=0pt,outer sep=0pt},
   card/.style={draw=black!36,rounded corners=3pt},
   column/.style={font=\small\bfseries}, title/.style={font=\footnotesize\bfseries,anchor=west},
@@ -36,94 +36,92 @@
   probe/.style={arrow,draw=probeGreen}]
 \node[column] at (156,12) {1. Functions};
 \node[note] at (156,30) {Turn inputs into outputs};
-\node[column,text=netBlue] at (504,12) {2. External probes};
-\node[note] at (504,30) {Identify \& transform from outside (all probes above, two below)};
-\node[rotate=90,note] at (16,121) {\textcolor{mathAmber}{\textbf{Category theory}}\\Exact math rules};
-\node[rotate=90,note] at (16,305) {\textcolor{netBlue}{\textbf{Neural networks}}\\Learned approximations};
+\node[column,text=netBlue] at (504,12) {2. External probes (commutative grid)};
+\node[note] at (504,30) {Detour through probes along the bottom, close back up via \(\sim\) / \(\approx\)};
+\node[rotate=90,note] at (16,132) {\textcolor{mathAmber}{\textbf{Category theory}}\\Exact math rules};
+\node[rotate=90,note] at (16,338) {\textcolor{netBlue}{\textbf{Neural networks}}\\Learned approximations};
 
-\draw[card] (46,46) rectangle (266,196);
-\draw[card] (286,46) rectangle (722,196);
-\draw[card] (46,224) rectangle (266,386);
-\draw[card,draw=netBlue,thick,fill=netBlue!3] (286,224) rectangle (722,386);
+\draw[card] (46,46) rectangle (266,218);
+\draw[card] (286,46) rectangle (722,218);
+\draw[card] (46,246) rectangle (266,430);
+\draw[card,draw=netBlue,thick,fill=netBlue!3] (286,246) rectangle (722,430);
 \foreach \x/\name in {156/Approximate \(f\),504/Finite-probe analogue} {
-  \draw[arrow,netBlue] (\x,197) -- (\x,222);
-  \node[labeltext,anchor=west,text=netBlue] at ({\x+8},210) {\name};
+  \draw[arrow,netBlue] (\x,219) -- (\x,244);
+  \node[labeltext,anchor=west,text=netBlue] at ({\x+8},232) {\name};
 }
 \node[title,font=\fontsize{8}{9}\selectfont\bfseries] at (57,64) {Function (morphism in \(\mathbf{Set}\))};
 \node[title] at (298,64) {Yoneda lemma (1954)};
 \node[labeltext,anchor=east,text=mathAmber] at (712,64)
   {\(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\)};
-\node[title] at (58,243) {Classical UAT (1989)};
-\node[title,text=netBlue] at (298,240) {Meta UAT on two families (Theorem~\ref{thm:main})};
+\node[title] at (58,263) {Classical UAT (1989)};
+\node[title,text=netBlue] at (298,261) {Meta UAT on two families (Theorem~\ref{thm:main})};
 
 % One arrow from domain to codomain, with its label or glyph on the shaft.
-\foreach \y/\domain/\codomain/\ink in {116/X/Y/black!75,296/I^d/\mathbb R/netBlue} {
+\foreach \y/\domain/\codomain/\ink in {126/X/Y/black!75,332/I^d/\mathbb R/netBlue} {
   \node[circle,draw=black!55,fill=black!3,minimum size=6mm] (source) at (82,\y) {\(\domain\)};
   \node[circle,draw=black!55,fill=black!3,minimum size=6mm] (target) at (230,\y) {\(\codomain\)};
   \draw[arrow,\ink] (source) -- (target);
 }
-% The two right-hand cards share slot positions, but use distinct connectors.
-\foreach \y in {116,296} {
-  \draw[view] (433,{\y-14}) rectangle (505,{\y+14});
-}
-\foreach \dy in {-15,0,15}
-  \draw[probe] (302,{116+\dy}) -- (355,{116+\dy/2});
-\foreach \dy in {-12,12}
-  \draw[probe] (302,{296+\dy}) -- (355,{296+\dy/2});
-\draw[|->,semithick,probeGreen] (407,116) -- (430,116);
-\draw[|->,semithick] (508,116) -- (528,116);
-\draw[arrow] (600,116) -- node[above=1pt,font=\scriptsize]{\(\sim\)} (625,116);
-\draw[probe] (404,296) -- (433,296);
-\draw[arrow,netBlue] (505,296) -- (535,296);
-\draw[arrow,netBlue] (593,296) -- node[slot,align=center,above=1.5pt,text=netBlue]
-  {weights\\[-1pt]\(w\)} (636,296);
-\node[labeltext,anchor=east] at (559,258) {requested \(q\)};
-\draw[arrow,netBlue] (564,251) -- (564,272);
-\draw[exact] (131,96) rectangle (181,136);
-\node at (156,116) {\(f\)};
-\draw[exact] (358,96) rectangle (404,136);
-\node at (381,116) {\(A\)};
-\node at (469,116) {\(yA\)};
-\draw[exact] (531,94) rectangle (597,138);
-\node[font=\fontsize{7.2}{8}\selectfont] at (564,116) {\(\mathrm{Nat}(yA,F)\)};
-\draw[exact] (625,96) rectangle (691,136);
-\node at (658,116) {\(F(A)\)};
-\node[labeltext,text=probeGreen] at (323,88) {all probes};
-\node[labeltext] at (323,148) {\(g:P\to A\)};
-\foreach \x/\name in {82/inputs,156/rule,230/outputs,381/object,469/probe views,564/maps from probes,658/value at \(A\)}
-  \node[slot] at (\x,149) {\name};
-\node[explanation] at (156,176) {A rule turning each input \(x\) into \(f(x)\)\\
+\draw[exact] (131,106) rectangle (181,146);
+\node at (156,126) {\(f\)};
+\foreach \x/\name in {82/inputs,156/rule,230/outputs}
+  \node[slot] at (\x,157) {\name};
+\node[explanation] at (156,192) {A rule turning each input \(x\) into \(f(x)\)\\
   defines the arrow \(f:X\to Y\).};
-\node[explanation] at (504,176) {All probes \(g:P\to A\) together determine \(A\) up to isomorphism.\\
-  Evaluation \(\alpha\mapsto\alpha_A(\mathrm{id}_A)\) pairs probe maps 1-to-1 with elements of \(F(A)\).};
 
-\draw[net] (131,276) rectangle (181,316);
-\draw[net,dashed] (358,276) rectangle (404,316);
-\draw[net,thick] (535,272) rectangle (593,320);
-\draw[net] (636,276) rectangle (680,316);
-\foreach \x/\outputs in {156/1,381/2,658/2} {
-  \begin{scope}[shift={(\x,296)}]\networkglyph{2}{3}{\outputs}{14}{12}\end{scope}
-}
-\begin{scope}[shift={(564,296)}]\networkglyph{3}{4}{3}{18}{11}\end{scope}
-\node[font=\footnotesize] at (469,296) {\(S(f)\)};
-\node[labeltext,text=probeGreen] at (326,267) {two probes};
-\node[labeltext] at (321,328) {\(p_1,p_2\)};
-\foreach \x/\name in {82/inputs,156/neural net \(R(\theta)\),230/output,381/input net \(f_{u,v}\),469/2 probe outputs,564/fixed meta-net \(H_m\),658/new net \(R_*(w)\)}
-  \node[slot] at (\x,331) {\name};
-\node[explanation] at (156,360) {For any continuous \(f\) on \(I^d\), choose \(\theta\)\\
+\draw[net] (131,312) rectangle (181,352);
+\begin{scope}[shift={(156,332)}]\networkglyph{2}{3}{1}{14}{12}\end{scope}
+\foreach \x/\name in {82/inputs,156/neural net \(R(\theta)\),230/output}
+  \node[slot] at (\x,366) {\name};
+\node[explanation] at (156,400) {For any continuous \(f\) on \(I^d\), choose \(\theta\)\\
   so one net approximates \(f\) within \(\varepsilon\).};
-\node[explanation] at (504,360) {Two outputs \(S(f)=(u,v)\) and request \(q\) go to the fixed meta-net \(H_m\).\\
-  Without reading \(f\)'s weights, it writes \(w\) for a net within \(\varepsilon\) of \(f_{q,v}\).};
 
-\draw[probe] (89,407) -- (117,407);
-\node[labeltext,anchor=west] at (123,407) {External probes};
-\draw[exact] (245,400) rectangle (261,414);
-\node[labeltext,anchor=west] at (269,407) {Objects and maps};
-\begin{scope}[shift={(455,407)},scale=.48]
-  \draw[net] (-25,-20) rectangle (25,20);
-  \networkglyph{2}{3}{2}{14}{11}
+% Both grids use the same four centers, translated vertically for the neural case.
+\foreach \offset in {0,200} {
+  \begin{scope}[shift={(0,\offset)}]
+    \draw[view] (356,155) rectangle (412,183);
+  \end{scope}
+}
+\draw[exact] (362,85) rectangle (406,121);
+\node at (384,103) {\(A\)};
+\draw[exact] (584,85) rectangle (660,121);
+\node at (622,103) {\(F(A)\)};
+\node at (384,169) {\(yA\)};
+\draw[exact] (580,152) rectangle (664,186);
+\node[font=\footnotesize] at (622,169) {\(\mathrm{Nat}(yA,F)\)};
+
+\node[slot,text=probeGreen] at (326,82) {all probes};
+\foreach \dy in {-11,0,11} \draw[probe] (304,{103+\dy}) -- (361,{103+\dy/2});
+\node[labeltext] at (326,125) {\(g:P\to A\)};
+\draw[arrow,dashed,mathAmber] (406,103) -- node[above=2pt,slot]{direct map \(F\)} (584,103);
+\draw[|->,semithick,probeGreen] (384,124) -- node[right=3pt,slot]{probe views} (384,152);
+\draw[|->,semithick] (415,169) -- node[above=2pt,slot]{maps from probes to \(F\)} (578,169);
+\draw[arrow,mathAmber] (622,152) -- node[left=2pt]{\(\sim\)} node[right=2pt,labeltext,text=black]{\(\alpha\mapsto\alpha_A(\mathrm{id}_A)\)} (622,121);
+\node[explanation] at (504,202)
+  {\resizebox*{9.32cm}{\totalheight}{Detouring through external probes \(yA\) closes back up 1-to-1 onto \(F(A)\) (fixing \(A\) up to iso).}};
+
+\begin{scope}[shift={(0,200)}]
+  \draw[net,dashed] (360,84) rectangle (408,122);
+  \draw[net] (598,84) rectangle (646,122);
+  \foreach \x/\name in {384/net \(f\),622/net \(T(f)\)} {
+    \begin{scope}[shift={(\x,103)}]\networkglyph{2}{3}{1}{14}{11}\end{scope}
+    \node[slot,text=netBlue] at (\x,76) {\name};
+  }
+  \node at (384,169) {\(S(f)\)};
+  \draw[net,thick] (589,149) rectangle (655,189);
+  \begin{scope}[shift={(622,169)}]\networkglyph{3}{4}{3}{18}{9}\end{scope}
+  \node[slot,text=netBlue] at (622,199) {fixed meta-net \(H_m\)};
+
+  \node[slot,text=probeGreen] at (326,82) {two probes};
+  \foreach \dy in {-9,9} \draw[probe] (304,{103+\dy}) -- (359,{103+\dy/2});
+  \node[labeltext] at (326,125) {\(p_1,p_2\)};
+  \draw[arrow,dashed,netBlue] (408,103) -- node[above=2pt,slot]{target map \(T\)} (598,103);
+  \draw[probe] (384,122) -- node[right=3pt,slot]{2 probe outputs} (384,155);
+  \draw[arrow,netBlue] (412,169) -- node[above=2pt,slot]{probe readout \((f(p_1),f(p_2))\)} (589,169);
+  \draw[arrow,netBlue] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{\(R_*(w)\), within \(\varepsilon\)} (622,122);
 \end{scope}
-\node[labeltext,anchor=west] at (474,407) {Neural networks (schematic)};
+\node[explanation] at (504,417)
+  {\resizebox*{9.32cm}{\totalheight}{For each fixed map \(T=T_q\) (\(f_{u,v}\mapsto f_{q,v}\)), one meta-net \(H_m\) reads \(S(f)\) and synthesizes \(T(f)\) within \(\varepsilon\).}};
 \end{tikzpicture}
 \caption{Let \(I=[0,1]\). The classical network has one hidden layer of variable
 width, a fixed continuous sigmoidal activation and a linear readout. For each
