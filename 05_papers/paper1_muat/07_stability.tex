@@ -1,4 +1,9 @@
 \subsection{Quantization and Protected Sequential Edits}\label{sec:quant}
+One behavior can be changed while chosen observations are held fixed.
+Rounding identifies weights in the same cell. A panel identifies weights
+that give the same answers at its inputs. These two identifications
+can differ. When a second update acts on the weights left by the first,
+the order matters whenever the two update maps fail to commute.
 Fix a mesh \(\Delta>0\), and round each real weight by
 \(Q_\Delta(w)=\Delta\lfloor w/\Delta+1/2\rfloor\).
 Two distinct matrices strictly within \(\Delta/2\), entry by entry, of
@@ -136,12 +141,19 @@ the squared norm can exceed any prescribed positive bound for every
 feasible edit. At \(|c|=1\) a nonzero \(\delta\) is infeasible.
 
 \subsection{Behavioral Complexity, Subspaces, and Scaling Ratios}\label{sec:subspace}
-Fix a request \(q\). What must be learned about a single unknown subject
-to synthesize its requested behavior to accuracy \(\varepsilon>0\)?
+An external panel can recover all the coordinates of a known
+\(d\)-dimensional affine behavior model from \(d\) independent scalar
+evaluations, however many weights realize the subject. This gives the
+external view of Figure~\ref{fig:lift} a quantitative question. For a
+fixed request \(q\), how many bits distinguish targets to accuracy
+\(\varepsilon>0\), and which targets can the receiver reach?
 Write \(\mathcal B\) for the nonempty family of possible target behaviors,
 with functions identified when they agree on the evaluation domain.
 Even for a subject with \(P_{\rm raw}\) parameters, the relevant size of
 this family depends on the metric and on the accuracy requested.
+A separate restriction appears on the receiving side. A \(K\)-dimensional
+weight subspace in \(\R^N\) misses some coordinate vector by squared
+distance at least \(1-K/N\), for \(K<N\).
 
 \paragraph{Degrees of freedom seen by probes.}
 For \(\mathcal B\) in a normed space of functions, define

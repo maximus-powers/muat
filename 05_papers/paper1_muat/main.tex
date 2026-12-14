@@ -126,7 +126,12 @@ within its realization fiber.
 \input{02_observations}
 
 \subsection{What External Probes Can See}\label{sec:probes}
-An evaluation depends only on the class of a subject in \(\Theta/{\sim}\).
+Two evaluations suffice to identify every subject in either family below.
+What remains visible when a finite panel replaces the full external view?
+Lawvere's metric analogue of Yoneda gives a precise answer for distance
+readings. Equal readings on an \(h\)-net leave a sharp ambiguity of \(2h\).
+For two \(L\)-Lipschitz functions differing by at most \(e\) on that net,
+the corresponding uniform bound is \(e+2Lh\).
 For a bounded real function \(h\) on \(D\), write
 \(\err{h}{D}=\sup_{x\in D}|h(x)|\). For points
 \(p_1,p_2\in D\), write \(S(f)=(f(p_1),f(p_2))\).
@@ -177,10 +182,15 @@ depends only on \(v\).
 \input{05_observation-figure}
 
 \section{Constructive Weight Synthesis: A Meta Universal Approximation Theorem}
-Exact behavioral coordinates make weight synthesis a problem in scalar
-approximation. The receiving architecture determines which scalar functions
-are needed. We construct them first and then bound the error of the realized
-edit on every input.
+One fixed decoder per family can synthesize the requested function from
+two evaluations. Theorem~\ref{thm:main} describes the lower right of Figure~\ref{fig:lift}. Following
+the probe route through \(H_m\) yields receiving weights whose realization
+agrees with the direct target to within \(\varepsilon\), uniformly for a
+sufficiently fine common mesh. This is the finite-probe analytic analogue
+of the upper square, where evaluation at the identity gives an exact
+bijection. With exact probes, choosing \(q=u\) for each subject makes the
+target the subject itself. Corollary~\ref{cor:uniform} then gives uniform
+approximation of the identity on each family.
 \paragraph{The spline construction.}\label{sec:constructive}
 A direct realization of the requested weights involves a quotient in the first
 family and a product in the second. Both can be approximated with the same
@@ -323,9 +333,15 @@ protection and the approximation floor of a fixed subspace.
 \input{07_stability}
 
 \subsection{Sharp Obstructions and Necessity of the Hypotheses}
-Figure~\ref{fig:obstructions} compares three different costs: an observation
-can identify distinct subjects, a narrow receiver can miss a target shape,
-and nearly parallel constraints can require a large edit.
+To close the lower square within \(\varepsilon\), the direct route must
+assign a target to each behavioral class. On the probe route, subjects
+whose targets are more than \(2\varepsilon\) apart must give different
+readings, and the receiver must be able to approximate each target. The examples separate these requirements. Even for a target
+well defined on realized functions, a scalar probe can conceal a unit
+separation, and the two coordinate probes can conceal the sign of an
+interaction. A single receiving rectifier incurs error at least \(1/4\)
+even when the subject is known. Figure~\ref{fig:obstructions} also shows
+the cost of imposing a protected direction.
 
 \input{08_obstruction-figure}
 
@@ -409,9 +425,14 @@ For \(s=(0,1), q=0\) the two-ray decoder then gives zero at \((0,1)\);
 the subject gives one. The positive mesh assumption excludes this degeneracy.
 
 \section{Related Literature and Outlook}
-The construction factors an operator through observations, then through
-receiving weights. Each factor has its own mathematical precedents and
-its own hypotheses.
+A network can be observed from outside and a new realization synthesized
+from the answers. The four corners of Figure~\ref{fig:lift} trace the construction.
+On either of our two families, the route from the subject through its
+probe readings and the decoder approximates the direct target uniformly.
+In the Yoneda square above it, all incoming maps enter and evaluation at
+the identity is a bijection. In the neural square, the comparison rests
+on two separating evaluations and an approximation bound for the receiver.
+The two steps have distinct mathematical precedents.
 
 \paragraph{Approximation.}
 Cybenko and Hornik, Stinchcombe and White \cite{cybenko,hornik} ask for
