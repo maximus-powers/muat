@@ -46,10 +46,11 @@ indexes 72 machine-checked results in Lean~4.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
-Classical approximation chooses weights for a continuous function on the
-unit cube, uniformly over its inputs \cite{cybenko,hornik}. If the input
-is itself a function, which external observations suffice to synthesize
-weights in a prescribed receiving architecture?
+A neural network is a circuit whose adjustable numbers, called weights,
+set how it turns inputs into outputs \cite{cybenko,hornik}. Yoneda's lemma
+says that all the ways to probe an object from outside, taken together,
+determine it up to a reversible change of description \cite{yoneda}.
+When do two observations suffice to choose weights for another network?
 
 \input{figure}
 
