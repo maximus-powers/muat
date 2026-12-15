@@ -1,18 +1,22 @@
 # Can longer probes or more adapter mass improve held-out answers?
 
 Study 0.5.2 compares two probe designs and two coefficient budgets on a
-frozen Pythia-70m. **The six-step probes improved mean disjoint byte NLL
-by 0.37918. Both seeds of unit conversion account for the entire gain.**
-The decoder abstained on all six other fits. On skill pairs, the unit-cap
-six-step decoder improved three pairs but lost 1.63553 nats per byte on
-parentheses plus path. Its mean loss rose by 0.13561 despite an 11.82
-percentage point rise in token accuracy.
+frozen Pythia-70m. **Against Base, the six-step design reduced disjoint
+byte NLL by 0.37918, entirely from unit conversion.** Against Pos0 at cap 1,
+it reduced mean loss by 1.31958 by abstaining on the other three domains.
+On unit conversion itself, six-step loss was 0.05539 higher than Pos0.
+Horizon and token support changed together. On disjoint domains, Pos0
+at cap 1 also selected a different penalty (1 versus 0.0001).
 
-Allowing more mass never lowered mean answer loss within a row. The two
-six-step budgets emitted identical updates on disjoint domains. Only one
-six-step fit on skill pairs retained mass above one (1.00769 on S3+S7,
-seed a). This experiment gives little evidence about much larger *accepted*
-updates. No arm produced an exact answer.
+On skill pairs, the six-step decoder at cap 1 improved three pairs but
+lost 1.63553 nats per byte on parentheses plus path. Against Base, mean
+byte NLL rose by 0.13561 even as teacher-forced token accuracy rose by
+11.82 percentage points. No arm produced an exact answer on either panel.
+
+At six steps, only 1 of 16 outputs changed when the cap was relaxed
+from 1 (S3+S7, seed a, mass 1.00769). Relaxing the cap gave no observed
+mean byte NLL gain on these reused panels. This experiment gives little
+evidence about much larger *accepted* updates.
 
 ## Held-out results
 
@@ -67,7 +71,7 @@ per-unit contrasts, mass summaries and accuracy contrasts.
 
 | Difference | Disjoint | Pairs |
 | --- | ---: | ---: |
-| Pos0, cap 1 minus Base | +0.94041 | +0.13661 |
+| Pos0, cap 1 minus Base | +0.94040 | +0.13661 |
 | Pos0, cap 1.5 minus Base | +0.99746 | +0.19452 |
 | Six steps, cap 1 minus Base | -0.37918 | +0.13561 |
 | Six steps, cap 1.5 minus Base | -0.37918 | +0.13665 |

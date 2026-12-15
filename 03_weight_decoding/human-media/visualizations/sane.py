@@ -1,9 +1,9 @@
-from pathlib import Path
 import sys
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "tooling"))
-from plot_study import plot  # noqa: E402
+from plot_study import plot
 
 if __name__ == "__main__":
     plot(

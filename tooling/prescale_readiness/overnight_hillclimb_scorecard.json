@@ -1,0 +1,286 @@
+{
+  "cifar100": {
+    "baseline_status": "BLOCK",
+    "baseline_method": "SANE-ChunkParallel",
+    "split1": {
+      "sane": {
+        "kl": 1.1588525837146066,
+        "student_accuracy": 0.241125
+      },
+      "origin": {
+        "kl": 1.4799336527686668,
+        "student_accuracy": 0.10000000000000002
+      },
+      "ridge": {
+        "kl": 0.8365536595443678,
+        "student_accuracy": 0.36450000000000005
+      },
+      "strict": {
+        "kl": 0.8365536595443678,
+        "student_accuracy": 0.36450000000000005
+      },
+      "augmented": {
+        "kl": 0.835212106612944,
+        "student_accuracy": 0.365375
+      }
+    },
+    "residual_unseen": {
+      "sane": {
+        "kl": 2.095608963582145,
+        "student_accuracy": 0.131375
+      },
+      "origin": {
+        "kl": 1.6819169782678751,
+        "student_accuracy": 0.1
+      },
+      "ridge": {
+        "kl": 1.2584729697787367,
+        "student_accuracy": 0.289375
+      },
+      "strict": {
+        "kl": 1.2486478760181197,
+        "student_accuracy": 0.296875
+      },
+      "augmented": {
+        "kl": 1.2501317686061266,
+        "student_accuracy": 0.3015
+      }
+    },
+    "split1_paired": {
+      "bootstrap_95": [
+        -0.35499081701358154,
+        -0.29301658529427776
+      ],
+      "mean_difference": -0.32364047710166266,
+      "two_sided_p": 0.0078125
+    },
+    "augmented_minus_strict": {
+      "bootstrap_95": [
+        -0.004008724716012304,
+        0.006041961847936645
+      ],
+      "mean_difference": 0.0014838925880070741,
+      "two_sided_p": 0.6484375
+    },
+    "status": "PASS"
+  },
+  "lora": {
+    "disjoint": {
+      "base": {
+        "byte_nll": 2.519685871260507,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3723958333333333
+      },
+      "v2_softmax": {
+        "byte_nll": 40.75489991505941,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "v2_zero_gate": {
+        "byte_nll": 2.653540141332201,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.36979166666666663
+      },
+      "fits": 8,
+      "abstentions": 6,
+      "pos0": {
+        "byte_nll": 3.460090482738111,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.2706659226190476,
+        "l_min": 2.501108317373202
+      },
+      "six_step": {
+        "byte_nll": 2.140509595189776,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3759672619047619,
+        "l_min": 1.473821760598958
+      },
+      "six_minus_base": -0.379176276070731,
+      "six_minus_pos0": -1.319580887548335,
+      "byte_nll_status": "PASS",
+      "exact_status": "BLOCK",
+      "original_bank": {
+        "byte_nll": 7.006894558281093,
+        "token_accuracy": 0.2877604166666667
+      },
+      "unit_conversion": {
+        "row_at_unit": 0.05538705417088119,
+        "six_minus_base": -1.516705104282924
+      }
+    },
+    "compositional": {
+      "base": {
+        "byte_nll": 2.8151565678137587,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.18719943993596777
+      },
+      "v2_softmax": {
+        "byte_nll": 5.517241039550991,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.2450046372124165
+      },
+      "v2_zero_gate": {
+        "byte_nll": 2.949713080845082,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.23169153023102643
+      },
+      "fits": 8,
+      "abstentions": 1,
+      "pos0": {
+        "byte_nll": 2.9517672779715447,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.24747393237793852,
+        "l_min": 2.7761024931454954
+      },
+      "six_step": {
+        "byte_nll": 2.950766330897659,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3053754315524548,
+        "l_min": 0.8738137148734116
+      },
+      "six_minus_base": 0.13560976308390016,
+      "six_minus_pos0": -0.0010009470738862047,
+      "byte_nll_status": "BLOCK",
+      "exact_status": "BLOCK"
+    }
+  },
+  "editing": {
+    "pythia-70m": {
+      "edits": 32,
+      "paraphrases": 64,
+      "base_anchor_ppl": 138.86797204768285,
+      "stages": {
+        "SingleBlock": {
+          "anchor_ppl": 1261.7344665139644,
+          "strict_loeo": 25,
+          "paraphrase_flips": 3
+        },
+        "0.4.0": {
+          "anchor_ppl": 1906.8918662996919,
+          "strict_loeo": 27,
+          "paraphrase_flips": 9
+        },
+        "0.5.0": {
+          "anchor_ppl": 142.3567991371059,
+          "strict_loeo": 29,
+          "paraphrase_flips": 8
+        },
+        "0.5.1": {
+          "anchor_ppl": 142.61687307006437,
+          "strict_loeo": 29,
+          "paraphrase_flips": 8
+        }
+      },
+      "both_paraphrases": 0,
+      "route_difference": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0
+      },
+      "transfer_status": "HOLD"
+    },
+    "SmolLM2-135M": {
+      "edits": 32,
+      "paraphrases": 64,
+      "base_anchor_ppl": 55.192476197353365,
+      "stages": {
+        "SingleBlock": {
+          "anchor_ppl": 599.6890061686769,
+          "strict_loeo": 6,
+          "paraphrase_flips": 0
+        },
+        "0.4.0": {
+          "anchor_ppl": 510.65892980437695,
+          "strict_loeo": 21,
+          "paraphrase_flips": 2
+        },
+        "0.5.0": {
+          "anchor_ppl": 55.49767399378315,
+          "strict_loeo": 22,
+          "paraphrase_flips": 12
+        },
+        "0.5.1": {
+          "anchor_ppl": 54.98072384420512,
+          "strict_loeo": 29,
+          "paraphrase_flips": 15
+        }
+      },
+      "both_paraphrases": 0,
+      "route_difference": {
+        "ci95": [
+          -0.015625,
+          0.140625
+        ],
+        "estimate": 0.0625
+      },
+      "transfer_status": "HOLD"
+    }
+  },
+  "fingerprinting": {
+    "families": 12,
+    "reserved": 4,
+    "baseline": [
+      {
+        "study": "B1",
+        "cohort": "full",
+        "probes": 512,
+        "r2": -0.07911300908242729,
+        "p": 0.9530469530469531,
+        "permutations": 1000,
+        "representative_r2": -0.09119324995859382,
+        "original_verdict": "inconclusive",
+        "status": "BLOCK"
+      },
+      {
+        "study": "B1",
+        "cohort": "parent_deduplicated",
+        "probes": 512,
+        "r2": -0.09580788132651716,
+        "p": 0.9180819180819181,
+        "permutations": 1000,
+        "representative_r2": -0.09580788132651685,
+        "original_verdict": "inconclusive",
+        "status": "BLOCK"
+      }
+    ],
+    "development": {
+      "full": {
+        "split_half": 0.06860340639814327,
+        "t1_r2": -0.008391654940946847,
+        "t1_p": 0.7212787212787213,
+        "t3_r2": 0.8664000039295335,
+        "t3_p": 0.000999000999000999
+      },
+      "parent_deduplicated": {
+        "split_half": 0.14876601603890022,
+        "t1_r2": -0.009405783063974438,
+        "t1_p": 0.6113886113886113,
+        "t3_r2": 0.8775665627972589,
+        "t3_p": 0.000999000999000999
+      }
+    },
+    "lockbox": {
+      "status": "pending_lockbox_unseal"
+    }
+  },
+  "followups": [],
+  "inputs": {
+    "tooling/prescale_readiness/wave0_retrospective_scorecard.json": "24ac352a5ddc0e04a94b1257ed0de644fc31f660b3d0bd2e3c4188ecbbed177b",
+    "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/study_summary.json": "1df7f767705f2452e78d96721551ff08fdc9d9203ad257eecbebc5dda7c5634a",
+    "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/study_summary.json": "ca11252488863c45019b297d71806843abedf4948300b0cb3e692cd5f9a53ef8",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/probe_separation_lmin.json": "e8715ba492f22eec6816f2d9dd3f841fb1ef7c503d87f8443b6c10c62c3be191",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_synthesis/study_summary.json": "4d6773c982b3c660d5ee5983757863a2e490fd060f1d99152cb7aa5360b1a525",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/part1_v3_results.json": "3fcb8d0356c893760ce73ac47cf04c229af6a7c3d22b613636caca8f52df4173",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/part1_results.json": "cda097eb0c387395ad7db6e965d61730cf72cfc2be4b1a5a9c65907e6fac4498",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/compositional_v3_results.json": "9fc420c7f1522203124eb782f9cf8924c1edd4a2a4c19fc184a15be79d8038c4",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/compositional_results.json": "2fe8854961b2283cb3e8e8b4ec38115b494f8f05d67709e9522ab94508bf74e7",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/results/eval_4c_summary.json": "5deac80aed7790f4c1448eda9473f121badb44f982addf68a450c44276b386df",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/pythia-70m.json": "07d4eaea4e5e9f8ab730b7560989add5ac77b6205e251fc187e69d0af1a106b2",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/pythia-70m.json": "ae9ce8f5b2070c6725c5ffb6ebab68c810222fb25d7affba69a56ef96a6ab1fc",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/SmolLM2-135M.json": "57ca4beac6d0512fba9f7c9e36096eeee105fcdf7cbb27f63fb4c5793a30f694",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/SmolLM2-135M.json": "c7748a3f1f022fa5b2b902dc27d11b46ab7e6d3a46cc2000254e3fe01873cb65",
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_hillclimb_v2/dev_2a_freeze_manifest.json": "62a307f2208daa80c77170101b6650a362019f810e3df0c3399e759ae596c6ce"
+  }
+}

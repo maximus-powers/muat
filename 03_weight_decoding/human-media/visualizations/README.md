@@ -21,3 +21,14 @@ The archived figure and its [generation script](modal_render_c_suite_figures.py)
 ![Capability error on five held-out checkpoints](llm_weight_decoding.png)
 
 [Reported measurements](../../E_empirical_large_experiments/llm_weight_decoding/README.md) · [Regenerate with Python](llm_weight_decoding.py)
+
+### Classifier calibration and adapter recovery
+
+![Classifiers beat zero weights on the reused residual panel. Six-step adapters lower disjoint loss but still trail Base on skill pairs.](overnight_decoding_progression.png)
+
+On CIFAR-100, probe ridge alone beat zero weights. The paired comparison
+leaves the effect of skip augmentation unresolved. On Pythia-70M, the
+finite operator bound fell on both panels. Only unit conversion accounted
+for the disjoint gain over Base. No arm produced an exact answer.
+
+[CIFAR-100 results](../../E_empirical_large_experiments/from_scratch_hillclimb_v2/README.md) · [Adapter results](../../C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md) · [SVG](overnight_decoding_progression.svg) · [Regenerate from committed JSON with Python](plot_overnight_decoding_progression.py)
