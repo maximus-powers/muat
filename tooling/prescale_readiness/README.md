@@ -40,12 +40,16 @@ supplied pairs.
 
 `separation(delta, eps, panel=..., tol=0)` takes symmetric distance matrices.
 Alternatively, supply `features` shaped (subjects, probes, coordinates).
-Their concatenated Euclidean distance defines the panel metric. Among pairs
-with target gap above 2 eps, the maximum excess gap divided by panel distance
-gives the required sensitivity. An empty set gives zero. A violation at or
-below the declared resolution gives infinity, encoded as `"inf"` in JSON.
-Only a zero distance is an exact collision. Positive tolerance deliberately
-merges nearby readings. Other denominators are floored at float64 epsilon.
+Their concatenated Euclidean distance defines the panel metric. To avoid
+underflow or overflow when squaring, divide each nonzero difference vector
+by its largest absolute coordinate, then rescale its norm.
+
+For pairs with target gap above 2 eps, a panel distance at or below `tol`
+records a violation and gives infinite sensitivity. Only a zero distance
+counts as an exact collision. Otherwise, divide each excess gap by the
+actual panel distance and take the maximum. An empty set gives zero.
+If a quotient overflows, `numeric_overflow` is true and `violations` is
+empty. Both kinds of infinity appear as `"inf"` in JSON.
 
 `panels` calls `probe_subsets(features, delta=None, eps=0, ridge=1)` with
 keyword arguments. It returns nested zero-based prefixes of feasible sizes

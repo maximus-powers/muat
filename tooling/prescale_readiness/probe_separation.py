@@ -15,6 +15,7 @@ class Separation:
     violations: tuple[tuple[int, int], ...]
     l_min: float
     exact_collisions: int
+    numeric_overflow: bool = False
 
 
 def _distances(value: ArrayLike) -> Array:
@@ -58,13 +59,16 @@ def separation(
         for start in range(0, len(i), 256):
             part = slice(start, start + 256)
             diff = flat[i[part]] - flat[j[part]]
-            distances[part] = np.linalg.norm(diff, axis=1)
+            scale = np.max(np.abs(diff), axis=1, keepdims=True)
+            np.divide(diff, scale, out=diff, where=scale > 0)
+            distances[part] = scale[:, 0] * np.linalg.norm(diff, axis=1)
     bad = distances <= tol
     pairs = tuple(zip(i[bad].tolist(), j[bad].tolist(), strict=True))
     if pairs:
         return Separation(pairs, float("inf"), int(np.count_nonzero(distances == 0)))
-    ratios = (d[i, j] - 2 * eps) / np.maximum(distances, np.finfo(float).eps)
-    return Separation((), float(ratios.max(initial=0)), 0)
+    with np.errstate(over="ignore", divide="ignore"):
+        ratios = (d[i, j] - 2 * eps) / distances
+    return Separation((), float(ratios.max(initial=0)), 0, bool(np.isinf(ratios).any()))
 
 
 def probe_subsets(

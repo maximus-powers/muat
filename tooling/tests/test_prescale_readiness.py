@@ -28,6 +28,32 @@ def test_separation_strict_boundary_and_infinite_sensitivity() -> None:
         separation(delta, eps=1, panel=np.eye(2))
 
 
+@pytest.mark.parametrize("scale", [1e-200, 1e-18, 1.0, 1e18, 1e200])
+def test_separation_scale_invariance(scale: float) -> None:
+    from tooling.prescale_readiness.probe_separation import separation
+
+    delta = scale * np.array([[0, 1], [1, 0]])
+    features = scale * np.array([[[0, 0]], [[0.6, 0.8]]])
+    panel = separation(delta, eps=0, tol=0, panel=delta)
+    observed = separation(delta, eps=0, tol=0, features=features)
+    for report in (panel, observed):
+        assert report.l_min == pytest.approx(1.0, abs=1e-12)
+        assert report.violations == () and not report.numeric_overflow
+
+
+def test_separation_distinguishes_collision_from_quotient_overflow() -> None:
+    from tooling.prescale_readiness.probe_separation import separation
+
+    delta = [[0, 1e200], [1e200, 0]]
+    panel = [[0, 1e-200], [1e-200, 0]]
+    collision = separation(delta, eps=0, panel=panel, tol=1e-200)
+    assert collision.l_min == float("inf") and collision.violations == ((0, 1),)
+    assert collision.exact_collisions == 0 and not collision.numeric_overflow
+    overflow = separation(delta, eps=0, panel=panel, tol=0)
+    assert overflow.l_min == float("inf") and overflow.violations == ()
+    assert overflow.exact_collisions == 0 and overflow.numeric_overflow
+
+
 def test_panel_selection_nested_and_centered() -> None:
     from tooling.prescale_readiness.probe_separation import probe_subsets
 
