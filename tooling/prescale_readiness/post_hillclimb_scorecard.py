@@ -209,15 +209,21 @@ def lockbox(source: Receipts) -> Record:
     for cohort, group in data["cohorts"].items():
         targets = {}
         for name, arms in group["targets"].items():
-            if arms.get("status") == "unavailable":
+            if arms.get("status") == "unavailable" or arms.get("available") is False:
                 targets[name] = {"status": "unavailable"}
+                if "reason" in arms:
+                    targets[name]["reason"] = arms["reason"]
                 continue
             selected = arms["wave2b"]
-            targets[name] = {
-                "arm": selected["arm"],
-                "r2": selected["pooled"]["r2"],
-                "p": selected["permutation"]["p"],
-            }
+            metrics = {"arm": selected["arm"]}
+            for key, section, reason in (
+                ("r2", "pooled", "r2_reason"),
+                ("p", "permutation", "p_value_reason"),
+            ):
+                metrics[key] = selected[section][key]
+                if metrics[key] is None:
+                    metrics[reason] = selected[section][reason]
+            targets[name] = metrics
         if not targets:
             raise ValueError(f"Missing reserved targets for {cohort}")
         cohorts[cohort] = targets
@@ -432,11 +438,13 @@ def markdown(card: Record) -> str:
         ]
         for cohort, targets in held["cohorts"].items():
             for target, result in targets.items():
-                values = (
-                    "unavailable | . | ."
-                    if "status" in result
-                    else f"{result['arm']} | {result['r2']:.4f} | {result['p']:.4f}"
-                )
+                if "status" in result:
+                    reason = f" ({result['reason']})" if "reason" in result else ""
+                    values = f"unavailable{reason} | . | ."
+                else:
+                    r2 = result.get("r2_reason") or f"{result['r2']:.4f}"
+                    p = result.get("p_value_reason") or f"{result['p']:.4f}"
+                    values = f"{result['arm']} | {r2} | {p}"
                 lines.append(f"| {cohort} | {target} | {values} |")
     lines += [
         "",

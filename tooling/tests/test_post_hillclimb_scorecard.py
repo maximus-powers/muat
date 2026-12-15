@@ -74,6 +74,18 @@ def test_discovery(monkeypatch: pytest.MonkeyPatch, filename: str) -> None:
     path = f"{report.JOINT}/{filename}"
     result = {"pooled": {"r2": -0.25}, "permutation": {"p": 0.4}, "arm": "ridge"}
     target = {"T1": {"wave2b": result}, "T3": {"status": "unavailable"}}
+    target["missing"] = {
+        "available": False,
+        "winner": None,
+        "reason": "empty_eligible_support",
+    }
+    target["constant"] = {
+        "wave2b": {
+            "arm": "ridge",
+            "pooled": {"r2": None, "r2_reason": "zero_reference_sse"},
+            "permutation": {"p": None, "p_value_reason": "undefined_statistic"},
+        }
+    }
     blobs[path] = json.dumps({"cohorts": {"full": {"targets": target}}}).encode()
     v4 = f"{report.DECODING}/transformer_lora_secant_kl_v4"
     blobs[f"{v4}/part1_v4_results.json"] = b'{"scores": {}}'
@@ -86,7 +98,10 @@ def test_discovery(monkeypatch: pytest.MonkeyPatch, filename: str) -> None:
     assert scored["cohorts"]["full"]["T3"] == {"status": "unavailable"}
     card = report.build(ROOT)
     card["fingerprinting"]["lockbox"] = scored
-    assert "ridge | -0.2500 | 0.4000" in report.markdown(card)
+    rendered = report.markdown(card)
+    assert "ridge | -0.2500 | 0.4000" in rendered
+    assert "unavailable (empty_eligible_support)" in rendered
+    assert "zero_reference_sse | undefined_statistic" in rendered
     assert len(report.followups(source)) == 2
     assert len(source.inputs) == 3
     with pytest.raises(ValueError, match="digest"):
