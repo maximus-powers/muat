@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import math
 import os
 import shutil
 import sys
+import tempfile
 import time
+import urllib.request
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -29,6 +32,13 @@ LOCKS = ROOT / ".local_agent_state/overnight"
 EDIT = ROOT / "04_weight_editing"
 STUDY = EDIT / "C_controlled_small_experiments/causal_subject_routing_v3"
 SUMMARY = HERE / "consistent_fidelity_summary.json"
+PILOT = HERE / "consistent_fidelity_length_pilot.json"
+PILOT_SHA256 = "e4603edf97434b2caf169ed811dbd8bc7c5d7b6bd98885b820d4532740a2d4c1"
+MANIFEST = (
+    STUDY.with_name("multiblock_collateral_hillclimb_v2")
+    / "frozen_track4b_manifest.json"
+)
+MANIFEST_SHA256 = "21675cd98210aad0daffea835e0e2f116f8b5f48543a445a935e71950d1a8873"
 REPORT = HERE / "consistent_fidelity_report.md"
 PYTHIA = "EleutherAI/pythia-70m"
 SMOL = "HuggingFaceTB/SmolLM2-135M"
@@ -42,58 +52,82 @@ SOFT = "SoftTikhonov11520Tok_EarlyMid"
 
 @contextmanager
 def lock(name):
+    LOCKS.mkdir(parents=True, exist_ok=True)
     with (LOCKS / f"{name}.lock").open("a") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
         yield
 
 
+def pinned_json(path: Path, expected: str) -> dict:
+    payload = path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != expected:
+        raise ValueError(f"Unexpected digest for {path.name}")
+    return json.loads(payload)
+
+
+def length_pilot() -> dict:
+    return pinned_json(PILOT, PILOT_SHA256)
+
+
+def fetch_checkpoint(cache: Path, repo: str, spec: dict) -> Path:
+    """Fetch only the files identified by the pinned study manifest."""
+    if spec["revision"] != PINS[repo] or set(spec["sha256"]) != {
+        "config.json",
+        "tokenizer.json",
+        "model.safetensors",
+    }:
+        raise ValueError("Unexpected checkpoint manifest")
+    folder = cache / repo
+    folder.mkdir(parents=True)
+    for name, expected in spec["sha256"].items():
+        path = folder / name
+        url = f"https://huggingface.co/{repo}/resolve/{PINS[repo]}/{name}"
+        for attempt in range(3):
+            if shutil.disk_usage(cache.parent).free < 26 * 2**30:
+                raise OSError("Insufficient disk space for scratch")
+            try:
+                with (
+                    urllib.request.urlopen(url, timeout=90) as response,
+                    path.open("wb") as out,
+                ):
+                    shutil.copyfileobj(response, out, 4 * 2**20)
+                break
+            except OSError:
+                if attempt == 2:
+                    raise
+                time.sleep(2**attempt)
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                raise ValueError(f"Unexpected checkpoint digest for {repo}/{name}")
+    return folder
+
+
 @contextmanager
-def checkpoints(repos):
-    """Historical loader enforces local-only safetensors, weights_only and no remote code."""
-    with lock("hf_weight_cache"):
-        cache = Path(f"/tmp/muat_fidelity_hf_cache_{os.getpid()}")
-        cache.mkdir(mode=0o700)
-        try:
-            sys.dont_write_bytecode = True
-            sys.path[:0] = [str(STUDY), str(EDIT / "weight-editing/src")]
-            import protocol_v3 as protocol
+def checkpoints(repos, *, scratch: Path | None = None):
+    """The frozen LM wrapper uses local files, trust_remote_code=False,
+    use_safetensors=True and weights_only=True.
+    """
+    prior = pinned_json(MANIFEST, MANIFEST_SHA256)
+    if scratch is not None:
+        scratch.mkdir(parents=True, exist_ok=True)
+    with (
+        lock("hf_weight_cache"),
+        tempfile.TemporaryDirectory(prefix="muat_fidelity_", dir=scratch) as directory,
+    ):
+        cache = Path(directory)
+        sys.dont_write_bytecode = True
+        sys.path[:0] = [str(STUDY), str(EDIT / "weight-editing/src")]
+        import protocol_v3  # noqa: F401  Registers the frozen study modules.
 
-            for key in (
-                "HF_HOME",
-                "HF_HUB_CACHE",
-                "HUGGINGFACE_HUB_CACHE",
-                "HF_XET_CACHE",
-            ):
-                os.environ[key] = str(cache)
-            import checkpoints as source
-            from models import LM
+        for key in ("HF_HOME", "HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_XET_CACHE"):
+            os.environ[key] = str(cache)
+        from models import LM
 
-            source.CACHE = cache
-            prior = protocol.previous()
-            models = {}
-            for repo in repos:
-                spec = prior["models"][repo]
-                if spec["revision"] != PINS[repo] or set(spec["sha256"]) != {
-                    "config.json",
-                    "tokenizer.json",
-                    "model.safetensors",
-                }:
-                    raise ValueError("Unexpected checkpoint manifest")
-                if shutil.disk_usage("/Users/max").free < 25 * 1024**3:
-                    raise OSError("Insufficient disk space")
-                models[repo] = LM(source.fetch(repo, spec))
-            yield models, prior
-        finally:
-            shutil.rmtree(cache)
-            if cache.exists():
-                raise RuntimeError("Checkpoint eviction failed")
-            print(
-                "Removed",
-                cache,
-                "free GiB",
-                shutil.disk_usage("/Users/max").free / 2**30,
-                flush=True,
-            )
+        models = {
+            repo: LM(fetch_checkpoint(cache, repo, prior["models"][repo]))
+            for repo in repos
+        }
+        yield models, prior
 
 
 @dataclass
@@ -680,6 +714,7 @@ def decoding(lm):
 
 def run() -> None:
     clock = time.perf_counter()
+    pilot = length_pilot()
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
     torch.manual_seed(20261215)
@@ -687,6 +722,7 @@ def run() -> None:
     with checkpoints(PINS) as (models, prior), lock("mps"):
         data = {
             "revisions": PINS,
+            "length_pilot": pilot,
             "sha256": {m: prior["models"][m]["sha256"] for m in PINS},
         }
         data["decoding"] = decoding(models[PYTHIA])
@@ -712,11 +748,6 @@ def run() -> None:
         "depth_quantiles": [0.25, 0.5, 0.75, 1.0],
         "gate": {"min_relative_gain": 0.10, "min_abs_gain": 0.15},
     }
-    # Retain the archived short-template pilot across regenerations.
-    if SUMMARY.exists():
-        archived = json.loads(SUMMARY.read_text())
-        if "length_pilot" in archived:
-            data["length_pilot"] = archived["length_pilot"]
     write_json(data)
     REPORT.write_text(report(data))
     print("Elapsed seconds", time.perf_counter() - clock, flush=True)
@@ -732,17 +763,20 @@ def report(data: dict) -> str:
     refined = part["arms"]["ProbeKLRefined"]
     swap = refined["swap"]
     low, high = swap["continuous_kl_swap_all_ci95"]
+    d_low, d_high = swap["continuous_kl_swap_on_d_ci95"]
     sql = part["domains"]["SQL"]["arms"]["ProbeKLRefined"]["swap"]
     lines = [
         "# Single-pass checkpoint fidelity",
         "",
         (
-            f"Refined decoding matched {refined['top1_agreement']:.2%} of teacher predictions. "
-            f"On the {swap['disagreement_count']} positions where the teachers disagreed, "
-            f"the matched advantage was {swap['discrete_swap_advantage']:+.2%} overall "
-            f"and {sql['discrete_swap_advantage']:+.2%} on SQL. "
-            f"The all-token KL advantage was {swap['continuous_kl_swap_all']:.5f} "
-            f"with a 95% interval of [{low:.5f}, {high:.5f}]. "
+            f"ProbeKLRefined matched {refined['top1_agreement']:.2%} of teacher predictions. "
+            f"Across all {swap['total_tokens']:,} tokens its continuous KL swap advantage was "
+            f"{swap['continuous_kl_swap_all']:.5f} [{low:+.5f}, {high:+.5f}]. "
+            f"On the {swap['disagreement_count']} teacher-disagreement tokens D alone "
+            f"({swap['disagreement_rate']:.2%}), it was {swap['continuous_kl_swap_on_d']:.5f} "
+            f"[{d_low:+.5f}, {d_high:+.5f}]. Brackets show recorded 95% sequence-bootstrap intervals. "
+            f"The discrete matched advantage on D was {100 * swap['discrete_swap_advantage']:+.2f} "
+            f"percentage points overall and {100 * sql['discrete_swap_advantage']:+.2f} points on SQL. "
             "Overall agreement alone cannot establish that the decoder recovered individual subjects."
         ),
         "",
@@ -755,6 +789,10 @@ def report(data: dict) -> str:
         "## Weight decoding on Pythia-70M",
         "",
         (
+            f"On templated validation sequences, {weak['gate']['reason'].split()[0]} weak teachers passed "
+            f"(mean relative NLL change expressed as a gain of {weak['gate']['mean_relative_gain']:+.2%}), "
+            f"versus {strong['gate']['reason'].split()[0]} four-block specialists "
+            f"({strong['gate']['mean_relative_gain']:+.2%}). "
             "All six comparisons share the same eight held-out teachers and the same validation gate. "
             "Each teacher must improve domain NLL by at least 0.15 nats/token and 10%."
         ),
@@ -834,8 +872,8 @@ def report(data: dict) -> str:
             (
                 "Both regimes use rank 8 and alpha 16. Weak teachers fit six-token endings for "
                 "24 AdamW steps at 0.003 with batches of eight on block 5 (Q, V and MLP). "
-                "Specialists fit complete sequences for 160 steps at 0.0015 with one example per step "
-                "on MLP outputs in blocks 2 through 5. This contrast changes the objective and budget together. "
+                "Specialists fit complete sequences for a fixed 160 steps at 0.0015 with one example per step "
+                "on MLP outputs in blocks 2 through 5. We did not test asymptotic convergence. This contrast changes the objective and budget together. "
                 "The weak self-comparison is the identity ceiling. Its NLL measures the cost of perfect imitation."
             ),
             "",
@@ -859,8 +897,8 @@ def report(data: dict) -> str:
                 "The training, probe, validation and test identifiers occupy disjoint ranges. After a "
                 "length audit, we extended the JSON and SQL templates and reserved fresh test identifiers "
                 "600 through 631. The summary retains the earlier pilot separately. All eight decodes "
-                "were fixed before constructing the new evaluation sequences. The templates recur across splits, "
-                "so these results measure transfer to new records within the same formats."
+                "were fixed before constructing the new evaluation sequences. The 128 evaluation sequences "
+                "use fresh IDs within shared templated formats, 32 per domain."
             ),
             "",
         ]
@@ -938,8 +976,11 @@ def report(data: dict) -> str:
     lines.extend(
         [
             (
-                f"Changing the probe domain raised mean forward KL from {ridge['forward_kl']:.5f} "
-                f"to {cross['forward_kl']:.5f} nats/token. Top-1 agreement fell from "
+                f"ClosedFormProbeRidge yielded mean forward KL {ridge['forward_kl']:.5f} nats/token. "
+                "Its matched CrossDomainProbeControl raised this "
+                f"to {cross['forward_kl']:.5f} nats/token. "
+                f"SameDomainSiblingProbeControl yielded {part['arms']['SameDomainSiblingProbeControl']['forward_kl']:.5f}. "
+                "Changing domains reduced top-1 agreement from "
                 f"{ridge['top1_agreement']:.2%} to {cross['top1_agreement']:.2%}, residual cosine "
                 f"from {ridge['mean_cosine']:.5f} to {cross['mean_cosine']:.5f} and mean CKA "
                 f"from {ridge['mean_cka']:.5f} to {cross['mean_cka']:.5f}."
@@ -1005,17 +1046,18 @@ def report(data: dict) -> str:
             "",
             (
                 "The historical subject-routing panel supplies the last 32 subject-color associations "
-                "and all 64 English test windows. Each omission removes one edit and refits all ordered "
+                "for editing. We scored preservation on 64 reused evaluation anchors from "
+                "multiblock_editing_and_merging/panels.py (48 English sentences and 16 code snippets). Each omission removes one edit and refits all ordered "
                 "writes from Base. Strict success requires a Base miss, a full hit and an omission miss. "
                 "The intervention score averages the change in natural log probability on the exact prompts."
             ),
             "",
             (
-                "Hard uses 32 final-token vectors, uncapped late writes and a zero cutoff on both models. "
-                "The original SmolLM2 configuration used 0.01. Soft uses 11,520 unpadded tokens across "
+                "Hard uses a late-route hard-nullspace solver with 32 final-token vectors, uncapped writes and a zero cutoff on both models. "
+                "The original SmolLM2 configuration used 0.01. Soft uses early-mid routing and soft Tikhonov regularization with 11,520 unpadded tokens across "
                 "1,024 windows, damping 0.001 for Pythia and 0.1 for SmolLM2, a 25% weight cap, and "
                 "20 bounded optimization steps over six prefixes per item. The activation budget is 1.25 "
-                "times the mean Base norm. Route, solver and covariance change together. Small differences "
+                "times the mean Base norm. Route, solver, context, and covariance change together. Small differences "
                 "from historical perplexities can arise from batching and float64 scoring."
             ),
             "",

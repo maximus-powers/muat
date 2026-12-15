@@ -35,8 +35,28 @@ def test_profile_scale_and_offset():
     assert metrics["row_cosine"] == pytest.approx(1)
     assert metrics["standardized_zscore_r2"] == pytest.approx(1)
     assert metrics["unstandardized_within_row_r2"] == pytest.approx(0.5)
+    flat = profile(y, np.ones_like(y))
+    assert flat["valid_target_rows"] == 2 and flat["directional_valid_rows"] == 0
+    assert flat["unstandardized_within_row_r2"] == 0
+    assert flat["standardized_zscore_r2"] is flat["row_cosine"] is None
+
+
+def test_profile_mixed_and_constant_targets():
+    from tooling.prescale_readiness.replay import profile
+
+    y = np.array([[0, 2], [0, 2], [0, 1]])
+    pred = np.array([[0, 2], [0, 1], [0, 2]])
+    mixed = profile(y, pred, std_tol=0.5)
+    assert mixed["valid_target_rows"] == 2 and mixed["directional_valid_rows"] == 1
+    assert mixed["unstandardized_within_row_r2"] == 0.5
+    assert mixed["row_cosine"] == pytest.approx(1)
+    assert mixed["standardized_zscore_r2"] == 1
+    empty = profile(np.ones_like(y), pred)
+    assert empty["valid_target_rows"] == empty["directional_valid_rows"] == 0
+    assert empty["unstandardized_within_row_r2"] is None
+    assert empty["row_cosine"] is empty["standardized_zscore_r2"] is None
     with pytest.raises(ValueError):
-        profile(y, np.ones_like(y))
+        profile(y, pred * np.nan)
 
 
 def test_replay_without_checkout_or_local_state(tmp_path):
@@ -111,6 +131,7 @@ def test_replay_without_checkout_or_local_state(tmp_path):
         assert profiles[cohort]["development"] == dev
         assert len(profiles[cohort]["arms"]) == 9
         for row in profiles[cohort]["arms"].values():
+            assert row["valid_target_rows"] == row["directional_valid_rows"] == n
             assert row["standardized_zscore_r2"] == pytest.approx(
                 2 * row["row_cosine"] - 1
             )

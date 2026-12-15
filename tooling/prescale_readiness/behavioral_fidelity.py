@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from statistics import fmean
 from typing import TypeAlias
 
@@ -12,6 +12,8 @@ import numpy as np
 import torch
 from numpy.typing import ArrayLike
 from torch import Tensor
+
+from .profile_metrics import RowMetrics, row_metrics
 
 Array: TypeAlias = ArrayLike | Tensor
 Interval: TypeAlias = tuple[float, float]
@@ -344,13 +346,13 @@ def swap_from_totals(counts: Tensor, *, n_boot: int = 1000, seed: int = 0) -> Sw
 
 
 @dataclass(frozen=True)
-class Profile:
+class Profile(RowMetrics):
     pooled_r2: float | None
-    within_row_centered_r2: float | None
-    pooled_row_centered_r2: float | None
-    row_standardized_r2: float | None
-    row_cosine: float | None
-    valid_rows: int
+
+    @property
+    def valid_rows(self) -> int:
+        """Compatibility alias for the centered target count."""
+        return self.valid_target_rows
 
 
 def profile_transfer_metrics(
@@ -370,21 +372,5 @@ def profile_transfer_metrics(
         )
     den = float((y - base).square().sum())
     pooled = 1 - float((y - p).square().sum()) / den if den else None
-    x, z = (a - a.mean(1, keepdim=True) for a in (y, p))
-    sx, sz = (a.square().mean(1, keepdim=True).sqrt() for a in (x, z))
-    good = sx[:, 0] > std_tol
-    if not good.any():
-        return Profile(pooled, None, None, None, None, 0)
-    x, z, sx, sz = (a[good] for a in (x, z, sx, sz))
-    err = (x - z).square().sum(1)
-    ref = x.square().sum(1)
-    u = x / sx
-    v = torch.where(sz > std_tol, z / sz, 0.0)
-    return Profile(
-        pooled,
-        float((1 - err / ref).mean()),
-        float(1 - err.sum() / ref.sum()),
-        float((1 - (u - v).square().sum(1) / u.square().sum(1)).mean()),
-        float((u * v).mean()),
-        len(x),
-    )
+    rows = row_metrics(y.numpy(), p.numpy(), std_tol)
+    return Profile(**asdict(rows), pooled_r2=pooled)

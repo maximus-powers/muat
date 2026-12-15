@@ -34,8 +34,16 @@ Pooled R² uses the development mean as its reference. Within-row R² centers
 both profiles, divides squared error by the centered target energy for that
 model, and averages model scores equally. Standardized R² also divides each
 centered profile by its own population standard deviation. It equals twice
-the mean centered cosine minus one. A constant vector has no direction and
-causes the profile calculation to fail.
+the mean centered cosine minus one on the same directional rows.
+
+We treat population standard deviations at or below `std_tol` (default
+1e-12) as constant. We exclude constant targets from all within-row
+averages. For the remaining `valid_target_rows`, a constant prediction has
+zero centered profile and contributes 0 to within-row centered R².
+Only pairs with both profiles varying count toward `directional_valid_rows`
+for cosine and standardized R². Each metric returns `None` (JSON `null`)
+when its eligible count is zero. Pooled R² against the development mean
+still uses all rows.
 
 ## Weight decoding
 
@@ -54,6 +62,16 @@ uses total NLL divided by total tokens before exponentiation. The replay
 repeats the original paired bootstrap and the exact McNemar tests where
 paired hits were recorded. It reconstructs both scorecards from their inputs
 and checks the optional fidelity report when present.
+
+## A2 single-pass fidelity
+
+When the [fidelity summary](consistent_fidelity_summary.json) is present,
+`replay --verify` checks its SHA-256 digest and aggregate invariants,
+including teacher gates, subject means, swap counts and edit outcomes.
+The 95% sequence-bootstrap intervals are recorded intervals from the
+benchmark run. The aggregate JSON lacks the sequence data needed to
+recompute them offline. The benchmark reads its earlier length audit from
+a separate [hash-pinned pilot](consistent_fidelity_length_pilot.json).
 
 These checks replay evaluation and statistics. They do not retrain models,
 repeat model forward passes or establish a general approximation theorem.

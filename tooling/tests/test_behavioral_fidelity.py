@@ -1,8 +1,14 @@
 """Numerical contracts and consistency of the recorded checkpoint study."""
 
+import io
 import json
 import math
+import shutil
+import sys
+import urllib.request
+from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -106,15 +112,92 @@ def test_swap():
 def test_shape_vs_level():
     y = np.array([[-100, -99, -98], [102, 103, 104], [0, 0, 0]])
     flat = profile_transfer_metrics(y, y.mean(1, keepdims=True) + np.zeros_like(y), 0)
-    assert flat.pooled_r2 > 0.99 and flat.valid_rows == 2
-    assert (
-        flat.row_cosine == flat.row_standardized_r2 == flat.within_row_centered_r2 == 0
-    )
+    assert flat.pooled_r2 > 0.99 and flat.valid_target_rows == 2
+    assert flat.within_row_centered_r2 == flat.pooled_row_centered_r2 == 0
+    assert flat.directional_valid_rows == 0
+    assert flat.row_cosine is flat.row_standardized_r2 is None
     scaled = profile_transfer_metrics(y, 3 * y + 7, [0, 1, 2])
     assert scaled.row_standardized_r2 == pytest.approx(1)
     assert scaled.within_row_centered_r2 == pytest.approx(-3)
     assert scaled.pooled_row_centered_r2 == pytest.approx(-3)
     assert profile_transfer_metrics([[1, 1]], [[1, 1]], 1).pooled_r2 is None
+
+
+def test_profile_denominators():
+    empty = profile_transfer_metrics([[1, 1]], [[0, 2]], 0)
+    assert empty.valid_target_rows == empty.directional_valid_rows == 0
+    assert empty.within_row_centered_r2 is empty.pooled_row_centered_r2 is None
+    assert empty.row_cosine is empty.row_standardized_r2 is None
+    mixed = profile_transfer_metrics(
+        [[0, 2], [0, 2], [3, 3]], [[0, 2], [0, 1], [2, 4]], 0, std_tol=0.5
+    )
+    assert (mixed.valid_target_rows, mixed.directional_valid_rows) == (2, 1)
+    assert mixed.within_row_centered_r2 == mixed.pooled_row_centered_r2 == 0.5
+    assert mixed.row_cosine == pytest.approx(1)
+    assert mixed.row_standardized_r2 == 1
+
+
+def test_empty_checkpoint_workspace(tmp_path, monkeypatch):
+    from tooling.prescale_readiness import consistent_fidelity_benchmark as bench
+
+    locks = tmp_path / ".local_agent_state/overnight"
+    scratch = tmp_path / "scratch"
+    monkeypatch.setattr(bench, "LOCKS", locks)
+    monkeypatch.setattr(bench, "SUMMARY", tmp_path / "consistent_fidelity_summary.json")
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    monkeypatch.setattr(bench.os, "environ", bench.os.environ.copy())
+    monkeypatch.setitem(sys.modules, "models", SimpleNamespace(LM=lambda path: path))
+    monkeypatch.setitem(sys.modules, "protocol_v3", SimpleNamespace())
+    volumes = []
+
+    def usage(path):
+        assert path.is_dir()
+        volumes.append(path)
+        return SimpleNamespace(free=30 * 2**30)
+
+    monkeypatch.setattr(shutil, "disk_usage", usage)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"bad"))
+    with bench.lock("mps"):
+        assert (locks / "mps.lock").is_file()
+    pilot = tmp_path / "consistent_fidelity_length_pilot.json"
+    shutil.copyfile(bench.PILOT, pilot)
+    monkeypatch.setattr(bench, "PILOT", pilot)
+    assert bench.length_pilot()["heldout_ids"]
+    pilot.write_bytes(pilot.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="pilot"):
+        bench.length_pilot()
+    assert not bench.SUMMARY.exists()
+    with (
+        pytest.raises(ValueError, match="digest"),
+        bench.checkpoints(bench.PINS, scratch=scratch),
+    ):
+        pytest.fail("Corrupt checkpoint passed verification")
+    assert volumes and set(volumes) == {scratch}
+    assert not list(scratch.iterdir())
+    assert (locks / "hf_weight_cache.lock").is_file()
+
+    manifest = tmp_path / "manifest.json"
+    prior = json.loads(bench.MANIFEST.read_bytes())
+    for spec in prior["models"].values():
+        spec["sha256"] = {
+            name: sha256(b"fixture").hexdigest() for name in spec["sha256"]
+        }
+    manifest.write_text(json.dumps(prior))
+    monkeypatch.setattr(bench, "MANIFEST", manifest)
+    monkeypatch.setattr(
+        bench, "MANIFEST_SHA256", sha256(manifest.read_bytes()).hexdigest()
+    )
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"fixture")
+    )
+    with bench.checkpoints(bench.PINS, scratch=scratch) as (models, _):
+        for repo, folder in models.items():
+            assert folder.is_relative_to(scratch)
+            assert {p.name for p in folder.iterdir()} == set(
+                prior["models"][repo]["sha256"]
+            )
+    assert not list(scratch.iterdir())
 
 
 def test_design_is_disjoint():
@@ -159,6 +242,7 @@ def test_recorded_results():
         PINS,
         PYTHIA,
         SOFT,
+        length_pilot,
         report,
         subjects,
     )
@@ -166,6 +250,7 @@ def test_recorded_results():
     folder = Path(__file__).resolve().parents[1] / "prescale_readiness"
     data = json.loads((folder / "consistent_fidelity_summary.json").read_text())
     assert data["revisions"] == PINS
+    assert length_pilot() == data["length_pilot"]
     assert report(data) == (folder / "consistent_fidelity_report.md").read_text()
     part = data["decoding"]
     assert (

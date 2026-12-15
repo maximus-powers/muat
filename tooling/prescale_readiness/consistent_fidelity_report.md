@@ -1,12 +1,12 @@
 # Single-pass checkpoint fidelity
 
-Refined decoding matched 93.13% of teacher predictions. On the 258 positions where the teachers disagreed, the matched advantage was +2.13% overall and -25.00% on SQL. The all-token KL advantage was -0.00138 with a 95% interval of [-0.00462, 0.00153]. Overall agreement alone cannot establish that the decoder recovered individual subjects.
+ProbeKLRefined matched 93.13% of teacher predictions. Across all 3,203 tokens its continuous KL swap advantage was -0.00138 [-0.00462, +0.00153]. On the 258 teacher-disagreement tokens D alone (8.05%), it was -0.03308 [-0.07357, +0.00292]. Brackets show recorded 95% sequence-bootstrap intervals. The discrete matched advantage on D was +2.13 percentage points overall and -25.00 points on SQL. Overall agreement alone cannot establish that the decoder recovered individual subjects.
 
 Each model sees every held-out sequence once in parallel with the true prefix. We exclude padding and the last position without a label. KL and NLL use natural logs. Shared-frame scores use block outputs before the final normalization.
 
 ## Weight decoding on Pythia-70M
 
-All six comparisons share the same eight held-out teachers and the same validation gate. Each teacher must improve domain NLL by at least 0.15 nats/token and 10%.
+On templated validation sequences, 0/4 weak teachers passed (mean relative NLL change expressed as a gain of -59.00%), versus 24/24 four-block specialists (+86.10%). All six comparisons share the same eight held-out teachers and the same validation gate. Each teacher must improve domain NLL by at least 0.15 nats/token and 10%.
 
 | Group | Passing | Mean gain | Min gain | Mean fraction saved | Min fraction saved |
 | --- | --- | --- | --- | --- | --- |
@@ -21,13 +21,13 @@ All six comparisons share the same eight held-out teachers and the same validati
 | Python | 3.50715 | 4.75797 | 0.55183 | 0.95919 | 0.53923 | 0.42003 | 0.50624 | 0.41468 |
 | Science | 5.10172 | 5.59426 | 0.51711 | 0.45755 | 0.46280 | 0.40736 | 0.41193 | 0.44253 |
 
-Both regimes use rank 8 and alpha 16. Weak teachers fit six-token endings for 24 AdamW steps at 0.003 with batches of eight on block 5 (Q, V and MLP). Specialists fit complete sequences for 160 steps at 0.0015 with one example per step on MLP outputs in blocks 2 through 5. This contrast changes the objective and budget together. The weak self-comparison is the identity ceiling. Its NLL measures the cost of perfect imitation.
+Both regimes use rank 8 and alpha 16. Weak teachers fit six-token endings for 24 AdamW steps at 0.003 with batches of eight on block 5 (Q, V and MLP). Specialists fit complete sequences for a fixed 160 steps at 0.0015 with one example per step on MLP outputs in blocks 2 through 5. We did not test asymptotic convergence. This contrast changes the objective and budget together. The weak self-comparison is the identity ceiling. Its NLL measures the cost of perfect imitation.
 
 Three style mixtures per domain form the bank. Separate seeds and mixture draws supply one validation teacher and two test teachers per domain. The 32 stratified probes each supply six continuation positions. Four validation teachers select the nonnegative log-probability secant ridge penalty (0.05) and the top-four coordinate step (0.25) by mean refined probe KL (0.44173). We keep Base if ridge fails to improve probe KL. Refinement accepts only an improvement.
 
 CrossDomainProbeControl uses the ridge solution from the next domain in the cycle JSON, SQL, Python, Science, JSON. Test A supplies A and B supplies B. SameDomainSiblingProbeControl exchanges the A and B ridge solutions within each domain. Both controls keep the target teacher and evaluation prefixes fixed.
 
-The training, probe, validation and test identifiers occupy disjoint ranges. After a length audit, we extended the JSON and SQL templates and reserved fresh test identifiers 600 through 631. The summary retains the earlier pilot separately. All eight decodes were fixed before constructing the new evaluation sequences. The templates recur across splits, so these results measure transfer to new records within the same formats.
+The training, probe, validation and test identifiers occupy disjoint ranges. After a length audit, we extended the JSON and SQL templates and reserved fresh test identifiers 600 through 631. The summary retains the earlier pilot separately. All eight decodes were fixed before constructing the new evaluation sequences. The 128 evaluation sequences use fresh IDs within shared templated formats, 32 per domain.
 
 ### Held-out subject means
 
@@ -55,7 +55,7 @@ Each subject has equal weight. Top 5 overlap is the intersection size divided by
 | ProbeKLRefined | 0.95388 | 0.16512 | 0.23037 | 1.00000 | 0.99983 | 0.96979 | 0.90720 | 0.96920 |
 | CrossDomainProbeControl | 0.88449 | 0.29380 | 0.40618 | 1.00000 | 0.99973 | 0.93225 | 0.36850 | 0.82512 |
 
-Changing the probe domain raised mean forward KL from 0.04300 to 4.62286 nats/token. Top-1 agreement fell from 92.84% to 33.63%, residual cosine from 0.95336 to 0.88449 and mean CKA from 0.96949 to 0.82512.
+ClosedFormProbeRidge yielded mean forward KL 0.04300 nats/token. Its matched CrossDomainProbeControl raised this to 4.62286 nats/token. SameDomainSiblingProbeControl yielded 0.04130. Changing domains reduced top-1 agreement from 92.84% to 33.63%, residual cosine from 0.95336 to 0.88449 and mean CKA from 0.96949 to 0.82512.
 
 ### Within-domain swaps
 
@@ -91,9 +91,9 @@ The two teachers disagreed on 8.05% of positions (D). With three operators per d
 
 ## Weight editing with 32 simultaneous edits
 
-The historical subject-routing panel supplies the last 32 subject-color associations and all 64 English test windows. Each omission removes one edit and refits all ordered writes from Base. Strict success requires a Base miss, a full hit and an omission miss. The intervention score averages the change in natural log probability on the exact prompts.
+The historical subject-routing panel supplies the last 32 subject-color associations for editing. We scored preservation on 64 reused evaluation anchors from multiblock_editing_and_merging/panels.py (48 English sentences and 16 code snippets). Each omission removes one edit and refits all ordered writes from Base. Strict success requires a Base miss, a full hit and an omission miss. The intervention score averages the change in natural log probability on the exact prompts.
 
-Hard uses 32 final-token vectors, uncapped late writes and a zero cutoff on both models. The original SmolLM2 configuration used 0.01. Soft uses 11,520 unpadded tokens across 1,024 windows, damping 0.001 for Pythia and 0.1 for SmolLM2, a 25% weight cap, and 20 bounded optimization steps over six prefixes per item. The activation budget is 1.25 times the mean Base norm. Route, solver and covariance change together. Small differences from historical perplexities can arise from batching and float64 scoring.
+Hard uses a late-route hard-nullspace solver with 32 final-token vectors, uncapped writes and a zero cutoff on both models. The original SmolLM2 configuration used 0.01. Soft uses early-mid routing and soft Tikhonov regularization with 11,520 unpadded tokens across 1,024 windows, damping 0.001 for Pythia and 0.1 for SmolLM2, a 25% weight cap, and 20 bounded optimization steps over six prefixes per item. The activation budget is 1.25 times the mean Base norm. Route, solver, context, and covariance change together. Small differences from historical perplexities can arise from batching and float64 scoring.
 
 | Model and arm | Blocks | Base PPL | Edited PPL | Mean log p shift | Exact /32 | Strict LOEO /32 |
 | --- | --- | --- | --- | --- | --- | --- |
