@@ -19,8 +19,7 @@ def plot() -> None:
     fig = art.canvas(
         "Anchor perplexity at 32 edits",
         "Attribution and paraphrase transfer",
-        "0.4.0 sequential writes   /   0.5.0 bounded writes   /   0.5.1 EarlyMidRoute. "
-        "Both bounded studies used the same held-out subjects.",
+        "4C routed edits reached 29/32 strict LOEO on both models. In 4D, five post-subject verb substitutions reduced paraphrase flips on the same subjects.",
     )
     fig.text(0.035, 0.859, "Log scale   /   Lower is better", color=art.MUTED)
     fig.text(
@@ -31,10 +30,10 @@ def plot() -> None:
     )
     ax = art.axes(fig, (0.085, 0.19, 0.38, 0.54), "y")
     ax.set_yscale("log")
-    ax.set(xlim=(-0.3, 3.3), ylim=(33, 3250))
+    ax.set(xlim=(-0.3, 4.3), ylim=(33, 3250))
     ticks = [50, 100, 200, 500, 1000, 2000]
     ax.set_yticks(ticks, [f"{v:,}" for v in ticks])
-    ax.set_xticks(range(4), ["Base", "0.4.0", "0.5.0", "0.5.1"])
+    ax.set_xticks(range(5), ["Base", "Sequential", "Bounded", "4C", "4D"])
     for j, (model, title, color, marker) in enumerate(
         (
             ("pythia-70m", "Pythia-70M", art.BLUE, "o"),
@@ -45,9 +44,9 @@ def plot() -> None:
         stages = study["stages"]
         ppl = [
             study["base_anchor_ppl"],
-            *(stages[v]["anchor_ppl"] for v in ("0.4.0", "0.5.0", "0.5.1")),
+            *(stages[v]["anchor_ppl"] for v in ("0.4.0", "0.5.0", "0.5.1", "0.5.2")),
         ]
-        ax.plot(range(4), ppl, color=color, lw=2.3, marker=marker, ms=8, label=title)
+        ax.plot(range(5), ppl, color=color, lw=2.3, marker=marker, ms=8, label=title)
         ax.axhline(ppl[0], ls="--", lw=1, color=color, alpha=0.6)
         for i, value in enumerate(ppl):
             ax.annotate(
@@ -63,19 +62,19 @@ def plot() -> None:
         y = 0.526 if j == 0 else 0.18
         fig.text(0.535, y + 0.255, title, weight="bold", size=12)
         inset = art.axes(fig, (0.582, y, 0.38, 0.223), "y")
-        inset.set(xlim=(-0.42, 3.42), ylim=(0, 112))
+        inset.set(xlim=(-0.42, 4.42), ylim=(0, 112))
         inset.set_yticks([0, 50, 100], ["0%", "50%", "100%"])
-        inset.set_xticks(range(4), ["Single block", "0.4.0", "0.5.0", "0.5.1"])
+        inset.set_xticks(range(5), ["Single", "Sequential", "Bounded", "4C", "4D"])
         for dx, key, denom, label, shade in (
-            (-0.165, "strict_loeo", "edits", "Strict LOEO", color),
-            (0.165, "paraphrase_flips", "paraphrases", "Paraphrase", art.RUST),
+            (-0.205, "strict_loeo", "edits", "Strict LOEO", color),
+            (0.205, "paraphrase_flips", "paraphrases", "Paraphrase", art.RUST),
         ):
             counts = [row[key] for row in stages.values()]
             n = study[denom]
             bars = inset.bar(
-                [i + dx for i in range(4)],
+                [i + dx for i in range(5)],
                 [100 * count / n for count in counts],
-                width=0.29,
+                width=0.37,
                 color=shade,
             )
             inset.bar_label(
@@ -84,7 +83,7 @@ def plot() -> None:
                 color=shade,
                 padding=3,
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3},
-                fontsize=9.5,
+                fontsize=8.5,
                 weight="bold",
             )
             fig.text(

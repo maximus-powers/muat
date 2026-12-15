@@ -18,15 +18,17 @@ def plot() -> None:
     source = report.Receipts(ROOT)
     classifiers = report.cifar100(source, source.read(report.BASELINE))
     adapters = report.lora(source)
+    pairs = adapters["compositional"]["v4"]
+    scores = pairs["refined"]
     fig = art.canvas(
         "CIFAR-100 classifiers",
         "Pythia-70M LoRA adapters",
-        "Paired follow-ups on reused panels. Lower KL, operator bounds and byte NLL are better. "
-        "Six steps changed both horizon and token support.",
+        f"3B-v4 skill pairs   /   {scores['token_accuracy']:.2%} token accuracy, {scores['exact_accuracy']:.0%} exact answers. "
+        f"Refinement helped {pairs['improved_units']}/4 pairs. S1+S5 supplied {pairs['gain_share_s1_s5']:.1%} of the net gain over linear.",
     )
     fig.text(0.035, 0.859, "KL in nats per image   /   Label accuracy", color=art.MUTED)
     fig.text(
-        0.535, 0.859, "Cap 1   /   Pos0 and six-step observations", color=art.MUTED
+        0.535, 0.859, "Cap 1   /   Lower bounds and losses are better", color=art.MUTED
     )
     arms = [
         ("sane", "SANE", art.GRAY),
@@ -78,45 +80,33 @@ def plot() -> None:
             size=9.5,
         )
     for y, metric, title in (
-        (0.52, "l_min", "Proposition 1   /   Operator L_min on 16 training adapters"),
-        (0.17, "byte_nll", "Held-out answer loss   /   Nats per byte"),
+        (0.52, "l_min", "Operator L_min   /   16 training adapters"),
+        (0.17, "byte_nll", "Answer loss   /   Nats per byte"),
     ):
         fig.text(0.535, y + 0.258, title, weight="bold", size=12)
         ax = art.axes(fig, (0.637, y, 0.32, 0.22), "x")
-        ax.set(xlim=(0, 4.12), ylim=(3.7, -0.7), xticks=[0, 1, 2, 3, 4])
-        ax.set_yticks([0.5, 2.5], ["Disjoint", "Skill pairs"])
+        methods = [("pos0", "Pos0", art.BLUE), ("six_step", "6-step", art.TEAL)]
+        if metric == "byte_nll":
+            methods = [
+                ("base", "Base", art.GRAY),
+                ("six_step", "Linear", art.BLUE),
+                ("refined", "Refined", art.TEAL),
+            ]
+        n = len(methods)
+        ax.set(xlim=(0, 3.75), ylim=(2 * n - 0.25, -0.65), xticks=[0, 1, 2, 3])
+        ax.set_yticks(
+            [(n - 1) / 2, (n - 1) / 2 + n + 0.25], ["Disjoint", "Skill pairs"]
+        )
         for j, panel in enumerate(adapters.values()):
-            for k, (key, label, color) in enumerate(
-                (("pos0", "Pos0", art.BLUE), ("six_step", "6-step", art.TEAL))
-            ):
-                value = panel[key][metric]
-                i = 2 * j + k
-                ax.barh(i, value, height=0.75, color=color)
+            for k, (key, label, color) in enumerate(methods):
+                value = (panel["v4"] if key == "refined" else panel)[key][metric]
+                i = (n + 0.25) * j + k
+                ax.barh(i, value, height=0.82, color=color)
                 ax.text(
                     0.08, i, label, va="center", size=9.5, color="white", weight="bold"
                 )
                 ax.text(
-                    max(value, panel["base"].get(metric, 0)) + 0.06,
-                    i,
-                    f"{value:.4f}",
-                    va="center",
-                    weight="bold",
-                    size=10,
-                )
-            if metric == "byte_nll":
-                base = panel["base"]["byte_nll"]
-                ax.vlines(
-                    base, j * 2 - 0.4, j * 2 + 1.4, color=art.RUST, ls="--", lw=1.8
-                )
-                ax.text(
-                    -0.025,
-                    2 * j + 0.96,
-                    f"Base {base:.3f}",
-                    transform=ax.get_yaxis_transform(),
-                    ha="right",
-                    va="top",
-                    size=9.5,
-                    color=art.RUST,
+                    value + 0.06, i, f"{value:.4f}", va="center", weight="bold", size=10
                 )
     art.save(fig, HERE / "overnight_decoding_progression")
 

@@ -3,6 +3,7 @@
 import json
 import subprocess
 from hashlib import sha256
+from math import isclose
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,20 @@ DECODING = "03_weight_decoding/C_controlled_small_experiments"
 EDITING = "04_weight_editing/C_controlled_small_experiments"
 PROBES = B1.rsplit("/", 2)[0]
 JOINT = f"{PROBES}/probe_multichannel_joint_v2"
+MASK = "MaskOnly-AvailabilityControl"
+TARGET_NAMES = {
+    "T1_accuracy_8d": "T1 accuracy",
+    "T2_relative_domain_nll_8d": "T2 relative NLL",
+    "T3_item_contrasts_768d": "T3 choice contrasts",
+    "uncentered_domain_nll_8d": "B1 uncentered NLL",
+    "open_relative": "Open relative NLL",
+    "open_domain": "Open uncentered NLL",
+    "open_items": "Open item NLL",
+}
+V4_DIGESTS = {
+    "part1": "e815c98d7a4311f8ed3e4f028d8e33fc900358e28a1da57f4ca66248bf3bee15",
+    "compositional": "135e13ef8fac8e81a61e6791bc55d4d98adc9f96055bd4c220d030d691fd0b1e",
+}
 POS = "Pos0-BaseTop32"
 SIX = "MultiToken-6Step-TrainSupport"
 RIDGE = "HybridTrunk-ClosedFormProbeRidge"
@@ -36,10 +51,6 @@ class Receipts:
             )
         except subprocess.CalledProcessError as exc:
             raise ValueError(exc.stderr.decode().strip()) from exc
-
-    def files(self, directory: str) -> list[str]:
-        raw = self._git("ls-tree", "-r", "--name-only", self.revision, "--", directory)
-        return raw.decode().splitlines()
 
     def read(self, path: str, expected: str | None = None) -> Record:
         raw = self._git("cat-file", "blob", f"{self.revision}:{path}")
@@ -98,6 +109,39 @@ def cifar100(source: Receipts, baseline: Record) -> Record:
     return result
 
 
+def refinement(source: Receipts, panel: str, prior: Record) -> Record:
+    """Compare the frozen cap-one probe KL refinement to both linear and Base."""
+    data = source.read(
+        f"{DECODING}/transformer_lora_secant_kl_v4/results/{panel}_v4_results.json",
+        V4_DIGESTS[panel],
+    )
+    scores = data["summary"]
+    linear = "OwnProbe/FiniteSecant/1.0/Linear"
+    refined = "OwnProbe/FiniteSecant/1.0/Top4Refined"
+    if scores["Base"] != prior["Base"] or scores[linear] != prior[f"{SIX}/MassCap1"]:
+        raise ValueError(f"Adapter reference changed on {panel}")
+    changes = {
+        name: unit[refined]["byte_nll"] - unit[linear]["byte_nll"]
+        for name, unit in data["units"].items()
+    }
+    total = sum(changes.values())
+    if len(changes) != 4 or not isclose(total / 4, data["primary_byte_nll"]):
+        raise ValueError(f"Inconsistent unit contrast on {panel}")
+    result = {
+        "refined": scores[refined],
+        "refined_minus_linear": data["primary_byte_nll"],
+        "unit_differences": changes,
+        "improved_units": sum(x < 0 for x in changes.values()),
+        "byte_nll_status": "PASS"
+        if scores[refined]["byte_nll"] < scores["Base"]["byte_nll"]
+        else "BLOCK",
+        "exact_status": "HOLD" if scores[refined]["exact_accuracy"] == 0 else "REVIEW",
+    }
+    if panel == "compositional":
+        result["gain_share_s1_s5"] = changes["S1+S5"] / total
+    return result
+
+
 def lora(source: Receipts) -> Record:
     study = f"{DECODING}/transformer_lora_conic_multitoken_v3"
     geometry = source.read(f"{study}/probe_separation_lmin.json")
@@ -112,6 +156,7 @@ def lora(source: Receipts) -> Record:
         scores = data["scores"]
         row = {
             "base": scores["Base"],
+            "v4": refinement(source, panel, scores),
             "v2_softmax": prior["methods"]["UnconstrainedSoftmax-16Op"],
             "v2_zero_gate": prior["methods"]["OldBank+ZeroGate"],
             "fits": len(data["rows"]),
@@ -161,7 +206,12 @@ def _edit_stage(data: Record, arm: str, size: int) -> Record:
 
 def editing(source: Receipts) -> Record:
     summary = source.read(
-        f"{EDITING}/causal_subject_routing_v3/results/eval_4c_summary.json"
+        f"{EDITING}/causal_subject_routing_v3/results/eval_4c_summary.json",
+        "5deac80aed7790f4c1448eda9473f121badb44f982addf68a450c44276b386df",
+    )
+    verbs = source.read(
+        f"{EDITING}/relation_frame_paraphrase_v4/results/eval_4d_summary.json",
+        "827c8e36943176075b9aad3b22412f5843b83e7b4bf9abba160753bcbf3f494c",
     )
     size = summary["lead_comparison"]["size"]
     models = {}
@@ -176,13 +226,29 @@ def editing(source: Receipts) -> Record:
         combined = _edit_stage(bounded, "Combined-PrefixTikhonovCap", size)
         if any(batch["arms"]["combined_050"][k] != v for k, v in combined.items()):
             raise ValueError(f"Inconsistent paired editing reference for {model}")
+        test = verbs["models"][repo][str(size)]
+        prefix = test["arms"]["PrefixOnly-1Frame"]
+        if not (
+            test["primary"]
+            and test["prefix_matches_4c_early_opt"]
+            and prefix["strict_loeo_flips"] == early["strict_loeo"]
+            and prefix["paraphrase_flips"] == early["paraphrase_flips"]
+        ):
+            raise ValueError(f"Changed routing control for {model}")
+        diverse = test["arms"]["SuffixDiverse-6Frame"]
         stages = {
             "SingleBlock": _edit_stage(old, "SingleBlock-MidLayer", size),
             "0.4.0": _edit_stage(old, "Theorem6-SequentialMultiBlock", size),
             "0.5.0": combined,
             summary["study_version"]: {k: early[k] for k in combined},
+            verbs["study_version"]: {
+                "anchor_ppl": diverse["anchor_ppl"],
+                "strict_loeo": diverse["strict_loeo_flips"],
+                "paraphrase_flips": diverse["paraphrase_flips"],
+            },
         }
         models[model] = {
+            "verb_difference": test["diverse_minus_prefix"]["paraphrase"],
             "edits": size,
             "paraphrases": size * 2,
             "base_anchor_ppl": batch["base_anchor_ppl"],
@@ -195,45 +261,58 @@ def editing(source: Receipts) -> Record:
 
 
 def lockbox(source: Receipts) -> Record:
-    candidates = [
-        p
-        for p in source.files(JOINT)
-        if Path(p).name in ("reserved_lockbox_results.json", "joint_results.json")
-    ]
-    if not candidates:
-        return {"status": "pending_lockbox_unseal"}
-    if len(candidates) != 1:
-        raise ValueError("Ambiguous reserved-family receipts")
-    data = source.read(candidates[0])
+    data = source.read(
+        f"{JOINT}/joint_results.json",
+        "8871e7a387cb3238155606dedd851bc69ba055dab67a6411d7063139b4282035",
+    )
+    start = source.read(
+        f"{JOINT}/joint_unseal_start_receipt.json", data["start_sha256"]
+    )
+    claim = source.read(f"{JOINT}/joint_score_claim.json")
+    if claim["start_sha256"] != data["start_sha256"]:
+        raise ValueError("Reserved evaluation claim differs from start")
+    frozen = source.read(
+        f"{JOINT}/dev_2b_freeze_manifest.json", start["inputs"]["dev_2b_sha256"]
+    )
     cohorts = {}
     for cohort, group in data["cohorts"].items():
+        scope = group["open_support"]["verified_primary"]
         targets = {}
         for name, arms in group["targets"].items():
-            if arms.get("status") == "unavailable" or arms.get("available") is False:
-                targets[name] = {"status": "unavailable"}
-                if "reason" in arms:
-                    targets[name]["reason"] = arms["reason"]
-                continue
-            selected = arms["wave2b"]
-            metrics = {"arm": selected["arm"]}
-            for key, section, reason in (
-                ("r2", "pooled", "r2_reason"),
-                ("p", "permutation", "p_value_reason"),
-            ):
-                metrics[key] = selected[section][key]
-                if metrics[key] is None:
-                    metrics[reason] = selected[section][reason]
-            targets[name] = metrics
-        if not targets:
-            raise ValueError(f"Missing reserved targets for {cohort}")
-        cohorts[cohort] = targets
-    if not cohorts:
-        raise ValueError("Empty reserved-family report")
+            choice = frozen["cohorts"][cohort]["targets"][name]
+            if arms["wave2b"]["arm"] != choice["winner"]:
+                raise ValueError(f"Changed frozen choice for {cohort} {name}")
+            targets[name] = {
+                label: {
+                    "arm": row["arm"],
+                    "r2": row["pooled"]["r2"],
+                    "macro_r2": row["macro_family"]["r2"],
+                    "rep_r2": row["permutation"]["r2"],
+                    "p": row["permutation"]["p"],
+                }
+                for label, row in arms.items()
+            }
+        cohorts[cohort] = {
+            "b1": {
+                "rows": len(group["reserved_indices"]),
+                "parents": len(group["representatives"]),
+                "families": len(frozen["protocol"]["lockbox"]),
+            },
+            "open": {
+                "rows": scope["N_eligible"],
+                "parents": scope["N_parents_eligible"],
+                "families": scope["N_families_eligible"],
+            },
+            "targets": targets,
+        }
     return {"status": "scored", "cohorts": cohorts}
 
 
 def fingerprinting(source: Receipts, baseline: Record) -> Record:
-    dev = source.read(f"{PROBES}/probe_hillclimb_v2/dev_2a_freeze_manifest.json")
+    dev = source.read(
+        f"{PROBES}/probe_hillclimb_v2/dev_2a_freeze_manifest.json",
+        "62a307f2208daa80c77170101b6650a362019f810e3df0c3399e759ae596c6ce",
+    )
     if dev["protocol"]["summary_sha256"] != baseline["inputs"][B1]:
         raise ValueError("Probe development and baseline inputs differ")
     rows = {}
@@ -255,25 +334,6 @@ def fingerprinting(source: Receipts, baseline: Record) -> Record:
     }
 
 
-def followups(source: Receipts) -> list[str]:
-    """Inventory later result files without inferring gates from a new schema."""
-    paths = []
-    for folder in (
-        f"{DECODING}/transformer_lora_secant_kl_v4",
-        f"{EDITING}/relation_frame_paraphrase_v4",
-    ):
-        for path in source.files(folder):
-            file = Path(path)
-            if file.suffix == ".json" and (
-                "result" in file.stem
-                or "summary" in file.stem
-                or (file.parent.name == "results" and file.stem.startswith("eval_"))
-            ):
-                source.read(path)
-                paths.append(path)
-    return paths
-
-
 def build(root: Path) -> Record:
     source = Receipts(root)
     baseline = source.read(BASELINE)
@@ -284,7 +344,6 @@ def build(root: Path) -> Record:
         "lora": lora(source),
         "editing": editing(source),
         "fingerprinting": fingerprinting(source, baseline),
-        "followups": followups(source),
         "inputs": source.inputs,
     }
 
@@ -293,8 +352,19 @@ def markdown(card: Record) -> str:
     """Keep retrospective comparisons separate from reserved-family results."""
     c = card["cifar100"]
     paired, control = c["split1_paired"], c["augmented_minus_strict"]
+    pairs = card["lora"]["compositional"]["v4"]
+    probes = card["fingerprinting"]
     lines = [
         "# Pre-scale readiness after the paired follow-ups",
+        "",
+        "| Check | Decision | Evidence on the evaluated panels |",
+        "| --- | --- | --- |",
+        f"| B1 four-choice accuracy | {probes['baseline'][0]['status']} | No reserved arm beat the development mean in either cohort. |",
+        "| Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The combined arm missed relative text loss. |",
+        f"| CIFAR-100 residual layout | {c['status']} | Probe ridge and both skip variants beat zero weights on Split 2. |",
+        f"| Compositional byte NLL | {pairs['byte_nll_status']} | Probe KL refinement beat Base on average. Only two pairs improved over linear. |",
+        f"| Exact compositional answers | {pairs['exact_status']} | {pairs['refined']['exact_accuracy']:.0%} whole-answer accuracy. |",
+        "| Paraphrase transfer | HOLD | Five verb substitutions reduced flips on both models despite strong exact-prompt attribution in 4C. |",
         "",
         "## CIFAR-100 decoding",
         "",
@@ -372,6 +442,33 @@ def markdown(card: Record) -> str:
             "Its decrease does not establish recovery on new tasks."
         ),
         "",
+        "### Probe KL refinement (3B-v4)",
+        "",
+        (
+            "OwnProbe at cap 1 adjusts the finite-secant weights to reduce six-step probe KL. "
+            "The NLL check compares the refined adapter with Base. The frozen refinement "
+            "contrast compares it with the linear fit on the same four units."
+        ),
+        "",
+        "| Panel | Base NLL | Linear NLL | Refined NLL | Change vs linear | NLL vs Base | Token accuracy | Exact answers |",
+        "| --- | ---: | ---: | ---: | ---: | --- | ---: | --- |",
+    ]
+    for panel, row in card["lora"].items():
+        v4 = row["v4"]
+        refined = v4["refined"]
+        lines.append(
+            f"| {panel.capitalize()} | {row['base']['byte_nll']:.6f} | {row['six_step']['byte_nll']:.6f} | "
+            f"{refined['byte_nll']:.6f} | {v4['refined_minus_linear']:+.6f} | {v4['byte_nll_status']} | "
+            f"{refined['token_accuracy']:.2%} | {refined['exact_accuracy']:.0%} {v4['exact_status']} |"
+        )
+    lines += [
+        "",
+        (
+            f"Refinement lowered answer loss on {pairs['improved_units']}/4 skill pairs and raised it on the others. "
+            f"S1+S5 supplied {pairs['gain_share_s1_s5']:.1%} of the net gain over linear. "
+            "Disjoint answer loss rose despite better probe fit. Both panels reuse earlier tasks."
+        ),
+        "",
         "## Editing at 32 edits",
         "",
         (
@@ -391,7 +488,6 @@ def markdown(card: Record) -> str:
                 f"{r['anchor_ppl']:.2f} | {r['strict_loeo']}/{study['edits']} | "
                 f"{r['paraphrase_flips']}/{study['paraphrases']} |"
             )
-    probes = card["fingerprinting"]
     lines += [
         "",
         (
@@ -399,6 +495,24 @@ def markdown(card: Record) -> str:
             "With 0.5.1 EarlyMidRoute, neither model got both paraphrases right for any subject. "
             "The routing comparison reused the 0.5.0 subjects."
         ),
+        "",
+        (
+            "In 4D (0.5.2), replacing five post-subject verbs together reduced paraphrase flips "
+            "on both models relative to the replayed 4C (0.5.1) control. The result contradicts "
+            "the predicted gain for these substitutions. The split was reused and some evaluation "
+            "names were visible in source before fitting."
+        ),
+        "",
+        "| Model | Change in flips (percentage points) | Paired 95% interval |",
+        "| --- | ---: | ---: |",
+    ]
+    for model, study in card["editing"].items():
+        diff = study["verb_difference"]
+        lo, hi = diff["ci95"]
+        lines.append(
+            f"| {model} | {diff['estimate'] * 100:+.4f} | {lo * 100:+.4f} to {hi * 100:+.4f} |"
+        )
+    lines += [
         "",
         "## Behavioral fingerprinting",
         "",
@@ -423,29 +537,46 @@ def markdown(card: Record) -> str:
     held = probes["lockbox"]
     lines += [
         "",
-        f"**Reserved families ({probes['reserved']})**  `{held['status']}`",
+        f"### Paired follow-up on {probes['reserved']} reserved families",
         "",
         (
-            "B1 already evaluated these families. Development results cannot establish "
-            "transfer on the reserved comparison."
+            "B1 previously evaluated all 16 families. Each arm uses its fixed development fit. "
+            "Columns show pooled R². The last two columns use the selected 2B arm on one row per parent. "
+            "The 1,000 permutations test target assignment within size strata for that arm. "
+            "They do not compare arms."
         ),
     ]
-    if held["status"] == "scored":
+    for key, group in held["cohorts"].items():
+        b1, opened = group["b1"], group["open"]
         lines += [
             "",
-            "| Cohort | Target | Frozen multichannel arm | Pooled R² | Representative p |",
-            "| --- | --- | --- | ---: | ---: |",
+            f"#### {key.replace('_', ' ').capitalize()}",
+            "",
+            (
+                f"B1 includes {b1['rows']} rows from {b1['parents']} parents and {b1['families']} families. "
+                f"Open text includes {opened['rows']} eligible rows from {opened['parents']} parents and {opened['families']} families."
+            ),
+            "",
+            "| Target | Col 0 | 2A | Mask only | Selected 2B | 2B pooled | 2B rep. R² | 2B rep. p |",
+            "| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |",
         ]
-        for cohort, targets in held["cohorts"].items():
-            for target, result in targets.items():
-                if "status" in result:
-                    reason = f" ({result['reason']})" if "reason" in result else ""
-                    values = f"unavailable{reason} | . | ."
-                else:
-                    r2 = result.get("r2_reason") or f"{result['r2']:.4f}"
-                    p = result.get("p_value_reason") or f"{result['p']:.4f}"
-                    values = f"{result['arm']} | {r2} | {p}"
-                lines.append(f"| {cohort} | {target} | {values} |")
+        for target, title in TARGET_NAMES.items():
+            arms = group["targets"][target]
+            row = arms["wave2b"]
+            lines.append(
+                f"| {title} | {arms['col0']['r2']:.4f} | {arms['wave2a']['r2']:.4f} | "
+                f"{arms[MASK]['r2']:.4f} | {row['arm']} | {row['r2']:.4f} | "
+                f"{row['rep_r2']:.4f} | {row['p']:.4f} |"
+            )
+    lines += [
+        "",
+        (
+            "No arm beat the development mean for T1. Raw ridge retained strong T3 prediction. "
+            "The open channel predicted uncentered domain and individual text byte NLL. "
+            "The combined arm failed to beat the mean on relative open NLL in either cohort. "
+            "The 32 open items measure byte loss, while T3 measures choice contrasts."
+        ),
+    ]
     lines += [
         "",
         "## Provenance",
@@ -463,7 +594,4 @@ def markdown(card: Record) -> str:
         "python -m tooling.prescale_readiness build-post-hillclimb --output-dir tooling/prescale_readiness",
         "```",
     ]
-    if card["followups"]:
-        lines += ["", "Later receipts awaiting separate review", ""]
-        lines.extend(f"- `{path}`" for path in card["followups"])
     return "\n".join(lines) + "\n"

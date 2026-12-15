@@ -24,11 +24,14 @@ The archived figure and its [generation script](modal_render_c_suite_figures.py)
 
 ### Classifier calibration and adapter recovery
 
-![Classifiers beat zero weights on the reused residual panel. Six-step adapters lower disjoint loss but still trail Base on skill pairs.](overnight_decoding_progression.png)
+![Classifiers beat zero weights on the reused residual panel. Probe KL refinement lowers mean skill-pair loss below Base.](overnight_decoding_progression.png)
 
 On CIFAR-100, probe ridge alone beat zero weights. The paired comparison
 leaves the effect of skip augmentation unresolved. On Pythia-70M, the
-finite operator bound fell on both panels. Only unit conversion accounted
-for the disjoint gain over Base. No arm produced an exact answer.
+finite operator bound fell on both panels. At cap 1, refining the six-step
+adapter weights against probe KL raised disjoint answer loss and lowered
+compositional byte NLL to 2.6677, below Base at 2.8152. Two of four pairs
+improved over linear. S1+S5 supplied 93.3% of the net improvement.
+Compositional token accuracy reached 36.38%, with 0% exact answers.
 
-[CIFAR-100 results](../../E_empirical_large_experiments/from_scratch_hillclimb_v2/README.md) · [Adapter results](../../C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md) · [SVG](overnight_decoding_progression.svg) · [Regenerate from committed JSON with Python](plot_overnight_decoding_progression.py)
+[CIFAR-100 results](../../E_empirical_large_experiments/from_scratch_hillclimb_v2/README.md) · [Adapter results](../../C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md) · [Probe KL refinement](../../C_controlled_small_experiments/transformer_lora_secant_kl_v4/README.md) · [SVG](overnight_decoding_progression.svg) · [Regenerate from committed JSON with Python](plot_overnight_decoding_progression.py)

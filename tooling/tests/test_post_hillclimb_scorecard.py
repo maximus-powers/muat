@@ -35,6 +35,7 @@ def test_committed_receipts_and_decisions() -> None:
         21,
         22,
         29,
+        25,
     ]
     assert smol["stages"]["0.5.1"]["paraphrase_flips"] == 15
     assert smol["transfer_status"] == "HOLD"
@@ -56,56 +57,63 @@ def test_cli_round_trip(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     assert stem.with_suffix(".md").read_text() == md
 
 
-@pytest.mark.parametrize(
-    "filename", ["reserved_lockbox_results.json", "joint_results.json"]
-)
-def test_discovery(monkeypatch: pytest.MonkeyPatch, filename: str) -> None:
-    source = report.Receipts(ROOT)
-    blobs: dict[str, bytes] = {}
-
-    def git(*args: str) -> bytes:
-        if args[0] == "ls-tree":
-            return "\n".join(p for p in blobs if p.startswith(args[-1] + "/")).encode()
-        assert args[:2] == ("cat-file", "blob")
-        return blobs[args[-1].split(":", 1)[1]]
-
-    monkeypatch.setattr(source, "_git", git)
-    assert report.lockbox(source)["status"] == "pending_lockbox_unseal"
-    path = f"{report.JOINT}/{filename}"
-    result = {"pooled": {"r2": -0.25}, "permutation": {"p": 0.4}, "arm": "ridge"}
-    target = {"T1": {"wave2b": result}, "T3": {"status": "unavailable"}}
-    target["missing"] = {
-        "available": False,
-        "winner": None,
-        "reason": "empty_eligible_support",
-    }
-    target["constant"] = {
-        "wave2b": {
-            "arm": "ridge",
-            "pooled": {"r2": None, "r2_reason": "zero_reference_sse"},
-            "permutation": {"p": None, "p_value_reason": "undefined_statistic"},
-        }
-    }
-    blobs[path] = json.dumps({"cohorts": {"full": {"targets": target}}}).encode()
-    v4 = f"{report.DECODING}/transformer_lora_secant_kl_v4"
-    blobs[f"{v4}/part1_v4_results.json"] = b'{"scores": {}}'
-    blobs[f"{v4}/frozen_manifest.json"] = b"{}"
-    blobs[f"{report.EDITING}/relation_frame_paraphrase_v4/results/summary.json"] = (
-        b'{"models": {}}'
-    )
-    scored = report.lockbox(source)
-    assert scored["cohorts"]["full"]["T1"]["r2"] == -0.25
-    assert scored["cohorts"]["full"]["T3"] == {"status": "unavailable"}
+def test_frozen_followups() -> None:
     card = report.build(ROOT)
-    card["fingerprinting"]["lockbox"] = scored
-    rendered = report.markdown(card)
-    assert "ridge | -0.2500 | 0.4000" in rendered
-    assert "unavailable (empty_eligible_support)" in rendered
-    assert "zero_reference_sse | undefined_statistic" in rendered
-    assert len(report.followups(source)) == 2
-    assert len(source.inputs) == 3
+    pairs = card["lora"]["compositional"]["v4"]
+    assert pairs["refined"]["byte_nll"] == pytest.approx(2.667683)
+    assert pairs["refined"]["token_accuracy"] == pytest.approx(0.3638317)
+    assert pairs["refined"]["exact_accuracy"] == 0
+    assert (pairs["byte_nll_status"], pairs["exact_status"]) == ("PASS", "HOLD")
+    assert pairs["improved_units"] == 2
+    assert pairs["gain_share_s1_s5"] == pytest.approx(0.933, abs=0.0005)
+    assert pairs["refined_minus_linear"] == pytest.approx(-0.283083)
+    assert card["lora"]["disjoint"]["v4"]["refined_minus_linear"] == pytest.approx(
+        0.08845441114334784
+    )
+    for key, (count, strict, delta) in {
+        "pythia-70m": (5, 28, -0.046875),
+        "SmolLM2-135M": (11, 25, -0.0625),
+    }.items():
+        row = card["editing"][key]
+        assert row["stages"]["0.5.1"]["strict_loeo"] == 29
+        assert row["stages"]["0.5.2"]["strict_loeo"] == strict
+        assert row["stages"]["0.5.2"]["paraphrase_flips"] == count
+        assert row["verb_difference"]["estimate"] == delta
+    held = card["fingerprinting"]["lockbox"]
+    assert held["status"] == "scored"
+    assert card["inputs"][f"{report.JOINT}/joint_results.json"] == (
+        "8871e7a387cb3238155606dedd851bc69ba055dab67a6411d7063139b4282035"
+    )
+    for key, n, eligible in [("full", 37, 35), ("parent_deduplicated", 20, 19)]:
+        group = held["cohorts"][key]
+        assert group["b1"] == {"rows": n, "parents": 20, "families": 4}
+        assert group["open"] == {"rows": eligible, "parents": 19, "families": 4}
+        targets = group["targets"]
+        assert len(targets) == 7
+        assert all(row["r2"] < 0 for row in targets["T1_accuracy_8d"].values())
+        assert targets["T3_item_contrasts_768d"]["col0"]["r2"] > 0.86
+        assert targets["open_domain"]["wave2b"]["r2"] > 0.99
+        assert targets["open_domain"]["wave2b"]["p"] == 1 / 1001
+        assert targets["open_relative"]["wave2b"]["r2"] < 0
+    assert "pending" not in report.markdown(card)
+
+
+def test_rejects_substituted_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    source = report.Receipts(ROOT)
+    original = source._git
+
+    def substitute(*args: str) -> bytes:
+        if args[-1].endswith("/joint_results.json"):
+            return b'{"cohorts": {}}'
+        return original(*args)
+
+    monkeypatch.setattr(source, "_git", substitute)
     with pytest.raises(ValueError, match="digest"):
-        source.read(path, "0" * 64)
-    blobs[path] = b'{"cohorts": {}}'
-    with pytest.raises(ValueError, match="Empty"):
         report.lockbox(source)
+
+
+def test_committed_report_matches_receipts() -> None:
+    stem = ROOT / "tooling/prescale_readiness/overnight_hillclimb_scorecard"
+    card = report.build(ROOT)
+    assert json.loads(stem.with_suffix(".json").read_bytes()) == card
+    assert stem.with_suffix(".md").read_text() == report.markdown(card)
