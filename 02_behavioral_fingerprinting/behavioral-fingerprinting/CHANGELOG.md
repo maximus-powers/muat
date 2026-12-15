@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added four-choice loss contrasts, spectral diagnostics, grouped ridge
+  prediction and lineage-preserving permutation tests for the
+  [finite panel study](../E_empirical_large_experiments/probe_saturation/).
+
 ## 0.2.0
 
 Added the Yoneda anchor bank, independent capability panel, byte scoring,

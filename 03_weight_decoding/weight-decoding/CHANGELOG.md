@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added decoder heads that generate complete classifiers from behavioral
+  observations and layer-sharded reverse replay. The [CIFAR-100 study](../E_empirical_large_experiments/from_scratch_bakeoff/)
+  reports transfer, update checks and measured memory use.
+
 ## 0.3.0
 
 - Added a slot-equivariant behavioral encoder, channel-aligned operator decoder,

@@ -41,6 +41,13 @@ A decoder must choose which weights to generate together and how to share inform
 
 [Bicameral, Section 3.1](https://arxiv.org/pdf/2612.12167#page=3) regenerates a weight matrix from a latent representation when its gradient is needed. In a branched student, the derivative at a shared activation includes every outgoing path. A useful check compares the entire optimizer update to ordinary backpropagation, including the effect of that activation on later weights. Report saved activations, resident parameters, optimizer state and measured peak allocations separately.
 
+The [CIFAR-100 comparison](../E_empirical_large_experiments/from_scratch_bakeoff/README.md)
+adapts these ideas to a common input and training budget. It asks which
+teacher responses a generated classifier preserves on new classes and
+on a new residual layout. It also checks gradients and optimizer updates
+against ordinary backpropagation. The comparison cannot establish a
+ranking of the published systems under their original protocols.
+
 ## A discriminating experiment
 
 With a modulator depending only on the singular values, the formal bridge is invariant under paired singular-vector sign changes and rotations inside repeated-value blocks. An external change of weight coordinates transforms its output equivariantly. These are algebraic controls for testing a fitted decoder. [Spectral bridge identities](../../01_foundations/B_theory/ClassicalGeometry/Bridge.lean)
