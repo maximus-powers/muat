@@ -1,0 +1,59 @@
+# Offline experiment replay
+
+From the repository root, with Python, NumPy, SciPy and CPU PyTorch available, run
+
+```sh
+python -m tooling.prescale_readiness replay --verify
+```
+
+Use `--repo-root PATH` for another plain source tree, `--json-out FILE` to
+save the JSON printed to stdout, and `--require-fidelity-benchmark` to make
+the optional fidelity report mandatory. The [saved report](offline_replay_summary.json)
+uses repository-relative names. The command needs no Git metadata, network,
+weights or private run directory. It checks input digests and study results
+on each run. With `--verify` it also checks the saved report, with absolute
+tolerance 1e-10 on floating-point results and exact digest agreement.
+
+## Behavioral fingerprinting
+
+The [fixtures](../../02_behavioral_fingerprinting/E_empirical_large_experiments/fixtures/)
+contain observations from 200 models. The saturation study used 16 families
+and a seeded subset of 120 of the 142 declared parents. The report reproduces
+both published grids and adds the 142-parent curve under `all_parents`.
+The latter is a descriptive calculation outside the frozen comparison.
+
+The development replay repeats nested leave-one-family-out selection on
+12 families for accuracy, relative domain NLL and item contrasts. The joint
+study scores frozen readouts on four reserved families. The open-text bank
+has seven math buckets and one programming bucket. Each contributes 12
+observation passages and four evaluation items. Eligibility leaves 149 and
+92 development rows, then 35 and 19 reserved rows, respectively.
+
+The relative study reuses those reserved outcomes. It is exploratory.
+Pooled R² uses the development mean as its reference. Within-row R² centers
+both profiles, divides squared error by the centered target energy for that
+model, and averages model scores equally. Standardized R² also divides each
+centered profile by its own population standard deviation. It equals twice
+the mean centered cosine minus one. A constant vector has no direction and
+causes the profile calculation to fail.
+
+## Weight decoding
+
+The bakeoff verifies frozen scores and 106 recorded tensor comparisons per
+device. It repeats the assignment and sign tests. The follow-up reconstructs
+320 rows across eight methods and five layouts, averages layouts by task and
+tests all 40,320 assignments. LoRA v2 through v5 aggregate two seeds per
+unit before averaging units. Exact counts use the example denominators.
+Gate 1 uses the saved pairwise distances on 16 training adapters.
+
+## Weight editing and scorecards
+
+Versions 0.4.0 through 0.6.0 reconstruct strict leave-one-edit-out flags
+from Base misses, edited hits and omission outcomes. Anchor perplexity
+uses total NLL divided by total tokens before exponentiation. The replay
+repeats the original paired bootstrap and the exact McNemar tests where
+paired hits were recorded. It reconstructs both scorecards from their inputs
+and checks the optional fidelity report when present.
+
+These checks replay evaluation and statistics. They do not retrain models,
+repeat model forward passes or establish a general approximation theorem.

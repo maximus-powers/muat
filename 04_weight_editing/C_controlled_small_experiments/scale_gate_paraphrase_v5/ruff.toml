@@ -1,0 +1,2 @@
+# Resolve study-local imports consistently from the repository root.
+src = ["."]

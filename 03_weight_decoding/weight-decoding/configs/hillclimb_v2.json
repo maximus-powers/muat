@@ -1,0 +1,10 @@
+{
+  "seed": 20261215,
+  "subjects": 96,
+  "steps": 1200,
+  "validate_every": 200,
+  "learning_rates": [0.0003, 0.001],
+  "ridge_penalties": [0.1, 1.0, 10.0],
+  "fit_penalty": 1.0,
+  "skip_probability": 0.5
+}

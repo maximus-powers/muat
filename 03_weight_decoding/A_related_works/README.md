@@ -33,6 +33,21 @@ Predicting a capability score, reconstructing parameter tensors and emitting wor
 
 Following the [distillation fidelity study](https://arxiv.org/abs/2106.05945), retain paired predictions. Compare different subjects trained on the same labels in the same order. Report agreement on subject disagreements as well as task accuracy. The [empirical draft](../../05_papers/paper2_system/README.md) derives what can still be learned if only correct counts survive.
 
+## Parameter generation architectures and rematerialized synthesis
+
+A decoder must choose which weights to generate together and how to share information between them. [von Oswald et al.](https://arxiv.org/abs/1906.00695) use a chunk identifier to reuse a smaller hypernetwork. [HyperDeepONet](https://arxiv.org/abs/2312.15949) conditions the parameters of a target network on samples of an input function. [GHN-3](https://arxiv.org/abs/2303.04143) conditions on the computation graph. A held-out skip connection tests whether a decoder can combine operators it has seen in a new order.
+
+[p-diff](https://arxiv.org/abs/2402.13144) learns a distribution over parameter representations with latent diffusion. [RPG](https://proceedings.neurips.cc/paper_files/paper/2025/hash/85de6d4171114a24a083b5cdbc49091f-Abstract-Conference.html) uses recurrence to produce conditioning vectors for diffusion across parameter tokens. [IGPG](https://arxiv.org/abs/2611.25538) quantizes parameters with a VQ-VAE and generates discrete tokens autoregressively. To isolate the contribution of live responses, give two recurrent decoders the same probe panel and let only one inspect the generated network's intermediate activations. This comparison tests the handoff, and by itself cannot identify how the decoder handles hidden-channel permutations.
+
+[Bicameral, Section 3.1](https://arxiv.org/pdf/2612.12167#page=3) regenerates a weight matrix from a latent representation when its gradient is needed. In a branched student, the derivative at a shared activation includes every outgoing path. A useful check compares the entire optimizer update to ordinary backpropagation, including the effect of that activation on later weights. Report saved activations, resident parameters, optimizer state and measured peak allocations separately.
+
+The [CIFAR-100 comparison](../E_empirical_large_experiments/from_scratch_bakeoff/README.md)
+adapts these ideas to a common input and training budget. It asks which
+teacher responses a generated classifier preserves on new classes and
+on a new residual layout. It also checks gradients and optimizer updates
+against ordinary backpropagation. The comparison cannot establish a
+ranking of the published systems under their original protocols.
+
 ## A discriminating experiment
 
 With a modulator depending only on the singular values, the formal bridge is invariant under paired singular-vector sign changes and rotations inside repeated-value blocks. An external change of weight coordinates transforms its output equivariantly. These are algebraic controls for testing a fitted decoder. [Spectral bridge identities](../../01_foundations/B_theory/ClassicalGeometry/Bridge.lean)

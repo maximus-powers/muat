@@ -1,0 +1,742 @@
+{
+  "study_version": "0.5.2",
+  "manifest_sha256": "126f578074f0d5ad5396c0e447d9e21e5f987448f7d78d0a73452212834a5f6a",
+  "receipt_sha256": "c84b8d8e13653192b82732a5d29a316c90eee7b466ee074586eb0ae58845f829",
+  "historical_commit": "7357b3450b585b4b2c59931bb1040557c9e3d903",
+  "statistics": {
+    "bootstrap": "Paired subject clusters with both paraphrases. Independently resample 64 paired anchors for token-weighted PPL ratio and difference. Percentile 95% intervals.",
+    "controls": "32 unedited prompts, KL(Base || edited), top-1 preservation and new edited-color intrusions.",
+    "cross_metric": "Incremental top-1 intrusions for distinct target pairs, full versus omission. Also log probability and rank shifts.",
+    "cross_pairs": {
+      "16": 224,
+      "32": 896,
+      "8": 56
+    },
+    "draws": 10000,
+    "external": {
+      "arm": "early_opt",
+      "commit": "7357b3450b585b4b2c59931bb1040557c9e3d903",
+      "paired_against": [
+        "PrefixOnly-1Frame",
+        "SuffixDiverse-6Frame"
+      ]
+    },
+    "lead": "Per model at 32 edits, SuffixDiverse-6Frame minus PrefixOnly-1Frame in Base-miss to target top-1 paraphrase flip rate.",
+    "mcnemar": "Two-sided exact, any and both raw paraphrase hits per subject.",
+    "primary_size": 32,
+    "seed_plus_size": 119,
+    "separate_sizes": [
+      8,
+      16,
+      32
+    ]
+  },
+  "models": {
+    "EleutherAI/pythia-70m": {
+      "8": {
+        "sha256": "8bb540ed89d665eb8bf795b641e81978ae72df6e3333974d659aab67a88d59ec",
+        "primary": false,
+        "base_ppl": 138.86797204768285,
+        "arms": {
+          "PrefixOnly-1Frame": {
+            "paraphrase_flips": 8,
+            "paraphrase_rate": 0.5,
+            "exact_flips": 8,
+            "omitted_hits": 0,
+            "strict_loeo_flips": 8,
+            "strict_loeo_rate": 1,
+            "anchor_ppl": 142.56821947001438,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.20704590799733644
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.0933530685059165,
+              "mean_rank_shift": -0.35714285714285715,
+              "n": 56,
+              "rate": 0
+            },
+            "feasible": true
+          },
+          "SuffixDiverse-6Frame": {
+            "paraphrase_flips": 7,
+            "paraphrase_rate": 0.4375,
+            "exact_flips": 8,
+            "omitted_hits": 0,
+            "strict_loeo_flips": 8,
+            "strict_loeo_rate": 1,
+            "anchor_ppl": 139.98916815116343,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.07757071725108078
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.13775266527992022,
+              "mean_rank_shift": -0.5,
+              "n": 56,
+              "rate": 0
+            },
+            "feasible": true
+          }
+        },
+        "diverse_minus_prefix": {
+          "anchor_ppl_difference": {
+            "ci95": [
+              -4.855942467646257,
+              -0.7328822142606248
+            ],
+            "estimate": -2.579051318850958
+          },
+          "anchor_ppl_ratio": {
+            "ci95": [
+              0.9673245884238562,
+              0.994853059616042
+            ],
+            "estimate": 0.9819100545097753
+          },
+          "causal": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          },
+          "flips": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          },
+          "mcnemar": {
+            "subject_any_paraphrase_hit": {
+              "losses": 1,
+              "p_two_sided": 1.0,
+              "wins": 0
+            },
+            "subject_both_paraphrases_hit": {
+              "losses": 0,
+              "p_two_sided": 1.0,
+              "wins": 0
+            }
+          },
+          "paraphrase": {
+            "ci95": [
+              -0.1875,
+              0.0
+            ],
+            "estimate": -0.0625
+          },
+          "subject_any_paraphrase_hit": {
+            "ci95": [
+              -0.375,
+              0.0
+            ],
+            "estimate": -0.125
+          },
+          "subject_both_paraphrases_hit": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          }
+        },
+        "prefix_matches_4c_early_opt": true
+      },
+      "16": {
+        "sha256": "afe4ae753e9fcadcf4c95f59f41471462aa19225d2a21c354da1e96c9fda5ed0",
+        "primary": false,
+        "base_ppl": 138.86797204768285,
+        "arms": {
+          "PrefixOnly-1Frame": {
+            "paraphrase_flips": 8,
+            "paraphrase_rate": 0.25,
+            "exact_flips": 15,
+            "omitted_hits": 1,
+            "strict_loeo_flips": 14,
+            "strict_loeo_rate": 0.875,
+            "anchor_ppl": 143.8011474709765,
+            "controls": {
+              "n": 32,
+              "preserved": 30,
+              "count": 0,
+              "mean_kl": 0.19178091384027046
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.19035462481733675,
+              "mean_rank_shift": -0.45089285714285715,
+              "n": 224,
+              "rate": 0
+            },
+            "feasible": true
+          },
+          "SuffixDiverse-6Frame": {
+            "paraphrase_flips": 9,
+            "paraphrase_rate": 0.28125,
+            "exact_flips": 15,
+            "omitted_hits": 3,
+            "strict_loeo_flips": 12,
+            "strict_loeo_rate": 0.75,
+            "anchor_ppl": 142.27036513565298,
+            "controls": {
+              "n": 32,
+              "preserved": 30,
+              "count": 1,
+              "mean_kl": 0.2135485037557454
+            },
+            "cross": {
+              "count": 1,
+              "mean_logp_shift": 0.13981322468110413,
+              "mean_rank_shift": -0.19642857142857142,
+              "n": 224,
+              "rate": 0.004464285714285714
+            },
+            "feasible": true
+          }
+        },
+        "diverse_minus_prefix": {
+          "anchor_ppl_difference": {
+            "ci95": [
+              -4.227622174926732,
+              0.8443595927104979
+            ],
+            "estimate": -1.5307823353235221
+          },
+          "anchor_ppl_ratio": {
+            "ci95": [
+              0.9727816184348812,
+              1.0061830480016165
+            ],
+            "estimate": 0.9893548670351712
+          },
+          "causal": {
+            "ci95": [
+              -0.375,
+              0.125
+            ],
+            "estimate": -0.125
+          },
+          "flips": {
+            "ci95": [
+              -0.1875,
+              0.1875
+            ],
+            "estimate": 0.0
+          },
+          "mcnemar": {
+            "subject_any_paraphrase_hit": {
+              "losses": 1,
+              "p_two_sided": 1.0,
+              "wins": 0
+            },
+            "subject_both_paraphrases_hit": {
+              "losses": 0,
+              "p_two_sided": 0.5,
+              "wins": 2
+            }
+          },
+          "paraphrase": {
+            "ci95": [
+              -0.0625,
+              0.125
+            ],
+            "estimate": 0.03125
+          },
+          "subject_any_paraphrase_hit": {
+            "ci95": [
+              -0.1875,
+              0.0
+            ],
+            "estimate": -0.0625
+          },
+          "subject_both_paraphrases_hit": {
+            "ci95": [
+              0.0,
+              0.3125
+            ],
+            "estimate": 0.125
+          }
+        },
+        "prefix_matches_4c_early_opt": true
+      },
+      "32": {
+        "sha256": "b63762b6876c6bdfd45976ede22cc36d78bee9bee7d3499b266cccbe5d4d5f1f",
+        "primary": true,
+        "base_ppl": 138.86797204768285,
+        "arms": {
+          "PrefixOnly-1Frame": {
+            "paraphrase_flips": 8,
+            "paraphrase_rate": 0.125,
+            "exact_flips": 31,
+            "omitted_hits": 2,
+            "strict_loeo_flips": 29,
+            "strict_loeo_rate": 0.90625,
+            "anchor_ppl": 142.61687307006437,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.10302804992852277
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.0793430514518234,
+              "mean_rank_shift": -0.13616071428571427,
+              "n": 896,
+              "rate": 0
+            },
+            "feasible": true
+          },
+          "SuffixDiverse-6Frame": {
+            "paraphrase_flips": 5,
+            "paraphrase_rate": 0.078125,
+            "exact_flips": 32,
+            "omitted_hits": 4,
+            "strict_loeo_flips": 28,
+            "strict_loeo_rate": 0.875,
+            "anchor_ppl": 142.5271750443821,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.06176884554272961
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.08022339820549354,
+              "mean_rank_shift": -0.08928571428571429,
+              "n": 896,
+              "rate": 0
+            },
+            "feasible": true
+          }
+        },
+        "diverse_minus_prefix": {
+          "anchor_ppl_difference": {
+            "ci95": [
+              -3.383728797183097,
+              3.2696441464475936
+            ],
+            "estimate": -0.08969802568228147
+          },
+          "anchor_ppl_ratio": {
+            "ci95": [
+              0.9771928867036266,
+              1.0227657023604066
+            ],
+            "estimate": 0.9993710560065483
+          },
+          "causal": {
+            "ci95": [
+              -0.15625,
+              0.09375
+            ],
+            "estimate": -0.03125
+          },
+          "flips": {
+            "ci95": [
+              0.0,
+              0.09375
+            ],
+            "estimate": 0.03125
+          },
+          "mcnemar": {
+            "subject_any_paraphrase_hit": {
+              "losses": 4,
+              "p_two_sided": 0.375,
+              "wins": 1
+            },
+            "subject_both_paraphrases_hit": {
+              "losses": 0,
+              "p_two_sided": 1.0,
+              "wins": 0
+            }
+          },
+          "paraphrase": {
+            "ci95": [
+              -0.109375,
+              0.015625
+            ],
+            "estimate": -0.046875
+          },
+          "subject_any_paraphrase_hit": {
+            "ci95": [
+              -0.21875,
+              0.03125
+            ],
+            "estimate": -0.09375
+          },
+          "subject_both_paraphrases_hit": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          }
+        },
+        "prefix_matches_4c_early_opt": true
+      }
+    },
+    "HuggingFaceTB/SmolLM2-135M": {
+      "8": {
+        "sha256": "5abc62f1fe540581ffb38d7e7faf727b1a69fc4e7c9890b92f3c612cfa83dbfa",
+        "primary": false,
+        "base_ppl": 55.192476197353365,
+        "arms": {
+          "PrefixOnly-1Frame": {
+            "paraphrase_flips": 3,
+            "paraphrase_rate": 0.1875,
+            "exact_flips": 7,
+            "omitted_hits": 1,
+            "strict_loeo_flips": 7,
+            "strict_loeo_rate": 0.875,
+            "anchor_ppl": 55.11231455990789,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.0013748979212420778
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.005040063915999775,
+              "mean_rank_shift": 0.017857142857142856,
+              "n": 56,
+              "rate": 0
+            },
+            "feasible": true
+          },
+          "SuffixDiverse-6Frame": {
+            "paraphrase_flips": 4,
+            "paraphrase_rate": 0.25,
+            "exact_flips": 7,
+            "omitted_hits": 1,
+            "strict_loeo_flips": 7,
+            "strict_loeo_rate": 0.875,
+            "anchor_ppl": 54.99330499338348,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.0015577904746118937
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.002705441683572067,
+              "mean_rank_shift": -0.625,
+              "n": 56,
+              "rate": 0
+            },
+            "feasible": true
+          }
+        },
+        "diverse_minus_prefix": {
+          "anchor_ppl_difference": {
+            "ci95": [
+              -0.2558077915916874,
+              0.006781138030488631
+            ],
+            "estimate": -0.11900956652440442
+          },
+          "anchor_ppl_ratio": {
+            "ci95": [
+              0.9956162582528088,
+              1.000121356913616
+            ],
+            "estimate": 0.9978405993746634
+          },
+          "causal": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          },
+          "flips": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          },
+          "mcnemar": {
+            "subject_any_paraphrase_hit": {
+              "losses": 0,
+              "p_two_sided": 1.0,
+              "wins": 1
+            },
+            "subject_both_paraphrases_hit": {
+              "losses": 0,
+              "p_two_sided": 1.0,
+              "wins": 0
+            }
+          },
+          "paraphrase": {
+            "ci95": [
+              0.0,
+              0.1875
+            ],
+            "estimate": 0.0625
+          },
+          "subject_any_paraphrase_hit": {
+            "ci95": [
+              0.0,
+              0.375
+            ],
+            "estimate": 0.125
+          },
+          "subject_both_paraphrases_hit": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          }
+        },
+        "prefix_matches_4c_early_opt": true
+      },
+      "16": {
+        "sha256": "ec968b6acafe838d35e65d10f8bfd2ad682e240e1168b4b2cf882fca24acccce",
+        "primary": false,
+        "base_ppl": 55.192476197353365,
+        "arms": {
+          "PrefixOnly-1Frame": {
+            "paraphrase_flips": 6,
+            "paraphrase_rate": 0.1875,
+            "exact_flips": 15,
+            "omitted_hits": 0,
+            "strict_loeo_flips": 15,
+            "strict_loeo_rate": 0.9375,
+            "anchor_ppl": 54.99750789899892,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.0062700491116206986
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.0029980440388178687,
+              "mean_rank_shift": -0.16071428571428573,
+              "n": 224,
+              "rate": 0
+            },
+            "feasible": true
+          },
+          "SuffixDiverse-6Frame": {
+            "paraphrase_flips": 5,
+            "paraphrase_rate": 0.15625,
+            "exact_flips": 13,
+            "omitted_hits": 0,
+            "strict_loeo_flips": 13,
+            "strict_loeo_rate": 0.8125,
+            "anchor_ppl": 55.044137638397935,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.015409127556871287
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.008133122775628564,
+              "mean_rank_shift": -0.022321428571428572,
+              "n": 224,
+              "rate": 0
+            },
+            "feasible": true
+          }
+        },
+        "diverse_minus_prefix": {
+          "anchor_ppl_difference": {
+            "ci95": [
+              -0.21520707220890092,
+              0.3526895047903208
+            ],
+            "estimate": 0.046629739399016046
+          },
+          "anchor_ppl_ratio": {
+            "ci95": [
+              0.9961209983890065,
+              1.006230222966915
+            ],
+            "estimate": 1.0008478518605726
+          },
+          "causal": {
+            "ci95": [
+              -0.3125,
+              0.0
+            ],
+            "estimate": -0.125
+          },
+          "flips": {
+            "ci95": [
+              -0.3125,
+              0.0
+            ],
+            "estimate": -0.125
+          },
+          "mcnemar": {
+            "subject_any_paraphrase_hit": {
+              "losses": 1,
+              "p_two_sided": 1.0,
+              "wins": 0
+            },
+            "subject_both_paraphrases_hit": {
+              "losses": 0,
+              "p_two_sided": 1.0,
+              "wins": 0
+            }
+          },
+          "paraphrase": {
+            "ci95": [
+              -0.09375,
+              0.0
+            ],
+            "estimate": -0.03125
+          },
+          "subject_any_paraphrase_hit": {
+            "ci95": [
+              -0.1875,
+              0.0
+            ],
+            "estimate": -0.0625
+          },
+          "subject_both_paraphrases_hit": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          }
+        },
+        "prefix_matches_4c_early_opt": true
+      },
+      "32": {
+        "sha256": "f4f0d20cea0577dd1efe4a4c90c888581d087791c568de2b49d4e5c699e0622a",
+        "primary": true,
+        "base_ppl": 55.192476197353365,
+        "arms": {
+          "PrefixOnly-1Frame": {
+            "paraphrase_flips": 15,
+            "paraphrase_rate": 0.234375,
+            "exact_flips": 31,
+            "omitted_hits": 2,
+            "strict_loeo_flips": 29,
+            "strict_loeo_rate": 0.90625,
+            "anchor_ppl": 54.98072384420512,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.006692217914201707
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.0037177953405457447,
+              "mean_rank_shift": 0.018973214285714284,
+              "n": 896,
+              "rate": 0
+            },
+            "feasible": true
+          },
+          "SuffixDiverse-6Frame": {
+            "paraphrase_flips": 11,
+            "paraphrase_rate": 0.171875,
+            "exact_flips": 27,
+            "omitted_hits": 2,
+            "strict_loeo_flips": 25,
+            "strict_loeo_rate": 0.78125,
+            "anchor_ppl": 55.216501673614424,
+            "controls": {
+              "n": 32,
+              "preserved": 32,
+              "count": 0,
+              "mean_kl": 0.017519929300038168
+            },
+            "cross": {
+              "count": 0,
+              "mean_logp_shift": 0.004677049724592967,
+              "mean_rank_shift": 0.056919642857142856,
+              "n": 896,
+              "rate": 0
+            },
+            "feasible": true
+          }
+        },
+        "diverse_minus_prefix": {
+          "anchor_ppl_difference": {
+            "ci95": [
+              -0.09267467572985309,
+              0.5592836638590546
+            ],
+            "estimate": 0.23577782940930092
+          },
+          "anchor_ppl_ratio": {
+            "ci95": [
+              0.9984809451944933,
+              1.0103673268375504
+            ],
+            "estimate": 1.0042883725954102
+          },
+          "causal": {
+            "ci95": [
+              -0.28125,
+              0.0
+            ],
+            "estimate": -0.125
+          },
+          "flips": {
+            "ci95": [
+              -0.25,
+              -0.03125
+            ],
+            "estimate": -0.125
+          },
+          "mcnemar": {
+            "subject_any_paraphrase_hit": {
+              "losses": 4,
+              "p_two_sided": 0.125,
+              "wins": 0
+            },
+            "subject_both_paraphrases_hit": {
+              "losses": 0,
+              "p_two_sided": 1.0,
+              "wins": 0
+            }
+          },
+          "paraphrase": {
+            "ci95": [
+              -0.125,
+              -0.015625
+            ],
+            "estimate": -0.0625
+          },
+          "subject_any_paraphrase_hit": {
+            "ci95": [
+              -0.25,
+              -0.03125
+            ],
+            "estimate": -0.125
+          },
+          "subject_both_paraphrases_hit": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0
+          }
+        },
+        "prefix_matches_4c_early_opt": true
+      }
+    }
+  }
+}

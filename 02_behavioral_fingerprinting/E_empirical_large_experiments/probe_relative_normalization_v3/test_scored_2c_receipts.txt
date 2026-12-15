@@ -1,0 +1,75 @@
+Check the scored tree using only committed records.
+
+>>> import hashlib, json
+>>> import numpy as np
+>>> here = getfixture("request").path.parent
+>>> def digest(path):
+...     return hashlib.sha256(path.read_bytes()).hexdigest()
+>>> def read(name):
+...     return json.loads((here / name).read_bytes())
+>>> checks = {name: pin for pin, name in (line.split() for line in (here / "SHA256SUMS").read_text().splitlines())}
+>>> assert all(digest(here / name) == pin for name, pin in checks.items())
+>>> pin = "d3763c56abe02b8e9da0086317081dd2fb04d71b928411334a241f0a7121241d"
+>>> assert checks["dev_2c_freeze_manifest.json"] == pin
+>>> assert checks["unseal_2c_start_receipt.json"] == "953e644e5aa51c5ddd84e698d4d650a7d1edc8ec52dd7249323efcf56fa62568"
+>>> assert checks["reserved_results.json"] == "31358bdefc8f87e68e7950d7a9514270d641a9b9166f5108ebe2052d4ac044fe"
+>>> assert (here / "dev_2c_freeze_manifest.sha256").read_text() == f"{pin}  dev_2c_freeze_manifest.json\n"
+>>> freeze = read("dev_2c_freeze_manifest.json")
+>>> result = read("reserved_results.json")
+>>> assert result["manifest_sha256"] == read("unseal_2c_start_receipt.json")["manifest_sha256"] == pin
+>>> assert freeze["reserved_families_opened"] is False
+>>> sources = {str(p.relative_to(here)): digest(p) for p in here.rglob("*.py")}
+>>> assert len(sources) == 9 and sources == freeze["source_sha256"]
+>>> assert checks["dev_forensics.json"] == freeze["dev_forensics_sha256"]
+>>> prior = here.parent / "probe_multichannel_joint_v2/joint_results.json"
+>>> assert digest(prior) == freeze["input_sha256"]["joint_results.json"]
+>>> joint = json.loads(prior.read_bytes())["cohorts"]
+
+The results preserve the development choice, row order and frozen stack.
+Compare both measured 2B controls on matching rows and verify every pooled
+metric and family mean printed in the reserved tables.
+
+>>> scale = "ScaleNormalizedNLLOnly-OpenRidge"
+>>> stack = "NestedOOF-3ChannelStack"
+>>> fields = ["r2", "mae", "rmse", "cosine"]
+>>> controls = {"Repro2B-CombinedRelative": "wave2b", "Repro2B-MaskOnly": "MaskOnly-AvailabilityControl"}
+>>> counts = {"full": (35, 111, 1.24285), "parent_deduplicated": (19, 92, 1.33244)}
+>>> assert result["cohorts"].keys() == counts.keys()
+>>> report = (here / "README.md").read_text().split("### Matched controls")[0]
+>>> for key, (n, dev_reps, weight) in counts.items():
+...     scored = result["cohorts"][key]
+...     frozen = freeze["cohorts"][key]
+...     support = joint[key]["open_support"]["verified_primary"]
+...     assert scored["indices"] == freeze["splits"][key]["reserved"] == support["allowed_indices"]
+...     assert len(set(scored["indices"])) == n and len(support["representatives"]) == 19
+...     assert not set(scored["indices"]).intersection(frozen["final_fit"]["train_indices"])
+...     assert scored["lead"] == frozen["lead"] and frozen["winner"] == scale
+...     assert frozen["permutations"]["n"] == dev_reps and frozen["permutations"]["draws"] == 1000
+...     arms = scored["ladder"]
+...     assert len(arms) == 9 and arms.keys() == frozen["ladder"].keys()
+...     weights = frozen["final_fit"]["weights"]
+...     assert round(weights[0], 5) == weight and weights[1:] == [0, 0]
+...     np.testing.assert_allclose(arms[stack]["predictions"], np.array(arms[scale]["predictions"]) * weights[0])
+...     for arm, row in arms.items():
+...         assert np.shape(row["predictions"]) == (n, 8) and row["n_rows"] == n
+...         assert len(row["by_family"]) == 4 and set(row["by_family"]) == set(support["families"])
+...         assert sum(f["n_rows"] for f in row["by_family"].values()) == n
+...         np.testing.assert_allclose(row["macro_r2"], np.mean([f["r2"] for f in row["by_family"].values()]))
+...         line = [s for s in report.splitlines() if s.startswith(f"| {arm} | ")][int(n == 19)]
+...         values = np.array(line.split("|")[2:-1], dtype=float)
+...         np.testing.assert_allclose(values[[0, 1, 3, 4, 5, 8]], [row["r2"], row["macro_r2"], row["mae"], row["rmse"], row["cosine"], 2 * row["cosine"] - 1], atol=5e-7, rtol=0)
+...         if n == 19:
+...             assert values[2] == values[0]
+...         if arm in controls:
+...             old = joint[key]["targets"]["open_relative"][controls[arm]]
+...             np.testing.assert_allclose([row[t] for t in fields], [old["pooled"][t] for t in fields], atol=1e-9, rtol=0)
+...             assert values[2] == round(old["permutation"]["r2"], 6)
+
+At the same penalty, centering before and after the ridge fit agrees.
+
+>>> pair = ["Repro2B-OpenRelative", "RowCentered-UncenteredSelectedOpen"]
+>>> models = freeze["cohorts"]["parent_deduplicated"]["final_fit"]["models"]
+>>> assert [models[a]["penalty"] for a in pair] == [1.0, 1.0]
+>>> left, right = [result["cohorts"]["parent_deduplicated"]["ladder"][a] for a in pair]
+>>> for field in [*fields, "macro_r2", "predictions"]:
+...     np.testing.assert_allclose(left[field], right[field], atol=1e-12, rtol=0)

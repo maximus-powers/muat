@@ -1,0 +1,1861 @@
+{
+  "byte_nll_gain": {
+    "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+      "Base": 0.3578003076308949,
+      "ConditionalPrefix": 0.6234644597709029,
+      "MeanProbe/Ref70M-FiniteSecant-Top4Refined": 0.2634974337087237,
+      "Oracle": -0.04134067823564225,
+      "OwnProbe/Ref70M-FiniteSecant-Linear": 0.11592715533454911,
+      "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": 1.2090425442857549
+    },
+    "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+      "Base": 0.5759030659321256,
+      "ConditionalPrefix": 0.8415672180721336,
+      "MeanProbe/Val410M-FiniteSecant-Top4Refined": 0.4840078784633697,
+      "Oracle": 0.17676208006558847,
+      "OwnProbe/Val410M-FiniteSecant-Linear": 0.36532809829204016,
+      "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": 1.153531011296693
+    }
+  },
+  "emission_commit": "984e787b0b06f295de3028ea457615cf05d67571",
+  "emissions_sha256": "7184e43035557596e402490a793aac9db6a2da4ca377973352f648c605c9d168",
+  "rows": {
+    "S0+S4.seed_a": {
+      "answer_sha256": "95df0dfed6a10cea8326a3ce62a21a214fc029484f68aab5f0bbfdee414b1519",
+      "scores": {
+        "Base": {
+          "byte_nll": 1.798090866633824,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.133401496069772,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.18556701030927836,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.803079536982945,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.6517595904214042,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.12371134020618557,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.9069693769727434,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.07216494845360824,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7220610550471716,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.14432989690721648,
+          "tokens": 97
+        },
+        "Oracle": {
+          "byte_nll": 1.6898882729666573,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.20618556701030927,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.3652424471718925,
+          "bytes": 224,
+          "exact_accuracy": 0.0625,
+          "exact_count": 2,
+          "examples": 32,
+          "token_accuracy": 0.3711340206185567,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.4469239371163505,
+          "bytes": 224,
+          "exact_accuracy": 0.03125,
+          "exact_count": 1,
+          "examples": 32,
+          "token_accuracy": 0.29896907216494845,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.3528196471078056,
+          "bytes": 224,
+          "exact_accuracy": 0.0625,
+          "exact_count": 2,
+          "examples": 32,
+          "token_accuracy": 0.38144329896907214,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.4191669395991735,
+          "bytes": 224,
+          "exact_accuracy": 0.03125,
+          "exact_count": 1,
+          "examples": 32,
+          "token_accuracy": 0.3402061855670103,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 4.017733028956822,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.866659164428711,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 4.398889745984759,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.6500553403581892,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        }
+      }
+    },
+    "S0+S4.seed_b": {
+      "answer_sha256": "95df0dfed6a10cea8326a3ce62a21a214fc029484f68aab5f0bbfdee414b1519",
+      "scores": {
+        "Base": {
+          "byte_nll": 1.798090866633824,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.129237481525966,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.18556701030927836,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.803079536982945,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.6517595904214042,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.12371134020618557,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.9069693769727434,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.07216494845360824,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7220610550471716,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.14432989690721648,
+          "tokens": 97
+        },
+        "Oracle": {
+          "byte_nll": 1.7857598236628942,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.31958762886597936,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.3145601068224226,
+          "bytes": 224,
+          "exact_accuracy": 0.09375,
+          "exact_count": 3,
+          "examples": 32,
+          "token_accuracy": 0.4020618556701031,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.3487838336399622,
+          "bytes": 224,
+          "exact_accuracy": 0.125,
+          "exact_count": 4,
+          "examples": 32,
+          "token_accuracy": 0.41237113402061853,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.2979554448808943,
+          "bytes": 224,
+          "exact_accuracy": 0.09375,
+          "exact_count": 3,
+          "examples": 32,
+          "token_accuracy": 0.41237113402061853,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.4070866789136613,
+          "bytes": 224,
+          "exact_accuracy": 0.03125,
+          "exact_count": 1,
+          "examples": 32,
+          "token_accuracy": 0.30927835051546393,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.834710053035191,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.458843163081578,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 4.240917273930141,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.1589483533586775,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.020618556701030927,
+          "tokens": 97
+        }
+      }
+    },
+    "S1+S5.seed_a": {
+      "answer_sha256": "2cf637ac6a61e714986f22d5ba55c44edbaf76ab668bbc6e2d33bc0f96ef3de6",
+      "scores": {
+        "Base": {
+          "byte_nll": 1.9745725949605306,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4396551724137931,
+          "tokens": 116
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.2042972882588705,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5172413793103449,
+          "tokens": 116
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.9096481641133627,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.33620689655172414,
+          "tokens": 116
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7567296346028647,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.35344827586206895,
+          "tokens": 116
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.9576520284016927,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.33620689655172414,
+          "tokens": 116
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7839290618896484,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.47413793103448276,
+          "tokens": 116
+        },
+        "Oracle": {
+          "byte_nll": 2.0592820485432943,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4827586206896552,
+          "tokens": 116
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.88305877049764,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.39655172413793105,
+          "tokens": 116
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.9080352783203125,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.39655172413793105,
+          "tokens": 116
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.0169307072957356,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.39655172413793105,
+          "tokens": 116
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.9235806465148926,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.39655172413793105,
+          "tokens": 116
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 2.601644770304362,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3103448275862069,
+          "tokens": 116
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.192519760131836,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3879310344827586,
+          "tokens": 116
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.520035743713379,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.33620689655172414,
+          "tokens": 116
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.2427551905314127,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3879310344827586,
+          "tokens": 116
+        }
+      }
+    },
+    "S1+S5.seed_b": {
+      "answer_sha256": "2cf637ac6a61e714986f22d5ba55c44edbaf76ab668bbc6e2d33bc0f96ef3de6",
+      "scores": {
+        "Base": {
+          "byte_nll": 1.9745725949605306,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4396551724137931,
+          "tokens": 116
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.18117208480835,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5172413793103449,
+          "tokens": 116
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.9096481641133627,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.33620689655172414,
+          "tokens": 116
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7567296346028647,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.35344827586206895,
+          "tokens": 116
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.9576520284016927,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.33620689655172414,
+          "tokens": 116
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7839290618896484,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.47413793103448276,
+          "tokens": 116
+        },
+        "Oracle": {
+          "byte_nll": 1.6082395553588866,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.646551724137931,
+          "tokens": 116
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.984005610148112,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3879310344827586,
+          "tokens": 116
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.6662384668986003,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5862068965517241,
+          "tokens": 116
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.0121788660685223,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3879310344827586,
+          "tokens": 116
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.6286584854125976,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6379310344827587,
+          "tokens": 116
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 2.7905208587646486,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.2413793103448276,
+          "tokens": 116
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.1700223286946616,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3706896551724138,
+          "tokens": 116
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.766499137878418,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.25862068965517243,
+          "tokens": 116
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.348123486836751,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.3879310344827586,
+          "tokens": 116
+        }
+      }
+    },
+    "S2+S6.seed_a": {
+      "answer_sha256": "cc52f5e3404383661b65c6b6610ba2bcc98f05f3bd6b9b406f426fb59f5ce150",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.4204819202423096,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.030927835051546393,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.8121114571889243,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.020618556701030927,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.3239203294118247,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.899514357248942,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 3.5183300177256265,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.8355724016825357,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.010309278350515464,
+          "tokens": 97
+        },
+        "Oracle": {
+          "byte_nll": 1.5554174582163494,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4948453608247423,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 2.5636566480000815,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.9728420575459797,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.591107447942098,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.225439965724945,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4948453608247423,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.8086785475413003,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.14432989690721648,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 4.648298343022664,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 4.068382978439331,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.08247422680412371,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.4842594464619956,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        }
+      }
+    },
+    "S2+S6.seed_b": {
+      "answer_sha256": "cc52f5e3404383661b65c6b6610ba2bcc98f05f3bd6b9b406f426fb59f5ce150",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.4204819202423096,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.030927835051546393,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.8367443084716797,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.020618556701030927,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.3239203294118247,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.899514357248942,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 3.5183300177256265,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.8355724016825357,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.010309278350515464,
+          "tokens": 97
+        },
+        "Oracle": {
+          "byte_nll": 1.4047382672627766,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4948453608247423,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 2.4759332736333213,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.752300461133321,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.573707342147827,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.2208208441734314,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4948453608247423,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.319987932840983,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.8750010331471763,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 3.551920731862386,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.1802845001220703,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        }
+      }
+    },
+    "S3+S7.seed_a": {
+      "answer_sha256": "6feaae13519bbabed4a54f7354218d272995bfdaaf18984437267255c14a66dd",
+      "scores": {
+        "Base": {
+          "byte_nll": 1.6673571937962581,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4785276073619632,
+          "tokens": 163
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 1.7856014653256065,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5950920245398773,
+          "tokens": 163
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.331425064488461,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5766871165644172,
+          "tokens": 163
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.175287497671027,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.7055214723926381,
+          "tokens": 163
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.3913186725817228,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5705521472392638,
+          "tokens": 163
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1513593071385433,
+          "bytes": 304,
+          "exact_accuracy": 0.09375,
+          "exact_count": 3,
+          "examples": 32,
+          "token_accuracy": 0.7116564417177914,
+          "tokens": 163
+        },
+        "Oracle": {
+          "byte_nll": 1.2571487426757812,
+          "bytes": 304,
+          "exact_accuracy": 0.03125,
+          "exact_count": 1,
+          "examples": 32,
+          "token_accuracy": 0.6993865030674846,
+          "tokens": 163
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.1334697823775441,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6932515337423313,
+          "tokens": 163
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.4245574097884328,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6257668711656442,
+          "tokens": 163
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.1311644503944798,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6748466257668712,
+          "tokens": 163
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1573265477230674,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6871165644171779,
+          "tokens": 163
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.1299437472694798,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.7239263803680982,
+          "tokens": 163
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1093992183082981,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.7239263803680982,
+          "tokens": 163
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.1854743706552606,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6809815950920245,
+          "tokens": 163
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.0533076336509304,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.7423312883435583,
+          "tokens": 163
+        }
+      }
+    },
+    "S3+S7.seed_b": {
+      "answer_sha256": "6feaae13519bbabed4a54f7354218d272995bfdaaf18984437267255c14a66dd",
+      "scores": {
+        "Base": {
+          "byte_nll": 1.6673571937962581,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.4785276073619632,
+          "tokens": 163
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 1.7637527867367393,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5950920245398773,
+          "tokens": 163
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.331425064488461,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5766871165644172,
+          "tokens": 163
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.175287497671027,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.7055214723926381,
+          "tokens": 163
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.3913186725817228,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5705521472392638,
+          "tokens": 163
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1513593071385433,
+          "bytes": 304,
+          "exact_accuracy": 0.09375,
+          "exact_count": 3,
+          "examples": 32,
+          "token_accuracy": 0.7116564417177914,
+          "tokens": 163
+        },
+        "Oracle": {
+          "byte_nll": 1.1674030956469084,
+          "bytes": 304,
+          "exact_accuracy": 0.03125,
+          "exact_count": 1,
+          "examples": 32,
+          "token_accuracy": 0.7361963190184049,
+          "tokens": 163
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.0660932942440635,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6809815950920245,
+          "tokens": 163
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.3389212457757247,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6687116564417178,
+          "tokens": 163
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.060541504307797,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6809815950920245,
+          "tokens": 163
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1317005157470703,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6687116564417178,
+          "tokens": 163
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.2502656233938116,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5398773006134969,
+          "tokens": 163
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.2102000336898,
+          "bytes": 304,
+          "exact_accuracy": 0.03125,
+          "exact_count": 1,
+          "examples": 32,
+          "token_accuracy": 0.5521472392638037,
+          "tokens": 163
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.3137034366005345,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.5153374233128835,
+          "tokens": 163
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.2242947628623562,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "exact_count": 0,
+          "examples": 32,
+          "token_accuracy": 0.6196319018404908,
+          "tokens": 163
+        }
+      }
+    }
+  },
+  "scope": "Paired exploratory lineage scaling. Both teacher and receiver change size.",
+  "score_start_sha256": "814fc3369e8cf606ecde8a2653b5d2a094677090a2c06590cd6af7cd22a8d096",
+  "summary": {
+    "Base": {
+      "byte_nll": 1.9651256439082305,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.2785147671088875
+    },
+    "ConditionalPrefix": {
+      "byte_nll": 2.2307897960482386,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.32962974271513285
+    },
+    "MeanProbe/Ref70M-FiniteSecant-Linear": {
+      "byte_nll": 2.092018273749148,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.2514193795676951
+    },
+    "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+      "byte_nll": 1.8708227699860593,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.2956702721152231
+    },
+    "MeanProbe/Val410M-FiniteSecant-Linear": {
+      "byte_nll": 2.1935675239204464,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.24473099806114906
+    },
+    "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+      "byte_nll": 1.8732304564394746,
+      "exact_accuracy": 0.0234375,
+      "token_accuracy": 0.3351083870025015
+    },
+    "Oracle": {
+      "byte_nll": 1.5659846580416934,
+      "exact_accuracy": 0.0078125,
+      "token_accuracy": 0.5100446355549061
+    },
+    "OwnProbe/Ref70M-FiniteSecant-Linear": {
+      "byte_nll": 1.7232524916118848,
+      "exact_accuracy": 0.01953125,
+      "token_accuracy": 0.4489631972720869
+    },
+    "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+      "byte_nll": 1.6073253362773356,
+      "exact_accuracy": 0.01953125,
+      "token_accuracy": 0.45604639611444675
+    },
+    "OwnProbe/Val410M-FiniteSecant-Linear": {
+      "byte_nll": 1.754550676268145,
+      "exact_accuracy": 0.01953125,
+      "token_accuracy": 0.4492399033627832
+    },
+    "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+      "byte_nll": 1.389222577976105,
+      "exact_accuracy": 0.0078125,
+      "token_accuracy": 0.503685779651443
+    },
+    "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+      "byte_nll": 2.8441855702633245,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.26431211138469723
+    },
+    "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+      "byte_nll": 2.8163678805630905,
+      "exact_accuracy": 0.00390625,
+      "token_accuracy": 0.29557390206294615
+    },
+    "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+      "byte_nll": 3.005727927383026,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.24580054207132093
+    },
+    "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+      "byte_nll": 2.542753589272798,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.31104259038338655
+    }
+  },
+  "units": {
+    "S0+S4": {
+      "byte_nll_gain": {
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "Base": 0.40023698125566765,
+          "ConditionalPrefix": 0.7334656034197129,
+          "MeanProbe/Ref70M-FiniteSecant-Top4Refined": 0.25390570504324783,
+          "Oracle": 0.3399701629366194,
+          "OwnProbe/Ref70M-FiniteSecant-Linear": -0.057952608380998916,
+          "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": 2.2648972783769885
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "Base": 0.38496405737740647,
+          "ConditionalPrefix": 0.7181926795414517,
+          "MeanProbe/Val410M-FiniteSecant-Top4Refined": 0.308934245790754,
+          "Oracle": 0.32469723905835823,
+          "OwnProbe/Val410M-FiniteSecant-Linear": -0.08773926326206771,
+          "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": 1.9913750376020158
+        }
+      },
+      "counts": {
+        "Base": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ConditionalPrefix": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "Oracle": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 5,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 5,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 5,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 2,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 1.798090866633824,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.16494845360824742
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.1313194887978693,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.18556701030927836
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.803079536982945,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.09278350515463918
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.6517595904214042,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.12371134020618557
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.9069693769727434,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.07216494845360824
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7220610550471716,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.14432989690721648
+        },
+        "Oracle": {
+          "byte_nll": 1.7378240483147758,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.2628865979381443
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.3399012769971574,
+          "exact_accuracy": 0.078125,
+          "token_accuracy": 0.3865979381443299
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.3978538853781564,
+          "exact_accuracy": 0.078125,
+          "token_accuracy": 0.35567010309278346
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.3253875459943498,
+          "exact_accuracy": 0.078125,
+          "token_accuracy": 0.39690721649484534
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.4131268092564175,
+          "exact_accuracy": 0.03125,
+          "token_accuracy": 0.3247422680412371
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.926221540996006,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.6627511637551446,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 4.3199035099574505,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.4045018468584334,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.010309278350515464
+        }
+      }
+    },
+    "S1+S5": {
+      "byte_nll_gain": {
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "Base": 0.18743572235107409,
+          "ConditionalPrefix": 0.4055978139241536,
+          "MeanProbe/Ref70M-FiniteSecant-Top4Refined": -0.03040723800659184,
+          "Oracle": 0.04662392934163395,
+          "OwnProbe/Ref70M-FiniteSecant-Linear": 0.14639531771341963,
+          "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": 0.3941341718037923
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "Base": 0.1984530289967854,
+          "ConditionalPrefix": 0.41661512056986494,
+          "MeanProbe/Val410M-FiniteSecant-Top4Refined": 0.007809495925903187,
+          "Oracle": 0.057641235987345274,
+          "OwnProbe/Val410M-FiniteSecant-Linear": 0.23843522071838352,
+          "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": 0.5193197727203365
+        }
+      },
+      "counts": {
+        "Base": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ConditionalPrefix": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "Oracle": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 1.9745725949605306,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.4396551724137931
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.19273468653361,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5172413793103449
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.9096481641133627,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.33620689655172414
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7567296346028647,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.35344827586206895
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.9576520284016927,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.33620689655172414
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7839290618896484,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.47413793103448276
+        },
+        "Oracle": {
+          "byte_nll": 1.8337608019510905,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5646551724137931
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.9335321903228762,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.39224137931034486
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7871368726094565,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.49137931034482757
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.0145547866821287,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.39224137931034486
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.7761195659637452,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5172413793103449
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 2.6960828145345053,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.27586206896551724
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.181271044413249,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.3793103448275862
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.6432674407958983,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.2974137931034483
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.2954393386840817,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.3879310344827586
+        }
+      }
+    },
+    "S2+S6": {
+      "byte_nll_gain": {
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "Base": 0.5579106609026592,
+          "ConditionalPrefix": 0.9618566234906518,
+          "MeanProbe/Ref70M-FiniteSecant-Top4Refined": 1.0369430979092915,
+          "Oracle": -0.3824933966000874,
+          "OwnProbe/Ref70M-FiniteSecant-Linear": 0.657223701477051,
+          "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": 2.3990784287452698
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "Base": 1.1973515152931213,
+          "ConditionalPrefix": 1.601297477881114,
+          "MeanProbe/Val410M-FiniteSecant-Top4Refined": 1.6124419967333474,
+          "Oracle": 0.25694745779037476,
+          "OwnProbe/Val410M-FiniteSecant-Linear": 1.3592769900957746,
+          "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": 2.109141568342845
+        }
+      },
+      "counts": {
+        "Base": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ConditionalPrefix": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "Oracle": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.4204819202423096,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.030927835051546393
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.824427882830302,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.020618556701030927
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.3239203294118247,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.899514357248942,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 3.5183300177256265,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 2.8355724016825357,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.010309278350515464
+        },
+        "Oracle": {
+          "byte_nll": 1.480077862739563,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.4948453608247423
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 2.5197949608167014,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.32989690721649484
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.8625712593396504,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.32989690721649484
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 2.582407395044963,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.32989690721649484
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.2231304049491882,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.4948453608247423
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 3.5643332401911416,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.14948453608247422
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 4.26164968808492,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.16494845360824742
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 3.810151855150859,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.08762886597938144
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 3.332271973292033,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.16494845360824742
+        }
+      }
+    },
+    "S3+S7": {
+      "byte_nll_gain": {
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "Base": 0.28561786601417927,
+          "ConditionalPrefix": 0.39293779824909403,
+          "MeanProbe/Ref70M-FiniteSecant-Top4Refined": -0.20645183011105184,
+          "Oracle": -0.16946340862073406,
+          "OwnProbe/Ref70M-FiniteSecant-Linear": -0.28195778947127503,
+          "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": -0.2219397017830298
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "Base": 0.5228436620611894,
+          "ConditionalPrefix": 0.6301635942961041,
+          "MeanProbe/Val410M-FiniteSecant-Top4Refined": 0.00684577540347453,
+          "Oracle": 0.06776238742627605,
+          "OwnProbe/Val410M-FiniteSecant-Linear": -0.04866055438393024,
+          "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": -0.00571233347842548
+        }
+      },
+      "counts": {
+        "Base": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ConditionalPrefix": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 6,
+          "examples": 64
+        },
+        "Oracle": {
+          "exact_count": 2,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "exact_count": 1,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "exact_count": 0,
+          "examples": 64
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "exact_count": 0,
+          "examples": 64
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 1.6673571937962581,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.4785276073619632
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 1.774677126031173,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5950920245398773
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.331425064488461,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5766871165644172
+        },
+        "MeanProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.175287497671027,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.7055214723926381
+        },
+        "MeanProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.3913186725817228,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5705521472392638
+        },
+        "MeanProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1513593071385433,
+          "exact_accuracy": 0.09375,
+          "token_accuracy": 0.7116564417177914
+        },
+        "Oracle": {
+          "byte_nll": 1.2122759191613448,
+          "exact_accuracy": 0.03125,
+          "token_accuracy": 0.7177914110429447
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.0997815383108038,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6871165644171779
+        },
+        "OwnProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.3817393277820789,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.647239263803681
+        },
+        "OwnProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.0958529773511385,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6779141104294478
+        },
+        "OwnProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1445135317350688,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6779141104294479
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Linear": {
+          "byte_nll": 1.1901046853316457,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6319018404907976
+        },
+        "ShuffledProbe/Ref70M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.159799625999049,
+          "exact_accuracy": 0.015625,
+          "token_accuracy": 0.638036809815951
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Linear": {
+          "byte_nll": 1.2495889036278975,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.598159509202454
+        },
+        "ShuffledProbe/Val410M-FiniteSecant-Top4Refined": {
+          "byte_nll": 1.1388011982566433,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6809815950920246
+        }
+      }
+    }
+  }
+}

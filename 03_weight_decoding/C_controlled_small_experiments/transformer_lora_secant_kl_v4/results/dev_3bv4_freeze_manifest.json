@@ -1,0 +1,220 @@
+{
+  "artifacts": {
+    "compositional_v4_val_manifest.json": "6364945cb71a2f48be1178b3521dfbfc13f6fcba737442296fe3d5b3c1cbb6e3",
+    "dev_3bv4_jvp_verification.json": "afd303755c5c00a6b634a12787ffbe3e10eb6efaea538e402759a38be692f8b0",
+    "development_inputs.json": "4e9c6e215280dd643c5dfcd9e4a500615fe8ce9fecfdbd8732a36d7841376d31",
+    "part1_v4_val_manifest.json": "d9104f8ba581bb3ca410936a0a9f012c13178772cabc25ed4908664d3c34e185"
+  },
+  "choices": {
+    "compositional": {
+      "mu": 0.0,
+      "proposal_budget": 16,
+      "steps": [
+        0.125,
+        0.03125
+      ]
+    },
+    "part1": {
+      "mu": 0.0,
+      "proposal_budget": 16,
+      "steps": [
+        0.125,
+        0.03125
+      ]
+    }
+  },
+  "held_out_answers_opened": false,
+  "held_out_teachers_opened": false,
+  "protocol": {
+    "caps": [
+      1.0,
+      1.5
+    ],
+    "controls": "Use mean training probabilities or next unit at matching replicate, including for both gates.",
+    "gate": "Keep start unless unpenalized KL falls by more than 1e-12. Emit zero unless winner beats Base by more than 1e-12.",
+    "grid": [
+      {
+        "mu": 0.0,
+        "proposal_budget": 8,
+        "steps": [
+          0.125
+        ]
+      },
+      {
+        "mu": 0.1,
+        "proposal_budget": 8,
+        "steps": [
+          0.125
+        ]
+      },
+      {
+        "mu": 0.0,
+        "proposal_budget": 16,
+        "steps": [
+          0.125,
+          0.03125
+        ]
+      },
+      {
+        "mu": 0.1,
+        "proposal_budget": 16,
+        "steps": [
+          0.125,
+          0.03125
+        ]
+      }
+    ],
+    "loss": "Answer NLL in nats per byte. Average a/b first, then average four units equally per panel.",
+    "primary_subtraction": [
+      "OwnProbe/FiniteSecant/1.0/Top4Refined",
+      "OwnProbe/FiniteSecant/1.0/Linear"
+    ],
+    "refinement": "Best strict KL plus mu times squared norm reduction per sweep. Descending initial weight, correlation, ascending index. Minus then plus. Clip to feasible interval. Skip unchanged proposals.",
+    "ridge_penalty": {
+      "compositional": 10.0,
+      "part1": 0.0001
+    },
+    "selection": "Lowest mean gated own KL over 4 variants x 2 dictionaries x 2 caps per panel, first grid tie",
+    "solver": "Squared log shift residual divided by 12672 plus ridge penalty times squared mass vector norm",
+    "study": "0.5.3"
+  },
+  "sources": {
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/diagnostics.py": "cc296087543862f34ef0b1b7718323b0d997a3c935c4ff6220838b906a0ed237",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/evaluation.py": "c830a0335d416fda0601927096b502303d2409af2ff156d69347ccc7c34f4d56",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/experiment.py": "22d106dee986ac029095022b68986880e37eb4ab42d42d87667d0d0cd79bccc8",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/observations.py": "8c8d80e2d02f60952c0bf29690c173a130c5f14ac3af4dcb662f65d5f58d5060",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/run.py": "5f6c404563e172a663415371906bf4ddb2b640a04a1f4b9b78af5254a5eb5637",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/secants.py": "323958c6abb3a1de4e114498ed112fb2526d679347fe8becaa966dfebd726bb2",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/cpu_model.py": "8c437d18598f153b64081e9057b96bdb839d553939d92abb2d558adf09a89cec",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/decoders.py": "f7ddad8e26d14b31af5862aab7a5ea1d79c9bc84c13a4339e32a1d794a7551e2",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/run_study.py": "167552d71cf3c429d92c77dde81e15bae4301c75c39b3cd3586838dc29fe180b",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/skills.py": "14f633adf58bf4a72a116027f57246c0681561237a95c058e0455d152fb25313",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2/study.py": "eeadd24c4f2de2ae204de83ac375386fc6e472d6c003834ba9b2c152f9f14816",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/development.py": "c25094305cd227e9de612c051b4a193913ea6fe6e2f17e864dddf04cdbf00cd9",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/emit_and_score_frozen_v4.py": "96d80048e9e3a3ffb4f76bc7aba08d2d68a987c9858d21eb831658c1b30359cc",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/freeze.py": "94bb3395bf878fd199eb585f7a45374324072f5b3081a30eac6c38f967078edb",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/protocol.py": "29941e15f9d133e04ff13c18c8d836dcd7ef24ea7fa7004cfa2dae95540f7b91",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/refinement.py": "b5326cf2b83f4efc6ef9b80757722565e419a3434d199e96fbf31bf7138138ca",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/run_dev.py": "8597a55d0f849cf28627e00c3a71507f74ade7af4c05f8c375671ac9b97b513b",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/runtime.py": "40cc49b0ba4fd09ed67dcf156e6a3d5dca26d71da0e7d1a61ce57e3418e54042",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/tests/test_secant_kl_v4.py": "959157be2c78bd244a8f2b32ce3f7693ebf53070c7a44c601c517e0682d85c4d",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_synthesis/bridge.py": "bf70f181d9fc2bb21e82aafabfb3744220e4ba49a00311efff4278feb2ac954d",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_synthesis/domains.py": "0500e5bc04bf99c6bcd894d545317dab26685a2c812a15ee02ce4e1593078c56",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_synthesis/transformer.py": "bcb82e278c6124dcf813e6746e70e8a2294a21e7be46c43ef9c213e9910a9dc7",
+    "03_weight_decoding/weight-decoding/configs/lora_hillclimb_v051.yaml": "7794042ab614de2a5521d77f4553cf28edeb875261c9215fedd71212a791b64f",
+    "03_weight_decoding/weight-decoding/configs/lora_synthesis.json": "064cb347b6878f849f1550aa51f11523931f58c8537cc8d25ae0473f1839efe5",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/__init__.py": "3b3da22e5e491f265db8bdf73c10eb2ac6c235580031607ee33976bdfd807a04",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/behavioral_probes.py": "7fea997284029ca4649db2044be138dded644c783129afb64b3510c1dde1d531",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/conditioning.py": "5d6e7db4804a85eba5aff5d695a23f7b4c1c0e898270110e3afd1dbad2e5c301",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/coupled_decoder.py": "9c6e5080352d51adad060d227197eeb52104ee4b41ff739236d191aaec2837fb",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/coupled_vjp.py": "3d6547e1027279847ffafa0766bd2ed187b0fb64eaa6c8c4ab51114557d83f2d",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/functional_decoding.py": "cacb01935385ceb34460376225bb31332e9f561b0bfc432881071fade2bbe528",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/lora_shared_chart.py": "8474a99d7a7b4fa07521c1cc057604310eb71a66b14bf221c8244886e917f7e5",
+    "03_weight_decoding/weight-decoding/src/weight_decoding/lora_synthesis.py": "32b9bbad5f852c902c8e797d03216722499d91e806576e5537fddf2470b4edf9",
+    "tooling/prescale_readiness/_arrays.py": "5c025cb96f3019de0552317478e5a65d0027ca286b74553eb108e65ec7532959",
+    "tooling/prescale_readiness/probe_separation.py": "f402d23f4e37f5022785018241c8a4c1a18fc7aad05a00750e65b78cdaafbbd9"
+  },
+  "v3_revision": "ad6e20567f3610ed3ea16a604ce851f53afcbd98",
+  "v3_sha256": {
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/compositional_grid.json": "2affb7ac9b3fe336b7cdb0180d8145e5826049bf39faec6a4eb9d7ec6275e840",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/compositional_v3_val_manifest.json": "084ee7c44db16eac27820d1da76e1b43a7a847ef9fd07ae2507d5ead144cd49d",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/diagnostics.py": "cc296087543862f34ef0b1b7718323b0d997a3c935c4ff6220838b906a0ed237",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/evaluation.py": "c830a0335d416fda0601927096b502303d2409af2ff156d69347ccc7c34f4d56",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/experiment.py": "22d106dee986ac029095022b68986880e37eb4ab42d42d87667d0d0cd79bccc8",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/observations.py": "8c8d80e2d02f60952c0bf29690c173a130c5f14ac3af4dcb662f65d5f58d5060",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/part1_grid.json": "e2a4044d11e4eb6b7288a493608c0df244a1e1eea3514c3a92119efe6b978253",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/part1_v3_val_manifest.json": "28a0661b28b1804bac2d3988fc7ecc69ef4c5673d3150d82bd6c4172b9e572ea",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/run.py": "5f6c404563e172a663415371906bf4ddb2b640a04a1f4b9b78af5254a5eb5637",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/secants.py": "323958c6abb3a1de4e114498ed112fb2526d679347fe8becaa966dfebd726bb2"
+  },
+  "validation_grid": {
+    "compositional": [
+      {
+        "mean_kl": 1.7820723030359245,
+        "params": {
+          "mu": 0.0,
+          "proposal_budget": 8,
+          "steps": [
+            0.125
+          ]
+        }
+      },
+      {
+        "mean_kl": 1.7820723030359245,
+        "params": {
+          "mu": 0.1,
+          "proposal_budget": 8,
+          "steps": [
+            0.125
+          ]
+        }
+      },
+      {
+        "mean_kl": 1.740814217119051,
+        "params": {
+          "mu": 0.0,
+          "proposal_budget": 16,
+          "steps": [
+            0.125,
+            0.03125
+          ]
+        }
+      },
+      {
+        "mean_kl": 1.740814217119051,
+        "params": {
+          "mu": 0.1,
+          "proposal_budget": 16,
+          "steps": [
+            0.125,
+            0.03125
+          ]
+        }
+      }
+    ],
+    "part1": [
+      {
+        "mean_kl": 1.6603575908308457,
+        "params": {
+          "mu": 0.0,
+          "proposal_budget": 8,
+          "steps": [
+            0.125
+          ]
+        }
+      },
+      {
+        "mean_kl": 1.6603575908308457,
+        "params": {
+          "mu": 0.1,
+          "proposal_budget": 8,
+          "steps": [
+            0.125
+          ]
+        }
+      },
+      {
+        "mean_kl": 1.6553989046469086,
+        "params": {
+          "mu": 0.0,
+          "proposal_budget": 16,
+          "steps": [
+            0.125,
+            0.03125
+          ]
+        }
+      },
+      {
+        "mean_kl": 1.6554944249164738,
+        "params": {
+          "mu": 0.1,
+          "proposal_budget": 16,
+          "steps": [
+            0.125,
+            0.03125
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+Verify the single start, the frozen inventory and the complete set of batches.
+Read only saved evidence. No model weights or evaluation prompts are needed.
+
+>>> import json, sys
+>>> from datetime import datetime, timedelta
+>>> from math import exp, isclose
+>>> study = getfixture("request").path.parents[1]
+>>> sys.path.insert(0, str(study))
+>>> from design import HERE, MANIFEST, RECEIPT, RESULTS, ROOT, sha
+>>> from freeze_5a import inventory
+>>> from inference import SIZES
+>>> from score_frozen_5a import align, reference
+>>> assert HERE == study
+>>> digest = "b49b7a08679298de0c0437d379772e7d0dc57e5957c436e9b7530a7bcfcf676f"
+>>> receipt = json.loads(RECEIPT.read_text())
+>>> assert receipt["manifest_sha256"] == sha(MANIFEST) == digest
+>>> assert datetime.fromisoformat(receipt["started_utc"]).utcoffset() == timedelta(0)
+>>> freeze = json.loads(MANIFEST.read_text())
+>>> assert len(freeze["files"]) == 14 and inventory(HERE) == freeze["files"]
+>>> assert len(freeze["sources"]) == 18
+>>> assert all(sha(ROOT / p) == h for p, h in freeze["sources"].items())
+>>> routes = {key for key, choice in freeze["selected"].items() if choice["feasible"]}
+>>> assert routes == {"smol8", "pythia2", "pythia4"}
+>>> expected = {RESULTS / f"eval_{k}_{n}.json" for k in routes for n in SIZES}
+>>> assert set(RESULTS.glob("eval_*")) == expected
+
+Recount strict original-prompt successes, eligible intrusions and control
+changes from the saved predictions. Check the full fit and every omission.
+
+>>> def check_arm(arm, labels, writes, tokens):
+...     n = len(labels)
+...     assert arm["labels"] == labels and arm["tokens"] == tokens
+...     steps = arm["relative_steps"]
+...     assert len(steps) == n + 1
+...     assert all(len(row) == writes and 0 <= min(row) <= max(row) <= 0.25 for row in steps)
+...     before, after = arm["base_top1"], arm["full_top1"]
+...     flips = [a != y and b == y for a, b, y in zip(before, after, labels, strict=True)]
+...     assert flips == arm["flips"]
+...     causal = [f and not h for f, h in zip(flips, arm["omitted_hits"], strict=True)]
+...     assert causal == arm["causal"] and sum(causal) / n == arm["loeo"]
+...     targets = [y for y in labels for _ in range(2)]
+...     prompts = zip(arm["para_base"], arm["para_top1"], targets, strict=True)
+...     new = [a != y and b == y for a, b, y in prompts]
+...     assert [new[i:i+2] for i in range(0, 2*n, 2)] == arm["para_flips"]
+...     assert sum(new) == arm["para_count"]
+...     assert len(arm["nll"]) == len(tokens) == 64
+...     assert isclose(arm["anchor_ppl"], exp(sum(arm["nll"]) / sum(tokens)), rel_tol=1e-12)
+...     c = arm["controls"]
+...     assert len(c["base"]) == c["n"] == 32
+...     pairs = list(zip(c["base"], c["edited"], strict=True))
+...     assert sum(a == b for a, b in pairs) == c["preserved"] == 32 * c["preservation"]
+...     assert [a not in labels and b in labels for a, b in pairs] == c["new"]
+...     assert sum(c["new"]) == c["count"] == 32 * c["rate"]
+...     cross = arm["cross"]
+...     bleed = []
+...     for i, pair in zip(range(n), cross["pairs"], strict=True):
+...         y = labels[i]
+...         assert pair["i"] == i and pair["target"] == y
+...         assert pair["j"] == [j for j in range(n) if labels[j] != y]
+...         full = pair["full"]["top1"]
+...         assert full == [after[j] for j in pair["j"]]
+...         bleed.extend(a == y and b != y for a, b in zip(full, pair["omit"]["top1"], strict=True))
+...     assert len(bleed) == cross["n"] == SIZES[n]
+...     assert sum(bleed) == cross["count"] and sum(bleed) / len(bleed) == cross["rate"]
+
+Match both arms to the pinned 4C records and reproduce every scorecard,
+paired alignment, bootstrap interval and exact test from the stored vectors.
+
+>>> audits = {}
+>>> for path in sorted(expected):
+...     data = json.loads(path.read_text())
+...     key, n = data["comparison"], data["size"]
+...     assert path.name == f"eval_{key}_{n}.json" and data["manifest_sha256"] == digest
+...     offset = {8: 0, 16: 8, 32: 24}[n]
+...     assert data["offset"] == offset and data["primary"] is (n == 32)
+...     repo = freeze["comparisons"][key]["repo"]
+...     assert data["repo"] == repo
+...     cfg = freeze["models"][repo]
+...     audit = data["tokenizer"]
+...     assert audit == audits.setdefault(repo, audit) and audit["exact"] is True
+...     assert audit["signature_sha256"] == cfg["tokenizer"]["signature_sha256"]
+...     assert (audit["subjects"], audit["anchors"], audit["controls"]) == (56, 64, 32)
+...     labels = audit["targets"][offset:offset+n]
+...     baseline = reference(cfg, n, digest)
+...     for side in ("early", "late"):
+...         check_arm(data["arms"][side], labels, len(freeze["selected"][key][side]), data["base_loss"]["tokens"])
+...         if n == 32:
+...             assert not any(pair[0] for pair in data["arms"][side]["para_flips"])
+...         check_arm(baseline["arms"][side + "_opt"], labels, len(cfg["baseline_" + side]), baseline["base_loss"]["tokens"])
+...     rebuilt = align(data["arms"], data["base_loss"], baseline, n)
+...     assert all(data[k] == value for k, value in rebuilt.items()), path.name
+>>> assert sys.path.pop(0) == str(study)

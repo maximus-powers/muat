@@ -1,0 +1,6 @@
+# Keep the three development records visible despite the root output rule.
+!results/
+results/*
+!results/dev_4c_sensitivity_profile.json
+!results/dev_4c_grid_results.json
+!results/dev_4c_freeze_manifest.json

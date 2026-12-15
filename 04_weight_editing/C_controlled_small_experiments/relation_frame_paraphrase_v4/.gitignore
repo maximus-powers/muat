@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+!results/
+results/*
+!results/dev_4d_*.json
+!results/unseal_4d_start_receipt.json
+!results/eval_*.json
