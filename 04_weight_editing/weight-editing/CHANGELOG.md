@@ -15,3 +15,10 @@ Woodbury inverse diagnostics for sequential edits.
 ## 0.1.0
 
 First standalone packaging of existing research methods. Study revisions and results are recorded in the corresponding experiment changelogs.
+
+## 0.5.0
+
+Add prefix-averaged editing keys, token-normalized covariance damping,
+relative weight caps and residuals computed from the realized weights.
+Add reciprocal soft ridge protection after TIES sign election and a
+norm-matched scalar control. Include the paired follow-up configuration.
