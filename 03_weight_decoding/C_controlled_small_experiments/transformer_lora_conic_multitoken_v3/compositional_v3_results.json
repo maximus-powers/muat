@@ -1,0 +1,3161 @@
+{
+  "contrasts": {
+    "CheckedLogitRidge minus Base": {
+      "byte_nll": 0.5916006412273065,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.03819913951221214
+    },
+    "ConditionalPrefix minus Base": {
+      "byte_nll": -0.09154805762128426,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.07732674382086674
+    },
+    "MeanProbe minus Base": {
+      "byte_nll": 0.0,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.0
+    },
+    "MultiToken-6Step-TrainSupport/MassCap1 minus Base": {
+      "byte_nll": 0.13560976308390016,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.11817599161648701
+    },
+    "MultiToken-6Step-TrainSupport/MassCapGt1 minus Base": {
+      "byte_nll": 0.1366489669284725,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.11817599161648701
+    },
+    "Pos0-BaseTop32/MassCap1 minus Base": {
+      "byte_nll": 0.13661071015778636,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.060274492441970765
+    },
+    "Pos0-BaseTop32/MassCapGt1 minus Base": {
+      "byte_nll": 0.19451984120789623,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.05260578078552906
+    },
+    "ProjectedBank minus Base": {
+      "byte_nll": 0.07982647716999047,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.049013508709562746
+    },
+    "ShuffledProbe minus Base": {
+      "byte_nll": 1.6485538680451857,
+      "exact_accuracy": 0.0,
+      "token_accuracy": -0.019475201681936852
+    },
+    "cap_at_multi": {
+      "byte_nll": 0.001039203844572345,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.0
+    },
+    "cap_at_pos0": {
+      "byte_nll": 0.05790913105010986,
+      "exact_accuracy": 0.0,
+      "token_accuracy": -0.007668711656441701
+    },
+    "interaction": {
+      "byte_nll": -0.05686992720553752,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.007668711656441701
+    },
+    "row_at_relaxed": {
+      "byte_nll": -0.05787087427942372,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.06557021083095793
+    },
+    "row_at_unit": {
+      "byte_nll": -0.0010009470738862047,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.05790149917451624
+    }
+  },
+  "emission_commit": "fd569513aea472c2b075b0678e83f866425c9f4c",
+  "emissions_sha256": "6880995052b920858b668846885bad656f8714cdf87bd5c4155ecadbd57a0af6",
+  "mass": {
+    "MeanProbe": {
+      "abstained": 1,
+      "cap_active": 0,
+      "fraction_mass_gt_1": 0,
+      "gated_mass": 0.0,
+      "raw_mass": 1.264708100695373
+    },
+    "MultiToken-6Step-TrainSupport/MassCap1": {
+      "abstained": 0.125,
+      "cap_active": 0.125,
+      "fraction_mass_gt_1": 0,
+      "gated_mass": 0.5980067759585462,
+      "raw_mass": 0.6846971755087697
+    },
+    "MultiToken-6Step-TrainSupport/MassCapGt1": {
+      "abstained": 0.125,
+      "cap_active": 0,
+      "fraction_mass_gt_1": 0.125,
+      "gated_mass": 0.5989686321485489,
+      "raw_mass": 0.6856590316987723
+    },
+    "Pos0-BaseTop32/MassCap1": {
+      "abstained": 0.375,
+      "cap_active": 0.25,
+      "fraction_mass_gt_1": 0,
+      "gated_mass": 0.46935083370600084,
+      "raw_mass": 0.7719207836358444
+    },
+    "Pos0-BaseTop32/MassCapGt1": {
+      "abstained": 0.375,
+      "cap_active": 0,
+      "fraction_mass_gt_1": 0.125,
+      "gated_mass": 0.4906655805392727,
+      "raw_mass": 0.7958016249350559
+    },
+    "ShuffledProbe": {
+      "abstained": 0.125,
+      "cap_active": 0,
+      "fraction_mass_gt_1": 0.125,
+      "gated_mass": 0.5989686321485489,
+      "raw_mass": 0.6856590316987723
+    }
+  },
+  "rows": {
+    "S0+S4.seed_a": {
+      "answer_sha256": "95df0dfed6a10cea8326a3ce62a21a214fc029484f68aab5f0bbfdee414b1519",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": true,
+          "base_kl": 0.7071776215906169,
+          "candidate_kl": 0.7353975851025347,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 0.7071776215906169,
+          "raw_mass": 0.6935231964017878,
+          "raw_weights": [
+            0.03369800957574495,
+            0.0,
+            0.0,
+            0.17136331318100564,
+            0.15707707213036104,
+            0.0,
+            0.0,
+            0.06299228877732195,
+            0.06745668546962386,
+            0.13348875999424545,
+            0.0,
+            0.04467824142728384,
+            0.022768825846201157,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": true,
+          "base_kl": 0.7071776215906169,
+          "candidate_kl": 0.7353975851025347,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 0.7071776215906169,
+          "raw_mass": 0.6935231964017878,
+          "raw_weights": [
+            0.03369800957574495,
+            0.0,
+            0.0,
+            0.17136331318100564,
+            0.15707707213036104,
+            0.0,
+            0.0,
+            0.06299228877732195,
+            0.06745668546962386,
+            0.13348875999424545,
+            0.0,
+            0.04467824142728384,
+            0.022768825846201157,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": false,
+          "base_kl": 0.5465430572961927,
+          "candidate_kl": 0.016022841319910566,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.7458633302255102,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "b5ee6d3b843e78f714852fe00c08b1f4b9b09f714b3f7da67fb0d5e4ade842c7",
+          "penalty": 0.0001,
+          "probe_kl": 0.016022841319910566,
+          "raw_mass": 0.7458633302255102,
+          "raw_weights": [
+            0.03018617581739713,
+            0.051500439131646376,
+            0.0,
+            0.0,
+            0.1335605623020435,
+            0.0,
+            0.0,
+            0.1845250649628099,
+            0.08003511217151858,
+            0.06380080920410133,
+            0.0,
+            0.0,
+            0.046805324735995475,
+            0.15544984189999803,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 0.5465430572961927,
+          "candidate_kl": 0.016022841319910566,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.7458633302255102,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "b5ee6d3b843e78f714852fe00c08b1f4b9b09f714b3f7da67fb0d5e4ade842c7",
+          "penalty": 0.0001,
+          "probe_kl": 0.016022841319910566,
+          "raw_mass": 0.7458633302255102,
+          "raw_weights": [
+            0.03018617581739713,
+            0.051500439131646376,
+            0.0,
+            0.0,
+            0.1335605623020435,
+            0.0,
+            0.0,
+            0.1845250649628099,
+            0.08003511217151858,
+            0.06380080920410133,
+            0.0,
+            0.0,
+            0.046805324735995475,
+            0.15544984189999803,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 3.0456273344235565,
+          "candidate_kl": 1.3800596254739368,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.9241816838418968,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "21a29b2fd134352278c6201dc299ba7b309a71c4a5f95f8294db13e4f2789f50",
+          "penalty": 10.0,
+          "probe_kl": 1.3800596254739368,
+          "raw_mass": 0.9241816838418968,
+          "raw_weights": [
+            0.10127055145609397,
+            0.17707308681090034,
+            0.0,
+            0.007771949828897973,
+            0.0,
+            0.3812691257198248,
+            0.0,
+            0.10285322234858561,
+            0.03981934730698332,
+            0.11412440037061082,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 5.767750331333706,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.77502863747733,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.31958762886597936,
+          "tokens": 97
+        },
+        "MeanProbe": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 3.8692851747785295,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.020618556701030927,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 3.8692851747785295,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.020618556701030927,
+          "tokens": 97
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "ShuffledProbe": {
+          "byte_nll": 7.397322246006557,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        }
+      }
+    },
+    "S0+S4.seed_b": {
+      "answer_sha256": "95df0dfed6a10cea8326a3ce62a21a214fc029484f68aab5f0bbfdee414b1519",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 0.6860234298044245,
+          "candidate_kl": 0.481738098860571,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.47421638339374916,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "697fe4450033faa2fd6ad32208b24062ab016324fc277e4ef14c95d503572dcb",
+          "penalty": 10.0,
+          "probe_kl": 0.481738098860571,
+          "raw_mass": 0.47421638339374916,
+          "raw_weights": [
+            0.034373474883696215,
+            0.04983040461347637,
+            0.0,
+            0.07202007623441306,
+            0.16371560171877417,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.03574451282546602,
+            0.0,
+            0.11853231311792331,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 0.6860234298044245,
+          "candidate_kl": 0.481738098860571,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.47421638339374916,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "697fe4450033faa2fd6ad32208b24062ab016324fc277e4ef14c95d503572dcb",
+          "penalty": 10.0,
+          "probe_kl": 0.481738098860571,
+          "raw_mass": 0.47421638339374916,
+          "raw_weights": [
+            0.034373474883696215,
+            0.04983040461347637,
+            0.0,
+            0.07202007623441306,
+            0.16371560171877417,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.03574451282546602,
+            0.0,
+            0.11853231311792331,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": false,
+          "base_kl": 0.5524702320470992,
+          "candidate_kl": 0.053720023064218074,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.5348167669873852,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "0bb9ffa0ea5790097ec6b16939c26e1977ba17232406411991fa79506a9d6632",
+          "penalty": 0.0001,
+          "probe_kl": 0.053720023064218074,
+          "raw_mass": 0.5348167669873852,
+          "raw_weights": [
+            0.0014804091535611033,
+            0.0834423628998261,
+            0.0,
+            0.0,
+            0.07823299193976975,
+            0.0,
+            0.0,
+            0.18361015878944362,
+            0.0,
+            0.0154797758600349,
+            0.0,
+            0.0014704498938015351,
+            0.10913405321587738,
+            0.06196656523507093,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 0.5524702320470992,
+          "candidate_kl": 0.053720023064218074,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.5348167669873852,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "0bb9ffa0ea5790097ec6b16939c26e1977ba17232406411991fa79506a9d6632",
+          "penalty": 0.0001,
+          "probe_kl": 0.053720023064218074,
+          "raw_mass": 0.5348167669873852,
+          "raw_weights": [
+            0.0014804091535611033,
+            0.0834423628998261,
+            0.0,
+            0.0,
+            0.07823299193976975,
+            0.0,
+            0.0,
+            0.18361015878944362,
+            0.0,
+            0.0154797758600349,
+            0.0,
+            0.0014704498938015351,
+            0.10913405321587738,
+            0.06196656523507093,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 3.312619086803507,
+          "candidate_kl": 1.4112444809815463,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.764873094732073,
+          "kkt_residual": 2.842170943040401e-14,
+          "operator_sha256": "c38707ae33c64309184dfd0372c0d85f7c530cf0890d8f6057b9e4843fd81276",
+          "penalty": 10.0,
+          "probe_kl": 1.4112444809815463,
+          "raw_mass": 0.764873094732073,
+          "raw_weights": [
+            0.03443946120929975,
+            0.3755446695932402,
+            0.0,
+            0.021896382908587076,
+            0.0,
+            0.31378849962790023,
+            0.0,
+            0.019204081393045698,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 4.686529363904681,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.7526634761265347,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.31958762886597936,
+          "tokens": 97
+        },
+        "MeanProbe": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.666977882385254,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.14432989690721648,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.666977882385254,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.14432989690721648,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 3.2707486152648926,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 3.2707486152648926,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.89482695715768,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "ShuffledProbe": {
+          "byte_nll": 7.420955113002232,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        }
+      }
+    },
+    "S1+S5.seed_a": {
+      "answer_sha256": "2cf637ac6a61e714986f22d5ba55c44edbaf76ab668bbc6e2d33bc0f96ef3de6",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 3.0456273344235565,
+          "candidate_kl": 1.3800596254739368,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.9241816838418968,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "21a29b2fd134352278c6201dc299ba7b309a71c4a5f95f8294db13e4f2789f50",
+          "penalty": 10.0,
+          "probe_kl": 1.3800596254739368,
+          "raw_mass": 0.9241816838418968,
+          "raw_weights": [
+            0.10127055145609397,
+            0.17707308681090034,
+            0.0,
+            0.007771949828897973,
+            0.0,
+            0.3812691257198248,
+            0.0,
+            0.10285322234858561,
+            0.03981934730698332,
+            0.11412440037061082,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 3.0456273344235565,
+          "candidate_kl": 1.3800596254739368,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.9241816838418968,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "21a29b2fd134352278c6201dc299ba7b309a71c4a5f95f8294db13e4f2789f50",
+          "penalty": 10.0,
+          "probe_kl": 1.3800596254739368,
+          "raw_mass": 0.9241816838418968,
+          "raw_weights": [
+            0.10127055145609397,
+            0.17707308681090034,
+            0.0,
+            0.007771949828897973,
+            0.0,
+            0.3812691257198248,
+            0.0,
+            0.10285322234858561,
+            0.03981934730698332,
+            0.11412440037061082,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": true,
+          "base_kl": 0.5475054779209778,
+          "candidate_kl": 1.0217295293240194,
+          "cap": 1.0,
+          "cap_active": true,
+          "cap_dual": 0.28449293265830083,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 9.431344594190705e-14,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 0.0001,
+          "probe_kl": 0.5475054779209778,
+          "raw_mass": 1.0,
+          "raw_weights": [
+            0.05303862062894579,
+            0.5185221553440369,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.07717925098851423,
+            0.0,
+            0.0,
+            0.0,
+            0.35125997303850304,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": true,
+          "base_kl": 0.5475054779209778,
+          "candidate_kl": 0.8906251683031134,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 0.0,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 0.0001,
+          "probe_kl": 0.5475054779209778,
+          "raw_mass": 1.020528755727517,
+          "raw_weights": [
+            0.04945145151812473,
+            0.5112329168421633,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.08666756313577806,
+            0.0,
+            0.0,
+            0.0,
+            0.3731768242314508,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 2.8281897510478533,
+          "candidate_kl": 2.173800181016757,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.4210522853571802,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "1265552d9aaa5635222778ecd1c129e961f7afeed62c73290da102ac3842b0fb",
+          "penalty": 10.0,
+          "probe_kl": 2.173800181016757,
+          "raw_mass": 0.4210522853571802,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.1715683071664675,
+            0.04961480080988149,
+            0.0,
+            0.09464572561399194,
+            0.029839338814382912,
+            0.0,
+            0.07538411295245633,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 3.144088554382324,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3017241379310345,
+          "tokens": 116
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.5875925699869793,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.22413793103448276,
+          "tokens": 116
+        },
+        "MeanProbe": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 4.332098960876465,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3706896551724138,
+          "tokens": 116
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 4.332098960876465,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3706896551724138,
+          "tokens": 116
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "ProjectedBank": {
+          "byte_nll": 4.360131200154623,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09482758620689655,
+          "tokens": 116
+        },
+        "ShuffledProbe": {
+          "byte_nll": 2.6166621526082356,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.27586206896551724,
+          "tokens": 116
+        }
+      }
+    },
+    "S1+S5.seed_b": {
+      "answer_sha256": "2cf637ac6a61e714986f22d5ba55c44edbaf76ab668bbc6e2d33bc0f96ef3de6",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 3.312619086803507,
+          "candidate_kl": 1.4112444809815463,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.764873094732073,
+          "kkt_residual": 2.842170943040401e-14,
+          "operator_sha256": "c38707ae33c64309184dfd0372c0d85f7c530cf0890d8f6057b9e4843fd81276",
+          "penalty": 10.0,
+          "probe_kl": 1.4112444809815463,
+          "raw_mass": 0.764873094732073,
+          "raw_weights": [
+            0.03443946120929975,
+            0.3755446695932402,
+            0.0,
+            0.021896382908587076,
+            0.0,
+            0.31378849962790023,
+            0.0,
+            0.019204081393045698,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 3.312619086803507,
+          "candidate_kl": 1.4112444809815463,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.764873094732073,
+          "kkt_residual": 2.842170943040401e-14,
+          "operator_sha256": "c38707ae33c64309184dfd0372c0d85f7c530cf0890d8f6057b9e4843fd81276",
+          "penalty": 10.0,
+          "probe_kl": 1.4112444809815463,
+          "raw_mass": 0.764873094732073,
+          "raw_weights": [
+            0.03443946120929975,
+            0.3755446695932402,
+            0.0,
+            0.021896382908587076,
+            0.0,
+            0.31378849962790023,
+            0.0,
+            0.019204081393045698,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": true,
+          "base_kl": 0.9719000315872115,
+          "candidate_kl": 1.5509805203119496,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 0.0001,
+          "probe_kl": 0.9719000315872115,
+          "raw_mass": 0.9324074819056284,
+          "raw_weights": [
+            0.09220134294333095,
+            0.6095262856239506,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.08586418993369363,
+            0.0,
+            0.0,
+            0.0467500755966996,
+            0.09806558780795367,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": true,
+          "base_kl": 0.9719000315872115,
+          "candidate_kl": 1.5509805203119496,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 0.0001,
+          "probe_kl": 0.9719000315872115,
+          "raw_mass": 0.9324074819056284,
+          "raw_weights": [
+            0.09220134294333095,
+            0.6095262856239506,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.08586418993369363,
+            0.0,
+            0.0,
+            0.0467500755966996,
+            0.09806558780795367,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 2.9614634270271587,
+          "candidate_kl": 2.458333600038365,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.3839562422373455,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "ee6a61e78a00f2442f566d4d715e5446878e88a74cd3cca8ac68b9997ac4e707",
+          "penalty": 10.0,
+          "probe_kl": 2.458333600038365,
+          "raw_mass": 0.3839562422373455,
+          "raw_weights": [
+            0.0,
+            0.011565220541573272,
+            0.0900941676416083,
+            0.09278640864218762,
+            0.0,
+            0.0,
+            0.14456243369680818,
+            0.04138583532035713,
+            0.0,
+            0.0,
+            0.0035621763948109836,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 2.6881023406982423,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.27586206896551724,
+          "tokens": 116
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.660829480489095,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.21551724137931033,
+          "tokens": 116
+        },
+        "MeanProbe": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 4.3636932373046875,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.2672413793103448,
+          "tokens": 116
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 4.3636932373046875,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.2672413793103448,
+          "tokens": 116
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 2.7123641967773438,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.20689655172413793,
+          "tokens": 116
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.2772195816040037,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.4224137931034483,
+          "tokens": 116
+        },
+        "ShuffledProbe": {
+          "byte_nll": 2.748820940653483,
+          "bytes": 240,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.2413793103448276,
+          "tokens": 116
+        }
+      }
+    },
+    "S2+S6.seed_a": {
+      "answer_sha256": "cc52f5e3404383661b65c6b6610ba2bcc98f05f3bd6b9b406f426fb59f5ce150",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 2.8281897510478533,
+          "candidate_kl": 2.173800181016757,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.4210522853571802,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "1265552d9aaa5635222778ecd1c129e961f7afeed62c73290da102ac3842b0fb",
+          "penalty": 10.0,
+          "probe_kl": 2.173800181016757,
+          "raw_mass": 0.4210522853571802,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.1715683071664675,
+            0.04961480080988149,
+            0.0,
+            0.09464572561399194,
+            0.029839338814382912,
+            0.0,
+            0.07538411295245633,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 2.8281897510478533,
+          "candidate_kl": 2.173800181016757,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.4210522853571802,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "1265552d9aaa5635222778ecd1c129e961f7afeed62c73290da102ac3842b0fb",
+          "penalty": 10.0,
+          "probe_kl": 2.173800181016757,
+          "raw_mass": 0.4210522853571802,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.1715683071664675,
+            0.04961480080988149,
+            0.0,
+            0.09464572561399194,
+            0.029839338814382912,
+            0.0,
+            0.07538411295245633,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": true,
+          "base_kl": 0.5304534857474212,
+          "candidate_kl": 0.8131044553902658,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 0.0001,
+          "probe_kl": 0.5304534857474212,
+          "raw_mass": 0.4881521175331202,
+          "raw_weights": [
+            0.014388423978425961,
+            0.0,
+            0.16824089868145342,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.057221824127186266,
+            0.0,
+            0.07558308703675481,
+            0.1050906691609654,
+            0.0,
+            0.0,
+            0.06762721454833434,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": true,
+          "base_kl": 0.5304534857474212,
+          "candidate_kl": 0.8131044553902658,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 0.0001,
+          "probe_kl": 0.5304534857474212,
+          "raw_mass": 0.4881521175331202,
+          "raw_weights": [
+            0.014388423978425961,
+            0.0,
+            0.16824089868145342,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.057221824127186266,
+            0.0,
+            0.07558308703675481,
+            0.1050906691609654,
+            0.0,
+            0.0,
+            0.06762721454833434,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 0.8547183645789546,
+          "candidate_kl": 0.746397401308509,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": true,
+          "gated_mass": 1.007694849520021,
+          "kkt_residual": 9.094947017729282e-13,
+          "operator_sha256": "2a154008038d2c5e2895d11e5fd1b3b8d5df6da5fb6edae573c4830007256758",
+          "penalty": 10.0,
+          "probe_kl": 0.746397401308509,
+          "raw_mass": 1.007694849520021,
+          "raw_weights": [
+            0.07523474727093188,
+            0.0,
+            0.0,
+            0.10759246752156208,
+            0.0,
+            0.17952221865115214,
+            0.0,
+            0.07847943950979058,
+            0.0,
+            0.0,
+            0.20234333294321696,
+            0.0751098734344417,
+            0.16428541570793553,
+            0.09138620445906159,
+            0.03374115002192869,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 3.0554951826731362,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.15463917525773196,
+          "tokens": 97
+        },
+        "MeanProbe": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.6534191370010376,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.1134020618556701,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.6534191370010376,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.1134020618556701,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.8462654749552407,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.14432989690721648,
+          "tokens": 97
+        },
+        "ShuffledProbe": {
+          "byte_nll": 6.087987899780273,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 97
+        }
+      }
+    },
+    "S2+S6.seed_b": {
+      "answer_sha256": "cc52f5e3404383661b65c6b6610ba2bcc98f05f3bd6b9b406f426fb59f5ce150",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 2.9614634270271587,
+          "candidate_kl": 2.458333600038365,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.3839562422373455,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "ee6a61e78a00f2442f566d4d715e5446878e88a74cd3cca8ac68b9997ac4e707",
+          "penalty": 10.0,
+          "probe_kl": 2.458333600038365,
+          "raw_mass": 0.3839562422373455,
+          "raw_weights": [
+            0.0,
+            0.011565220541573272,
+            0.0900941676416083,
+            0.09278640864218762,
+            0.0,
+            0.0,
+            0.14456243369680818,
+            0.04138583532035713,
+            0.0,
+            0.0,
+            0.0035621763948109836,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 2.9614634270271587,
+          "candidate_kl": 2.458333600038365,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.3839562422373455,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "ee6a61e78a00f2442f566d4d715e5446878e88a74cd3cca8ac68b9997ac4e707",
+          "penalty": 10.0,
+          "probe_kl": 2.458333600038365,
+          "raw_mass": 0.3839562422373455,
+          "raw_weights": [
+            0.0,
+            0.011565220541573272,
+            0.0900941676416083,
+            0.09278640864218762,
+            0.0,
+            0.0,
+            0.14456243369680818,
+            0.04138583532035713,
+            0.0,
+            0.0,
+            0.0035621763948109836,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": false,
+          "base_kl": 1.6478335273890323,
+          "candidate_kl": 0.7752408322912779,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.4762291707269119,
+          "kkt_residual": 0.0,
+          "operator_sha256": "e31dee872376aac26f632688c42a0ed7001de8fe2539055199222293d1e3b777",
+          "penalty": 0.0001,
+          "probe_kl": 0.7752408322912779,
+          "raw_mass": 0.4762291707269119,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.26844166482794996,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.06027077323324114,
+            0.1276096982641678,
+            0.0,
+            0.0,
+            0.0,
+            0.019907034401552996,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 1.6478335273890323,
+          "candidate_kl": 0.7752408322912779,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.4762291707269119,
+          "kkt_residual": 2.220446049250313e-16,
+          "operator_sha256": "e31dee872376aac26f632688c42a0ed7001de8fe2539055199222293d1e3b777",
+          "penalty": 0.0001,
+          "probe_kl": 0.7752408322912779,
+          "raw_mass": 0.4762291707269119,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.26844166482794996,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.06027077323324114,
+            0.1276096982641678,
+            0.0,
+            0.0,
+            0.0,
+            0.019907034401552996,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 1.8721856299450852,
+          "candidate_kl": 0.6854156410167332,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.8157745181061251,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "2ce11c13047cf050ea5511589659cbc3abdf6fee146a294ee31a036c839053ef",
+          "penalty": 10.0,
+          "probe_kl": 0.6854156410167332,
+          "raw_mass": 0.8157745181061251,
+          "raw_weights": [
+            0.03176521470137516,
+            0.0,
+            0.0,
+            0.19247923719412494,
+            0.0,
+            0.11575221943850138,
+            0.0,
+            0.0441327913721907,
+            0.0,
+            0.0,
+            0.16450015004701765,
+            0.10452092262361098,
+            0.13613118167803617,
+            0.02649280105126817,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 2.227789878845215,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.23711340206185566,
+          "tokens": 97
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 3.0509082476298013,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.16494845360824742,
+          "tokens": 97
+        },
+        "MeanProbe": {
+          "byte_nll": 3.033233404159546,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.09278350515463918,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.274185617764791,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.25773195876288657,
+          "tokens": 97
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.274185617764791,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.25773195876288657,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 3.4559295972188315,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 3.4559295972188315,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.6461907625198364,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.32989690721649484,
+          "tokens": 97
+        },
+        "ShuffledProbe": {
+          "byte_nll": 4.730304876963298,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.05154639175257732,
+          "tokens": 97
+        }
+      }
+    },
+    "S3+S7.seed_a": {
+      "answer_sha256": "6feaae13519bbabed4a54f7354218d272995bfdaaf18984437267255c14a66dd",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 0.8547183645789546,
+          "candidate_kl": 0.7486157171460528,
+          "cap": 1.0,
+          "cap_active": true,
+          "cap_dual": 0.33977799625992433,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 1.0,
+          "kkt_residual": 2.573496971081113e-13,
+          "operator_sha256": "eeb9738d1884b0fcdf3288ddc57219e7c40de06534e3d7e022cdb0cbd0bdb730",
+          "penalty": 10.0,
+          "probe_kl": 0.7486157171460528,
+          "raw_mass": 1.0,
+          "raw_weights": [
+            0.07507840794381268,
+            0.0,
+            0.0,
+            0.10343227025256936,
+            0.0,
+            0.18111523142621944,
+            0.0,
+            0.0793309619136672,
+            0.0,
+            0.0,
+            0.2019028846212084,
+            0.07148132964029136,
+            0.16367994947993186,
+            0.09037979164957673,
+            0.03359917307272297,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 0.8547183645789546,
+          "candidate_kl": 0.746397401308509,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": true,
+          "gated_mass": 1.007694849520021,
+          "kkt_residual": 9.094947017729282e-13,
+          "operator_sha256": "2a154008038d2c5e2895d11e5fd1b3b8d5df6da5fb6edae573c4830007256758",
+          "penalty": 10.0,
+          "probe_kl": 0.746397401308509,
+          "raw_mass": 1.007694849520021,
+          "raw_weights": [
+            0.07523474727093188,
+            0.0,
+            0.0,
+            0.10759246752156208,
+            0.0,
+            0.17952221865115214,
+            0.0,
+            0.07847943950979058,
+            0.0,
+            0.0,
+            0.20234333294321696,
+            0.0751098734344417,
+            0.16428541570793553,
+            0.09138620445906159,
+            0.03374115002192869,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": false,
+          "base_kl": 0.547739944781441,
+          "candidate_kl": 0.006759098849068455,
+          "cap": 1.0,
+          "cap_active": true,
+          "cap_dual": 0.8289308907342038,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 1.0,
+          "kkt_residual": 1.3733458814613186e-13,
+          "operator_sha256": "9bbf3a457b43bbe9be141132235324bc715cfc3b50cc746e0760c9c1054074fc",
+          "penalty": 0.0001,
+          "probe_kl": 0.006759098849068455,
+          "raw_mass": 1.0,
+          "raw_weights": [
+            0.0,
+            0.025868083788295852,
+            0.0,
+            0.2251190485193884,
+            0.06531978622541579,
+            0.024615096815267655,
+            0.0,
+            0.22595416823437273,
+            0.027066613672442116,
+            0.006538939890781002,
+            0.0,
+            0.09180221831084218,
+            0.0,
+            0.30771604454319434,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 0.547739944781441,
+          "candidate_kl": 0.006796584732529062,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": true,
+          "gated_mass": 1.1705179746661751,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "e3f9bf5f2ebdc347c2e35aad95129debe0954811dea600c4a1e6762426b46f8e",
+          "penalty": 0.0001,
+          "probe_kl": 0.006796584732529062,
+          "raw_mass": 1.1705179746661751,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.22571916158430536,
+            0.15887428185581862,
+            0.0,
+            0.0,
+            0.18495051725635306,
+            0.058235855456332086,
+            0.0201030846172171,
+            0.0,
+            0.08532649923729452,
+            0.03729656621205674,
+            0.4000120084467977,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": true,
+          "base_kl": 0.7071776215906169,
+          "candidate_kl": 0.7353975851025347,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 0.7071776215906169,
+          "raw_mass": 0.6935231964017878,
+          "raw_weights": [
+            0.03369800957574495,
+            0.0,
+            0.0,
+            0.17136331318100564,
+            0.15707707213036104,
+            0.0,
+            0.0,
+            0.06299228877732195,
+            0.06745668546962386,
+            0.13348875999424545,
+            0.0,
+            0.04467824142728384,
+            0.022768825846201157,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 3.2321098227249947,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3803680981595092,
+          "tokens": 163
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.4664682589079203,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3558282208588957,
+          "tokens": 163
+        },
+        "MeanProbe": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.4993552157753394,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5460122699386503,
+          "tokens": 163
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.507668846531918,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5460122699386503,
+          "tokens": 163
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 2.4042082836753442,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.558282208588957,
+          "tokens": 163
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 2.867481332076223,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.49693251533742333,
+          "tokens": 163
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        },
+        "ShuffledProbe": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        }
+      }
+    },
+    "S3+S7.seed_b": {
+      "answer_sha256": "6feaae13519bbabed4a54f7354218d272995bfdaaf18984437267255c14a66dd",
+      "arms": {
+        "Base": {
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18"
+        },
+        "MeanProbe": {
+          "abstained": true,
+          "base_kl": 8.920958661499332,
+          "candidate_kl": 10.376114977274524,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.0,
+          "kkt_residual": 4.547473508864641e-13,
+          "operator_sha256": "935cf66f1ecf3c3539ce9987c971467143f2ff5b38442abe98de4c76f182ae18",
+          "penalty": 10.0,
+          "probe_kl": 8.920958661499332,
+          "raw_mass": 1.264708100695373,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.17396111751967003,
+            1.090746983175703,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": false,
+          "base_kl": 1.8721856299450852,
+          "candidate_kl": 0.6854156410167332,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.8157745181061251,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "2ce11c13047cf050ea5511589659cbc3abdf6fee146a294ee31a036c839053ef",
+          "penalty": 10.0,
+          "probe_kl": 0.6854156410167332,
+          "raw_mass": 0.8157745181061251,
+          "raw_weights": [
+            0.03176521470137516,
+            0.0,
+            0.0,
+            0.19247923719412494,
+            0.0,
+            0.11575221943850138,
+            0.0,
+            0.0441327913721907,
+            0.0,
+            0.0,
+            0.16450015004701765,
+            0.10452092262361098,
+            0.13613118167803617,
+            0.02649280105126817,
+            0.0,
+            0.0
+          ]
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 1.8721856299450852,
+          "candidate_kl": 0.6854156410167332,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.8157745181061251,
+          "kkt_residual": 1.1368683772161603e-13,
+          "operator_sha256": "2ce11c13047cf050ea5511589659cbc3abdf6fee146a294ee31a036c839053ef",
+          "penalty": 10.0,
+          "probe_kl": 0.6854156410167332,
+          "raw_mass": 0.8157745181061251,
+          "raw_weights": [
+            0.03176521470137516,
+            0.0,
+            0.0,
+            0.19247923719412494,
+            0.0,
+            0.11575221943850138,
+            0.0,
+            0.0441327913721907,
+            0.0,
+            0.0,
+            0.16450015004701765,
+            0.10452092262361098,
+            0.13613118167803617,
+            0.02649280105126817,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": false,
+          "base_kl": 0.5457162628885228,
+          "candidate_kl": 0.013349310948581456,
+          "cap": 1.0,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.9978974017081994,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "8517a529caeec80c984c0fb31e5aee1c2cc2a6676faa4ca507e8615a9702e686",
+          "penalty": 0.0001,
+          "probe_kl": 0.013349310948581456,
+          "raw_mass": 0.9978974017081994,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.13366730700704982,
+            0.0,
+            0.0,
+            0.0,
+            0.07978826301408182,
+            0.06916350972023418,
+            0.0,
+            0.089072946060369,
+            0.2734314574670583,
+            0.0,
+            0.35277391843940614,
+            0.0,
+            0.0
+          ]
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": false,
+          "base_kl": 0.5457162628885228,
+          "candidate_kl": 0.013349310948581456,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.9978974017081994,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "8517a529caeec80c984c0fb31e5aee1c2cc2a6676faa4ca507e8615a9702e686",
+          "penalty": 0.0001,
+          "probe_kl": 0.013349310948581456,
+          "raw_mass": 0.9978974017081994,
+          "raw_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.13366730700704982,
+            0.0,
+            0.0,
+            0.0,
+            0.07978826301408182,
+            0.06916350972023418,
+            0.0,
+            0.089072946060369,
+            0.2734314574670583,
+            0.0,
+            0.35277391843940614,
+            0.0,
+            0.0
+          ]
+        },
+        "ShuffledProbe": {
+          "abstained": false,
+          "base_kl": 0.6860234298044245,
+          "candidate_kl": 0.481738098860571,
+          "cap": 1.5,
+          "cap_active": false,
+          "cap_dual": 0.0,
+          "fraction_mass_gt_1": false,
+          "gated_mass": 0.47421638339374916,
+          "kkt_residual": 5.684341886080802e-14,
+          "operator_sha256": "697fe4450033faa2fd6ad32208b24062ab016324fc277e4ef14c95d503572dcb",
+          "penalty": 10.0,
+          "probe_kl": 0.481738098860571,
+          "raw_mass": 0.47421638339374916,
+          "raw_weights": [
+            0.034373474883696215,
+            0.04983040461347637,
+            0.0,
+            0.07202007623441306,
+            0.16371560171877417,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.03574451282546602,
+            0.0,
+            0.11853231311792331,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 2.474453976279811,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5153374233128835,
+          "tokens": 163
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.439882228248998,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3619631901840491,
+          "tokens": 163
+        },
+        "MeanProbe": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 1.9215736389160156,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.588957055214724,
+          "tokens": 163
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 1.9215736389160156,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.588957055214724,
+          "tokens": 163
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 2.1560047551205286,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5644171779141104,
+          "tokens": 163
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 2.1560047551205286,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5644171779141104,
+          "tokens": 163
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.6202017131604647,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.294478527607362,
+          "tokens": 163
+        },
+        "ShuffledProbe": {
+          "byte_nll": 2.0874285446970084,
+          "bytes": 304,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.4785276073619632,
+          "tokens": 163
+        }
+      }
+    }
+  },
+  "scores": {
+    "Base": {
+      "byte_nll": 2.8151565678137587,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.18719943993596777
+    },
+    "CheckedLogitRidge": {
+      "byte_nll": 3.406757209041065,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.2253985794481799
+    },
+    "ConditionalPrefix": {
+      "byte_nll": 2.7236085101924745,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.2645261837568345
+    },
+    "MeanProbe": {
+      "byte_nll": 2.8151565678137587,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.18719943993596777
+    },
+    "MultiToken-6Step-TrainSupport/MassCap1": {
+      "byte_nll": 2.950766330897659,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3053754315524548
+    },
+    "MultiToken-6Step-TrainSupport/MassCapGt1": {
+      "byte_nll": 2.951805534742231,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3053754315524548
+    },
+    "Pos0-BaseTop32/MassCap1": {
+      "byte_nll": 2.9517672779715447,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.24747393237793852
+    },
+    "Pos0-BaseTop32/MassCapGt1": {
+      "byte_nll": 3.0096764090216546,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.23980522072149682
+    },
+    "ProjectedBank": {
+      "byte_nll": 2.894983044983749,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.2362129486455305
+    },
+    "ShuffledProbe": {
+      "byte_nll": 4.463710435858944,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.1677242382540309
+    }
+  },
+  "units": {
+    "S0+S4": {
+      "contrasts": {
+        "CheckedLogitRidge minus Base": {
+          "byte_nll": 2.332312890461514,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.15463917525773196
+        },
+        "ConditionalPrefix minus Base": {
+          "byte_nll": -0.13098090035574783,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.1649484536082474
+        },
+        "MeanProbe minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1 minus Base": {
+          "byte_nll": -0.11392453738621322,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.005154639175257741
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1 minus Base": {
+          "byte_nll": -0.11392453738621322,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.005154639175257741
+        },
+        "Pos0-BaseTop32/MassCap1 minus Base": {
+          "byte_nll": 0.6751899378640309,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.1443298969072165
+        },
+        "Pos0-BaseTop32/MassCapGt1 minus Base": {
+          "byte_nll": 0.6751899378640309,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.1443298969072165
+        },
+        "ProjectedBank minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ShuffledProbe minus Base": {
+          "byte_nll": 4.514311722346715,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.15463917525773196
+        },
+        "cap_at_multi": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "cap_at_pos0": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "interaction": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "row_at_relaxed": {
+          "byte_nll": -0.7891144752502441,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.13917525773195877
+        },
+        "row_at_unit": {
+          "byte_nll": -0.7891144752502441,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.13917525773195877
+        }
+      },
+      "mass": {
+        "MeanProbe": {
+          "abstained": 1,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.0,
+          "raw_mass": 1.264708100695373
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": 0.5,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.23710819169687458,
+          "raw_mass": 0.5838697898977685
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": 0.5,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.23710819169687458,
+          "raw_mass": 0.5838697898977685
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.6403400486064477,
+          "raw_mass": 0.6403400486064477
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.6403400486064477,
+          "raw_mass": 0.6403400486064477
+        },
+        "ShuffledProbe": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.8445273892869849,
+          "raw_mass": 0.8445273892869849
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.89482695715768,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.15463917525773196
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 5.227139847619194,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.763846056801932,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.31958762886597936
+        },
+        "MeanProbe": {
+          "byte_nll": 2.89482695715768,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.15463917525773196
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.7809024197714667,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.14948453608247422
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.7809024197714667,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.14948453608247422
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 3.570016895021711,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.010309278350515464
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 3.570016895021711,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.010309278350515464
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.89482695715768,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.15463917525773196
+        },
+        "ShuffledProbe": {
+          "byte_nll": 7.4091386795043945,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        }
+      }
+    },
+    "S1+S5": {
+      "contrasts": {
+        "CheckedLogitRidge minus Base": {
+          "byte_nll": 0.20373125076293963,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.08189655172413793
+        },
+        "ConditionalPrefix minus Base": {
+          "byte_nll": -0.08815317153930646,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.012931034482758619
+        },
+        "MeanProbe minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1 minus Base": {
+          "byte_nll": 1.6355319023132324,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.11206896551724141
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1 minus Base": {
+          "byte_nll": 1.6355319023132324,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.11206896551724141
+        },
+        "Pos0-BaseTop32/MassCap1 minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "Pos0-BaseTop32/MassCapGt1 minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ProjectedBank minus Base": {
+          "byte_nll": 0.6063111941019694,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0517241379310345
+        },
+        "ShuffledProbe minus Base": {
+          "byte_nll": -0.029622650146484464,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0517241379310345
+        },
+        "cap_at_multi": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "cap_at_pos0": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "interaction": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "row_at_relaxed": {
+          "byte_nll": 1.6355319023132324,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.11206896551724141
+        },
+        "row_at_unit": {
+          "byte_nll": 1.6355319023132324,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.11206896551724141
+        }
+      },
+      "mass": {
+        "MeanProbe": {
+          "abstained": 1,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.0,
+          "raw_mass": 1.264708100695373
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.8445273892869849,
+          "raw_mass": 0.8445273892869849
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.8445273892869849,
+          "raw_mass": 0.8445273892869849
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": 1,
+          "cap_active": 0.5,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.0,
+          "raw_mass": 0.9662037409528141
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": 1,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.0,
+          "raw_mass": 0.9764681188165727
+        },
+        "ShuffledProbe": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.40250426379726284,
+          "raw_mass": 0.40250426379726284
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.7123641967773438,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.20689655172413793
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 2.9160954475402834,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.28879310344827586
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.6242110252380373,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.21982758620689655
+        },
+        "MeanProbe": {
+          "byte_nll": 2.7123641967773438,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.20689655172413793
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 4.347896099090576,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.31896551724137934
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 4.347896099090576,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.31896551724137934
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 2.7123641967773438,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.20689655172413793
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 2.7123641967773438,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.20689655172413793
+        },
+        "ProjectedBank": {
+          "byte_nll": 3.318675390879313,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.25862068965517243
+        },
+        "ShuffledProbe": {
+          "byte_nll": 2.6827415466308593,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.25862068965517243
+        }
+      }
+    },
+    "S2+S6": {
+      "contrasts": {
+        "CheckedLogitRidge minus Base": {
+          "byte_nll": -0.4027217626571655,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.07216494845360824
+        },
+        "ConditionalPrefix minus Base": {
+          "byte_nll": 0.019968310991922866,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0670103092783505
+        },
+        "MeanProbe minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1 minus Base": {
+          "byte_nll": -0.5694310267766314,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.09278350515463915
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1 minus Base": {
+          "byte_nll": -0.5694310267766314,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.09278350515463915
+        },
+        "Pos0-BaseTop32/MassCap1 minus Base": {
+          "byte_nll": 0.21134809652964304,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.11855670103092783
+        },
+        "Pos0-BaseTop32/MassCapGt1 minus Base": {
+          "byte_nll": 0.21134809652964304,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.11855670103092783
+        },
+        "ProjectedBank minus Base": {
+          "byte_nll": -0.28700528542200754,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.14432989690721648
+        },
+        "ShuffledProbe minus Base": {
+          "byte_nll": 2.37591298421224,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.06701030927835053
+        },
+        "cap_at_multi": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "cap_at_pos0": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "interaction": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "row_at_relaxed": {
+          "byte_nll": -0.7807791233062744,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.02577319587628868
+        },
+        "row_at_unit": {
+          "byte_nll": -0.7807791233062744,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.02577319587628868
+        }
+      },
+      "mass": {
+        "MeanProbe": {
+          "abstained": 1,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.0,
+          "raw_mass": 1.264708100695373
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.40250426379726284,
+          "raw_mass": 0.40250426379726284
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.40250426379726284,
+          "raw_mass": 0.40250426379726284
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": 0.5,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.23811458536345595,
+          "raw_mass": 0.48219064413001606
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": 0.5,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.23811458536345595,
+          "raw_mass": 0.48219064413001606
+        },
+        "ShuffledProbe": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0.5,
+          "gated_mass": 0.9117346838130731,
+          "raw_mass": 0.9117346838130731
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 3.033233404159546,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.09278350515463918
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 2.6305116415023804,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.16494845360824742
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 3.0532017151514688,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.15979381443298968
+        },
+        "MeanProbe": {
+          "byte_nll": 3.033233404159546,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.09278350515463918
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.4638023773829145,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.18556701030927833
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.4638023773829145,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.18556701030927833
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 3.244581500689189,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.211340206185567
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 3.244581500689189,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.211340206185567
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.7462281187375384,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.23711340206185566
+        },
+        "ShuffledProbe": {
+          "byte_nll": 5.409146388371786,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.02577319587628866
+        }
+      }
+    },
+    "S3+S7": {
+      "contrasts": {
+        "CheckedLogitRidge minus Base": {
+          "byte_nll": 0.23308018634193806,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.15337423312883436
+        },
+        "ConditionalPrefix minus Base": {
+          "byte_nll": -0.16702646958200562,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.06441717791411045
+        },
+        "MeanProbe minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1 minus Base": {
+          "byte_nll": -0.4097372858147872,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.2730061349693252
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1 minus Base": {
+          "byte_nll": -0.4055804704364978,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.2730061349693252
+        },
+        "Pos0-BaseTop32/MassCap1 minus Base": {
+          "byte_nll": -0.3400951937625285,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.26687116564417174
+        },
+        "Pos0-BaseTop32/MassCapGt1 minus Base": {
+          "byte_nll": -0.10845866956208905,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.23619631901840493
+        },
+        "ProjectedBank minus Base": {
+          "byte_nll": 0.0,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ShuffledProbe minus Base": {
+          "byte_nll": -0.2663865842317281,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.09202453987730058
+        },
+        "cap_at_multi": {
+          "byte_nll": 0.00415681537828938,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "cap_at_pos0": {
+          "byte_nll": 0.23163652420043945,
+          "exact_accuracy": 0.0,
+          "token_accuracy": -0.030674846625766805
+        },
+        "interaction": {
+          "byte_nll": -0.22747970882215007,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.030674846625766805
+        },
+        "row_at_relaxed": {
+          "byte_nll": -0.29712180087440876,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.036809815950920255
+        },
+        "row_at_unit": {
+          "byte_nll": -0.06964209205225869,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.00613496932515345
+        }
+      },
+      "mass": {
+        "MeanProbe": {
+          "abstained": 1,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.0,
+          "raw_mass": 1.264708100695373
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "abstained": 0,
+          "cap_active": 0.5,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.9078872590530626,
+          "raw_mass": 0.9078872590530626
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0.5,
+          "gated_mass": 0.9117346838130731,
+          "raw_mass": 0.9117346838130731
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "abstained": 0,
+          "cap_active": 0.5,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.9989487008540997,
+          "raw_mass": 0.9989487008540997
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "abstained": 0,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0.5,
+          "gated_mass": 1.0842076881871874,
+          "raw_mass": 1.0842076881871874
+        },
+        "ShuffledProbe": {
+          "abstained": 0.5,
+          "cap_active": 0,
+          "fraction_mass_gt_1": 0,
+          "gated_mass": 0.23710819169687458,
+          "raw_mass": 0.5838697898977685
+        }
+      },
+      "scores": {
+        "Base": {
+          "byte_nll": 2.6202017131604647,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.294478527607362
+        },
+        "CheckedLogitRidge": {
+          "byte_nll": 2.8532818995024027,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.44785276073619634
+        },
+        "ConditionalPrefix": {
+          "byte_nll": 2.453175243578459,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.35889570552147243
+        },
+        "MeanProbe": {
+          "byte_nll": 2.6202017131604647,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.294478527607362
+        },
+        "MultiToken-6Step-TrainSupport/MassCap1": {
+          "byte_nll": 2.2104644273456775,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5674846625766872
+        },
+        "MultiToken-6Step-TrainSupport/MassCapGt1": {
+          "byte_nll": 2.214621242723967,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5674846625766872
+        },
+        "Pos0-BaseTop32/MassCap1": {
+          "byte_nll": 2.280106519397936,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5613496932515337
+        },
+        "Pos0-BaseTop32/MassCapGt1": {
+          "byte_nll": 2.5117430435983756,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.5306748466257669
+        },
+        "ProjectedBank": {
+          "byte_nll": 2.6202017131604647,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.294478527607362
+        },
+        "ShuffledProbe": {
+          "byte_nll": 2.3538151289287366,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.38650306748466257
+        }
+      }
+    }
+  },
+  "v2_results_sha256": "2fe8854961b2283cb3e8e8b4ec38115b494f8f05d67709e9522ab94508bf74e7"
+}
