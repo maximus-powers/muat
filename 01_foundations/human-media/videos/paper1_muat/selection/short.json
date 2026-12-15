@@ -1,6 +1,6 @@
 [
   ["From behavior to weights", [
-    {"title":"A working copy", "ids": ["1.01","1.02","1.03","1.04","1.05","1.06"]},
+    {"title":"An exact copy?", "ids": ["1.01","1.02","1.03","1.04","1.05","1.06"]},
     {"title":"A function becomes a network", "ids": ["1.07","1.08","1.09","1.10"]},
     {"title":"What a probe reveals", "ids": ["1.11","1.12","1.13","1.14","1.15"]},
     {"title":"The missing corner", "ids": ["1.16","1.17","1.18"]}

@@ -20,6 +20,11 @@ recording. Use **Copy feedback** or the download button to keep a Markdown
 copy before switching browsers or files. Browser storage can be temporary
 when viewing a local file or using a private window.
 
+A revised opening has its own draft. If this browser holds notes or edits
+for the previous opening, select **Download previous feedback** in Clip 01
+to keep a JSON copy. The download includes the earlier wording. Changing
+or restoring the current suggestions leaves that earlier draft intact.
+
 ## Build from a timed extended review
 
 Run these commands from the video directory. Use Python 3.12 with NumPy,
@@ -46,7 +51,7 @@ the following files from the same build.
   recordings also carry the `key` from `narrate.take_id`.
 - `report.json` supplies the recording counts and changes, sample count,
   sample rate, and checksums for the source, embedded audio, paper and
-  experiment. The default build requires 160 original cues, 21 recorded
+  experiment. The default build requires 157 original cues, 24 recorded
   additions or revisions, and no caption-only cues.
 
 Use `--source` with the matching selection directory if it is separate
@@ -57,8 +62,8 @@ and in its timed script and uses separate browser storage.
 The builder reads the decoded 24 kHz mono master once. It preserves all
 speech and the silence on either side of each selected cue. It checks the
 lossless FLAC against the selected samples before embedding it. Captions
-split at phrase boundaries with timing estimated from word counts inside
-each measured speech interval. The player uses the original `film.draw`
+follow the recorded phrase onsets in the opening. Elsewhere the player
+estimates phrase timing from word counts within each speech interval. The player uses the original `film.draw`
 for every shot. A Web Audio source plays the entire film continuously or
 stops at the selected clip’s last sample. Use a browser with Web Audio
 and FLAC decoding.

@@ -95,3 +95,35 @@ for (let n = 0; n < 64; n++) {
   }
 }
 console.log(turns.length + " cues, five ReLU comparisons and 64 prefix paths passed");
+
+// The recorded vector comes from the two hidden units, before summation.
+const { probeExample } = require("./intro.js");
+const example = probeExample();
+assert.deepEqual(example.hidden(-1), [0.8, 0]);
+assert.deepEqual(example.hidden(1), [0, 0.4]);
+assert.deepEqual(example.weights, [0.8, 0.4]);
+for (let i = -100; i <= 100; ++i) {
+  const x = i/100, expected = i < 0 ? -8*i/1000 : 4*i/1000;
+  close(example.subject(x), expected);
+  close(example.output(x), expected);
+}
+const opening = (n, p) => draw({...turns[n-1], speech:9, stop:17}, 9+p*8);
+const checkText = (n, words) => {
+  for (const word of words) assert.ok(opening(n, 1).includes(">"+word+"<"), word);
+};
+checkText(1, ["How many probes", "for an exact copy?"]);
+checkText(2, ["Fingerprint", "Merge", "Edit", "Text model", "Audio model"]);
+checkText(3, ["Subject model", "Hidden activations", "[0.8, 0]", "[0, 0.4]"]);
+checkText(4, ["Subject model", "Hidden activations", "[0.8, 0]", "[0, 0.4]",
+  "Hypernetwork", "[0.8, 0.4]", "Output model", "[ReLU(−x), ReLU(x)]"]);
+checkText(5, ["x = −0.5", "Subject model", "Output model"]);
+assert.equal(opening(5, 1).match(/>0\.4</g).length, 2);
+checkText(6, ["A Meta Universal Approximation Theorem", "Continuous weight generation", "Arbitrary accuracy"]);
+for (let n=1; n<=6; ++n) {
+  assert.equal(opening(n, 0), opening(n, -.1), "hold lead");
+  assert.equal(opening(n, 1), opening(n, 1.1), "hold tail");
+  assert.notEqual(opening(n, .25), opening(n, .85));
+  for (let i=0; i<=100; ++i) assert.doesNotMatch(opening(n, i/100),
+    /answers|weights stay hidden|take fewer|behavior alone|NaN|undefined|Infinity/i);
+}
+console.log("Six opening shots and 201 subject/output comparisons passed");

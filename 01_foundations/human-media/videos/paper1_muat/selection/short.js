@@ -103,7 +103,8 @@ async function play(player) {
 // Keep the original chapter and ID for shot dispatch. Only the visible section
 // label and the twelve progress marks belong to the long cut.
 function draw(stage, cue, clip, sample) {
-  const shot = {...cue, start: cue.start / rate, end: cue.end / rate};
+  const shot = {...cue, start: cue.start / rate, end: cue.end / rate,
+    speech: cue.speech / rate, stop: cue.stop / rate};
   stage.innerHTML = film.draw(shot, sample / rate);
   const svg = stage.firstElementChild;
   svg.setAttribute("aria-hidden", "true");
@@ -219,8 +220,34 @@ function warn(message) {
   $("#problem").textContent = message;
 }
 
-function feedbackFor(clip) {
-  const key = "muat-paper1-short-" + (cut.fixture ? "test-" : "") + clip.id;
+function feedbackFor(clip, row) {
+  const legacyKey = "muat-paper1-short-" + (cut.fixture ? "test-" : "") + clip.id;
+  const key = clip.scriptId ? legacyKey + "-" + clip.scriptId : legacyKey;
+  // Keep the prior draft in its original key. Its wording is available only
+  // through an explicit download and never pre-fills the revised script.
+  if (clip.scriptId) {
+    let previous;
+    try {
+      const saved = JSON.parse(localStorage.getItem(legacyKey));
+      const lines = saved && JSON.parse(saved.defaults);
+      if (Array.isArray(lines) && lines.length === clip.cues.length &&
+          lines.every((pair, i) => Array.isArray(pair) && pair.length === 2 &&
+            pair[0] === clip.cues[i].id && typeof pair[1] === "string") &&
+          typeof saved.note === "string" && saved.edits && typeof saved.edits === "object" &&
+          !Array.isArray(saved.edits) && Object.entries(saved.edits).every(([id, value]) =>
+            clip.cues.some(c => c.id === id) && typeof value === "string") &&
+          (saved.note || Object.keys(saved.edits).length)) previous = saved;
+    } catch { /* Leave unreadable history untouched. */ }
+    if (previous) {
+      const button = document.createElement("button");
+      button.className = "link hint previous-feedback";
+      button.type = "button";
+      button.textContent = "Download previous feedback";
+      button.onclick = () => download(JSON.stringify(previous, null, 2) + "\n",
+        "MUAT-clip-01-previous-feedback.json", "application/json");
+      $(".local", row).after(button);
+    }
+  }
   const defaults = JSON.stringify(clip.cues.map(c => [c.id, c.text]));
   let writable = true;
   let data = {defaults, note: "", edits: {}};
@@ -254,7 +281,7 @@ function feedbackFor(clip) {
 }
 
 function editClip(row, clip, player, index) {
-  const storage = feedbackFor(clip);
+  const storage = feedbackFor(clip, row);
   const {data} = storage;
   const notes = $(".notes", row);
   const script = $(".script", row);
@@ -404,16 +431,17 @@ $(".copy").onclick = async () => {
     field.select();
   }
 };
-$(".download").onclick = () => {
-  const url = URL.createObjectURL(new Blob([exportText()], {type: "text/markdown;charset=utf-8"}));
+function download(text, filename, type) {
+  const url = URL.createObjectURL(new Blob([text], {type: type + ";charset=utf-8"}));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "MUAT-short-feedback.md";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
-};
+}
+$(".download").onclick = () => download(exportText(), "MUAT-short-feedback.md", "text/markdown");
 
 function jump() {
   const target = byCue.get(location.hash.slice(1));

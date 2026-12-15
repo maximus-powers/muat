@@ -2292,6 +2292,8 @@ const film = (() => {
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" width="1280" height="720">';
     rect(0, 0, 1280, 720, bg);
     if (chapter === 1 && k <= 26) {
+      // Anchor opening reveals to speech, excluding the lead and tail pauses.
+      if (k <= 6 && cue.speech < cue.stop) p = clamp((seconds - cue.speech) / (cue.stop - cue.speech));
       introduction(k, p, tools);
       return svg + "</svg>";
     }

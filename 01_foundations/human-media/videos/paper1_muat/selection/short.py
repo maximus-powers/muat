@@ -46,15 +46,25 @@ def stamp(samples):
 
 
 def check_mode(report, fixture):
-    require(not report["rehearsal"] and report["unchanged"] == 160, "Unexpected master")
+    expected = {
+        f"{chapter}.{n:02}"
+        for chapter, first, stop in ((1, 1, 7), (5, 11, 21), (6, 15, 23))
+        for n in range(first, stop)
+    }
     require(
-        report["mode"] == "complete"
-        and not report["missing"]
-        and report["zac"] == 21
-        or fixture
-        and report["mode"] == "interim"
-        and report["zac"] + len(report["missing"]) == 21,
-        "A complete 160 + 21 recording is required. Use --fixture only for offline tests.",
+        not report["rehearsal"]
+        and report["unchanged"] == 157
+        and set(report["changes"]) == expected
+        and set(report["missing"]) <= expected
+        and report["zac"] + len(report["missing"]) == 24
+        and (
+            report["mode"] == "complete"
+            and not report["missing"]
+            or fixture
+            and report["mode"] == "interim"
+            and bool(report["missing"])
+        ),
+        "A complete 157 + 24 recording is required. Use --fixture only for offline tests.",
     )
 
 
@@ -115,6 +125,8 @@ def master(run, source, fixture, work):
                 f"Recording has different words at {key}",
             )
         table[key] = dict(line, kind=kind, **{k: part[k] for k in TIMES})
+        if kind == "zac" and (part["key"], c - b) in OPENING_BREAKS:
+            table[key]["breaks"] = OPENING_BREAKS[part["key"], c - b]
         cursor = d
     require(cursor == report["samples"] == track["samples"], "Master length changed")
     match = re.search(r'src="data:audio/mp4;base64,([^"]+)"', html)
@@ -197,6 +209,19 @@ def decode(path):
     )
 
 
+# Phrase breaks for the six recorded opening lines. Each pair gives the
+# preceding word count and the next phrase onset in milliseconds. Use these
+# only with the matching take and exact sample length.
+OPENING_BREAKS = {
+    ("9ee42fb2a8d4e73a1329", 130486): [(11, 2500)],
+    ("efa3d60397a595761d3e", 163950): [(3, 1940), (11, 4820)],
+    ("2876d0ecd4b77f914d4b", 145212): [(4, 1960), (13, 3760)],
+    ("198499d4c83cc20d807e", 164314): [(7, 2600), (16, 4740)],
+    ("36402b44ef41763d5ad4", 111070): [(6, 1740)],
+    ("d457792a104372791fd8", 142547): [(7, 2800)],
+}
+
+
 def soundtrack(clips, track, work, chunks):
     samples = np.frombuffer(track, dtype="<i2")
     require(
@@ -218,7 +243,22 @@ def soundtrack(clips, track, work, chunks):
                 rms < 9 if cue["kind"] == "caption" else rms > 200,
                 f"Invalid speech at {cue['id']}",
             )
-            # Match the full film's word-weighted caption convention.
+            breaks = cue.pop("breaks", None)
+            if breaks:
+                tokens = cue["text"].split()
+                first = 0
+                cue["captions"] = []
+                for last, ms in breaks:
+                    cue["captions"].append(
+                        {
+                            "text": " ".join(tokens[first:last]),
+                            "until": b + ms * RATE // 1000,
+                        }
+                    )
+                    first = last
+                cue["captions"].append({"text": " ".join(tokens[first:]), "until": c})
+                continue
+            # Otherwise use the full film's word-weighted convention.
             words = len(cue["text"].split())
             phrases = [" ".join(s.split()) for s in chunks(cue["text"])]
             require(" ".join(phrases) == cue["text"], "Caption text changed")
@@ -320,6 +360,10 @@ def build(args):
         work = Path(tmp)
         report, table, pcm, chunks = master(run, source, args.fixture, work)
         clips, track = splice(read(HERE / "short.json"), table, pcm)
+        # Only the opening was rewritten. Its storage identity follows the
+        # spoken script and stays stable across timing-only rebuilds.
+        opening = [(cue["id"], cue["text"]) for cue in clips[0]["cues"]]
+        clips[0]["scriptId"] = digest(json.dumps(opening).encode())[:20]
         audio, stats = soundtrack(clips, track, work, chunks)
         fixture = report["mode"] != "complete"
         chosen = {t["id"] for clip in clips for t in clip["cues"]}

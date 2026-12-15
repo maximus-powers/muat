@@ -233,6 +233,38 @@ async function edits(page) {
   const toggle = first.locator(".switch");
   const fields = first.locator(".line textarea");
   const notes = first.locator(".notes");
+  const legacyKey = "muat-paper1-short-" + (timeline.fixture ? "test-" : "") + "1.01";
+  const nextKey = legacyKey.replace(/1\.01$/, "1.07");
+  const old = {
+    defaults: JSON.stringify(turns.slice(0, 6).map(t => [t.id, "Old line " + t.id])),
+    note: "Earlier opening note", edits: {"1.01":"Earlier suggestion", "1.03":""}
+  };
+  const next = {defaults: JSON.stringify(timeline.clips[1].cues.map(t => [t.id, t.text])),
+    note: "Unrelated note", edits: {"1.07":"Preserve this edit"}};
+  assert.equal(await page.locator(".previous-feedback").count(), 0);
+  await page.evaluate(([legacyKey, nextKey, old, next]) => {
+    localStorage.setItem(legacyKey, JSON.stringify(old));
+    localStorage.setItem(nextKey, JSON.stringify(next));
+  }, [legacyKey, nextKey, old, next]);
+  await page.reload();
+  const latest = await page.locator("article").first().locator(".line textarea").evaluateAll(els => els.map(e=>e.value));
+  assert.deepEqual(latest, turns.slice(0,6).map(t=>t.text));
+  assert.equal(await notes.inputValue(), "");
+  assert.equal(await page.locator("#problem").isVisible(), false);
+  assert.equal(await page.locator(".previous-feedback").count(), 1);
+  assert.equal(await page.locator("article").nth(1).locator(".line textarea").first().inputValue(), next.edits["1.07"]);
+  assert.equal(await page.locator("article").nth(1).locator(".notes").inputValue(), next.note);
+  assert.doesNotMatch(await page.evaluate(() => exportText()), /Earlier suggestion|Earlier opening note/);
+  const previous = async () => {
+    const pending = page.waitForEvent("download");
+    await first.locator(".previous-feedback").click();
+    const asset = await pending;
+    assert.equal(asset.suggestedFilename(), "MUAT-clip-01-previous-feedback.json");
+    assert.deepEqual(JSON.parse(fs.readFileSync(await asset.path(), "utf8")), old);
+    await asset.delete();
+    assert.equal(await page.evaluate(k => localStorage.getItem(k), legacyKey), JSON.stringify(old));
+  };
+  await previous();
   await page.evaluate(() => localStorage.setItem("muat-selection-v4-unrelated", "untouched"));
   await notes.fill("Review the opening.\nCheck the second arrow.");
   await toggle.click();
@@ -247,6 +279,9 @@ async function edits(page) {
   await toggle.click();
   assert.equal(await fields.first().inputValue(), "An alternative opening.");
   assert.equal(await fields.nth(1).inputValue(), "");
+  await previous();
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), nextKey), JSON.stringify(next));
+  summary.previousOpening = true;
   assert.equal(await first.locator(".caption").textContent(), turns[0].captions[0].text);
   assert.equal(await first.locator(".recorded").first().textContent(), "Original · " + turns[0].text);
   await page.setViewportSize({width: 360, height: 780});
@@ -259,7 +294,9 @@ async function edits(page) {
   await page.locator("article").nth(1).locator(".notes").fill("Keep this figure.");
   await page.click(".copy");
   const text = await page.evaluate(() => window.copied);
-  for (const expected of ["Clip 01", "00:00.000", "00:06.000", "1.01", "1.02", "Remove this line.",
+  const ms = Math.round(turns[1].start / 24);
+  const secondTime = "00:" + String(Math.floor(ms / 1000)).padStart(2, "0") + "." + String(ms % 1000).padStart(3, "0");
+  for (const expected of ["Clip 01", "00:00.000", secondTime, "1.01", "1.02", "Remove this line.",
     turns[0].text, "An alternative opening.", "Review the opening.", "Clip 02", "Keep this figure."]) {
     assert.ok(text.includes(expected), "missing export text " + expected);
   }
@@ -281,8 +318,10 @@ async function edits(page) {
   assert.ok((await notes.inputValue()).includes("Review the opening."));
   assert.equal(await page.evaluate(() => localStorage.getItem("muat-selection-v4-unrelated")), "untouched");
   summary.reload = summary.restore = summary.copy = summary.download = true;
+  await previous();
   const staleKey = await page.evaluate(() => {
-    const key = Object.keys(localStorage).find(k => k.endsWith("-1.01"));
+    const key = Object.keys(localStorage).find(k => k.endsWith("-" + clips[0].scriptId));
+    if (!key) throw new Error("Missing current opening draft");
     localStorage.setItem(key, JSON.stringify({defaults:"Earlier script", note:"Earlier note", edits:{}}));
     return key;
   });

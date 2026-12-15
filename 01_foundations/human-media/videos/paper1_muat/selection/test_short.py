@@ -56,6 +56,35 @@ class EditTests(unittest.TestCase):
                 ids[1] = bad
                 short.splice(self.edit, self.source, bytes(64 * 48000))
 
+    def test_recording_contract(self):
+        expected = {
+            f"{c}.{n:02}"
+            for c, a, b in ((1, 1, 7), (5, 11, 21), (6, 15, 23))
+            for n in range(a, b)
+        }
+        report = {
+            "mode": "complete",
+            "rehearsal": False,
+            "missing": {},
+            "unchanged": 157,
+            "zac": 24,
+            "changes": dict.fromkeys(expected, "Recorded"),
+        }
+        short.check_mode(report, False)
+        for bad in [
+            {"unchanged": 160, "zac": 21},
+            {"zac": 23},
+            {"rehearsal": True},
+            {"changes": {**report["changes"], "1.07": "Wrong cue"}},
+            {"changes": dict.fromkeys(expected - {"1.03"} | {"1.08"}, "Wrong set")},
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                short.check_mode({**report, **bad}, False)
+        partial = dict(report, mode="interim", missing={"1.04": "Missing"}, zac=23)
+        short.check_mode(partial, True)
+        with self.assertRaises(ValueError):
+            short.check_mode(partial, False)
+
     def test_no_missing_sound(self):
         with self.assertRaises(ValueError):
             short.splice(self.edit, self.source, b"")
@@ -65,8 +94,9 @@ class EditTests(unittest.TestCase):
                     "mode": "interim",
                     "rehearsal": False,
                     "missing": {"1.01": "Missing"},
-                    "unchanged": 160,
-                    "zac": 20,
+                    "changes": {},
+                    "unchanged": 157,
+                    "zac": 23,
                 },
                 False,
             )

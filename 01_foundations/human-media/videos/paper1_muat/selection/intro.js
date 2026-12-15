@@ -1,3 +1,13 @@
+// Each probe records two hidden activations. A linear map selects
+// one coordinate from each vector to form the output layer.
+function probeExample() {
+  const hidden=x=>[Math.max(0,-.8*x),Math.max(0,.4*x)];
+  const weights=[hidden(-1)[0],hidden(1)[1]];
+  const subject=x=>hidden(x).reduce((a,b)=>a+b);
+  const output=x=>weights[0]*Math.max(0,-x)+weights[1]*Math.max(0,x);
+  return {hidden, weights, subject, output};
+}
+
 /* The first section is time-based, so scrubbing and offline rendering agree.
    The two-branch example is f(x) = a max(-x,0) + b max(x,0) on [-1,1]. */
 function drawIntro(cue, progress, g, edit=false) {
@@ -54,105 +64,255 @@ function drawIntro(cue, progress, g, edit=false) {
     line(cx-dx,base-dy*a,cx,base,color,width);
     line(cx,base,cx+dx,base-dy*b,color,width);
   }
-  if (k<=2) {
-    const edit=show(2,.14,.55);
-    label(68,72,"MUAT    /    PAPER 1",gold);
-    text(65,251,k===1?"How many probes":"Could an edit",68,ink,"start",400,serif);
-    text(65,332,k===1?"to copy a model?":"take fewer?",68,k===1?cyan:green,"start",400,serif);
-    line(70,389,155,389,k===1?cyan:green,4);
-    text(70,452,k===1?"One probe gives us one answer.":"Keep the left side.",29,dim);
-    if(k===2) text(70,494,"Replace the right side.",29,dim);
-    graph(931,495,232,307);
-    line(699,249.4,931,495,cyan,6);
-    if(edit>0) line(931,495,1163,372.2,dim,2.5,"8 10");
-    line(931,495,1163,mix(372.2,495,edit),k===1?cyan:green,6);
+  if (k<=6) {
+    // Relative phrase positions follow the spoken opening, without edit padding.
+    const model=probeExample();
+    const pulse=(x,y,X,Y,t,c=gold)=>{
+      if(t>0 && t<1) point(mix(x,X,t),mix(y,Y,t),c);
+    };
+    const vector=v=>"["+v.join(", ")+"]";
+    const fmt=x=>String(x).replace("-", "−");
     if(k===1) {
-      dot(699,249.4,9,gold,bg,2);
-      dot(1163,372.2,9,gold,bg,2);
-    }
-    group(show(1,.22,.18),()=>point(699,249.4,gold));
-    group(show(1,.56,.18)*(1-edit),()=>point(1163,372.2,gold));
-    if(k===1) {
-      const z=mix(-1,1,ease((p-.18)/.62));
-      const x=931+z*232,y=495-307*Math.max(-.8*z,.4*z);
-      line(x,495,x,y,gold,2,"6 6"); dot(x,y,5,gold);
-    }
-    line(68,614,1210,614,grid);
-    text(69,665,"From Observations to Weights",28,ink,"start",400,serif);
-    return;
-  }
-  if (k<=5) {
-    heading("Weight-space learning");
-    const read=show(3,.22,.18), request=show(4,.16), generate=show(4,.55,.2);
-    const remove=show(5,.05,.25), test=show(5,.39,.22);
-    title(["The weights stay hidden","The hypernetwork writes new weights","The output model runs on its own"][k-3]);
-    group(1-remove,()=>transform(314*(1-show(4,0,.18)),0,1,()=>{
-      net(218,360,1.13,cyan,0,true);
-      middle(218,471,"Subject model",28,cyan,700);
-      group(read,()=>{
-        for(let i=0;i<2;i++){
-          const y=334+52*i;
-          arrow(62,y,122,y,gold,2.6);
-          eq(93,y-12,i?"1":"−1",gold,21,"middle");
-          arrow(316,y,535,y,dim,2.5);
-          eq(414,y-10,i?"0.4":"0.8",gold,24,"middle");
-          const f=ease((p-.35-.17*i)/.28);
-          if(k===3) dot(mix(320,528,f),y,6,gold);
+      label(68,72,"MUAT    /    PAPER 1",gold);
+      text(65,244,"How many probes",66,ink,"start",400,serif);
+      text(65,325,"for an exact copy?",66,cyan,"start",400,serif);
+      line(70,380,155,380,cyan,4);
+      const x=931, y=490, w=232, h=307;
+      graph(x,y,w,h);
+      const X=z=>x+w*z, Y=z=>y-h*model.subject(z);
+      branch(x,y,w,h,...model.weights,cyan,8);
+      const sweep=show(1,.56,.38), z=2*sweep-1;
+      group(show(1,.04,.13),()=>{
+        line(73,441,120,441,cyan,6);
+        text(139,450,"Subject model",28,cyan, "start",700);
+      });
+      group(show(1,.51,.12),()=>{
+        line(73,495,120,495,blue,5,"9 7");
+        text(139,504,"Output model",28,blue,"start",700);
+      });
+      // A dark separator keeps the two coincident curves distinguishable.
+      if(sweep>0) {
+        const overlay=(a,b)=>{
+          line(X(a),Y(a),X(b),Y(b),bg,6);
+          line(X(a),Y(a),X(b),Y(b),blue,4,"10 7");
+        };
+        overlay(-1,Math.min(z,0));
+        if(z>0) overlay(0,z);
+        if(sweep<1) {
+          line(X(z),y,X(z),Y(z),gold,2,"5 6");
+          point(X(z),Y(z),gold);
         }
-        middle(421,441,"Answers",22,dim);
+      }
+      for(const q of [-1,1]) group(show(1,q<0?.14:.32,.12),()=>point(X(q),Y(q),gold));
+      line(68,602,1210,602,grid);
+      text(69,657,"From Observations to Weights",28,ink,"start",400,serif);
+      return;
+    }
+    if(k===2) {
+      heading("Comparable probes");
+      title("Can we work across modalities and architectures?");
+      const signal=show(2,.06,.30);
+      for(const [i,y] of [275,432].entries()) {
+        const c=i?blue:cyan;
+        if(!i) text(145,y+10,"“blue”",43,ink,"middle",400,serif);
+        else {
+          for(let j=0;j<=34;j++){
+            const u=j/34, a=Math.sin(Math.PI*u);
+            const v=3+32*a*a*(.22+.78*Math.abs(Math.sin(j*1.23)*Math.cos(j*.14)));
+            line(78+j*4,y-v,78+j*4,y+v,u<=signal?gold:dim,3);
+          }
+          middle(146,y+65,"“blue”",23,dim);
+        }
+        arrow(241,y,310,y,dim,2.5);
+        pulse(241,y,310,y,signal);
+        // A dense network and a stack of filters use the same two score axes.
+        if(!i) net(403,y,.92,c,.55);
+        else for(let j=0;j<3;j++){
+          const x=340+j*43;
+          rect(x,y-43,32,86,panel,6);
+          for(let u=0;u<6;u++) line(x+6,y-32+13*u,x+12+13*Math.abs(Math.sin(u+2*j)),y-32+13*u,c,4);
+        }
+        middle(403,y+85,i?"Audio model":"Text model",23,c,700);
+        arrow(496,y,559,y,dim,2.5);
+        const x=594, base=y+48;
+        line(x,base-99,x,base,dim,2.5);
+        line(x,base,x+123,base,dim,2.5);
+        middle(x+65,base+28,"“blue”",21,dim);
+        text(x-10,base-76,"“red”",20,dim,"end");
+        const u=x+120*(i?.8:.9), v=base-95*(i?.2:.1);
+        group(show(2,.30,.16),()=>{
+          line(u,base,u,v,c,2,"3 4");
+          line(x,v,u,v,c,2,"3 4");
+          point(u,v,c);
+        });
+      }
+      middle(652,201,"Score for “blue”",23,ink,700);
+      line(792,197,792,537,grid);
+      for(const [i,name] of ["Fingerprint","Merge","Edit"].entries()){
+        const y=252+i*106, on=show(2,[.38,.51,.64][i],.09);
+        const color=[cyan,green,gold][i];
+        const c=on>.5?color:dim;
+        if(i===0) for(let j=0;j<5;j++) {
+          const h=[10,21,14,18,7][j];
+          line(854+j*10,y-h,854+j*10,y+h,c,5);
+        } else if(i===1) {
+          for(const sign of [-1,1]) line(850,y+sign*19,876,y,sign<0?cyan:blue,3);
+          arrow(876,y,904,y,c,3);
+        } else {
+          line(850,y+15,876,y-12,c,3);
+          line(876,y-12,906,y+13,grid,3,"5 5");
+          line(876,y-12,906,y-12,c,3);
+          dot(906,y-12,5,c);
+        }
+        text(937,y+9,name,32,c,"start",700);
+        if(i===1) text(938,y+40,"Blend behaviors",21,dim);
+        group(on,()=>line(828,y-26,828,y+26,color,4));
+      }
+      note("The readings must be comparable. These scores are illustrative.",gold);
+      return;
+    }
+    if(k===3 || k===4) {
+      heading("From probes to weights");
+      title(k===3?"Look inside the subject model":"From hidden activations to new weights");
+      const first=show(3,.32,.13), second=show(3,.59,.12);
+      const reveal=[show(3,.45,.13),show(3,.71,.14)];
+      const x=211, y=355;
+      middle(x,212,"Subject model",28,cyan,700);
+      rect(75,235,272,240,panel,16);
+      stroke(75,235,272,240,cyan);
+      const probe=second>0?1:-1;
+      const active=k===3 && first>0 && p<.94;
+      for(const [j,sign] of [-1,1].entries()){
+        const Y=y+sign*72;
+        const lit=active && probe===sign;
+        line(121,y,x,Y,lit?cyan:grid,4);
+        line(x,Y,305,y,lit?cyan:grid,4);
+        dot(x,Y,22,cyan,lit?cyan:panel,3);
+        middle(x,Y+7,j?"h₂":"h₁",21,lit?bg:ink,700);
+        // Both taps leave the hidden layer. The sum at the right is never sampled.
+        const tap=show(3,.40,.12);
+        group(tap,()=>{
+          line(x+23,Y,365,Y,gold,2.7);
+          line(365,Y,365,y,gold,2.7);
+          dot(365,Y,4,gold);
+          arrow(365,Y,393,Y,gold,2.7);
+          for(const t of reveal) pulse(x+28,Y,376,Y,t);
+        });
+        if(k===3) for(const t of [first,second]) pulse(151,y+sign*22,x-24,Y-sign*19,t,cyan);
+      }
+      dot(119,y,24,cyan,bg,2.5);
+      middle(119,y+8,active?(probe<0?"−1":"+1"):"x",23,gold,700);
+      dot(305,y,22,cyan,bg,2.5);
+      middle(305,y+8,"+",28,ink);
+      middle(211,521,"f(x) = h₁ + h₂",26,cyan);
+      group(show(3,.32,.14),()=>middle(502,212,"Hidden activations",25,gold,700));
+      for(const [j,q] of [-1,1].entries()){
+        const Y=y+q*72;
+        group(j?second:first,()=>middle(502,Y-27,"x = "+(q<0?"−1":"+1"),23,dim));
+        group(reveal[j],()=>{
+          middle(502,Y+12,vector(model.hidden(q)),35,gold,700);
+          if(k===4) {
+            const send=show(4,.33+.05*j,.16);
+            group(show(4,.31,.10),()=>arrow(620,Y,707,y+q*34,gold,2.7));
+            pulse(620,Y,707,y+q*34,send);
+          }
+        });
+      }
+      if(k===3) {
+        line(681,203,681,518,grid);
+        middle(950,213,"Two hidden units",28,cyan,700);
+        eq(946,294,"h₁ = ReLU(−0.8x)",cyan,33,"middle");
+        eq(946,386,"h₂ = ReLU(0.4x)",cyan,33,"middle");
+        group(show(3,.72,.17),()=>{
+          line(759,432,1136,432,grid);
+          middle(946,487,"Record both before adding.",26,ink);
+        });
+        note("Each probe gives a vector of two activations.");
+      } else {
+        const gen=show(4,.53,.18);
+        group(show(4,.33,.13),()=>{
+          net(795,y,.96,green,.55+.45*gen);
+          middle(795,212,"Hypernetwork",26,green,700);
+        });
+        group(show(4,.49,.13),()=>{
+          arrow(881,y,1032,y,green,3.5);
+          middle(958,317,"Weights",23,green,700);
+          pulse(889,y,1024,y,gen,green);
+        });
+        group(show(4,.59,.13),()=>middle(957,402,vector(model.weights),25,green,700));
+        group(show(4,.66,.14),()=>{
+          rect(1048,y-75,144,150,panel,14);
+          stroke(1048,y-75,144,150,blue);
+          for(const side of [-1,1]) {
+            const Y=y+side*43;
+            line(1072,y,1120,Y,blue,2.6);
+            line(1120,Y,1168,y,green,side<0?5:2.5);
+            dot(1120,Y,10,blue,panel,3);
+          }
+          for(const X of [1072,1168]) dot(X,y,10,blue,panel,3);
+          middle(1120,212,"Output model",26,blue,700);
+          middle(1032,490,"Fixed features",22,dim);
+          middle(1032,530,"[ReLU(−x), ReLU(x)]",28,blue,700);
+        });
+        note("Illustrative construction  ·  The generated weights combine two fixed features.");
+      }
+      return;
+    }
+    if(k===5) {
+      heading("Testing the reconstruction");
+      title("Do they match on a new input?");
+      const q=-.5, travel=show(5,.49,.29), read=show(5,.78,.12);
+      const y=488,w=184,h=228;
+      group(show(5,.36,.13),()=>{
+        middle(640,275,"New input",24,dim,700);
+        middle(640,331,"x = "+fmt(q),35,gold,700);
       });
-      group(show(4),()=>{
-        net(640,360,1.13,green,.45);
-        middle(640,471,"Hypernetwork",28,green,700);
-      });
-      group(request,()=>{
-        middle(640,216,"Request a copy",25,ink,700);
-        arrow(640,233,640,283,green,2.6);
-      });
-      group(generate,()=>{
-        arrow(739,360,965,360,green,3.5);
-        middle(846,336,"Weights",23,green,700);
-        if(k===4) dot(mix(746,955,ease((p-.56)/.24)),360,6,green);
-      });
-    }));
-    group(generate,()=>{
-      net(1065,360,1.13,blue,generate);
-      middle(1065,471,"Output model",28,blue,700);
-    });
-    // Let the old probe labels fade out before revealing the new input.
-    group(show(5,.30,.09),()=>{
-      rect(54,185,898,336,bg,0,.89);
-      text(101,315,"A new input",31,ink,"start",700);
-      eq(101,392,"x = −0.5",gold,44);
-      arrow(386,363,959,363,gold,3);
-      dot(mix(397,951,test),363,7,gold);
-    });
-    group(show(5,.71,.13),()=>{
-      middle(1065,235,"Answer    0.4",31,blue,700);
-      arrow(1065,282,1065,250,blue,2.5);
-    });
-    note(["We choose the inputs and observe the responses.",
-      "One request might be a copy. Another might be an edit.",
-      "The output model must also work between the probes."][k-3]);
-    return;
-  }
-  if (k===6) {
+      for(const [i,x] of [296,984].entries()) {
+        const c=i?blue:cyan, value=(i?model.output:model.subject)(q);
+        middle(x,213,i?"Output model":"Subject model",30,c,700);
+        graph(x,y,w,h);
+        branch(x,y,w,h,...model.weights,c,5);
+        const X=x+w*q, Y=y-h*value;
+        // Identical values travel together and land on the two graphs.
+        pulse(640+(i?1:-1)*86,324,X,Y,travel);
+        group(read,()=>{
+          line(X,y,X,Y,gold,2.5,"6 6");
+          point(X,Y,gold);
+          text(X+20,Y-23,fmt(value),37,c,"start",700);
+        });
+      }
+      group(read,()=>middle(640,427,"=",62,green,700));
+      note("This input lies between the two probes.",gold);
+      return;
+    }
     heading("From observations to weights");
     title("A Meta Universal Approximation Theorem");
-    middle(640,218,"Can we generate weights from behavior alone?",30,ink,700);
-    const left=[.8,.45,.6], right=[.4,.9,.25];
-    const probes=show(6,.23,.16), copy=show(6,.38,.14);
-    left.forEach((a,i)=>{
-      const x=248+i*392;
-      graph(x,467,143,188);
-      branch(x,467,143,188,a,right[i],dim,3);
-      group(copy,()=>branch(x,467,143,188,a,right[i],cyan,5));
-      group(probes,()=>{
-        point(x-143,467-188*a,gold);
-        point(x+143,467-188*right[i],gold);
+    middle(640,227,"When can a fingerprint determine weights?",34,ink,700);
+    const generate=show(6,.33,.23), match=show(6,.54,.36);
+    for (let i=0;i<2;i++){
+      const x=i?921:346;
+      group(.35+.65*(i?match:generate),()=>{
+        if(!i) {
+          for(let j=0;j<5;j++){
+            const h=[16,37,25,31,12][j];
+            line(171+j*13,380-h,171+j*13,380+h,gold,6);
+          }
+          arrow(244,380,333,380,green,3);
+          pulse(246,380,328,380,generate,green);
+          net(434,380,1.1,green,.8);
+        } else {
+          const h=153, y=451;
+          line(x-169,y,x+169,y,grid);
+          line(x,y-h,x,y,grid);
+          branch(x,y,147,h,.8,.4,cyan,6);
+          const gap=mix(.38,.035,match);
+          for(const q of [-1,1]) line(x,y-h*gap,x+q*147,y-h*((q<0?.8:.4)+gap),blue,4,"8 7");
+        }
+        middle(x,539,i?"Arbitrary accuracy":"Continuous weight generation",31,i?blue:green,700);
       });
-    });
-    note("The subject and output models can have different architectures.",gold);
+    }
+    line(640,300,640,550,grid);
+    note("How close can the output behavior get across the whole family?",gold);
     return;
   }
   // Figure 1. The direct and probe routes share endpoints in both rows.
@@ -455,4 +615,7 @@ function drawIntro(cue, progress, g, edit=false) {
   note("One hypernetwork can then achieve error below ε across the family.",green);
 }
 
-if (typeof module !== "undefined") module.exports = drawIntro;
+if (typeof module !== "undefined") {
+  module.exports = drawIntro;
+  module.exports.probeExample = probeExample;
+}

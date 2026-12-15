@@ -1,18 +1,19 @@
 # From Observations to Weights
 
-*A Meta Universal Approximation Theorem* · [Paper 1](https://github.com/maximus-powers/muat/blob/f50ccb160efe522a1d1e7401bb998574ff9621f4/05_papers/paper1_muat/main.pdf) · [Fingerprint experiment](selection/fingerprint.html)
+*A Meta Universal Approximation Theorem* · [Paper 1](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.pdf) · [Fingerprint experiment](selection/fingerprint.html)
 
 How many questions would you have to ask a neural network before you
-could build a working copy? Could editing it take fewer questions?
+could build a copy with the exact same behavior? Can networks be fingerprinted,
+merged and edited across modalities and architectures?
 
 | Cut | Recorded runtime | Contents |
 | --- | --- | --- |
-| [Short film](selection/SHORT.md) | 09:01.833 | 6 sections, 19 clips, 64 cues |
-| [Extended film](selection/SCRIPT.md) | 26:10.375 | 12 chapters, 181 cues |
+| [Short film](selection/SHORT.md) | 09:00.375 | 6 sections, 19 clips, 64 cues |
+| [Extended film](selection/SCRIPT.md) | 26:08.917 | 12 chapters, 181 cues |
 
 Both cuts use the original Orpheus **Zac** voice. The extended film reuses
-160 recordings. Its 21 new recordings cover three revised opening lines
-and 18 additions to chapters 5 and 6. The short film keeps each selected
+157 original recordings and 18 additions to chapters 5 and 6.
+Six new recordings cover the opening clip. The short film keeps each selected
 cue intact. Cue IDs stay the same across cuts. The times in each script
 follow its own audio.
 
@@ -30,11 +31,11 @@ own section notes and edits. Use **Save edits** there to export them.
 
 | Start in short film | Start in extended film | Cue | What to look for |
 | --- | --- | --- | --- |
-| 00:27.167 | 00:27.167 | 1.06 | The question behind the theorem |
-| 05:31.542 | 11:54.792 | 5.11 | How two readings determine three output weights |
-| 06:52.375 | 13:15.625 | 5.19 | Text and audio models on the same axes, with illustrative scores |
-| 07:13.292 | 15:32.042 | 6.15 | Six questions in sequence, 63 in advance or nine in three rounds |
-| 07:54.417 | 16:13.167 | 6.19 | Evaluating and regenerating one block at a time |
+| 00:32.458 | 00:32.458 | 1.06 | The question behind the theorem |
+| 05:30.083 | 11:53.333 | 5.11 | How two readings determine three output weights |
+| 06:50.917 | 13:14.167 | 5.19 | Text and audio models on the same axes, with illustrative scores |
+| 07:11.833 | 15:30.583 | 6.15 | Six questions in sequence, 63 in advance or nine in three rounds |
+| 07:52.958 | 16:11.708 | 6.19 | Evaluating and regenerating one block at a time |
 
 ## Rebuild the short film
 
