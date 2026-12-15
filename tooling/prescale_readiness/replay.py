@@ -877,6 +877,80 @@ def scorecards(root: Path) -> dict:
     return {k: source.inputs[k] for k in (cards.BASELINE, path)}
 
 
+def check_fidelity_arms(dec: dict) -> None:
+    """Recompute the eight-subject means for all six decoding comparisons."""
+    cross = "CrossDomainProbeControl"
+    names = (
+        "Base",
+        "MeanAdapter",
+        "SameDomainSiblingProbeControl",
+        "ClosedFormProbeRidge",
+        "ProbeKLRefined",
+        cross,
+    )
+    domains = ("JSON", "SQL", "Python", "Science")
+    metrics = (
+        "forward_kl",
+        "reverse_kl",
+        "js_divergence",
+        "target_token_nll",
+        "candidate_token_nll",
+        "top1_agreement",
+        "top5_agreement",
+        "top1_in_target_top5",
+        "mean_cosine",
+        "mean_cka",
+        "mean_relative_l2",
+        "mean_token_relative_l2",
+        "layer_cosine",
+        "depth_cka",
+        "layer_relative_l2",
+        "layer_token_relative_l2",
+    )
+
+    def arms(panel: dict, label: str) -> dict:
+        # The archived summary stores the cross-domain comparison separately.
+        if cross not in panel:
+            raise ValueError(f"Missing {cross} in {label}")
+        check(sorted([*panel["arms"], cross]), sorted(names), f"fidelity arms {label}")
+        return {**panel["arms"], cross: panel[cross]}
+
+    pooled = arms(dec, "pooled")
+    check(sorted(dec["domains"]), sorted(domains), "fidelity domains")
+    panels = []
+    for i, domain in enumerate(domains):
+        panel = arms(dec["domains"][domain], domain)
+        check(
+            panel[cross]["probe_domain"],
+            domains[(i + 1) % len(domains)],
+            f"{domain} {cross}",
+        )
+        for name, pair in panel.items():
+            check(len(pair["subjects"]), 2, f"{domain} {name} subjects")
+        panels.append(panel)
+
+    for name, arm in pooled.items():
+        if name != cross:
+            for key in ("disagreement_count", "total_tokens"):
+                check(
+                    sum(panel[name]["swap"][key] for panel in panels),
+                    arm["swap"][key],
+                    f"{name}.{key}",
+                )
+        subjects = [row for panel in panels for row in panel[name]["subjects"]]
+        for row in subjects:
+            check(
+                sorted(row),
+                sorted((*metrics, "total_tokens")),
+                f"{name} subject metrics",
+            )
+        means = {
+            key: np.mean([row[key] for row in subjects], axis=0).tolist()
+            for key in metrics
+        }
+        check(means, {k: v for k, v in arm.items() if k != "swap"}, name)
+
+
 def fidelity(root: Path, required: bool) -> dict:
     path = root / TOOL / "consistent_fidelity_summary.json"
     if not path.is_file():
@@ -943,27 +1017,7 @@ def fidelity(root: Path, required: bool) -> dict:
             check(bool(passed.all()), teacher[gate]["passed"], group)
             check(float(passed.mean()), teacher[gate]["fraction_passing"], group)
             check((base - fitted).tolist(), teacher[gate]["absolute_gains"], group)
-        check(len(dec["arms"]), 5, "fidelity arms")
-        for name, arm in dec["arms"].items():
-            for k in ("disagreement_count", "total_tokens"):
-                check(
-                    sum(d["arms"][name]["swap"][k] for d in dec["domains"].values()),
-                    arm["swap"][k],
-                    name,
-                )
-
-            subjects = [
-                r for d in dec["domains"].values() for r in d["arms"][name]["subjects"]
-            ]
-            check(len(subjects), 8, name)
-            for metric in (
-                "forward_kl",
-                "reverse_kl",
-                "js_divergence",
-                "top1_agreement",
-                "candidate_token_nll",
-            ):
-                check(float(np.mean([r[metric] for r in subjects])), arm[metric], name)
+        check_fidelity_arms(dec)
     else:
         raise ValueError("Missing fidelity decoding results")
     return {
