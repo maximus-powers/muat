@@ -1,0 +1,11 @@
+{
+  "seed": 20261215,
+  "draws": 1000,
+  "sizes": [16, 32, 64, 128, 256, 512],
+  "panels": ["random", "separation", "leverage"],
+  "readouts": ["ridge", "svd", "pls", "cosine", "rbf"],
+  "nested_estimator": "minimize joint inner SSE over panel, K, features, readout and hyperparameters per outer fold and draw",
+  "lockbox_selection": "maximum pooled development LOFO R2 among answer-blind arms, first in enumeration breaks ties",
+  "baseline": "raw/ridge",
+  "calibrated_diagnostic": "calibrated/ridge"
+}
