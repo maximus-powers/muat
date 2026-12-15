@@ -138,6 +138,19 @@ def test_design_is_disjoint():
         assert [len(x) for x in sets[:3]] == [8, 16, 32]
 
 
+def test_cross_domain_probe_pairing():
+    from tooling.prescale_readiness.consistent_fidelity_benchmark import (
+        cross_domain_pair,
+        subjects,
+    )
+
+    held = [s for s in subjects() if s.role == "test"]
+    for domain, expected in enumerate(((1, 5), (2, 6), (3, 7), (0, 4))):
+        pair = cross_domain_pair(domain)
+        assert pair == expected
+        assert [held[i].style for i in pair] == [4, 5]
+
+
 def test_recorded_results():
     from tooling.prescale_readiness.consistent_fidelity_benchmark import (
         ARMS,
@@ -196,10 +209,19 @@ def test_recorded_results():
             assert len(row["layer_" + name]) == depth
             assert np.mean(row["layer_" + name]) == pytest.approx(row["mean_" + name])
 
-    for domain in DOMAINS:
+    cross_subjects = []
+    for domain, probe_domain in zip(
+        DOMAINS, ("SQL", "Python", "Science", "JSON"), strict=True
+    ):
         group = part["domains"][domain]
         assert len(group["sequence_lengths"]) == 32
         assert all(24 <= n <= 32 for n in group["sequence_lengths"])
+        control = group["CrossDomainProbeControl"]
+        assert control["probe_domain"] == probe_domain
+        assert len(control["subjects"]) == 2
+        for row in control["subjects"]:
+            check_scores(row, 6)
+            cross_subjects.append(row)
         for arm in ARMS:
             pair = group["arms"][arm]
             swap = pair["swap"]
@@ -220,14 +242,27 @@ def test_recorded_results():
             assert (
                 swap["discrete_swap_advantage"] == swap["continuous_kl_swap_all"] == 0
             )
+    cross = part["CrossDomainProbeControl"]
+    check_scores(cross, 6)
+    for metric, value in cross.items():
+        assert value == pytest.approx(
+            np.mean([s[metric] for s in cross_subjects], axis=0)
+        )
+    for name in ("ClosedFormProbeRidge", "ProbeKLRefined"):
+        matched = part["arms"][name]
+        assert cross["forward_kl"] > 5 * matched["forward_kl"]
+        for metric in ("top1_agreement", "mean_cosine", "mean_cka"):
+            assert cross[metric] < matched[metric]
+    sibling = part["arms"]["SameDomainSiblingProbeControl"]
+    ridge = part["arms"]["ClosedFormProbeRidge"]
     for key in (
         "discrete_swap_advantage",
         "continuous_kl_swap_all",
         "continuous_kl_swap_on_d",
     ):
-        assert part["arms"][ARMS[2]]["swap"][key] == pytest.approx(
-            -part["arms"][ARMS[3]]["swap"][key]
-        )
+        assert sibling["swap"][key] == pytest.approx(-ridge["swap"][key])
+    low, high = part["arms"]["ProbeKLRefined"]["swap"]["continuous_kl_swap_all_ci95"]
+    assert low < 0 < high
     for repo in PINS:
         results = data["editing"][repo]
         for arm in (HARD, SOFT):

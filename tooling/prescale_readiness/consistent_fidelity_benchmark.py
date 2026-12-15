@@ -246,7 +246,7 @@ MIXTURES = (
 ARMS = (
     "Base",
     "MeanAdapter",
-    "SwappedProbeControl",
+    "SameDomainSiblingProbeControl",
     "ClosedFormProbeRidge",
     "ProbeKLRefined",
 )
@@ -532,6 +532,12 @@ class ProbeBank:
         return trials
 
 
+def cross_domain_pair(domain: int) -> tuple[int, int]:
+    """Preserve test mixture A or B while cycling to the next domain."""
+    other = (domain + 1) % len(DOMAINS)
+    return other, other + len(DOMAINS)
+
+
 def macro(items):
     return {
         key: np.mean([row[key] for row in items], axis=0).tolist()
@@ -554,16 +560,26 @@ def score_pairs(lm, bank, plans, held, weak):
             with applied(lm, op):
                 return read(lm, ids, mask)
 
-        a, b = d, d + 4
+        a, b = d, d + len(DOMAINS)
         targets = [observe(held[i]) for i in (a, b)]
         base = observe({})
         mean = observe(bank.mix(np.full(12, 1 / 12)))
         ridge = [observe(bank.mix(plans[i]["ridge"])) for i in (a, b)]
         refined = [observe(bank.mix(plans[i]["refined"])) for i in (a, b)]
         candidates = ([base, base], [mean, mean], ridge[::-1], ridge, refined)
+        # These ridge solutions come from a different domain, so they do not
+        # enter the matched versus sibling swap analysis.
+        cross = [
+            compare(target, observe(bank.mix(plans[i]["ridge"])), ids, mask)
+            for target, i in zip(targets, cross_domain_pair(d), strict=True)
+        ]
         teacher = observe(weak[d])
         domain_result = {
             "arms": {},
+            "CrossDomainProbeControl": {
+                "probe_domain": DOMAINS[cross_domain_pair(d)[0]],
+                "subjects": cross,
+            },
             "weak_base": compare(teacher, base, ids, mask),
             "weak_oracle": compare(teacher, teacher, ids, mask),
             "sequence_lengths": mask.sum(1).tolist(),
@@ -641,6 +657,13 @@ def decoding(lm):
         "weak": weak_data,
         "strong": strong,
         "arms": arms,
+        "CrossDomainProbeControl": macro(
+            [
+                s
+                for row in domains.values()
+                for s in row["CrossDomainProbeControl"]["subjects"]
+            ]
+        ),
         "domains": domains,
         "selection": best,
         "grid": choices,
@@ -661,15 +684,14 @@ def run() -> None:
     torch.set_num_interop_threads(1)
     torch.manual_seed(20261215)
     torch.use_deterministic_algorithms(True)
-    with checkpoints(PINS) as (models, prior):
+    with checkpoints(PINS) as (models, prior), lock("mps"):
         data = {
             "revisions": PINS,
             "sha256": {m: prior["models"][m]["sha256"] for m in PINS},
         }
-        with lock("mps"):
-            data["decoding"] = decoding(models[PYTHIA])
-            models[PYTHIA].model.cpu()
-            torch.mps.empty_cache()
+        data["decoding"] = decoding(models[PYTHIA])
+        models[PYTHIA].model.cpu()
+        torch.mps.empty_cache()
         print("Through decoding", time.perf_counter() - clock, flush=True)
         data["editing"] = {
             repo: editing(lm, repo, prior) for repo, lm in models.items()
@@ -705,6 +727,8 @@ def report(data: dict) -> str:
     part = data["decoding"]
     weak, strong = part["weak"], part["strong"]
     choice = part["selection"]
+    cross = part["CrossDomainProbeControl"]
+    ridge = part["arms"]["ClosedFormProbeRidge"]
     refined = part["arms"]["ProbeKLRefined"]
     swap = refined["swap"]
     low, high = swap["continuous_kl_swap_all_ci95"]
@@ -731,7 +755,7 @@ def report(data: dict) -> str:
         "## Weight decoding on Pythia-70M",
         "",
         (
-            "All five arms share the same eight held-out teachers and the same validation gate. "
+            "All six comparisons share the same eight held-out teachers and the same validation gate. "
             "Each teacher must improve domain NLL by at least 0.15 nats/token and 10%."
         ),
         "",
@@ -821,7 +845,14 @@ def report(data: dict) -> str:
                 "six continuation positions. Four validation teachers select the nonnegative log-probability "
                 f"secant ridge penalty ({choice['penalty']}) and the top-four coordinate step ({choice['step']}) "
                 f"by mean refined probe KL ({choice['validation_kl']:.5f}). We keep Base if ridge fails to improve "
-                "probe KL. Refinement accepts only an improvement. SwappedProbeControl exchanges the two ridge solutions within each domain."
+                "probe KL. Refinement accepts only an improvement."
+            ),
+            "",
+            (
+                "CrossDomainProbeControl uses the ridge solution from the next domain in the cycle "
+                "JSON, SQL, Python, Science, JSON. Test A supplies A and B supplies B. "
+                "SameDomainSiblingProbeControl exchanges the A and B ridge solutions within each domain. "
+                "Both controls keep the target teacher and evaluation prefixes fixed."
             ),
             "",
             (
@@ -834,10 +865,14 @@ def report(data: dict) -> str:
             "",
         ]
     )
-    decoding_rows = [
-        ("Weak vs Base", weak["base_fidelity"]),
-        ("Weak self", weak["oracle_fidelity"]),
-    ] + [(name, part["arms"][name]) for name in ARMS]
+    decoding_rows = (
+        [
+            ("Weak vs Base", weak["base_fidelity"]),
+            ("Weak self", weak["oracle_fidelity"]),
+        ]
+        + [(name, part["arms"][name]) for name in ARMS]
+        + [("CrossDomainProbeControl", cross)]
+    )
 
     def fidelity(rows):
         table(
@@ -900,6 +935,18 @@ def report(data: dict) -> str:
         ]
     )
     fidelity(decoding_rows)
+    lines.extend(
+        [
+            (
+                f"Changing the probe domain raised mean forward KL from {ridge['forward_kl']:.5f} "
+                f"to {cross['forward_kl']:.5f} nats/token. Top-1 agreement fell from "
+                f"{ridge['top1_agreement']:.2%} to {cross['top1_agreement']:.2%}, residual cosine "
+                f"from {ridge['mean_cosine']:.5f} to {cross['mean_cosine']:.5f} and mean CKA "
+                f"from {ridge['mean_cka']:.5f} to {cross['mean_cka']:.5f}."
+            ),
+            "",
+        ]
+    )
 
     def interval(row, key):
         a, b = row[key + "_ci95"]
@@ -910,7 +957,9 @@ def report(data: dict) -> str:
             "### Within-domain swaps",
             "",
             (
-                "D contains positions where teacher argmax predictions differ. "
+                f"The two teachers disagreed on {swap['disagreement_rate']:.2%} of positions (D). "
+                "With three operators per domain, the refined decoder's all-token KL interval "
+                "includes zero. This study does not establish reliable discrimination between siblings. "
                 "The pooled row weights tokens equally. Brackets give 95% percentile intervals from "
                 "1,000 paired sequence resamples with seed 0. These intervals condition on the fitted "
                 "subjects and omit uncertainty from retraining or choosing new domains."

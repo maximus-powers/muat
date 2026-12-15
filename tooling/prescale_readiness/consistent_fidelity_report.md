@@ -6,7 +6,7 @@ Each model sees every held-out sequence once in parallel with the true prefix. W
 
 ## Weight decoding on Pythia-70M
 
-All five arms share the same eight held-out teachers and the same validation gate. Each teacher must improve domain NLL by at least 0.15 nats/token and 10%.
+All six comparisons share the same eight held-out teachers and the same validation gate. Each teacher must improve domain NLL by at least 0.15 nats/token and 10%.
 
 | Group | Passing | Mean gain | Min gain | Mean fraction saved | Min fraction saved |
 | --- | --- | --- | --- | --- | --- |
@@ -23,7 +23,9 @@ All five arms share the same eight held-out teachers and the same validation gat
 
 Both regimes use rank 8 and alpha 16. Weak teachers fit six-token endings for 24 AdamW steps at 0.003 with batches of eight on block 5 (Q, V and MLP). Specialists fit complete sequences for 160 steps at 0.0015 with one example per step on MLP outputs in blocks 2 through 5. This contrast changes the objective and budget together. The weak self-comparison is the identity ceiling. Its NLL measures the cost of perfect imitation.
 
-Three style mixtures per domain form the bank. Separate seeds and mixture draws supply one validation teacher and two test teachers per domain. The 32 stratified probes each supply six continuation positions. Four validation teachers select the nonnegative log-probability secant ridge penalty (0.05) and the top-four coordinate step (0.25) by mean refined probe KL (0.44173). We keep Base if ridge fails to improve probe KL. Refinement accepts only an improvement. SwappedProbeControl exchanges the two ridge solutions within each domain.
+Three style mixtures per domain form the bank. Separate seeds and mixture draws supply one validation teacher and two test teachers per domain. The 32 stratified probes each supply six continuation positions. Four validation teachers select the nonnegative log-probability secant ridge penalty (0.05) and the top-four coordinate step (0.25) by mean refined probe KL (0.44173). We keep Base if ridge fails to improve probe KL. Refinement accepts only an improvement.
+
+CrossDomainProbeControl uses the ridge solution from the next domain in the cycle JSON, SQL, Python, Science, JSON. Test A supplies A and B supplies B. SameDomainSiblingProbeControl exchanges the A and B ridge solutions within each domain. Both controls keep the target teacher and evaluation prefixes fixed.
 
 The training, probe, validation and test identifiers occupy disjoint ranges. After a length audit, we extended the JSON and SQL templates and reserved fresh test identifiers 600 through 631. The summary retains the earlier pilot separately. All eight decodes were fixed before constructing the new evaluation sequences. The templates recur across splits, so these results measure transfer to new records within the same formats.
 
@@ -37,9 +39,10 @@ Each subject has equal weight. Top 5 overlap is the intersection size divided by
 | Weak self | 0.00000 | 0.00000 | 0.00000 | 1.00000 | 1.00000 | 1.00000 | 5.62360 | 5.62360 |
 | Base | 3.47699 | 12.97676 | 0.47454 | 0.36799 | 0.29808 | 0.55779 | 0.70485 | 3.77440 |
 | MeanAdapter | 1.06445 | 5.06454 | 0.20626 | 0.67826 | 0.42042 | 0.79360 | 0.70485 | 1.58320 |
-| SwappedProbeControl | 0.04130 | 0.07889 | 0.00988 | 0.92971 | 0.62964 | 0.96334 | 0.70485 | 0.69191 |
+| SameDomainSiblingProbeControl | 0.04130 | 0.07889 | 0.00988 | 0.92971 | 0.62964 | 0.96334 | 0.70485 | 0.69191 |
 | ClosedFormProbeRidge | 0.04300 | 0.07269 | 0.00962 | 0.92840 | 0.62973 | 0.96997 | 0.70485 | 0.69191 |
 | ProbeKLRefined | 0.04243 | 0.07355 | 0.00954 | 0.93133 | 0.63026 | 0.96997 | 0.70485 | 0.68359 |
+| CrossDomainProbeControl | 4.62286 | 12.71200 | 0.45013 | 0.33631 | 0.23853 | 0.48262 | 0.70485 | 5.07646 |
 
 | Comparison | Cosine | Relative L2 | Token relative L2 | CKA 25% | 50% | 75% | 100% | Mean CKA |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -47,39 +50,42 @@ Each subject has equal weight. Top 5 overlap is the intersection size divided by
 | Weak self | 1.00000 | 0.00000 | 0.00000 | 1.00000 | 1.00000 | 1.00000 | 1.00000 | 1.00000 |
 | Base | 0.87496 | 0.34327 | 0.50857 | 1.00000 | 0.99976 | 0.93552 | 0.21103 | 0.78658 |
 | MeanAdapter | 0.92007 | 0.23302 | 0.31434 | 1.00000 | 0.99979 | 0.94629 | 0.63713 | 0.89580 |
-| SwappedProbeControl | 0.95166 | 0.17106 | 0.23782 | 1.00000 | 0.99982 | 0.96823 | 0.89852 | 0.96664 |
+| SameDomainSiblingProbeControl | 0.95166 | 0.17106 | 0.23782 | 1.00000 | 0.99982 | 0.96823 | 0.89852 | 0.96664 |
 | ClosedFormProbeRidge | 0.95336 | 0.16538 | 0.23063 | 1.00000 | 0.99982 | 0.96980 | 0.90833 | 0.96949 |
 | ProbeKLRefined | 0.95388 | 0.16512 | 0.23037 | 1.00000 | 0.99983 | 0.96979 | 0.90720 | 0.96920 |
+| CrossDomainProbeControl | 0.88449 | 0.29380 | 0.40618 | 1.00000 | 0.99973 | 0.93225 | 0.36850 | 0.82512 |
+
+Changing the probe domain raised mean forward KL from 0.04300 to 4.62286 nats/token. Top-1 agreement fell from 92.84% to 33.63%, residual cosine from 0.95336 to 0.88449 and mean CKA from 0.96949 to 0.82512.
 
 ### Within-domain swaps
 
-D contains positions where teacher argmax predictions differ. The pooled row weights tokens equally. Brackets give 95% percentile intervals from 1,000 paired sequence resamples with seed 0. These intervals condition on the fitted subjects and omit uncertainty from retraining or choosing new domains.
+The two teachers disagreed on 8.05% of positions (D). With three operators per domain, the refined decoder's all-token KL interval includes zero. This study does not establish reliable discrimination between siblings. The pooled row weights tokens equally. Brackets give 95% percentile intervals from 1,000 paired sequence resamples with seed 0. These intervals condition on the fitted subjects and omit uncertainty from retraining or choosing new domains.
 
 | Panel | Arm | D / tokens | Rate | Matched | Swapped | Advantage | KL advantage, all | KL advantage, D |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Pooled | Base | 258/3203 | 0.08055 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
 | Pooled | MeanAdapter | 258/3203 | 0.08055 | 0.06589 | 0.06589 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
-| Pooled | SwappedProbeControl | 258/3203 | 0.08055 | 0.12984 | 0.11240 | 0.01744 | 0.00180 [-0.00106, 0.00492] | 0.03722 [0.00182, 0.07642] |
+| Pooled | SameDomainSiblingProbeControl | 258/3203 | 0.08055 | 0.12984 | 0.11240 | 0.01744 | 0.00180 [-0.00106, 0.00492] | 0.03722 [0.00182, 0.07642] |
 | Pooled | ClosedFormProbeRidge | 258/3203 | 0.08055 | 0.11240 | 0.12984 | -0.01744 | -0.00180 [-0.00492, 0.00106] | -0.03722 [-0.07642, -0.00182] |
 | Pooled | ProbeKLRefined | 258/3203 | 0.08055 | 0.15116 | 0.12984 | 0.02132 | -0.00138 [-0.00462, 0.00153] | -0.03308 [-0.07357, 0.00292] |
 | JSON | Base | 64/810 | 0.07901 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
 | JSON | MeanAdapter | 64/810 | 0.07901 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
-| JSON | SwappedProbeControl | 64/810 | 0.07901 | 0.10156 | 0.06250 | 0.03906 | -0.00760 [-0.00791, -0.00727] | -0.09133 [-0.09430, -0.08850] |
+| JSON | SameDomainSiblingProbeControl | 64/810 | 0.07901 | 0.10156 | 0.06250 | 0.03906 | -0.00760 [-0.00791, -0.00727] | -0.09133 [-0.09430, -0.08850] |
 | JSON | ClosedFormProbeRidge | 64/810 | 0.07901 | 0.06250 | 0.10156 | -0.03906 | 0.00760 [0.00727, 0.00791] | 0.09133 [0.08850, 0.09430] |
 | JSON | ProbeKLRefined | 64/810 | 0.07901 | 0.21875 | 0.10156 | 0.11719 | 0.00698 [0.00667, 0.00727] | 0.08373 [0.08093, 0.08646] |
 | SQL | Base | 64/810 | 0.07901 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
 | SQL | MeanAdapter | 64/810 | 0.07901 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
-| SQL | SwappedProbeControl | 64/810 | 0.07901 | 0.25000 | 0.00000 | 0.25000 | 0.03069 [0.03011, 0.03131] | 0.40852 [0.40846, 0.40859] |
+| SQL | SameDomainSiblingProbeControl | 64/810 | 0.07901 | 0.25000 | 0.00000 | 0.25000 | 0.03069 [0.03011, 0.03131] | 0.40852 [0.40846, 0.40859] |
 | SQL | ClosedFormProbeRidge | 64/810 | 0.07901 | 0.00000 | 0.25000 | -0.25000 | -0.03069 [-0.03131, -0.03011] | -0.40852 [-0.40859, -0.40846] |
 | SQL | ProbeKLRefined | 64/810 | 0.07901 | 0.00000 | 0.25000 | -0.25000 | -0.03085 [-0.03150, -0.03025] | -0.41148 [-0.41152, -0.41143] |
 | Python | Base | 66/794 | 0.08312 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
 | Python | MeanAdapter | 66/794 | 0.08312 | 0.01515 | 0.01515 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
-| Python | SwappedProbeControl | 66/794 | 0.08312 | 0.00758 | 0.26515 | -0.25758 | -0.01463 [-0.01544, -0.01387] | -0.14255 [-0.14404, -0.14057] |
+| Python | SameDomainSiblingProbeControl | 66/794 | 0.08312 | 0.00758 | 0.26515 | -0.25758 | -0.01463 [-0.01544, -0.01387] | -0.14255 [-0.14404, -0.14057] |
 | Python | ClosedFormProbeRidge | 66/794 | 0.08312 | 0.26515 | 0.00758 | 0.25758 | 0.01463 [0.01387, 0.01544] | 0.14255 [0.14057, 0.14404] |
 | Python | ProbeKLRefined | 66/794 | 0.08312 | 0.26515 | 0.00758 | 0.25758 | 0.01665 [0.01556, 0.01786] | 0.16300 [0.16135, 0.16549] |
 | Science | Base | 64/789 | 0.08112 | 0.00000 | 0.00000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
 | Science | MeanAdapter | 64/789 | 0.08112 | 0.25000 | 0.25000 | 0.00000 | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] |
-| Science | SwappedProbeControl | 64/789 | 0.08112 | 0.16406 | 0.11719 | 0.04688 | -0.00167 [-0.00191, -0.00145] | -0.02016 [-0.02271, -0.01779] |
+| Science | SameDomainSiblingProbeControl | 64/789 | 0.08112 | 0.16406 | 0.11719 | 0.04688 | -0.00167 [-0.00191, -0.00145] | -0.02016 [-0.02271, -0.01779] |
 | Science | ClosedFormProbeRidge | 64/789 | 0.08112 | 0.11719 | 0.16406 | -0.04688 | 0.00167 [0.00145, 0.00191] | 0.02016 [0.01779, 0.02271] |
 | Science | ProbeKLRefined | 64/789 | 0.08112 | 0.11719 | 0.16406 | -0.04688 | 0.00216 [0.00194, 0.00239] | 0.02629 [0.02375, 0.02893] |
 
@@ -140,12 +146,12 @@ Block numbers are zero-based. Relative L2 divides the Frobenius norm of the diff
 | MeanAdapter | 3 | 0.90142 | 0.23925 | 0.41624 |
 | MeanAdapter | 4 | 0.80530 | 0.47961 | 0.57635 |
 | MeanAdapter | 5 | 0.83445 | 0.55692 | 0.70806 |
-| SwappedProbeControl | 0 | 1.00000 | 0.00000 | 0.00000 |
-| SwappedProbeControl | 1 | 1.00000 | 0.00000 | 0.00000 |
-| SwappedProbeControl | 2 | 0.98372 | 0.10243 | 0.16733 |
-| SwappedProbeControl | 3 | 0.93305 | 0.19799 | 0.34959 |
-| SwappedProbeControl | 4 | 0.88957 | 0.37531 | 0.45298 |
-| SwappedProbeControl | 5 | 0.90364 | 0.35064 | 0.45703 |
+| SameDomainSiblingProbeControl | 0 | 1.00000 | 0.00000 | 0.00000 |
+| SameDomainSiblingProbeControl | 1 | 1.00000 | 0.00000 | 0.00000 |
+| SameDomainSiblingProbeControl | 2 | 0.98372 | 0.10243 | 0.16733 |
+| SameDomainSiblingProbeControl | 3 | 0.93305 | 0.19799 | 0.34959 |
+| SameDomainSiblingProbeControl | 4 | 0.88957 | 0.37531 | 0.45298 |
+| SameDomainSiblingProbeControl | 5 | 0.90364 | 0.35064 | 0.45703 |
 | ClosedFormProbeRidge | 0 | 1.00000 | 0.00000 | 0.00000 |
 | ClosedFormProbeRidge | 1 | 1.00000 | 0.00000 | 0.00000 |
 | ClosedFormProbeRidge | 2 | 0.98311 | 0.10220 | 0.17079 |
@@ -158,6 +164,12 @@ Block numbers are zero-based. Relative L2 divides the Frobenius norm of the diff
 | ProbeKLRefined | 3 | 0.93312 | 0.19764 | 0.34871 |
 | ProbeKLRefined | 4 | 0.89019 | 0.37242 | 0.44821 |
 | ProbeKLRefined | 5 | 0.91685 | 0.31861 | 0.41468 |
+| CrossDomainProbeControl | 0 | 1.00000 | 0.00000 | 0.00000 |
+| CrossDomainProbeControl | 1 | 1.00000 | 0.00000 | 0.00000 |
+| CrossDomainProbeControl | 2 | 0.97191 | 0.15091 | 0.21974 |
+| CrossDomainProbeControl | 3 | 0.85424 | 0.29457 | 0.51395 |
+| CrossDomainProbeControl | 4 | 0.71189 | 0.58364 | 0.70608 |
+| CrossDomainProbeControl | 5 | 0.76890 | 0.73370 | 0.99732 |
 | pythia-70m Hard | 0 | 1.00000 | 0.00000 | 0.00000 |
 | pythia-70m Hard | 1 | 1.00000 | 0.00000 | 0.00000 |
 | pythia-70m Hard | 2 | 1.00000 | 0.00000 | 0.00000 |

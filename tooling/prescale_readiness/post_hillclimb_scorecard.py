@@ -1,4 +1,4 @@
-"""Read paired follow-ups from one committed tree, without running any study."""
+"""Read paired follow-ups from a checkout or an extracted archive."""
 
 import json
 import subprocess
@@ -6,6 +6,8 @@ from hashlib import sha256
 from math import isclose
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from .scorecard import A1, B1, INPUTS
 
@@ -43,19 +45,36 @@ class Receipts:
 
     def __init__(self, root: Path):
         self.root = root
-        self.revision = self._git("rev-parse", "--verify", "HEAD").decode().strip()
+        self.revision = None
+        if (root / ".git").exists():
+            head = self._git("rev-parse", "--verify", "HEAD")
+            if head:
+                self.revision = head.decode().strip()
         self.inputs: dict[str, str] = {}
 
-    def _git(self, *args: str) -> bytes:
+    def _git(self, *args: str) -> bytes | None:
         try:
             return subprocess.check_output(
                 ["git", *args], cwd=self.root, stderr=subprocess.PIPE
             )
-        except subprocess.CalledProcessError as exc:
-            raise ValueError(exc.stderr.decode().strip()) from exc
+        except (OSError, subprocess.CalledProcessError):
+            return None
+
+    def _blob(self, path: str, expected: str | None) -> bytes:
+        if self.revision:
+            raw = self._git("cat-file", "blob", f"{self.revision}:{path}")
+            if raw is not None:
+                return raw
+        # Superseded versions are keyed by digest. Current receipts live in the tree.
+        archive = self.root / PROBES / "fixtures/historical_pins.npz"
+        if expected and archive.is_file():
+            with np.load(archive, allow_pickle=False) as pins:
+                if expected in pins:
+                    return pins[expected].tobytes()
+        return (self.root / path).read_bytes()
 
     def read(self, path: str, expected: str | None = None) -> Record:
-        raw = self._git("cat-file", "blob", f"{self.revision}:{path}")
+        raw = self._blob(path, expected)
         digest = sha256(raw).hexdigest()
         if expected is not None and digest != expected:
             raise ValueError(f"Input digest mismatch for {path}")
