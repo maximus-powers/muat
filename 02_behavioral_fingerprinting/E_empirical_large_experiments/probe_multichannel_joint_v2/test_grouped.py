@@ -107,6 +107,14 @@ def test_held_out_changes_cannot_affect_inner_choice():
         np.testing.assert_array_equal(a, b)
     np.testing.assert_array_equal(risks, other)
 
+    def first_fold_risks():
+        fits = evaluate(panel, first, np.arange(16)[None, :])["open_items"]
+        return [f.inner[0, 0] for f in fits.values()]
+
+    before = first_fold_risks()
+    y["open_items"][0] = 1e8
+    np.testing.assert_array_equal(first_fold_risks(), before)
+
 
 def test_masked_archive_placeholders_are_inert(tmp_path):
     from channels import CONTROL, features, responses
@@ -224,3 +232,124 @@ def test_filtered_dev_and_reserved_support(monkeypatch):
         scores = result["targets" if mode == PRIMARY else mode]
         for name in OPEN:
             assert set(scores[name]) == {"col0", "wave2a", "wave2b", CONTROL}
+
+
+def test_single_undefined_family_keeps_pooled_and_partial_coverage():
+    result = report(
+        np.array([[0.25], [0.25], [0.5]]),
+        np.full((3, 1), 0.375),
+        np.array([0.25]),
+        np.array(["A", "A", "B"]),
+        [0, 1, 2],
+        np.array([[0, 1, 2], [2, 1, 0]]),
+    )
+    a, b = result["by_family"].values()
+    assert a["r2"] is None and a["r2_reason"] == "zero_reference_sse"
+    assert a["mae"] == b["mae"] == a["rmse"] == 0.125
+    assert a["n_rows"] == 2 and a["cosine"] == 1.0
+    assert result["pooled"]["r2"] == 0.25
+    macro = result["macro_family"]
+    assert macro["r2"] is macro["macro_r2"] is None
+    assert macro["macro_r2_available"] is False
+    assert macro["macro_r2_reason"] == "undefined_family_slice"
+    assert (macro["defined_family_count"], macro["total_family_count"]) == (1, 2)
+    assert macro["partial_defined_family_mean_r2"] == b["r2"] == 0.75
+
+
+def test_undefined_representatives_leave_full_cohort_estimable():
+    result = report(
+        np.array([[0.25], [0.25], [0.5]]),
+        np.full((3, 1), 0.375),
+        np.array([0.25]),
+        np.array(["A", "B", "B"]),
+        [0, 1],
+        np.array([[0, 1], [1, 0]]),
+    )
+    test = result["permutation"]
+    assert test["r2"] is None and test["r2_reason"] == "zero_reference_sse"
+    assert test["p_value"] is test["p"] is None
+    assert test["p_value_reason"] == "undefined_statistic"
+    assert test["mae"] == result["pooled"]["mae"] == 0.125
+    assert result["pooled"]["r2"] == 0.25
+    assert result["pooled"]["p_value"] == 1.0
+
+
+def test_equal_predictions_count_every_tie():
+    y = np.array([[1e8], [0.1], [1.0], [1.0], [1.0], [1.0]])
+    ids = list(range(len(y)))
+    result = report(
+        y,
+        np.full_like(y, 0.1),
+        np.zeros(1),
+        np.arange(len(y)),
+        ids,
+        permutations(ids, [ids], 12, 100),
+    )
+    assert result["permutation"]["p_value"] == 1.0
+    assert result["permutation"]["exceed"] == 100
+
+
+def test_empty_zero_norm_and_nonfinite_metrics():
+    import pytest
+    from grouped import pvalue
+    from score_reserved_families import metrics
+
+    y = np.ones((2, 1))
+    empty = metrics(y[:0], y[:0], np.ones(1))
+    assert empty["n_rows"] == 0 and empty["r2_reason"] == "empty_slice"
+    assert empty["mae"] is empty["rmse"] is empty["cosine"] is None
+    zero = metrics(y, np.zeros_like(y), np.zeros(1))
+    assert zero["cosine"] is None and zero["cosine_reason"] == "zero_norm"
+    assert zero["mae"] == 1.0 and zero["r2"] == 0.0
+    for bad in (np.nan, np.inf):
+        with pytest.raises(ValueError):
+            pvalue(np.array([0.5, bad]))
+        with pytest.raises(ValueError):
+            pvalue(np.array([None, bad]))
+        for pos in range(3):
+            args = [y, y, np.ones(1)]
+            args[pos] = np.full_like(args[pos], bad)
+            with pytest.raises(ValueError):
+                metrics(*args)
+
+
+def test_grouped_zero_family_and_constant_representatives():
+    from channels import CONTROL
+
+    ids = list(range(6))
+    groups = np.repeat(["A", "B", "C"], 2)
+    x = {
+        k: np.ones((6, 1))
+        for k in (
+            "open",
+            "internal",
+            "greedy",
+            "fixed",
+            "replay",
+            "raw",
+            "blind",
+            "availability",
+        )
+    }
+    y = np.array([[0.25], [0.25], [0.0], [0.0], [0.5], [0.5]])
+    panel = Panel(
+        ids, groups, x, {"open_items": y, "open_domain": np.full_like(y, 0.1)}
+    )
+    first = first_freeze()["cohorts"]["full"]
+    fits = evaluate(panel, first, permutations(ids, [ids], 123, 4))
+    fit = summarize(fits["open_items"], np.unique(groups))["ladder"][CONTROL]
+    assert fit["by_family"]["A"] is None
+    assert fit["by_family_metrics"]["A"]["r2_reason"] == "zero_reference_sse"
+    assert fit["macro_family_r2"] is None and fit["defined_family_count"] == 2
+    assert np.isfinite(fit["pooled_grouped_r2"])
+    constant = summarize(fits["open_domain"], np.unique(groups))
+    assert constant["winner"] is None
+    assert constant["permutations"]["nested"]["p_value"] is None
+
+
+def test_tolerance_counts_near_ties():
+    from grouped import pvalue
+
+    test = pvalue(np.array([0.5, 0.5 - 5e-16, 0.5 - 2e-15]))
+    assert test["exceed"] == 1
+    assert test["p_value"] == 2 / 3

@@ -88,6 +88,9 @@ def frozen(study):
 
 def test_dev_only(frozen):
     second = json.loads((frozen.output / FREEZE).read_bytes())
+    analysis = second["protocol"]["analysis"]
+    assert analysis == {p.name: digest(p) for p in Path(__file__).parent.glob("*.py")}
+    assert second["protocol"]["analysis_sha256"] == extractor.canonical(analysis)
     for key, cohort in second["cohorts"].items():
         first = first_freeze()["cohorts"][key]
         assert cohort["allowed_indices"] == first["allowed_indices"]
@@ -117,6 +120,10 @@ def test_dev_only(frozen):
         "choices",
         "indices",
         "winner",
+        "missing_winner",
+        "unknown_reason",
+        "wrong_support_reason",
+        "analysis",
         "schema",
         "sidecar",
         "support",
@@ -187,6 +194,18 @@ def test_rejected_before_start(frozen, fault):
             proof["ledger_sha256"] = digest(path)
         elif fault == "source":
             proof["sources"]["2"]["multichannel_probes.py"] = "a" * 64
+        elif fault == "analysis":
+            data["protocol"]["analysis"]["grouped.py"] = "0" * 64
+        elif fault == "missing_winner":
+            data["cohorts"]["full"]["targets"]["open_items"]["winner"] = None
+        elif fault in ("unknown_reason", "wrong_support_reason"):
+            data["cohorts"]["full"]["targets"]["open_items"] = {
+                "available": False,
+                "winner": None,
+                "reason": "empty_eligible_support"
+                if fault == "wrong_support_reason"
+                else "other",
+            }
         elif fault == "schema":
             proof["schema_version"] = 1
         elif fault == "choices":
@@ -320,7 +339,10 @@ def test_recovery_rehearsal(study, monkeypatch):
     spec.write_text(json.dumps(study.spec, sort_keys=True, separators=(",", ":")))
     monkeypatch.setattr(extractor, "AMENDMENT", spec)
     monkeypatch.setattr(extractor, "amendment", lambda: study.spec)
-    monkeypatch.setattr(extractor.torch.mps, "empty_cache", lambda: None)
+    from types import SimpleNamespace
+
+    cpu_stub = SimpleNamespace(mps=SimpleNamespace(empty_cache=lambda: None))
+    monkeypatch.setattr(extractor, "torch", cpu_stub)
     original, _ = completion(study)
     for i in study.rows:
         if i < 30:
@@ -361,3 +383,54 @@ def test_recovery_rehearsal(study, monkeypatch):
         a, b = decode(study, original, i), decode(recovered, proof, i)
         for k in a:
             np.testing.assert_array_equal(a[k], b[k])
+
+
+def test_constant_dev_target_does_not_disable_siblings(study, tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    import protocol
+
+    monkeypatch.setattr(protocol, "DRAWS", 3)
+    first = first_freeze()["cohorts"]["full"]
+    allowed = set(first["allowed_indices"])
+    reps = set(first["representatives"])
+
+    def load(rows):
+        loss = study.load(rows).copy()
+        items = np.arange(768).reshape(8, 96)[:, 64:].ravel()
+        for j, row in enumerate(rows):
+            if row["index"] in allowed:
+                loss[j, items] += 1.0
+                loss[j, items, items % 4] -= 1.0
+                if row["index"] in reps:
+                    loss[j, items, items % 4] = 0.125
+        return loss
+
+    data = replace(study, output=tmp_path, load=load)
+    frozen = dev.develop(data)
+    targets = frozen["cohorts"]["full"]["targets"]
+    unavailable = {
+        "available": False,
+        "winner": None,
+        "reason": "undefined_pooled_dev_objective",
+    }
+    assert targets[protocol.T1] == unavailable
+    assert targets[protocol.T2]["winner"] in targets[protocol.T2]["ladder"]
+    assert targets[protocol.T2]["permutations"]["nested"]["p_value"] is None
+    assert np.isfinite(targets[protocol.T2]["nested"]["pooled_grouped_r2"])
+    gate.verify(data)
+    result = score.score(data)["cohorts"]["full"]["targets"]
+    assert result[protocol.T1] == unavailable
+    assert np.isfinite(result[protocol.T2]["wave2b"]["pooled"]["r2"])
+
+
+def test_preflight_failure_never_calls_start(study, tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Preflight must finish before start")
+
+    monkeypatch.setattr(score, "start", unexpected)
+    with pytest.raises(FileNotFoundError):
+        score.score(replace(study, output=tmp_path))
+    assert not (tmp_path / START).exists()

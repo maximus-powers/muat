@@ -117,6 +117,7 @@ class Study:
 
     def protocol(self, first: dict, proof_sha: str) -> dict:
         original = first["protocol"]
+        analysis = {p.name: digest(p) for p in HERE.glob("*.py")}
         return {
             **{
                 k: original[k]
@@ -143,7 +144,8 @@ class Study:
                 }
                 for v, i in [(1, 0), (2, 30)]
             },
-            "analysis": {p.name: digest(p) for p in HERE.glob("*.py")},
+            "analysis": analysis,
+            "analysis_sha256": extractor.canonical(analysis),
             "wave2a_transfer": TARGETS,
             "criterion": "max pooled development LOFO R2, first arm on ties",
         }
@@ -157,7 +159,7 @@ def production(*, development: bool = False, verify_only: bool = False) -> Study
         parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
     guard()
-    torch.set_num_threads(4)
+    torch.set_num_threads(2)
     torch.set_default_device("cpu")
     sys.dont_write_bytecode = True
     first = first_freeze()

@@ -35,6 +35,7 @@ from protocol import (
     require,
     sha,
 )
+from slice_metrics import unavailable
 
 
 def split(data: Study, first: dict) -> dict:
@@ -87,16 +88,24 @@ def validate_choices(data: Study, first: dict, second: dict, meta: dict) -> None
                     if name in OPEN
                     else first["protocol"]["development"]
                 )
-                if len(families) < 3:
+                if len(families) < 3 or result.get("available") is False:
+                    reason = "undefined_pooled_dev_objective"
+                    if len(families) < 3:
+                        reason = (
+                            "insufficient_eligible_families"
+                            if families
+                            else "empty_eligible_support"
+                        )
                     require(
-                        result
-                        == {
-                            "status": "unavailable",
-                            "reason": "insufficient_nested_families",
-                        },
-                        "Undefined fit",
+                        result.get("available") is False
+                        and result == unavailable(reason),
+                        "Invalid unavailable target",
                     )
                     continue
+                require(
+                    result.get("available") is True and result.get("winner") in ARMS,
+                    "Missing winner",
+                )
                 expected = {*ARMS, CONTROL, *arms(original, name).values()}
                 for field in ("ladder", "representative_ladder"):
                     ladder = result[field]
@@ -107,19 +116,46 @@ def validate_choices(data: Study, first: dict, second: dict, meta: dict) -> None
                             losses.shape == GRID.shape
                             and np.isfinite(losses).all()
                             and fit["penalty"] == GRID[losses.argmin()]
-                            and np.isfinite(fit["pooled_grouped_r2"])
+                            and (
+                                np.isfinite(fit["pooled_grouped_r2"])
+                                if fit["pooled_grouped_r2"] is not None
+                                else field == "representative_ladder"
+                                and fit.get("r2_reason") == "zero_reference_sse"
+                            )
                             and set(fit["by_family"]) == set(families),
                             "Invalid frozen fit",
                         )
                 tests = result["permutations"]
                 require(set(tests["by_arm"]) == expected, "Missing permutation tests")
+                representative = result["representative_ladder"]
+                undefined = representative[ARMS[0]]["pooled_grouped_r2"] is None
+                require(
+                    all(
+                        (f["pooled_grouped_r2"] is None) == undefined
+                        for f in representative.values()
+                    ),
+                    "Inconsistent reference",
+                )
                 for test in [
                     *tests["by_arm"].values(),
                     tests["nested"],
                     tests["max_over_2b"],
                 ]:
+                    if undefined:
+                        require(
+                            all(
+                                test[k] is None
+                                for k in ("r2", "p", "p_value", "exceed")
+                            )
+                            and test["r2_reason"] == "zero_reference_sse"
+                            and test["p_value_reason"] == "undefined_statistic",
+                            "Invalid undefined permutation test",
+                        )
+                        continue
                     require(
-                        0 <= test["exceed"] <= second["protocol"]["draws"]
+                        np.isfinite(test["r2"])
+                        and test["p_value"] == test["p"]
+                        and 0 <= test["exceed"] <= second["protocol"]["draws"]
                         and test["p"]
                         == (1 + test["exceed"]) / (1 + second["protocol"]["draws"]),
                         "Wrong permutation test",
@@ -179,26 +215,21 @@ def lock(data: Study) -> Iterator[None]:
         yield
 
 
-def start(data: Study) -> tuple:
-    with lock(data):
-        path = data.output / START
-        if path.exists():
-            raise FileExistsError(path)
-        verified = verify(data)
-        inputs = verified[0]
-        record = {"started_utc": datetime.now(UTC).isoformat(), "inputs": inputs}
-        raw = json.dumps(record, sort_keys=True, allow_nan=False).encode()
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-        directory = os.open(data.output, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
-        return verified
+def start(data: Study, inputs: dict) -> None:
+    """Claim a verified run while the caller holds the joint lock."""
+    path = data.output / START
+    record = {"started_utc": datetime.now(UTC).isoformat(), "inputs": inputs}
+    raw = json.dumps(record, sort_keys=True, allow_nan=False).encode()
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(raw)
+        handle.flush()
+        os.fsync(handle.fileno())
+    directory = os.open(data.output, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 if __name__ == "__main__":

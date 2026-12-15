@@ -148,7 +148,7 @@ def extraction(data: Study, rng: np.random.Generator) -> None:
 @contextmanager
 def inputs() -> Iterator[Study]:
     guard()
-    torch.set_num_threads(4)
+    torch.set_num_threads(2)
     with TemporaryDirectory() as tmp:
         rng = np.random.default_rng(6)
         rows, orders = fixture_rows(first_freeze())

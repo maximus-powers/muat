@@ -8,6 +8,7 @@ from archives import completion
 from channels import OPEN, PRIMARY, SENSITIVITY, Panel, load_panel, supports
 from grouped import evaluate, permutations, summarize
 from protocol import COHORTS, FREEZE, Study, first_freeze, production, require, save
+from slice_metrics import unavailable
 
 
 def validate_dev(data: Study, first: dict) -> None:
@@ -31,11 +32,10 @@ def validate_dev(data: Study, first: dict) -> None:
 def fit_targets(panel: Panel, first: dict, seed: int, scope: dict, names: list) -> dict:
     ids = scope["allowed_indices"]
     reps = scope["representatives"]
-    if scope.get("N_families_eligible", 12) < 3:
-        return {
-            name: {"status": "unavailable", "reason": "insufficient_nested_families"}
-            for name in names
-        }
+    if not ids:
+        return {name: unavailable("empty_eligible_support") for name in names}
+    if len({panel.groups[panel.indices.index(i)] for i in ids}) < 3:
+        return {name: unavailable("insufficient_eligible_families") for name in names}
     targets = {}
     for subset in [ids, reps] if len(ids) != len(reps) else [ids]:
         part = panel.subset(subset, names)
@@ -50,8 +50,12 @@ def fit_targets(panel: Panel, first: dict, seed: int, scope: dict, names: list) 
             summary = summarize(arms, np.unique(part.groups))
             tests = summary.pop("permutations")
             if subset == ids:
-                targets[name] = summary
-            if sampled:
+                targets[name] = (
+                    unavailable("undefined_pooled_dev_objective")
+                    if summary["winner"] is None
+                    else {"available": True, **summary}
+                )
+            if sampled and targets[name]["available"]:
                 targets[name]["permutations"] = tests
                 targets[name]["representative_ladder"] = summary["ladder"]
                 targets[name]["representative_nested"] = summary["nested"]

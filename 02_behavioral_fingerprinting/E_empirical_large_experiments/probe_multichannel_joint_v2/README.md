@@ -11,8 +11,8 @@ finished `complete_2b.json`. The scripts use the original study loader and the
 installed behavioral fingerprinting package. They never call model extraction.
 
 ```sh
-export OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 VECLIB_MAXIMUM_THREADS=3
-export OPENBLAS_NUM_THREADS=3 PYTHONDONTWRITEBYTECODE=1
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+export OPENBLAS_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$PWD:$PWD/02_behavioral_fingerprinting/behavioral-fingerprinting/src"
 study=02_behavioral_fingerprinting/E_empirical_large_experiments
 joint=$study/probe_multichannel_joint_v2
@@ -31,7 +31,10 @@ python "$joint/score_reserved_families.py" "$EXTRACTION"
 The verifier authenticates the pinned panel, source versions, ledger, receipt
 chain, embedded identities and array headers. It compares the recorded tensor
 hashes with B1. It does not download checkpoints to recompute those hashes.
-Both freezes and all 200 archives are bound into one exclusive start record.
+The second freeze binds each analysis Python file separately from the two
+extraction source epochs. Its analysis digest hashes the sorted, compact JSON
+map of filenames to SHA-256 digests. Both freezes and all 200 archives are
+bound into one exclusive start record.
 The scorer checks the bindings again and claims the run before decoding any
 reserved response. Preserve the start and claim even if scoring fails.
 All outputs live beside the scripts. A changed freeze or a repeat run fails
@@ -105,7 +108,19 @@ shared. The 2A comparators are conditional on the earlier freeze.
 
 For the 37 and 20 reserved rows, use the corresponding development target
 mean as the R2 reference. Report pooled and equally weighted family means,
-elementwise MAE and mean row cosine (zero for a zero vector). Conditional on
-the frozen fits, shuffle reserved target profiles within parameter terciles
-of the lowest-index representative per reserved parent. The one-sided pooled
-representative R2 test counts ties and uses the plus-one correction.
+elementwise MAE, RMSE and mean row cosine. A zero norm makes the slice
+cosine undefined. A zero reference SSE makes R2 and its permutation test
+undefined. Empty slices have zero rows and null metrics. If any family lacks
+R2, report a null macro R2, the family counts and a separate partial mean.
+
+A development target has no winner when support is empty
+(`empty_eligible_support`), nested fitting lacks three families
+(`insufficient_eligible_families`) or pooled development R2 is undefined
+(`undefined_pooled_dev_objective`). Other targets retain their own fits.
+Reserved scoring requires two eligible families.
+
+Conditional on the frozen fits, shuffle reserved target profiles within
+parameter terciles of the lowest-index representative per reserved parent.
+The one-sided representative R2 test counts ties and uses the plus-one
+correction. The pooled diagnostic uses those same draws and holds all
+other rows fixed. It can remain defined when representative R2 is null.
