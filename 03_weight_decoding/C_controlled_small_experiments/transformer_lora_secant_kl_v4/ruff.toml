@@ -1,0 +1,2 @@
+# Resolve local experiment modules consistently from either working directory.
+src = ["."]
