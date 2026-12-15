@@ -1,0 +1,54 @@
+Verify the paired evaluation without loading any model or reserved outcome.
+
+>>> import hashlib, json
+>>> here = getfixture("request").path.parent
+>>> def digest(path):
+...     return hashlib.sha256(path.read_bytes()).hexdigest()
+>>> def read(name):
+...     return json.loads((here / name).read_bytes())
+>>> for line in (here / "SHA256SUMS").read_text().splitlines():
+...     expected, name = line.split()
+...     assert digest(here / name) == expected
+>>> start = "joint_unseal_start_receipt.json"
+>>> inputs = read(start)["inputs"]
+>>> result = read("joint_results.json")
+>>> assert digest(here / start) == read("joint_score_claim.json")["start_sha256"] == result["start_sha256"]
+>>> assert digest(here / "joint_results.json") == "8871e7a387cb3238155606dedd851bc69ba055dab67a6411d7063139b4282035"
+>>> assert len(inputs["receipts"]) == len(inputs["npz_sha256"]) == 200
+>>> assert len(inputs["legacy_eligibility"]) == 28
+>>> assert inputs["ledger_sha256"] == "44485e75b6dfdfcbd1387488d74ee8dedbe1c86f48da58624dd87d98dc6c39ee"
+>>> assert inputs["protocol"]["complete_sha256"] == "2f55793135c02bbf8f46819cd6ca8308304314c7016f562fc7b247a5c6accf14"
+>>> assert inputs["dev_2a_sha256"] == digest(here.parent / "probe_hillclimb_v2/dev_2a_freeze_manifest.json")
+>>> dev = read("dev_2b_freeze_manifest.json")
+>>> assert dev["protocol"] == inputs["protocol"]
+>>> assert digest(here / "dev_2b_freeze_manifest.json") == inputs["dev_2b_sha256"] == "b1da340c40a54c7fd27a2b6e05c1f600caf3eb29175eb931f00292aac168c3a9"
+>>> assert digest(here / "dev_2b_freeze_manifest.sha256") == inputs["sidecar_sha256"]
+>>> files = {p.name: digest(p) for p in here.glob("*.py")}
+>>> assert len(files) == 11 and files == inputs["protocol"]["analysis"]
+>>> raw = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+>>> assert hashlib.sha256(raw).hexdigest() == "d260f6c4ae763f294cd230721e023be22a0039845179af7cd99aed9c1a5c6c1a"
+
+The reserved comparisons use the same rows and penalties within each target.
+
+>>> counts = {"full": (37, 35), "parent_deduplicated": (20, 19)}
+>>> assert result["cohorts"].keys() == counts.keys()
+>>> for key, (n, eligible) in counts.items():
+...     cohort = result["cohorts"][key]
+...     frozen = dev["cohorts"][key]
+...     assert cohort["reserved_indices"] == inputs["reserved"][key]
+...     assert len(cohort["reserved_indices"]) == n and len(cohort["representatives"]) == 20
+...     assert not set(cohort["reserved_indices"]).intersection(frozen["allowed_indices"])
+...     scope = cohort["open_support"]["verified_primary"]
+...     assert (scope["N_eligible"], scope["N_parents_eligible"], scope["N_families_eligible"]) == (eligible, 19, 4)
+...     assert cohort["targets"].keys() == frozen["targets"].keys()
+...     for name, arms in cohort["targets"].items():
+...         choice = frozen["targets"][name]
+...         assert set(arms) == {"col0", "wave2a", "wave2b", "MaskOnly-AvailabilityControl"}
+...         assert arms["wave2b"]["arm"] == choice["winner"]
+...         for row in arms.values():
+...             assert row["penalty"] == choice["ladder"][row["arm"]]["penalty"]
+...             assert row["pooled"]["n_rows"] == (eligible if name.startswith("open_") else n)
+...             assert set(row["by_family"]) == set(dev["protocol"]["lockbox"])
+...             rep = row["permutation"]
+...             assert rep["n_rows"] == (19 if name.startswith("open_") else 20)
+...             assert rep["p"] == (1 + rep["exceed"]) / 1001
