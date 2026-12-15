@@ -33,7 +33,16 @@ Use the receiver
 \]
 Probes \((E_{10},0),(E_{01},0)\) return \(u,v\). The edit must
 recompute a product. It preserves the subject wherever
-\(X_{10}=X_{11}=0\). The receiver permits three independent coefficients.
+\(X_{10}=X_{11}=0\).
+
+\paragraph{One fingerprint, two architectures.}
+The same pair \((u,v)\) describes a response on two rays and a
+response to a matrix and a scalar. Given the pair, we can write the
+weights of either output model. For the rays use
+\((1+u,(1+v)/(1+u))\), and for the matrix use \((v,u,uv)\). The output
+architecture specifies which behavior to reconstruct. Replacing \(u\)
+by \(q\) in either formula edits one coordinate while preserving the
+other. The matrix receiver permits three independent coefficients.
 
 For the rays, each input sees at most one uncertain coordinate.
 For \(B\), a single input can add the errors in \(u,v\) and their

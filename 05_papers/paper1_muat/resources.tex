@@ -100,6 +100,12 @@ same readings in \(O(P+A+M)\) space, as in layerwise offloading
 \cite{zeroinference}. Each block is loaded once per sweep if the panel
 fits and the blocks have separate stored weights. A tied weight may
 be needed again. A new adaptive round may require another sweep.
+For example, take a chain of dense linear layers with \(N\) scalar
+weights in total, each used in just one layer. On a panel of \(B\)
+vectors, ordinary matrix multiplication uses \(BN\) scalar
+multiplications and at most \(BN\) additions. For fixed \(B\) this is
+linear work in \(N\) to read the panel. The theorem does not bound the
+cost of generating the output weights.
 
 \paragraph{Differentiate through generated weights.}
 Suppose block \(\ell\) uses independently reproducible chunks

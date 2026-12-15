@@ -18,20 +18,24 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A hypernetwork sees observations of a subject model and writes the
-weights of an output model. When can it reproduce or transform the
-subject's behavior as accurately as the observations allow?
-For continuous observations and targets on compact metric task
-spaces, we reduce this universal question to a single kind of test.
-Give the hypernetwork the proportions of a mixture of finitely many
-known behaviors. Can it choose weights continuously for every mixture,
-to any prescribed uniform accuracy? An architecture family reaches the
-observation limit on every problem if and only if it passes this test
-for every list. For a fixed list, the test error equals the largest
-excess error over a predictor free to mix that list. For one squared
-linear form, even though each entry is realizable, the worst list of
-\(m\) unit directions costs \(\cos^2(\pi/(2m))\). We also obtain exact
-probe and code dimensions for linear tasks on Euclidean balls.
+Can we generate the weights of one neural network from the behavior of
+another? Probes that measure the same quantities give models of
+different training lineages, architectures and even modalities shared
+behavioral coordinates. We prove a Meta Universal Approximation
+Theorem for continuous probes, requests and targets on compact metric
+task spaces. Suppose the probes distinguish subjects requiring
+different answers to the same request. When does a finite fingerprint
+then suffice at each accuracy for a continuous hypernetwork to
+reconstruct or edit behavior? This holds universally if and only if
+the output family can approximate all convex mixtures of each finite
+list of behaviors to arbitrary uniform accuracy with weights
+continuous in the proportions.
+
+The same construction admits sequential evaluation when its components
+are separately accessible. A fixed probe panel needs one sweep through
+the subject model. Regenerating output weights deterministically one
+block at a time permits exact differentiation without storing them all
+at once.
 \end{abstract}
 
 \section{When can one network generate another?}
@@ -144,7 +148,10 @@ whatever its training procedure. An infimum need not be attained.
 \input{mixtures}
 \input{recovery}
 \input{affine}
+\begingroup
+\widowpenalty=10000
 \input{sizing}
+\endgroup
 \input{orientation}
 \input{quadratic}
 \input{averaging}
