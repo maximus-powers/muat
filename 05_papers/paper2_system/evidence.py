@@ -189,6 +189,14 @@ def archived_results(
 
 
 EXTRA = {
+    "eligibility": (
+        "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/README.md",
+        "446856e3c72e89a9b71d7c47baa533d66793d50d002388781a2955f350b99bb9",
+    ),
+    "support": (
+        "03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md",
+        "7c2a6647a64138db5fb3a33ff2b26e41a92516da8f784b41f83cfb9ed71a2deb",
+    ),
     "questions": (
         "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/README.md",
         "bf0eab1bf1b19916b1cd1e9d3dcf40001f46b031134a78f8db81c70be039d6a8",
@@ -329,11 +337,17 @@ def profiles(data: dict[str, Study]) -> Macros:
         raise ValueError("Open text partition changed")
     grids = [sat[c]["grid"][-1] for c in names]
     joint = replay["probe_multichannel_joint_v2"]
+    cohorts = score["lockbox"]["cohorts"]
+    if any(cohorts[c]["open"]["rows"] != source[c]["reserved"] for c in names):
+        raise ValueError("Reserved open-text cohorts disagree")
     return {
         "ProfileRows": "\n".join(rows),
         "SatCount": str(sat["coverage"]["n"]),
+        "SatSample": str(grids[1]["n"]),
+        "SatParents": str(sat["coverage"]["parents"]),
         "Families": str(sat["coverage"]["families"]),
         "Reserved": str(score["reserved"]),
+        "ChoiceRows": "/".join(str(cohorts[c]["b1"]["rows"]) for c in names),
         "ReservedRows": "/".join(str(source[c]["reserved"]) for c in names),
         "Observations": str(texts["observations"]),
         "Evaluations": str(texts["evaluation"]),
@@ -384,6 +398,9 @@ def scratch(data: dict[str, Study]) -> Macros:
         first["replay"][k]["passed"] for k in ("cpu", "mps")
     ):
         raise ValueError("Device checks disagree")
+    tasks = second["methods"]["ReZero-SkipAugmented"]["split1"]["task_kl"]
+    layouts = [key for key in second["rows"] if key.startswith("split1.")]
+    residual = {}
     rows = []
     for label, arm in (
         ("SANE", "SANE-ChunkParallel"),
@@ -392,7 +409,7 @@ def scratch(data: dict[str, Study]) -> Macros:
         ("HybridTrunk-ProbeRidge", "HybridTrunk-ClosedFormProbeRidge"),
         ("ReZero-StrictUnseenSkip", "ReZero-StrictUnseenSkip"),
         ("ReZero-SkipAugmented", "ReZero-SkipAugmented"),
-        ("DirectEmulator", "ConditionalEmulator-Direct"),
+        ("DirectEmulator (shared reference)", "ConditionalEmulator-Direct"),
     ):
         cells = []
         for split in ("split1", "residual_unseen"):
@@ -405,9 +422,15 @@ def scratch(data: dict[str, Study]) -> Macros:
                 [f"{metrics['kl']:.3f}", f"{100 * metrics['student_accuracy']:.2f}"]
             )
         rows.append(table_row(label, *cells))
+        if label in ("SANE", "Zero"):
+            residual[label] = cells[-2:]
     return {
         "ScratchRows": "\n".join(rows),
         "Teachers": str(first["teacher_count"]),
+        "ScratchTasks": str(len(tasks)),
+        "ScratchLayouts": str(len(layouts)),
+        "ResidualKL": f"{residual['SANE'][0]} vs {residual['Zero'][0]}",
+        "ResidualAcc": rf"{residual['SANE'][1]}\% vs {residual['Zero'][1]}\%",
         "TensorParity": parity[0],
         "ScratchProbes": str(first["training_counts"]["probe"]),
         "WideParams": f"{wide['trainable_parameters']:,}",
@@ -458,8 +481,16 @@ def adapters(score: Study, replay: Study) -> Macros:
     def slopes(a: Study) -> str:
         return rf"{a['pos0']['l_min']:.3f}\to {a['six_step']['l_min']:.3f}"
 
+    arms = scale["arms"]
+    best_own = max(
+        (x for arm, x in arms.items() if arm.startswith("OwnProbe ")),
+        key=lambda x: x["exact_accuracy"],
+    )
+    mean_probe = arms["MeanProbe selected Top4Refined"]
     return {
-        "MaxExact": f"{100 * max(x['exact_accuracy'] for x in scale['arms'].values()):.2f}",
+        "OwnExact": f"{best_own['exact_count']}/{best_own['examples']}",
+        "MeanExact": f"{mean_probe['exact_count']}/{mean_probe['examples']}",
+        "MeanExactPct": f"{100 * mean_probe['exact_accuracy']:.2f}",
         "Horizon": multi.split("-")[1].removesuffix("Step"),
         "TopCoords": own.split("/")[-1].removeprefix("Top").removesuffix("Refined"),
         "AdapterRows": "\n".join(rows),
@@ -544,6 +575,30 @@ def fidelity(summary: Study) -> Macros:
     return result
 
 
+def bounded_routing(scores: Study) -> Macros:
+    path = "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/results/eval_4c_summary.json"
+    study = read_summary(ROOT / path, scores["inputs"][path])
+    history = scores["editing"]["SmolLM2-135M"]
+    n, prompts = history["edits"], history["paraphrases"]
+    panel = study["models"]["HuggingFaceTB/SmolLM2-135M"][str(n)]
+    late, early = (panel["arms"][key] for key in ("late_opt", "early_opt"))
+    contrast = panel["contrasts"]["route_bounded"]
+    if any(
+        early[key] != history["stages"]["0.5.1"][key]
+        for key in ("strict_loeo", "paraphrase_flips")
+    ) or not isclose(
+        (early["paraphrase_flips"] - late["paraphrase_flips"]) / prompts,
+        contrast["paraphrase"]["estimate"],
+    ):
+        raise ValueError("Bounded routing comparison disagrees with study records")
+    any_hit = contrast["mcnemar"]["subject_any_paraphrase_hit"]
+    return {
+        "RouteStrict": rf"{late['strict_loeo']}/{n}\to {early['strict_loeo']}/{n}",
+        "RouteFlips": rf"{late['paraphrase_flips']}/{prompts}\to {early['paraphrase_flips']}/{prompts}",
+        "RouteAnyP": f"{any_hit['p_two_sided']:.3f}",
+    }
+
+
 def interventions(data: dict[str, Study]) -> Macros:
     scores = data["scores"]
     scale = scores["paraphrase_scale_gate"]
@@ -580,8 +635,8 @@ def interventions(data: dict[str, Study]) -> Macros:
     for label, stage in (
         ("Single block", "SingleBlock"),
         ("Hard, late", "0.4.0"),
-        ("Damped, late", "0.5.0"),
-        ("Damped, early to middle", "0.5.1"),
+        ("Damped, late (0.5.0)", "0.5.0"),
+        ("Damped, early to middle (0.5.1)", "0.5.1"),
         ("Changed verbs", "0.5.2"),
     ):
         cells = []
@@ -675,7 +730,15 @@ def protocols(graft: Study) -> Macros:
     )
     (steps,) = report("protocols", r"\x60(\d+)\x60 AdamW Steps")
     (blocks,) = report("protocols", r"step-matched (\d+)-block")
+    (retrospective,) = report("eligibility", r"original (\d+) accepted indices")
+    top, train = report(
+        "support",
+        r"retains the (\d+)\s+tokens with highest maximum probability across Base and the (\d+) training",
+    )
     return {
+        "Retrospective": retrospective,
+        "SupportWidth": top,
+        "SupportTeachers": train,
         "SeenAudio": f"{seen}/{n}",
         "UnseenAudio": f"{unseen}/{m}",
         "AudioCount": str(audio["n"]),
@@ -710,6 +773,7 @@ def render() -> str:
         scratch(data),
         adapters(data["scores"], replay),
         fidelity(data["fidelity"]),
+        bounded_routing(data["scores"]),
         interventions(data),
         protocols(graft),
     ):

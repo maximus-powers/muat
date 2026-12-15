@@ -66,8 +66,11 @@ RawNLLOnly-OpenRidge & 0.918 & 0.887 & 0.610 & 0.663 & 0.805 & 0.831 \\
 DirectDomainContrast & 0.857 & 0.734 & 0.054 & 0.067 & 0.527 & 0.534 \\
 NestedOOF-3ChannelStack & 0.919 & 0.813 & 0.613 & 0.584 & 0.806 & 0.792 \\}
 \newcommand{\SatCount}{200}
+\newcommand{\SatSample}{120}
+\newcommand{\SatParents}{142}
 \newcommand{\Families}{16}
 \newcommand{\Reserved}{4}
+\newcommand{\ChoiceRows}{37/20}
 \newcommand{\ReservedRows}{35/19}
 \newcommand{\Observations}{96}
 \newcommand{\Evaluations}{32}
@@ -93,8 +96,12 @@ Zero & 1.480 & 10.00 & 1.682 & 10.00 \\
 HybridTrunk-ProbeRidge & 0.837 & 36.45 & 1.258 & 28.94 \\
 ReZero-StrictUnseenSkip & 0.837 & 36.45 & 1.249 & 29.69 \\
 ReZero-SkipAugmented & 0.835 & 36.54 & 1.250 & 30.15 \\
-DirectEmulator & 0.666 & 43.65 & 0.904 & 42.55 \\}
+DirectEmulator (shared reference) & 0.666 & 43.65 & 0.904 & 42.55 \\}
 \newcommand{\Teachers}{440}
+\newcommand{\ScratchTasks}{8}
+\newcommand{\ScratchLayouts}{3}
+\newcommand{\ResidualKL}{2.096 vs 1.682}
+\newcommand{\ResidualAcc}{13.14\% vs 10.00\%}
 \newcommand{\TensorParity}{106/106}
 \newcommand{\ScratchProbes}{256}
 \newcommand{\WideParams}{256,000,001}
@@ -109,7 +116,9 @@ DirectEmulator & 0.666 & 43.65 & 0.904 & 42.55 \\}
 \newcommand{\RidgeTime}{1.60}
 \newcommand{\ValTime}{0.52}
 \newcommand{\PairedP}{0.0078125}
-\newcommand{\MaxExact}{2.34}
+\newcommand{\OwnExact}{5/256}
+\newcommand{\MeanExact}{6/256}
+\newcommand{\MeanExactPct}{2.34}
 \newcommand{\Horizon}{6}
 \newcommand{\TopCoords}{4}
 \newcommand{\AdapterRows}{Base & n/a & 1.965 & 27.85 & 0/256 \\
@@ -168,6 +177,9 @@ CrossDomainProbeControl & 4.6229 & 33.63 & 0.8845 & 0.2938 & 0.8251 \\}
 \newcommand{\SwapDCI}{[-0.0736,+0.0029]}
 \newcommand{\SwapTokens}{3,203}
 \newcommand{\SwapDisagreements}{258}
+\newcommand{\RouteStrict}{21/32\to 29/32}
+\newcommand{\RouteFlips}{11/64\to 15/64}
+\newcommand{\RouteAnyP}{0.289}
 \newcommand{\ScaleRows}{SmolLM2-135M & 15/11 & 29/21 & 32/32 & 0/0 & 0/1 \\
 SmolLM2-360M (8 writes) & 26/25 & 26/26 & 29/30 & 0/0 & 2/0 \\
 Pythia-70M & 8/8 & 29/29 & 32/32 & 0/0 & 0/0 \\
@@ -175,8 +187,8 @@ Pythia-410M (2 writes) & 24/24 & 27/27 & 29/29 & 0/0 & 0/0 \\
 Pythia-410M (4 writes) & 30/19 & 27/24 & 28/30 & 0/0 & 0/0 \\}
 \newcommand{\HistoryRows}{Single block & 1,261.73 & 25 & 3 & 599.69 & 6 & 0 \\
 Hard, late & 1,906.89 & 27 & 9 & 510.66 & 21 & 2 \\
-Damped, late & 142.36 & 29 & 8 & 55.50 & 22 & 12 \\
-Damped, early to middle & 142.62 & 29 & 8 & 54.98 & 29 & 15 \\
+Damped, late (0.5.0) & 142.36 & 29 & 8 & 55.50 & 22 & 12 \\
+Damped, early to middle (0.5.1) & 142.62 & 29 & 8 & 54.98 & 29 & 15 \\
 Changed verbs & 142.53 & 28 & 5 & 55.22 & 25 & 11 \\}
 \newcommand{\PreserveRows}{Pythia-70M & Hard & 1,906.94 & 27 & 2.3979 & 0.8925 & 0.8727 \\
 Pythia-70M & Soft & 142.62 & 29 & 0.0314 & 0.9973 & 0.9917 \\
@@ -201,6 +213,9 @@ SmolLM2-135M & Soft & 54.98 & 29 & 0.0022 & 0.9997 & 0.9999 \\}
 \newcommand{\NoHits}{0}
 \newcommand{\FrozenCount}{0}
 \newcommand{\EditStatus}{HOLD}
+\newcommand{\Retrospective}{28}
+\newcommand{\SupportWidth}{32}
+\newcommand{\SupportTeachers}{16}
 \newcommand{\SeenAudio}{157/160}
 \newcommand{\UnseenAudio}{0/40}
 \newcommand{\AudioCount}{200}

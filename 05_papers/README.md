@@ -2,16 +2,20 @@
 
 | Paper | Scope | Status |
 | --- | --- | --- |
-| 1. From Observations to Weights: A Meta Universal Approximation Theorem | Compact-family weight synthesis, sharp fixed-panel recovery and two explicit decoder constructions | [Manuscript](paper1_muat/main.tex) · [PDF](paper1_muat/main.pdf) · [Lean correspondence](paper1_muat/Correspondence.lean) |
+| 1. From Observations to Weights: A Meta Universal Approximation Theorem | Compact-family weight synthesis, sharp recovery, code dimension and continuous factor selection | [Manuscript](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.tex) · [PDF](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.pdf) · [Lean correspondence](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/Correspondence.lean) |
 | 2. What Can a Model Fingerprint Reconstruct? | Family transfer, executable weights, single-pass fidelity and editing | [Working draft](paper2_system/main.pdf) · [Manuscript](paper2_system/main.tex) · [Evidence and research guides](paper2_system/README.md) |
 | 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
 
-The [foundations reading guide](../01_foundations/A_related_works/README.md) traces the sources for Paper 1. The [formal geometry index](../01_foundations/B_theory/ClassicalGeometry/README.md) links the exact hypotheses for finite measurement, pullback kernels and spectral alignment. The manuscript's appendix identifies the corresponding Lean declarations.
+Paper 2 cites the 24-page Paper 1 at `01af34c8`, linked above. Section, theorem and equation numbers refer to that revision. The [foundations reading guide](../01_foundations/A_related_works/README.md) traces the sources for Paper 1. The [formal geometry index](../01_foundations/B_theory/ClassicalGeometry/README.md) links the exact hypotheses for finite measurement, pullback kernels and spectral alignment.
 
-To rebuild Paper 1 in `paper1_muat/`, run `pdflatex -halt-on-error main.tex`,
+To rebuild the cited manuscript, use `05_papers/paper1_muat/` at `01af34c8`.
+Run `pdflatex -halt-on-error main.tex`,
 then `biber main`, followed by two more pdfLaTeX passes.
-The correspondence index includes the three domain examples. From the repository
-root, build the four pinned packages and check the index with their compiled libraries.
+
+The [legacy Lean correspondence index](paper1_muat/Correspondence.lean) on
+this branch covers the earlier five-section manuscript and three domain
+examples. To check that local index, build the four packages from the
+repository root and use their compiled libraries.
 
 ```sh
 for pkg in 0[1-4]_*/B_theory; do (cd "$pkg" && lake build) || exit 1; done

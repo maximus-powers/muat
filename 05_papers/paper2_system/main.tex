@@ -71,18 +71,21 @@ fidelity~\cite{kd,fidelity}. We need to specify what must be preserved.
 
 \topic{One observation, three choices.}
 We follow Paper 1~\cite{powers}, \S2. A task \(j\) in a nonempty
-compact metric space \(J\) specifies a subject model \(f\) and may
+compact metric space \(J\) specifies a subject model \(f_j\) and may
 include a continuous request \(q:J\to Q\). Let \(O:J\to Z\) and
 \(T:J\to\mathcal B\) be continuous, with \(Z\) metric and \(\mathcal B\)
 a real normed behavior space. For an ordered probe panel
-\(P=(p_i)_{i=1}^m\) the reading, or behavioral fingerprint, is
-\(y=Oj=S_P(f)=(f(p_i))_i\). Append \(q(j)\) when supplied. Write
+\(P=(p_i)_{i=1}^m\) the fingerprint is \(S_P(f_j)=(f_j(p_i))_i\).
+The reading is \(Oj=S_P(f_j)\) alone or \(Oj=(S_P(f_j),q(j))\)
+when a request is supplied. Write
 \(Y=O(J)\). A hypernetwork \(H\) chooses weights in a nonempty space
 \(W\) for a continuous output model, or receiver, \(R\).
 \[
  J\xrightarrow{O}Y\xrightarrow{H}W\xrightarrow{R}\mathcal B,\qquad
- g_f=R(H(S_P(f))),\quad g_f(x)=[R(H(S_P(f)))](x).
+ g_j=R(H(Oj)).
 \]
+For function-valued behaviors in \(\mathcal B\), evaluate
+\(g_j(x)=[R(H(Oj))](x)\).
 Minimize worst-case norm error against \(T_j\). Allow any behavior
 per reading, then require realizable weights, then require \(H\)
 continuous. Paper 1, Eq.~(1), gives the three-error inequality
@@ -149,10 +152,10 @@ changes what we must obtain from a new subject.
 \topic{What would settle the comparison?}
 HyperDeepONet already generates a network from sampled function
 values. Our question concerns the information retained when both
-architecture and subject change. Give a shared emulator, a basis
+architecture and subject change. Give a shared reference emulator, a basis
 readout and a hypernetwork the same ordered responses. Charge each
 for access to a new subject. Then remove that subject and ask which
-errors persist on new inputs. A shared emulator must remain available
+errors persist on new inputs. The shared reference must remain available
 at each query. An emitted classifier can be installed once.
 
 \topic{Why compare in behavior space?}
@@ -205,17 +208,21 @@ values in the models specified below. For a fitted network they are
 diagnostics.
 
 \topic{Gate 1. Which tasks does the panel separate?}
-For \(\mathcal B=C(K,\mathbb R^d)\) with compact metric \(K\) and
+For \(\mathcal B=C(K,\mathbb R^d)\) with nonempty compact metric \(K\) and
 coordinate sup norm, put \(\Delta_{jk}=\|T_j-T_k\|_\infty\),
-\(s_{jk}=d_Z(Oj,Ok)\). Paper 1, \S4, Proposition~1, Eqs.~(4) and (5),
+\(s_{jk}=d_Z(Oj,Ok)\). For \(L\ge0\), let \(E_L\) be the minimum
+worst-case error over all behavior maps \(A:Y\to\mathcal B\) with
+\(\operatorname{Lip}(A)\le L\), unrestricted by any receiver.
+Paper 1, \S4, Proposition~1, Eqs.~(4) and (5),
 gives
 \[
  E_L=\tfrac12\max_{j,k}(\Delta_{jk}-Ls_{jk}),\qquad
  E_{\mathrm{obs}}=\tfrac12\max_{Oj=Ok}\Delta_{jk}.
 \]
-For compact uncertainty sets of possible readings per target, use
-their minimum separation \(g_{ij}\). Write \(L_{\min}\) for the least
-feasible slope in \S4.1, Eq.~(6). At tolerance \(\varepsilon\) it is
+Paper 1, \S4.1, Eq.~(6) treats a finite design with sup-norm boxes.
+It extends directly to nonempty compact reading sets per target by
+taking their minimum separation \(g_{ij}\). At tolerance \(\varepsilon\)
+the least feasible slope \(L_{\min}\) is
 \(\max_{g_{ij}>0}(\Delta_{ij}-2\varepsilon)_+/g_{ij}\), zero for an
 empty maximum and infinite if a zero gap violates the tolerance.
 For a scale-invariant comparison divide each distance and its tolerance
@@ -252,7 +259,10 @@ More code coordinates cannot restore an unobserved direction. Before
 sizing a bank we also check whether its teachers improve on Base.
 
 \topic{Two restrictions on sizing.}
-On the probability simplex let \(D=\{z:\sum_i z_i=0\}\).
+For \(p\) on the probability simplex with \(m\ge2\) coordinates, encode
+\(Ap\) continuously in \(\mathbb R^r\). Here the continuous readout is
+freely chosen into the full target space. Corollary~3 need not hold
+with Theorem~2's fixed subspace \(V\). Let \(D=\{z:\sum_i z_i=0\}\).
 Disjoint mixtures with identical readings force at least
 \(\sup_{z\in D\cap\ker A,\ \|z\|_1=1}\|Bz\|_2\) error.
 The code also costs at least
@@ -261,9 +271,10 @@ Empty bounds are zero. For injective \(A|_D\) and \(r=m-2\) the
 second bound is exact (Paper 1, \S6.1, Proposition~3, Eq.~(8)
 and Corollary~3).
 
-Prescribing factors changes the problem again. For a line projector
-\(P=uu^\top\) in dimension \(n\ge2\), gain \(a\in[0,1]\) seen within
-\(\eta\) in that interval and cap \(b\ge0\), put \(d_\eta=\min(\eta,1/2)\)
+Prescribing factors changes the problem again. Range over all lines
+in dimension \(n\ge2\), observing \(P=uu^{\mathsf T}\) exactly for
+unit \(u\). Only the scalar gain \(a\in[0,1]\) is noisy, read within
+\(\eta\ge0\) in that interval. For cap \(b\ge0\), put \(d_\eta=\min(\eta,1/2)\)
 and \(c=\max(d_\eta,1-b)\). With uniform loss on unit inputs, the
 errors for \(aPx\) through \(UVx\), inner width \(r\ge1\) and
 \(\|UV\|_{\rm op}\le b\), are \(d_\eta,c,1\) if \(r<n\) and
@@ -274,7 +285,8 @@ coordinates for continuous factor selection.
 \topic{Gate 3. Do good pairs fit together?}
 For \(R(w)=w^2\) in the complex plane, the three cube roots of
 unity cost \(1/2\) on their triangle and zero on each edge separately
-(\S3.1). For squares \((u_i\cdot x)^2\) on the unit sphere, a single
+(\S3.1). For unit vectors \(u_i\) and targets \((u_i\cdot x)^2\)
+on the unit sphere, a single
 square costs \(\tfrac14\min_{v_i=\pm u_i}\max_{i,j}\|v_i-v_j\|_2^2\)
 (\S7, Theorem~3 and Corollary~4). Lines at \(0^\circ,60^\circ,120^\circ\)
 give errors \((0,1/2,3/4)\) on the mixture simplex. Each pair alone
@@ -350,8 +362,9 @@ fingerprint to predict.
 
 \topic{Getting a question right discards information.}
 We streamed \SatCount{} checkpoints in \Families{} families, with a
-half-billion parameter eligibility ceiling. Paired numbers below give
-the full cohort first and one representative per parent second.
+half-billion parameter eligibility ceiling. Paired results give full
+then parent-deduplicated cohorts. The original deduplicated curve
+used a seeded sample of \SatSample{} of \SatParents{} parent representatives.
 The \pathstudy{02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation}{initial panel}
 used \PanelQuestions{} four-choice observations. Predicting held-out
 domain accuracy by ridge gave LOFO \(R^2=\Grouped\). The full design
@@ -363,13 +376,16 @@ Near one correct answer in four, a change of a few answers can move
 a domain average substantially. Development split-half correlations
 for accuracy (T1) were \SplitHalf. Instead keep the three differences
 between the first option's negative log likelihood (NLL) per byte and the other losses on each of
-\TargetQuestions{} separate items (T3). On \Reserved{} families withheld
-from this fit, raw ridge attained \(R^2=\Contrasts\). The earlier
+\TargetQuestions{} separate items (T3). The \Reserved{} reserved families
+contributed \ChoiceRows{} four-choice rows and \ReservedRows{} open-text
+rows (full/deduplicated). On T3, raw ridge attained \(R^2=\Contrasts\). The earlier
 all-family analysis had already included those families.
 
 \topic{Which text can each model read?}
-Reject empty encodings, unknown tokens and failed lossless UTF-8
-round trips before scoring. The filters matter for narrow vocabularies
+Open-text eligibility required nonempty encodings, no unknown tokens
+and lossless UTF-8 round trips. We checked the first \Retrospective{}
+accepted tokenizers retrospectively before analysis and subsequent
+positions before extraction. The filters matter for narrow vocabularies
 and biological sequence tokenizers such as p-IgGen and ProtGPT3.
 From \Observations{} open passages, ridge predicted uncentered byte
 loss with \(R^2=\OpenDomains\) on \DomainCount{} domain means and
@@ -379,12 +395,15 @@ bank contains \MathBuckets{} elementary English math buckets
 (\CodeCounts). These are narrow variations in task and wording.
 
 \topic{Scale versus profile shape.}
-The original combined ridge failed on relative loss
-(\(R^2=\FailedRelative\)). In development two descendants of
+In the \pathstudy{02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2}{joint study},
+combined ridge failed on relative loss (\(R^2=\FailedRelative\)).
+The 2B fits for uncentered loss (open only) and relative loss
+(combined) used different predictors and ridge penalties, so the
+comparison cannot isolate centering. In development two descendants of
 turkish-gpt2 accounted for \ErrorShare\% of the open ridge sum of squared errors.
 Their observation standard deviations were \Spread{} nats per byte.
 We then \pathstudy{02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3}{reused the unsealed families}
-(\ReservedRows{} eligible rows). This comparison is exploratory.
+for an exploratory comparison.
 
 \begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
@@ -401,7 +420,8 @@ zero the standardized score is \(2\,\overline{\cos}-1\) for these
 nonconstant rows. Direct contrast subtracts a model's mean without
 fitting. Its pooled score masks weak recovery of shape. Raw ridge
 wins after deduplication. The nested stack assigned weights
-\StackWeights{} to loss, Gram and health channels. Neither passive channel improved the selected stack.
+\StackWeights{} to normalized NLL, internal relational features and
+trajectory features. Both added channels received zero weight in these fits.
 
 \section{From probe responses to executable weights}
 \subsection{Can we assign each vision transformer to its ResNet?}
@@ -483,28 +503,36 @@ joint differentiation.
 
 \subsection{Breaking symmetry with a common trunk and a fitted readout}
 
-Set \(W_{\rm base}=0\). In a \pathstudy{03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2}{separate comparison}
-with \Teachers{} CIFAR-100 teachers, the generators emit complete
-classifiers. We average adjacent pixels in each CIFAR image and fit on \VisionSeen{} seen classes. Each subject supplies \ScratchProbes{} responses.
+Set \(W_{\rm base}=0\). The generators emit complete CIFAR-100
+classifiers. We average adjacent pixels and fit on \VisionSeen{} seen
+classes. Each subject supplies \ScratchProbes{} responses.
 A common trunk fixes a feature convention. Solve ridge on centered
 probe features and centered log probabilities for the output rows.
 Differentiate through the solve. No unique canonical basis is assumed.
 
+The \pathstudy{03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff}{baseline results}
+were public when we designed the \pathstudy{03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2}{follow-up}.
+The \Teachers{} saved teacher checkpoints are not independent task comparisons.
+For Split~1 we average KL over \ScratchLayouts{} familiar layouts within
+each of \ScratchTasks{} unseen tasks before flipping the signs of the
+paired task differences. Split~2 reuses those tasks with a residual layout.
+
 \begin{center}\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule &\multicolumn{2}{c}{New classes}&\multicolumn{2}{c}{New residual layout}\\
+\toprule &\multicolumn{2}{c}{Split 1}&\multicolumn{2}{c}{Split 2}\\
 Adapted method & KL & Acc. (\%) & KL & Acc. (\%)\\\midrule
 \ScratchRows
 \bottomrule
 \end{tabular*}
 \end{center}
-On the first split the paired two-sided sign-flip test against SANE
+On Split~1 the paired two-sided sign-flip test against SANE
 gives \(p=\PairedP\) for SkipAugmented. The synchronized median
 head solve took \RidgeTime{} ms. A separate validation timing gave
-\ValTime{} ms. On the second split SANE loses to zero weights.
-Probe ridge alone reverses that result. We cannot isolate a further
-gain from the skip gate. The direct emulator scores best here. We use it as a reference
-for symmetry breaking and sharded differentiation. Neither an
+\ValTime{} ms. On Split~2, SANE has worse KL than zero weights
+(\ResidualKL), but higher accuracy (\ResidualAcc).
+Probe ridge alone beats both on KL. We cannot isolate a further
+gain from the skip gate. DirectEmulator, the shared reference,
+scores best on both metrics. Neither an
 information ceiling nor a ranking of the original systems follows.
 
 \subsection{Compositional adapters and teacher competence}
@@ -535,9 +563,14 @@ follow fixed greedy Base continuations. The fit abstained on
 the entire gain over Base. Training, token support and penalty also
 changed across comparisons.
 
-From one position to \Horizon, the largest ratio of operator distance to RMS reading distance fell, \(\DisSlope\)
-on disjoint fits and \(\CompSlope\) on compositional fits. These
-\(L_{\min}\) diagnostics use training subjects at zero tolerance.
+Token support and horizon change together. Position zero uses Base's
+top \SupportWidth{} tokens. At each of \Horizon{} continuation steps,
+we keep the top \SupportWidth{} by maximum probability across Base and
+\SupportTeachers{} training teachers. At zero tolerance the largest ratio
+of operator Frobenius distance to RMS reading distance on training
+subjects gives a finite lower bound on the required slope.
+This diagnostic fell on both disjoint (\(\DisSlope\)) and
+compositional fits (\(\CompSlope\)).
 A smaller ratio did not ensure a better answer.
 
 \topic{Can a better probe fit help?}
@@ -558,7 +591,9 @@ changes both teacher and receiver on the reused pairs.
 Validation probe KL selected the penalty. The selected OwnProbe
 fit beats Base on \LargeWins{} pairs by loss. Exact requires every
 teacher-forced answer token to match. Two seeds reuse the prompts.
-All OwnProbe hits occur on one pair. Even the highest exact rate in the table is only \MaxExact\%. The \DirectSteps{}-step direct
+All OwnProbe hits occur on one pair. At 410M, OwnProbe reaches at
+most \OwnExact{} whole answers. MeanProbe reaches \MeanExact{}
+(\MeanExactPct\%). The \DirectSteps{}-step direct
 teacher matches the selected hit count on a different pair. The
 decision on exact completion remains \textsc{\ExactStatus}.
 
@@ -604,6 +639,7 @@ points. Both intervals include zero. Within-domain identification
 remains inconclusive. Theorem~2 of Paper 1 suggests varying the
 basis dimension. These data do not identify a rank obstruction.
 
+\newpage
 \section{What changes when the output is a surgical intervention?}
 \subsection{Retrieval and execution}
 
@@ -652,6 +688,7 @@ opportunities after initialization. It ties the covariance cascade
 on retention and trails refreshing every batch on harmonic score.
 A matched refresh budget across orders would test the timing rule.
 
+\newpage
 \topic{Rank and preservation.}
 In a planted transformer a single block exhausts its available
 directions while other blocks can still write. In a separate
@@ -674,8 +711,15 @@ tokens with zero cutoff on Pythia left no writable direction
 (\FrozenCount/\EditSubjects{} strict). Soft Tikhonov damping favors
 low-variance directions without deleting the rest. Cap each write
 at \Trust\% of the layer's Frobenius norm and optimize the subject
-state over multiple prefixes. Routing earlier in the network improved
-SmolLM2. Replacing post-subject verbs reduced flips on both models. The changes were
+state over multiple prefixes. The damped late row (0.5.0) and the
+early to middle row (0.5.1) differ in both block route and bounded
+subject solver.
+
+The \pathstudy{04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3}{matched routing study}
+held the bounded solver fixed. Moving from late to early blocks on
+SmolLM2-135M gave \(\RouteStrict\) strict LOEO hits and \(\RouteFlips\)
+paraphrase flips. The subject-level any-hit test was exploratory
+(\(p=\RouteAnyP\)). Replacing post-subject verbs reduced flips on both models. The changes were
 \(\VerbP\) and \(\VerbS\) percentage points, respectively. The
 substitutions were made together, so no individual verb is identified.
 
@@ -776,8 +820,9 @@ operators per domain. Split by source and lineage before fitting. Record all exc
 \topic{2. Freeze the panel before training the decoder.}
 Stratify \(K\in\{128,256\}\) passages by domain. Score six or sixteen
 continuation positions in parallel. Test signed white-box anchors in
-a separate access arm. Require lossless UTF-8 coverage. On development
-families use Gate 1 to reject collisions at the target tolerance, compare \(L_{\min}\)
+a separate access arm. Require lossless UTF-8 coverage. Use the following
+checks for development screening on the stated surrogates. Use Gate 1
+to reject collisions at the target tolerance, compare \(L_{\min}\)
 and use Gate 2 to size the basis by the singular tail \(\sigma_{r+1}\) and the other
 two terms of Paper 1, Theorem~2 on a linear surrogate. Gate 4 requires positive grouped
 row-standardized profile \(R^2\) and row cosine above direct contrast. Set tolerances on pilots, take the smallest passing budget and stop if none passes.
@@ -791,7 +836,8 @@ fit texts. Stage shards on the host and regenerate blocks as in Paper 1,
 boundaries, persistent state, host traffic, peak bytes, FLOPs and time.
 
 At equal probe access compare Base, MeanAdapter, CrossDomainProbeControl,
-ConditionalEmulator, frozen-basis FunctionEncoder ridge, SoftTikhonov
+ConditionalEmulator (shared reference), frozen-basis FunctionEncoder
+ridge, SoftTikhonov
 merging and direct probe distillation for 10 and 100 steps. Select the lowest validation KL, breaking ties by lower cost. Charge adaptation and installation separately.
 
 \topic{4. Score the frozen outputs.}
@@ -800,9 +846,12 @@ and separately on cached subject rollouts. Cross both decodes on
 each identical history. This tests the prefix shift of Paper 1, \S6.2,
 without resampling during scoring. Report forward KL to the generated
 model, residual cosine and relative \(L_2\) error, depth-quartile CKA
-and both swap scores. Weight independent pairs equally.
-Require positive lower paired 95\% bounds on both swap advantages on
-both prefix panels, resampling subject pairs then sequences. Otherwise
+and swap scores. On each panel the primary endpoints are discrete
+swap advantage on \(D\) and continuous KL swap advantage over all
+valid tokens. KL swap advantage on \(D\) is secondary. Both scores
+on \(D\) are undefined when \(D\) is empty. Weight independent pairs
+equally. Require positive lower paired 95\% bounds for both primary
+endpoints on each panel, resampling subject pairs then sequences. Otherwise
 hold the identity claim. Report two-domain compositions and disjoint
 abstention separately. Require improvement over Base on each composed domain and retention of Base when no operator fits. Short greedy samples enter a qualitative
 table only. Release the frozen choices, exclusions and null results
