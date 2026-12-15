@@ -9,6 +9,7 @@ import json
 import os
 import re
 import tempfile
+import traceback
 import urllib.error
 import urllib.parse
 from pathlib import Path
@@ -17,6 +18,7 @@ import numpy as np
 import torch
 from behavioral_fingerprinting.scoring import score_sequences
 from freeze import audit
+from huggingface_hub.errors import StrictDataclassClassValidationError
 from prompts import bank, specification
 from roster import TRANSFER
 from safetensors import SafetensorError, safe_open
@@ -37,6 +39,85 @@ from tooling.harness.local_study import (
 
 class Unsupported(Exception):
     """A technical exclusion independent of model performance."""
+
+    def __init__(self, reason: str, **details):
+        super().__init__(reason)
+        self.details = details
+
+
+def fatal_chain(error: BaseException) -> bool:
+    """Resource and integrity failures take precedence, even in suppressed contexts."""
+    pending = [error]
+    visited = set()
+    while pending:
+        exc = pending.pop()
+        if id(exc) in visited:
+            continue
+        visited.add(id(exc))
+        if (
+            not isinstance(exc, Exception)
+            or isinstance(
+                exc,
+                (
+                    MemoryError,
+                    OSError,
+                    ImportError,
+                    SystemError,
+                    torch.OutOfMemoryError,
+                ),
+            )
+            or type(exc).__module__.split(".")[0]
+            in {"http", "httpx", "httpcore", "urllib", "requests"}
+            or re.search(
+                r"\b(?:out of memory|oom|allocation failed|resource|https?(?!://)|http\w*error|"
+                r"network|connection|timed? ?out|i/o|disk|watchdog|transfer|budget|"
+                r"lock|integrity|checksum|digest|backend|environment|mps|cuda|device)\b",
+                f"{type(exc).__name__} {exc}",
+                re.IGNORECASE,
+            )
+        ):
+            return True
+        pending.extend(x for x in (exc.__cause__, exc.__context__) if x is not None)
+    return False
+
+
+def config_validator(error: Exception, folder: Path) -> str | None:
+    """Recognize native validation of an actual field in the pinned config."""
+    wrapped = isinstance(error, StrictDataclassClassValidationError)
+    failure = error.__cause__ if wrapped else error
+    if not isinstance(
+        failure, (ValueError, TypeError, KeyError, AttributeError, NotImplementedError)
+    ):
+        return None
+    for frame, _ in traceback.walk_tb(failure.__traceback__):
+        module = frame.f_globals.get("__name__", "")
+        if not re.fullmatch(r"transformers\.models\.\w+\.configuration_\w+", module):
+            continue
+        name = frame.f_code.co_name
+        config = read(folder / "config.json")
+        if name == "validate_architecture":
+            width, heads = config.get("hidden_size"), config.get("num_attention_heads")
+            if (
+                type(width) is int
+                and type(heads) is int
+                and heads > 0
+                and width % heads
+                and str(failure)
+                == (
+                    f"The hidden size ({width}) is not a multiple of the number of attention heads ({heads})."
+                )
+            ):
+                return frame.f_code.co_qualname
+        if (
+            name == "from_pretrained"
+            and "model_type" in config
+            and str(failure).startswith(
+                f"The checkpoint you are trying to load has model type `{config['model_type']}` "
+                "but Transformers does not recognize this architecture."
+            )
+        ):
+            return frame.f_code.co_qualname
+    return None
 
 
 def read(path):
@@ -129,15 +210,33 @@ def load_native(stage, loader, folder, **opts):
     try:
         return loader.from_pretrained(folder, **opts)
     except SafetensorError as e:
-        if stage != "model" or not re.fullmatch(
-            r"Error while deserializing header: (?:invalid header length|"
-            r"header too (?:large|small)|invalid UTF-8 in header|"
-            r"invalid JSON in header: .+|invalid shape, data type, or offset for tensor)",
-            str(e),
+        if (
+            fatal_chain(e)
+            or stage != "model"
+            or not re.fullmatch(
+                r"Error while deserializing header: (?:invalid header length|"
+                r"header too (?:large|small)|invalid UTF-8 in header|"
+                r"invalid JSON in header: .+|invalid shape, data type, or offset for tensor)",
+                str(e),
+            )
         ):
             raise
         raise Unsupported(f"{stage} {type(e).__name__}: {e}") from e
     except Exception as e:
+        if fatal_chain(e):
+            raise
+        validator = config_validator(e, folder)
+        if validator is not None:
+            cause = e.__cause__
+            raise Unsupported(
+                f"{stage} {type(e).__name__}: {e}",
+                stage=stage,
+                validator=validator,
+                exception_type=type(e).__name__,
+                exception_message=str(e),
+                cause_type=type(cause).__name__ if cause is not None else None,
+                cause_message=str(cause) if cause is not None else None,
+            ) from e
         if (
             stage != "tokenizer"
             or type(e) is not Exception
@@ -287,7 +386,7 @@ def main(release_sha, amendment_sha=None):
                 with tempfile.TemporaryDirectory(dir=os.environ["TMPDIR"]) as temp:
                     record, scores = attempt(row, items, seen, Path(temp))
             except Unsupported as exc:
-                record = {"status": "unsupported", "reason": str(exc)}
+                record = {"status": "unsupported", "reason": str(exc), **exc.details}
             finally:
                 gc.collect()
                 torch.mps.empty_cache()
