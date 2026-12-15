@@ -7,6 +7,7 @@ import gc
 import hashlib
 import json
 import os
+import re
 import tempfile
 import urllib.error
 import urllib.parse
@@ -18,7 +19,8 @@ from behavioral_fingerprinting.scoring import score_sequences
 from freeze import audit
 from prompts import bank, specification
 from roster import TRANSFER
-from safetensors import safe_open
+from safetensors import SafetensorError, safe_open
+from stream_provenance import read_amendment, verify_prefix
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from tooling.harness.local_study import (
@@ -64,6 +66,12 @@ def charge(previous, expected):
     if expected <= 0 or previous < 0 or previous + expected > TRANSFER:
         raise ValueError("Transfer budget exhausted")
     return previous + expected
+
+
+def record_charge(ledger: Path, spent: dict, index: int, size: int) -> None:
+    spent["total"] = charge(spent["total"], size)
+    spent["attempts"].append({"index": index, "charged_bytes": size})
+    atomic_json(ledger, spent)
 
 
 def download(row, folder):
@@ -116,22 +124,49 @@ def check_choices(tokenizer, items):
             raise Unsupported("unstable boundary or indistinguishable choices")
 
 
+def load_native(stage, loader, folder, **opts):
+    """Limit format exclusions to the native loader call on verified inputs."""
+    try:
+        return loader.from_pretrained(folder, **opts)
+    except SafetensorError as e:
+        if stage != "model" or not re.fullmatch(
+            r"Error while deserializing header: (?:invalid header length|"
+            r"header too (?:large|small)|invalid UTF-8 in header|"
+            r"invalid JSON in header: .+|invalid shape, data type, or offset for tensor)",
+            str(e),
+        ):
+            raise
+        raise Unsupported(f"{stage} {type(e).__name__}: {e}") from e
+    except Exception as e:
+        if (
+            stage != "tokenizer"
+            or type(e) is not Exception
+            or not re.fullmatch(
+                r"data did not match any variant of untagged enum "
+                r"(?:PreTokenizer|Normalizer|Decoder|PostProcessor|Model)(?:Untagged|Wrapper)"
+                r" at line [0-9]+ column [0-9]+",
+                str(e),
+            )
+        ):
+            raise
+        raise Unsupported(f"{stage} {type(e).__name__}: {e}") from e
+
+
 @torch.inference_mode()
 def score(folder, items):
     opts = {"local_files_only": True, "trust_remote_code": False, "token": False}
-    try:
-        tokenizer = AutoTokenizer.from_pretrained(folder, **opts)
-        check_choices(tokenizer, items)
-        model, info = AutoModelForCausalLM.from_pretrained(
-            folder,
-            **opts,
-            use_safetensors=True,
-            weights_only=True,
-            dtype=torch.float32,
-            output_loading_info=True,
-        )
-    except (ImportError, ValueError, KeyError, TypeError, AttributeError) as e:
-        raise Unsupported(f"local loader {type(e).__name__}") from e
+    tokenizer = load_native("tokenizer", AutoTokenizer, folder, **opts)
+    check_choices(tokenizer, items)
+    model, info = load_native(
+        "model",
+        AutoModelForCausalLM,
+        folder,
+        **opts,
+        use_safetensors=True,
+        weights_only=True,
+        dtype=torch.float32,
+        output_loading_info=True,
+    )
     if any(info.get(k) for k in ("missing_keys", "mismatched_keys", "error_msgs")):
         raise Unsupported("incomplete native checkpoint")
     if not all(t.dtype == torch.float32 for t in model.parameters()):
@@ -179,13 +214,14 @@ def store_npz(path, data):
     return file_hash(path)
 
 
-def main(release_sha):
+def main(release_sha, amendment_sha=None):
     state = state_dir()
     gate = read(state / "release.json")
     if (
         file_hash(state / "release.json") != release_sha
         or not gate["passed"]
         or gate["protocol_v2_sha256"] != PROTOCOL
+        or (amendment_sha is not None and len(gate["inputs"]) != 64)
         or any(file_hash(Path(p)) != h for p, h in gate["inputs"].items())
     ):
         raise RuntimeError("Input changed")
@@ -216,13 +252,25 @@ def main(release_sha):
         "release_sha256": release_sha,
         "stream_sha256": file_hash(Path(__file__)),
     }
+    recovery = {}
+    cutoff = 0
+    if amendment_sha is not None:
+        recovery = read_amendment(
+            state, amendment_sha, binding, roster["entries"], spent
+        )
+        receipts, seen = verify_prefix(folder, roster["entries"], binding, recovery)
+        cutoff = recovery["cutoff"]
     for i, row in enumerate(roster["entries"]):
+        if i < cutoff:
+            continue  # Already verified, including the response and weight digest.
         if len(seen) == 200:
             break
         path = folder / f"{i:03d}.json"
         npz = path.with_suffix(".npz")
         identity = dict(**binding, index=i, entry_sha256=digest(row))
         if path.exists():
+            if recovery:
+                raise FileExistsError(path)
             record = read(path)
             if record["identity"] != identity:
                 raise RuntimeError("Changed roster or scorer")
@@ -232,9 +280,7 @@ def main(release_sha):
                 print("Stop before exceeding transfer limit")
                 break
             admit(size + 64 * MIB)
-            spent["total"] = charge(spent["total"], size)
-            spent["attempts"].append({"index": i, "charged_bytes": size})
-            atomic_json(ledger, spent)
+            record_charge(ledger, spent, i, size)
             print("stream", i, row["repo_id"], "charged", spent["total"])
             scores = None
             try:
@@ -269,6 +315,7 @@ def main(release_sha):
                 valid=len(seen),
                 transfer_bytes=spent["total"],
                 ledger_sha256=file_hash(ledger),
+                **({"recovery": recovery} if recovery else {}),
             ),
         ),
     )
@@ -277,4 +324,6 @@ def main(release_sha):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release_sha")
-    main(parser.parse_args().release_sha)
+    parser.add_argument("--amendment-sha256")
+    args = parser.parse_args()
+    main(args.release_sha, args.amendment_sha256)
