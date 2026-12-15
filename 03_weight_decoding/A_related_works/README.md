@@ -25,6 +25,22 @@ Predicting a capability score, reconstructing parameter tensors and emitting wor
 - L. S. Pontryagin, V. G. Boltyanskii, R. V. Gamkrelidze, E. F. Mishchenko (1962). *The Mathematical Theory of Optimal Processes*. Interscience, English translation. Adjoint variables express sensitivities along specified controlled trajectories. Measure how a predicted parameter change affects the receiving function along a particular input trajectory. [Source](https://ci.nii.ac.jp/ncid/BA0461291X?l=en)
 - Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, David K. Duvenaud (2018). *Neural Ordinary Differential Equations*. NeurIPS. Neural ODEs train continuous-depth models using sensitivities of the dynamics. Compare directional derivatives with finite differences at several step sizes before interpreting first-order sensitivity as a faithful edit estimate. [Source](https://papers.neurips.cc/paper_files/paper/2018/hash/69386f6bb1dfed68692a24c8686939b9-Abstract.html)
 
+## From a probe panel to a working output model
+
+[HyperDeepONet](https://arxiv.org/abs/2312.15949) generates target weights from input function values. Its Sections 3.3 and 4 motivate comparing a generated final layer with a generated network at fixed panel size. [Function Encoders](https://arxiv.org/abs/2501.18373) supply a least-squares baseline on shared features. A [conditional emulator](https://proceedings.mlr.press/v235/herrmann24a.html) can receive the same responses and make predictions directly.
+
+[Meynent et al.](https://arxiv.org/abs/2503.17138) reconstruct tokenized weights with a behavioral loss. Specify whether responses enter the encoder, the loss or both. [Sarangi et al.](https://arxiv.org/pdf/2609.33901#page=19) give a recovery algorithm when every layer is observed. [ADAPT](https://arxiv.org/abs/2608.22854) transfers weight changes across post-trained variants. Both require information beyond the final class scores used in the vision study.
+
+Following the [distillation fidelity study](https://arxiv.org/abs/2106.05945), retain paired predictions. Compare different subjects trained on the same labels in the same order. Report agreement on subject disagreements as well as task accuracy.
+
+## Parameter generation architectures and rematerialized synthesis
+
+A decoder must choose which weights to generate together and how to share information between them. [von Oswald et al.](https://arxiv.org/abs/1906.00695) use a chunk identifier to reuse a smaller hypernetwork. [HyperDeepONet](https://arxiv.org/abs/2312.15949) conditions the parameters of a target network on samples of an input function. [GHN-3](https://arxiv.org/abs/2303.04143) conditions on the computation graph. A held-out skip connection tests whether a decoder can combine operators it has seen in a new order.
+
+[p-diff](https://arxiv.org/abs/2402.13144) learns a distribution over parameter representations with latent diffusion. [RPG](https://proceedings.neurips.cc/paper_files/paper/2025/hash/85de6d4171114a24a083b5cdbc49091f-Abstract-Conference.html) uses recurrence to produce conditioning vectors for diffusion across parameter tokens. [IGPG](https://arxiv.org/abs/2611.25538) quantizes parameters with a VQ-VAE and generates discrete tokens autoregressively. To isolate the contribution of live responses, give two recurrent decoders the same probe panel and let only one inspect the generated network's intermediate activations. This comparison tests the handoff, and by itself cannot identify how the decoder handles hidden-channel permutations.
+
+[Bicameral, Section 3.1](https://arxiv.org/pdf/2612.12167#page=3) regenerates a weight matrix from a latent representation when its gradient is needed. In a branched student, the derivative at a shared activation includes every outgoing path. A useful check compares the entire optimizer update to ordinary backpropagation, including the effect of that activation on later weights. Report saved activations, resident parameters, optimizer state and measured peak allocations separately.
+
 ## A discriminating experiment
 
 With a modulator depending only on the singular values, the formal bridge is invariant under paired singular-vector sign changes and rotations inside repeated-value blocks. An external change of weight coordinates transforms its output equivariantly. These are algebraic controls for testing a fitted decoder. [Spectral bridge identities](../../01_foundations/B_theory/ClassicalGeometry/Bridge.lean)
