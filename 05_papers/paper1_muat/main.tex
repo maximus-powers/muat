@@ -20,40 +20,37 @@
 \begingroup
 \setlength{\leftmargini}{1em}
 \begin{abstract}
-Meta Universal Approximation Theory studies neural network weights
-through the behavior they produce. When probes measure the same
-quantities, models of different lineages, architectures, and
-modalities can be encoded in the same behavioral weight space.
+Classical universal approximation asks whether suitable weights
+exist for each function. The Yoneda lemma suggests describing an
+object by how it responds to probes. Can a hypernetwork choose
+weights continuously from such a behavioral fingerprint? Probes that
+measure the same quantities give models of different lineages,
+architectures, and modalities a shared behavioral weight space.
 
-When does a point in this space suffice to build a working model? In
-two families, the same two probe responses suffice for exact
-reconstruction. Replacing one response while preserving the other
-requires just one probe. Yet even complete knowledge of a function can
-fail to yield a continuous choice of weights.
+Our Meta Universal Approximation Theorem reduces universal
+reconstruction and editing to blending behaviors. On compact metric
+task spaces with continuous observations and targets, continuous
+weight generation can approximate every transformation the
+observations determine if and only if it can approximate all convex
+mixtures of every finite list of behaviors. Both approximations must
+hold uniformly to arbitrary accuracy.
 
-The Meta Universal Approximation Theorem gives one test for the
-ability to synthesize any behavior determined by a fingerprint. Take
-any finite list of behaviors. Can a hypernetwork continuously turn
-their mixing proportions into weights that reproduce every convex
-blend to any prescribed accuracy? For continuous readings and targets
-on compact metric task spaces, passing this test for every list is
-necessary and sufficient.
-
-Large models can be studied without holding all their weights in
-memory at once. A fixed probe panel can be scored in one sweep, and
-deterministic blockwise regeneration permits exact differentiation
-through generated weights.
+With separate access to each term, the mixture can be evaluated with
+one term and a running sum in memory.
 \end{abstract}
 \endgroup
 
 \section{When can one network generate another?}
 For each continuous function on a compact domain we can choose
 neural network weights to approximate it, under familiar assumptions
-on width and activation \cite{cybenko,hornik}. Can we choose those
-weights \emph{continuously as the function varies}?
+on width and activation \cite{cybenko,hornik}.
+Can a hypernetwork make those choices \emph{continuously}, given
+only a fingerprint of the function and a request? A probe might
+record an output or an activation inside the subject model. Its
+response becomes a coordinate of the fingerprint.
 
-Give the hypernetwork every answer the subject model could ever give.
-Even then, copying can fail.
+Suppose the fingerprint determines the subject's answer to every
+possible input. Even then, copying can fail.
 
 \paragraph{One line, two directions.}
 Let \(u\) and the input \(x\) be unit vectors in the plane. The subject
@@ -99,12 +96,13 @@ compatible assignment to every probe into \(A\). Evaluating that
 assignment at the identity recovers the value. This is the exact
 correspondence of the Yoneda lemma \cite{yoneda}.
 
-In the lower right, the dashed arrow specifies the behavior we want.
-The other route reads the subject, turns the readings and request into
-weights, then runs the output model. With finitely many probes,
-\emph{how closely can the two routes agree?} The analogy supplies the
-question. Answering it requires a bound on behavior and a continuous
-choice of weights. Section~\ref{sec:edit} works out the two-probe case.
+In the lower right, the dashed arrow specifies the requested
+behavior. The other route probes the subject, generates weights and
+runs the output model. Now the identity probe need not be available.
+Which finite set of readings lets the two routes agree to within
+\(\varepsilon\)? The half-turn shows why identifying the behavior
+solves only half the problem. Section~\ref{sec:edit} works out the
+two-probe case.
 
 \paragraph{Which probe can we afford to lose?}
 Suppose two probes return \(u\) and \(v\). Copying a subject

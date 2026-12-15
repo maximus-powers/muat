@@ -65,14 +65,18 @@ Even perfect measurements can leave a cap or a missing direction
 in the way.
 
 \smallskip
+\looseness=-1
 \noindent\emph{Can we choose the weights together?}
 On page one, every task has an exact answer. Yet the best continuous
 generator has error one. Adding a second square makes the choice exact.
 
 \medskip
-Theorem~\ref{thm:muat} gives a single test for when the last two
-constraints add no error on any compact problem. Can the family
-generate all mixtures of every finite list to arbitrary accuracy,
-continuously in the proportions? This characterizes an infimum.
-It gives no optimization rate, sample complexity or guarantee on
-a new population.
+\enlargethispage*{\baselineskip}
+Return to the two routes in Figure~\ref{fig:lift}. The probes limit
+how closely any prediction can follow the direct route.
+Theorem~\ref{thm:muat} tells us when generating weights adds no
+further error on any compact problem. For each finite list and
+tolerance, one output architecture must approximate every convex
+blend, with weights varying continuously in the proportions. This
+equality of infima gives no optimization rate, sample complexity or
+guarantee on a new population.

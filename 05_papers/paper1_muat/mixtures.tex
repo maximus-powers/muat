@@ -1,9 +1,10 @@
 \section{The finite mixture criterion}\label{sec:mixtures}
 
-Suppose two different answers both work near a reading. On the
-overlap we may move gradually from one answer to the other. A convex
-blend stays within the same error bound. Can we generate weights for
-the blend? This is the only extra question we will need to ask.
+Why should the ability to blend behaviors settle whether we can
+reconstruct or edit a model? Near each reading, one answer may work.
+Where two such neighborhoods overlap, every convex blend of their
+answers stays within the same error bound. The proportions can
+change continuously. Can the weights do the same?
 
 Fix a nonempty family \(\RR\) of output architectures with behaviors
 in \(\BB\). Write \(\sel=\inf_{R\in\RR}\Es(R)\), using the weight
