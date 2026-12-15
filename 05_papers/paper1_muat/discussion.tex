@@ -100,6 +100,8 @@ Our standalone generator must supply all the weights that the output
 model will use.
 
 \paragraph{Verification.}
+See \href{https://github.com/maximus-powers/muat}{\texttt{github.com/maximus-powers/muat}}
+for proofs and build instructions.
 The Lean formalizations \cite{lean,mathlib} cover the mixture
 criteria with slack, the fixed-slope optimum, affine selection,
 Theorem~\ref{thm:three} using Borsuk--Ulam \cite{hamsandwich}, and the
@@ -116,10 +118,11 @@ bounds in Proposition~\ref{prop:replace} and their common equality case.
 The observation case, dimension and switching arguments, singular
 value decomposition, intervention calculation, smoothness, uncertain
 gain extension of Theorem~\ref{thm:readings}, projection updates,
-integration, sizing, signs, finite half-turn, minimax table and joint
+integration, sizing, signs, cross-modal alignment, finite half-turn, minimax table and joint
 panel are analytic arguments here.
 
-\AtNextBibliography{\setlength{\itemsep}{.45pt plus .35pt minus .45pt}}
+\renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
+\AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
 \section{Before training}\label{sec:before}
 Fix the subjects, requests, loss and tolerance \(\varepsilon\).
 Include protected behavior in the edit target. A standalone model
@@ -128,6 +131,7 @@ may retain the base and evaluate \(R(\theta+\Delta(S(\theta),q))\).
 A zero residual copies the base without probes. Equal readings can now
 give different outputs. A collision alone no longer settles the question.
 
+\par\pagebreak
 The two rays in Section~\ref{sec:edit} show how the required probe can
 even reverse. To return \(F_{q,v}\) from scratch, keep \(v\) and drop
 \(u\). If the base supplies \(F_{u,v}\) and we may add a correction
@@ -139,7 +143,6 @@ Now keep \(u\) and drop \(v\). Evaluating the correction at \(e_1\)
 gives \(q-u\). This argument concerns addition of outputs. A constraint
 on weight updates needs its own analysis.
 
-\par\pagebreak
 For a standalone model, test the two choices separately.
 
 \emph{Fix the output family.} Can its weights follow every finite

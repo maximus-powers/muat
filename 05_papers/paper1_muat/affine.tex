@@ -77,24 +77,19 @@ distinctions that leave the answer unchanged. Compactness enters twice.
 Here it gives finitely many probes separating the pairs that matter.
 In Theorem~\ref{thm:muat} it gives finitely many answers to blend.
 
-Point evaluations separate a compact family of continuous functions.
-Fix a continuous transformation of function and request on a compact
-product. At each positive tolerance one panel works uniformly.
-Under the mixture criterion the strict test for a prescribed panel is \(\|T_j-T_k\|_\infty<2\varepsilon\)
-whenever \(Oj=Ok\). Compactness makes the bound uniform.
-A dictionary with dense linear span passes the mixture test. The
-coefficients serve as final-layer weights, as in operator networks
-\cite{chen,lu,hyperdeeponet}.
+This applies across architectures on the disjoint union of
+Section~\ref{sec:errors}. Point evaluations separate continuous functions.
+For any fixed continuous transformation on a compact family and request
+space, one panel per tolerance therefore suffices under the mixture test.
+A dictionary with dense linear span passes it using the coefficients as
+final weights \cite{chen,lu,hyperdeeponet}.
 
 \paragraph{Two geometries from one experiment.}
-Let \(a(\theta,x)\) be a continuous scalar response on
-\(\Theta\times K\). Compare subjects by their largest difference
-over inputs, using \(F(\theta)=a(\theta,\cdot)\). Now reverse the
-roles. Compare inputs by
-\(d(x,x')=\max_\theta|a(\theta,x)-a(\theta,x')|\).
-At each \(\delta>0\), uniform continuity gives a finite \(\delta\)-net
-\(P\) of inputs for this pseudometric. Take \(S_P\theta=(a(\theta,x))_{x\in P}\).
-Then
+Let \(a:\Theta\times K\to\R\) be continuous.
+Compare models by \(F(\theta)=a(\theta,\cdot)\). Reverse the roles and
+compare inputs by \(d(x,x')=\max_\theta |a(\theta,x)-a(\theta,x')|\).
+For each \(\delta>0\), uniform continuity gives a finite \(\delta\)-net
+\(P\) for \(d\). Then \(S_P\theta=(a(\theta,x))_{x\in P}\) satisfies
 \[
  \|S_P\theta-S_P\phi\|_\infty
  \le D_F(\theta,\phi)
@@ -104,9 +99,83 @@ Moving a maximizing input to the panel changes each response by at most
 \(\delta\). By Section~\ref{sec:pairs}, every nonexpanding scalar question
 now has a readout of slope at most one and error at most \(\delta\).
 
-\paragraph{Across architectures.}
-For the disjoint union in Section~\ref{sec:errors}, one panel per
-tolerance works across architectures if, for each request, agreement
-on the entire library implies agreement on the target. Otherwise
-half the gap for any indistinguishable pair bounds every panel's error
-from below.
+\paragraph{Which probes correspond?}\phantomsection\label{sec:calibration}
+Can we index a speech model's responses by written words?
+The distance \(d\) measures the cost of uncertainty about the pairing.
+
+Let \(U,K\) be nonempty compact metric spaces of written and spoken
+probes. Allow every combination of a response \(f=a(\theta,\cdot)\)
+and a correspondence \(\psi\) from a nonempty compact family
+\(\Psi\subset C(U,K)\) in the uniform metric. We observe \(f\) exactly
+and finitely many continuous vector readings \(c_i(\psi)\) with arbitrary
+coordinate errors bounded by \(\eta\ge0\), as in \eqref{eq:check}.
+For any nonempty compact \(D\subseteq U\), the optimal uniform error
+in predicting \((f\circ\psi)|_D\) is
+\[
+ \boxed{\displaystyle
+ \Eo(D)=\tfrac12
+   \max_{\substack{\psi,\phi\in\Psi\\
+        \|c_i(\psi)-c_i(\phi)\|_\infty\le2\eta\ \text{for all }i}}
+     \max_{u\in D} d\bigl(\psi(u),\phi(u)\bigr).}
+\]
+Two maps admit common readings exactly when their error boxes meet.
+Maximizing the gap over the shared \(f\) gives \(d\). Joint evaluation
+is continuous on the compact task space, so \eqref{eq:fiber} applies.
+Under the mixture criterion weight generation has the same infimum.
+
+If we read \(f\) only on the finite \(\delta\)-net above, the error
+rises by at most \(\delta\). Two responses agreeing there differ by at
+most \(2\delta\) everywhere. This adds at most \(2\delta\) to the gap.
+
+A readout need not choose a map. With two scores in \([0,1]\) and an
+unknown swap, returning their mean costs at most \(1/2\). Committing
+to an order can cost one.
+
+\emph{How much of a rotation?}
+Balestriero and LeCun \cite[Thm.~1 and Prop.~2]{platonicjepa} give
+conditions for separately trained encoders to agree up to an orthogonal
+map. Inner products of matched embeddings already agree.
+Spanning pairs identify the whole map. How much of it must we
+identify to transfer a single score?
+
+Let \(U=K\) be the unit ball in \(\R^h\). Take \(\psi(x)=Ax\),
+\(f_v(z)=v\Tp z\), with \((A,v)\) ranging over \(\mathrm{O}(h)\times K\),
+including reflections. Observe \(f_v\) and the images of fixed anchors
+spanning \(L\), without noise. Write \(\Pi_L\) for orthogonal projection.
+For these observations the best worst-case error over all compatible
+alignments is
+\[
+ \underbrace{\|(I-\Pi_{AL})v\|_2}_{\text{unmatched part of the score}}
+ \ \cdot\
+ \underbrace{\max_{x\in D}\|(I-\Pi_L)x\|_2}_{\text{unmatched part of the input}} .
+\]
+\par\pagebreak
+Return \(v\Tp A\Pi_L x\), known from the anchors. Cauchy--Schwarz
+bounds the remainder by the product. If both factors are positive,
+take a maximizing \(x\). Extend \(A|_L\) by any linear isometry from
+\(L^\perp\) onto \((AL)^\perp\). Sending the unmatched part of \(x\)
+parallel or antiparallel to that of \(v\) gives two compatible scores
+differing by twice the product.
+
+Thus the score transfers exactly if either part vanishes. Maximizing
+over observations leaves \(\Eo(D)=\max_{x\in D}\|(I-\Pi_L)x\|_2\).
+On the full ball even one missing direction costs one. For
+\(D=B(U)\) with \(B:\R^h\to\R^h\) a linear contraction, the optimum over
+\(m<h\) fixed anchors is \(\sigma_{m+1}(B)\), as in Theorem~\ref{thm:size}.
+Span the first \(m\) left singular directions. Conversely,
+\(\Pi_L B\) kills a unit vector in the span of the first \(m+1\) right
+singular vectors. For \(m\ge h\), spanning anchors give zero error.
+
+\emph{Which labels need names?}
+Let both probe sets have \(p\) labels, with all permutations \(\psi\)
+and all scores \(f\in[0,1]^p\) possible. For a simple model of paired anchors
+\cite{anchors}, mark the written labels with bits \(s\in\{0,1\}^p\).
+We read \(s\circ\psi^{-1}\) with error at most \(\eta<1/2\) per bit.
+Reading \(k\) specified scores exactly, \(1\le k\le p\), takes
+\(\lceil\log_2\min\{p,k+1\}\rceil\) freely chosen binary anchors.
+Rounding recovers the bits. Each requested label needs a unique
+string. Two labels with identical strings could swap scores zero and
+one unseen. All unrequested labels can share a string, giving the
+count by binary separation \cite{separation}.
+For three labels, \((1,0,0)\) locates the first score while the other
+two remain interchangeable. At \(\eta=1/2\) every bit can read \(1/2\).

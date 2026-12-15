@@ -34,13 +34,14 @@ We use the path-search adversary of Gerbner and Keszegh
 stopping at the horizon. These cost at most \(2^k-1\) probes and
 reveal the next \(k\) bits, or all that remain.
 
-Conversely, ignore repeated queries. At each new query answer toward
-a child with the fewest new queries in its subtree, breaking ties arbitrarily.
-If a consistent path meets \(j\) new queries, the subtree rooted at the first of them
-contains at least \(2^j-1\) new queries. Indeed, below the highest
-query each child must contain at least \(2^{j-1}-1\), by induction
-on the chosen child and the rule for choosing it. Thus every consistent
-path has at least \(d\) unanswered positions after all rounds.
+Conversely, let \(S_i\) be the prefixes first queried in round \(i\).
+At each of them answer toward a child with fewer members of \(S_i\)
+in its subtree, breaking ties arbitrarily. If a consistent path meets
+\(j_i>0\) members, the subtree at the first contains at least \(2^{j_i}-1\)
+members. By induction the chosen child contains at least \(2^{j_i-1}-1\)
+and the other at least as many. Thus \(2^{j_i}-1\le |S_i|\le q_i\).
+Summing \(j_i\le\lfloor\log_2(q_i+1)\rfloor\) over rounds leaves at
+least \(d\) unanswered positions on every consistent path.
 
 Fill the unanswered entries with independent fair bits. Each possible
 word now has probability at most \(2^{-d}\), so at least \(2^d\) words

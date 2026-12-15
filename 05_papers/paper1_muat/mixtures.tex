@@ -1,35 +1,44 @@
 \section{The finite mixture criterion}\label{sec:mixtures}
 
-Why should a test about averages settle a question about nonlinear
-transformations? A good answer at one fingerprint still works nearby
-if we allow a little slack. Compactness leaves finitely many such
-answers. Where their neighborhoods overlap, we can fade from one
-answer to another without leaving the error tolerance. The proportions
-can depend nonlinearly on the fingerprint. The remaining question is
-whether the weights can follow the blend.
+Classical approximation asks for weights for one function. Here the
+function varies with the fingerprint and request \(y\). Can we choose
+the weights continuously in \(y\), before seeing the input \(x\)?
 
-Fix a nonempty family \(\RR\) of output models \(R:W_R\to\BB\) and
-write \(\sel=\inf_{R\in\RR}\Es(R)\). A single architecture must serve
-all readings in a problem. It may grow with the problem and the desired
-accuracy. A singleton \(\RR\) keeps the architecture fixed.
+Fix a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\).
+Take \(\BB=C(K,\R)\) with the uniform norm on a nonempty compact
+metric space \(K\). We seek the following guarantee. For every nonempty
+compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
+\(\varepsilon>0\), there are \(R\in\RR\) and \(H\in C(Y,W_R)\) with
+\[
+ \boxed{\displaystyle
+       \sup_{y\in Y,\,x\in K}\big|F(y,x)-R(H(y))(x)\big|<\varepsilon .}
+\]
+For each \(F,\varepsilon\), one model and one rule must work for all \(y,x\).
+By Theorem~\ref{thm:muat} this is possible exactly when we can reproduce
+every convex blend of any finite list of functions to arbitrary accuracy,
+with weights varying continuously in the proportions.
 
-Take any list \(b=(b_1,\ldots,b_m)\) of length \(m\ge1\) in \(\BB\).
-We test the whole behavior space, including behaviors the output models
-may fail to realize. Blend the behaviors themselves. Write
+Why should averages settle a question about nonlinear transformations?
+With a little slack, a good answer still works nearby. Compactness leaves
+finitely many answers. Blend them where their neighborhoods overlap.
+The proportions can depend nonlinearly on \(y\).
+
+Return to any real normed \(\BB\) and put
+\(\sel=\inf_{R\in\RR}\Es(R)\). A singleton \(\RR\) fixes the architecture.
+For any list \(b=(b_1,\ldots,b_m)\) of \(m\ge1\) behaviors in \(\BB\),
+including ones the models may fail to realize, put
 \[
  \Delta_m=\{p\in[0,1]^m:\textstyle\sum_i p_i=1\},\qquad
  M_b(p)=\sum_i p_i b_i .
 \]
-For \(m>1\) the finite list gives a continuum of choices of proportions.
-Give the hypernetwork \(p\) itself. Its best uniform error is
+Give the hypernetwork \(p\) itself. Its best uniform error over all blends is
 \[
   \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
              \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
 On the original problem let \(E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p)\).
-This restricts free answers to the convex hull of the list. We can
-choose proportions separately at each reading. The cost \(\mu(b)\)
-is for continuous weights at \emph{every} blend.
+Here we choose proportions separately at each reading to answer in the
+convex hull of the list. The cost \(\mu(b)\) requires continuous weights.
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
 The following are equivalent.
@@ -112,8 +121,14 @@ free prediction, so (ii) implies (iii). Apply (iii) to
 \(O=\mathrm{id}_{\Delta_m}\), \(T=M_b\) to recover (i).
 \end{proof}
 
-One list can certify a task. For a universal guarantee, the blend
-itself can be the task. We must be able to copy it.
+For the boxed guarantee take \(O=\mathrm{id}_Y\) and \(T_y=F(y,\cdot)\)
+in (iii). Uniform continuity makes \(T\) continuous. Conversely take
+\(Y=\Delta_m\) and \(F(p,x)=\sum_i p_i b_i(x)\) to get (i).
+
+In Figure~\ref{fig:lift} we evaluate a natural transformation at the
+identity. Here we test replacement of \(A\) by giving its weights
+directly and asking for its behavior. Section~\ref{sec:extra} turns
+the test around. What does it cost to replace the subject?
 
 \paragraph{Fixed or growing architectures.}
 Even a growing family can face a common dimension limit.
@@ -133,15 +148,11 @@ On any given task \(E_b\) can exceed \(\sel\), since an output model
 can realize answers outside the convex hull.
 
 \paragraph{Does the generator need the proportions?}
-No. Copying each point of the convex hull
-of \(b\) from itself costs exactly \(\mu(b)\). For this task \(E_b=0\),
-so the theorem gives the upper bound. Conversely, given proportions,
-compute \(M_b(p)\) and then copy.
-
-Thus Theorem~\ref{thm:muat}(i) is equivalent to copying every nonempty
-compact \(K\subset\BB\) from itself to arbitrary accuracy. Apply (iii)
-to the identity on \(K\). For the converse take the convex hulls above.
-As in Figure~\ref{fig:lift}, the identity is the test.
+No. Copying the convex hull of \(b\) from itself costs \(\mu(b)\).
+Here \(E_b=0\) gives the upper bound. Conversely, given \(p\), compute
+\(M_b(p)\) and copy. Thus (i) is equivalent to copying every nonempty
+compact \(K\subset\BB\) to arbitrary accuracy. Apply (iii) to the identity
+on \(K\), and for the converse take the convex hulls above.
 
 If targets, free answers and list entries are restricted to a nonempty
 compact convex \(C\), the worst excess over this benchmark is exactly
@@ -158,12 +169,23 @@ when the output maps are prescribed and the task is seen only through
 its readings.
 
 \paragraph{From continuous maps to neural networks.}
-For compact Euclidean \(Y\), suppose neural hypernetworks are uniformly
-dense in each \(C(Y,W_R)\) for a compatible metric on \(W_R\).
-They give the same infimum, since continuity of \(R\) along the compact
-image \(H(Y)\) makes the change in behavior uniformly small.
-Coordinatewise approximation gives density for Euclidean weights
-\cite{cybenko,hornik}. Constrained weights require a separate argument.
+The mixture test makes no assumption on activations. Restricting the
+generators to continuous hypernetworks preserves every lower bound.
+It preserves the infimum if they are uniformly dense in \(C(Y,W_R)\)
+for a compatible metric. Indeed \(R\) is continuous on \(W_R\)
+at every point of the compact image \(H(Y)\).
+
+For compact \(Y\subset\R^m\) and Euclidean weights, one hidden layer
+of unrestricted width with biases, linear readout and any continuous
+nonpolynomial activation suffices. Apply \cite[Thm.~1]{leshno}
+coordinatewise (see also \cite{cybenko,hornik}). This includes ReLU, GELU, SiLU,
+\(\tanh\) and the logistic sigmoid.
+
+On the same \(Y\), if a final continuous retraction from an open
+neighborhood onto \(W_R\subset\R^p\) is allowed, approximate \(H\) in \(\R^p\)
+and retract. Compactness keeps close approximations in the neighborhood.
+For a closed unit ball, dividing a \(\delta\)-accurate network by \(1+\delta\)
+keeps its outputs feasible with weight error at most \(2\delta\).
 
 \begin{corollary}[Parallel output models]\label{cor:parallel}
 Suppose individual realizable behaviors are dense in \(\BB\).
@@ -177,14 +199,23 @@ generate the mixing coefficients \(p_i\). The error of any mixture
 is at most the largest individual error.
 \end{proof}
 
-For example, concatenate the hidden units of finitely many shallow
-networks with linear output layers. If the separate widths are
-\(h_i\), width \(\sum_i h_i\) suffices, with the output blocks
-scaled by \(p_i\) and the biases blended. Thus ordinary universal
-approximation passes to continuous weight generation for this family.
-With separate access to each model and coefficient, we can evaluate
-the sum one term at a time, keeping a running sum. Appendix~\ref{app:probes}
-gives the corresponding storage bounds.
+\paragraph{A neural form.}
+Fix continuous nonpolynomial activations \(\sigma,\tau\) and nonempty compact
+\(Y\subset\R^m,\ K\subset\R^n\). For every \(F\in C(Y\times K,\R)\)
+and \(\varepsilon>0\), some \(N\), fixed \(w_i\in\R^n,\ b_i\in\R\)
+and shallow \(\tau\)-network \(H:Y\to\R^N\) as above satisfy
+\[
+ \sup_{y\in Y,\,x\in K}
+ \left|F(y,x)-\sum_{i=1}^N H_i(y)\,\sigma(w_i\Tp x+b_i)\right|<\varepsilon .
+\]
+
+Only the final coefficients vary. Blend a finite list to within
+\(\varepsilon/3\) of \(F\) as in Theorem~\ref{thm:muat}. Approximate
+each entry to within \(\varepsilon/3\) by a shallow \(\sigma\)-network.
+Concatenate their hidden units and scale each block by its continuous
+proportion. Since the features are bounded, approximating the coefficients
+by \(H\) can cost less than \(\varepsilon/3\). This separated construction
+\cite{chen,lu} also permits a running sum (Appendix~\ref{app:probes}).
 
 \subsection{Why two at a time is insufficient}
 
@@ -214,12 +245,10 @@ Conversely, the translated triangle \(z+1/2\) lies in the closed
 right half-plane. Take its continuous principal square root, including
 zero. The error is exactly \(1/2\) everywhere.
 
-A low-loss path between checkpoints \cite{garipov,ainsworth2023gitrebasin}
-need not trace the requested blend of their outputs. Even tracing every
-segment exactly, as here, can leave the interior out of reach.\par\nopagebreak
-Here we chose a separate rule on each segment. In
-Section~\ref{sec:orient} we ask for one rule on all the edges, so its
-choices must agree at common endpoints.
+Low-loss paths between checkpoints \cite{garipov,ainsworth2023gitrebasin}
+need not trace output blends. Even a separate exact rule on each
+segment can miss the interior. Section~\ref{sec:orient} asks for one
+rule on all edges, with agreement at shared endpoints.
 
 \paragraph{How many behaviors must be blended at once?}
 A low-dimensional set of readings can require a long list, yet need only
