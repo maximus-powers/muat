@@ -1,0 +1,53 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { timeline, frame } = require("./scene.js");
+const { subject: f, envelope, probeCounts, probeSites, outputs, activations, wave } = require("./curves.js");
+
+test("more readings keep earlier probes and tighten the slope bounds", () => {
+  let pins = [], previous;
+  const eps = 1e-12;
+  for (const n of probeCounts) {
+    const xs = probeSites(n);
+    assert.ok(pins.every(x => xs.includes(x)));
+    const bounds = envelope(xs, xs.map(f), 3, 0, 1.15);
+    for (const x of xs) assert.ok(Math.abs(bounds.upper(x) - bounds.lower(x)) < eps);
+    for (let i = 0; i <= 2400; ++i) {
+      const x = i / 2400;
+      assert.ok(bounds.lower(x) <= f(x) + eps && bounds.upper(x) >= f(x) - eps);
+      if (previous) {
+        assert.ok(bounds.lower(x) >= previous.lower(x) - eps);
+        assert.ok(bounds.upper(x) <= previous.upper(x) + eps);
+      }
+    }
+    previous = bounds;
+    pins = xs;
+  }
+});
+
+test("a half turn preserves outputs and reverses signed activations", () => {
+  for (let angle = 0; angle < 360; ++angle) {
+    const [a, b] = activations(angle);
+    for (const i of [0, 1]) {
+      assert.ok(Math.abs(outputs(angle)[i] - outputs(angle + 180)[i]) < 1e-12);
+      assert.ok(Math.abs(activations(angle)[i] + activations(angle + 180)[i]) < 1e-12);
+    }
+    for (let x = 0; x <= 360; x += 15) {
+      const r = x * Math.PI / 180;
+      const hidden = a * Math.cos(r) + (Math.SQRT2 * b - a) * Math.sin(r);
+      assert.ok(Math.abs(hidden ** 2 - wave(angle)(x)) < 1e-12);
+    }
+  }
+});
+
+test("every reveal has a narration cue and finite SVG coordinates", () => {
+  assert.equal(timeline.length, 26);
+  for (const cue of timeline) {
+    assert.ok(cue.start <= cue.speech && cue.speech < cue.stop && cue.stop <= cue.end);
+    for (const f of [0, 0.1, 0.3, 0.5, 0.75, 0.95, 1]) {
+      const svg = frame(cue, cue.start + f * (cue.end - cue.start));
+      assert.match(svg, /^<svg .*<\/svg>$/s);
+      assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
+    }
+  }
+});
