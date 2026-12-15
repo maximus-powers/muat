@@ -15,6 +15,7 @@ import numpy as np
 
 from . import post_hillclimb_scorecard as cards
 from .probe_separation import separation
+from .profile_metrics import row_metrics
 from .scorecard import A1, B1, wave0
 
 PROBES = Path(B1).parents[1]
@@ -133,27 +134,20 @@ def study_imports(*folders: Path):
         sys.modules.update(saved)
 
 
-def profile(y: np.ndarray, pred: np.ndarray) -> dict:
-    """Equal weight per model. A constant profile has undefined direction."""
-    a, b = (v - v.mean(1, keepdims=True) for v in (y, pred))
-    sa, sb = (v.std(1, keepdims=True, ddof=0) for v in (a, b))
-    if not (np.all(sa > 0) and np.all(sb > 0)):
-        raise ValueError("Undefined row profile for constant or invalid vector")
-
-    def within(x, z):
-        return float(np.mean(1 - ((x - z) ** 2).sum(1) / (x * x).sum(1)))
-
-    cosine = float(
-        np.mean(
-            (a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1))
+def profile(y: np.ndarray, pred: np.ndarray, *, std_tol: float = 1e-12) -> dict:
+    rows = row_metrics(y, pred, std_tol)
+    if rows.row_cosine is not None:
+        check(
+            rows.row_standardized_r2,
+            2 * rows.row_cosine - 1,
+            "standardized profile identity",
         )
-    )
-    zscore = within(a / sa, b / sb)
-    check(zscore, 2 * cosine - 1, "standardized profile identity")
     return {
-        "unstandardized_within_row_r2": within(a, b),
-        "standardized_zscore_r2": zscore,
-        "row_cosine": cosine,
+        "unstandardized_within_row_r2": rows.within_row_centered_r2,
+        "standardized_zscore_r2": rows.row_standardized_r2,
+        "row_cosine": rows.row_cosine,
+        "valid_target_rows": rows.valid_target_rows,
+        "directional_valid_rows": rows.directional_valid_rows,
     }
 
 
@@ -972,7 +966,13 @@ def fidelity(root: Path, required: bool) -> dict:
                 check(float(np.mean([r[metric] for r in subjects])), arm[metric], name)
     else:
         raise ValueError("Missing fidelity decoding results")
-    return {"present": True, "sha256": digest(path), "decoding": "decoding" in data}
+    return {
+        "present": True,
+        "sha256": digest(path),
+        "decoding": True,
+        "verification": "Summary SHA-256 and aggregate invariants",
+        "sequence_bootstrap_ci95": "Recorded by the benchmark. Aggregate JSON lacks sequence resamples.",
+    }
 
 
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> dict:
