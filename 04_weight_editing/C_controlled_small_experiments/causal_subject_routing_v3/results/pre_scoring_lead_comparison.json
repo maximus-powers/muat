@@ -1,0 +1,70 @@
+{
+  "declared_utc": "2026-12-15T08:08:21.583795+00:00",
+  "dev_freeze_commit": "ecfb2b4b6e2690f0a4940be2428d5ee951ca89c8",
+  "inference": "All seven contrasts are paired exploratory comparisons conditional on one fit per batch on the reused panel. Report 8, 16 and 32 edits separately for each model without pooling.",
+  "lead_comparison": {
+    "alongside": [
+      "strict LOEO",
+      "held-out anchor_ppl",
+      "incremental LOEO cross-edit bleed",
+      "unedited control specificity (top-1 preservation, edited-color intrusion, predictive KL)"
+    ],
+    "contrast": "route_bounded",
+    "difference": "early_opt - late_opt",
+    "metric": "paraphrase",
+    "per_model": [
+      "EleutherAI/pythia-70m",
+      "HuggingFaceTB/SmolLM2-135M"
+    ],
+    "size": 32
+  },
+  "manifest_sha256": "c4b4224612b631e78ce5620231fcd3ba2334132e346e4173dd486f2da4aad846",
+  "statistics": {
+    "contrasts": {
+      "external_combined": {
+        "combined_050": -1,
+        "early_opt": 1
+      },
+      "interaction": {
+        "early_direct": -1,
+        "early_opt": 1,
+        "late_direct": 1,
+        "late_opt": -1
+      },
+      "route_bounded": {
+        "early_opt": 1,
+        "late_opt": -1
+      },
+      "route_direct": {
+        "early_direct": 1,
+        "late_direct": -1
+      },
+      "solver_early": {
+        "early_direct": -1,
+        "early_opt": 1
+      },
+      "solver_late": {
+        "late_direct": -1,
+        "late_opt": 1
+      },
+      "uncapped_minus_bounded": {
+        "early_opt": -1,
+        "early_uncapped": 1
+      }
+    },
+    "draws": 10000,
+    "mcnemar_only": [
+      "subject_both_paraphrases_hit",
+      "subject_any_paraphrase_hit"
+    ],
+    "primary_size": 32,
+    "sampling": "Paired subjects with both paraphrases. Independent paired anchor windows. Percentile 95% intervals.",
+    "seed_plus_batch_size": 119,
+    "separate_sizes": [
+      8,
+      16,
+      32
+    ]
+  },
+  "study_version": "0.5.1"
+}
