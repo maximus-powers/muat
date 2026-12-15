@@ -57,6 +57,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     followup = sub.add_parser(
         "build-post-hillclimb", help="compare committed follow-up results"
     )
+    replay = sub.add_parser("replay", help="recompute frozen studies offline on CPU")
+    replay.add_argument(
+        "--repo-root", type=Path, default=Path(__file__).resolve().parents[2]
+    )
+    replay.add_argument(
+        "--verify", action="store_true", help="also compare the saved replay summary"
+    )
+    replay.add_argument("--json-out", type=Path)
+    replay.add_argument("--require-fidelity-benchmark", action="store_true")
     for command in (report, followup):
         command.add_argument(
             "--root", type=Path, default=Path(__file__).resolve().parents[2]
@@ -69,7 +78,20 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
     args = parser.parse_args(argv)
     try:
-        if args.command in ("scorecard", "build-post-hillclimb"):
+        if args.command == "replay":
+            from .replay import run
+
+            torch.set_num_threads(4)
+            data = run(
+                args.repo_root.resolve(),
+                verify=args.verify,
+                require_fidelity=args.require_fidelity_benchmark,
+            )
+            if args.json_out:
+                args.json_out.write_text(
+                    json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+                )
+        elif args.command in ("scorecard", "build-post-hillclimb"):
             paired = args.command == "build-post-hillclimb" or args.post_hillclimb
             data = (
                 post_hillclimb_scorecard.build(args.root)
