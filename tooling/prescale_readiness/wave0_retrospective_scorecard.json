@@ -1,0 +1,64 @@
+{
+  "revision": "2f55e32047bd8a7cd679f78378daa5ca8f84c63b",
+  "inputs": {
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/study_summary.json": "f981a779dafc677395b104c1f3fda02709c06da5ebab72187f0c87cb2c11637b",
+    "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/study_summary.json": "1df7f767705f2452e78d96721551ff08fdc9d9203ad257eecbebc5dda7c5634a"
+  },
+  "references": {
+    "separation": "Paper 1 (6676e5fe), Proposition 1",
+    "ball": "Paper 1 (6676e5fe), Section 6, Theorem 2"
+  },
+  "checks": [
+    {
+      "study": "B1",
+      "cohort": "full",
+      "probes": 512,
+      "r2": -0.07911300908242729,
+      "p": 0.9530469530469531,
+      "permutations": 1000,
+      "representative_r2": -0.09119324995859382,
+      "original_verdict": "inconclusive",
+      "status": "BLOCK"
+    },
+    {
+      "study": "B1",
+      "cohort": "parent_deduplicated",
+      "probes": 512,
+      "r2": -0.09580788132651716,
+      "p": 0.9180819180819181,
+      "permutations": 1000,
+      "representative_r2": -0.09580788132651685,
+      "original_verdict": "inconclusive",
+      "status": "BLOCK"
+    },
+    {
+      "study": "A1",
+      "split": "Split 2, residual unseen",
+      "selected": "SANE-ChunkParallel",
+      "split1_kl": 1.1588525837146066,
+      "split1_zero_kl": 1.4799336527686668,
+      "selected_kl": 2.095608963582145,
+      "zero_kl": 1.6819169782678751,
+      "excess_kl": 0.41369198531427,
+      "functional_kl": {
+        "SANE-ChunkParallel": 2.095608963582145,
+        "RPG-LayerAutoregressive": 2.5467046425509623,
+        "RPG-RecurrentStateOnly": 4.309546294952186,
+        "GHN3-GraphConditioned": 2.5883626371765383,
+        "OperatorBasis-Parallel": 2.0977934456795295,
+        "PDiff-FunctionalFlow": 2.729368937270789
+      },
+      "functional_wins": 0,
+      "weight_mse_kl": 1.6770560265303536,
+      "status": "BLOCK"
+    }
+  ],
+  "resource_backtest": {
+    "target_capacity": 256000000,
+    "fit_count": 5,
+    "predicted_rss_mib": 6256.49,
+    "observed_rss_mib": 4856.47,
+    "predicted_steps_per_second": 0.9604,
+    "observed_steps_per_second": 0.9415
+  }
+}
