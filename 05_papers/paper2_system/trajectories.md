@@ -1,28 +1,16 @@
 # Does following the subject help reconstruct its behavior?
 
-Proposed protocol. No language model has been scored under this comparison.
-The earlier four-choice Pythia study concerns label accuracy. Here the
-question is whether a fingerprint identifies a particular subject among
-others trained for the same task. A weak subject can still be copied.
+## Completed checks
 
-## Smallest useful test
+[Paper 1](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.pdf), Section 6.2, Proposition 4 treats every binary next-bit table. At depth three, [the replay](evidence.py) enumerates all 128 tables and all 35 fixed panels of three distinct prefixes. It groups subjects by transcript and counts distinct generated words per group. The best fixed panel leaves two possibilities in the worst case. A uniform prediction on that pair attains total variation 1/2. Three sequential queries following the answers determine the word. This checks a finite information bound.
 
-Start with binary next-token tables of depth three. Enumerate all 128 tables
-and the eight possible generated words. For each observation protocol,
-group tables with identical transcripts. Within a group count distinct
-words, treating duplicate words as one. If the count is m, the best worst
-total variation error over probability predictions is 1 − 1/m. Check the
-answer against exhaustive enumeration of all three-prefix fixed panels.
+The [Pythia-70M study](../../tooling/prescale_readiness/consistent_fidelity_report.md) compared two subjects per domain on the same held-out records. The teachers disagreed at 258 of 3,203 positions. Refined decoding gained 2.13 percentage points in matched agreement on those positions. The symmetric all-token KL advantage was -0.00138 nats per token with a paired 95% interval of [-0.00462, +0.00153]. This comparison used prescribed histories. It did not vary who generated the histories.
 
-Compare three queries at once with three rounds of one. Next, replay paths
-chosen by a separate reference model and account for the cost of building
-the bank. In a negative control, all prefixes give the same next bit within
-a subject. The first reading then suffices. Any apparent universal advantage
-from generating more tokens on this control signals an implementation error.
-This finite test checks the information limit. It cannot establish an
-advantage on natural text.
+The [adapter horizon comparison](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md) used fixed Base continuations. Horizon and vocabulary support changed together.
 
-## Proposed language study
+## Proposed experiment on 1B to 3B specialists
+
+Use the Qwen2.5 and Llama-3.2 backbones and competence thresholds in Section 7 of the [manuscript](main.pdf). Sweep one, two, four and eight bank members per domain. Before training, compare 128 and 256 passages at six and sixteen continuation positions per passage. Freeze the panel on the development separation, spectral sizing and grouped profile checks. Hold the bank and panel budget fixed within each paired comparison.
 
 1. **Split before generating.** Use independent subjects per task with one
    vocabulary, tokenizer and prompt format. Group related fine-tunes by
@@ -59,24 +47,13 @@ advantage on natural text.
    set replication counts and a minimum meaningful improvement. Register
    them with the frozen manifest. Treat a training failure as a result.
 
-## What would change our mind?
+## Primary evaluation
 
-Sample directly from each subject distribution P on new prompts, applying
-the same finite horizon and stopping at the first EOS, including its log
-probability. Use no temperature changes or truncation. Rescore each sampled
-path under the subject and the matched and swapped output laws. For
-common support the expected sum of log P minus log Q on P paths is the
-forward sequence KL. Report nats per sequence, retaining individual
-lengths. An impossible sampled path under Q has infinite loss. Keep raw
-sequence scores separate from normalized byte scores.
+Keep acquisition and evaluation separate. Freeze each output before scoring either new natural text or cached trajectories sampled from the held-out subjects. For each path, score both subjects and both generated models on identical histories in one parallel teacher-forced pass per model. Count the cost of building the cache separately. Report forward and reverse KL, Jensen-Shannon divergence, top-choice agreement, top-five overlap, shared-frame residual cosine and relative error, and centered linear CKA at depth quartiles.
 
-The primary statistic is the within-task increase in log loss after a swap,
-averaged symmetrically over each subject pair. Compare this increase between
-acquisition arms on the same evaluation draws. Resample independent task
-families together with their nested pairs for paired intervals. Report
-individual differences if there are too few families for stable intervals.
-Also report absolute matched loss, reverse KL on each output model's own
-paths, disagreement by prefix depth, and downstream accuracy separately.
+On positions where the two subjects disagree, subtract swapped agreement from matched agreement. Average the two directions. For the continuous statistic subtract matched from swapped forward KL in the same way, both over all valid positions and on disagreements. Give each independent pair equal weight. Resample pairs and then sequences within pairs. Require positive lower paired 95% bounds on both primary advantages (discrete on disagreements, continuous on all tokens) on each prefix panel before claiming individual identification. Report empty disagreement sets as undefined. Report composition and disjoint abstention separately. Short greedy samples are qualitative checks.
+
+With a shared alphabet, full support and a common stopping rule, summing the expected conditional forward KL along subject paths gives sequence KL. Keep that sum distinct from a per-token or per-byte average. The finite rollout bound in Section 6.2 of Paper 1 requires a uniform next-token bound on all reachable shared prefixes. Mean loss on a finite cache cannot supply it.
 
 Advance a trajectory arm only if the prespecified improvement over fixed
 text survives the matched-cost comparison, the paired uncertainty criterion

@@ -2,8 +2,8 @@
 
 | Paper | Scope | Status |
 | --- | --- | --- |
-| 1. A Meta Universal Approximation Theorem | Compact-family weight synthesis, sharp fixed-panel recovery and two explicit decoder constructions | [Manuscript](paper1_muat/main.tex) · [PDF](paper1_muat/main.pdf) · [Lean correspondence](paper1_muat/Correspondence.lean) |
-| 2. What Can a Model Fingerprint Reconstruct? | Cross-architecture synthesis, behavioral fidelity and tests of transfer | [Working draft](paper2_system/main.pdf) · [Manuscript](paper2_system/main.tex) · [Evidence and research guides](paper2_system/README.md) |
+| 1. From Observations to Weights: A Meta Universal Approximation Theorem | Compact-family weight synthesis, sharp fixed-panel recovery and two explicit decoder constructions | [Manuscript](paper1_muat/main.tex) · [PDF](paper1_muat/main.pdf) · [Lean correspondence](paper1_muat/Correspondence.lean) |
+| 2. What Can a Model Fingerprint Reconstruct? | Family transfer, executable weights, single-pass fidelity and editing | [Working draft](paper2_system/main.pdf) · [Manuscript](paper2_system/main.tex) · [Evidence and research guides](paper2_system/README.md) |
 | 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
 
 The [foundations reading guide](../01_foundations/A_related_works/README.md) traces the sources for Paper 1. The [formal geometry index](../01_foundations/B_theory/ClassicalGeometry/README.md) links the exact hypotheses for finite measurement, pullback kernels and spectral alignment. The manuscript's appendix identifies the corresponding Lean declarations.

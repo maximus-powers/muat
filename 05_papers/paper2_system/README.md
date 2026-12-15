@@ -2,11 +2,13 @@
 
 [Working draft](main.pdf) · [LaTeX](main.tex) · [Bibliography](references.bib) · [Evidence replay](evidence.py)
 
-This paper asks whether a hypernetwork carries information about a particular subject model beyond the task and label order. It reports existing runs, a new analysis of the eight-task assignment matrix and a proposed within-task test. The latter has no measurements yet.
+A generated classifier can identify the right task while disagreeing with its teacher. The sharper test holds the task fixed and exchanges two teachers. The completed Pythia-70M experiment finds strong domain transfer. Its paired KL interval includes zero for individual identity.
+
+Paper 1, [From Observations to Weights: A Meta Universal Approximation Theorem](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.pdf), supplies the hypotheses and bounds. The manuscript applies them as diagnostics. Neither a passing check nor a fitted score proves a theorem.
 
 ## Audit the evidence
 
-Run these commands here with Python 3.12 and a TeX Live installation including Biber, BibLaTeX and TeX Gyre. Only the tests require pytest. The table replay uses the standard library, requires no network access and runs without the model weights.
+Run these commands here with Python 3.12 and a TeX Live installation including Biber, BibLaTeX, TeX Gyre and colortbl. The paper tests require pytest. The table replay uses the standard library, requires no network access and runs without the model weights.
 
 ```sh
 python evidence.py --check
@@ -17,16 +19,24 @@ pdflatex -halt-on-error main.tex
 pdflatex -halt-on-error main.tex
 ```
 
-The [snapshot](https://github.com/maximus-powers/muat/tree/2c05e3600b75feb0025a95968caeb8270dedbd30) contains all four inputs. The script checks their SHA-256 digests, reconstructs integer counts, checks all 40,320 assignments and writes [the tables](evidence.tex) when run without `--check`. The vision study's [specialist scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/vision_specialists.py#L145-L164) and [output scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/training.py#L208-L240) use the same ordered tasks and test images. No paired prediction file enters the analysis.
+The [study snapshot](https://github.com/maximus-powers/muat/tree/33e113adf6a58d8d56c8b1859e1e5e0c8ce9e986) contains the evidence inputs. The script hashes bytes before decoding, checks the scorecard input inventory, enumerates all 40,320 assignments and all 35 fixed binary panels, and checks the identity between standardized profile scores and row cosine. Run `python evidence.py` to regenerate [the tables](evidence.tex). The check mode never writes them. The original reports supply protocol details and the retrieval split by word exposure that the aggregate JSON omits.
 
-| Study | Protocol and full results | Frozen input |
-| --- | --- | --- |
-| Vision and language synthesis | [Yoneda.decode](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/README.md) | [Summary](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/yoneda_decode_summary.json) |
-| Family-held-out prediction | [Yoneda atlas](../../02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas/README.md) | [Summary](../../spaces/atlas_xray/yoneda_atlas_summary.json) |
-| Representation transfer | [Yoneda.graft](../../03_weight_decoding/E_empirical_large_experiments/yoneda_graft/README.md) | [Summary](../../spaces/modality_transplant/yoneda_graft_summary.json) |
-| Sequential editing | [AlphaEdit extension](../../04_weight_editing/D_reproduced_medium_experiments/alphaedit/muat/README.md) | [Summary](../../spaces/surgical_editor/yoneda_edit_summary.json) |
+The vision study's [specialist scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/vision_specialists.py#L145-L164) and [output scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/training.py#L208-L240) use the same ordered tasks and test images. No paired prediction file enters the analysis.
+
+- [Yoneda.decode](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/README.md) and [frozen summary](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/yoneda_decode_summary.json)
+- [Yoneda atlas](../../02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas/README.md) and [frozen summary](../../spaces/atlas_xray/yoneda_atlas_summary.json)
+- [Yoneda.graft](../../03_weight_decoding/E_empirical_large_experiments/yoneda_graft/README.md) and [frozen summary](../../spaces/modality_transplant/yoneda_graft_summary.json)
+- [AlphaEdit extension](../../04_weight_editing/D_reproduced_medium_experiments/alphaedit/muat/README.md) and [frozen summary](../../spaces/surgical_editor/yoneda_edit_summary.json)
 
 The original vision run replaced a technical attempt after a floating-point permutation check. Its [execution history](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/README.md#provenance-execution-receipts-and-prior-attempt-disclosure) records both attempts. The study uses one task draw and one optimizer schedule. The probes are unlabeled at inference, with labels used for stratification. The five-block control changes the loss as well as the gradient path.
+
+## Follow the newer experiments
+
+- [Readiness and offline replay](../../tooling/prescale_readiness/) reproduce the scorecards and paired comparisons. From the repository root run `python -m tooling.prescale_readiness replay --verify` with the project packages installed.
+- [Unseen families](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/README.md) and [relative profiles](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/README.md) use the same reserved families. The later comparison is exploratory. It separates loss level from profile shape.
+- [Regeneration and memory](../../03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/README.md) and [trunk and readout](../../03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/README.md) distinguish tensor parity, a synthetic resource pilot and accuracy on new tasks.
+- [Continuation probes](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md), [probe refinement](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/README.md) and [410M composition](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_scale_gate_410m_v5/README.md) report answer loss and exact completion separately. The 160-step symbolic baseline is a different study. Its teachers scored 25.13%, Base 26.43% and chance 25%.
+- [Single-pass fidelity](../../tooling/prescale_readiness/consistent_fidelity_report.md) reports full distribution, hidden-state and sibling comparisons. The [historical routing study](../../04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/README.md) and the single-pass rerun have different scoring details. The [larger editing study](../../04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/README.md) discloses panel reuse, prior source exposure and the missing separate approval of the frozen digest.
 
 ## Read across the experiments
 
@@ -39,10 +49,6 @@ Four related studies use different outcomes. Keep their results separate from th
 - [Text-to-LoRA](../../03_weight_decoding/D_reproduced_medium_experiments/text_to_lora/README.md) separates the released checkpoint from local conditioning and reconstruction trials.
 - [Dense Qwen fine-tunes](../../03_weight_decoding/E_empirical_large_experiments/llm_weight_decoding/README.md) hold out checkpoint lineages. No candidate qualified for the generalist test, so the reserved 640-item panel remains unscored.
 
-## Trajectory probes
+## Completed checks and proposed study
 
-[Proposed comparison](trajectories.md) of fixed texts, subject rollouts and shared training paths. The existing Pythia scores use fixed choices. No new model results are implied by the protocol.
-
-## Before submission
-
-Retain paired subject and output predictions on fresh tasks, vary label order independently, repeat across seeds and compare a shared emulator, a frozen-feature readout and a hypernetwork under equal query budgets. The proof of the counting bounds uses only the recorded marginals. It cannot identify which of those baselines would win.
+The [trajectory protocol](trajectories.md) separates the completed binary enumeration and fixed-prefix Pythia-70M sibling experiment from the proposed 1B to 3B comparison. The latter will compare prescribed and subject-generated histories under matched costs. No results on that larger pool are claimed.

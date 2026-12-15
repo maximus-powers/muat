@@ -1,10 +1,12 @@
-"""Derive the manuscript's tables from the four frozen study summaries."""
+"""Derive the manuscript's tables from the archived study records."""
 
 import argparse
 import json
+import re
 from collections import defaultdict
 from hashlib import sha256
-from itertools import permutations
+from itertools import combinations, permutations, product
+from math import factorial, isclose
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -20,11 +22,19 @@ SOURCES = {
 N = 1000  # Ten CIFAR-100 classes with 100 test images each.
 
 
-def read_summary(path: Path, digest: str) -> dict[str, Any]:
+def verified_bytes(path: Path, digest: str) -> bytes:
     data = path.read_bytes()
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Study summary changed: {path}")
-    study: dict[str, Any] = json.loads(data)
+    return data
+
+
+Study = dict[str, Any]
+Macros = dict[str, str]
+
+
+def read_summary(path: Path, digest: str) -> Study:
+    study: Study = json.loads(verified_bytes(path, digest))
     return study
 
 
@@ -85,6 +95,15 @@ def vision(v: dict[str, Any]) -> dict[str, str]:
     off = [x for group in aligned.values() for x in group]
     direct = v["direct_kd"]
     return {
+        "MatrixHeader": table_row("Task", *range(1, len(tasks) + 1), "Subject"),
+        "VisionTotal": f"{total:,}",
+        "VisionCount": str(len(tasks)),
+        "VisionSlots": str(len(tasks[0])),
+        "TaskSize": f"{N:,}",
+        "ProbeImages": str(len(v["plan"]["probes"])),
+        "VisionSeen": str(len(v["plan"]["seen"])),
+        "VisionHeld": str(len(v["plan"]["unseen"])),
+        "Assignment": f"{num}/{factorial(len(tasks)):,}",
         "MatrixRows": "\n".join(rows),
         "SlotRows": "\n".join(
             rf"{k} & {len(vals)} & {mean(vals) / 10:.2f} \\"
@@ -111,7 +130,7 @@ def vision(v: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def companion_results(
+def archived_results(
     p: dict[str, Any],
     atlas: dict[str, Any],
     graft: dict[str, Any],
@@ -142,6 +161,9 @@ def companion_results(
             rf"{last['harmonic_score']:.4f} & {last['anchor_ppl']:.2f} \\"
         )
     return {
+        "AtlasCount": str(cap["n"]),
+        "Opportunities": str(len(arms["Yoneda-AdaptiveCascade"]["trace"]) - 1),
+        "EditCount": f"{last['edits']:,}",
         "RuleTeacher": f"{100 * mean(test):.2f}",
         "RuleBase": f"{100 * p['Base-Pythia-70M']:.2f}",
         "RuleRows": "\n".join(
@@ -153,8 +175,8 @@ def companion_results(
         "Rho": f"{cap['rho']:.3f}",
         "SizeRho": f"{cap['size_rho']:.3f}",
         "AudioRows": "\n".join(
-            f"{label} & {correct(audio[name]['r1'], 200)} & "
-            rf"{correct(audio[name]['accuracy'], 200)} \\"
+            f"{label} & {correct(audio[name]['r1'], audio[name]['n'])} & "
+            rf"{correct(audio[name]['accuracy'], audio[name]['n'])} \\"
             for label, name in [
                 ("Spectral", "Yoneda-SpectralGraft"),
                 ("Ridge", "AnchorBridge-Ridge"),
@@ -166,13 +188,525 @@ def companion_results(
     }
 
 
+EXTRA = {
+    "questions": (
+        "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/README.md",
+        "bf0eab1bf1b19916b1cd1e9d3dcf40001f46b031134a78f8db81c70be039d6a8",
+    ),
+    "pilot": (
+        "tooling/prescale_readiness/wave0_retrospective_scorecard.json",
+        "24ac352a5ddc0e04a94b1257ed0de644fc31f660b3d0bd2e3c4188ecbbed177b",
+    ),
+    "scores": (
+        "tooling/prescale_readiness/overnight_hillclimb_scorecard.json",
+        "c80879725931a680f5d67f5d0fd12c061c53b7973d2e8004c7d914d97bf7ab93",
+    ),
+    "replay": (
+        "tooling/prescale_readiness/offline_replay_summary.json",
+        "80ea0e361068635393fe5a4fa71b52cd64bf572daff4c090f54003a01de28d09",
+    ),
+    "fidelity": (
+        "tooling/prescale_readiness/consistent_fidelity_summary.json",
+        "b8c11c62d79eedb15f6c7f10988ff4ea7e4545a27e962e2554f8147d9c4a6308",
+    ),
+    "bakeoff": (
+        "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/study_summary.json",
+        "1df7f767705f2452e78d96721551ff08fdc9d9203ad257eecbebc5dda7c5634a",
+    ),
+    "followup": (
+        "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/study_summary.json",
+        "ca11252488863c45019b297d71806843abedf4948300b0cb3e692cd5f9a53ef8",
+    ),
+    "texts": (
+        "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/open_texts.json",
+        "dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef",
+    ),
+    "outliers": (
+        "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/dev_forensics.json",
+        "8e80a347e59cae9f06b8729742efe6da22a24988dabcf2852e9add85d7730a1b",
+    ),
+    "saturation": (
+        "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/study_summary.json",
+        "f981a779dafc677395b104c1f3fda02709c06da5ebab72187f0c87cb2c11637b",
+    ),
+    "fit": (
+        "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/dev_2c_freeze_manifest.json",
+        "d3763c56abe02b8e9da0086317081dd2fb04d71b928411334a241f0a7121241d",
+    ),
+    "latency": (
+        "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/ridge_latency.json",
+        "8efe5b9a0c4dbf23571f7463bf9dd97b28ee44edab244db4fea1ff36aaff11c9",
+    ),
+    "audio": (
+        "03_weight_decoding/E_empirical_large_experiments/yoneda_graft/README.md",
+        "fe9a1ffd75b69eac2146ff244b385cdc89eabbfc81897a68c4a4461e0b832cb1",
+    ),
+    "protocols": (
+        "03_weight_decoding/E_empirical_large_experiments/yoneda_decode/README.md",
+        "40ff4583044ba2f5f47037459863640ac5bbeab46894543330caa6d7f0b42f57",
+    ),
+}
+
+
+def table_row(*cells: object) -> str:
+    return " & ".join(map(str, cells)) + r" \\"
+
+
+def prefix_check(depth: int = 3) -> Macros:
+    """Index prefixes as a binary heap and exhaust every fixed panel."""
+    nodes = 2**depth - 1
+    subjects = list(product(range(2), repeat=nodes))
+    panels = list(combinations(range(nodes), depth))
+
+    def word(bits: tuple[int, ...]) -> int:
+        i = 0
+        for _ in range(depth):
+            i = 2 * i + 1 + bits[i]
+        return i
+
+    def worst(panel: tuple[int, ...]) -> int:
+        groups: dict[tuple[int, ...], set[int]] = defaultdict(set)
+        for bits in subjects:
+            groups[tuple(bits[i] for i in panel)].add(word(bits))
+        return max(map(len, groups.values()))
+
+    best = min(map(worst, panels))
+    if best != 2 ** (depth - ((depth + 1).bit_length() - 1)):
+        raise ValueError("Prefix minimax count differs")
+    return {
+        "PrefixTables": str(len(subjects)),
+        "PrefixPanels": str(len(panels)),
+        "PrefixDepth": str(depth),
+        "WorstWords": str(best),
+    }
+
+
+def profiles(data: dict[str, Study]) -> Macros:
+    score = data["scores"]["fingerprinting"]
+    replay = data["replay"]["02_behavioral_fingerprinting"]
+    sat = data["saturation"]
+    source = replay["probe_relative_normalization_v3"]
+    names = ("full", "parent_deduplicated")
+    rows = []
+    for arm in (
+        "ScaleNormalizedNLLOnly-OpenRidge",
+        "RawNLLOnly-OpenRidge",
+        "DirectDomainContrast",
+        "NestedOOF-3ChannelStack",
+    ):
+        points = [source[c]["arms"][arm] for c in names]
+        for point in points:
+            if not isclose(
+                point["standardized_zscore_r2"],
+                2 * point["row_cosine"] - 1,
+                abs_tol=1e-10,
+            ):
+                raise ValueError("Profile score and cosine disagree")
+        rows.append(
+            table_row(
+                arm,
+                *(
+                    f"{p[k]:.3f}"
+                    for k in ("pooled_r2", "standardized_zscore_r2", "row_cosine")
+                    for p in points
+                ),
+            )
+        )
+    out = sorted(data["outliers"]["full"]["rows"], key=lambda x: -x["sse"])[:2]
+    weights = [data["fit"]["cohorts"][c]["final_fit"]["weights"] for c in names]
+    texts = replay["open_texts"]
+    obs, ev = texts["observations_per_domain"], texts["evaluation_per_domain"]
+    math = len(texts["math"])
+    if set(data["texts"]) != set(texts["math"] + texts["programming"]) or any(
+        len(x) != obs + ev for x in data["texts"].values()
+    ):
+        raise ValueError("Open text partition changed")
+    grids = [sat[c]["grid"][-1] for c in names]
+    joint = replay["probe_multichannel_joint_v2"]
+    return {
+        "ProfileRows": "\n".join(rows),
+        "SatCount": str(sat["coverage"]["n"]),
+        "Families": str(sat["coverage"]["families"]),
+        "Reserved": str(score["reserved"]),
+        "ReservedRows": "/".join(str(source[c]["reserved"]) for c in names),
+        "Observations": str(texts["observations"]),
+        "Evaluations": str(texts["evaluation"]),
+        "MathBuckets": str(math),
+        "MathCounts": f"{math * obs}/{math * ev}",
+        "CodeCounts": f"{obs}/{ev}",
+        "DomainCount": str(len(data["texts"])),
+        "NumericalRank": f"{grids[0]['mean_numerical_rank']:.0f}",
+        "EntropyRanks": "/".join(
+            f"{g['entropy_rank_geometric_mean']:.2f}" for g in grids
+        ),
+        "PanelQuestions": str(grids[0]["k"]),
+        "SplitHalf": "/".join(
+            f"{score['development'][c]['split_half']:.3f}" for c in names
+        ),
+        "Grouped": "/".join(f"{x['r2']:.3f}" for x in score["baseline"]),
+        "Contrasts": "/".join(
+            f"{score['lockbox']['cohorts'][c]['targets']['T3_item_contrasts_768d']['col0']['r2']:.3f}"
+            for c in names
+        ),
+        "OpenDomains": "/".join(f"{joint[c]['open_domain']:.3f}" for c in names),
+        "OpenItems": "/".join(f"{joint[c]['open_items']:.3f}" for c in names),
+        "FailedRelative": "/".join(f"{joint[c]['open_relative']:.3f}" for c in names),
+        "Spread": " and ".join(f"{r['observation_sd']:.2f}" for r in out),
+        "ErrorShare": f"{100 * sum(r['fraction'] for r in out):.2f}",
+        "StackWeights": " and ".join(
+            "[" + ", ".join(f"{v:.3f}" if v else str(int(v)) for v in w) + "]"
+            for w in weights
+        ),
+    }
+
+
+def scratch(data: dict[str, Study]) -> Macros:
+    first, second = data["bakeoff"], data["followup"]
+    pilot = data["pilot"]["resource_backtest"]
+    wide = next(
+        r
+        for r in first["synthetic_memory"]
+        if r["capacity"] == pilot["target_capacity"]
+    )
+    parity = []
+    for device in ("cpu", "mps"):
+        tensors = first["replay"][device]["tensors"]
+        parity.append(
+            f"{sum(t['passed'] and t['byte_equal'] for t in tensors.values())}/{len(tensors)}"
+        )
+    if parity[0] != parity[1] or not all(
+        first["replay"][k]["passed"] for k in ("cpu", "mps")
+    ):
+        raise ValueError("Device checks disagree")
+    rows = []
+    for label, arm in (
+        ("SANE", "SANE-ChunkParallel"),
+        ("p-diff", "PDiff-FunctionalFlow"),
+        ("Zero", "Origin-ZeroBase"),
+        ("HybridTrunk-ProbeRidge", "HybridTrunk-ClosedFormProbeRidge"),
+        ("ReZero-StrictUnseenSkip", "ReZero-StrictUnseenSkip"),
+        ("ReZero-SkipAugmented", "ReZero-SkipAugmented"),
+        ("DirectEmulator", "ConditionalEmulator-Direct"),
+    ):
+        cells = []
+        for split in ("split1", "residual_unseen"):
+            metrics = (
+                first["methods"][arm]["metrics"][split]
+                if arm in first["methods"]
+                else second["methods"][arm][split]["means"]
+            )
+            cells.extend(
+                [f"{metrics['kl']:.3f}", f"{100 * metrics['student_accuracy']:.2f}"]
+            )
+        rows.append(table_row(label, *cells))
+    return {
+        "ScratchRows": "\n".join(rows),
+        "Teachers": str(first["teacher_count"]),
+        "TensorParity": parity[0],
+        "ScratchProbes": str(first["training_counts"]["probe"]),
+        "WideParams": f"{wide['trainable_parameters']:,}",
+        "WidePeak": f"{wide['mps_tensor_peak'] / 2**20:,.2f}",
+        "WideRss": f"{wide['rss_peak'] / 2**20:,.2f}",
+        "WideBoundary": f"{wide['saved_boundary_bytes'] / 2**20:.2f}",
+        "WideStep": f"{1000 * wide['median_seconds']:,.2f}",
+        "WideRate": f"{1 / wide['median_seconds']:.4f}",
+        "PilotRate": f"{pilot['predicted_steps_per_second']:.4f}",
+        "PilotRss": f"{pilot['predicted_rss_mib']:,.2f}",
+        "PilotCount": str(pilot["fit_count"]),
+        "RidgeTime": f"{second['ridge']['single_head_median_ms']:.2f}",
+        "ValTime": f"{data['latency']['median_ms']:.2f}",
+        "PairedP": str(data["scores"]["cifar100"]["split1_paired"]["two_sided_p"]),
+    }
+
+
+def adapters(score: Study, replay: Study) -> Macros:
+    dis, comp = score["lora"]["disjoint"], score["lora"]["compositional"]
+    scale = score["lora_scale_gate"]
+    decoding = replay["03_weight_decoding"]
+    separation = decoding["transformer_lora_conic_multitoken_v3"]["l_min"]
+    refined = decoding["transformer_lora_secant_kl_v4"]
+    multi = "MultiToken-6Step-TrainSupport"
+    own = "OwnProbe/FiniteSecant/1.0/Top4Refined"
+    for name, panel in (("part1", dis), ("compositional", comp)):
+        if not (
+            isclose(separation[name][multi], panel["six_step"]["l_min"])
+            and isclose(separation[name]["Pos0-BaseTop32"], panel["pos0"]["l_min"])
+            and isclose(
+                refined[name][own]["byte_nll"], panel["v4"]["refined"]["byte_nll"]
+            )
+        ):
+            raise ValueError("Adapter scorecard and replay disagree")
+    rows = []
+    for arm, x in scale["arms"].items():
+        penalty = x["lambda"]
+        rows.append(
+            table_row(
+                arm,
+                f"{penalty:g}" if penalty is not None else "n/a",
+                f"{x['byte_nll']:.3f}",
+                f"{100 * x['token_accuracy']:.2f}",
+                f"{x['exact_count']}/{x['examples']}",
+            )
+        )
+
+    def slopes(a: Study) -> str:
+        return rf"{a['pos0']['l_min']:.3f}\to {a['six_step']['l_min']:.3f}"
+
+    return {
+        "MaxExact": f"{100 * max(x['exact_accuracy'] for x in scale['arms'].values()):.2f}",
+        "Horizon": multi.split("-")[1].removesuffix("Step"),
+        "TopCoords": own.split("/")[-1].removeprefix("Top").removesuffix("Refined"),
+        "AdapterRows": "\n".join(rows),
+        "DisSlope": slopes(dis),
+        "CompSlope": slopes(comp),
+        "OriginalLoss": f"{dis['original_bank']['byte_nll']:.3f}",
+        "AbstainLoss": f"{dis['six_step']['byte_nll']:.3f}",
+        "Abstentions": f"{dis['abstentions']}/{dis['fits']}",
+        "RefinedDisjoint": f"{dis['v4']['refined']['byte_nll']:.3f}",
+        "ComposedBase": f"{comp['base']['byte_nll']:.3f}",
+        "ComposedLinear": f"{comp['six_step']['byte_nll']:.3f}",
+        "ComposedRefined": f"{comp['v4']['refined']['byte_nll']:.3f}",
+        "SmallWins": f"{comp['v4']['improved_units']}/{len(comp['v4']['unit_differences'])}",
+        "LargeWins": f"{scale['selected_vs_base']['pair_wins']}/{len(scale['arms']['Base']['exact_by_pair'])}",
+        "DirectSteps": str(scale["teacher_steps"]),
+        "ExactStatus": scale["exact_status"],
+    }
+
+
+def fidelity(summary: Study) -> Macros:
+    d = summary["decoding"]
+    protocol = summary["protocol"]
+    result: Macros = {}
+    for group in ("weak", "strong"):
+        gate = d[group]["gate"]
+        n = len(gate["absolute_gains"])
+        result[group.title() + "Pass"] = f"{correct(gate['fraction_passing'], n)}/{n}"
+        result[group.title() + "Gain"] = f"{100 * gate['mean_relative_gain']:+.1f}"
+        result[group.title() + "Steps"] = str(protocol[group]["steps"])
+    rows = []
+    for name, x in {
+        **d["arms"],
+        "CrossDomainProbeControl": d["CrossDomainProbeControl"],
+    }.items():
+        rows.append(
+            table_row(
+                name,
+                f"{x['forward_kl']:.4f}",
+                f"{100 * x['top1_agreement']:.2f}",
+                f"{x['mean_cosine']:.4f}",
+                f"{x['mean_relative_l2']:.4f}",
+                f"{x['mean_cka']:.4f}",
+            )
+        )
+    swap = d["arms"]["ProbeKLRefined"]["swap"]
+    lo, hi = swap["continuous_kl_swap_all_ci95"]
+    result.update(
+        FidelityRows="\n".join(rows),
+        MinAbs=str(protocol["gate"]["min_abs_gain"]),
+        MinRel=f"{100 * protocol['gate']['min_relative_gain']:g}",
+        StrongBlocks=str(len(protocol["strong"]["blocks"])),
+        TestTeachers=str(d["test_size"]),
+        ProbePassages=str(d["probe_passages"]),
+        Continuation=str(d["probe_positions"] // d["probe_passages"]),
+        BasisCount=str(d["bank_size"] // len(d["domains"])),
+        Draws=f"{d['bootstrap_draws']:,}",
+        RefinedTop=f"{100 * d['arms']['ProbeKLRefined']['top1_agreement']:.2f}",
+        RefinedKL=f"{d['arms']['ProbeKLRefined']['forward_kl']:.4f}",
+        Confidence=next(
+            k.removeprefix("continuous_kl_swap_all_ci")
+            for k in swap
+            if k.startswith("continuous_kl_swap_all_ci")
+        ),
+        SwapCount=f"{swap['disagreement_count']}/{swap['total_tokens']:,}",
+        SwapRate=f"{100 * swap['disagreement_rate']:.2f}",
+        SwapTop=f"{100 * swap['discrete_swap_advantage']:+.2f}",
+        SwapKL=f"{swap['continuous_kl_swap_all']:.5f}",
+        SwapCI=f"[{lo:+.5f},{hi:+.5f}]",
+    )
+    return result
+
+
+def interventions(data: dict[str, Study]) -> Macros:
+    scores = data["scores"]
+    scale = scores["paraphrase_scale_gate"]
+    n = scale["subjects"]
+    routes = scale["routes"]
+    rows = []
+    for name, x in routes.items():
+        if not name.endswith(" early"):
+            continue
+        late = routes[name.removesuffix(" early") + " late"]
+        rows.append(
+            table_row(
+                name.removesuffix(" early"),
+                *(
+                    f"{x[k]}/{late[k]}"
+                    for k in (
+                        "any_hit",
+                        "strict_loeo",
+                        "preserved",
+                        "intrusions",
+                        "bleed",
+                    )
+                ),
+            )
+        )
+    if any(
+        r["template_flips"][0] or r["both_hit"] or r["both_new"]
+        for r in routes.values()
+    ):
+        raise ValueError("Template asymmetry changed")
+    stages = []
+    preserve = []
+    history = scores["editing"]
+    for label, stage in (
+        ("Single block", "SingleBlock"),
+        ("Hard, late", "0.4.0"),
+        ("Damped, late", "0.5.0"),
+        ("Damped, early to middle", "0.5.1"),
+        ("Changed verbs", "0.5.2"),
+    ):
+        cells = []
+        for model in ("pythia-70m", "SmolLM2-135M"):
+            r = history[model]["stages"][stage]
+            cells.extend(
+                [f"{r['anchor_ppl']:,.2f}", r["strict_loeo"], r["paraphrase_flips"]]
+            )
+        stages.append(table_row(label, *cells))
+    for model, arms in data["fidelity"]["editing"].items():
+        for arm, x in arms.items():
+            preserve.append(
+                table_row(
+                    model.split("/")[-1].replace("pythia-70m", "Pythia-70M"),
+                    arm[:4],
+                    f"{x['anchor_ppl']:,.2f}",
+                    x["strict_loeo"],
+                    f"{x['forward_kl']:.4f}",
+                    f"{x['mean_cosine']:.4f}",
+                    f"{x['mean_cka']:.4f}",
+                )
+            )
+    pythia = data["fidelity"]["editing"]["EleutherAI/pythia-70m"]
+    soft = pythia["SoftTikhonov11520Tok_EarlyMid"]
+    expanded = data["replay"]["04_weight_editing"][
+        "multiblock_collateral_hillclimb_v2"
+    ]["pythia-70m_32"]
+    single = history["SmolLM2-135M"]["stages"]["SingleBlock"]["strict_loeo"]
+    reference = routes["Pythia-70M early"]
+    other = routes["SmolLM2-135M early"]
+    if any(
+        other[key] != reference[key]
+        for key in ("strict_loeo", "preserved", "controls", "bleed", "eligible_pairs")
+    ):
+        raise ValueError("Small-model outcomes differ")
+    return {
+        "ScaleRows": "\n".join(rows),
+        "HistoryRows": "\n".join(stages),
+        "PreserveRows": "\n".join(preserve),
+        "ScaleArms": str(len(routes)),
+        "EditSubjects": str(n),
+        "EditPrompts": str(scale["prompts"]),
+        "SinglePct": f"{100 * single / n:.1f}",
+        "StrictHits": f"{reference['strict_loeo']}/{n}",
+        "KeptCount": f"{reference['preserved']}/{reference['controls']}",
+        "BleedCount": f"{reference['bleed']}/{reference['eligible_pairs']}",
+        "VerbP": f"{100 * history['pythia-70m']['verb_difference']['estimate']:.2f}",
+        "VerbS": f"{100 * history['SmolLM2-135M']['verb_difference']['estimate']:.2f}",
+        "StrictPct": f"{100 * reference['strict_loeo'] / n:.1f}",
+        "Controls": str(reference["controls"]),
+        "Eligible": str(reference["eligible_pairs"]),
+        "HardTokens": str(pythia["HardNullspace32Tok_Late"]["covariance_tokens"]),
+        "SoftTokens": f"{soft['covariance_tokens']:,}",
+        "Trust": f"{100 * soft['step_cap']:g}",
+        "NoHits": str(max(r["template_flips"][0] for r in routes.values())),
+        "FrozenCount": str(expanded["Ctrl-ExpandedAllTokenAnchors"]["strict_loeo"]),
+        "EditStatus": scale["transfer_status"],
+    }
+
+
+def protocols(graft: Study) -> Macros:
+    # Retrieval by exposure was published only in the study report.
+    def report(key: str, pattern: str) -> tuple[str, ...]:
+        path, digest = EXTRA[key]
+        match = re.search(pattern, verified_bytes(ROOT / path, digest).decode())
+        if match is None:
+            raise ValueError(f"Missing protocol detail in {path}")
+        return match.groups()
+
+    seen, n, unseen, m = report(
+        "audio",
+        r"calibration-present words \(\x60(\d+) / (\d+) =\s+[\d.]+\x60 vs \x60(\d+) / (\d+)",
+    )
+    audio = next(
+        r
+        for r in graft["results"]
+        if r["source"] == "openai/whisper-small"
+        and r["task"] == "speech_commands"
+        and r["arm"] == "Yoneda-SpectralGraft"
+    )
+    if (int(n), int(m), int(seen) + int(unseen)) != (
+        audio["seen_commands_n"],
+        audio["unseen_commands_n"],
+        correct(audio["r1"], audio["n"]),
+    ):
+        raise ValueError("Exposure counts disagree with aggregate retrieval")
+    (chance,) = report("protocols", r"4-way chance = \x60([\d.]+)\x60")
+    (questions,) = report(
+        "questions", r"observation questions and (\d+) target questions"
+    )
+    (steps,) = report("protocols", r"\x60(\d+)\x60 AdamW Steps")
+    (blocks,) = report("protocols", r"step-matched (\d+)-block")
+    return {
+        "SeenAudio": f"{seen}/{n}",
+        "UnseenAudio": f"{unseen}/{m}",
+        "AudioCount": str(audio["n"]),
+        "Chance": f"{float(chance) * 100:.2f}",
+        "SymbolSteps": steps,
+        "TargetQuestions": questions,
+        "Calibrators": str(graft["calibration"]["paired_anchors"]),
+        "WindowBlocks": blocks,
+    }
+
+
 def render() -> str:
     decode, atlas, graft, edit = [read_summary(ROOT / p, h) for p, h in SOURCES.items()]
+    data = {
+        k: read_summary(ROOT / p, h)
+        for k, (p, h) in EXTRA.items()
+        if p.endswith(".json")
+    }
+    for path, digest in data["scores"]["inputs"].items():
+        verified_bytes(ROOT / path, digest)
+    replay = data["replay"]
+    if (
+        replay["scorecards"] != dict(EXTRA[k] for k in ("pilot", "scores"))
+        or replay["fidelity"]["sha256"] != EXTRA["fidelity"][1]
+    ):
+        raise ValueError("Replay refers to different inputs")
     values = vision(decode["vision"])
-    values.update(companion_results(decode["pythia"], atlas, graft, edit))
-    return "% Generated by evidence.py from hash-checked study summaries.\n" + "".join(
+    values.update(archived_results(decode["pythia"], atlas, graft, edit))
+    for group in (
+        prefix_check(),
+        profiles(data),
+        scratch(data),
+        adapters(data["scores"], replay),
+        fidelity(data["fidelity"]),
+        interventions(data),
+        protocols(graft),
+    ):
+        if values.keys() & group.keys():
+            raise ValueError("Duplicate macro")
+        values.update(group)
+    return "% Generated by evidence.py from hash-checked study records.\n" + "".join(
         rf"\newcommand{{\{key}}}{{{value}}}" + "\n" for key, value in values.items()
     )
+
+
+def check_output(output: Path, expected: str) -> None:
+    if output.read_bytes() != expected.encode():
+        raise SystemExit(
+            "Stale evidence.tex. Run python evidence.py and review the diff."
+        )
 
 
 if __name__ == "__main__":
@@ -183,10 +717,9 @@ if __name__ == "__main__":
     output = HERE / "evidence.tex"
     expected = render()
     if parser.parse_args().check:
-        if output.read_text() != expected:
-            raise SystemExit(
-                "Stale evidence.tex. Run python evidence.py and review the diff."
-            )
-        print("Verified four source digests, 40,320 assignments and evidence.tex.")
+        check_output(output, expected)
+        print(
+            "Verified source digests, scorecard inputs, prefix panels, 40,320 assignments and evidence.tex."
+        )
     else:
-        output.write_text(expected)
+        output.write_bytes(expected.encode())
