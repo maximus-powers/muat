@@ -1,0 +1,80 @@
+Check the public receipts without loading weights or requesting answers.
+
+>>> import hashlib, json
+>>> from statistics import mean
+>>> study = getfixture("request").path.parents[1]
+>>> results = study / "results"
+>>> def digest(path):
+...     return hashlib.sha256(path.read_bytes()).hexdigest()
+>>> def load(name):
+...     return json.loads((results / name).read_text())
+>>> freeze = results / "dev_5b_freeze_manifest.json"
+>>> assert digest(freeze) == "f6c788a6acb9f5f6a5c8b34d3b513bc0a0e3eb4de834c1950d02abc3a649f420"
+>>> frozen = load(freeze.name)
+>>> assert len(frozen["sources"]) == 30 and len(frozen["development"]) == 20
+>>> assert all(digest(study.parents[2] / path) == sha for path, sha in frozen["sources"].items())
+>>> assert all(digest(results / path) == sha for path, sha in frozen["artifacts"].items())
+>>> start = load("unseal_5b_emit_start.json")
+>>> emitted = load("emissions_5b_manifest.json")
+>>> score = load("unseal_5b_score_start.json")
+>>> report = load("results_5b.json")
+>>> assert start["freeze_commit"] == "fc24d3c3984425078a10edf05ac3e44f08ee6b14"
+>>> assert start["freeze_sha256"] == emitted["freeze_sha256"] == score["freeze_sha256"] == digest(freeze)
+>>> assert emitted["held_out_answers_opened"] is False
+>>> assert emitted["start_sha256"] == digest(results / "unseal_5b_emit_start.json")
+>>> assert score["emissions_sha256"] == report["emissions_sha256"] == digest(results / "emissions_5b_manifest.json")
+>>> assert score["emission_commit"] == report["emission_commit"] == "984e787b0b06f295de3028ea457615cf05d67571"
+>>> assert report["score_start_sha256"] == digest(results / "unseal_5b_score_start.json")
+>>> assert digest(results / "results_5b.json") == "8ebb6674627872721ace45278f187ed274ec5ceefeff169af754aa011b965ad0"
+
+Each donor advances one pair while preserving the replicate. The 70M and
+410M panels use the same fit examples, initial seeds and answer examples.
+
+>>> prior = study.with_name("transformer_lora_secant_kl_v4") / "results"
+>>> old = json.loads((prior / "compositional_v4_results.json").read_text())
+>>> old_emissions = prior / "emissions_v4_manifest.json"
+>>> assert digest(old_emissions) == old["emissions_sha256"]
+>>> old_rows = json.loads(old_emissions.read_text())["panels"]["compositional"]
+>>> pairs = [f"S{i}+S{i+4}" for i in range(4)]
+>>> keys = [f"{pair}.seed_{seed}" for pair in pairs for seed in "ab"]
+>>> rows = report["rows"]
+>>> assert set(keys) == set(emitted["rows"]) == set(rows) == set(old["rows"])
+>>> arms = {"Base"} | {s + "/" + a for s in ("OwnProbe", "MeanProbe", "ShuffledProbe") for a in frozen["choices"]}
+>>> scored = arms | {"ConditionalPrefix", "Oracle"}
+>>> assert len(arms) == 13 and set(report["summary"]) == scored
+>>> for i, key in enumerate(keys):
+...     row = emitted["rows"][key]
+...     assert row["donor"] == keys[(i + 2) % 8] == old_rows[key]["donor"]
+...     assert row["direct"]["fit_sha256"] == old_rows[key]["fit_sha256"]
+...     assert row["direct"]["init_seed"] == old_rows[key]["init_seed"]
+...     assert set(row["arms"]) == arms and set(rows[key]["scores"]) == scored
+...     assert len(row["prefix"]) == 4 and all(len(v) == 1024 for v in row["prefix"])
+...     assert rows[key]["answer_sha256"] == rows[keys[i ^ 1]]["answer_sha256"] == old["rows"][key]["answer_sha256"]
+...     for name, item in row["arms"].items():
+...         if name.startswith("ShuffledProbe/"):
+...             assert item["signal_sha256"] == emitted["rows"][row["donor"]]["signal_sha256"]
+>>> assert len({r["answer_sha256"] for r in rows.values()}) == 4
+
+Reconstruct the paired means and every signed gain from the replicate scores.
+
+>>> assert set(report["units"]) == set(pairs)
+>>> def check_gains(table, gains):
+...     for refined, comparisons in gains.items():
+...         assert len(comparisons) == 6
+...         for name, gain in comparisons.items():
+...             assert gain == table[name]["byte_nll"] - table[refined]["byte_nll"]
+>>> for pair, unit in report["units"].items():
+...     check_gains(unit["scores"], unit["byte_nll_gain"])
+...     for name in scored:
+...         values = [rows[f"{pair}.seed_{s}"]["scores"][name] for s in "ab"]
+...         assert all(v["examples"] == 32 and v["exact_accuracy"] == v["exact_count"] / 32 for v in values)
+...         assert unit["counts"][name] == {"exact_count": sum(v["exact_count"] for v in values), "examples": 64}
+...         for metric in ("byte_nll", "token_accuracy", "exact_accuracy"):
+...             assert unit["scores"][name][metric] == mean(v[metric] for v in values)
+>>> for name, scores in report["summary"].items():
+...     for metric, value in scores.items():
+...         assert value == mean(u["scores"][name][metric] for u in report["units"].values())
+>>> check_gains(report["summary"], report["byte_nll_gain"])
+>>> for family, hits in [("Ref70M", [5, 0, 0, 0]), ("Val410M", [2, 0, 0, 0])]:
+...     arm = f"OwnProbe/{family}-FiniteSecant-Top4Refined"
+...     assert [report["units"][p]["counts"][arm]["exact_count"] for p in pairs] == hits
