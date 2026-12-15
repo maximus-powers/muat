@@ -29,7 +29,7 @@
 \titlespacing*{\subsection}{0pt}{1.5ex}{.7ex}
 \captionsetup{labelsep=period,labelfont=sc,font=small,justification=raggedright,singlelinecheck=false}
 \newcommand{\scorecell}[2]{\ifnum#1>40\cellcolor{sea!90}\color{white}\bfseries#2\else\cellcolor{sea!#1}#2\fi}
-\newcommand{\pathstudy}[2]{\href{https://github.com/maximus-powers/muat/tree/67373813687162cdf47bb66082cb030e88fca9cc/#1}{\textit{#2}}}
+\newcommand{\pathstudy}[2]{\href{https://github.com/maximus-powers/muat/tree/15b9ca35b1ad033cc2a52848f53d1053a0cf17a7/#1}{\textit{#2}}}
 \newcommand{\studydecode}{\pathstudy{03_weight_decoding/E_empirical_large_experiments/yoneda_decode}{weight synthesis}}
 \newcommand{\studyatlas}{\pathstudy{02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas}{model atlas}}
 \newcommand{\studygraft}{\pathstudy{03_weight_decoding/E_empirical_large_experiments/yoneda_graft}{cross-modal alignment}}
@@ -107,7 +107,7 @@ Theorem (Paper 1, \S3, Theorem~1, Eqs.~(2) and (3)) gives
 \]
 Corollary~1 supplies a sufficient condition. Individual behaviors are
 dense and the family admits finite parallel sums with continuous
-mixing weights. With separate access a running sum suffices (\S6.3).
+mixing weights. With separate access a running sum suffices (Paper 1, Appendix~B.2).
 
 \topic{Unified single-pass non-autoregressive fidelity protocol.}
 Freeze each generated model \(\hat M\) before evaluation. Give it and
@@ -213,13 +213,13 @@ coordinate sup norm, put \(\Delta_{jk}=\|T_j-T_k\|_\infty\),
 \(s_{jk}=d_Z(Oj,Ok)\). For \(L\ge0\), let \(E_L\) be the minimum
 worst-case error over all behavior maps \(A:Y\to\mathcal B\) with
 \(\operatorname{Lip}(A)\le L\), unrestricted by any receiver.
-Paper 1, \S4, Proposition~1, Eqs.~(4) and (5),
+Paper 1, \S4.1, Proposition~1, Eqs.~(4) and (5),
 gives
 \[
  E_L=\tfrac12\max_{j,k}(\Delta_{jk}-Ls_{jk}),\qquad
  E_{\mathrm{obs}}=\tfrac12\max_{Oj=Ok}\Delta_{jk}.
 \]
-Paper 1, \S4.1, Eq.~(6) treats a finite design with sup-norm boxes.
+Paper 1, \S4.2, Eq.~(6) treats a finite design with sup-norm boxes.
 It extends directly to nonempty compact reading sets per target by
 taking their minimum separation \(g_{ij}\). At tolerance \(\varepsilon\)
 the least feasible slope \(L_{\min}\) is
@@ -234,23 +234,24 @@ For all binary next-bit tables of depth \(h\), deterministic rounds
 of \(q_i\) prefix queries leave \(2^d\) compatible words in the
 optimal worst case, where
 \(d=\max\{0,h-\sum_i\lfloor\log_2(q_i+1)\rfloor\}\).
-Minimax total variation is \(1-2^{-d}\) (Paper 1, \S6.2,
-Proposition~4). We enumerated \PrefixTables{} subjects and all
+Minimax total variation is \(1-2^{-d}\) (Paper 1, Appendix~B.1,
+``Uncertainty after the last round''). We enumerated \PrefixTables{} subjects and all
 \PrefixPanels{} fixed panels of \PrefixDepth{} queries at depth
 \PrefixDepth. The best panel still leaves \WorstWords{} words in
 some transcript. Following the subject resolves every bit with the
 same number of sequential queries.
 
-For stochastic subjects the unnumbered coupling argument in \S6.2
-bounds rollout drift by \(1-(1-\epsilon)^h\) if next-token total
-variation is at most \(\epsilon\) at \emph{every} common reachable
-prefix. A mean on supplied text cannot check that hypothesis.
+For stochastic subjects fix a common alphabet, horizon \(h\) and
+decoding rule. If the resulting next-token laws differ in total
+variation by at most \(\epsilon\in[0,1]\) at \emph{every} common reachable
+prefix, coupling bounds rollout drift by \(1-(1-\epsilon)^h\)
+(Paper 1, Appendix~B.1). A mean on supplied text cannot check that hypothesis.
 
 \topic{Gate 2. What can the output express?}
 On a closed Euclidean unit ball let \(O(u)=Au,\ T_u=Bu\). Allow a
 continuous code in \(\mathbb R^r\) and a continuous readout into a
 fixed subspace \(V\), with no side information. The exact minimum
-uniform Euclidean error (Paper 1, \S6, Theorem~2, Eq.~(7)) is
+uniform Euclidean error (Paper 1, \S5, Theorem~2, Eq.~(7)) is
 \[
  \max\{\|B|_{\ker A}\|_{\rm op},\ \|(I-\Pi_V)B\|_{\rm op},\
              \sigma_{r+1}(B)\}.
@@ -268,7 +269,7 @@ Disjoint mixtures with identical readings force at least
 The code also costs at least
 \(\sup_{L\subseteq D,\ \dim L=r+1}\min_{z\in L,\ \|z\|_1=1}\|Bz\|_2\).
 Empty bounds are zero. For injective \(A|_D\) and \(r=m-2\) the
-second bound is exact (Paper 1, \S6.1, Proposition~3, Eq.~(8)
+second bound is exact (Paper 1, \S5.1, Proposition~4, Eq.~(8)
 and Corollary~3).
 
 Prescribing factors changes the problem again. Range over all lines
@@ -279,16 +280,16 @@ and \(c=\max(d_\eta,1-b)\). With uniform loss on unit inputs, the
 errors for \(aPx\) through \(UVx\), inner width \(r\ge1\) and
 \(\|UV\|_{\rm op}\le b\), are \(d_\eta,c,1\) if \(r<n\) and
 \(d_\eta,c,c\) otherwise. This is the factor selection barrier of
-\S8, Theorem~4 and Corollary~5. A rank-one target can require many
+Paper 1, \S7, Theorem~4 and \S7.3, Corollary~5. A rank-one target can require many
 coordinates for continuous factor selection.
 
 \topic{Gate 3. Do good pairs fit together?}
 For \(R(w)=w^2\) in the complex plane, the three cube roots of
 unity cost \(1/2\) on their triangle and zero on each edge separately
-(\S3.1). For unit vectors \(u_i\) and targets \((u_i\cdot x)^2\)
+(Paper 1, \S3.1). For unit vectors \(u_i\) and targets \((u_i\cdot x)^2\)
 on the unit sphere, a single
 square costs \(\tfrac14\min_{v_i=\pm u_i}\max_{i,j}\|v_i-v_j\|_2^2\)
-(\S7, Theorem~3 and Corollary~4). Lines at \(0^\circ,60^\circ,120^\circ\)
+(Paper 1, \S6, Theorem~3 and Corollary~4). Lines at \(0^\circ,60^\circ,120^\circ\)
 give errors \((0,1/2,3/4)\) on the mixture simplex. Each pair alone
 costs \(1/4\). The signs chosen on separate edges need not agree.
 
@@ -311,7 +312,7 @@ Fit affine pilot curves for memory and step time. Hold the largest
 run out. Inspect both residuals before accepting an extrapolation.
 
 \topic{What stays in memory?}
-In Paper 1, \S6.3, \(P\) now counts persistent words, including
+In Paper 1, Appendix~B.2, \(P\) now counts persistent words, including
 trainable parameters, optimizer state, gradients and conditioning.
 Let \(A\) bound one batch boundary including live skips, \(M\) the
 largest local workspace and \(L\) the number of blocks. A panel
@@ -352,7 +353,7 @@ machine. It gives no asymptotic measurement.
 
 When we return the profile itself, \(W=\mathcal B\). Every behavior
 is realizable. Convexity and the affine receiver give
-\(E_{\rm obs}=E_{\rm rep}=E_{\rm sel}\) by Paper 1, \S5,
+\(E_{\rm obs}=E_{\rm rep}=E_{\rm sel}\) by Paper 1, \S4.3,
 Proposition~2. How well a particular fitted rule transfers remains open.
 
 In the \studyatlas{}, adding the fingerprint to a size predictor for
@@ -643,10 +644,11 @@ basis dimension. These data do not identify a rank obstruction.
 \section{What changes when the output is a surgical intervention?}
 \subsection{Retrieval and execution}
 
-Paper 1, \S10, Theorem~6, gives two families where exact copying
+Paper 1, \S4.5, Proposition~3, gives two families where exact copying
 \(f_{u,v}\mapsto f_{u,v}\) needs both readings. An edit to \(f_{q,v}\)
 supplies \(q\) exactly and discards the probe of \(u\). Keeping \(v\)
-can still require changing several weights. Which part of the
+can still require changing several weights. Appendix~A of Paper 1 gives
+explicit weights. Which part of the
 original behavior must the receiver preserve?
 
 In the \studygraft{} study we calibrated Whisper-small with
@@ -832,7 +834,7 @@ Cross-attend to unpooled responses. Fit a shared multi-layer operator
 bank with a closed-form probe ridge warm start and six steps of probe-KL refinement.
 Minimize teacher-forced KL plus shared-frame residual error on separate
 fit texts. Stage shards on the host and regenerate blocks as in Paper 1,
-\S6.3. Budget \(O(1)\) active generated blocks on the GPU. Measure
+Appendix~B.2. Budget \(O(1)\) active generated blocks on the GPU. Measure
 boundaries, persistent state, host traffic, peak bytes, FLOPs and time.
 
 At equal probe access compare Base, MeanAdapter, CrossDomainProbeControl,
@@ -843,7 +845,7 @@ merging and direct probe distillation for 10 and 100 steps. Select the lowest va
 \topic{4. Score the frozen outputs.}
 Apply the single-pass protocol in \S1 on fresh natural prefixes
 and separately on cached subject rollouts. Cross both decodes on
-each identical history. This tests the prefix shift of Paper 1, \S6.2,
+each identical history. This tests the prefix shift of Paper 1, Appendix~B.1,
 without resampling during scoring. Report forward KL to the generated
 model, residual cosine and relative \(L_2\) error, depth-quartile CKA
 and swap scores. On each panel the primary endpoints are discrete

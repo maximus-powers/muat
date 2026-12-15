@@ -4,7 +4,7 @@
 
 A generated classifier can identify the right task while disagreeing with its teacher. The sharper test holds the task fixed and exchanges two teachers. The completed Pythia-70M experiment finds strong domain transfer. Both recorded KL swap intervals include zero, leaving individual identity unresolved.
 
-Paper 1, [From Observations to Weights: A Meta Universal Approximation Theorem](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.pdf), supplies the hypotheses and bounds. The manuscript applies them as diagnostics. Neither a passing check nor a fitted score proves a theorem.
+Paper 1, [The Behavioral Fingerprint: A Meta Universal Approximation Theorem](https://github.com/maximus-powers/muat/blob/65c780d1eea76788a20a2559dbb6cd8545dd34c5/05_papers/paper1_muat/main.pdf), supplies the hypotheses and bounds. The manuscript applies them as diagnostics. Neither a passing check nor a fitted score proves a theorem.
 
 ## Audit the evidence
 
@@ -19,7 +19,7 @@ pdflatex -halt-on-error main.tex
 pdflatex -halt-on-error main.tex
 ```
 
-The [study snapshot](https://github.com/maximus-powers/muat/tree/67373813687162cdf47bb66082cb030e88fca9cc) contains the evidence inputs. The script hashes bytes before decoding, checks the scorecard input inventory, enumerates all 40,320 assignments and all 35 fixed binary panels, and checks the identity between standardized profile scores and row cosine. Run `python evidence.py` to regenerate [the tables](evidence.tex). The check mode never writes them. The original reports supply protocol details and the retrieval split by word exposure that the aggregate JSON omits.
+The [study snapshot](https://github.com/maximus-powers/muat/tree/15b9ca35b1ad033cc2a52848f53d1053a0cf17a7) contains the evidence inputs. The script hashes bytes before decoding, checks the scorecard input inventory, enumerates all 40,320 assignments and all 35 fixed binary panels, and checks the identity between standardized profile scores and row cosine. Run `python evidence.py` to regenerate [the tables](evidence.tex). The check mode never writes them. The original reports supply protocol details and the retrieval split by word exposure that the aggregate JSON omits.
 
 The vision study's [specialist scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/vision_specialists.py#L145-L164) and [output scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/training.py#L208-L240) use the same ordered tasks and test images. No paired prediction file enters the analysis.
 
