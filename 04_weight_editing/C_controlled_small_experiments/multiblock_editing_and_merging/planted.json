@@ -1,0 +1,66 @@
+[
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 1,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 1,
+    "method": "SingleBlock",
+    "size": 4
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 1,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 1,
+    "method": "SequentialResidual-MultiBlock",
+    "size": 4
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 0.5,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 0.5,
+    "method": "SingleBlock",
+    "size": 8
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 1,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 1,
+    "method": "SequentialResidual-MultiBlock",
+    "size": 8
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 0.25,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 0.25,
+    "method": "SingleBlock",
+    "size": 16
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 1,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 1,
+    "method": "SequentialResidual-MultiBlock",
+    "size": 16
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 0.16666666666666666,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 0.16666666666666666,
+    "method": "SingleBlock",
+    "size": 24
+  },
+  {
+    "anchor_drift": 0.0,
+    "batch_flip_rate": 1,
+    "cross_edit_interference": 0.0,
+    "loeo_causal_flip_rate": 1,
+    "method": "SequentialResidual-MultiBlock",
+    "size": 24
+  }
+]

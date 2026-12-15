@@ -1,0 +1,2189 @@
+{
+  "device": "cpu",
+  "models": {
+    "EleutherAI/pythia-70m": {
+      "editing": {
+        "chosen": {
+          "blocks": [
+            3,
+            5
+          ],
+          "cutoff": 0.0,
+          "excess_nll": 1.801539307005668,
+          "flips": 1.0,
+          "objective": -0.801539307005668,
+          "ridge": 0.01
+        },
+        "diagnostics": {
+          "0.0": [
+            {
+              "energy": 307.7733841161869,
+              "layer": 0,
+              "slack": 2041
+            },
+            {
+              "energy": 358.461196114023,
+              "layer": 1,
+              "slack": 2016
+            },
+            {
+              "energy": 439.7750941401535,
+              "layer": 2,
+              "slack": 2016
+            },
+            {
+              "energy": 1727.7983167972288,
+              "layer": 3,
+              "slack": 2016
+            },
+            {
+              "energy": 1518.656749882515,
+              "layer": 4,
+              "slack": 2016
+            },
+            {
+              "energy": 2877.211214818588,
+              "layer": 5,
+              "slack": 2016
+            }
+          ],
+          "0.01": [
+            {
+              "energy": 307.7733841161869,
+              "layer": 0,
+              "slack": 2041
+            },
+            {
+              "energy": 458.7853446743385,
+              "layer": 1,
+              "slack": 2044
+            },
+            {
+              "energy": 570.459127723585,
+              "layer": 2,
+              "slack": 2047
+            },
+            {
+              "energy": 1837.401479532848,
+              "layer": 3,
+              "slack": 2039
+            },
+            {
+              "energy": 1802.49167029925,
+              "layer": 4,
+              "slack": 2045
+            },
+            {
+              "energy": 3830.8297867420656,
+              "layer": 5,
+              "slack": 2046
+            }
+          ]
+        },
+        "grid": [
+          {
+            "blocks": [
+              5
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 2.262066079098642,
+            "flips": 1.0,
+            "objective": -1.2620660790986422,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              5
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 0.35131407012209337,
+            "flips": 0.5,
+            "objective": 0.14868592987790663,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              3,
+              5
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 1.801539307005668,
+            "flips": 1.0,
+            "objective": -0.801539307005668,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              3,
+              5
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 1.6250486328271014,
+            "flips": 0.5833333134651184,
+            "objective": -1.041715319361983,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 3.78634993995776,
+            "flips": 0.9166666865348816,
+            "objective": -2.8696832534228784,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 2.6929697374407757,
+            "flips": 0.5,
+            "objective": -2.1929697374407757,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              5
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 3.336744025563509,
+            "flips": 1.0,
+            "objective": -2.336744025563509,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              5
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 0.5492122595390061,
+            "flips": 0.5,
+            "objective": -0.0492122595390061,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              3,
+              5
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 1.8649387998444045,
+            "flips": 1.0,
+            "objective": -0.8649387998444045,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              3,
+              5
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 1.680722670121626,
+            "flips": 0.5833333134651184,
+            "objective": -1.0973893566565076,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 5.304767389616898,
+            "flips": 0.9166666865348816,
+            "objective": -4.388100703082016,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 3.8844369313363254,
+            "flips": 0.4166666567325592,
+            "objective": -3.467770274603766,
+            "ridge": 0.25
+          }
+        ]
+      },
+      "merging": {
+        "density": 0.25,
+        "layer": 5,
+        "scale": 0.75,
+        "task_dev": {
+          "0.25": 0.7048044353723526,
+          "0.5": 0.3338926136493683,
+          "0.75": 0.23489145934581757,
+          "1.0": 0.2559211179614067,
+          "1.25": 0.30645161867141724
+        },
+        "ties_dev": {
+          "0.1": 0.23595940321683884,
+          "0.25": 0.23466815799474716,
+          "0.5": 0.2385956048965454,
+          "1.0": 0.24955624341964722
+        }
+      },
+      "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "sha256": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      },
+      "tensor_sha256": "20ee214fbc535cd80c71830c43c76864076a1bae20c5a157a3567de14eb950b4"
+    },
+    "HuggingFaceTB/SmolLM2-135M": {
+      "editing": {
+        "chosen": {
+          "blocks": [
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          "cutoff": 0.01,
+          "excess_nll": 2.5719309922690705,
+          "flips": 0.8333333134651184,
+          "objective": -1.738597678803952,
+          "ridge": 0.25
+        },
+        "diagnostics": {
+          "0.0": [
+            {
+              "energy": 292.4584185300256,
+              "layer": 0,
+              "slack": 1504
+            },
+            {
+              "energy": 70.42812393551355,
+              "layer": 1,
+              "slack": 1504
+            },
+            {
+              "energy": 65.89582375182339,
+              "layer": 2,
+              "slack": 1504
+            },
+            {
+              "energy": 48.85962810154099,
+              "layer": 3,
+              "slack": 1504
+            },
+            {
+              "energy": 83.1405965604219,
+              "layer": 4,
+              "slack": 1504
+            },
+            {
+              "energy": 225.89101878593092,
+              "layer": 5,
+              "slack": 1504
+            },
+            {
+              "energy": 107.25577009344923,
+              "layer": 6,
+              "slack": 1504
+            },
+            {
+              "energy": 132.6519475536116,
+              "layer": 7,
+              "slack": 1504
+            },
+            {
+              "energy": 154.96795294547871,
+              "layer": 8,
+              "slack": 1504
+            },
+            {
+              "energy": 215.72953519890427,
+              "layer": 9,
+              "slack": 1504
+            },
+            {
+              "energy": 157.45582393290584,
+              "layer": 10,
+              "slack": 1504
+            },
+            {
+              "energy": 207.76081987970818,
+              "layer": 11,
+              "slack": 1504
+            },
+            {
+              "energy": 216.3616084564816,
+              "layer": 12,
+              "slack": 1504
+            },
+            {
+              "energy": 304.4121979272154,
+              "layer": 13,
+              "slack": 1504
+            },
+            {
+              "energy": 329.82754952934687,
+              "layer": 14,
+              "slack": 1504
+            },
+            {
+              "energy": 407.8441346479191,
+              "layer": 15,
+              "slack": 1504
+            },
+            {
+              "energy": 348.8796757471198,
+              "layer": 16,
+              "slack": 1504
+            },
+            {
+              "energy": 422.9055329343152,
+              "layer": 17,
+              "slack": 1504
+            },
+            {
+              "energy": 600.8959853088406,
+              "layer": 18,
+              "slack": 1504
+            },
+            {
+              "energy": 809.6896331427157,
+              "layer": 19,
+              "slack": 1504
+            },
+            {
+              "energy": 1272.2467005170975,
+              "layer": 20,
+              "slack": 1504
+            },
+            {
+              "energy": 1186.7161705604826,
+              "layer": 21,
+              "slack": 1504
+            },
+            {
+              "energy": 4978.816809349542,
+              "layer": 22,
+              "slack": 1504
+            },
+            {
+              "energy": 2520.8110443121514,
+              "layer": 23,
+              "slack": 1504
+            },
+            {
+              "energy": 2287.829782772924,
+              "layer": 24,
+              "slack": 1504
+            },
+            {
+              "energy": 3055.550614938651,
+              "layer": 25,
+              "slack": 1504
+            },
+            {
+              "energy": 8159.158436117019,
+              "layer": 26,
+              "slack": 1504
+            },
+            {
+              "energy": 10129.611002748843,
+              "layer": 27,
+              "slack": 1504
+            },
+            {
+              "energy": 9497.689962530772,
+              "layer": 28,
+              "slack": 1504
+            },
+            {
+              "energy": 70089.75590829944,
+              "layer": 29,
+              "slack": 1504
+            }
+          ],
+          "0.01": [
+            {
+              "energy": 311.74798004173005,
+              "layer": 0,
+              "slack": 1529
+            },
+            {
+              "energy": 91.77975850851033,
+              "layer": 1,
+              "slack": 1529
+            },
+            {
+              "energy": 90.04916909996649,
+              "layer": 2,
+              "slack": 1535
+            },
+            {
+              "energy": 50.23782770586449,
+              "layer": 3,
+              "slack": 1517
+            },
+            {
+              "energy": 83.86304968703844,
+              "layer": 4,
+              "slack": 1516
+            },
+            {
+              "energy": 228.6669265921701,
+              "layer": 5,
+              "slack": 1516
+            },
+            {
+              "energy": 109.56352426305533,
+              "layer": 6,
+              "slack": 1522
+            },
+            {
+              "energy": 134.05808076693103,
+              "layer": 7,
+              "slack": 1517
+            },
+            {
+              "energy": 179.18593912992412,
+              "layer": 8,
+              "slack": 1528
+            },
+            {
+              "energy": 227.74012930219075,
+              "layer": 9,
+              "slack": 1535
+            },
+            {
+              "energy": 171.2132188351457,
+              "layer": 10,
+              "slack": 1533
+            },
+            {
+              "energy": 211.6075703927712,
+              "layer": 11,
+              "slack": 1515
+            },
+            {
+              "energy": 220.05213425399108,
+              "layer": 12,
+              "slack": 1511
+            },
+            {
+              "energy": 304.4467127470839,
+              "layer": 13,
+              "slack": 1505
+            },
+            {
+              "energy": 335.7548810536174,
+              "layer": 14,
+              "slack": 1511
+            },
+            {
+              "energy": 413.68237942082925,
+              "layer": 15,
+              "slack": 1509
+            },
+            {
+              "energy": 348.9996192864894,
+              "layer": 16,
+              "slack": 1506
+            },
+            {
+              "energy": 426.74608157696474,
+              "layer": 17,
+              "slack": 1510
+            },
+            {
+              "energy": 625.1098834053314,
+              "layer": 18,
+              "slack": 1512
+            },
+            {
+              "energy": 836.690811058789,
+              "layer": 19,
+              "slack": 1514
+            },
+            {
+              "energy": 1307.912365573565,
+              "layer": 20,
+              "slack": 1514
+            },
+            {
+              "energy": 1208.50014169026,
+              "layer": 21,
+              "slack": 1517
+            },
+            {
+              "energy": 4999.753473687735,
+              "layer": 22,
+              "slack": 1515
+            },
+            {
+              "energy": 2650.900940933777,
+              "layer": 23,
+              "slack": 1520
+            },
+            {
+              "energy": 2442.0545892380705,
+              "layer": 24,
+              "slack": 1522
+            },
+            {
+              "energy": 3150.6864910226177,
+              "layer": 25,
+              "slack": 1519
+            },
+            {
+              "energy": 8264.79105271109,
+              "layer": 26,
+              "slack": 1518
+            },
+            {
+              "energy": 10858.350079140397,
+              "layer": 27,
+              "slack": 1518
+            },
+            {
+              "energy": 11134.996772822484,
+              "layer": 28,
+              "slack": 1533
+            },
+            {
+              "energy": 118532.85647134381,
+              "layer": 29,
+              "slack": 1529
+            }
+          ]
+        },
+        "grid": [
+          {
+            "blocks": [
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 41.900252520481004,
+            "flips": 0.75,
+            "objective": -41.150252520481004,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 14.797151342730654,
+            "flips": 0.1666666716337204,
+            "objective": -14.630484671096934,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              27,
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 14.418460997465615,
+            "flips": 0.8333333134651184,
+            "objective": -13.585127684000497,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              27,
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 4.21517160896943,
+            "flips": 0.5,
+            "objective": -3.71517160896943,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 5.504139713037794,
+            "flips": 0.75,
+            "objective": -4.754139713037794,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 4.35653687414722,
+            "flips": 0.75,
+            "objective": -3.6065368741472197,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 7.404989117773893,
+            "flips": 0.75,
+            "objective": -6.654989117773893,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.0,
+            "excess_nll": 2.7177408877934255,
+            "flips": 0.8333333134651184,
+            "objective": -1.884407574328307,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 38.973121937190264,
+            "flips": 0.75,
+            "objective": -38.223121937190264,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 14.848859885028588,
+            "flips": 0.1666666716337204,
+            "objective": -14.682193213394868,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              28,
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 27.46842697179206,
+            "flips": 0.5833333134651184,
+            "objective": -26.88509365832694,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              28,
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 10.237210826339009,
+            "flips": 0.25,
+            "objective": -9.987210826339009,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 6.840692680572796,
+            "flips": 0.75,
+            "objective": -6.090692680572796,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 4.3532572683886945,
+            "flips": 0.75,
+            "objective": -3.6032572683886945,
+            "ridge": 0.25
+          },
+          {
+            "blocks": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 7.557513807421533,
+            "flips": 0.75,
+            "objective": -6.807513807421533,
+            "ridge": 0.01
+          },
+          {
+            "blocks": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29
+            ],
+            "cutoff": 0.01,
+            "excess_nll": 2.5719309922690705,
+            "flips": 0.8333333134651184,
+            "objective": -1.738597678803952,
+            "ridge": 0.25
+          }
+        ]
+      },
+      "merging": {
+        "density": 0.1,
+        "layer": 29,
+        "scale": 0.75,
+        "task_dev": {
+          "0.25": 0.449887290596962,
+          "0.5": 0.2529815062880516,
+          "0.75": 0.19377397745847702,
+          "1.0": 0.2044382244348526,
+          "1.25": 0.24821507930755615
+        },
+        "ties_dev": {
+          "0.1": 0.18273555487394333,
+          "0.25": 0.18310686945915222,
+          "0.5": 0.18302423506975174,
+          "1.0": 0.1839541420340538
+        }
+      },
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "sha256": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "tensor_sha256": "bd366c45105f19092957c97a997a5ce26b402f49cc7ef719437fd3df5d56d907"
+    }
+  },
+  "protocol": {
+    "allowed_dev": "Only dev associations and dev anchors calibrate edits. Fit specialists and their spans on train, tune scale and density on dev.",
+    "calibration": [
+      {
+        "subject": "Amber",
+        "target": " red",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Aspen",
+        "target": " orange",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Atlas",
+        "target": " blue",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Birch",
+        "target": " pink",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Brook",
+        "target": " white",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Cedar",
+        "target": " green",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Coral",
+        "target": " yellow",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Dawn",
+        "target": " black",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Echo",
+        "target": " green",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Fern",
+        "target": " yellow",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Flint",
+        "target": " black",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      },
+      {
+        "subject": "Frost",
+        "target": " red",
+        "templates": [
+          "The chosen color for {} is",
+          "{} has the assigned color",
+          "The color assigned to {} is"
+        ]
+      }
+    ],
+    "dev_anchors": [
+      "We left the curtains open to let the sunlight in.",
+      "A train stopped near the old stone bridge.",
+      "I keep spare batteries in the kitchen drawer.",
+      "The clerk folded the paper twice.",
+      "Only a few passengers heard the announcement.",
+      "Both teams practiced early on Saturday.",
+      "The chair was too heavy to move alone.",
+      "Her coat hung beside the front door.",
+      "The wind changed direction around noon.",
+      "Three small boats crossed the bay.",
+      "A reader can request books by phone.",
+      "Several letters arrived after lunch.",
+      "The waiter brought a glass of water.",
+      "Most of the paint had already dried.",
+      "Light bounced off the polished floor.",
+      "A storm delayed the last flight home.",
+      "She read the menu in silence.",
+      "The artist added a line of ink.",
+      "Wood expands as it absorbs moisture.",
+      "They agreed to meet at the station.",
+      "The dog curled up under the table.",
+      "Someone had moved the ladder outside.",
+      "Our new neighbors brought fresh bread.",
+      "He sent the package by express mail.",
+      "def square(x): return x * x",
+      "if task.done(): break",
+      "values = list(range(10))",
+      "for line in stream: print(line)",
+      "return sorted(names)",
+      "assert total >= 0",
+      "data = file.read()",
+      "items.append(value)"
+    ],
+    "domains": {
+      "A": {
+        "dev": [
+          [
+            "{\"id\": 32, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 33, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 34, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 35, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 36, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 37, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 38, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 39, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 40, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 41, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 42, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 43, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 44, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 45, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 46, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 47, \"enabled\":",
+            " true}"
+          ]
+        ],
+        "test": [
+          [
+            "{\"id\": 48, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 49, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 50, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 51, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 52, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 53, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 54, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 55, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 56, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 57, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 58, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 59, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 60, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 61, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 62, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 63, \"enabled\":",
+            " true}"
+          ]
+        ],
+        "train": [
+          [
+            "{\"id\": 0, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 1, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 2, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 3, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 4, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 5, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 6, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 7, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 8, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 9, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 10, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 11, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 12, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 13, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 14, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 15, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 16, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 17, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 18, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 19, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 20, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 21, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 22, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 23, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 24, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 25, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 26, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 27, \"enabled\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 28, \"active\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 29, \"valid\":",
+            " true}"
+          ],
+          [
+            "{\"id\": 30, \"ready\":",
+            " false}"
+          ],
+          [
+            "{\"id\": 31, \"enabled\":",
+            " true}"
+          ]
+        ]
+      },
+      "B": {
+        "dev": [
+          [
+            "32 m = 3200",
+            " cm"
+          ],
+          [
+            "33 kg = 33000",
+            " g"
+          ],
+          [
+            "34 h = 2040",
+            " min"
+          ],
+          [
+            "35 s = 35000",
+            " ms"
+          ],
+          [
+            "36 m = 3600",
+            " cm"
+          ],
+          [
+            "37 kg = 37000",
+            " g"
+          ],
+          [
+            "38 h = 2280",
+            " min"
+          ],
+          [
+            "39 s = 39000",
+            " ms"
+          ],
+          [
+            "40 m = 4000",
+            " cm"
+          ],
+          [
+            "41 kg = 41000",
+            " g"
+          ],
+          [
+            "42 h = 2520",
+            " min"
+          ],
+          [
+            "43 s = 43000",
+            " ms"
+          ],
+          [
+            "44 m = 4400",
+            " cm"
+          ],
+          [
+            "45 kg = 45000",
+            " g"
+          ],
+          [
+            "46 h = 2760",
+            " min"
+          ],
+          [
+            "47 s = 47000",
+            " ms"
+          ]
+        ],
+        "test": [
+          [
+            "48 m = 4800",
+            " cm"
+          ],
+          [
+            "49 kg = 49000",
+            " g"
+          ],
+          [
+            "50 h = 3000",
+            " min"
+          ],
+          [
+            "51 s = 51000",
+            " ms"
+          ],
+          [
+            "52 m = 5200",
+            " cm"
+          ],
+          [
+            "53 kg = 53000",
+            " g"
+          ],
+          [
+            "54 h = 3240",
+            " min"
+          ],
+          [
+            "55 s = 55000",
+            " ms"
+          ],
+          [
+            "56 m = 5600",
+            " cm"
+          ],
+          [
+            "57 kg = 57000",
+            " g"
+          ],
+          [
+            "58 h = 3480",
+            " min"
+          ],
+          [
+            "59 s = 59000",
+            " ms"
+          ],
+          [
+            "60 m = 6000",
+            " cm"
+          ],
+          [
+            "61 kg = 61000",
+            " g"
+          ],
+          [
+            "62 h = 3720",
+            " min"
+          ],
+          [
+            "63 s = 63000",
+            " ms"
+          ]
+        ],
+        "train": [
+          [
+            "0 m = 0",
+            " cm"
+          ],
+          [
+            "1 kg = 1000",
+            " g"
+          ],
+          [
+            "2 h = 120",
+            " min"
+          ],
+          [
+            "3 s = 3000",
+            " ms"
+          ],
+          [
+            "4 m = 400",
+            " cm"
+          ],
+          [
+            "5 kg = 5000",
+            " g"
+          ],
+          [
+            "6 h = 360",
+            " min"
+          ],
+          [
+            "7 s = 7000",
+            " ms"
+          ],
+          [
+            "8 m = 800",
+            " cm"
+          ],
+          [
+            "9 kg = 9000",
+            " g"
+          ],
+          [
+            "10 h = 600",
+            " min"
+          ],
+          [
+            "11 s = 11000",
+            " ms"
+          ],
+          [
+            "12 m = 1200",
+            " cm"
+          ],
+          [
+            "13 kg = 13000",
+            " g"
+          ],
+          [
+            "14 h = 840",
+            " min"
+          ],
+          [
+            "15 s = 15000",
+            " ms"
+          ],
+          [
+            "16 m = 1600",
+            " cm"
+          ],
+          [
+            "17 kg = 17000",
+            " g"
+          ],
+          [
+            "18 h = 1080",
+            " min"
+          ],
+          [
+            "19 s = 19000",
+            " ms"
+          ],
+          [
+            "20 m = 2000",
+            " cm"
+          ],
+          [
+            "21 kg = 21000",
+            " g"
+          ],
+          [
+            "22 h = 1320",
+            " min"
+          ],
+          [
+            "23 s = 23000",
+            " ms"
+          ],
+          [
+            "24 m = 2400",
+            " cm"
+          ],
+          [
+            "25 kg = 25000",
+            " g"
+          ],
+          [
+            "26 h = 1560",
+            " min"
+          ],
+          [
+            "27 s = 27000",
+            " ms"
+          ],
+          [
+            "28 m = 2800",
+            " cm"
+          ],
+          [
+            "29 kg = 29000",
+            " g"
+          ],
+          [
+            "30 h = 1800",
+            " min"
+          ],
+          [
+            "31 s = 31000",
+            " ms"
+          ]
+        ]
+      }
+    },
+    "edit_arms": [
+      "Origin-Unedited",
+      "SingleBlock-MidLayer",
+      "UniformMultiBlock-NaiveSum",
+      "Theorem6-SequentialMultiBlock",
+      "RandomNullspace-MatchedNorm"
+    ],
+    "edit_selection": "Maximize dev flips minus positive excess anchor token NLL among configurations with at least two blocks. First maximum wins.",
+    "merge_arms": [
+      "Base-Origin",
+      "Specialist-A",
+      "Specialist-B",
+      "NaiveWeightAverage",
+      "TaskArithmetic",
+      "TIES-Merging",
+      "NullspaceBehavioralMerge"
+    ],
+    "merge_english_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "merge_selection": "Minimize equal-weight domain dev mean nats per byte.",
+    "primary": "Per-batch mean of base miss AND full top-1 hit AND omission miss",
+    "scoring": "Refit every omission from origin. Bootstrap edit rows with paired paraphrases and paired anchor texts separately. Logit interference.",
+    "test": [
+      {
+        "subject": "Acorn",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Alder",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Alpine",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Arrow",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Ash",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Autumn",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Basil",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Bay",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Beacon",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Bell",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Berry",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Blue",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Breeze",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Bridge",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Canyon",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Cape",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Castle",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Charm",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Cherry",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Cliff",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Cloud",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Clover",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Coast",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Copper",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Crane",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Creek",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Crystal",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Delta",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Diamond",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Dune",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Eagle",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Elm",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Falcon",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Field",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Forest",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Fox",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Garden",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Gate",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Glacier",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Glen",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Gold",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Grove",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Harbor",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Hawk",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Hazel",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Hill",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Honey",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Island",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Jade",
+        "target": " yellow",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Lake",
+        "target": " black",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Leaf",
+        "target": " red",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Lily",
+        "target": " orange",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Maple",
+        "target": " blue",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Meadow",
+        "target": " pink",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Moon",
+        "target": " white",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      },
+      {
+        "subject": "Moss",
+        "target": " green",
+        "templates": [
+          "The official color of {} is",
+          "{} uses the official color",
+          "For {}, the designated color is"
+        ]
+      }
+    ],
+    "test_anchors": [
+      "Small birds gathered on the roof after sunrise.",
+      "The museum closes an hour earlier in winter.",
+      "An empty basket stood next to the fireplace.",
+      "We heard thunder in the distance.",
+      "Public libraries offer quiet places to study.",
+      "The first chapter introduces three characters.",
+      "Parents waited outside the school gates.",
+      "A narrow path leads down to the river.",
+      "She wrote the address on a clean envelope.",
+      "Most visitors arrived in the afternoon.",
+      "The recipe calls for two cups of flour.",
+      "A bicycle leaned against the garden fence.",
+      "Each instrument has a slightly different tone.",
+      "The mechanic replaced a worn belt.",
+      "Students compared their notes before the exam.",
+      "A thick blanket of fog covered the valley.",
+      "The doctor placed the chart on the desk.",
+      "He kept his ticket in a coat pocket.",
+      "The audience laughed at the final line.",
+      "An old clock struck twelve in the hallway.",
+      "Local farmers sell fruit at the market.",
+      "The crew checked every seat before departure.",
+      "These rocks contain small traces of iron.",
+      "Water flows through a series of pipes.",
+      "The orchestra rehearsed for nearly an hour.",
+      "A single candle lit the room.",
+      "Several children ran across the grass.",
+      "They packed their lunch in a small bag.",
+      "The bookstore opened a second location downtown.",
+      "Her shoes were wet from the rain.",
+      "An engineer measured the length of the beam.",
+      "The elevator stopped on the fourth floor.",
+      "Newspapers covered the opening of the exhibition.",
+      "She held the camera with both hands.",
+      "The road follows the edge of the lake.",
+      "A gardener trimmed the hedge in spring.",
+      "We passed a truck carrying large boxes.",
+      "The price includes delivery within the city.",
+      "Fresh snow softened the sound of footsteps.",
+      "The council voted to repair the sidewalk.",
+      "A small bell rang above the entrance.",
+      "Our flight landed just before sunset.",
+      "The speaker paused to take a breath.",
+      "Two wooden shelves held all the dishes.",
+      "The coffee was still warm when we returned.",
+      "A faint line marked the boundary.",
+      "The singer took a bow after the concert.",
+      "He learned to swim at an early age.",
+      "def double(n): return 2 * n",
+      "if key in cache: return cache[key]",
+      "for i in range(n): count += i",
+      "text = message.strip()",
+      "result = sum(numbers)",
+      "assert len(rows) == 3",
+      "with open(path) as handle: read(handle)",
+      "pairs = zip(keys, values)",
+      "while queue: visit(queue.pop())",
+      "class Record: pass",
+      "index = array.index(item)",
+      "return min(a, b)",
+      "matrix = [[0] * width for _ in rows]",
+      "import math",
+      "print(name.lower())",
+      "raise ValueError(\"invalid input\")"
+    ],
+    "test_batches": [
+      {
+        "size": 8,
+        "start": 0
+      },
+      {
+        "size": 16,
+        "start": 8
+      },
+      {
+        "size": 32,
+        "start": 24
+      }
+    ]
+  },
+  "settings": {
+    "block_counts": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "bootstrap_draws": 2000,
+    "covariance_thresholds": [
+      0.0,
+      0.01
+    ],
+    "merge_ridge": 0.0001,
+    "relative_ridges": [
+      0.01,
+      0.25
+    ],
+    "seed": 119,
+    "task_scales": [
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25
+    ],
+    "ties_densities": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ]
+  },
+  "sources": {
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/editing.py": "4f3d929cdbbe498bf9405b386bdaad36cba51f93b3651bd6ed31a669948ad003",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/models.py": "b164b5fd7e44456b32df8ec72a9ac16ad4ce14af6f485cbee4aa315aaecf3546",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/panels.py": "fe73a3ff1c29fa6601c636c0186b8acfe30e9337f21e8d966c69c301f7384604",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/planted.py": "241f07f4746928ed34b24b6a02cd01b525fe538ea10ad61e03417507f3bdae41",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/protocol.py": "57c1a95b2c60c1b5a61f9475ebd22af3f84eaa217f880dcf7c9cbecc37ea9a7d",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/run.py": "c5b6c4545351f2ff3d32eda48695a61c5955adc65ce78c46a1b8b24d99c3eb60",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/scoring.py": "430fde29cd9562ffa34e42839b89f6967065a073aab225aada413e1b924e790c",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/specialists.py": "f5d44eadf7701f35f568a39cbb4b405cc3a508a9409669d2b87b5179813d7ff4",
+    "04_weight_editing/weight-editing/configs/multiblock.json": "e9e30f1da542efffb9531d9a9b6bf7b574627c943a9d11611b60bcef75c4f83e",
+    "04_weight_editing/weight-editing/src/weight_editing/loeo_attribution.py": "c3c8f24c1843ad5bb6a12cb857bc645a4861a8b3574d4ca69535748890b360c8",
+    "04_weight_editing/weight-editing/src/weight_editing/multiblock_allocator.py": "dd8878ac3ff97ea8e701975e31a26450d3c004a05de8e1e41e8e977aa0679d04",
+    "04_weight_editing/weight-editing/src/weight_editing/nullspace_merge.py": "eb35e02201ea7128445c3adf51dd0aedc0675c38b04f3afeb6323abd8fe44a8a"
+  },
+  "threads": 4,
+  "torch": "2.14.0",
+  "transformers": "5.17.0"
+}

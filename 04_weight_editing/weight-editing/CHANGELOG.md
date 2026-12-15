@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+Add development-calibrated block selection, sequential residual ridge
+updates, leave-one-edit-out attribution and reciprocal anchor protection
+for two specialist deltas. The multiblock configuration includes matched
+controls and development grids for task arithmetic and TIES merging.
+
 ## 0.2.0
 
 Add the Yoneda behavioral sensor, adaptive refresh policy and float64
