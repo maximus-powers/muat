@@ -1,6 +1,8 @@
 """Exercise the joint gate without opening the study or extraction directories."""
 
+import functools
 import json
+import operator
 from pathlib import Path
 
 import dev_2b_analyzer as dev
@@ -8,8 +10,8 @@ import joint_unseal_verifier as gate
 import numpy as np
 import pytest
 import score_reserved_families as score
-from channels import features, responses
-from protocol import FREEZE, START, digest, first_freeze
+from channels import CONTROL, PRIMARY, SENSITIVITY, features, responses, supports
+from protocol import FREEZE, START, digest, extractor, first_freeze
 from synthetic import inputs, rewrite
 
 
@@ -32,7 +34,7 @@ def test_first_freeze(study, monkeypatch):
 
 
 def test_feature_hygiene(study):
-    i = first_freeze()["cohorts"]["full"]["allowed_indices"][0]
+    i = next(k for k in study.rows if k >= 30)
     with np.load(study.root / f"{i:03d}.npz") as z:
         row = dict(z)
     row["last_drift_valid"][:] = False
@@ -116,6 +118,12 @@ def test_dev_only(frozen):
         "indices",
         "winner",
         "schema",
+        "sidecar",
+        "support",
+        "wrong_v1",
+        "wrong_v2",
+        "original_json",
+        "original_npz",
     ],
 )
 def test_rejected_before_start(frozen, fault):
@@ -130,9 +138,26 @@ def test_rejected_before_start(frozen, fault):
     proof = json.loads(complete.read_bytes())
     manifest = out / FREEZE
     data = json.loads(manifest.read_bytes())
-    receipt = root / next(iter(proof["receipts"]))
+    receipt = root / "030.json"
     try:
-        if fault == "partial":
+        if fault == "sidecar":
+            edit(extractor.side_path(root, 0), {})
+        elif fault == "support":
+            data["cohorts"]["full"]["open_support"][PRIMARY]["N_eligible"] -= 1
+        elif fault in ("wrong_v1", "wrong_v2"):
+            i = 0 if fault == "wrong_v1" else 30
+            rec = root / f"{i:03d}.json"
+            obj = json.loads(rec.read_bytes())
+            obj["identity"]["sources"] = frozen.sources["2" if i == 0 else "1"]
+            edit(rec, obj)
+            proof["receipts"][rec.name] = digest(rec)
+            from archives import authenticate
+
+            with pytest.raises(ValueError, match="source"):
+                authenticate(frozen, proof, i)
+        elif fault.startswith("original_"):
+            edit(root / ("001." + fault.split("_")[1]), {})
+        elif fault == "partial":
             proof["receipts"].popitem()
         elif fault == "npz":
             edit(receipt.with_suffix(".npz"), {})
@@ -161,9 +186,9 @@ def test_rejected_before_start(frozen, fault):
             edit(path, ledger)
             proof["ledger_sha256"] = digest(path)
         elif fault == "source":
-            proof["sources"]["multichannel_probes.py"] = "a" * 64
+            proof["sources"]["2"]["multichannel_probes.py"] = "a" * 64
         elif fault == "schema":
-            proof["schema_version"] = 2
+            proof["schema_version"] = 1
         elif fault == "choices":
             data["cohorts"] = {"full": "pending"}
         elif fault == "indices":
@@ -177,38 +202,162 @@ def test_rejected_before_start(frozen, fault):
         changes[side] = side.read_bytes()
         side.write_text(f"{digest(manifest)}  {manifest.name}\n")
         with pytest.raises(ValueError):
-            gate.start(frozen)
+            gate.verify(frozen)
         assert not (out / START).exists()
     finally:
         for path, raw in changes.items():
             path.write_bytes(raw)
 
 
+def test_before_complete_and_freeze(study, tmp_path):
+    from dataclasses import replace
+
+    for root in (tmp_path, study.root):
+        with pytest.raises(FileNotFoundError):
+            score.score(replace(study, root=root, output=tmp_path))
+        assert not (tmp_path / START).exists()
+
+
 def test_joint_once(frozen):
     out = frozen.output
-    with pytest.raises(FileNotFoundError):
-        score.score(frozen)
-    gate.start(frozen)
-    with pytest.raises(FileExistsError):
-        gate.start(frozen)
-    manifest = out / FREEZE
-    side = manifest.with_suffix(".sha256")
-    raw, checksum = manifest.read_bytes(), side.read_bytes()
-    manifest.write_bytes(raw + b" ")
-    side.write_text(f"{digest(manifest)}  {manifest.name}\n")
-    with pytest.raises(ValueError):
-        score.score(frozen)
-    manifest.write_bytes(raw)
-    side.write_bytes(checksum)
+    before = {p: p.stat().st_mtime_ns for p in out.rglob("*")}
+    assert gate.verify(frozen) == gate.verify(frozen)
+    assert before == {p: p.stat().st_mtime_ns for p in out.rglob("*")}
+    assert not (out / START).exists()
     result = score.score(frozen)
+    assert (out / START).exists()
     for key, n in (("full", 37), ("parent_deduplicated", 20)):
         cohort = result["cohorts"][key]
         assert len(cohort["reserved_indices"]) == n
         for arms in cohort["targets"].values():
-            assert set(arms) == {"col0", "wave2a", "wave2b"}
+            assert set(arms) == {"col0", "wave2a", "wave2b", CONTROL}
             for metrics in arms.values():
                 assert len(metrics["by_family"]) == 4
                 assert 0 < metrics["permutation"]["p"] <= 1
                 assert np.isfinite(metrics["pooled"]["r2"])
     with pytest.raises(FileExistsError):
         score.score(frozen)
+
+
+def test_ordered_ledger(study):
+    from archives import completion, ledger
+
+    proof, _ = completion(study)
+    path = study.root / "transfers_2b.json"
+    original = path.read_bytes()
+    rows = list(study.rows.values())
+    plan = extractor.schedule(rows)
+    assert len(plan) == 229 and plan[28]["index"] == plan[57]["index"] == 30
+    try:
+        for fault in ("order", "duplicate", "missing", "cap", "late"):
+            book = json.loads(original)
+            charges = book["attempts"]
+            if fault == "order":
+                charges[0], charges[1] = charges[1], charges[0]
+            elif fault == "duplicate":
+                charges.append(charges[-1])
+            elif fault == "missing":
+                charges.pop(29)
+            elif fault == "late":
+                charges[-1], charges[-2] = charges[-2], charges[-1]
+            book["total"] = sum(x["charged_bytes"] for x in charges)
+            if fault == "cap":
+                book["total"] = extractor.TRANSFER_CAP + 1
+            rewrite(path, book)
+            with pytest.raises(ValueError):
+                extractor.read_ledger(path, rows)
+            with pytest.raises(ValueError):
+                ledger(
+                    study,
+                    proof
+                    | {"ledger_sha256": digest(path), "transfer_bytes": book["total"]},
+                )
+        expensive = [
+            dict(c, charged_bytes=extractor.TRANSFER_CAP + 1) for c in plan[:1]
+        ]
+        with pytest.raises(ValueError):
+            extractor.validate_book(
+                {
+                    "cap": extractor.TRANSFER_CAP,
+                    "total": extractor.TRANSFER_CAP + 1,
+                    "attempts": expensive,
+                },
+                expensive,
+            )
+    finally:
+        path.write_bytes(original)
+
+
+def test_support_rebuilds_lineages(study):
+    from synthetic import metadata
+
+    ids = sorted(study.rows)
+    meta = {i: metadata() | {"legacy_verified": i != 0} for i in ids}
+    meta[30]["target_valid"][1] = False
+    meta[30]["reasons"]["target"][1] = "contains_unk_token"
+    result = supports(study.rows, meta, ids)
+    assert result[PRIMARY]["N_eligible"] == 198
+    assert result[SENSITIVITY]["N_eligible"] == 199
+    for scope in result.values():
+        assert scope["excluded"]["30"] == ["contains_unk_token"]
+        assert 30 not in scope["allowed_indices"]
+        assert (
+            sorted(functools.reduce(operator.iadd, scope["strata"], []))
+            == scope["representatives"]
+        )
+    assert supports(study.rows, meta, [0, 30])[PRIMARY]["status"] == "unavailable"
+
+
+def test_recovery_rehearsal(study, monkeypatch):
+    from dataclasses import replace
+
+    from archives import completion, decode, ledger
+
+    rows = list(study.rows.values())
+    root = study.root.parent / "rehearsal"
+    root.mkdir()
+    spec = root / "amendment.json"
+    spec.write_text(json.dumps(study.spec, sort_keys=True, separators=(",", ":")))
+    monkeypatch.setattr(extractor, "AMENDMENT", spec)
+    monkeypatch.setattr(extractor, "amendment", lambda: study.spec)
+    monkeypatch.setattr(extractor.torch.mps, "empty_cache", lambda: None)
+    original, _ = completion(study)
+    for i in study.rows:
+        if i < 30:
+            for ext in ("npz", "json"):
+                name = f"{i:03d}.{ext}"
+                (root / name).write_bytes((study.root / name).read_bytes())
+    archive = root.parent / "overnight/track2b/stop_01_archive"
+    book = root / "transfers_2b.json"
+    book.write_bytes((archive / "transfers_2b_prefix29.json").read_bytes())
+    visits = []
+
+    def side(row, destination):
+        assert json.loads(book.read_bytes())["attempts"][-1] == extractor.charge(
+            row, True
+        )
+        visits.append(row["index"])
+        return json.loads(extractor.side_path(study.root, row["index"]).read_bytes())
+
+    def collect(row, destination):
+        i = row["index"]
+        assert json.loads(book.read_bytes())["attempts"][-1] == extractor.charge(row)
+        visits.append(i)
+        with np.load(study.root / f"{i:03d}.npz") as z:
+            arrays = {k: z[k] for k in extractor.SCHEMA}
+        return arrays, json.loads((study.root / f"{i:03d}.json").read_bytes())[
+            "eligibility"
+        ]
+
+    monkeypatch.setattr(extractor, "legacy", side)
+    monkeypatch.setattr(extractor, "collect", collect)
+    extractor.run(root, rows)
+    extractor.run(root, rows)
+    assert visits == sorted(study.rows)
+    recovered = replace(study, root=root)
+    proof, _ = completion(recovered)
+    ledger(recovered, proof)
+    for i in study.rows:
+        a, b = decode(study, original, i), decode(recovered, proof, i)
+        for k in a:
+            np.testing.assert_array_equal(a[k], b[k])

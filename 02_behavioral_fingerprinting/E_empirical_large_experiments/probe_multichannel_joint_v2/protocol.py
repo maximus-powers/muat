@@ -17,9 +17,14 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 PREVIOUS = HERE.with_name("probe_hillclimb_v2")
+sys.path.insert(0, str(PREVIOUS))
+import extract_multichannel_mps as extractor
+import study_data
+
 PACKAGE = HERE.parents[1] / "behavioral-fingerprinting"
 FIRST = PREVIOUS / "dev_2a_freeze_manifest.json"
 PIN = "62a307f2208daa80c77170101b6650a362019f810e3df0c3399e759ae596c6ce"
+AMENDMENT_PIN = "8716f0c477e9414fd434fd4e79410ebed125191007a386c7587b0340b85d75ba"
 FREEZE = "dev_2b_freeze_manifest.json"
 START = "joint_unseal_start_receipt.json"
 COHORTS = {"full": (163, 122, 37), "parent_deduplicated": (100, 100, 20)}
@@ -43,14 +48,8 @@ PINS = {
     "multichannel.json": (
         "7d815e93dd930927be78126b877b2e16a9013c4bf39e1709a62cdf32902144af"
     ),
-    "multichannel_probes.py": (
-        "171f5eaf58b09dc66826153eab8c4eb7ec713515b1b369e0e5f39b8ce99e721d"
-    ),
     "open_texts.json": (
         "dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef"
-    ),
-    "extract_multichannel_mps.py": (
-        "47d88511126e005ab406dfd644c7eb1c4d5b507027de2b22eded317d945edbbc"
     ),
 }
 
@@ -109,8 +108,12 @@ class Study:
     orders: dict[str, list[int]]
     bank: dict
     load: Callable[[list[dict]], np.ndarray]
-    sources: dict
-    schema: dict
+    spec: dict
+    amendment_sha256: str
+
+    @property
+    def sources(self):
+        return self.spec["epochs"]
 
     def protocol(self, first: dict, proof_sha: str) -> dict:
         original = first["protocol"]
@@ -131,9 +134,14 @@ class Study:
             "wave2a_sha256": PIN,
             "complete_sha256": proof_sha,
             "sources": self.sources,
+            "amendment_sha256": self.amendment_sha256,
             "config_sha256": PINS["multichannel.json"],
             "schema": {
-                k: [list(s), np.dtype(t).name] for k, (s, t) in self.schema.items()
+                str(v): {
+                    k: [list(s), np.dtype(t).name]
+                    for k, (s, t) in extractor.schema(i).items()
+                }
+                for v, i in [(1, 0), (2, 30)]
             },
             "analysis": {p.name: digest(p) for p in HERE.glob("*.py")},
             "wave2a_transfer": TARGETS,
@@ -141,13 +149,15 @@ class Study:
         }
 
 
-def production(*, development: bool = False) -> Study:
+def production(*, development: bool = False, verify_only: bool = False) -> Study:
     """Resolve the original panel metadata. Only load_rows reads selected outcomes."""
     parser = argparse.ArgumentParser()
     parser.add_argument("extraction", type=Path)
+    if verify_only:
+        parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
     guard()
-    torch.set_num_threads(3)
+    torch.set_num_threads(4)
     torch.set_default_device("cpu")
     sys.dont_write_bytecode = True
     first = first_freeze()
@@ -161,11 +171,23 @@ def production(*, development: bool = False) -> Study:
         else:
             folder = src
         checked(folder / name, expected)
-    sys.path.insert(0, str(PREVIOUS))
-    import extract_multichannel_mps as extractor
-    import study_data
-
-    rows, bank, summary = study_data.panel()
+    checked(extractor.AMENDMENT, AMENDMENT_PIN)
+    spec = extractor.amendment()
+    manifest = study_data.verified(
+        study_data.SOURCE / "panel.json", study_data.PANEL_SHA
+    )
+    bank = study_data.verified(
+        study_data.STATE / "prompt_bank.json", manifest["prompt_bank_sha256"]
+    )
+    summary = study_data.verified(
+        study_data.SOURCE / "study_summary.json", study_data.SUMMARY_SHA
+    )
+    roster = study_data.verified(
+        study_data.STATE / "roster_prelock.json", manifest["roster_sha256"]
+    )
+    rows = [r for r in manifest["records"] if r["status"] == "accepted"]
+    if not development:
+        rows = extractor.pinned_rows()
     for name in ("panel", "summary", "responses"):
         constant = "RESPONSE_SHA" if name == "responses" else name.upper() + "_SHA"
         require(
@@ -175,6 +197,10 @@ def production(*, development: bool = False) -> Study:
     if development:
         allowed = set(first["cohorts"]["full"]["allowed_indices"])
         rows = [row for row in rows if row["index"] in allowed]
+        for row in rows:
+            entry = roster["entries"][row["index"]]
+            require(extractor.canonical(entry) == row["entry_sha256"], "Wrong roster")
+            row["files"] = entry["files"]
         orders = {}
     else:
         orders = {
@@ -187,6 +213,6 @@ def production(*, development: bool = False) -> Study:
         orders,
         bank,
         study_data.load_rows,
-        extractor.sources(),
-        extractor.SCHEMA,
+        spec,
+        digest(extractor.AMENDMENT),
     )

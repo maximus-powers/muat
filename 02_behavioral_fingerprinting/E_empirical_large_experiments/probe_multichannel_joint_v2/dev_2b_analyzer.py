@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import protocol
 from archives import completion
-from channels import Panel, load_panel
+from channels import OPEN, PRIMARY, SENSITIVITY, Panel, load_panel, supports
 from grouped import evaluate, permutations, summarize
 from protocol import COHORTS, FREEZE, Study, first_freeze, production, require, save
 
@@ -28,16 +28,20 @@ def validate_dev(data: Study, first: dict) -> None:
         )
 
 
-def report(panel: Panel, first: dict, seed: int) -> dict:
-    ids = first["allowed_indices"]
-    reps = first["representatives"]
-    result = {k: first[k] for k in ("allowed_indices", "representatives", "strata")}
+def fit_targets(panel: Panel, first: dict, seed: int, scope: dict, names: list) -> dict:
+    ids = scope["allowed_indices"]
+    reps = scope["representatives"]
+    if scope.get("N_families_eligible", 12) < 3:
+        return {
+            name: {"status": "unavailable", "reason": "insufficient_nested_families"}
+            for name in names
+        }
     targets = {}
     for subset in [ids, reps] if len(ids) != len(reps) else [ids]:
-        part = panel.subset(subset)
+        part = panel.subset(subset, names)
         sampled = len(subset) == len(reps)
         draws = (
-            permutations(subset, first["strata"], seed, protocol.DRAWS)
+            permutations(subset, scope["strata"], seed, protocol.DRAWS)
             if sampled
             else np.arange(len(ids))[None, :]
         )
@@ -51,7 +55,23 @@ def report(panel: Panel, first: dict, seed: int) -> dict:
                 targets[name]["permutations"] = tests
                 targets[name]["representative_ladder"] = summary["ladder"]
                 targets[name]["representative_nested"] = summary["nested"]
+    return targets
+
+
+def report(panel: Panel, rows: dict, first: dict, seed: int) -> dict:
+    ids = first["allowed_indices"]
+    result = {k: first[k] for k in ("allowed_indices", "representatives", "strata")}
+    scopes = supports(rows, panel.meta, ids)
+    result["open_support"] = scopes
+    primary = scopes[PRIMARY]
+    if primary["allowed_indices"] == ids:
+        targets = fit_targets(panel, first, seed, primary, list(protocol.TARGETS))
+    else:
+        targets = fit_targets(panel, first, seed, first, list(panel.y))
+        targets.update(fit_targets(panel, first, seed, primary, OPEN))
     result["targets"] = targets
+    if SENSITIVITY in scopes:
+        result[SENSITIVITY] = fit_targets(panel, first, seed, scopes[SENSITIVITY], OPEN)
     return result
 
 
@@ -69,7 +89,7 @@ def develop(data: Study) -> dict:
     frozen = {
         "protocol": data.protocol(first, binding),
         "cohorts": {
-            k: report(panel, first["cohorts"][k], first["protocol"]["seed"])
+            k: report(panel, data.rows, first["cohorts"][k], first["protocol"]["seed"])
             for k in COHORTS
         },
     }

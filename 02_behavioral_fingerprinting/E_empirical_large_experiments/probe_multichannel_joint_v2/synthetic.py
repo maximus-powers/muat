@@ -1,4 +1,4 @@
-"""Deterministic 200-checkpoint fixture with the real noncontiguous split."""
+"""Synthetic mixed-epoch archives with the frozen noncontiguous split."""
 
 import json
 from collections.abc import Iterator
@@ -8,31 +8,17 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
-from archives import identity
-from protocol import CAP, HERE, Study, digest, first_freeze, guard, sha
+from protocol import CAP, Study, digest, extractor, first_freeze, guard, sha
 
 
 def rewrite(path: Path, obj: dict) -> None:
     path.write_text(json.dumps(obj, sort_keys=True))
 
 
-def schema() -> dict:
-    result = {"observation": ((96, 3), np.float32), "target": ((32, 3), np.float32)}
-    for pool in ("last", "mean"):
-        result[pool + "_gram"] = ((4, 64, 64), np.float32)
-        result[pool + "_rank"] = ((4,), np.float32)
-        result[pool + "_drift"] = ((3, 64), np.float32)
-        result[pool + "_drift_valid"] = ((3,), np.bool_)
-    for name in ("greedy", "replay", "fixed"):
-        result[name] = ((32, 16, 3), np.float32)
-        result[name + "_ids"] = ((32, 16), np.int32)
-    return result
-
-
 def fixture_rows(first: dict) -> tuple[dict, dict]:
     full = first["cohorts"]["full"]
     dev = full["allowed_indices"]
-    held = sorted(set(range(224)) - set(dev))[:37]
+    held = sorted(set(range(224)) - set(dev) - {2, 8})[:37]
     orders = {
         key: c["allowed_indices"] + held[: 37 if key == "full" else 20]
         for key, c in first["cohorts"].items()
@@ -58,42 +44,103 @@ def fixture_rows(first: dict) -> tuple[dict, dict]:
             "revision_sha": f"{i:040x}",
             "weights_sha256": sha(str(i).encode()),
             "entry_sha256": f"{i:064x}",
+            "files": {"config.json": {"size": 5, "sha256": sha(b"local")}},
         }
     return rows, orders
 
 
+def metadata():
+    meta = {
+        k: np.ones(shape, dtype=bool).tolist() for k, shape in extractor.MASKS.items()
+    }
+    reasons = {
+        k.removesuffix("_valid"): [None] * shape[0]
+        for k, shape in extractor.MASKS.items()
+        if shape
+    }
+    return meta | {"reasons": reasons, "prefix_mode": "bos", "prefix_ids": [1]}
+
+
 def extraction(data: Study, rng: np.random.Generator) -> None:
-    receipts, attempts = {}, []
+    receipts, sides = {}, {}
+    (data.root / "legacy_eligibility").mkdir()
     for i, row in data.rows.items():
         arrays = {}
-        for key, (shape, dtype) in data.schema.items():
+        meta = metadata()
+        for key, (shape, dtype) in extractor.schema(i).items():
             if key.endswith("_gram"):
                 x = rng.normal(size=(4, 64, 5))
                 values = x @ x.transpose(0, 2, 1)
+            elif key.endswith("_valid"):
+                values = np.ones(shape, dtype=bool)
             else:
                 values = rng.random(shape)
-                if key.endswith("_valid"):
-                    values = values > 0.25
             arrays[key] = values.astype(dtype)
         path = data.root / f"{i:03d}.npz"
-        description = identity(row, data.sources)
+        description = extractor.identity(row, data.sources)
         np.savez(path, identity=json.dumps(description), **arrays)
         receipt = path.with_suffix(".json")
-        rewrite(receipt, {"identity": description, "npz_sha256": digest(path)})
+        record = {"identity": description, "npz_sha256": digest(path)}
+        if i < 30:
+            side = extractor.side_path(data.root, i)
+            rewrite(
+                side,
+                meta
+                | {
+                    "index": i,
+                    "entry_sha256": row["entry_sha256"],
+                    "legacy_verified": True,
+                    "files_sha256": {"config.json": sha(b"local")},
+                },
+            )
+            sides[side.name] = digest(side)
+        else:
+            record["eligibility"] = meta
+        rewrite(receipt, record)
         receipts[receipt.name] = digest(receipt)
-        attempts.append({"index": i, "charged_bytes": row["expected_bytes"]})
+    attempts = extractor.schedule(list(data.rows.values()))
+
+    def book(entries):
+        return {
+            "cap": CAP,
+            "total": sum(a["charged_bytes"] for a in entries),
+            "attempts": entries,
+        }
+
     ledger = data.root / "transfers_2b.json"
-    total = sum(a["charged_bytes"] for a in attempts)
-    rewrite(ledger, {"cap": CAP, "total": total, "attempts": attempts})
+    rewrite(ledger, book(attempts))
+    archive = data.root.parent / "overnight/track2b/stop_01_archive"
+    archive.mkdir(parents=True)
+    rewrite(archive / "transfers_2b_prefix29.json", book(attempts[:29]))
+    for name in ("output.log", "exit.json"):
+        (archive / name).write_bytes(b"fixture")
+    data.spec.update(
+        stop={p.name: digest(p) for p in archive.iterdir()},
+        prefix_bytes=book(attempts[:29])["total"],
+        schedule_sha256=extractor.canonical(attempts),
+        legacy_maps={
+            ext: extractor.canonical(
+                {
+                    f"{i:03d}.{ext}": digest(data.root / f"{i:03d}.{ext}")
+                    for i in data.rows
+                    if i < 30
+                }
+            )
+            for ext in ("json", "npz")
+        },
+    )
+    data.amendment_sha256 = extractor.canonical(data.spec)
     rewrite(
         data.root / "complete_2b.json",
         {
             "valid": 200,
             "receipts": receipts,
-            "transfer_bytes": total,
+            "transfer_bytes": book(attempts)["total"],
             "sources": data.sources,
-            "schema_version": 1,
+            "schema_version": 2,
             "ledger_sha256": digest(ledger),
+            "legacy_eligibility": sides,
+            "amendment_sha256": data.amendment_sha256,
         },
     )
 
@@ -101,10 +148,8 @@ def extraction(data: Study, rng: np.random.Generator) -> None:
 @contextmanager
 def inputs() -> Iterator[Study]:
     guard()
-    torch.set_num_threads(3)
-    scratch = HERE.parents[2] / ".local_agent_state/overnight/track2b_prep"
-    scratch.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=scratch) as tmp:
+    torch.set_num_threads(4)
+    with TemporaryDirectory() as tmp:
         rng = np.random.default_rng(6)
         rows, orders = fixture_rows(first_freeze())
         bank = {
@@ -112,15 +157,21 @@ def inputs() -> Iterator[Study]:
             "observation_orders": [np.arange(768).reshape(8, 96)[:, :64].ravel()],
         }
         loss = rng.random((224, 768, 4))
+        root = Path(tmp) / "multichannel"
+        root.mkdir()
         data = Study(
-            Path(tmp),
-            Path(tmp),
+            root,
+            root,
             rows,
             orders,
             bank,
             lambda selected: loss[[r["index"] for r in selected]],
-            {"multichannel_probes.py": sha(b"fixture")},
-            schema(),
+            {
+                "epochs": {
+                    str(i): {"multichannel_probes.py": sha(bytes(i))} for i in (1, 2)
+                }
+            },
+            "",
         )
         extraction(data, rng)
         yield data

@@ -29,6 +29,9 @@ def tiny():
 
 
 class Characters:
+    def decode(self, ids, **kwargs):
+        return bytes(ids).decode("ascii")
+
     bos_token_id = 1
     unk_token_id = None
 
@@ -143,3 +146,41 @@ def test_targets_never_feed_observations_or_trajectories(tiny):
     archive = io.BytesIO()
     np.savez_compressed(archive, **base)
     assert archive.tell() <= 600_000
+
+
+def test_all_valid_numeric_parity(tiny):
+    from behavioral_fingerprinting import multichannel_probes as probes
+
+    tokenizer = Characters()
+    data = probes.extract(tiny, tokenizer)
+    assert all(v.all() for k, v in data.items() if k.endswith("_valid"))
+    rows = probes.bank()
+    obs = [r.text for r in rows if not r.target]
+    targets = [r.text for r in rows if r.target]
+    pools = []
+    for name, texts in (("observation", obs), ("target", targets)):
+        for i, text in enumerate(texts):
+            stats, hidden = probes.open_text(
+                tiny, tokenizer, text, capture=name == "observation" and i % 12 < 8
+            )
+            np.testing.assert_array_equal(data[name][i], stats.astype(np.float32))
+            if hidden:
+                pools.append(hidden)
+    for pool in ("last", "mean"):
+        layers = [np.stack([h[pool][i] for h in pools]) for i in range(4)]
+        for k, v in probes.relational(layers, tiny.config.hidden_size).items():
+            np.testing.assert_array_equal(
+                data[pool + "_" + k], v.astype(data[pool + "_" + k].dtype)
+            )
+    for i, digits in enumerate(probes.replay_bank()):
+        start = (i // 4) * 12 + i % 4
+        root = [1, *tokenizer.encode(obs[start + 8])]
+        fixed = (tokenizer.encode(obs[start]) * 16)[:16]
+        for mode, forced in (
+            ("greedy", None),
+            ("fixed", fixed),
+            ("replay", tokenizer.encode(digits)),
+        ):
+            stats, ids = probes.trajectory(tiny, root, forced)
+            np.testing.assert_array_equal(data[mode][i], stats)
+            np.testing.assert_array_equal(data[mode + "_ids"][i], ids)

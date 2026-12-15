@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from behavioral_fingerprinting import readout_hillclimb as readout
-from channels import ARMS, Panel, arms
-from protocol import TARGETS, guard, require
+from channels import ARMS, CONTROL, Panel, arms
+from protocol import guard, require
 
 GRID = readout.PENALTIES
 
@@ -31,7 +31,7 @@ def pvalue(scores: np.ndarray) -> dict:
 def operators(
     panel: Panel, arm: str, train: np.ndarray, test: np.ndarray
 ) -> np.ndarray:
-    kind = arm.split("/")[1]
+    kind = "ridge" if arm == CONTROL else arm.split("/")[1]
     require(kind in {"ridge", "cosine", "rbf"}, "Unsupported frozen readout")
     return readout._operators(panel.design(arm, train), train, test, kind, np.empty(0))
 
@@ -88,9 +88,9 @@ def evaluate(panel: Panel, first: dict, draws: np.ndarray) -> dict:
     fits = {
         name: {
             arm: Losses.empty(len(groups), len(draws))
-            for arm in [*arms(first, name).values(), *ARMS]
+            for arm in [*arms(first, name).values(), *ARMS, CONTROL]
         }
-        for name in TARGETS
+        for name in panel.y
     }
     grams = {name: y.astype(float) @ y.astype(float).T for name, y in panel.y.items()}
     for fold, group in enumerate(groups):

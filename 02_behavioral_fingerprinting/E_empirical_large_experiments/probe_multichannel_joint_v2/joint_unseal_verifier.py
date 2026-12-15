@@ -1,15 +1,23 @@
-"""Authenticate both freezes and all raw archives, then claim one joint start."""
+"""Read-only verification. Only the paired scorer claims a start."""
 
 import fcntl
+import io
 import json
 import os
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
-from archives import authenticate, completion, inspect_headers, ledger
-from channels import ARMS, arms
+
+sys.dont_write_bytecode = True
+if __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from archives import authenticate, completion, eligibility, inspect_headers, ledger
+from channels import ARMS, CONTROL, OPEN, PRIMARY, SENSITIVITY, arms, supports
 from dev_2b_analyzer import validate_dev
 from grouped import GRID
 from protocol import (
@@ -20,6 +28,7 @@ from protocol import (
     TARGETS,
     Study,
     checked,
+    extractor,
     first_freeze,
     guard,
     production,
@@ -57,31 +66,68 @@ def split(data: Study, first: dict) -> dict:
     return reserved
 
 
-def validate_choices(first: dict, second: dict) -> None:
+def validate_choices(data: Study, first: dict, second: dict, meta: dict) -> None:
     require(set(second["cohorts"]) == set(COHORTS), "Missing cohorts")
     for key, cohort in second["cohorts"].items():
         original = first["cohorts"][key]
         for field in ("allowed_indices", "representatives", "strata"):
             require(cohort[field] == original[field], "Wrong development indices")
-        require(set(cohort["targets"]) == set(TARGETS), "Incomplete choices")
-        for name, result in cohort["targets"].items():
-            ladder = result["ladder"]
+        scopes = supports(data.rows, meta, original["allowed_indices"])
+        require(scopes == cohort["open_support"], "Wrong eligibility support")
+        require((SENSITIVITY in scopes) == (SENSITIVITY in cohort), "Wrong sensitivity")
+        for mode, scope in scopes.items():
+            targets = cohort["targets" if mode == PRIMARY else mode]
             require(
-                set(ladder) == {*ARMS, *arms(original, name).values()},
-                "Incomplete ladder",
+                set(targets) == set(TARGETS if mode == PRIMARY else OPEN),
+                "Incomplete choices",
             )
-            for fit in ladder.values():
-                losses = np.array(fit["lofo_sse"], dtype=float)
-                require(
-                    losses.shape == GRID.shape
-                    and np.isfinite(losses).all()
-                    and fit["penalty"] == GRID[losses.argmin()]
-                    and np.isfinite(fit["pooled_grouped_r2"])
-                    and set(fit["by_family"]) == set(first["protocol"]["development"]),
-                    "Invalid frozen fit",
+            for name, result in targets.items():
+                families = (
+                    scope["families"]
+                    if name in OPEN
+                    else first["protocol"]["development"]
                 )
-            winner = max(ARMS, key=lambda a: ladder[a]["pooled_grouped_r2"])
-            require(result["winner"] == winner, "Wrong winner")
+                if len(families) < 3:
+                    require(
+                        result
+                        == {
+                            "status": "unavailable",
+                            "reason": "insufficient_nested_families",
+                        },
+                        "Undefined fit",
+                    )
+                    continue
+                expected = {*ARMS, CONTROL, *arms(original, name).values()}
+                for field in ("ladder", "representative_ladder"):
+                    ladder = result[field]
+                    require(set(ladder) == expected, "Incomplete ladder")
+                    for fit in ladder.values():
+                        losses = np.array(fit["lofo_sse"], dtype=float)
+                        require(
+                            losses.shape == GRID.shape
+                            and np.isfinite(losses).all()
+                            and fit["penalty"] == GRID[losses.argmin()]
+                            and np.isfinite(fit["pooled_grouped_r2"])
+                            and set(fit["by_family"]) == set(families),
+                            "Invalid frozen fit",
+                        )
+                tests = result["permutations"]
+                require(set(tests["by_arm"]) == expected, "Missing permutation tests")
+                for test in [
+                    *tests["by_arm"].values(),
+                    tests["nested"],
+                    tests["max_over_2b"],
+                ]:
+                    require(
+                        0 <= test["exceed"] <= second["protocol"]["draws"]
+                        and test["p"]
+                        == (1 + test["exceed"]) / (1 + second["protocol"]["draws"]),
+                        "Wrong permutation test",
+                    )
+                winner = max(
+                    ARMS, key=lambda a: result["ladder"][a]["pooled_grouped_r2"]
+                )
+                require(result["winner"] == winner, "Wrong winner")
 
 
 def verify(data: Study) -> tuple[dict, dict, dict, dict]:
@@ -96,15 +142,19 @@ def verify(data: Study) -> tuple[dict, dict, dict, dict]:
     second = json.loads(checked(path, checksum))
     expected = data.protocol(first, binding)
     require(second["protocol"] == expected, "Protocol mismatch")
+    ledger(data, proof)
+    meta = {i: eligibility(data, proof, i) for i in data.rows}
     try:
-        validate_choices(first, second)
+        validate_choices(data, first, second, meta)
     except (KeyError, TypeError, AttributeError) as error:
         raise ValueError("Malformed choices") from error
-    ledger(data, proof)
     archives = {}
     for i in data.rows:
         raw, identity = authenticate(data, proof, i)
-        inspect_headers(raw, identity, data.schema)
+        inspect_headers(raw, identity, extractor.schema(i))
+        if i >= 30:
+            with np.load(io.BytesIO(raw), allow_pickle=False) as arrays:
+                extractor.validate_metadata(meta[i], arrays)
         archives[f"{i:03d}.npz"] = sha(raw)
     inputs = {
         "protocol": expected,
@@ -114,6 +164,8 @@ def verify(data: Study) -> tuple[dict, dict, dict, dict]:
         "sidecar_sha256": sha(side),
         "ledger_sha256": proof["ledger_sha256"],
         "receipts": proof["receipts"],
+        "legacy_eligibility": proof["legacy_eligibility"],
+        "amendment_sha256": data.amendment_sha256,
         "npz_sha256": archives,
     }
     return inputs, first, second, proof
@@ -127,12 +179,13 @@ def lock(data: Study) -> Iterator[None]:
         yield
 
 
-def start(data: Study) -> None:
+def start(data: Study) -> tuple:
     with lock(data):
         path = data.output / START
         if path.exists():
             raise FileExistsError(path)
-        inputs, *_ = verify(data)
+        verified = verify(data)
+        inputs = verified[0]
         record = {"started_utc": datetime.now(UTC).isoformat(), "inputs": inputs}
         raw = json.dumps(record, sort_keys=True, allow_nan=False).encode()
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -145,7 +198,8 @@ def start(data: Study) -> None:
             os.fsync(directory)
         finally:
             os.close(directory)
+        return verified
 
 
 if __name__ == "__main__":
-    start(production())
+    verify(production(verify_only=True))

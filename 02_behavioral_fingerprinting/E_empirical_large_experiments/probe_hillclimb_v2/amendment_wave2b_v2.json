@@ -1,0 +1,111 @@
+{
+  "dev_2a_sha256": "62a307f2208daa80c77170101b6650a362019f810e3df0c3399e759ae596c6ce",
+  "eligibility": {
+    "b1": "Retain every frozen row.",
+    "comparison": "Exact UTF-8 round trip without cleanup, unknown tokens, truncation or out-of-bounds IDs.",
+    "predictors": "Fit means and nonconstant availability indicators on each training fold. Omit unsupported columns and report a separate availability-only control.",
+    "prefix_modes": [
+      "bos",
+      "space",
+      "period",
+      "fallback_space_A",
+      "fallback_A",
+      "fallback_newline",
+      "none"
+    ],
+    "target_support": "All 32 pre-forward target masks. Require verified legacy tokenizers for the primary analysis. Include unverified originals only in the separate sensitivity analysis."
+  },
+  "epochs": {
+    "1": {
+      "extract_multichannel_mps.py": "47d88511126e005ab406dfd644c7eb1c4d5b507027de2b22eded317d945edbbc",
+      "multichannel_probes.py": "171f5eaf58b09dc66826153eab8c4eb7ec713515b1b369e0e5f39b8ce99e721d",
+      "open_texts.json": "dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef",
+      "panel.json": "f3ecc5bb21c3c090176224f3af231d871f37fde12c413630189ecd103f3e79ee",
+      "prompt_panel_sha256": "e4dda1af119bdae85846bfb346dd1eb70318a9d4e3ea9cc07faba1ac96148ea9",
+      "study_data.py": "0113d36ad4c530b816cfa6bb751143c597d1b89b453460725a88fbbb27c3eb41"
+    },
+    "2": {
+      "extract_multichannel_mps.py": "d67eddb616fcf208c15daeea4cd5f5012f577e4b7bc3008bb3f515f2d62b8c6d",
+      "multichannel_probes.py": "d7422bbae0e075de3efb83229f1ebd081fac87d8b37a898fac98c937311442f1",
+      "open_texts.json": "dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef",
+      "panel.json": "f3ecc5bb21c3c090176224f3af231d871f37fde12c413630189ecd103f3e79ee",
+      "prompt_panel_sha256": "e4dda1af119bdae85846bfb346dd1eb70318a9d4e3ea9cc07faba1ac96148ea9",
+      "study_data.py": "0113d36ad4c530b816cfa6bb751143c597d1b89b453460725a88fbbb27c3eb41"
+    }
+  },
+  "full_model_charges": 201,
+  "intervals": [
+    {
+      "accepted": 28,
+      "schema_version": 1,
+      "start": 0,
+      "stop": 30
+    },
+    {
+      "accepted": 172,
+      "schema_version": 2,
+      "start": 30,
+      "stop": 224
+    }
+  ],
+  "legacy_file_allowlist": [
+    "added_tokens.json",
+    "config.json",
+    "merges.txt",
+    "special_tokens_map.json",
+    "spiece.model",
+    "tokenizer.json",
+    "tokenizer.model",
+    "tokenizer_config.json",
+    "vocab.json"
+  ],
+  "legacy_indices": [
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "legacy_maps": {
+    "json": "f00a6829ffcb5908679733694f98e16169d8a377ff53a485417a75de56f129e4",
+    "npz": "393445532816223b18d5843c562140c493ae3e0c1411dae682c150471523a46e"
+  },
+  "legacy_tokenizer_sidecar_bytes": 66787304,
+  "legacy_tokenizer_sidecar_charges": 28,
+  "original_checksums_sha256": "1fc0639f568439e57664d4439eb12198497edede05e3b8d4281366277d01d455",
+  "planned_bytes": 64179731572,
+  "prefix_bytes": 2188908972,
+  "prefix_charges": 29,
+  "repeated_index": 30,
+  "retries": 0,
+  "schedule_sha256": "7cea778c8975e176927a4cbadae2632c9b9f6d47fe3d67f40480f2550e585c11",
+  "stop": {
+    "exit.json": "e621189d0400c4d788bcf5897515a83e0c3dab74cc05af60b0e30238494ac81b",
+    "output.log": "676831e9e77ba6fc3067be9a6c7df09ddd914a5082a94c4199ce35bf52391059",
+    "transfers_2b_prefix29.json": "95e421410907796c1431bf20fa0227e59697885ed80788557615c7cc7120fe93"
+  },
+  "transfer_cap": 80530636800
+}
