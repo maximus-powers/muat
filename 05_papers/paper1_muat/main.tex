@@ -18,24 +18,25 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Can we generate the weights of one neural network from the behavior of
-another? Probes that measure the same quantities give models of
-different training lineages, architectures and even modalities shared
-behavioral coordinates. We prove a Meta Universal Approximation
+Can I generate the weights of one neural network from the behavior of
+another? I study weights through the responses they produce. Probes
+that measure the same quantities give models of different training
+lineages, architectures and even modalities a common set of
+behavioral coordinates. I prove a Meta Universal Approximation
 Theorem for continuous probes, requests and targets on compact metric
 task spaces. Suppose the probes distinguish subjects requiring
 different answers to the same request. When does a finite fingerprint
 then suffice at each accuracy for a continuous hypernetwork to
-reconstruct or edit behavior? This holds universally if and only if
-the output family can approximate all convex mixtures of each finite
-list of behaviors to arbitrary uniform accuracy with weights
-continuous in the proportions.
+reconstruct or edit behavior? I show that this holds universally if
+and only if the output family can approximate all convex mixtures of
+each finite list of behaviors to arbitrary uniform accuracy with
+weights continuous in the proportions.
 
-The same construction admits sequential evaluation when its components
-are separately accessible. A fixed probe panel needs one sweep through
-the subject model. Regenerating output weights deterministically one
-block at a time permits exact differentiation without storing them all
-at once.
+I also show how to evaluate the construction one component at a time
+when the components are separately accessible. I can score a fixed
+panel in one sweep through the subject model. By regenerating output
+weights deterministically one block at a time, I can differentiate
+exactly without storing them all at once.
 \end{abstract}
 
 \section{When can one network generate another?}
@@ -44,7 +45,7 @@ neural network weights to approximate it, under familiar assumptions
 on width and activation \cite{cybenko,hornik}. Can we choose those
 weights \emph{continuously as the function varies}?
 
-Give the hypernetwork every answer the subject model could ever give.
+I give the hypernetwork every answer the subject model could ever give.
 Even then, copying can fail.
 
 \paragraph{One line, two directions.}
@@ -74,7 +75,7 @@ follows from Jenkinson Alvarez \cite[Prop.~27]{alvarez}.
 
 This example separates two questions. What do the observations
 determine? What can we turn into weights without a discontinuity?
-Theorem~\ref{thm:muat} characterizes when the answers always agree.
+In Theorem~\ref{thm:muat} I characterize when the answers always agree.
 
 \clearpage
 \paragraph{Read Figure~\ref{fig:lift} one column at a time.}
@@ -96,7 +97,7 @@ The other route reads the subject, turns the readings and request into
 weights, then runs the output model. With finitely many probes,
 \emph{how closely can the two routes agree?} The analogy supplies the
 question. Answering it requires a bound on behavior and a continuous
-choice of weights. Section~\ref{sec:edit} works out the two-probe case.
+choice of weights. In Section~\ref{sec:edit} I work out the two-probe case.
 
 \paragraph{Which probe can we afford to lose?}
 Suppose two probes return \(u\) and \(v\). Copying a subject
@@ -112,15 +113,15 @@ answer both times, even if the hidden subjects differ.
 
 Let \(J\) be a nonempty compact metric space of tasks. A task \(j\)
 specifies a subject model, a request and, when relevant, a measurement
-error. We observe \(Oj\) and seek a behavior \(T_j\). Assume
+error. I observe \(Oj\) and seek a behavior \(T_j\). Assume
 \(O:J\to Z\) and \(T:J\to\BB\) are continuous, \(Z\) is metric, and
 \(\BB\) is a real normed space of behaviors. Write \(Y=O(J)\) for
 the attainable readings. An output model, or \emph{receiver}, is
 a continuous map \(R:W\to\BB\) from a nonempty space of weights.
 
-For a prediction \(A:Y\to\BB\), write
-\(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\). Keep the tasks, readings
-and loss fixed. Change only the kind of answer allowed.
+For a prediction \(A:Y\to\BB\), I write
+\(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\). I compare three ways to answer
+the same request, keeping the tasks, readings and loss fixed.
 \begin{equation}\label{eq:three}
  \boxed{\quad
  \underbrace{\inf_{A:Y\to\BB}\Loss(A)}_{\Eo}

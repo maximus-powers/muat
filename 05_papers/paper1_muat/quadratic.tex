@@ -10,7 +10,7 @@ and a reading \(t\) of the unknown gain \(a\). On unit inputs, set
 \[
        O(P,a,t)=(P,t),\qquad T_{P,a,t}(x)=a\,x\Tp P x .
 \]
-Here \(\BB=C(S^{n-1},\R)\) has the uniform norm. We distinguish
+Here \(\BB=C(S^{n-1},\R)\) has the uniform norm. I distinguish
 knowledge of the line from knowledge of its gain. For the unscaled
 \(f(x)=x\Tp Px\), probes \(f(e_i)\) give the diagonal and
 \(f((e_i+e_j)/\sqrt2)-(f(e_i)+f(e_j))/2=P_{ij}\) for \(i\ne j\).
@@ -22,7 +22,7 @@ is capped at \(b\ge0\). Equivalently,
        W=\{D\in\R^{r\times n}:\|D\|_{\op}^2\le b\},
        \qquad R(D)(x)=\|Dx\|_2^2 .
 \]
-We use \(H(P,t)\) for the matrix returned at a particular reading.
+I use \(H(P,t)\) for the matrix returned at a particular reading.
 
 \begin{theorem}[Three sharp errors]\label{thm:three}
 Put \(\dd=\min\{\eta,1/2\}\) and \(c=\max\{\dd,1-b\}\).
@@ -74,7 +74,7 @@ rows, even removing the cap leaves the best worst-case error at one.
 Adding capacity to the hypernetwork cannot alter that bound.
 
 \paragraph{Keep every attainable behavior.}
-Change only what we ask the hypernetwork to return. Compare a
+I change only what I ask the hypernetwork to return. I compare a
 factor \(D\) with its Gram matrix \(M=D\Tp D\),
 \[
  \begin{array}{rcll}
@@ -84,8 +84,8 @@ factor \(D\) with its Gram matrix \(M=D\Tp D\),
 \]
 Allow every positive semidefinite \(M\) of rank at most \(r\)
 and operator norm at most \(b\). Factoring \(M\) shows that the two
-receivers realize exactly the same functions. Yet \(M(P,t)=g(t)P\)
-is continuous and optimal for every \(r\ge1\). We recover error \(c\)
+receivers realize exactly the same functions. The map \(M(P,t)=g(t)P\)
+is continuous and optimal for every \(r\ge1\). I recover error \(c\)
 at a possible cost in storage. For \(r<n\) and noiseless, uncapped
 tasks these same behaviors allow error one or zero solely by changing
 how the weights are specified.
@@ -96,13 +96,13 @@ upper bound on the total output. The best continuous error becomes
 \(1/2\). At the zero direction from the proof, the bias alone must
 approximate one. At any perpendicular input the output is at least
 that bias and the target is zero. The constant \(1/2\) attains the bound.
-An oriented input \(u\) in place of \(P\) would instead allow one row
-\(\sqrt{g(t)}\,u\Tp\) with error at most \(c\).
+With oriented input \(u\) in place of \(P\), one row
+\(\sqrt{g(t)}\,u\Tp\) gives error at most \(c\).
 
 \subsection{A low-rank update}
 Low-rank adaptation writes a matrix update as a product of thin factors
-\cite{lora}. Consider generating both factors from the same reading.
-Measure error on the update alone, in the worst Euclidean norm over
+\cite{lora}. I generate both factors from the same reading.
+I measure error on the update alone, in the worst Euclidean norm over
 unit inputs.
 
 \begin{corollary}[Generated factors]\label{cor:adapter}

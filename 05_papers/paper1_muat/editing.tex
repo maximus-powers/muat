@@ -1,18 +1,18 @@
 \section{A probe needed for copying can be discarded for editing}\label{sec:edit}
-Return to the lower right of Figure~\ref{fig:lift}.
-Keep the subject and probes fixed. Change the request.
+See Figure~\ref{fig:lift}, lower right.
+I keep the subject and probes fixed. I change the request.
 \[
  \underbrace{f_{u,v}\longmapsto f_{u,v}}_{\text{copy}}
  \qquad\qquad
  \underbrace{f_{u,v}\longmapsto f_{q,v}}_{\text{edit}}
 \]
-The two probes read \(u,v\in I=[0,1]\). The edit supplies \(q\in I\)
-exactly. We can discard the first probe. Does the worst error fall?
-Two examples give different answers. Write \(\s(s)=\max(0,s)\).
+The probes read \(u,v\in I=[0,1]\). The edit supplies \(q\in I\)
+exactly. I can discard the first probe. Does the worst error fall?
+I show both outcomes. Write \(\s(s)=\max(0,s)\).
 
 \paragraph{One input sees one coordinate.}
 On the two coordinate segments \(D=([0,1]\times\{0\})\cup
-(\{0\}\times[0,1])\), take the subject and receiver
+(\{0\}\times[0,1])\), I take the subject and receiver
 \[
  F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1),\qquad
  G_{\alpha,\beta}(x)=\s(\alpha(x_1+\beta x_2)-1).
@@ -23,7 +23,7 @@ changing the second to preserve the response on the second segment.
 
 \paragraph{One input can see both coordinates.}
 Let \(X\in[-1,1]^{2\times2}\) with indices \(0,1\), and \(|s|\le1\).
-Use the receiver
+I use the receiver
 \[
  \begin{split}
   L_w(X)&=X_{00}+w_1 X_{01}+w_2 X_{10}+w_3 X_{11},\\
@@ -37,7 +37,7 @@ recompute a product. It preserves the subject wherever
 
 \paragraph{One fingerprint, two architectures.}
 The same pair \((u,v)\) describes a response on two rays and a
-response to a matrix and a scalar. Given the pair, we can write the
+response to a matrix and a scalar. Given the pair, I can write the
 weights of either output model. For the rays use
 \((1+u,(1+v)/(1+u))\), and for the matrix use \((v,u,uv)\). The output
 architecture specifies which behavior to reconstruct. Replacing \(u\)
@@ -130,7 +130,7 @@ companion constructs a continuous, equally optimal copy with the
 constraint \(w_3=w_1w_2\) by shifting both midpoints.
 
 Removing the first probe leaves the edit unchanged. For copying,
-compare \(u=0,1\) at a common \(v\). The retained probe agrees,
-yet the omitted probe differs by one in either family. Thus even
+compare \(u=0,1\) at a common \(v\). The retained probe agrees.
+The omitted probe differs by one in either family. Thus even
 noiseless copying from the retained probe alone costs at least \(1/2\).
-A panel should be designed for the requested operation.
+I therefore choose the panel for the requested operation.

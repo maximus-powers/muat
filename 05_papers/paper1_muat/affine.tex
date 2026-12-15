@@ -1,9 +1,9 @@
 \section{When continuous weights cost nothing}\label{sec:affine}
-We made predictions continuous by blending nearby answers. What
+I made predictions continuous by blending nearby answers. What
 happens if we blend the \emph{weights} instead? For a fixed bank of
 features and a generated linear head, either order gives the same
-behavior. For one square, \(u\) and \(-u\) give identical behaviors,
-yet averaging their weights gives zero. The distinction is whether
+behavior. For one square, \(u\) and \(-u\) give identical behaviors.
+Averaging their weights gives zero. The distinction is whether
 the weights that work for a task can safely be averaged.
 
 \begin{prop}[Convex error sets]\label{prop:affine}
@@ -35,7 +35,7 @@ Can one finite panel do enough for the whole family? Fix the tolerance
 first. Only pairs whose answers are far enough apart need separating.
 
 Return to \(\BB=C(K,\R^d)\) with the coordinate maximum norm.
-Allow any collection of continuous real probes \(s\) on \(J\).
+I allow any collection of continuous real probes \(s\) on \(J\).
 Let \(q:J\to Q\) be a continuous request in a metric space, constant
 if none is supplied. Write \(j\sim k\) if \(q(j)=q(k)\) and all
 available probes agree.
@@ -74,17 +74,17 @@ companion and the final-layer interpretation of operator networks
 \cite{chen,lu,hyperdeeponet}.
 
 \paragraph{A shared behavioral space for weights.}
-Take finitely many compact families of subject weights, one for each
+I take finitely many compact families of subject weights, one for each
 architecture. A probe can use a different input in each family to
 measure the same quantity. For example, a spoken word and its written
 form can each elicit a score for the same label. The correspondence
 between inputs and the meaning of the score must be specified. If each
 reading varies continuously within its family, it is continuous on
-their disjoint union, which is compact. Identify weights with
+their disjoint union, which is compact. I identify weights with
 identical readings on all probes. The resulting points describe
 behavior at the resolution of those probes. By
 Corollary~\ref{cor:panels}, under its hypotheses one finite panel
 works at each tolerance across all families and requests precisely
 when each request gives the same target at equivalent points. For
-reconstruction the target is the behavior we wish to recover. For an
-edit it includes the responses we wish to preserve.
+reconstruction the target is the behavior I wish to recover. For an
+edit it includes the responses I wish to preserve.

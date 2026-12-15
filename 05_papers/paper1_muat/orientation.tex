@@ -4,18 +4,17 @@ One square copied any one line exactly on page one. A continuous
 generator for \emph{all} lines could do no better than zero output.
 How many lines does it take to see the difficulty?
 
-Take unit vectors \(u_1,\ldots,u_m\) in \(\R^n\), \(n\ge2\).
-On the unit sphere set \(b_i(x)=(u_i\cdot x)^2\).
+I take unit vectors \(u_1,\ldots,u_m\) in \(\R^n\), \(n\ge2\).
+On the unit sphere I set \(b_i(x)=(u_i\cdot x)^2\).
 The hypernetwork sees the mixture proportions \(p\) and must return
 one vector \(w(p)\). The desired and realized behaviors are
 \[
        \sum_i p_i(u_i\cdot x)^2
              \qquad\text{and}\qquad (w(p)\cdot x)^2 .
 \]
-Each entry gives us a free choice of sign. We may exercise that
-choice once per vertex. If two edges meet there, they inherit
-the \emph{same} sign. The following formula holds with or without
-the cap \(\|w(p)\|\le1\).
+I choose one sign freely at each vertex. If two edges meet there,
+they inherit the \emph{same} sign. The following formula holds with
+or without the cap \(\|w(p)\|\le1\).
 
 \begin{theorem}[Choosing signs]\label{thm:sign}
 Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
@@ -65,7 +64,7 @@ Which pairs should decide the signs first? Flipping a nearly
 orthogonal pair changes little. A pair with large absolute dot
 product has much more to lose.
 
-Join every pair with weight \(|u_i\cdot u_j|\). Take a maximum
+I join every pair with weight \(|u_i\cdot u_j|\). I take a maximum
 spanning tree, orient the root arbitrarily and choose each child so
 its dot product with its parent is nonnegative. If all pairwise dots
 are nonnegative, each distance is minimal. Otherwise let \(-c\) be
@@ -119,7 +118,7 @@ Continuity alone can therefore take the worst error from \(1/2\)
 to arbitrarily close to one.
 
 \paragraph{Three lines are enough to separate all three errors.}
-Take the lines at \(0^\circ,60^\circ,120^\circ\).
+I take the lines at \(0^\circ,60^\circ,120^\circ\).
 With one edge to serve we can orient its two lines \(60^\circ\)
 apart, giving error \(1/4\). Try to keep all three edges that short.
 

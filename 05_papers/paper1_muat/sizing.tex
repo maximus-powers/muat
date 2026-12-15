@@ -1,11 +1,11 @@
 \section{How many probes and weights?}\label{sec:sizing}
 
 Can one generated weight require ninety-nine probes?
-Consider the scalar target
+I start with the scalar target
 \(Bu=(u_1+\cdots+u_{100})/10\) on the Euclidean unit ball.
 One probe suffices if we can measure this sum. What if each probe
-can read only a single coordinate? Keep that question in mind as we
-separate the sizes of the observation, the code and the output space.
+can read only a single coordinate? To answer this I separate the
+sizes of the observation, the code and the output space.
 
 In general let the subject \(u\) range over the closed Euclidean
 unit ball \(J\) of \(\R^p\) and take real matrices \(A,B\) with
@@ -20,7 +20,7 @@ unit ball, uniform error is exactly \(\|R(w)-Bu\|_2\).
 An ellipsoid can be handled by composing \(A,B\) with its linear
 parametrization.
 
-Fix a subspace \(V\) of the target space. Allow any continuous
+I fix a subspace \(V\) of the target space and allow any continuous
 hypernetwork \(H:A(J)\to\R^r\) and any continuous output realization
 \(R:\R^r\to V\). The integer \(r\ge0\) counts real coordinates that
 can vary with the task. The output model gets no other task information.
@@ -45,8 +45,8 @@ term is then redundant and the same minimum holds.
 
 The maximum is the classical two-sided spectral approximation
 value \cite[Prop.~3.1 and Thm.~3.1]{sou}, with related endpoint
-results in \cite{wei}. The construction below uses norm-preserving
-completion \cite{parrott,dkw} twice. The sphere argument from nonlinear
+results in \cite{wei}. I use norm-preserving completion
+\cite{parrott,dkw} twice. The sphere argument from nonlinear
 width theory \cite{nonlinear} shows why nonlinear codes do no better.
 
 \begin{proof}
@@ -127,7 +127,7 @@ be numbered with one scalar. Can one scalar still encode every
 point \emph{between} them continuously?
 
 Now \(A,B\) are matrices whose \(m\ge2\) columns are readings and
-targets. We ask for \(Bp\) from \(Ap\) for every \(p\in\Delta_m\).
+targets. I ask for \(Bp\) from \(Ap\) for every \(p\in\Delta_m\).
 Allow a continuous code of dimension \(r\) and a freely chosen
 continuous output map into the full target space. Let \(D=\mathbf
 1^\perp\) and \(k=\operatorname{rank}(B|_D)\), the affine dimension
@@ -199,7 +199,7 @@ continuous interpolation. The requirement to serve all mixtures is
 essential.
 
 \paragraph{Transferring a bound.}
-Suppose the observations and admissible maps stay fixed, but
+I keep the observations and admissible maps fixed and assume
 \(\sup_j\|T_j-\widetilde T_j\|\le\delta\). Each optimum in
 \eqref{eq:three} changes by at most \(\delta\), by applying the triangle
 inequality twice. Thus a uniform model of the targets with a proved
@@ -211,5 +211,5 @@ can agree on every sample. Their observation errors are zero and one.
 
 \input{resources}
 
-The sizing law on a ball allowed us to design the output map.
+In the sizing law on a ball I was free to design the output map.
 What if we prescribe how the output model uses its weights?

@@ -1,12 +1,12 @@
 \section{When two tasks settle the question}\label{sec:recovery}
 Three roots of unity defeated a generator that could handle every
-pair. If we only have to \emph{predict}, when can pairs settle the
-whole question? For scalar answers the reason is elementary. At a
-given reading, each task permits an interval of answers. If every
+pair. I now ask when pairs suffice for \emph{prediction}.
+For scalar answers the reason is elementary. At a given reading,
+each task permits an interval of answers. If every
 two intervals meet, a common answer exists. The same argument can
 work at every input and in every output coordinate.
 
-Take a nonempty compact metric input space \(K\), \(d\ge1\), and
+I take a nonempty compact metric input space \(K\), \(d\ge1\), and
 \[
  \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
 \]
@@ -77,7 +77,7 @@ maximum-norm box of radius \(\eta\) about \(z_i\). Put
        \Delta_{ij}=\|t_i-t_j\|_\infty,\qquad
        g_{ij}=(\|z_i-z_j\|_\infty-2\eta)_+ .
 \]
-Treat each box as a separate compact set of tasks with a constant target
+I treat each box as a separate compact set of tasks with a constant target
 and observe the point in the box. Distinct boxes can give the same
 reading. The closest possible readings of rows \(i,j\) are at distance
 \(g_{ij}\), by moving each coordinate toward the other box.
@@ -93,7 +93,7 @@ slope is the largest \((\Delta_{ij}-2\varepsilon)_+/g_{ij}\) over
 positive gaps, with an empty maximum taken as zero.
 
 \paragraph{A probe worth adding.}
-Take two targets, \(0\) and \(1\), and allow error \(0.1\).
+I take two targets, \(0\) and \(1\), and allow error \(0.1\).
 The two predictions must still differ by \(0.8\). Can we make that
 change at slope eight? We need a reading gap of at least \(0.10\).
 The first probe gives \(0.01\). A second probe offers \(0.11\).
@@ -127,4 +127,4 @@ subset, for a free behavioral predictor. If a family meets the mixture
 criterion then \eqref{eq:fiber} also gives its weight generation
 infimum. Transferring \eqref{eq:L} would additionally require
 control of the realized slope. In the half-turn, prediction from \(P\)
-has slope one in operator norm, yet one square fails at every slope.
+has slope one in operator norm. One square fails at every slope.
