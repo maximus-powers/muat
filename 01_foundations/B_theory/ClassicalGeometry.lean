@@ -16,3 +16,5 @@ import ClassicalGeometry.VectorFamily
 import ClassicalGeometry.SynthesisLaws
 import ClassicalGeometry.SynthesisKit
 import ClassicalGeometry.OptimalRecovery
+import ClassicalGeometry.ContinuousSelection
+import ClassicalGeometry.Mixture

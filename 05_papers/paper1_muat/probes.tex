@@ -1,0 +1,140 @@
+\section{Probe rounds and working memory}\label{app:probes}
+\subsection{How many probes can we submit at once?}\label{sec:rounds}
+
+Ask a binary subject model to write six bits. If we follow its answers,
+six probes suffice. If we must submit every question before seeing an
+answer, we may need all \(1+2+4+8+16+32=63\) prefixes. Where does
+the uncertainty go when we can afford only part of the tree?
+
+Fix the prompt. A subject specifies one next bit at each binary prefix
+of length below \(h\), including prefixes it would never visit. Allow
+every such table. Following its answers from the empty prefix gives a
+word \(y\) of length \(h\). A deterministic protocol may ask for at most
+\(q_i\) next bits in round \(i\). The questions in one round may depend
+on all earlier rounds. One probe reads one prefix, even if a single
+forward pass answers many probes.
+
+\paragraph{Uncertainty after the last round.}\phantomsection\label{prop:prefix}
+Put \(d=\max\{0,h-\sum_i\lfloor\log_2(q_i+1)\rfloor\}\).
+The smallest possible worst-case number of words consistent with the
+transcript is \(2^d\). Consequently the optimal worst-case error in
+predicting the point mass at \(y\) by a probability law \(Q\) is
+\[
+          \inf_{\text{protocol},\,Q}\ \max_{\text{subject}}
+             \bigl(1-Q(y\mid\text{transcript})\bigr)=1-2^{-d}.
+\]
+Here the loss is total variation. With unrestricted real predictions of
+the bits and maximum coordinate loss, \(\Eo\) is zero for \(d=0\)
+and \(1/2\) otherwise, optimizing also over protocols.
+
+\begin{proof}
+We use the path-search adversary of Gerbner and Keszegh
+\cite[Thm.~3]{gerbnerpath}. In round \(i\) ask for the next
+\(k=\lfloor\log_2(q_i+1)\rfloor\) levels below the known prefix,
+stopping at the horizon. These cost at most \(2^k-1\) probes and
+reveal the next \(k\) bits, or all that remain.
+
+Conversely, ignore repeated queries. At each new query answer toward
+a child with the fewest new queries in its subtree, breaking ties arbitrarily.
+If a consistent path meets \(j\) new queries, the subtree rooted at the first of them
+contains at least \(2^j-1\) new queries. Indeed, below the highest
+query each child must contain at least \(2^{j-1}-1\), by induction
+on the chosen child and the rule for choosing it. Thus every consistent
+path has at least \(d\) unanswered positions after all rounds.
+
+Fill the unanswered entries with independent fair bits. Each possible
+word now has probability at most \(2^{-d}\), so at least \(2^d\) words
+remain. Among \(m\) possible words some word gets mass at most \(1/m\),
+and the uniform law attains this bound. Two distinct words differ by
+one in some coordinate. Predicting \(1/2\) there and on all other
+unresolved bits attains the half-gap bound.
+\end{proof}
+
+For six bits, two rounds of three probes leave four possibilities in
+the worst case. A third round of three resolves them. The equal-budget
+threshold for exact recovery is the classical tree result
+\cite[Cor.~3.1]{gerbnerpath}. Counting the remaining words gives an
+error even below that threshold. The probability constraint matters.
+A coordinatewise midpoint need not be a probability law.
+
+\newpage
+\paragraph{Which histories matter?}
+A causal model can score a prescribed continuation in one pass.
+It still uses the preceding tokens at each position. Generating a
+continuation lets the subject choose which prefixes we visit.
+For stochastic subjects these are different observation protocols.
+Fix a common alphabet, horizon \(h\) and decoding rule. If the conditional
+next-token laws induced by the decoding rule differ by at most \(\epsilon\in[0,1]\) in total variation at
+every common reachable prefix, the laws of the words differ by at most
+\(1-(1-\epsilon)^h\). Indeed, while the prefixes agree, couple the
+next draws to agree with probability at least \(1-\epsilon\).
+A fixed panel by itself gives no such uniform hypothesis.
+
+\subsection{How many weights must coexist?}\label{sec:working}
+
+The parallel construction in Corollary~\ref{cor:parallel} uses a sum of widths. Evaluating the
+mixture needs only a running sum. For fixed component models
+\(f_i\) and proportions \(p_i(z)\) computed from a reading \(z\), set
+\[
+       s_0=0,\qquad s_i=s_{i-1}+p_i(z)f_i(x).
+\]
+After \(i\) steps the accumulator equals the first \(i\) terms of the
+mixture. The approximation error is unchanged. If each coefficient and
+component can be accessed separately, we need workspace for one such
+evaluation and the accumulator. The components still have to be stored
+or generated. Even the proportions may occupy a full vector if the
+chosen hypernetwork emits them jointly.
+
+The same distinction applies on both sides of the hypernetwork.
+Count words in fast memory, charging persistent state \(P\) separately
+from temporary workspace. Let \(A\) bound one live boundary state for
+the entire batch, including token positions and any surviving skip
+connections. Let \(M\) bound the largest local workspace, including
+live weights, temporary arrays and, for differentiation, local
+derivatives. All bounds below are sufficient schedules in exact
+arithmetic.
+
+\paragraph{Read a fixed panel.}
+For a chain of \(L\) blocks, load each block, advance every input in
+the panel, then release the block. Induction on the blocks gives the
+same readings in \(O(P+A+M)\) space, as in layerwise offloading
+\cite{zeroinference}. Each block is loaded once per sweep if the panel
+fits and the blocks have separate stored weights. A tied weight may
+be needed again. A new adaptive round may require another sweep.
+For example, take a chain of dense linear layers with \(N\) scalar
+weights in total, each used in just one layer. On a panel of \(B\)
+vectors, ordinary matrix multiplication uses \(BN\) scalar
+multiplications and at most \(BN\) additions. For fixed \(B\) this is
+linear work in \(N\) to read the panel. Generating the output weights is a separate cost.
+
+\paragraph{Differentiate through generated weights.}
+Suppose block \(\ell\) uses independently reproducible chunks
+\(W_{\ell c}=D_\phi(z,\ell,c)\). Assume differentiable maps, fixed
+parameters during replay and a scalar loss on the final state.
+Include trainable parameters, their gradients, optimizer state and the
+conditioning computation in \(P\). Include a regenerated block with
+its weight adjoints and one chunk's generator tape in \(M\).
+Save each block input on the forward sweep. In reverse, rebuild one
+block from its saved input, differentiate it against the incoming
+adjoint and pass the resulting input adjoint to its predecessor.
+For \(G_{\ell c}=\partial\mathcal L/\partial W_{\ell c}\) accumulate
+\[
+   \nabla_{(\phi,z)}\mathcal L
+      =\sum_{\ell,c}
+         J_{(\phi,z)}D_\phi(z,\ell,c)\Tp G_{\ell c}.
+\]
+Here \(\phi,z\) enter only through the chunks. If \(z\) comes from a
+trainable encoder, send the accumulated derivative in \(z\) through
+it once, adding contributions for any shared parameters.
+
+The chain rule gives the full gradient in \(O(P+M+LA)\) space.
+A chunk may be emitted three times, once on the forward sweep, once to
+rebuild the block and once to differentiate its generator. Splitting
+each interval in half and replaying to its midpoint when needed retains
+one boundary per recursion level. This gives \(O(P+M+A\log(1+L))\)
+space and \(O(L\log(1+L))\) block evaluations for comparable blocks
+\cite{revolve,chenreplay}. Chunked hypernetworks \cite{oswaldchunks}
+and regeneration of weight matrices during backpropagation
+\cite[Sec.~3.1]{bicameral} supply precedents. The schedule removes the
+need to hold all generated weights at once. None of \(P,A,M\) is
+guaranteed to stay fixed as the model grows.

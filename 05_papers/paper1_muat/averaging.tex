@@ -1,0 +1,99 @@
+\section{What an average can hide}\label{sec:mean}
+Theorem~\ref{thm:readings} changes the measurements. Here we keep
+only \(P\) and change how we judge the error.
+Every continuous generator with too few rows fails somewhere.
+How often must it fail? In three dimensions one row can be exact
+on 99 percent of the lines and still incur error one on another.
+The missing quantity is how quickly the generated weights can change.
+
+Take \(P=uu\Tp\) with \(u\) uniform on the unit sphere, \(\alpha=t=b=1\)
+and \(\eta=0\). Write \(H(P)=H(P,1)\). Keep the worst input within
+each task, then average over tasks. The loss is
+\[
+  \ell_H(P)=\sup_{\|x\|_2=1}\big|\|H(P)x\|_2^2-x\Tp Px\big|
+           =\|H(P)\Tp H(P)-P\|_{\op}.
+\]
+The equality follows from symmetry. The Lipschitz constant here controls
+the \emph{generated matrix}, with operator norm on both matrix spaces.
+
+For \(r\ge1\), let
+\[
+ m_r(L)=\inf\{\mathbb E_u\,\ell_H(uu\Tp):
+       H:\PP\to\R^{r\times n},\ \sup_P\|H(P)\|_{\op}\le1,\ \Lip(H)\le L\}.
+\]
+\begin{theorem}[Mean error at a fixed sensitivity]\label{thm:mean}
+For \(1\le r<n\) there are positive constants \(c_r,C_{n,r}\) such that
+for all \(L\ge4\),
+\[
+                  c_r L^{-r}\ \le\ m_r(L)\ \le\ C_{n,r}L^{-r}.
+\]
+For \(r\ge n\), \(m_r(L)=0\) for \(L\ge1\).
+\end{theorem}
+\begin{proof}
+\emph{Thicken the forced zero.}
+A single point has zero probability. A slope limit forces a whole
+neighborhood of that point to have large loss. To get the right
+exponent, restrict \(u\) to any great \(r\)-sphere.
+The odd map \(F(u)=H(uu\Tp)u\)
+vanishes at some \(v\) on that sphere. This use of spherical sections
+also underlies estimates for zero sets of odd maps \cite[Sec.~2]{waist}.
+Since \(\|uu\Tp-vv\Tp\|_{\op}\le 2\|u-v\|_2\), we have
+\(\|F(u)\|_2\le(2L+1)\|u-v\|_2\).
+On the cap of chordal radius \(\rho=1/(4L+2)\) about \(v\), testing
+\(x=u\) gives loss at least \(3/4\). The cap has normalized area at least
+a constant times \(\rho^r\), by integrating \(\sin^{r-1}\theta\)
+from \(0\) to \(\rho\). The bound holds on every such sphere.
+Rotate a fixed sphere uniformly, then sample uniformly on it. The
+resulting direction is uniform on \(S^{n-1}\) by rotation invariance.
+Averaging the bound proves the lower estimate.
+
+\emph{Make the failure region small.}
+Let \(A\) retain the first \(r\) coordinates. Since \(AP=(Au)u\Tp\),
+dividing by \(\|Au\|_2\) would give an exact factor wherever \(Au\ne0\).
+The problem is the division near zero. Stop the denominator at
+\(\tau=2/L\) and return
+\[
+                H_\tau(P)=\frac{AP}{\max\{\tau,\|AP\|_{\op}\}} .
+\]
+Write \(a_P=\max\{\tau,\|AP\|_{\op}\}\).
+Add and subtract \(AQ/a_P\). Since \(\|AQ\|_{\op}\le a_Q\), we get
+\[
+ \|H_\tau(P)-H_\tau(Q)\|_{\op}
+ \le \frac{\|A(P-Q)\|_{\op}+|a_P-a_Q|}{a_P}
+ \le \frac{2}{\tau}\|P-Q\|_{\op}.
+\]
+The norm cap holds by construction. Since
+\(\|AP\|_{\op}=\|Au\|_2\), the loss is precisely
+\((1-\|Au\|_2^2/\tau^2)_+\), where \(s_+=\max(s,0)\).
+For a uniform direction, \(\|Au\|_2^2\) has the
+\(\mathrm{Beta}(r/2,(n-r)/2)\) law, by normalizing a vector of independent
+standard Gaussians. Integrating its density up to \(\tau^2\le1/4\)
+gives probability at most \(C'_{n,r}\tau^r\).
+For \(r\ge n\) the padded identity choice \(H(P)=P\) suffices.
+\end{proof}
+
+\paragraph{A finite evaluation can miss every failure.}
+For \(n=3\) and \(r=1\), \(s=|u_1|\) is uniform on \([0,1]\).
+The explicit generator above fails only when \(s<\tau\).
+Its mean loss is \(\int_0^\tau(1-s^2/\tau^2)\,ds=2\tau/3\).
+With \(N\) independent test tasks, the probability that \emph{all}
+have zero error is \((1-\tau)^N\). At \(\tau=0.01\), even a hundred
+tasks have a \(0.99^{100}\approx37\%\) chance of missing every failure.
+One deliberate test with \(u_1=0\) attains the full error for this
+generator (Figure~\ref{fig:mean}). The optimal rate in
+Theorem~\ref{thm:mean} takes \(L\) large at fixed \(n,r\).
+Its upper constant can grow with \(n\).
+\input{mean-figure}
+
+\paragraph{How many random tests would reveal the error?}
+For this generator, detecting any positive loss is equivalent to
+sampling the band \(s<\tau\). To detect it with probability at least
+\(1-\delta\), for \(0<\tau,\delta<1\), we need exactly
+\[
+       N\ \ge\ \left\lceil\frac{\log\delta}{\log(1-\tau)}\right\rceil
+\]
+independent uniform tasks. At \(\tau=0.01\), 299 tasks suffice for
+95 percent detection and 298 do not. This counts opportunities to
+see \emph{some} loss. Even a sample that hits the band need not find
+the worst loss. To probe the peak deliberately we used knowledge
+of this particular generator.

@@ -2,7 +2,7 @@
 
 ## From function approximation to receiving weights
 
-Cybenko and Hornik, Stinchcombe, and White ask which functions a neural realization class can approximate. Chen and Chen treat continuous nonlinear operators whose inputs are themselves functions. DeepONet pairs samples of the input function with the point where the output is evaluated. Kovachki and colleagues study operators between function spaces, including approximation across discretizations. These works establish the operator-approximation setting before any question about synthesizing parameters occurs.
+Cybenko and Hornik, Stinchcombe, and White ask which functions a neural realization class can approximate. Chen and Chen treat continuous nonlinear operators whose inputs are themselves functions. DeepONet pairs samples of the input function with the point where the output is evaluated. Kovachki and colleagues study operators between function spaces, including approximation across discretizations. [HyperDeepONet, §3.3](https://arxiv.org/pdf/2312.15949) interprets these branch outputs as final-layer weights. See [weight synthesis](weight-synthesis.md) for what changes when a receiver requires a continuous factorization.
 
 For MUAT, specify the observation map, receiving architecture, admissible parameter set, and error measured **after realization**. A uniformly accurate scalar evaluator of the target operator need not supply a single admissible parameter vector that realizes its output at every point. Producing such a vector depends on the target family and the constructive hypotheses of the theorem. Conversely, composing a network-valued output with its realization supplies an evaluator. A continuous selection of receiving parameters requires its own argument.
 

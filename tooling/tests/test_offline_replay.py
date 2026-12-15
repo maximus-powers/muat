@@ -59,6 +59,73 @@ def test_profile_mixed_and_constant_targets():
         profile(y, pred * np.nan)
 
 
+@pytest.fixture
+def fidelity_tree(tmp_path):
+    manifest = Path(
+        "04_weight_editing/C_controlled_small_experiments/"
+        "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
+    )
+    (tmp_path / manifest).parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / manifest, tmp_path / manifest)
+    (tmp_path / TOOL).mkdir(parents=True)
+    summary = ROOT / TOOL / "consistent_fidelity_summary.json"
+    return tmp_path / TOOL / summary.name, json.loads(summary.read_bytes())
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Base",
+        "MeanAdapter",
+        "SameDomainSiblingProbeControl",
+        "ClosedFormProbeRidge",
+        "ProbeKLRefined",
+        "CrossDomainProbeControl",
+    ],
+)
+def test_replay_checks_each_fidelity_arm(tmp_path, fidelity_tree, name):
+    from tooling.prescale_readiness.replay import fidelity
+
+    path, data = fidelity_tree
+    group = data["decoding"]["domains"]["JSON"]
+    arm = group[name] if name == "CrossDomainProbeControl" else group["arms"][name]
+    arm["subjects"][0]["mean_cka"] -= 0.1
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=name):
+        fidelity(tmp_path, required=True)
+
+
+@pytest.mark.parametrize(
+    "change", ["missing", "wrong_domain", "renamed", "unbalanced", "missing_metric"]
+)
+def test_replay_checks_fidelity_design(tmp_path, fidelity_tree, change):
+    from tooling.prescale_readiness.replay import fidelity
+
+    path, data = fidelity_tree
+    dec = data["decoding"]
+    cross = "CrossDomainProbeControl"
+    science = dec["domains"]["Science"][cross]
+    if change == "missing":
+        del dec[cross]
+    elif change == "wrong_domain":
+        science["probe_domain"] = "Python"
+    elif change == "renamed":
+        for panel in [dec, *dec["domains"].values()]:
+            panel["arms"]["unknown"] = panel["arms"].pop(
+                "SameDomainSiblingProbeControl"
+            )
+    elif change == "missing_metric":
+        del dec[cross]["forward_kl"]
+        for group in dec["domains"].values():
+            for row in group[cross]["subjects"]:
+                del row["forward_kl"]
+    else:
+        dec["domains"]["SQL"][cross]["subjects"].append(science["subjects"].pop())
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="fidelity|CrossDomainProbeControl"):
+        fidelity(tmp_path, required=True)
+
+
 def test_replay_without_checkout_or_local_state(tmp_path):
     # Copy only the study trees, their packages and the CLI. A fresh interpreter
     # cannot reuse a module imported by another study in this pytest session.
