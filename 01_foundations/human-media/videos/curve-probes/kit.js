@@ -110,7 +110,7 @@ function paint(picture) {
     const cols = layers.map((n, i) => Array.from({ length: n }, (_, j) =>
       [x + rx * (2 * i / (layers.length - 1) - 1), y + (n === 1 ? 0 : ry * (2 * j / (n - 1) - 1))]));
     d.fade(0.74, () => cols.slice(1).forEach((col, i) => col.forEach((b) => cols[i].forEach((a) => d.line(...a, ...b, c, max(1.7, r * 0.32))))));
-    for (const col of cols) for (const a of col) d.dot(...a, r, C.bg, c, max(2.3, r * 0.32));
+    for (const col of cols) for (const [cx, cy] of col) d.dot(cx, cy, r, C.bg, c, max(2.3, r * 0.32));
   };
   /* A graph of y = f(x) for x in [x0, x1], drawn up to `progress`. `at` maps (x, y) to the canvas. */
   d.plot = (f, x0, x1, at, c = C.blue, w = 5, dash = "", progress = 1, n = 90) => {

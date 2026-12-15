@@ -130,7 +130,11 @@ function reads(d, s) {
   const told = s.on(2, "the way it told a hidden curve", 0.6);
   const pair = (vals, write) => "( " + vals.map(write).join(" ,  ") + " )";
   d.text(640, 70, "two subject models, the same function", 30, C.blue, "i");
-  [[110, 1, "a hidden curve"], [730, -1, "its upside-down copy"]].forEach(([left, way, name]) => {
+  const panels = [
+    { left: 110, way: 1, name: "a hidden curve" },
+    { left: 730, way: -1, name: "its upside-down copy" },
+  ];
+  panels.forEach(({ left, way, name }) => {
     const H = V.wavePanel(left, 140, 440, 160, -1.15, 1.15), O = V.wavePanel(left, 384, 440, 116), x = left + 220;
     V.axis(d, H, { ticks: V.DEGREES, labels: false, levels: [[1, "+1"], [0, "0"], [-1, "−1"]] });
     V.axis(d, O, { ticks: V.DEGREES, levels: [[1, "1"], [0, "0"]] });
