@@ -138,7 +138,7 @@ function drawIntro(cue, progress, g, edit=false) {
   if (k===6) {
     heading("From observations to weights");
     title("A Meta Universal Approximation Theorem");
-    middle(640,218,"One continuous hypernetwork for a family of subject models",30,ink,700);
+    middle(640,218,"Can I generate weights from behavior alone?",30,ink,700);
     const left=[.8,.45,.6], right=[.4,.9,.25];
     const probes=show(6,.23,.16), copy=show(6,.38,.14);
     left.forEach((a,i)=>{
@@ -151,9 +151,7 @@ function drawIntro(cue, progress, g, edit=false) {
         point(x+143,467-188*right[i],gold);
       });
     });
-    const change=show(6,.55,.08);
-    group(1-change,()=>note("When are observations the only limit on accuracy?",gold));
-    group(change,()=>note("Can the output model force an error even with perfect information?",gold));
+    note("The subject and output models can have different architectures.",gold);
     return;
   }
   // Figure 1. The direct and probe routes share endpoints in both rows.
@@ -451,7 +449,7 @@ function drawIntro(cue, progress, g, edit=false) {
     arrow(517,475,702,475,dim,3);
     label(764,422,"Generated final layer",green);
     eq(764,491,"x  ↦  W ϕ(x)",ink,37);
-    middle(640,560,"Compact task space · continuous targets · dense feature span and hypernetwork class",22,dim);
+    middle(640,560,"Compact tasks · continuous readings and targets · dense feature span and hypernetwork class",22,dim);
   });
   note("One hypernetwork can then achieve error below ε across the family.",green);
 }

@@ -295,7 +295,7 @@ const film = (() => {
           ? "Project onto the orange arrow, then square."
           : k === 5
             ? "Direction reverses. Squared response stays fixed."
-            : "We know P exactly. Can we continuously choose a vector?",
+            : "I know P exactly. Can I continuously choose a vector?",
         gold,
       );
       return;
@@ -570,20 +570,24 @@ const film = (() => {
       return;
     }
     if (k === 6 || k === 7) {
-      title("The Meta Universal Approximation Theorem");
-      label(90, 212, "For every finite list and every positive tolerance", gold);
-      text(90, 268, "One architecture approximates every blend with continuous weights.", 34, ink, "start", 700);
-      group(k === 7 ? ease(p * 4) : 0.17, () => {
+      title("A Meta Universal Approximation Theorem");
+      label(90, 212, "Compact task space with continuous readings and targets", green);
+      text(90, 268, "Can continuous weight generation match the infimum for free prediction?", 31, ink, "start", 700);
+      if (k === 6) {
+        group(ease((p - 0.28) * 3), () => {
+          eq(640, 408, "selection  ≥  observation", blue, 44, "middle");
+          text(640, 488, "When can I close the gap?", 32, ink, "middle");
+        });
+        note("I compare the best possible worst-case errors across all such problems.");
+        return;
+      }
+      group(ease(p * 4), () => {
         eq(640, 354, "⇕", blue, 62, "middle");
-        label(90, 430, "For every compact problem with continuous readings and targets", green);
-        text(90, 486, "Continuous weight generation has the same infimum as free prediction.", 31, ink, "start", 700);
+        label(90, 430, "For every finite list and every positive tolerance", gold);
+        text(90, 486, "One architecture approximates every blend with continuous weights.", 33, ink, "start", 700);
         eq(640, 558, "selection  =  observation", green, 32, "middle");
       });
-      note(
-        k === 6
-          ? "The architecture may change with the list and tolerance."
-          : "Compare infima. Neural hypernetworks need to approximate the continuous maps.",
-      );
+      note("For neural hypernetworks, I also need to approximate the continuous weight maps.");
       return;
     }
     if (k <= 12) {
@@ -677,7 +681,224 @@ const film = (() => {
           : "An error below ½ would require a continuous choice all the way around.",
     );
   }
+  // Each round asks about every possible continuation shorter than depth.
+  // Only the answers from previous rounds may determine the next base.
+  function prefixQueries(bits, depth) {
+    if (!Number.isInteger(depth) || depth < 1) throw new RangeError("Expected a positive round depth");
+    const rounds = [];
+    for (let i = 0; i < bits.length; i += depth) {
+      let level = [bits.slice(0, i)];
+      const queries = [];
+      for (let j = 0; j < min(depth, bits.length - i); j++) {
+        queries.push(...level);
+        level = level.flatMap(q => [q + "0", q + "1"]);
+      }
+      rounds.push(queries);
+    }
+    return rounds;
+  }
+
+  function probeTree() {
+    const bits = "101101";
+    const path = prefixQueries(bits, 1).flat();
+    const panel = prefixQueries(bits, 6).flat();
+    const pairs = prefixQueries(bits, 2);
+    if (k === 18) {
+      title("How many answers? How many rounds?");
+      label(98, 227, "Schedule", dim);
+      label(711, 227, "Prefix answers", gold, "middle");
+      label(1059, 227, "Rounds", blue, "middle");
+      const rows = [
+        ["Follow each answer", path.length, path.length],
+        ["Plan the entire panel", panel.length, 1],
+        ["Plan two bits at a time", pairs.flat().length, pairs.length],
+      ];
+      rows.forEach(([name, answers, rounds], i) => {
+        const y = 298 + i * 112;
+        text(98, y, name, 32, ink, "start", 700);
+        eq(711, y, answers, gold, 39, "middle");
+        group(ease((p - 0.16) * 5), () => {
+          eq(1059, y, rounds, blue, 39, "middle");
+          for (let j = 0; j < rounds; j++) {
+            const x = 1059 + 26 * (j - (rounds - 1) / 2);
+            dot(x, y + 24, 7, blue, j < 6 * p ? blue : bg);
+          }
+        });
+        if (i < 2) line(90, y + 55, 1190, y + 55);
+      });
+      note("A pass can score many known prefixes. A new answer can change the next batch.");
+      return;
+    }
+    const fixed = k === 16 && p >= 0.46;
+    title(k === 15 ? "One next bit for every prefix"
+      : k === 17 ? "Two bits in each round"
+      : fixed ? "What if I must plan every probe in advance?" : "I can follow a single path");
+    const xy = q => [65 + 768 * ((parseInt(q || "0", 2) + 0.5) / 2 ** q.length), 222 + 62 * q.length];
+    const visible = q => k === 15 ? ease((p - q.length * 0.105) * 7) : 1;
+    const round = q => pairs.findIndex(batch => batch.includes(q));
+    const selected = q => {
+      if (k === 15) return 0;
+      if (k === 17) return round(q) < 0 ? 0 : ease((p - round(q) * 0.29) * 6);
+      return path.includes(q) ? ease((p - q.length * 0.064) * 10)
+        : ease((p - 0.46 - 0.063 * q.length) * 8);
+    };
+    const tint = q => k === 17 ? color[round(q)] : path.includes(q) ? blue : gold;
+    // Six levels store answers to prefixes of length 0 through 5. The
+    // sixth answer is a bit in the table, never a seventh query below it.
+    for (const q of panel.slice(1)) {
+      const a = xy(q.slice(0, -1)), b = xy(q);
+      group(visible(q), () => seg(a, b, grid, 2));
+      if (path.includes(q) || (k === 17 && round(q) >= 0))
+        group(selected(q), () => seg(a, b, tint(q), 4));
+    }
+    for (const q of panel) {
+      const point = xy(q);
+      group(visible(q), () => dot(...point, 6, dim, bg));
+      if (selected(q)) group(selected(q), () => dot(...point, 8, bg, tint(q)));
+    }
+    for (const bit of ["0", "1"]) {
+      const [x, y] = pointOn(xy(""), xy(bit), 0.55);
+      group(visible(bit), () => eq(x, y - 12, bit, dim, 21, "middle"));
+    }
+    line(860, 186, 860, 564);
+    label(953, 193, "Prefix", dim, "middle");
+    label(1136, 193, "Next bit", dim, "middle");
+    path.forEach((q, i) => {
+      const y = xy(q)[1] + 9;
+      group(visible(q), () => {
+        const c = k === 17 ? color[Math.floor(i / 2)] : blue;
+        eq(953, y, q || "∅", dim, 24, "middle");
+        arrow(1024, y - 9, 1069, y - 9, grid, 2.5);
+        group(k === 15 ? ease((p - 0.21 - i * 0.112) * 10) : selected(q), () =>
+          eq(1136, y, bits[i], c, 28, "middle"));
+      });
+    });
+    if (k === 17) {
+      pairs.forEach((batch, i) => group(selected(batch[0]), () => {
+        const x = 190 + 254 * i;
+        text(x, 574, "Round " + (i + 1) + " · " + batch.length + " probes", 22, color[i], "middle", 700);
+      }));
+    } else {
+      text(449, 574, k === 15 ? "A dot represents one possible question."
+        : fixed ? "1 + 2 + 4 + 8 + 16 + 32 = 63" : "Each answer selects the next prefix.", 24, dim, "middle");
+    }
+    note(k === 15 ? "Starting with the empty prefix, I want the next six bits."
+      : k === 17 ? "I ask at the current prefix and both of its children. Three rounds cost 9 probes."
+      : fixed ? "Any omitted prefix could be on the path. I need 63 answers in the worst case."
+      : "I ask only at the six prefixes on my path.", k === 17 || fixed ? gold : blue);
+  }
+
+  function streaming() {
+    if (k === 19) {
+      title("One block at a time for a fixed panel");
+      label(116, 213, "Probes", blue, "middle");
+      label(1148, 213, "Answers", green, "middle");
+      const progress = 3 * ease((p - 0.06) / 0.86);
+      const active = min(2, Math.floor(progress));
+      const step = progress - active;
+      const centers = [316, 632, 948];
+      centers.forEach((x, i) => {
+        const loaded = i === active && step < 0.94;
+        label(x, 213, "Block " + (i + 1), loaded ? gold : dim, "middle");
+        rect(x - 80, 237, 160, 260, loaded ? gold : grid, 12, loaded ? 0.16 : 0.26);
+        if (loaded) rect(x - 80, 237, 160, 5, gold, 2);
+        text(x, 543, loaded ? "In memory" : i < progress ? "Released" : "Waiting", 23,
+          loaded ? gold : dim, "middle", 700);
+      });
+      const stops = [116, 474, 790, 1148];
+      const cursor = mix(stops[active], stops[active + 1], ease((step - 0.1) / 0.79));
+      for (let i = 0; i < 4; i++) {
+        const y = 278 + 59 * i;
+        line(116, y, 1148, y, grid, 2);
+        line(116, y, cursor, y, blue, 3);
+        dot(116, y, 7, blue);
+        dot(1148, y, 7, green, bg);
+        dot(cursor, y, 9, bg, progress === 3 ? green : gold);
+      }
+      note("I keep the panel’s activations and release each block after the last probe passes.");
+      return;
+    }
+    if (k === 20) {
+      title("I add one weighted output at a time");
+      const values = [2, 4, 6], shares = [0.2, 0.3, 0.5];
+      label(95, 216, "At one input", dim);
+      label(472, 216, "Share × output", dim, "middle");
+      label(1002, 216, "Running sum", green, "middle");
+      let total = 0;
+      shares.forEach((share, i) => {
+        const y = 291 + 110 * i, term = share * values[i];
+        const a = ease((p - 0.04 - 0.27 * i) / 0.2);
+        total += term;
+        group(0.26 + 0.74 * a, () => {
+          eq(93, y, "ABC"[i] + "(x) = " + values[i], color[i], 30);
+          eq(472, y, num(share) + " × " + values[i] + " = " + num(term), ink, 28, "middle");
+        });
+        arrow(661, y - 10, 820, y - 10, grid, 3);
+        group(a, () => {
+          dot(mix(661, 820, a), y - 10, 7, color[i]);
+          eq(1002, y, num(total - term) + " + " + num(term) + " = " + num(total), green, 28, "middle");
+        });
+        if (i < 2) line(90, y + 47, 1190, y + 47);
+      });
+      note("When I can read the terms separately, I add each weighted output and release it.");
+      return;
+    }
+
+    const trade = k === 22;
+    title(trade ? "What still has to fit in memory?" : "Regenerate each block on the way back");
+    const forward = trade ? 3 : 3 * ease(p / 0.42);
+    const reverse = trade ? 0 : 3 * ease((p - 0.45) / 0.43);
+    const recompute = trade ? ease((p - 0.58) / 0.25) : 0;
+    const x = i => 115 + 350 * i;
+    const y = 316;
+    for (let i = 0; i < 3; i++) {
+      const cx = x(i) + 175;
+      const replay = reverse > 0 && reverse < 3 && 2 - Math.floor(reverse) === i;
+      const live = replay || (forward < 3 && Math.floor(forward) === i) || (i === 0 && recompute > 0);
+      const c = live ? gold : dim;
+      rect(cx - 78, y - 37, 156, 74, live ? "#493e28" : "#1c2b3b", 9);
+      text(cx, y + 9, "Block " + (i + 1), 26, c, "middle", 700);
+      arrow(x(i) + 37, y, cx - 88, y, c, 2.5);
+      arrow(cx + 88, y, x(i + 1) - 37, y, c, 2.5);
+      if (!trade) {
+        const a = ease(reverse - (2 - i));
+        group(a, () => arrow(x(i + 1) - 27, 417, x(i) + 27, 417, green, 3));
+        if (replay) {
+          label(cx, 391, "Replay weights", gold, "middle");
+          dot(mix(x(i + 1) - 27, x(i) + 27, a), 417, 7, green);
+        }
+      }
+    }
+    for (let i = 0; i <= 3; i++) {
+      const skip = trade && i === 1 && recompute > 0;
+      const c = skip ? orange : i === 3 ? green : blue;
+      group(i ? 0.2 + 0.8 * ease(forward - i + 1) : 1, () => {
+        dot(x(i), y, 31, c, bg, 2.5);
+        eq(x(i), y + 9, "h" + "₀₁₂₃"[i], c, 26, "middle");
+        label(x(i), 247, i === 3 ? "Output" : skip ? "Recompute" : "Save", c, "middle");
+      });
+    }
+    if (trade) {
+      if (recompute > 0 && recompute < 1)
+        dot(mix(x(0) + 32, x(1) - 32, recompute), y + 57, 7, orange);
+      line(85, 405, 1195, 405);
+      ["Training state", "Saved activations", "Largest local step"].forEach((s, i) => {
+        const cx = 240 + 400 * i;
+        text(cx, 478, s, 28, color[i], "middle", 700);
+        text(cx, 526, ["Parameters and optimizer", "Inputs kept for replay", "One block and its gradient"][i],
+          22, dim, "middle");
+      });
+      note("If I skip saving h₁, I run the first block again from h₀.", orange);
+    } else {
+      text(640, 489, reverse > 0 ? "Backward pass · replay from each saved input"
+        : "Forward pass · save the input to each block", 29, reverse > 0 ? green : blue, "middle", 700);
+      text(640, 548, "Same inputs, parameters, operations and random choices", 25, dim, "middle");
+      note("Deterministic replay gives the same gradient as keeping every block.", green);
+    }
+  }
+
   function sizing() {
+    if (k >= 15) return k <= 18 ? probeTree() : streaming();
     if (k <= 7) {
       title(
         k === 1
@@ -1428,7 +1649,189 @@ const film = (() => {
         : "Proposition 1    ·    g = max(0, measured distance − twice the noise bound)",
     );
   }
+  // The three hinges have fixed knots at 0, 1 and 2. Positive rescaling
+  // changes their parameters while preserving the entire subject curve.
+  function fingerprintModel(a, b, scale, edit, tail, recover) {
+    const factors = [scale, 1 / scale, scale];
+    const raw = [a, b - 2 * a, a - 2 * b + tail].map((v, i) => {
+      const r = factors[i];
+      return [r, -i * r, v / r];
+    });
+    const F = x => raw.reduce((y, [r, bias, v]) => y + v * max(0, r * x + bias), 0);
+    const A = F(1), B = F(2), C = recover * F(3);
+    const D = mix(B, B > 0.55 ? 0.2 : 0.9, edit);
+    const W = [A, D - 2 * A, A - 2 * D + C];
+    const G = x => W.reduce((y, v, i) => y + v * max(0, x - i), 0);
+    return { raw, F, A, B, C, D, W, G };
+  }
+
+  function fingerprint() {
+    const phase = (cue, start, duration) => ease((k - cue + p - start) / duration);
+    const scale = 1 + phase(14, 0.12, 0.57);
+    const edit = phase(15, 0.06, 0.4) - phase(16, 0, 0.22);
+    const tail = 0.7 * phase(16, 0.24, 0.38);
+    const recover = phase(17, 0.29, 0.39);
+    const { raw, F, A, B, C, D, W, G } = fingerprintModel(0.8, 0.3, scale, edit, tail, recover);
+    const vec = values => "(" + values.map(num).join(", ") + ")";
+    const headings = [
+      "Nine parameters in a subject model",
+      "Two readings locate one point",
+      "A plane of output weights",
+      "Different weights, the same function",
+      "Edit the second coordinate",
+      "What do the two probes miss?",
+      "A third reading lifts the weights off the plane",
+      "Why did two readings work?",
+    ];
+    text(66, 114, headings[k - 11], 43, ink, "start", 400, serif);
+    const readA = phase(12, 0.05, 0.16), readB = phase(12, 0.26, 0.18);
+    const third = phase(17, 0.02, 0.17), generated = phase(13, 0.09, 0.28);
+    line(470, 149, 470, 398);
+    line(781, 149, 781, 398);
+    label(263, 163, "Subject model", blue, "middle");
+    label(625, 163, "Fingerprint", blue, "middle");
+    label(1000, 163, "Generated weights", gold, "middle");
+
+    // Put the incoming and outgoing coefficients on their own edges.
+    // The signed number inside each ReLU is the bias.
+    const weight = n => num(n).replace(/\.?0+$/, "");
+    raw.forEach(([r, bias, v], i) => {
+      const y = 277 + (i - 1) * 69;
+      line(89, 277, 199, y, blue, 1.5 + r);
+      line(327, y, 437, 277, blue, 1.5 + abs(v), v < 0 ? "6 5" : "");
+      rect(199, y - 21, 128, 42, "#1c2b3b", 8);
+      text(263, y + 7, "ReLU(· " + (bias ? "− " : "+ ") + weight(abs(bias)) + ")", 19, ink, "middle");
+      if (k === 11) {
+        const pulse = ease((p - 0.1 * i) * 2.3);
+        const point = pulse < 0.5
+          ? pointOn([89, 277], [199, y], pulse * 2)
+          : pointOn([327, y], [437, 277], 2 * pulse - 1);
+        if (pulse > 0 && pulse < 1) dot(...point, 5, gold);
+      }
+      const baseline = i === 0 ? 214 : i === 1 ? 284 : 353;
+      for (const [x, value] of [[146, r], [380, v]]) {
+        if (i === 1) rect(x - 29, baseline - 19, 58, 25, bg, 3);
+        text(x, baseline, weight(value), 21, ink, "middle", 700);
+      }
+    });
+    for (const [x, symbol] of [[89, "x"], [437, "Σ"]]) {
+      dot(x, 277, 21, blue, bg, 2.5);
+      eq(x, 285, symbol, ink, 24, "middle");
+    }
+    text(263, 400, "Input weight   ·   Bias   ·   Output weight", 20, dim, "middle");
+
+    const Z = (a, b) => [548 + 154 * a, 349 - 154 * b];
+    // Project in the basis v₁, v₂, v₃. Keep the unit square and its
+    // image fixed as the copy, edit and recovery move through them.
+    const P = (a, b, c = 0) => [1000 + 157 * (a - b), 351 - 53 * a - 68 * b - 125 * c];
+    const corners = [P(0, 0), P(1, 0), P(1, 1), P(0, 1), P(0, 0)];
+    group(0.14, () => curve(i => corners[i], 0, 4, gold, 1, 4, gold));
+    for (let i = 0; i <= 5; i++) {
+      const q = i / 5;
+      seg(Z(q, 0), Z(q, 1), i ? grid : dim, 1.5);
+      seg(Z(0, q), Z(1, q), i ? grid : dim, 1.5);
+      seg(P(q, 0), P(q, 1), i % 5 ? grid : gold, 1.5);
+      seg(P(0, q), P(1, q), i % 5 ? grid : gold, 1.5);
+    }
+    text(532, 356, "0", 18, dim, "end");
+    text(532, 202, "1", 18, dim, "end");
+    text(702, 371, "1", 18, dim, "middle");
+    text(625, 371, "f(1)", 19, ink, "middle");
+    text(517, 277, "f(2)", 19, ink, "middle");
+    text(824, 287, "b", 22, gold, "middle");
+    text(1176, 304, "a", 22, gold, "middle");
+    text(1000, 373, "0", 18, dim, "middle");
+    group(readA, () => seg(Z(A, 0), Z(A, B), blue, 2.5, "4 4"));
+    group(readB, () => {
+      seg(Z(0, B), Z(A, B), blue, 2.5, "4 4");
+      dot(...Z(A, B), 8, bg, blue);
+      eq(625, 401, vec(third ? [A, B, F(3)] : [A, B]), blue, 22, "middle");
+    });
+    if (edit > 0) {
+      seg(Z(A, B), Z(A, D), gold, 2.5, "5 4");
+      dot(...Z(A, D), 7, bg, gold);
+    }
+    group(generated, () => {
+      const a = A * phase(13, 0.16, 0.32), b = D * phase(13, 0.48, 0.3);
+      seg(P(0, b), P(a, b), gold, 2.5, "5 4");
+      seg(P(a, 0), P(a, b), gold, 2.5, "5 4");
+      if (edit > 0) {
+        dot(...P(A, B), 6, bg, blue);
+        seg(P(A, B), P(A, D), blue, 2.5, "4 4");
+      }
+      if (C > 0) {
+        dot(...P(A, D), 6, gold, bg);
+        seg(P(A, D), P(A, D, C), gold, 3, "5 5");
+        group(recover, () => text(P(A, D)[0] + 18, P(A, D, C)[1] + 6, "c", 23, gold));
+      }
+      dot(...P(a, b, C), 9, bg, gold);
+      group(phase(13, 0.72, 0.14), () => eq(1000, 401, vec(W), gold, 23, "middle"));
+    });
+
+    line(67, 417, 1213, 417);
+    const X = x => 124 + 242 * x, Y = y => 561 - 112 * y;
+    for (const h of [0, 0.5, 1]) {
+      line(X(0), Y(h), X(3), Y(h), grid, 1.5);
+      text(106, Y(h) + 6, h, 18, dim, "end");
+    }
+    for (const x of [0, 1, 2, 3]) {
+      line(X(x), Y(0), X(x), Y(1), grid, 1.5);
+      text(X(x), 587, x, 19, dim, "middle");
+      if (x) {
+        line(X(x - 1), Y(F(x - 1)), X(x), Y(F(x)), blue, 6);
+        group(phase(13, 0.74, 0.16), () =>
+          line(X(x - 1), Y(G(x - 1)), X(x), Y(G(x)), gold, 3.5, "11 9"));
+      }
+    }
+    text(876, 587, "x", 20, dim);
+    for (const [x, opacity] of [[1, readA], [2, readB], [3, third]]) {
+      group(opacity, () => {
+        line(X(x), Y(F(x)), X(x), Y(0), dim, 1.5, "3 5");
+        dot(X(x), Y(F(x)), 7, bg, blue);
+        const baseline = Y(F(x)) + (x === 2 ? 26 : -16);
+        rect(X(x) - 50, baseline - 17, 100, 21, bg, 2);
+        text(X(x), baseline, "f(" + x + ") = " + num(F(x)), 20, ink, "middle", 700);
+      });
+    }
+    if (edit > 0) {
+      dot(X(2), Y(D), 7, bg, gold);
+      group(edit, () => {
+        rect(X(2) - 50, Y(D) - 31, 100, 22, bg, 2);
+        text(X(2), Y(D) - 13, "g(2) = " + num(D), 20, gold, "middle", 700);
+      });
+    }
+    if (tail > 0 && !third) {
+      line(X(3), Y(F(3)), X(3), Y(0), orange, 2.5, "4 4");
+      rect(X(3) - 50, Y(F(3)) - 31, 100, 22, bg, 2);
+      text(X(3), Y(F(3)) - 13, "Δ = " + num(tail), 21, orange, "middle", 700);
+    }
+    line(931, 462, 993, 462, blue, 5);
+    text(1011, 470, "Subject model", 24, blue, "start", 700);
+    group(phase(13, 0.74, 0.16), () => {
+      line(931, 505, 993, 505, gold, 4, "10 8");
+      text(1011, 513, "Output model", 24, gold, "start", 700);
+      const gap = max(...[0, 1, 2, 3].map(x => abs(F(x) - G(x))));
+      text(931, 565, (edit ? "Largest edit   " : "Max error   ") + num(gap), 25, gap > 0.005 ? orange : green);
+    });
+
+    if (k === 11) note("Each unit adds a bias before the ReLU. I sum the three weighted outputs.");
+    else if (k === 12) note("I plot a = f(1) horizontally and b = f(2) vertically.", blue);
+    else if (k === 14) note("I scale the units by 2, ½ and 2. I divide their output weights by the same factors.");
+    else if (k === 15) note("I keep a = 0.80 and change b to 0.90. The curves still agree on [0, 1].", gold);
+    else if (k === 16) note("I add 0.70 ReLU(x − 2) to the subject. Both readings stay fixed.", orange);
+    else {
+      line(67, 602, 1213, 602);
+      eq(640, 639, k === 13
+        ? "W = a v₁ + b v₂  v₁ = (1, −2, 1)  v₂ = (0, 1, −2)"
+        : "W = a v₁ + b v₂ + c v₃  c = f(3) = 0.70  v₃ = (0, 0, 1)", gold, 25, "middle");
+      text(640, 680, k === 18
+        ? "I chose the directions by hand. A learned decoder has to discover the structure."
+        : "Fixed output features     ReLU(x)     ·     ReLU(x − 1)     ·     ReLU(x − 2)", 24, ink, "middle", 700);
+    }
+  }
+
   function affine() {
+    if (k >= 11) return fingerprint();
     if (k <= 4) {
       title(
         k === 1 ? "Freeze the features. Generate the last layer." : "Blend good choices where they overlap",
@@ -1774,7 +2177,7 @@ const film = (() => {
       note("Same observation. One more square.", green);
       return;
     }
-    title("Before you train a larger hypernetwork");
+    title("Before I train a hypernetwork");
     const tests = [
       "Can one answer serve both tasks?",
       "Can the output model express it?",
@@ -1790,7 +2193,7 @@ const film = (() => {
     }
     note(
       k === 1
-        ? "Start with the pair that puts the most pressure on your measurements."
+        ? "I look for two tasks with identical readings."
         : "Change the probes, the output model or the weight coordinates to address the failure.",
     );
   }
@@ -1822,6 +2225,6 @@ const film = (() => {
     chapters[chapter - 1]();
     return svg + "</svg>";
   }
-  return { draw };
+  return { draw, fingerprintModel, prefixQueries };
 })();
 if (typeof module !== "undefined") module.exports = film;

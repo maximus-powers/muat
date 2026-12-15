@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From nine weights to two readings · MUAT</title>
+<style>
+:root{color-scheme:dark;--foreground:#f8f4e9;--muted-foreground:#b1c1cd;--background:#0d151f;--primary:#ffda74;--primary-foreground:#0d151f;--border:#435769;--secondary:#233748;--radius:8px;--font-sans:Lato,system-ui,sans-serif;--font-mono:ui-monospace,monospace;--chart-1:#82c5ff;--chart-2:#ffda74;--chart-4:#ffac75}
+body{background:var(--background);color:var(--foreground);font:16px/1.4 var(--font-sans);max-width:800px;margin:0 auto;padding:18px}
+h1{font:500 26px/1.2 Georgia,serif;margin:0 0 12px}summary{cursor:pointer;color:var(--chart-1)}summary:focus-visible{outline:2px solid var(--primary)}
+#muatLab .tag,#muatLab .mini{font-size:14px}
+#muatLab .controls label,#muatLab .legend{font-size:14px}
+#muatLab #muatNote{font-size:16px}
+</style></head><body>
+<h1>From nine weights to two readings</h1>
+<style>
+#muatLab{--ink:var(--foreground);--dim:var(--muted-foreground);--grid:color-mix(in srgb,var(--foreground) 15%,transparent);--sub:var(--chart-1);--out:var(--chart-2);--warn:var(--chart-4);--base:var(--background);font-variant-numeric:tabular-nums}
+#muatLab *{box-sizing:border-box}
+#muatLab .bar,#muatLab .row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#muatLab button{font:inherit;color:var(--foreground);background:transparent;border:1px solid var(--border);padding:7px 10px;border-radius:var(--radius);cursor:pointer}
+#muatLab button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+#muatLab button:hover:not([aria-pressed=true]){background:var(--secondary)}
+#muatLab .bar{margin-bottom:14px;gap:5px}
+#muatLab .bar button{flex:auto}
+#muatLab .mini{color:var(--dim);font-size:12px}
+#muatLab .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#muatLab .hdr b,#muatLab .bar button{font-weight:500}
+#muatLab .stage{display:grid;grid-template-columns:1.18fr .84fr 1.02fr;gap:16px;align-items:start}
+#muatLab .stage>div{min-width:0;position:relative}
+#muatLab .stage>div:nth-child(n+2):before{content:"";height:75%;position:absolute;top:12%;left:-8px;width:1px;background:var(--grid)}
+#muatLab svg{display:block;overflow:visible;width:100%;font-family:var(--font-sans);font-size:12px}
+#muatLab .drawing{height:155px}
+#muatLab .caption{font-family:var(--font-mono);font-size:12px;line-height:1.45;text-align:center;min-height:20px}
+#muatLab .subhead{font-weight:500;text-align:center}
+#muatLab .tag{text-align:center;color:var(--dim);font-size:12px;margin-top:2px}
+#muatLab .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px;font-size:13px}
+#muatLab .key{display:inline-block;vertical-align:middle;width:23px;border-bottom:3px solid var(--sub);margin-right:6px}
+#muatLab .key.dash{border-bottom:3px dashed var(--out)}
+#muatLab .controls{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:9px}
+#muatLab input[type=range]{display:block;width:100%;accent-color:var(--foreground);margin:0;height:24px}
+#muatLab output{font-family:var(--font-mono)}
+#muatLab .controls label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px}
+#muatLab .rule{margin:14px 0 12px;height:1px;background:var(--grid)}
+#muatLab #muatNote{min-height:2.7em;font-size:14px;margin:10px 0 0}
+#muatLab #muatPlot{height:176px;touch-action:pan-y}
+#muatLab #muatDiagram text,#muatLab #muatPlot text{font-variant-numeric:tabular-nums}
+@media(max-width:580px){#muatLab .stage{grid-template-columns:1fr 1fr;row-gap:14px}#muatLab .stage>div:first-child{grid-column:span 2}#muatLab .stage>div:nth-child(2):before{display:none}#muatLab .stage>div:first-child svg{height:136px}#muatLab .controls{gap:12px}#muatLab #muatNote{min-height:4em}#muatLab .bar button{padding:7px 9px}#muatLab .caption{font-size:11.5px}}
+@media(pointer:coarse){#muatLab button{min-height:44px}#muatLab input[type=range]{height:40px}}
+</style>
+<div id="muatLab">
+<div class="bar" aria-label="Experiment" role="group">
+<button type="button" id="muatPlay">▷ Play</button>
+<button type="button" aria-pressed="true" data-step="0">Copy</button>
+<button type="button" aria-pressed="false" data-step="1">Rescale</button>
+<button type="button" aria-pressed="false" data-step="2">Edit</button>
+<button type="button" aria-pressed="false" data-step="3">Miss a change</button>
+<button type="button" aria-pressed="false" data-step="4">Add a probe</button>
+</div>
+<div class="stage" id="muatDiagram">
+<div><div class="subhead">Subject model</div><div class="tag">3 ReLU units · 9 parameters</div>
+<svg id="muatNet" class="drawing" role="img" aria-label="Input, three rectified linear units with explicit weights and biases, and a weighted sum."></svg>
+<div class="caption" id="muatParams"></div></div>
+<div><div class="subhead">Fingerprint</div><div class="tag" id="muatTag">2 probe responses</div>
+<svg id="muatCode" class="drawing" role="img" aria-label="A point with coordinates given by responses at one and two"></svg>
+<div class="caption" id="muatZ"></div></div>
+<div><div class="subhead">Hypernetwork</div><div class="tag">Generated output weights</div>
+<svg id="muatSpace" class="drawing" role="img" aria-label="The image of the fingerprint grid is a plane in the three-dimensional space of output coefficients."></svg>
+<div class="caption" id="muatW"></div></div>
+</div>
+<div class="rule"></div>
+<div class="hdr"><div class="legend"><span><i class="key"></i>Subject model</span><span><i class="key dash"></i>Output model</span></div><span class="mini" id="muatError"></span></div>
+<svg id="muatPlot" role="img" aria-label="Piecewise linear behavior of both networks on inputs between zero and three"></svg>
+<div class="controls">
+<div><label for="muatA">First height <output id="muatAv"></output></label><input type="range" min="0" max="1" step=".05" value=".8" id="muatA"></div>
+<div><label for="muatB">Second height <output id="muatBv"></output></label><input type="range" min="0" max="1" step=".05" value=".3" id="muatB"></div>
+</div>
+<div id="muatNote" aria-live="polite"></div>
+<details id="muatDetails"><summary>See the decoder and exact checks</summary><div id="muatRule" style="margin-top:9px"></div></details>
+</div><script>
+(()=>{
+const root=document.getElementById("muatLab");
+const find=name=>root.querySelector("#muat"+name);
+const ink="var(--ink)",dim="var(--dim)",grid="var(--grid)",fg="var(--base)",sub="var(--sub)",out="var(--out)",warn="var(--warn)";
+const fmt=n=>(Math.abs(n)<.0005?0:n).toFixed(3).replace(/\.?0+$/,"").replace("-","−");
+const text=(x,y,s,c=ink,a="middle",fs=12)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+fs+'" text-anchor="'+a+'">'+s+'</text>';
+const line=(x,y,X,Y,c=grid,w=1,d="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'" stroke-linecap="round"/>';
+const point=(x,y,c,r=4,b=fg,width=1.5)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+b+'" stroke-width="'+width+'"/>';
+const path=(ps,c,w=1,d="",fill="none")=>'<polyline points="'+ps.map(p=>p.join(",")).join(" ")+'" fill="'+fill+'" stroke="'+c+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+const box=(x,y,w,h,c,r=6)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fg+'" stroke="'+c+'" rx="'+r+'"/>';
+const vec=v=>"("+v.map(fmt).join(", ")+")";
+const units=(x,w)=>w.reduce((y,[r,b,v])=>y+v*Math.max(0,r*x+b),0);
+function model(a,b,scale,edit,tail,recover){
+  const weights=[a,b-2*a,a-2*b+tail],s=[scale,1/scale,scale];
+  const raw=weights.map((v,i)=>[s[i],-i*s[i],v/s[i]]);
+  const F=x=>units(x,raw), A=F(1),B=F(2),C=recover*F(3);
+  const D=B+(B>.55?.2-B:.9-B)*edit;
+  const W=[A,D-2*A,A-2*D+C];
+  const canon=W.map((v,i)=>[1,-i,v]);
+  const G=x=>units(x,canon);
+  const error=Math.max(...[0,1,2,3].map(x=>Math.abs(F(x)-G(x))));
+  return {raw,F,A,B,C,D,W,G,error};
+}
+let checked=0;
+for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)for(let r of [1,2]){
+  const a=i/20,b=j/20;
+  const x=model(a,b,r,0,0,0),y=model(a,b,r,0,.7,0),z=model(a,b,r,0,.7,1),e=model(a,b,r,1,0,0);
+  if(Math.max(x.error,z.error,Math.abs(y.error-.7),Math.abs(x.A-y.A),Math.abs(x.B-y.B),Math.abs(e.G(1)-x.F(1)),Math.abs(e.G(2)-e.D),Math.abs(x.A-a),Math.abs(x.B-b))>1e-10)throw Error("Copy or probe check failed");
+  checked++;
+}
+console.log(checked+" weight settings verified across four comparisons");
+let step=0,anim,paused=false,playing=false,timer,transition=[1,0,0,0];
+let a=.8,b=.3;
+const settings=[[1,0,0,0],[2,0,0,0],[2,1,0,0],[2,0,.7,0],[2,0,.7,1]];
+function layout(el){const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight);el.setAttribute("viewBox","0 0 "+w+" "+h);return [w,h]}
+function draw(){
+ const [scale,edit,tail,recover]=transition;
+ const {raw,F,A,B,C,D,W,G,error}=model(a,b,...transition);
+ let el=find("Net"),[w,h]=layout(el),mid=w/2,my=h/2,x0=Math.max(14,mid-133),xf=w-x0;
+ let g="";
+ for(let i=0;i<3;i++){
+   const y=20+(h-40)*i/2,[r,bi,v]=raw[i],we=Math.min(5,1+2*Math.abs(v));
+   const op=fmt(r)+"x"+(bi===0?"":" − "+fmt(Math.abs(bi)));
+   g+=line(x0,my,mid-34,y,sub,1.2+r)+line(mid+34,y,xf,my,sub,we,v<0?"4,3":"");
+   g+=box(mid-34,y-14,68,28,grid)+text(mid,y+4,op,ink,"middle",11.5);
+   const lx=mid+34+(xf-mid-34)*.45,ly=y+(my-y)*.46;
+   let offset=i===0?-13:i===2?18:-12;
+   g+=text(lx+1,ly+offset,fmt(v),ink,"middle",11.5);
+ }
+ g+=point(x0,my,fg,12,sub)+point(xf,my,fg,12,sub)+text(x0,my+4,"x")+text(xf,my+4,"Σ");
+ el.innerHTML=g;find("Params").textContent="ReLU → weighted sum";
+ el=find("Code");[w,h]=layout(el);
+ let side=Math.min(w-45,h-39),x=(w-side)/2,y=h/2+side/2-1;
+ const Z=(u,v)=>[x+u*side,y-v*side];
+ g="";
+ for(let i=0;i<=5;i++){g+=line(...Z(0,i/5),...Z(1,i/5),grid)+line(...Z(i/5,0),...Z(i/5,1),grid)}
+ g+=line(...Z(0,1),...Z(0,0),dim)+line(...Z(0,0),...Z(1,0),dim)+text(x-10,y+4,"0",dim)+text(x-10,y-side+4,"1",dim)+text(x+side,y+17,"1",dim)+text(x+side/2,y+18,"f(1)",ink)+text(x,y-side-7,"f(2)",ink);
+ g+=line(...Z(0,B),...Z(A,B),sub,1.4,"3 3")+line(...Z(A,0),...Z(A,B),sub,1.4,"3 3")+point(...Z(A,B),sub,5.5);
+ if(edit>.001){g+=line(...Z(A,B),...Z(A,D),out,2,"4 4")+point(...Z(A,D),out,5)}
+ el.innerHTML=g;find("Tag").textContent=recover>.01?"3 probe responses":"2 probe responses";
+ find("Z").textContent=recover>.01?vec([A,B,C]):vec([A,B]);
+ el=find("Space");[w,h]=layout(el);let s=Math.min((w-19)/2,94);
+ const P=(u,v,c=0)=>[w/2+s*(u-v),h-18-32*u-38*v-55*c];
+ const inkplane="color-mix(in srgb,var(--out) 13%,transparent)";
+ g=path([P(0,0),P(1,0),P(1,1),P(0,1),P(0,0)],out,1,"",inkplane);
+ for(let i=1;i<5;i++){
+ let j=i/5;g+=line(...P(0,j),...P(1,j),grid)+line(...P(j,0),...P(j,1),grid)}
+ g+=line(...P(0,D),...P(A,D),out,1.5,"3 3")+line(...P(A,0),...P(A,D),out,1.5,"3 3");
+ g+=text(w/2,h-3,"0",dim)+text(w/2-s+4,h-70,"b",ink)+text(w/2+s-4,h-61,"a",ink);
+ if(C>.001)g+=point(...P(A,D),fg,4,out)+line(...P(A,D),...P(A,D,C),out,2,"4 3");
+ if(edit>.001)g+=point(...P(A,B),sub,4)+line(...P(A,B),...P(A,D),sub,1.7,"3 3");
+ g+=point(...P(A,D,C),out,6);
+ const topLabel=C>.001?"Third direction":"Shared plane";
+ g+=text(w/2,14,topLabel,dim);
+ el.innerHTML=g;find("W").textContent=vec(W);
+ el=find("Plot");[w,h]=layout(el);
+ const X=i=>31+(w-60)*i/3,Y=i=>h-28-(h-63)*i;
+ g="";
+ for(let y of [0,.5,1])g+=line(X(0),Y(y),X(3),Y(y),grid)+text(X(0)-9,Y(y)+4,fmt(y),dim,"end");
+ for(let i=0;i<=3;i++)g+=line(X(i),Y(0),X(i),Y(1),grid)+text(X(i),Y(0)+18,i,dim);
+ g+=text(w-6,Y(0)+18,"x",dim,"end");
+ const knots=[0,1,2,3];
+ const curve=fn=>knots.map(x=>[X(x),Y(fn(x))]);
+ if(error>.001)g+=path([...curve(F),...curve(G).reverse()],"none",0,"","color-mix(in srgb,var(--warn) 16%,transparent)");
+ g+=path(curve(F),sub,4)+path(curve(G),out,3,"8 6");
+ for(let i of (recover>.01?[1,2,3]:[1,2])){
+   g+=line(X(i),Y(F(i))+6,X(i),Y(0),dim,1,"2 4")+point(X(i),Y(F(i)),sub,5.5);
+   let label="f("+i+") = "+fmt(F(i)),anchor=i===3?"end":"middle";
+   g+=text(X(i)+(i===3?4:0),Y(F(i))-13,label,ink,anchor);
+ }
+ if(edit>.001)g+=point(X(2),Y(G(2)),out,5)+text(X(2),Y(G(2))+(D>B?-12:21),"g(2) = "+fmt(D),ink);
+ if(tail>.01&&recover<.01)g+=text(X(3)+2,Y(F(3))-12,"Δ "+fmt(error),ink,"end")+line(X(3),Y(F(3)),X(3),Y(G(3)),ink,1.7,"4 4");
+ el.innerHTML=g;
+ find("Error").textContent=(step===2?"Largest edit":"Max error")+"   "+fmt(error);
+ find("Av").textContent=fmt(a);find("Bv").textContent=fmt(b);
+ const notes=["I read two heights and generate three output weights. The curves coincide at every input from 0 to 3.","I rescale each hidden unit and divide its outgoing weight by the same factor. The weights move. The fingerprint stays put.","I edit the second coordinate in the hypernetwork. The whole segment from 0 to 1 stays exactly as it was.","I change the subject beyond the second probe. Both readings stay fixed, so the hypernetwork sends back the old weights.","I probe at 3. The new coordinate moves the weights off the plane and restores the entire curve."];
+ if(find("Note").textContent!==notes[step])find("Note").textContent=notes[step];
+ find("Rule").innerHTML="I fix the output features at ReLU(x), ReLU(x − 1) and ReLU(x − 2). The two decoder directions are (1, −2, 1) and (0, 1, −2). I multiply them by a and b, then add. With a third reading c, I also add (0, 0, c).<br><br>Generated weights &nbsp;<code>"+vec(W)+"</code><br>Subject readout &nbsp;<code>"+vec(raw.map(u=>u[2]))+"</code><br><br>I checked "+checked+" weight settings across the starting family, rescaled copies, edits and the extra term 0.7 ReLU(x − 2). Both curves are linear between consecutive integers, so checking the four endpoints gives the exact maximum error. The decoder is constructed by hand.";
+}
+
+function stop(){clearTimeout(timer);playing=false;paused=false;find("Play").textContent="▷ Play"}
+function choose(i,fast=false){
+ step=i;cancelAnimationFrame(anim);
+ const start=performance.now(),from=transition.slice(),to=settings[i];
+ root.querySelectorAll("[data-step]").forEach(el=>el.setAttribute("aria-pressed",+el.dataset.step===i));
+ const span=fast||matchMedia("(prefers-reduced-motion: reduce)").matches?0:850;
+ function tick(now){let p=span?Math.min(1,Math.max(0,(now-start)/span)):1;p=p*p*(3-2*p);
+ transition=to.map((n,j)=>from[j]+(n-from[j])*p);
+ draw();if(p<1)anim=requestAnimationFrame(tick)}
+ tick(start)
+}
+root.querySelectorAll("[data-step]").forEach(el=>el.onclick=()=>{stop();choose(+el.dataset.step)});
+function advance(n){choose(n);timer=setTimeout(()=>n===4?stop():advance(n+1),n===0?2700:4600)}
+find("Play").onclick=()=>{if(playing){stop();paused=true;cancelAnimationFrame(anim);find("Play").textContent="▷ Resume";return}playing=true;find("Play").textContent="Ⅱ Pause";advance(paused?step:0);paused=false};
+for(const k of ["A","B"])find(k).oninput=()=>{stop();a=+find("A").value;b=+find("B").value;draw()};
+new ResizeObserver(draw).observe(root);
+choose(0,true);
+})();
+</script>
+</body></html>

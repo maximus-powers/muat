@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import re
 import tempfile
 import unittest
 import wave
@@ -21,6 +22,16 @@ class SectionTests(unittest.TestCase):
             for cue in read_script(script_for(source, number), number)
         ]
         self.assertEqual(turns, all_turns)
+
+    def test_source_anchors_are_unique_and_ordered(self) -> None:
+        script = (HERE / "SCRIPT.md").read_text()
+        turns = read_script(script)
+        anchors = re.findall(r"(?m)^- `(\d{2}:[0-5]\d\.\d{3})` ", script)
+        self.assertEqual(len(anchors), len(turns))
+        self.assertEqual(anchors, sorted(set(anchors)))
+        for section, last in [(5, "5.18"), (6, "6.22")]:
+            ids = [t["id"] for t in turns if t["chapter"] == section]
+            self.assertEqual(ids[-1], last)
 
     def test_intro_has_its_own_clock_and_only_needs_its_own_takes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

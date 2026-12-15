@@ -2,7 +2,7 @@
 
 *A Meta Universal Approximation Theorem* · MUAT Paper 1
 
-[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/95d5d593818dbfa86e09dc4657dd1f98ba69e404/05_papers/paper1_muat/main.pdf) · [Previous introduction](https://github.com/maximus-powers/muat/tree/1eece8f0c645e7ed4624760d2710900d8cd772b9/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
+[Narration](selection/SCRIPT.md) · [Fingerprint experiment](selection/fingerprint.html) · [Manuscript](https://github.com/maximus-powers/muat/blob/5ae7c6e1d6801d6e7319b7c945e096333144a80f/05_papers/paper1_muat/main.pdf) · [Previous introduction](https://github.com/maximus-powers/muat/tree/1eece8f0c645e7ed4624760d2710900d8cd772b9/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
 
 How many questions would you have to ask a neural network before you
 could build a working copy? Could editing it take fewer questions?
@@ -16,11 +16,29 @@ The same line and its two possible directions reappear in Sections 1, 5,
 7 and 8. The film returns to the grid in Section 10 with a new request.
 Both edits save a measurement. Only one lowers the worst error.
 
-## Review by section
+## Recording status
 
-The animated film runs 23m 10s. Orpheus **Zac** narrates all 12 sections.
-The chapter starts below are rounded to the nearest second. Each chapter
-also has its own player with a clock starting at zero.
+The first-person script has 179 cues across 12 sections. Recording with
+the original Orpheus **Zac** voice is in progress. The new running time
+and chapter starts will come from the recordings. Each section still
+builds independently with a clock starting at zero.
+
+I revised 18 lines and added 16 at the ends of Sections 5 and 6. Earlier
+cue IDs and source timestamps stay in place. The times on 5.11–5.18 and
+6.15–6.22 are unique editing placeholders. The build replaces every
+timestamp with a time measured from the audio.
+
+Open [the standalone experiment](selection/fingerprint.html) in a browser
+to change the two heights, rescale the three ReLUs or add a third probe.
+The decoder is constructed by hand. Section 6 compares six sequential
+questions, 63 questions planned in advance and nine in three rounds.
+It then follows one block through evaluation and gradient replay.
+
+## Review by section · 14 December 2026
+
+The [previous recorded cut](https://github.com/maximus-powers/muat/tree/6823af50fa9fdb132c854de9d928c672406cb044/01_foundations/human-media/videos/paper1_muat)
+runs 23m 10s. The table and the introduction pause point below refer to
+that cut. Chapter starts are rounded to the nearest second.
 
 In Section 1 choose **Theorem** for the proposal, **Figure 1** for the
 grid or **Both routes** to compare the two loops. To try the argument
@@ -53,7 +71,10 @@ for the 1080p MP4 with captions. Tap a timestamp to play a line.
 Editing pauses the narration. Clear a line to suggest a cut or choose
 **Restore** to undo it. Add section comments under **Notes**.
 
-Edits stay in the current browser. Use **Copy feedback for chat** and
+The browser keeps edits and section notes separately for each timed
+script. Keep the earlier player and use **Save edits** there before
+switching cuts. Open the same copy to return to its notes.
+Use **Copy feedback for chat** and
 paste the result in the conversation, or attach the Markdown file from
 **Save edits**. **Save script** exports the revised narration alone.
 Export before switching devices or closing a private or embedded viewer.
@@ -78,7 +99,7 @@ and the matching entry in `TURN_COUNTS`. Only Section 2 needs the paper
 figure, supplied as `figure.png` in its output directory or via an
 absolute `PAPER_PDF` environment variable.
 
-The private `paper1-film` volume holds the recordings for this cut in
+The private `paper1-film` volume holds the 14 December reference takes in
 `tts/probes-95d5d59/takes.tar`. Extract into a writable directory.
 Each file is keyed by voice and pronunciation. An unchanged line reuses
 its existing audio. During review, `PREVIEW_ONLY=1` plays the drawings
@@ -89,7 +110,7 @@ section=1
 takes="$PWD/out/takes"
 mkdir -p "$takes"
 tar -xf /vol/tts/probes-95d5d59/takes.tar -C "$takes"
-paper=95d5d593818dbfa86e09dc4657dd1f98ba69e404
+paper=5ae7c6e1d6801d6e7319b7c945e096333144a80f
 git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
 export PAPER_PDF="$PWD/out/manuscript.pdf"
 # For an edit with new words, first generate the missing recordings.
@@ -105,6 +126,7 @@ its own directory, and rendered frames are reused by image hash.
 ```bash
 bash selection/section.sh "$section" "$takes" out/sections
 python selection/test_sections.py
+node selection/test_drawing.cjs
 export CHROMIUM=/usr/bin/chromium-headless-shell
 node selection/test_review.cjs out/sections/01/animation.html
 node selection/test_review.cjs out/sections/01/paper1_review.html
@@ -135,7 +157,9 @@ node selection/package.cjs out/full
 python selection/sections.py out/full
 ```
 
-The private volume stores the current animated review in
+## Earlier cuts · 14 December 2026
+
+The private volume stores the 23m 10s animated review in
 `out/probes-95d5d59/full/`, the individual players under
 `out/probes-95d5d59/chaps/` and the captioned introduction in
 `out/probes-95d5d59/chaps/01/paper1.mp4`.
