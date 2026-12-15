@@ -29,7 +29,10 @@ class SectionTests(unittest.TestCase):
         anchors = re.findall(r"(?m)^- `(\d{2}:[0-5]\d\.\d{3})` ", script)
         self.assertEqual(len(anchors), len(turns))
         self.assertEqual(anchors, sorted(set(anchors)))
-        for section, last in [(5, "5.18"), (6, "6.22")]:
+        self.assertEqual(len(turns), 181)
+        for cue in turns:
+            self.assertNotRegex(cue["text"], r"\b(?:I|[Mm]e|[Mm]y|[Mm]ine|[Mm]yself)\b")
+        for section, last in [(5, "5.20"), (6, "6.22")]:
             ids = [t["id"] for t in turns if t["chapter"] == section]
             self.assertEqual(ids[-1], last)
 

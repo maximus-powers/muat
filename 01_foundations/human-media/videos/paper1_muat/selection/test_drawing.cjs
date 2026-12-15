@@ -18,6 +18,7 @@ for (const line of script.split("\n")) {
     turns.push({ id, chapter, title, start: 8, end: 18 });
   }
 }
+assert.equal(turns.length, 181);
 for (const cue of turns) {
   for (const seconds of [8, 9, 12.5, 14, 16.5, 18]) {
     const svg = draw(cue, seconds);
@@ -63,6 +64,21 @@ assert.ok(endFrame("5.16").includes("Δ = 0.70"));
 assert.ok(endFrame("5.17").includes("(0.80, −1.30, 0.90)"));
 assert.ok(endFrame("6.20").includes("1.60 + 3.00 = 4.60"));
 assert.match(endFrame("6.21"), /Backward pass/);
+
+// The same two scores place both models on a single unit square.
+const word = endFrame("5.19");
+assert.match(word, /Written input/);
+assert.match(word, /Spoken input/);
+assert.match(word, /blue/);
+const shared = endFrame("5.20");
+for (const label of ["Illustrative scores", "Text model", "Audio model",
+  "Score for “blue” on “blue”", "Score for “blue” on “red”", "(0.90, 0.10)", "(0.80, 0.20)"]) {
+  assert.ok(shared.includes(label), label);
+}
+for (const [a,b] of [[0.9,0.1],[0.8,0.2]]) {
+  assert.ok(shared.includes('<circle cx="' + (816 + 340*a) + '" cy="' + (532 - 340*b) + '"'));
+}
+assert.notEqual(draw(turns.find(t => t.id === "5.20"), 9), shared);
 
 // Exhaust every six-bit answer string, including leading zeroes.
 for (let n = 0; n < 64; n++) {

@@ -1,0 +1,33 @@
+[
+  ["From behavior to weights", [
+    {"title":"A working copy", "ids": ["1.01","1.02","1.03","1.04","1.05","1.06"]},
+    {"title":"A function becomes a network", "ids": ["1.07","1.08","1.09","1.10"]},
+    {"title":"What a probe reveals", "ids": ["1.11","1.12","1.13","1.14","1.15"]},
+    {"title":"The missing corner", "ids": ["1.16","1.17","1.18"]}
+  ]],
+  ["What must the probes reveal?", [
+    {"title":"Two probes to copy", "ids": ["1.19","1.20","1.21"]},
+    {"title":"One probe to edit", "ids": ["1.22","1.23"]}
+  ]],
+  ["When a perfect fingerprint fails", [
+    {"title":"A line has two directions", "ids": ["1.27","1.28","1.30","1.31","1.32"]},
+    {"title":"The half-turn", "ids": ["1.33","1.34","1.35","1.36","1.37"]},
+    {"title":"One more row", "ids": ["1.39","1.40","1.41"]}
+  ]],
+  ["A test for universal weight generation", [
+    {"title":"Three behaviors, one triangle", "ids": ["3.02","3.03","3.04","3.05"]},
+    {"title":"The finite-mixture test", "ids": ["3.06","3.07","3.15"]}
+  ]],
+  ["A fingerprint in motion", [
+    {"title":"Nine parameters, two readings", "ids": ["5.11","5.12","5.13"]},
+    {"title":"Rescale the weights or edit the curve", "ids": ["5.14","5.15"]},
+    {"title":"The missing direction", "ids": ["5.16","5.17","5.18"]},
+    {"title":"A shared behavioral space", "ids": ["5.19","5.20"]}
+  ]],
+  ["From theory to training", [
+    {"title":"Six bits, three ways to ask", "ids": ["6.15","6.16","6.17","6.18"]},
+    {"title":"One block at a time", "ids": ["6.19","6.20"]},
+    {"title":"Gradients by replay", "ids": ["6.21","6.22"]},
+    {"title":"Before training", "ids": ["12.01","12.02","12.04"]}
+  ]]
+]

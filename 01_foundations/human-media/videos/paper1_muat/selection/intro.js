@@ -119,7 +119,8 @@ function drawIntro(cue, progress, g, edit=false) {
       net(1065,360,1.13,blue,generate);
       middle(1065,471,"Output model",28,blue,700);
     });
-    group(remove,()=>{
+    // Let the old probe labels fade out before revealing the new input.
+    group(show(5,.30,.09),()=>{
       rect(54,185,898,336,bg,0,.89);
       text(101,315,"A new input",31,ink,"start",700);
       eq(101,392,"x = −0.5",gold,44);
@@ -138,7 +139,7 @@ function drawIntro(cue, progress, g, edit=false) {
   if (k===6) {
     heading("From observations to weights");
     title("A Meta Universal Approximation Theorem");
-    middle(640,218,"Can I generate weights from behavior alone?",30,ink,700);
+    middle(640,218,"Can we generate weights from behavior alone?",30,ink,700);
     const left=[.8,.45,.6], right=[.4,.9,.25];
     const probes=show(6,.23,.16), copy=show(6,.38,.14);
     left.forEach((a,i)=>{

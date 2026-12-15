@@ -295,7 +295,7 @@ const film = (() => {
           ? "Project onto the orange arrow, then square."
           : k === 5
             ? "Direction reverses. Squared response stays fixed."
-            : "I know P exactly. Can I continuously choose a vector?",
+            : "We know P exactly. Can we continuously choose a vector?",
         gold,
       );
       return;
@@ -576,9 +576,9 @@ const film = (() => {
       if (k === 6) {
         group(ease((p - 0.28) * 3), () => {
           eq(640, 408, "selection  ≥  observation", blue, 44, "middle");
-          text(640, 488, "When can I close the gap?", 32, ink, "middle");
+          text(640, 488, "When can we close the gap?", 32, ink, "middle");
         });
-        note("I compare the best possible worst-case errors across all such problems.");
+        note("Compare the best possible worst-case errors across all such problems.");
         return;
       }
       group(ease(p * 4), () => {
@@ -587,7 +587,7 @@ const film = (() => {
         text(90, 486, "One architecture approximates every blend with continuous weights.", 33, ink, "start", 700);
         eq(640, 558, "selection  =  observation", green, 32, "middle");
       });
-      note("For neural hypernetworks, I also need to approximate the continuous weight maps.");
+      note("Neural hypernetworks must also approximate the continuous weight maps.");
       return;
     }
     if (k <= 12) {
@@ -732,7 +732,7 @@ const film = (() => {
     const fixed = k === 16 && p >= 0.46;
     title(k === 15 ? "One next bit for every prefix"
       : k === 17 ? "Two bits in each round"
-      : fixed ? "What if I must plan every probe in advance?" : "I can follow a single path");
+      : fixed ? "What if we plan every probe in advance?" : "Follow a single path");
     const xy = q => [65 + 768 * ((parseInt(q || "0", 2) + 0.5) / 2 ** q.length), 222 + 62 * q.length];
     const visible = q => k === 15 ? ease((p - q.length * 0.105) * 7) : 1;
     const round = q => pairs.findIndex(batch => batch.includes(q));
@@ -782,10 +782,10 @@ const film = (() => {
       text(449, 574, k === 15 ? "A dot represents one possible question."
         : fixed ? "1 + 2 + 4 + 8 + 16 + 32 = 63" : "Each answer selects the next prefix.", 24, dim, "middle");
     }
-    note(k === 15 ? "Starting with the empty prefix, I want the next six bits."
-      : k === 17 ? "I ask at the current prefix and both of its children. Three rounds cost 9 probes."
-      : fixed ? "Any omitted prefix could be on the path. I need 63 answers in the worst case."
-      : "I ask only at the six prefixes on my path.", k === 17 || fixed ? gold : blue);
+    note(k === 15 ? "Start with the empty prefix. Find the next six bits."
+      : k === 17 ? "Probe the current prefix and both children. Three rounds cost 9 probes."
+      : fixed ? "Any omitted prefix could be on the path. The worst case takes 63 probes."
+      : "Ask only at the six prefixes on the path.", k === 17 || fixed ? gold : blue);
   }
 
   function streaming() {
@@ -815,11 +815,11 @@ const film = (() => {
         dot(1148, y, 7, green, bg);
         dot(cursor, y, 9, bg, progress === 3 ? green : gold);
       }
-      note("I keep the panel’s activations and release each block after the last probe passes.");
+      note("Keep the activations. Release each block after the last probe passes.");
       return;
     }
     if (k === 20) {
-      title("I add one weighted output at a time");
+      title("Add one weighted output at a time");
       const values = [2, 4, 6], shares = [0.2, 0.3, 0.5];
       label(95, 216, "At one input", dim);
       label(472, 216, "Share × output", dim, "middle");
@@ -840,7 +840,7 @@ const film = (() => {
         });
         if (i < 2) line(90, y + 47, 1190, y + 47);
       });
-      note("When I can read the terms separately, I add each weighted output and release it.");
+      note("If the terms are accessible separately, add each weighted output and release it.");
       return;
     }
 
@@ -888,7 +888,7 @@ const film = (() => {
         text(cx, 526, ["Parameters and optimizer", "Inputs kept for replay", "One block and its gradient"][i],
           22, dim, "middle");
       });
-      note("If I skip saving h₁, I run the first block again from h₀.", orange);
+      note("To recover h₁, run the first block again from h₀.", orange);
     } else {
       text(640, 489, reverse > 0 ? "Backward pass · replay from each saved input"
         : "Forward pass · save the input to each block", 29, reverse > 0 ? green : blue, "middle", 700);
@@ -1814,23 +1814,106 @@ const film = (() => {
       text(931, 565, (edit ? "Largest edit   " : "Max error   ") + num(gap), 25, gap > 0.005 ? orange : green);
     });
 
-    if (k === 11) note("Each unit adds a bias before the ReLU. I sum the three weighted outputs.");
-    else if (k === 12) note("I plot a = f(1) horizontally and b = f(2) vertically.", blue);
-    else if (k === 14) note("I scale the units by 2, ½ and 2. I divide their output weights by the same factors.");
-    else if (k === 15) note("I keep a = 0.80 and change b to 0.90. The curves still agree on [0, 1].", gold);
-    else if (k === 16) note("I add 0.70 ReLU(x − 2) to the subject. Both readings stay fixed.", orange);
+    if (k === 11) note("Each unit adds a bias before the ReLU. Sum the three weighted outputs.");
+    else if (k === 12) note("Plot a = f(1) horizontally and b = f(2) vertically.", blue);
+    else if (k === 14) note("Scale the units by 2, ½ and 2. Divide the output weights by the same factors.");
+    else if (k === 15) note("Keep a = 0.80 and set b to 0.90. The curves still agree on [0, 1].", gold);
+    else if (k === 16) note("Add 0.70 ReLU(x − 2) to the subject. Both readings stay fixed.", orange);
     else {
       line(67, 602, 1213, 602);
       eq(640, 639, k === 13
         ? "W = a v₁ + b v₂  v₁ = (1, −2, 1)  v₂ = (0, 1, −2)"
         : "W = a v₁ + b v₂ + c v₃  c = f(3) = 0.70  v₃ = (0, 0, 1)", gold, 25, "middle");
       text(640, 680, k === 18
-        ? "I chose the directions by hand. A learned decoder has to discover the structure."
+        ? "These directions were chosen by hand. A learned decoder must find them."
         : "Fixed output features     ReLU(x)     ·     ReLU(x − 1)     ·     ReLU(x − 2)", 24, ink, "middle", 700);
     }
   }
 
+  // Both modalities use the same ordered pair of probes. The scores are illustrative.
+  function sharedCoordinates() {
+    const compare = k === 20;
+    const phase = (start, length) => ease((p - start) / length);
+    const rows = [
+      { model: "Text model", input: "Written input", scores: [0.9, 0.1], tint: blue },
+      { model: "Audio model", input: "Spoken input", scores: [0.8, 0.2], tint: gold },
+    ];
+    text(66, 114, compare ? "A shared behavioral weight space" : "One word, two kinds of input",
+      43, ink, "start", 400, serif);
+    const waveform = (x, y, width, height, progress) => {
+      // A schematic onset, sustained vowel and fade, independent of playback history.
+      for (let j = 0; j < 53; j++) {
+        const u = j / 52;
+        const envelope = 0.06 + 0.38 * Math.exp(-850 * (u - 0.12) ** 2)
+          + 0.88 * Math.exp(-14 * (u - 0.53) ** 2);
+        const h = height * envelope * (0.48 + 0.52 * abs(sin(21 * u + 0.4 * cos(39 * u))));
+        const X = x + width * u;
+        line(X, y - h, X, y + h, u <= progress ? gold : grid, width / 84);
+      }
+    };
+    line(66, 366, compare ? 698 : 1213, 366);
+    if (!compare) {
+      text(640, 173, "How strongly does each model predict the label “blue”?", 28, ink, "middle", 700);
+      rows.forEach(({ model, input, tint }, i) => {
+        const y = 277 + i * 198;
+        const reveal = phase(i ? 0.28 : 0.55, 0.22);
+        text(76, y + 8, input, 26, dim);
+        rect(282, y - 60, 320, 120, "#1c2b3b", 12);
+        if (i) {
+          waveform(310, y - 15, 264, 33, reveal);
+          text(442, y + 41, "“blue”", 22, gold, "middle");
+        } else {
+          text(442, y + 15, "blue", 55, blue, "middle", 400, serif);
+        }
+        arrow(628, y, 755, y, grid, 3);
+        group(reveal, () => arrow(628, y, 755, y, tint, 3));
+        rect(787, y - 50, 351, 100, "#1c2b3b", 12);
+        text(962, y + 10, model, 32, tint, "middle", 700);
+      });
+      note("Keep the word fixed. Change how it reaches the model.");
+      return;
+    }
+
+    // x and y refer to the prompts, never to the two modalities.
+    text(74, 178, "Illustrative scores", 25, ink, "start", 700);
+    text(74, 215, "Label “blue”", 23, dim);
+    text(394, 215, "x · “blue”", 23, dim, "middle");
+    text(597, 215, "y · “red”", 23, dim, "middle");
+    line(66, 231, 698, 231);
+    const X = u => 816 + 340 * u, Y = v => 532 - 340 * v;
+    text(986, 166, "y · Score for “blue” on “red”", 23, ink, "middle", 700);
+    text(986, 581, "x · Score for “blue” on “blue”", 23, ink, "middle", 700);
+    for (let j = 0; j <= 5; j++) {
+      const u = j / 5;
+      line(X(u), Y(0), X(u), Y(1), j ? grid : dim, 1.5);
+      line(X(0), Y(u), X(1), Y(u), j ? grid : dim, 1.5);
+      text(800, Y(u) + 6, u, 18, dim, "end");
+      text(X(u), 554, u, 18, dim, "middle");
+    }
+    rows.forEach(({ model, scores: [a, b], tint }, i) => {
+      const y = 287 + 139 * i, appear = phase(0.04 + i * 0.19, 0.13);
+      text(74, y, model, 27, tint, "start", 700);
+      if (i) waveform(76, y + 34, 152, 21, 1);
+      else text(74, y + 38, "Written words", 22, dim);
+      group(appear, () => {
+        eq(394, y + 18, num(a), tint, 32, "middle");
+        eq(597, y + 18, num(b), tint, 32, "middle");
+        const travel = phase(0.33 + 0.24 * i, 0.24);
+        const x = mix(675, X(a), travel), v = mix(y + 8, Y(b), travel);
+        group(phase(0.54 + 0.24 * i, 0.1), () => {
+          line(X(0), Y(b), X(a), Y(b), tint, 1.8, "4 6");
+          line(X(a), Y(0), X(a), Y(b), tint, 1.8, "4 6");
+          text(1069, Y(b) - 9, i ? "Audio" : "Text", 19, tint, "end", 700);
+        });
+        dot(x, v, 9, bg, tint, 2.5);
+      });
+      group(appear, () => eq(209 + i * 330, 561, "(" + num(a) + ", " + num(b) + ")", tint, 26, "middle"));
+    });
+    note("Both models score the same label on matched prompts. Their scores can differ.");
+  }
+
   function affine() {
+    if (k >= 19) return sharedCoordinates();
     if (k >= 11) return fingerprint();
     if (k <= 4) {
       title(
@@ -2177,7 +2260,7 @@ const film = (() => {
       note("Same observation. One more square.", green);
       return;
     }
-    title("Before I train a hypernetwork");
+    title("Before you train a larger hypernetwork");
     const tests = [
       "Can one answer serve both tasks?",
       "Can the output model express it?",
@@ -2193,7 +2276,7 @@ const film = (() => {
     }
     note(
       k === 1
-        ? "I look for two tasks with identical readings."
+        ? "Start with the pair that puts the most pressure on your measurements."
         : "Change the probes, the output model or the weight coordinates to address the failure.",
     );
   }
