@@ -1,0 +1,246 @@
+{
+  "arms": {
+    "PrefixOnly-1Frame": [
+      " is",
+      " is",
+      " is",
+      " is",
+      " is",
+      " is"
+    ],
+    "SuffixDiverse-6Frame": [
+      " is",
+      " looks",
+      " appears",
+      " seems",
+      " stays",
+      " remains"
+    ]
+  },
+  "context_count": 6,
+  "covariance_tokens": 11520,
+  "covariance_windows": 1024,
+  "environment": {
+    "device": "cpu",
+    "dtype": "float32",
+    "packages": {
+      "numpy": "2.5.3",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.2",
+      "torch": "2.14.0",
+      "transformers": "5.17.0"
+    },
+    "python": "3.12.13",
+    "threads": 4
+  },
+  "evaluation_anchors_opened": false,
+  "evaluation_controls_opened": false,
+  "evaluation_scored": false,
+  "evaluation_subjects_opened": false,
+  "frames": {
+    "new_endings": [
+      " looks",
+      " appears",
+      " seems",
+      " stays",
+      " remains"
+    ],
+    "new_shared_character_trigrams": [],
+    "new_shared_content": [],
+    "new_shared_word_trigrams": [],
+    "scope": "Case-folded alphanumeric words with single spaces. Include all trigrams crossing into new letters. Exclude spans confined to the unchanged stem and separator.",
+    "screened_templates": [
+      "{} uses the official color",
+      "For {}, the designated color is"
+    ],
+    "shared_scaffold": "the official color"
+  },
+  "gates": {
+    "anchor_ppl_ratio_max": 1.2,
+    "control_intrusion_max": 0.1,
+    "cross_intrusion_max": 0.1,
+    "preservation_min": 0.85,
+    "strict_loeo_min": 0.5
+  },
+  "inputs_sha256": {
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/checkpoints.py": "afb9e92d7304cde3cb00f8ec8a126cb449368ae4e5e29ac43b4679e6965f3564",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/measure.py": "4fb1576e93bc56f521c121082af0f18f635b54875a6e86beb32fd0f34b0e8d70",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/protocol_v3.py": "5934706ac1994776508d2705ee7a235e253aa768480524fe3a6c1dc4071ef88e",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/results/dev_4c_freeze_manifest.json": "c4b4224612b631e78ce5620231fcd3ba2334132e346e4173dd486f2da4aad846",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/results/dev_4c_grid_results.json": "7fac37b40713e94c896f697572547be140443c51836b8e8823cb8d7b0b73d20c",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/routing.py": "b0ad501be9657528f130f10a1c8e9c97d8608bb76b040d17a12571ce85422ad0",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/stats_v3.py": "94bfbf2f0c741b3ce6104991fd16be4811a54c47b825f4c0a01d9ede1125ceb5",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/contexts.py": "4ce434db5450f611282144c98b9170e20360f8d47845ed311328fc58a5ac4e4a",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/covariance.py": "c19ea3406d5349546599c55e0ed68a6082f9915d4b82a19dcf02e1de0ab62c4d",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/edits.py": "c3e98c9784673d406b49b589353588c37031669c7f78dcccb5656028ddedd15b",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/hill_protocol.py": "ac693722c3954d4dee1a5a2d9013a2b6c1c5cec0813a0de1903fd2f0cde27968",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/editing.py": "4f3d929cdbbe498bf9405b386bdaad36cba51f93b3651bd6ed31a669948ad003",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/models.py": "b164b5fd7e44456b32df8ec72a9ac16ad4ce14af6f485cbee4aa315aaecf3546",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/scoring.py": "430fde29cd9562ffa34e42839b89f6967065a073aab225aada413e1b924e790c",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/.gitignore": "84c4871e0c7f6a629fcd9dcd7c0734a5f1ff1b09de715a3a30c05ee7638d1c6f",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/dev_panels.py": "58c2f18970e15a93b506e3a5a9be8bf8c270de410e04c51fafc5d488abe6cf9d",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/develop.py": "df83b3e9c97d7ed1d07ec68272f5b2912910404ed0408d90bef02fdec99d8b20",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/experiment.py": "5053f929eb653f1419e58429bd23f2a31d457b952e0c68bc60464216032d6ae1",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/frame_screen.py": "ba69f599ac559966f89de16316e9d691cea20a4fca99910625d11f0a2ccb6a21",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/freeze_v4.py": "97b0202cd8383f44520d26d4a109906369a98972e6e560e13b16208f20271c5c",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/results/dev_4d_invariance_checks.json": "9acb2f7205fedee1571007dc1ea9c8dc5d1db772e2f519eb4935b364925d16aa",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/results/dev_4d_results.json": "8759ed69557920808f8655ffecd58d3143ae5fa6958e0c2f9e219b51caf7e301",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/runtime_v4.py": "8ab62673513b2010496e36436ea522b897eb356a5eef423c6a38d7db88139307",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/score_frozen_4d.py": "40ecacaac52daf5598651744cfea6be38875a07dbf98b184a4cca32ec128a4f5",
+    "04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4/tests/test_relation_frames_v4.py": "b45ac801f635fe40a78b6975967eb4925b54ec7cdcb256dd17aeaf797daf1ffe",
+    "04_weight_editing/weight-editing/src/weight_editing/__init__.py": "54a8f7d870bb3a14656882324bf964976dbc2eb01f9fc4c1be212829a2b0af1a",
+    "04_weight_editing/weight-editing/src/weight_editing/context_damped_multiblock.py": "780d6d37c0fdd3bbaf4c12efa95aeed8be26be5733dc129323288765047a3f6d",
+    "04_weight_editing/weight-editing/src/weight_editing/loeo_attribution.py": "c3c8f24c1843ad5bb6a12cb857bc645a4861a8b3574d4ca69535748890b360c8",
+    "04_weight_editing/weight-editing/src/weight_editing/multiblock_allocator.py": "dd8878ac3ff97ea8e701975e31a26450d3c004a05de8e1e41e8e977aa0679d04"
+  },
+  "models": {
+    "EleutherAI/pythia-70m": {
+      "EarlyMidRoute": [
+        3,
+        4
+      ],
+      "costs": {
+        "PrefixOnly-1Frame": {
+          "contexts": 6,
+          "forwarded_tokens_20_steps": 12960,
+          "forwarded_tokens_including_final_iterate": 13608,
+          "padded_positions_20_steps": 15840,
+          "steps": 20,
+          "tokens_per_pass": 648
+        },
+        "SuffixDiverse-6Frame": {
+          "contexts": 6,
+          "forwarded_tokens_20_steps": 12960,
+          "forwarded_tokens_including_final_iterate": 13608,
+          "padded_positions_20_steps": 15840,
+          "steps": 20,
+          "tokens_per_pass": 648
+        }
+      },
+      "feasible": true,
+      "feasible_by_arm": {
+        "PrefixOnly-1Frame": true,
+        "SuffixDiverse-6Frame": true
+      },
+      "lambda": 0.001,
+      "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "rho": 1.25,
+      "ridge": {
+        "3": 289.0638476716491,
+        "4": 396.16787946495975
+      },
+      "ridge_multiplier": 0.01,
+      "sha256": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    },
+    "HuggingFaceTB/SmolLM2-135M": {
+      "EarlyMidRoute": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "costs": {
+        "PrefixOnly-1Frame": {
+          "contexts": 6,
+          "forwarded_tokens_20_steps": 12600,
+          "forwarded_tokens_including_final_iterate": 13230,
+          "padded_positions_20_steps": 15840,
+          "steps": 20,
+          "tokens_per_pass": 630
+        },
+        "SuffixDiverse-6Frame": {
+          "contexts": 6,
+          "forwarded_tokens_20_steps": 12600,
+          "forwarded_tokens_including_final_iterate": 13230,
+          "padded_positions_20_steps": 15840,
+          "steps": 20,
+          "tokens_per_pass": 630
+        }
+      },
+      "feasible": true,
+      "feasible_by_arm": {
+        "PrefixOnly-1Frame": true,
+        "SuffixDiverse-6Frame": true
+      },
+      "lambda": 0.1,
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "rho": 1.25,
+      "ridge": {
+        "10": 29.219685489193164,
+        "11": 46.71525345625602,
+        "12": 33.82314467914326,
+        "5": 35.785883650688845,
+        "6": 16.066544072038237,
+        "7": 18.83639455110284,
+        "8": 25.031581598572604,
+        "9": 42.62756317652355
+      },
+      "ridge_multiplier": 0.25,
+      "sha256": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      }
+    }
+  },
+  "optimization": {
+    "objective": "mean context cross entropy per edit, normalized row gradients with linear decay, best iterate per item",
+    "relative_step": 0.15,
+    "site": "first selected down projection, final subject token",
+    "steps": 20
+  },
+  "prefixes": [
+    "",
+    "In general, ",
+    "Historical note: ",
+    "Fact check: ",
+    "According to records, ",
+    "Summary: "
+  ],
+  "scope_of_opened_flags": "The development program did not construct or score evaluation panels. These flags do not certify source blindness.",
+  "solver": "4C bounded subject optimization, mean Base subject norm budget, sequential live keys and rounded weight replay. Full fit and all single omissions.",
+  "source_exposure": {
+    "control_names_visible": 32,
+    "details": "Source inspection displayed the first line of subject names and the control name definitions. No evaluation outcomes were read. No evaluation examples were used for fitting or screening.",
+    "subject_names_partially_visible": true
+  },
+  "source_level_seal_intact": false,
+  "statistics": {
+    "bootstrap": "Paired subject clusters with both paraphrases. Independently resample 64 paired anchors for token-weighted PPL ratio and difference. Percentile 95% intervals.",
+    "controls": "32 unedited prompts, KL(Base || edited), top-1 preservation and new edited-color intrusions.",
+    "cross_metric": "Incremental top-1 intrusions for distinct target pairs, full versus omission. Also log probability and rank shifts.",
+    "cross_pairs": {
+      "16": 224,
+      "32": 896,
+      "8": 56
+    },
+    "draws": 10000,
+    "external": {
+      "arm": "early_opt",
+      "commit": "7357b3450b585b4b2c59931bb1040557c9e3d903",
+      "paired_against": [
+        "PrefixOnly-1Frame",
+        "SuffixDiverse-6Frame"
+      ]
+    },
+    "lead": "Per model at 32 edits, SuffixDiverse-6Frame minus PrefixOnly-1Frame in Base-miss to target top-1 paraphrase flip rate.",
+    "mcnemar": "Two-sided exact, any and both raw paraphrase hits per subject.",
+    "primary_size": 32,
+    "seed_plus_size": 119,
+    "separate_sizes": [
+      8,
+      16,
+      32
+    ]
+  },
+  "study_version": "0.5.2",
+  "weight_cap": 0.25
+}
