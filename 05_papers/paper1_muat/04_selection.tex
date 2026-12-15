@@ -6,6 +6,8 @@ continuous weights for a minimal receiver. Take
 and the off-diagonal entry \(c=(s_3-s_1-s_2)/2\). They determine \(f_w\)
 at every input.
 
+This is the planar case of the quadratic result in the main paper.
+For the corresponding vector projection see \cite[Prop.~27]{alvarez}.
 \begin{prop}[A sharp one-unit obstruction]
 Let \(u_\theta=(\cos(\theta/2),\sin(\theta/2))\). Set
 \[
@@ -50,15 +52,16 @@ the two resulting subjects by one. Apply the triangle inequality there.
 \begin{prop}[An unknown interaction]\label{prop:sign}
 Replace the coefficient \(uv\) in \(L_{u,v}\) by \(\lambda uv\).
 The laws for \(\lambda=\pm1\) agree on both parameter axes and give the
-same two coordinate probes throughout \(I^2\). For any common prediction
-at \(z=(1,1)\), at least one of these laws has pointwise error at least
-\(1/2\) somewhere on \(P\).
+same two coordinate probes throughout \(I^2\). The least worst-case
+error of one predictor shared by the two laws at \(z=(1,1)\) is one.
 \end{prop}
 \begin{proof}
 On the axes the product vanishes. Both probe matrices have \(X_{11}=0\).
-At \((E_{11},0)\) the two values are one and zero. At
-\((E_{00}+E_{11},0)\) the values for \(\lambda=1,0,-1\) are two, one,
-and zero, respectively; this joint observation distinguishes the signs.
+At \((E_{00}+E_{11},0)\) the two targets are two and zero. A shared
+prediction therefore incurs error at least one. Taking the coefficient
+of \(X_{11}\) to be zero gives error at most \(uv|X_{11}|\le1\)
+by the Lipschitz bound for rectification. The same joint evaluation
+distinguishes the two laws at \(z=(1,1)\).
 \end{proof}
 
 \begin{prop}[Two restrictions on the receiving network]\label{prop:capacity}

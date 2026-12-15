@@ -162,7 +162,7 @@ example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
 
 end Activations
 
--- The paper indexes 155 results, including these 33 transfer and smooth receiver theorems.
+-- Transfer and smooth receiver theorems in the companion index.
 section SmoothReceivers
 
 -- Check recovery using evaluations of the realized networks at the stated inputs.
@@ -278,6 +278,9 @@ open Muat.ClassicalGeometry
 #print axioms Muat.ClassicalGeometry.WeightCertificate.synthesize
 #print axioms Muat.ClassicalGeometry.compact_fiber_affine_modulus
 #print axioms Muat.ClassicalGeometry.exists_lipschitz_predictor_iff
+#print axioms Muat.ClassicalGeometry.optimal_lipschitz_radius
+#print axioms Muat.ClassicalGeometry.convex_selection_iff
+#print axioms Muat.ClassicalGeometry.affine_selection_iff
 #print axioms Muat.ClassicalGeometry.fixed_panel_synthesis_iff
 #print axioms Muat.BehavioralFingerprinting.indistinguishable_pair_floor
 #print axioms Muat.BehavioralFingerprinting.two_endpoint_midpoint
@@ -286,3 +289,79 @@ open Muat.ClassicalGeometry
 
 end ExternalSynthesis
 end Muat.PaperOne
+
+-- Axiom audit for the remaining public declarations in the companion.
+-- The private multiplication lemma is used by the checked synthesis theorem.
+#print axioms Muat.ProbeTomography.probe_gauge_and_cross_arch_invariant
+#print axioms Muat.ProbeTomography.two_ray_exact_geometry
+#print axioms Muat.ProbeTomography.bilinear_bi_lipschitz_and_noise
+#print axioms Muat.ProbeTomography.lipschitz_fill_distance_bound
+#print axioms Muat.ProbeTomography.fiber_radius_pointwise_lower_bound
+#print axioms Muat.ProbeTomography.probe_lower_bound_collision
+#print axioms Muat.ProbeTomography.collinear_probe_collision
+#print axioms Muat.ProbeTomography.drop_smoothness_spike_counterexample
+#print axioms Muat.SymmetryCollapse.no_continuous_s2_quotient_section_2d
+#print axioms Muat.SymmetryCollapse.witness2_s2_collapse_and_gap4_lift
+#print axioms Muat.SymmetryCollapse.attention_head_gauge_scope
+#print axioms Muat.ClassicalGeometry.tanh_layer_sign_flip
+#print axioms Muat.ClassicalGeometry.tanh_layer_midpoint_zero
+#print axioms Muat.ClassicalGeometry.tanh_two_ne_double
+#print axioms Muat.ClassicalGeometry.silu_two_ne_double
+#print axioms Muat.ClassicalGeometry.silu_rescaling_exp_bound
+#print axioms Muat.ClassicalGeometry.gelu_two_ne_double
+#print axioms Muat.ClassicalGeometry.gelu_rescaling_exp_bound
+#print axioms Muat.Extensions.balanced_relu_gauge_invariance_vs_raw_weight_fragility
+#print axioms Muat.Synthesis.relu_spline_circuit_accuracy
+#print axioms Muat.Synthesis.muat_dual_witness_synthesis
+#print axioms Muat.PaperOne.common_precision
+#print axioms Muat.PaperOne.uniform_edits
+#print axioms Muat.Extensions.quantization_cell_margin_weight_collapse_vs_h_norm
+#print axioms Muat.Extensions.quantized_subject_encoder_training_transfer_to_fp32_bound
+#print axioms Muat.AdditiveSuperposition.dual_mode_and_ordered_history
+#print axioms Muat.AdditiveSuperposition.pre_tuning_jacobian_certificate
+#print axioms Muat.Extensions.subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding
+#print axioms Muat.Extensions.pre_edit_mri_subspace_cosine_min_norm_blowup_bound
+#print axioms Muat.ComputeLeverage.subspace_edit_error_decomposition
+#print axioms Muat.ComputeLeverage.subspace_break_even_law
+#print axioms Muat.ComputeLeverage.subspace_approximation_floor
+#print axioms Muat.PaperOne.missing_retained_coordinate
+#print axioms Muat.PaperOne.copy_loses_first
+#print axioms Muat.PaperOne.unbounded_input
+#print axioms Muat.ProbeTomography.one_scalar_square_lower_bound
+#print axioms Muat.AdditiveSuperposition.axis_only_interaction_non_identifiability
+#print axioms Muat.Synthesis.witness2_width_one_capacity_floor
+#print axioms Muat.Synthesis.discrete_quantized_target_floor
+#print axioms Muat.PaperOne.singular_request
+#print axioms Muat.PaperOne.clipped_subject
+#print axioms Muat.PaperOne.zero_mesh
+#print axioms Muat.ClassicalGeometry.cayley_faithful
+#print axioms Muat.ClassicalGeometry.orbitReadout_mk
+#print axioms Muat.ClassicalGeometry.yoneda_identity_determines
+#print axioms Muat.ClassicalGeometry.distance_coordinate_contraction
+#print axioms Muat.ClassicalGeometry.all_distance_probes_isometry
+#print axioms Muat.ClassicalGeometry.net_probe_resolution
+#print axioms Muat.ClassicalGeometry.consistent_set_antitone
+#print axioms Muat.ClassicalGeometry.noisy_net_fiber_diameter
+#print axioms Muat.ClassicalGeometry.midpoint_probe_ambiguity
+#print axioms Muat.ClassicalGeometry.binary_transcript_capacity
+#print axioms Muat.ClassicalGeometry.gh_of_aligned_anchors
+#print axioms Muat.ClassicalGeometry.representer_evaluation
+#print axioms Muat.ClassicalGeometry.gram_energy
+#print axioms Muat.ClassicalGeometry.projection_preserves_data
+#print axioms Muat.ClassicalGeometry.rank_one_inverse_apply
+#print axioms Muat.ClassicalGeometry.pullback_inner
+#print axioms Muat.ClassicalGeometry.pullback_null_iff
+#print axioms Muat.ClassicalGeometry.realization_gauge_tangent
+#print axioms Muat.ClassicalGeometry.pullback_gauge_exact_of_transverse
+#print axioms Muat.ClassicalGeometry.projection_has_extra_null_direction
+#print axioms Muat.ClassicalGeometry.orthogonal_alignment_gram
+#print axioms Muat.ClassicalGeometry.procrustes_residual_identity
+#print axioms Muat.ClassicalGeometry.procrustes_order_iff
+#print axioms Muat.ClassicalGeometry.spectralBridge_change_coordinates
+#print axioms Muat.ClassicalGeometry.spectralBridge_orthogonal_pullback
+#print axioms Muat.ClassicalGeometry.spectralBridge_common_anchors
+#print axioms Muat.ClassicalGeometry.spectralBridge_mode_rotation
+#print axioms Muat.ClassicalGeometry.spectralBridge_sign_invariance
+#print axioms Muat.ClassicalGeometry.index_mask_breaks_degenerate_rotation
+#print axioms Muat.ClassicalGeometry.fixed_mixture_iff
+#print axioms Muat.ClassicalGeometry.finite_mixtures_iff

@@ -1,0 +1,349 @@
+\par\pagebreak
+\section{The cost of generating a factor}\label{sec:quadratic}
+One square fails on the full family of lines in the plane. Two
+squares succeed. Does a second square still suffice in a hundred
+dimensions? Each target still has rank one.
+
+Fix \(n\ge2\) and \(r\ge1\). Let \(\PP=\{uu\Tp:u\in S^{n-1}\}\).
+A task is a triple \((P,\alpha,t)\in\PP\times[0,1]^2\) with
+\(|t-\alpha|\le\eta\), where \(\eta\ge0\). The hypernetwork sees \(P\) exactly
+and a reading \(t\) of the unknown gain \(\alpha\). On unit inputs, set
+\[
+       O(P,\alpha,t)=(P,t),\qquad T_{P,\alpha,t}(x)=\alpha\,x\Tp P x .
+\]
+Here \(\BB=C(S^{n-1},\R)\) has the uniform norm. We distinguish
+knowledge of the line from knowledge of its gain. For the unscaled
+\(f(x)=x\Tp Px\), probes \(f(e_i)\) give the diagonal and
+\(f((e_i+e_j)/\sqrt2)-(f(e_i)+f(e_j))/2=P_{ij}\) for \(i\ne j\).
+The gain is observed separately.
+
+The output model sums \(r\) squares, with no bias. Its output on unit inputs
+is capped at \(b\ge0\). Equivalently,
+\[
+       W=\{D\in\R^{r\times n}:\|D\|_{\op}^2\le b\},
+       \qquad R(D)(x)=\|Dx\|_2^2 .
+\]
+We use \(H(P,t)\) for the matrix returned at a particular reading.
+
+\begin{theorem}[Three sharp errors]\label{thm:three}
+Put \(\dd=\min\{\eta,1/2\}\) and \(c=\max\{\dd,1-b\}\).
+All three infima are attained, with
+\begin{equation}\label{eq:law}
+ \boxed{\quad \Eo=\dd,\qquad \Er=c,\qquad
+ \Es=\begin{cases}1&r<n,\\ c&r\ge n.\end{cases}\quad}
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{Observation.} At \(t=1/2\), both gains \(1/2\pm\dd\) are
+possible. At \(x=u\) their outputs differ by \(2\dd\). A common answer
+must err by at least \(\dd\). Conversely, estimate the gain by
+\(\widehat\alpha(t)=t\) if \(\eta\le1/2\) and by \(\widehat\alpha(t)=1/2\) otherwise. Then
+\(\widehat\alpha(t)x\Tp Px\) has error at most \(\dd\).
+
+\emph{Representation.} At \(\alpha=t=1\), the cap forces error at least
+\(1-b\) at \(x=u\). Let \(g(t)=\min\{\widehat\alpha(t),b\}\). Clipping can increase
+the error only when \(\alpha>b\), in which case the increased error is
+\(\alpha-b\le1-b\). Hence \(|\alpha-g(t)|\le c\). Choose either unit representative
+\(u\) of each \(P\), use \(\sqrt{g(t)}\,u\Tp\) as the first row and set
+all other rows to zero. This realizes \(g(t)x\Tp Px\).
+
+\emph{Selection.} On the circle we followed one scalar through
+zero. Now all \(r\) responses must vanish at the \emph{same} input.
+Suppose \(r<n\). For any continuous generator, the map
+\[
+                u\longmapsto H(uu\Tp,1)u\in\R^r
+\]
+is continuous and odd. By Borsuk--Ulam \cite{borsuk} it has a zero
+(pad to \(n-1\) coordinates). There \(\alpha=t=1\) and \(x=u\) give error
+one. The zero matrix attains this bound. For \(r\ge n\), return
+\(\sqrt{g(t)}\,P\) with zero rows appended. This choice is continuous
+and its Gram matrix is \(g(t)P\).
+\end{proof}
+
+\paragraph{How many mixtures witness the obstruction?}
+Fix unit gain and cap, no noise and \(1\le r<n\).
+Write \(\mu_r(\mathbf b)\) for the mixture error of the fixed output
+model with \(r\) squares. For every list \(\mathbf b\) of \(m\) unit
+line projectors, identified with their quadratic behaviors, padding the
+one-row construction of Corollary~\ref{cor:halfturn} gives
+\[
+              \mu_r(\mathbf b)\le\cos^2\!\left(\frac{\pi}{2m}\right)<1 .
+\]
+Yet copying all lines costs one by Theorem~\ref{thm:three}.
+If \(\mathbf b\) is a finite \(\delta\)-net in operator norm, choosing
+a nearest entry gives \(E_{\mathbf b}\le\delta\), since that norm equals
+the uniform error of the quadratic forms. Theorem~\ref{thm:muat} forces
+\(\mu_r(\mathbf b)\ge1-\delta\). Compactness gives such nets at every
+positive scale. The supremum over finite lists of lines is one, although
+no finite list attains it.
+
+\subsection{Which change would help?}
+At \(\eta=0.1\), \(b=0.6\) and \(r<n\), the three errors are
+\(0.1,\ 0.4,\ 1\). More generally both inequalities in
+\eqref{eq:three} are strict exactly when \(r<n\) and \(0<b<1-\dd\).
+For a desired uniform error \(\varepsilon<1\), a continuous generator
+exists with error at most \(\varepsilon\) exactly when
+\[
+    \dd\le\varepsilon,\qquad b\ge1-\varepsilon,\qquad r\ge n .
+\]
+For example, to reach \(0.1\) in the case above, we must both
+supply \(n\) rows and raise the cap to at least \(0.9\). With fewer
+rows, even removing the cap leaves the best worst-case error at one.
+Adding capacity to the hypernetwork cannot alter that bound.
+
+\paragraph{Keep every attainable behavior.}
+Change only what we ask the hypernetwork to return. Compare a
+factor \(D\) with its Gram matrix \(M=D\Tp D\),
+\[
+ \begin{array}{rcll}
+ (P,t)&\longmapsto&D&\longmapsto\ \|Dx\|^2,\\
+ (P,t)&\longmapsto&M&\longmapsto\ x\Tp M x .
+ \end{array}
+\]
+Allow every positive semidefinite \(M\) of rank at most \(r\)
+and operator norm at most \(b\). Factoring \(M\) shows that the two
+output models realize exactly the same functions. Yet \(M(P,t)=g(t)P\)
+is continuous and optimal for every \(r\ge1\). We recover error \(c\)
+at a possible cost in storage. For \(r<n\) and noiseless, uncapped
+tasks these same behaviors allow error one or zero solely by changing
+how the weights are specified.
+
+\paragraph{Change the readout.}
+Return to \(P\) alone at unit gain and cap, with \(r<n\).
+Allow a scalar bias under the same cap. The best continuous error is
+\(1/2\). At the zero direction in Theorem~\ref{thm:three}, the bias alone must
+approximate one. At any perpendicular input the output is at least
+that bias and the target is zero. The constant \(1/2\) attains the bound.
+
+\subsection{How many rows can extra readings save?}\label{sec:extra}
+
+An extra reading may help in two ways. It may resolve a disagreement
+about the answer, as in Section~\ref{sec:pairs}. Or it may let us choose
+weights for an answer we already know. We can measure this second
+benefit in isolation. For sums of squares the first extra scalar
+saves no rows. Each further scalar up to \(n\) can save one.
+
+\paragraph{The largest saving over all output models.}
+Suppose the old fingerprint \(y\in Y\) already determines the answer
+\(f(y)\). A richer fingerprint \(x\in X\) determines \(y=\pi(x)\),
+where \(X,Y\) are nonempty compact metric spaces, \(\pi:X\to Y\)
+is a continuous surjection and \(f:Y\to\BB\) is continuous.
+Both observation errors are zero. The representation errors agree
+because the same targets must be realized. Write \(e_Y(R),e_X(R)\)
+for the selection errors of \(f,f\circ\pi\) at identity readings. Then
+\[
+ \max_R\{e_Y(R)-e_X(R)\}
+   =\inf_{S\in C(Y,X)}\max_{y\in Y}\|f(y)-f(\pi(S(y)))\|.
+\]
+The maximum allows every output model in Section~\ref{sec:errors},
+including constrained weights. Here the principle behind
+Figure~\ref{fig:lift} has a metric form \cite[p.~154]{lawvere}.
+For a continuous map \(A\) into \(\BB\) on a compact parameter space
+write \(d(A,R)=\inf_H\|A-R\circ H\|_\infty\) over continuous changes
+of parameters. Composition gives \(d(A,R)\le d(A,D)+d(D,R)\).
+Take \(A=f\) and \(D=f\circ\pi\). This bounds the saving by \(d(A,D)\),
+the right side above. Equality follows by taking \(R=D\), since
+\(d(D,D)=0\).
+
+Compare \eqref{eq:local}. There we fixed the output family and made
+the blend itself the task. Here we fix the task and make the richer
+fingerprints themselves the weights.
+
+For any extra continuous reading \(h(P)\), the choice \(S(P)=(P,h(P))\)
+is exact, so the saving is zero. With signed readings \(u\) instead,
+\(\pi(u)=uu\Tp\) and \(f(P)(x)=x\Tp Px\). The half-turn on a plane
+forces error at least one for every \(S\), and a constant unit vector
+attains one. Thus the largest saving is one.
+
+Return to the bias-free sum of squares at unit gain and cap, without
+noise. Give the hypernetwork \(P=uu\Tp\) exactly and choose any
+\(m\ge0\) additional continuous scalar readings
+\(s(u)=(s_1(u),\ldots,s_m(u))\) on the unit sphere. The attainable set is
+\[
+ Y_s=\{(uu\Tp,s(u)):u\in S^{n-1}\}.
+\]
+The hypernetwork \(H:Y_s\to\R^{r\times n}\) must be continuous
+and satisfy \(\|H(y)\|_{\op}\le1\) on \(Y_s\).
+
+\begin{theorem}[Extra readings and the number of squares]\label{thm:readings}
+For \(n\ge2\) and \(r\ge1\), the minimum over \(s,H\) of
+\[
+ \max_{u,x\in S^{n-1}}
+ \left|\|H(uu\Tp,s(u))x\|_2^2-(u\Tp x)^2\right|
+\]
+is one for \(r<r_{\min}(m)\) and zero otherwise, where
+\[
+ r_{\min}(m)=\begin{cases}
+ n & m=0,\\
+ n-m+1 & 1\le m\le n,\\
+ 1 & m>n .
+ \end{cases}
+\]
+For fixed \(s\), any continuous choice with error below one yields
+an exact continuous choice with the same row count.
+\end{theorem}
+\begin{proof}
+The case \(m=0\) is the unit-gain slice of Theorem~\ref{thm:three}.
+Its lower bound used only that slice, and \(P\) supplies \(n\) rows.
+
+Suppose the error is below one. Test at \(x=u\). Then
+\(D(u)=H(uu\Tp,s(u))\) satisfies \(D(u)u\ne0\), so
+\[
+ v(u)=\frac{D(u)u}{\|D(u)u\|_2}\in S^{r-1}
+\]
+varies continuously. Whenever \(s(u)=s(-u)\), the matrices agree and
+\(v(-u)=-v(u)\).
+
+For \(m\ge1\), put the last reading into the length of this vector.
+If \(m+r\le n\), the continuous map
+\[
+ u\longmapsto
+ \bigl(s_1(u),\ldots,s_{m-1}(u),\exp(s_m(u))\,v(u)\bigr)
+ \in\R^{m+r-1}
+\]
+agrees at some antipodes by Borsuk--Ulam. The norm of the last block
+recovers \(\exp(s_m(u))\), hence \(s_m(u)\). Thus all the readings
+agree there and so do the unit vectors \(v\), a contradiction.
+The zero matrix attains error one.
+
+For \(1\le m\le n\), write \(u=(a,c)\) and read \(a\in\R^m\) by
+taking signed activations at the first \(m\) basis vectors. Let
+\(z=\|a\|_2^2\) and let \(P_{\rm tail}\) consist of the last \(n-m\)
+rows of \(P\). Return the \(n-m+1\) rows
+\[
+ D=\begin{pmatrix}
+ (a,0)\Tp P\\[2pt] \sqrt{1+z}\,P_{\rm tail}
+ \end{pmatrix}
+ =\begin{pmatrix} z\\[2pt]\sqrt{1+z}\,c\end{pmatrix}u\Tp .
+\]
+The column has squared norm \(z^2+(1+z)(1-z)=1\). Hence \(D\Tp D=P\)
+and the cap holds. The displayed rule is smooth in the readings and
+uses no division. For \(m=n\) the tail is empty. Ignore any extra
+readings and pad with zero rows as needed.
+
+Finally, for fixed \(s\) and error below one, replace \(H(y)\) at
+\(y=(P,s(u))\) by
+\[
+             \frac{H(y)P}{\|H(y)P\|_{\rm F}} .
+\]
+Indeed \(H(y)P=(D(u)u)u\Tp\), so the Frobenius norm in the denominator
+is positive and the new Gram matrix is \(P\). This gives a continuous
+rule on \(Y_s\).
+\end{proof}
+
+\paragraph{One panel for two requests.}
+For the square on page one, adding \(u_1\) to \(P\) resolved the
+intervention at \(e_1\). Theorem~\ref{thm:readings} says it saves no
+rows. How many additional readings would answer both questions?
+
+Fix a \(k\)-dimensional subspace \(V\) of \(\R^n\), \(1\le k\le n\).
+Ask for a free continuous readout of the intervened output
+\(G_u(x)=(u\Tp x+1)^2\) at every unit \(x\) in \(V\), and for \(r\)
+bias-free squares that copy the original \(f_u\) on the whole sphere.
+Keep the unit gain, unit cap, exact \(P\) and continuous rules of
+Theorem~\ref{thm:readings}. The least number of additional continuous
+scalar readings for both tasks to be exact is
+\[
+                    m=\max\{k,n-r+1\}.
+\]
+Indeed, with fewer than \(k\) readings, Borsuk--Ulam on the unit sphere
+of \(V\) gives \(u\) and \(-u\) with identical readings, including \(P\).
+At \(x=u\) the intervened outputs are four and zero. For \(k=1\) the
+empty list gives the same conclusion. For \(r<n\) the other lower
+bound follows from Theorem~\ref{thm:readings}. For \(r\ge n\), \(k\)
+already dominates.
+
+Conversely, start an orthonormal basis of \(\R^n\) with a basis of \(V\).
+Read the first \(m\) signed coordinates of \(u\) in that basis. The
+first \(k\) give every requested \(G_u(x)\). Apply the construction of
+Theorem~\ref{thm:readings} to \(P\) in the same basis and transform the
+rows back to the original basis to obtain the copy.
+
+For example, in three dimensions, two signed readings suffice both to
+answer every intervention query in a fixed plane and to write two
+squares for the copy. Each task alone already needs two.
+
+\paragraph{When do noisy activations still save rows?}
+Keep \(P\) exact as in Theorem~\ref{thm:readings}. Fix a matrix \(A\)
+and a noise radius \(\eta\ge0\). Observe \(z=Au+e\) with \(\|e\|_2\le\eta\). Require one
+continuous rule on all attainable \((P,z)\), uniformly over these
+errors. Count the singular values of \(A\) strictly above \(\eta\),
+\[
+                    d=\#\{i:\sigma_i(A)>\eta\}.
+\]
+The best uniform copy error is still zero or one, with the threshold
+\(r_{\min}(d)\) of Theorem~\ref{thm:readings}. A direction at the
+noise level counts as lost.
+
+For the lower bound let \(A_d\) retain just those \(d\) modes.
+The error \(e=(A_d-A)u\) is admissible for every \(u\). On this slice
+the readings can be computed from \(P\) and \(d\) exact scalars, so
+Theorem~\ref{thm:readings} applies. For \(d=0\) the rows of \(P\)
+suffice at width \(n\).
+
+For \(d>0\) use right singular coordinates, transforming \(P\)
+accordingly, and write \(u=(a,c)\) with \(a\in\R^d\). Inverting the
+retained modes gives an estimate \(b\) with
+\(\|b-a\|_2\le\eta/\sigma_d(A)<1\). Stack one row above the last
+\(n-d\) rows of \(P\),
+\[
+ D=\begin{pmatrix}
+ (b,0)\Tp P\\[2pt] P_{\rm tail}
+ \end{pmatrix}
+ =\begin{pmatrix} b\Tp a\\[2pt] c\end{pmatrix}u\Tp .
+\]
+If \(c=0\) then \(\|a\|_2=1\) and \(b\Tp a>0\). Thus \(D\) never
+vanishes. If \(Q\) is the matrix of right singular vectors,
+\(DQ\Tp/\|D\|_{\rm F}\) is an exact continuous factor in the original
+basis. Pad with zero rows if needed.
+
+The same noise can still obscure an intervention. Let \(A\) read the
+first \(k\) coordinates, \(2\le k<n\), let \(V\) be the span of the
+first \(k\) coordinate axes, and take \(0<\eta<1\). We can copy
+exactly with \(n-k+1\) rows. Yet the best continuous prediction of
+\(G_u\) on the unit sphere of \(V\) has uniform error \(2\eta\).
+Indeed the only distinct subjects sharing \(P\) are \(u\) and \(-u\).
+Their reading balls meet exactly when \(\|Au\|_2\le\eta\), and their
+intervened outputs differ by at most \(4\|Au\|_2\), with equality
+along the projection of \(u\) when it is nonzero. Apply
+\eqref{eq:fiber}, observing that \(\|Au\|_2=\eta\) is possible.
+
+\subsection{A low-rank update}
+Low-rank adaptation writes a matrix update as a product of thin factors
+\cite{lora}. Consider generating both factors from the same reading.
+Measure error on the update alone, in the worst Euclidean norm over
+unit inputs.
+
+\begin{corollary}[Generated factors]\label{cor:adapter}
+For the vector target \(\alpha Px\) and output model \(UVx\), with
+\(U\in\R^{n\times r}\), \(V\in\R^{r\times n}\) and
+\(\|UV\|_{\op}\le b\), all three values in \eqref{eq:law} hold.
+\end{corollary}
+\begin{proof}
+The same two gains and the cap give the first two lower bounds.
+The free prediction \(\widehat\alpha(t)Px\) attains \(\dd\).
+The constructions above give \(V=H,\ U=H\Tp\), with
+\(UV=g(t)P\). Below width \(n\), the odd map
+\(u\mapsto V(uu\Tp,1)u\) vanishes somewhere, forcing the
+update to vanish on that input. The zero update attains worst-case error one.
+\end{proof}
+
+\paragraph{Extra readings with uncertain gain.}
+For these projection updates and for sums of squares, minimize also
+over the choice of \(m\) exact continuous scalar readings \(s(u)\) in
+addition to \(P\). Observe the gain separately with the same noise
+and retain the cap \(b\).
+In \eqref{eq:law} replace the row threshold \(n\) by \(r_{\min}(m)\)
+of Theorem~\ref{thm:readings}, including \(r_{\min}(m)=1\) for \(m>n\).
+A prescribed panel of constant readings saves no rows.
+
+Indeed the two gains at \(t=1/2\) and the cap at \(\alpha=t=1\) give
+the same lower bounds at fixed \(u\). The earlier free and pointwise
+choices still work. Below the threshold, fix \(\alpha=t=1\).
+The normalized-vector argument of Theorem~\ref{thm:readings} forces
+\(V(P,s(u),1)u=0\) or \(H(P,s(u),1)u=0\), respectively, for some \(u\).
+This needs no cap. Testing \(x=u\) forces error one, attained by zero.
+At or above the threshold multiply the exact rows by \(\sqrt{g(t)}\)
+and, for the product, take their transpose as the other factor.
+The resulting Gram matrix is \(g(t)P\), as required.
+The conclusion concerns this family of projection updates alone.

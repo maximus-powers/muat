@@ -163,5 +163,33 @@ theorem fixed_panel_synthesis_iff {J K Z : Type*}
       _ ≤ _ := by linarith only [h₁, h₂, h₃, w, dist_nonneg (x := H z) (y := Φ (read z))]
 
 
+/-- A pair of tasks witnesses the exact least uniform error for a prescribed
+sensitivity of the realized predictor. In particular the infimum is attained. -/
+theorem optimal_lipschitz_radius {J K Z : Type*}
+    [MetricSpace J] [CompactSpace J] [Nonempty J] [MetricSpace K] [CompactSpace K]
+    [MetricSpace Z] {d : ℕ} (O : J → Z) (hO : Continuous O)
+    (T : J → C(K, Fin d → ℝ)) (hT : Continuous T) (L : ℝ≥0) :
+    ∃ j k : J, IsLeast
+      {r : ℝ | ∃ A : Z → C(K, Fin d → ℝ), LipschitzWith L A ∧
+        ∀ i, dist (A (O i)) (T i) ≤ r}
+      ((dist (T j) (T k) - L * dist (O j) (O k)) / 2) := by
+  let gap : J × J → ℝ := fun p => dist (T p.1) (T p.2) - L * dist (O p.1) (O p.2)
+  have hc : Continuous gap := ((hT.comp continuous_fst).dist (hT.comp continuous_snd)).sub
+    (continuous_const.mul ((hO.comp continuous_fst).dist (hO.comp continuous_snd)))
+  obtain ⟨⟨j,k⟩, _, hmax⟩ := isCompact_univ.exists_isMaxOn univ_nonempty hc.continuousOn
+  have hbound (a b : J) : gap (a,b) ≤ gap (j,k) := hmax (mem_univ (a,b))
+  have hn : 0 ≤ gap (j,k) / 2 := by
+    have hz : gap (j,j) = 0 := by simp [gap]
+    exact div_nonneg (hz ▸ hbound j j) (by norm_num)
+  refine ⟨j, k, (exists_lipschitz_predictor_iff O hO T hT L hn).mpr ?_, ?_⟩
+  · intro a b
+    have h := hbound a b
+    dsimp [gap] at h ⊢
+    linarith
+  · rintro r ⟨A, hA, hfit⟩
+    have hr : 0 ≤ r := dist_nonneg.trans (hfit j)
+    have h := (exists_lipschitz_predictor_iff O hO T hT L hr).mp ⟨A, hA, hfit⟩ j k
+    linarith
+
 end
 end Muat.ClassicalGeometry

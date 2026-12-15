@@ -34,10 +34,10 @@
   probe/.style={arrow,draw=black}]
 \node[column] at (156,12) {1. Functions};
 \node[note] at (156,30) {Turn inputs into outputs};
-\node[column,text=black] at (504,12) {2. External probes (two routes)};
-\node[note] at (504,30) {Detour through probes along the bottom, close back up via \(\sim\) / \(\approx\)};
-\node[rotate=90,note] at (16,132) {\textcolor{black}{\textbf{Category theory}}\\Exact math rules};
-\node[rotate=90,note] at (16,338) {\textcolor{black}{\textbf{Neural networks}}\\Learned approximations};
+\node[column,text=black] at (504,12) {2. Probes};
+\node[note] at (504,30) {Compare the direct route with the route through probes};
+\node[rotate=90,note] at (16,132) {\textcolor{black}{\textbf{Category theory}}\\Exact correspondence};
+\node[rotate=90,note] at (16,338) {\textcolor{black}{\textbf{Neural networks}}\\Approximation};
 
 \draw[card] (46,46) rectangle (266,218);
 \draw[card] (286,46) rectangle (722,218);
@@ -52,8 +52,8 @@
 \node[labeltext,anchor=east,text=black] at (712,64)
   {\(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\)};
 \node[title] at (58,263) {Classical UAT (1989)};
-\node[title,text=black] at (298,261) {Two-probe construction (Theorem~\ref{thm:main})};
-\node[labeltext,anchor=east,text=black] at (712,261) {\(T:\mathcal F\to\mathcal F\)};
+\node[title,text=black] at (298,261) {Meta UAT};
+\node[labeltext,anchor=east,text=black] at (712,258.5) {Two-probe edit \(\ T_q(f_{u,v})=f_{q,v}\)};
 
 % One arrow from domain to codomain, with its label or glyph on the shaft.
 \foreach \y/\domain/\codomain/\ink in {126/X/Y/black,332/I^d/\mathbb R/black} {
@@ -65,15 +65,13 @@
 \node at (156,126) {\(f\)};
 \foreach \x/\name in {82/inputs,156/rule,230/outputs}
   \node[slot] at (\x,157) {\name};
-\node[explanation] at (156,192) {A rule turning each input \(x\) into \(f(x)\)\\
-  defines the arrow \(f:X\to Y\).};
+\node[explanation] at (156,192) {Each \(x\) has one image \(f(x)\).};
 
 \draw[net] (131,312) rectangle (181,352);
 \begin{scope}[shift={(156,332)}]\networkglyph{2}{3}{1}{14}{12}\end{scope}
 \foreach \x/\name in {82/inputs,156/neural net \(R(\theta)\),230/output}
   \node[slot] at (\x,366) {\name};
-\node[explanation] at (156,400) {For any continuous \(f\) on \(I^d\), choose \(\theta\)\\
-  so one net approximates \(f\) within \(\varepsilon\).};
+\node[explanation] at (156,400) {Choose \(\theta\) to approximate \(f\).};
 
 % Both grids use the same four centers, translated vertically for the neural case.
 \foreach \offset in {0,200} {
@@ -94,39 +92,40 @@
 \node[labeltext] at (326,125) {\(g:P\to A\)};
 \draw[arrow,dashed,black] (406,103) -- node[above=2pt,slot]{\(A\mapsto F(A)\)} (584,103);
 \draw[|->,semithick,black] (384,124) -- node[right=3pt,slot]{probe views} (384,152);
-\draw[|->,semithick] (415,169) -- node[above=2pt,slot]{maps from probes to \(F\)} (578,169);
+\draw[|->,semithick] (415,169) -- node[above=2pt,slot]{natural assignments} (578,169);
 \draw[arrow,black] (622,152) -- node[left=2pt]{\(\sim\)} node[right=2pt,labeltext,text=black]{1-to-1 match} (622,121);
 \node[explanation] at (504,202)
-  {\resizebox*{9.32cm}{\totalheight}{Evaluation at the identity gives \(\mathrm{Nat}(yA,F)\cong F(A)\). The presheaf \(yA\) determines \(A\) up to isomorphism.}};
+  {Evaluation at the identity gives \(\mathrm{Nat}(yA,F)\cong F(A)\).};
 
 \begin{scope}[shift={(0,200)}]
   \draw[net,dashed] (360,84) rectangle (408,122);
   \draw[net] (598,84) rectangle (646,122);
-  \foreach \x/\name in {384/net \(f\),622/net \(T(f)\)} {
+  \foreach \x/\name in {384/net \(f\),622/target \(T_q(f)\)} {
     \begin{scope}[shift={(\x,103)}]\networkglyph{2}{3}{1}{14}{11}\end{scope}
-    \node[slot,text=black] at (\x,76) {\name};
+    \node[slot,text=black] at (\x,74.5) {\name};
   }
   \node at (384,169) {\(S(f)\)};
   \draw[net,thick] (589,149) rectangle (655,189);
   \begin{scope}[shift={(622,169)}]\networkglyph{3}{4}{3}{18}{9}\end{scope}
-  \node[slot,text=black] at (622,199) {fixed meta-net \(H_m\)};
+  \node[slot,text=black] at (622,199) {hypernetwork \(H\)};
 
   \node[slot,text=black] at (326,82) {two probes};
   \foreach \dy in {-9,9} \draw[probe] (304,{103+\dy}) -- (359,{103+\dy/2});
   \node[labeltext] at (326,125) {\(p_1,p_2\)};
-  \draw[arrow,dashed,black] (408,103) -- node[above=2pt,slot]{target map \(T\)} (598,103);
-  \draw[probe] (384,122) -- node[right=3pt,slot]{probe activations} (384,155);
-  \draw[arrow,black] (412,169) -- node[above=2pt,slot]{probe readout \((f(p_1),f(p_2))\)} (589,169);
-  \draw[arrow,black] (691,169) -- node[above=1pt,slot]{\(q\)} (655,169);
-  \draw[arrow,black] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{within \(\varepsilon\)} (622,122);
+  \draw[arrow,dashed,black] (408,103) -- node[above=2pt,slot]{requested edit \(T_q\)} (598,103);
+  \draw[probe] (384,122) -- node[right=3pt,slot]{outputs} (384,155);
+  \draw[arrow,black] (412,169) -- node[above=2pt,slot]{fingerprint \((u,v)\)} (589,169);
+  \draw[arrow,black] (691,169) -- node[pos=.12,above=1pt,slot]{request \(q\)} (655,169);
+  \draw[arrow,black] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{\(w\mapsto R(w)\)} (622,122);
 \end{scope}
 \node[explanation] at (504,417)
-  {\resizebox*{9.32cm}{\totalheight}{For each fixed map \(T=T_q\) (\(f_{u,v}\mapsto f_{q,v}\)), one meta-net \(H_m\) reads \(S(f)\) and synthesizes \(T(f)\) within \(\varepsilon\).}};
+  {One continuous rule writes the weights for every \(u,v,q\).};
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Let \(I=[0,1]\). The classical network has one hidden layer of variable
-width, a fixed continuous sigmoidal activation and a linear readout. For each
-\(\varepsilon>0\), one \(m\) suffices for both families. With exact evaluations,
-each family's decoder satisfies
-\(\sup_{u,v,q\in I}\|R_*(H_m(S(f_{u,v}),q))-f_{q,v}\|_\infty<\varepsilon\).}\label{fig:lift}
+\caption{Let \(I=[0,1]\). At left, one hidden layer of variable width
+with biases, continuous sigmoidal activation and linear readout suffices
+to approximate any continuous \(f:I^d\to\R\). The upper right is schematic.
+At lower right, for each family in \editexamples{} and each \(\varepsilon>0\), one hypernetwork
+returns \(w=H((u,v),q)\) with \(\|R(w)-f_{q,v}\|_\infty<\varepsilon\)
+for all exact readings \(u,v\in I\) and requests \(q\in I\).}\label{fig:lift}
 \end{figure}
