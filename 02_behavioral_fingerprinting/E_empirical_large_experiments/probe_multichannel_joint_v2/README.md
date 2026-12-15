@@ -23,11 +23,22 @@ eligible. The open targets use the same 32 texts across eight domains.
 * **Choice contrasts.** Col 0 and frozen 2A used the same raw ridge fit for
   T3 and reached pooled R² of 0.8660 and 0.8626 on the full and deduplicated
   cohorts. Selected 2B fell to -0.6133 and 0.0117.
-* **Open text.** The open channel predicted uncentered domain byte NLL
-  (0.9981 and 0.9939) and individual text byte NLL (0.9937 and 0.9871).
-  Subtracting each model's mean changed the conclusion. The selected
-  combined arm scored -0.9938 and -3.0464 for the relative profile.
-  Predicting loss level does not establish recovery of domain preferences.
+
+### Reserved results by target and frozen readout
+
+Raw four-choice ridge led on T3 (0.8660 / 0.8626). Open-only ridge predicted
+uncentered domain byte-NLL (0.9981 / 0.9939) and individual text byte-NLL
+(0.9937 / 0.9871). The separately selected combined ridge underperformed
+the development mean on relative profiles (-0.9938 / -3.0464). Both the
+predictor and penalty changed between the domain fits, so this comparison
+does not isolate centering.
+
+Row-centering the uncentered `open/ridge` predictions projects the errors
+onto the relative profile and cannot increase squared error. The committed
+aggregate RMSEs alone therefore give lower bounds of 0.8075 full and 0.3761
+deduplicated for that predictor's reserved relative R². These bounds are an
+algebraic check. The projected predictor was absent from the measured
+2B arms and was evaluated in the [subsequent post-lockbox diagnostic](../probe_relative_normalization_v3/README.md).
 
 ### Development and reserved comparisons
 
