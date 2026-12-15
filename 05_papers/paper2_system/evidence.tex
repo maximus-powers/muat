@@ -148,6 +148,11 @@ CrossDomainProbeControl & 4.6229 & 33.63 & 0.8845 & 0.2938 & 0.8251 \\}
 \newcommand{\MinRel}{10}
 \newcommand{\StrongBlocks}{4}
 \newcommand{\TestTeachers}{8}
+\newcommand{\EvalPerDomain}{32}
+\newcommand{\EvalSequences}{128}
+\newcommand{\CrossKL}{4.623}
+\newcommand{\RidgeKL}{0.0430}
+\newcommand{\SiblingKL}{0.0413}
 \newcommand{\ProbePassages}{32}
 \newcommand{\Continuation}{6}
 \newcommand{\BasisCount}{3}
@@ -155,11 +160,14 @@ CrossDomainProbeControl & 4.6229 & 33.63 & 0.8845 & 0.2938 & 0.8251 \\}
 \newcommand{\RefinedTop}{93.13}
 \newcommand{\RefinedKL}{0.0424}
 \newcommand{\Confidence}{95}
-\newcommand{\SwapCount}{258/3,203}
 \newcommand{\SwapRate}{8.05}
 \newcommand{\SwapTop}{+2.13}
-\newcommand{\SwapKL}{-0.00138}
-\newcommand{\SwapCI}{[-0.00462,+0.00153]}
+\newcommand{\SwapKL}{-0.0014}
+\newcommand{\SwapCI}{[-0.0046,+0.0015]}
+\newcommand{\SwapDKL}{-0.0331}
+\newcommand{\SwapDCI}{[-0.0736,+0.0029]}
+\newcommand{\SwapTokens}{3,203}
+\newcommand{\SwapDisagreements}{258}
 \newcommand{\ScaleRows}{SmolLM2-135M & 15/11 & 29/21 & 32/32 & 0/0 & 0/1 \\
 SmolLM2-360M (8 writes) & 26/25 & 26/26 & 29/30 & 0/0 & 2/0 \\
 Pythia-70M & 8/8 & 29/29 & 32/32 & 0/0 & 0/0 \\
@@ -186,6 +194,7 @@ SmolLM2-135M & Soft & 54.98 & 29 & 0.0022 & 0.9997 & 0.9999 \\}
 \newcommand{\StrictPct}{90.6}
 \newcommand{\Controls}{32}
 \newcommand{\Eligible}{896}
+\newcommand{\AnchorCount}{64}
 \newcommand{\HardTokens}{32}
 \newcommand{\SoftTokens}{11,520}
 \newcommand{\Trust}{25}

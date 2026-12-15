@@ -2,7 +2,7 @@
 
 [Working draft](main.pdf) · [LaTeX](main.tex) · [Bibliography](references.bib) · [Evidence replay](evidence.py)
 
-A generated classifier can identify the right task while disagreeing with its teacher. The sharper test holds the task fixed and exchanges two teachers. The completed Pythia-70M experiment finds strong domain transfer. Its paired KL interval includes zero for individual identity.
+A generated classifier can identify the right task while disagreeing with its teacher. The sharper test holds the task fixed and exchanges two teachers. The completed Pythia-70M experiment finds strong domain transfer. Both recorded KL swap intervals include zero, leaving individual identity unresolved.
 
 Paper 1, [From Observations to Weights: A Meta Universal Approximation Theorem](https://github.com/maximus-powers/muat/blob/01af34c8daac80251c586d98ab74377e76d3f3ce/05_papers/paper1_muat/main.pdf), supplies the hypotheses and bounds. The manuscript applies them as diagnostics. Neither a passing check nor a fitted score proves a theorem.
 
@@ -19,7 +19,7 @@ pdflatex -halt-on-error main.tex
 pdflatex -halt-on-error main.tex
 ```
 
-The [study snapshot](https://github.com/maximus-powers/muat/tree/33e113adf6a58d8d56c8b1859e1e5e0c8ce9e986) contains the evidence inputs. The script hashes bytes before decoding, checks the scorecard input inventory, enumerates all 40,320 assignments and all 35 fixed binary panels, and checks the identity between standardized profile scores and row cosine. Run `python evidence.py` to regenerate [the tables](evidence.tex). The check mode never writes them. The original reports supply protocol details and the retrieval split by word exposure that the aggregate JSON omits.
+The [study snapshot](https://github.com/maximus-powers/muat/tree/67373813687162cdf47bb66082cb030e88fca9cc) contains the evidence inputs. The script hashes bytes before decoding, checks the scorecard input inventory, enumerates all 40,320 assignments and all 35 fixed binary panels, and checks the identity between standardized profile scores and row cosine. Run `python evidence.py` to regenerate [the tables](evidence.tex). The check mode never writes them. The original reports supply protocol details and the retrieval split by word exposure that the aggregate JSON omits.
 
 The vision study's [specialist scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/vision_specialists.py#L145-L164) and [output scoring](../../03_weight_decoding/E_empirical_large_experiments/yoneda_decode/training.py#L208-L240) use the same ordered tasks and test images. No paired prediction file enters the analysis.
 
@@ -37,6 +37,14 @@ The original vision run replaced a technical attempt after a floating-point perm
 - [Regeneration and memory](../../03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/README.md) and [trunk and readout](../../03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/README.md) distinguish tensor parity, a synthetic resource pilot and accuracy on new tasks.
 - [Continuation probes](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/README.md), [probe refinement](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_secant_kl_v4/README.md) and [410M composition](../../03_weight_decoding/C_controlled_small_experiments/transformer_lora_scale_gate_410m_v5/README.md) report answer loss and exact completion separately. The 160-step symbolic baseline is a different study. Its teachers scored 25.13%, Base 26.43% and chance 25%.
 - [Single-pass fidelity](../../tooling/prescale_readiness/consistent_fidelity_report.md) reports full distribution, hidden-state and sibling comparisons. The [historical routing study](../../04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/README.md) and the single-pass rerun have different scoring details. The [larger editing study](../../04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/README.md) discloses panel reuse, prior source exposure and the missing separate approval of the frozen digest.
+
+### What the single-pass comparison measures
+
+On templated Pythia-70M validation sequences, 0/4 weak single-block teachers passed after 24 steps (mean relative NLL gain -59.0%). All 24/24 four-block specialists passed (+86.1%) after a fixed 160 steps. We did not test asymptotic convergence. The 128 evaluation sequences use fresh IDs in shared formats, 32 per domain.
+
+Mean forward KL was 4.623 for CrossDomainProbeControl versus 0.0430 for its matched ClosedFormProbeRidge and 0.0413 for SameDomainSiblingProbeControl. For ProbeKLRefined the continuous KL swap advantage was -0.0014 [-0.0046, +0.0015] across all 3,203 tokens and -0.0331 [-0.0736, +0.0029] on the 258 teacher-disagreement tokens D (8.05%). The discrete matched advantage on D was +2.13 percentage points. Brackets give the recorded 95% sequence-bootstrap intervals. Offline replay verifies the summary digest and aggregate invariants. The aggregate records cannot reproduce those intervals.
+
+The 32-edit preservation test reused 64 [evaluation anchors](../../04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/panels.py), comprising 48 English sentences and 16 code snippets. The late hard-nullspace configuration used 32 tokens and zero cutoff. The capped early to middle configuration used soft Tikhonov damping, six contexts and 11,520 tokens. Route, solver, context, and covariance changed together.
 
 ## Read across the experiments
 

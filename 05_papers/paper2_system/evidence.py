@@ -203,7 +203,7 @@ EXTRA = {
     ),
     "replay": (
         "tooling/prescale_readiness/offline_replay_summary.json",
-        "80ea0e361068635393fe5a4fa71b52cd64bf572daff4c090f54003a01de28d09",
+        "e41710695ec2bfd91690e10700caa491b79a2425d97339ef6fcc7ca0df26d471",
     ),
     "fidelity": (
         "tooling/prescale_readiness/consistent_fidelity_summary.json",
@@ -295,7 +295,13 @@ def profiles(data: dict[str, Study]) -> Macros:
         "NestedOOF-3ChannelStack",
     ):
         points = [source[c]["arms"][arm] for c in names]
-        for point in points:
+        for cohort, point in zip(names, points, strict=True):
+            if not (
+                point["valid_target_rows"]
+                == point["directional_valid_rows"]
+                == source[cohort]["reserved"]
+            ):
+                raise ValueError("Incomplete profile denominators")
             if not isclose(
                 point["standardized_zscore_r2"],
                 2 * point["row_cosine"] - 1,
@@ -500,12 +506,21 @@ def fidelity(summary: Study) -> Macros:
         )
     swap = d["arms"]["ProbeKLRefined"]["swap"]
     lo, hi = swap["continuous_kl_swap_all_ci95"]
+    d_lo, d_hi = swap["continuous_kl_swap_on_d_ci95"]
+    per_domain = protocol["splits"]["heldout_eval_sequences"][1]
+    if any(len(row["sequence_lengths"]) != per_domain for row in d["domains"].values()):
+        raise ValueError("Unexpected held-out sequence count")
     result.update(
         FidelityRows="\n".join(rows),
         MinAbs=str(protocol["gate"]["min_abs_gain"]),
         MinRel=f"{100 * protocol['gate']['min_relative_gain']:g}",
         StrongBlocks=str(len(protocol["strong"]["blocks"])),
         TestTeachers=str(d["test_size"]),
+        EvalPerDomain=str(per_domain),
+        EvalSequences=str(len(d["domains"]) * per_domain),
+        CrossKL=f"{d['CrossDomainProbeControl']['forward_kl']:.3f}",
+        RidgeKL=f"{d['arms']['ClosedFormProbeRidge']['forward_kl']:.4f}",
+        SiblingKL=f"{d['arms']['SameDomainSiblingProbeControl']['forward_kl']:.4f}",
         ProbePassages=str(d["probe_passages"]),
         Continuation=str(d["probe_positions"] // d["probe_passages"]),
         BasisCount=str(d["bank_size"] // len(d["domains"])),
@@ -517,11 +532,14 @@ def fidelity(summary: Study) -> Macros:
             for k in swap
             if k.startswith("continuous_kl_swap_all_ci")
         ),
-        SwapCount=f"{swap['disagreement_count']}/{swap['total_tokens']:,}",
         SwapRate=f"{100 * swap['disagreement_rate']:.2f}",
         SwapTop=f"{100 * swap['discrete_swap_advantage']:+.2f}",
-        SwapKL=f"{swap['continuous_kl_swap_all']:.5f}",
-        SwapCI=f"[{lo:+.5f},{hi:+.5f}]",
+        SwapKL=f"{swap['continuous_kl_swap_all']:.4f}",
+        SwapCI=f"[{lo:+.4f},{hi:+.4f}]",
+        SwapDKL=f"{swap['continuous_kl_swap_on_d']:.4f}",
+        SwapDCI=f"[{d_lo:+.4f},{d_hi:+.4f}]",
+        SwapTokens=f"{swap['total_tokens']:,}",
+        SwapDisagreements=str(swap["disagreement_count"]),
     )
     return result
 
@@ -615,6 +633,7 @@ def interventions(data: dict[str, Study]) -> Macros:
         "StrictPct": f"{100 * reference['strict_loeo'] / n:.1f}",
         "Controls": str(reference["controls"]),
         "Eligible": str(reference["eligible_pairs"]),
+        "AnchorCount": str(soft["anchor_passages"]),
         "HardTokens": str(pythia["HardNullspace32Tok_Late"]["covariance_tokens"]),
         "SoftTokens": f"{soft['covariance_tokens']:,}",
         "Trust": f"{100 * soft['step_cap']:g}",

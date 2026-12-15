@@ -29,7 +29,7 @@
 \titlespacing*{\subsection}{0pt}{1.5ex}{.7ex}
 \captionsetup{labelsep=period,labelfont=sc,font=small,justification=raggedright,singlelinecheck=false}
 \newcommand{\scorecell}[2]{\ifnum#1>40\cellcolor{sea!90}\color{white}\bfseries#2\else\cellcolor{sea!#1}#2\fi}
-\newcommand{\pathstudy}[2]{\href{https://github.com/maximus-powers/muat/tree/33e113adf6a58d8d56c8b1859e1e5e0c8ce9e986/#1}{\textit{#2}}}
+\newcommand{\pathstudy}[2]{\href{https://github.com/maximus-powers/muat/tree/67373813687162cdf47bb66082cb030e88fca9cc/#1}{\textit{#2}}}
 \newcommand{\studydecode}{\pathstudy{03_weight_decoding/E_empirical_large_experiments/yoneda_decode}{weight synthesis}}
 \newcommand{\studyatlas}{\pathstudy{02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas}{model atlas}}
 \newcommand{\studygraft}{\pathstudy{03_weight_decoding/E_empirical_large_experiments/yoneda_graft}{cross-modal alignment}}
@@ -566,18 +566,19 @@ decision on exact completion remains \textsc{\ExactStatus}.
 For the \pathstudy{tooling/prescale_readiness}{Pythia-70M benchmark}
 we require each teacher to reduce validation loss by at least
 \MinAbs{} nats per token and \MinRel\% relative to Base.
-The \texttt{teacher\_competence\_gate} passes \WeakPass{} single-block
-teachers after \WeakSteps{} steps (mean saving \(\WeakGain\%\)).
-It passes \StrongPass{} specialists trained on complete sequences
-across \StrongBlocks{} layers for \StrongSteps{} steps
-(\(\StrongGain\%\)). The objective and training budget change together.
+On templated validation sequences, \WeakPass{} weak single-block
+teachers passed after \WeakSteps{} steps (mean relative NLL gain
+\(\WeakGain\%\)), versus \StrongPass{} four-block specialists
+(\(\StrongGain\%\)). We fit specialists on complete sequences for a
+fixed \StrongSteps{} steps without testing asymptotic convergence.
+The objective and budget both changed.
 
-JSON, SQL, Python and science each contribute \BasisCount{} bank
-operators, a validation teacher and a test pair with distinct seeds
-and mixture draws. The panel scores \Continuation{} positions on
-each of \ProbePassages{} passages. After a length audit we extended the JSON and SQL formats.
-We froze the decodes before creating new test records. Identifiers
-are disjoint. Formats recur.
+JSON, SQL, Python and science each supply \BasisCount{} bank operators,
+a validation teacher and a test pair with distinct seeds and mixtures.
+We probe \Continuation{} positions on each of \ProbePassages{} passages.
+After a length audit we extended the JSON and SQL templates. We froze
+the decodes before creating \EvalSequences{} evaluation sequences with
+fresh IDs in shared templated formats, \EvalPerDomain{} per domain.
 
 \begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
@@ -586,21 +587,22 @@ are disjoint. Formats recur.
 \bottomrule
 \end{tabular*}
 \end{center}
-ProbeKLRefined adjusts ridge coefficients only when probe KL improves. The cross-domain control cycles ridge solutions across domains.
-The sibling control exchanges ridge solutions within each domain.
-Holding the \TestTeachers{} targets fixed, the former loses most of
-the fit. The latter has slightly lower forward KL than the refined value of \RefinedKL.
+Holding the \TestTeachers{} targets fixed, CrossDomainProbeControl
+cycles ridge solutions across domains. Mean forward KL rises from
+\RidgeKL{} for the matched ClosedFormProbeRidge to \CrossKL.
+Exchanging solutions within domains (SameDomainSiblingProbeControl)
+gives \SiblingKL. ProbeKLRefined accepts only improvements in probe KL.
 
-Siblings disagree on \SwapCount{} positions (\SwapRate\%). On
-these the refined match gains \(\SwapTop\) percentage points.
-Across all tokens the KL advantage is \(\SwapKL\).
-From \Draws{} paired sequence resamples the \Confidence\% interval is
-\(\SwapCI\).
-This pooled comparison weights tokens equally and conditions on
-the fitted teachers. The interval includes zero. Recovering a common
-domain direction may be easier than resolving individual seeds.
-Theorem~2 of Paper 1 suggests varying the basis dimension. These data do not
-identify a rank obstruction.
+For ProbeKLRefined, the continuous KL swap advantage is \(\SwapKL\)
+across all \SwapTokens{} tokens and \(\SwapDKL\) on the
+\SwapDisagreements{} teacher-disagreement tokens \(D\) (\SwapRate\%).
+The recorded \Confidence\% sequence-bootstrap intervals are
+\(\SwapCI\) and \(\SwapDCI\), respectively, from \Draws{} paired
+resamples conditional on these fits. Tokens have equal weight.
+The discrete matched advantage on \(D\) is \(\SwapTop\) percentage
+points. Both intervals include zero. Within-domain identification
+remains inconclusive. Theorem~2 of Paper 1 suggests varying the
+basis dimension. These data do not identify a rank obstruction.
 
 \section{What changes when the output is a surgical intervention?}
 \subsection{Retrieval and execution}
@@ -678,10 +680,12 @@ SmolLM2. Replacing post-subject verbs reduced flips on both models. The changes 
 substitutions were made together, so no individual verb is identified.
 
 \topic{Did unrelated behavior survive?}
-Use Base as the target on unchanged English windows. The single-pass
-rerun fixes the hard cutoff at zero for both models. Historical
-SmolLM2 used a positive cutoff. Batching and scoring precision also
-differ. We retain both sets of perplexities.
+For \EditSubjects{} simultaneous edits, we measured drift from Base on
+\AnchorCount{} reused evaluation anchors (48 English sentences and 16 code
+snippets). The late hard-nullspace write uses \HardTokens{} tokens and
+zero cutoff on both models. The capped early-mid write uses soft
+Tikhonov damping, six contexts and \SoftTokens{} tokens. Historical
+SmolLM2 used a positive cutoff. Batching and precision also differ.
 
 \begin{center}\small\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
@@ -690,11 +694,10 @@ differ. We retain both sets of perplexities.
 \bottomrule
 \end{tabular*}
 \end{center}
-With damping, both smaller models reach \StrictHits{} strict LOEO
-(\StrictPct\%). Each preserves \KeptCount{} controls and incurs
-\BleedCount{} new cross-edit intrusions on the earlier route. Several changes travel together,
-including covariance coverage, solver and sites. The contrast cannot
-assign the improvement to damping alone.
+The soft configuration gives both models \StrictHits{} strict LOEO
+(\StrictPct\%). In the routing study each preserved \KeptCount{} controls and incurred
+\BleedCount{} new cross-edit intrusions on the earlier route. Route, solver, context, and covariance change together. We cannot
+isolate the effect of damping.
 
 \newpage
 \topic{What survives a change of wording?}
