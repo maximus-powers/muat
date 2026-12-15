@@ -15,6 +15,8 @@ DECODING = "03_weight_decoding/C_controlled_small_experiments"
 EDITING = "04_weight_editing/C_controlled_small_experiments"
 PROBES = B1.rsplit("/", 2)[0]
 JOINT = f"{PROBES}/probe_multichannel_joint_v2"
+RELATIVE = f"{PROBES}/probe_relative_normalization_v3"
+SCALE_NLL = "ScaleNormalizedNLLOnly-OpenRidge"
 MASK = "MaskOnly-AvailabilityControl"
 TARGET_NAMES = {
     "T1_accuracy_8d": "T1 accuracy",
@@ -308,6 +310,54 @@ def lockbox(source: Receipts) -> Record:
     return {"status": "scored", "cohorts": cohorts}
 
 
+def post_lockbox_2c(source: Receipts) -> Record:
+    """Keep the exploratory relative-profile diagnostic separate from 2B."""
+    start = source.read(
+        f"{RELATIVE}/unseal_2c_start_receipt.json",
+        "953e644e5aa51c5ddd84e698d4d650a7d1edc8ec52dd7249323efcf56fa62568",
+    )
+    result = source.read(
+        f"{RELATIVE}/reserved_results.json",
+        "31358bdefc8f87e68e7950d7a9514270d641a9b9166f5108ebe2052d4ac044fe",
+    )
+    if start["manifest_sha256"] != result["manifest_sha256"]:
+        raise ValueError("2C start and results name different freezes")
+    frozen = source.read(
+        f"{RELATIVE}/dev_2c_freeze_manifest.json", result["manifest_sha256"]
+    )
+    joint = source.read(
+        f"{JOINT}/joint_results.json", frozen["input_sha256"]["joint_results.json"]
+    )
+    cohorts = {}
+    for key, group in result["cohorts"].items():
+        dev = frozen["cohorts"][key]
+        support = joint["cohorts"][key]["open_support"]["verified_primary"]
+        if not (
+            dev["winner"] == SCALE_NLL
+            and dev["lead"] == group["lead"]
+            and group["indices"]
+            == frozen["splits"][key]["reserved"]
+            == support["allowed_indices"]
+        ):
+            raise ValueError(f"Changed 2C selection or reserved rows for {key}")
+        row = group["ladder"][SCALE_NLL]
+        cohorts[key] = {
+            "rows": row["n_rows"],
+            "families": row["total_family_count"],
+            "development_r2": dev["ladder"][SCALE_NLL]["r2"],
+            "r2": row["r2"],
+            "macro_r2": row["macro_r2"],
+            "raw_nll_r2": group["ladder"]["RawNLLOnly-OpenRidge"]["r2"],
+        }
+    return {
+        "status": "scored",
+        "scope": result["scope"],
+        "target": "open_relative",
+        "arm": SCALE_NLL,
+        "cohorts": cohorts,
+    }
+
+
 def fingerprinting(source: Receipts, baseline: Record) -> Record:
     dev = source.read(
         f"{PROBES}/probe_hillclimb_v2/dev_2a_freeze_manifest.json",
@@ -331,6 +381,7 @@ def fingerprinting(source: Receipts, baseline: Record) -> Record:
         "baseline": [r for r in baseline["checks"] if r["study"] == "B1"],
         "development": rows,
         "lockbox": lockbox(source),
+        "post_lockbox_2c": post_lockbox_2c(source),
     }
 
 
@@ -354,13 +405,17 @@ def markdown(card: Record) -> str:
     paired, control = c["split1_paired"], c["augmented_minus_strict"]
     pairs = card["lora"]["compositional"]["v4"]
     probes = card["fingerprinting"]
+    diagnostic = probes["post_lockbox_2c"]
+    full = diagnostic["cohorts"]["full"]
+    dedup = diagnostic["cohorts"]["parent_deduplicated"]
     lines = [
         "# Pre-scale readiness after the paired follow-ups",
         "",
         "| Check | Decision | Evidence on the evaluated panels |",
         "| --- | --- | --- |",
         f"| B1 four-choice accuracy | {probes['baseline'][0]['status']} | No reserved arm beat the development mean in either cohort. |",
-        "| Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The combined arm missed relative text loss. |",
+        "| Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The pre-registered 2B combined ridge missed relative text loss. |",
+        f"| Relative byte-NLL (2C) | Exploratory | Post-lockbox normalized ridge scored {full['r2']:.4f} full and {dedup['r2']:.4f} parent-deduplicated on the same four families. |",
         f"| CIFAR-100 residual layout | {c['status']} | Probe ridge and both skip variants beat zero weights on Split 2. |",
         f"| Compositional byte NLL | {pairs['byte_nll_status']} | Probe KL refinement beat Base on average. Only two pairs improved over linear. |",
         f"| Exact compositional answers | {pairs['exact_status']} | {pairs['refined']['exact_accuracy']:.0%} whole-answer accuracy. |",
@@ -542,7 +597,7 @@ def markdown(card: Record) -> str:
         (
             "B1 previously evaluated all 16 families. Each arm uses its fixed development fit. "
             "Columns show pooled R². The last two columns use the selected 2B arm on one row per parent. "
-            "The 1,000 permutations test target assignment within size strata for that arm. "
+            "The 1,000 permutations test target assignment within size strata conditional on fixed development fits. "
             "They do not compare arms."
         ),
     ]
@@ -574,10 +629,32 @@ def markdown(card: Record) -> str:
             "No arm beat the development mean for T1. Raw ridge retained strong T3 prediction. "
             "The open channel predicted uncentered domain and individual text byte NLL. "
             "The combined arm failed to beat the mean on relative open NLL in either cohort. "
+            "The predictor and penalty changed between domain fits, so this comparison cannot isolate centering. "
             "The 32 open items measure byte loss, while T3 measures choice contrasts."
         ),
     ]
     lines += [
+        "",
+        "### Relative domain byte-NLL on the same reserved families",
+        "",
+        (
+            f"2C selected `{diagnostic['arm']}` on development after observing the 2B results. "
+            "This exploratory post-lockbox diagnostic provides no independent cohort confirmation. "
+            "Each pooled R² uses the frozen development mean on identical eligible rows."
+        ),
+        "",
+        "| Cohort | Rows | Pre-registered 2B combined R² | Post-lockbox 2C normalized R² | 2C raw NLL R² |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for key, row in diagnostic["cohorts"].items():
+        original = held["cohorts"][key]["targets"]["open_relative"]["wave2b"]
+        lines.append(
+            f"| {key.replace('_', ' ')} | {row['rows']} | {original['r2']:.4f} | "
+            f"{row['r2']:.4f} | {row['raw_nll_r2']:.4f} |"
+        )
+    lines += [
+        "",
+        "Raw NLL ridge scored higher after deduplication. The development choice stays fixed.",
         "",
         "## Provenance",
         "",

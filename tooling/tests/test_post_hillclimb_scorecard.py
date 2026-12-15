@@ -98,18 +98,66 @@ def test_frozen_followups() -> None:
     assert "pending" not in report.markdown(card)
 
 
-def test_rejects_substituted_result(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_post_lockbox_comparison_keeps_frozen_2b() -> None:
+    card = report.build(ROOT)
+    probes = card["fingerprinting"]
+    diagnostic = probes["post_lockbox_2c"]
+    assert diagnostic["status"] == "scored"
+    assert diagnostic["scope"] == "Exploratory post-lockbox diagnostic reuse only."
+    assert diagnostic["target"] == "open_relative"
+    assert diagnostic["arm"] == "ScaleNormalizedNLLOnly-OpenRidge"
+    assert card["inputs"][f"{report.RELATIVE}/dev_2c_freeze_manifest.json"] == (
+        "d3763c56abe02b8e9da0086317081dd2fb04d71b928411334a241f0a7121241d"
+    )
+    md = report.markdown(card)
+    assert "Pre-registered 2B combined R² | Post-lockbox 2C normalized R²" in md
+    assert "no independent cohort confirmation" in md
+    for key, expected in {
+        "full": (-0.993794, 0.913206, 0.927344, 0.907902, 0.918144),
+        "parent_deduplicated": (-3.046382, 0.851182, 0.860239, 0.842598, 0.887027),
+    }.items():
+        group = probes["lockbox"]["cohorts"][key]
+        arms = group["targets"]["open_relative"]
+        assert set(arms) == {"col0", "wave2a", "wave2b", report.MASK}
+        assert arms["wave2b"]["arm"] == "combined/ridge"
+        row = diagnostic["cohorts"][key]
+        assert row["rows"] == group["open"]["rows"]
+        assert row["families"] == group["open"]["families"] == 4
+        assert (
+            arms["wave2b"]["r2"],
+            row["development_r2"],
+            row["r2"],
+            row["macro_r2"],
+            row["raw_nll_r2"],
+        ) == pytest.approx(expected, abs=5e-7)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "joint_results.json",
+        "unseal_2c_start_receipt.json",
+        "dev_2c_freeze_manifest.json",
+        "reserved_results.json",
+    ],
+)
+def test_rejects_substituted_result(
+    monkeypatch: pytest.MonkeyPatch, filename: str
+) -> None:
     source = report.Receipts(ROOT)
     original = source._git
 
     def substitute(*args: str) -> bytes:
-        if args[-1].endswith("/joint_results.json"):
+        if args[-1].endswith("/" + filename):
             return b'{"cohorts": {}}'
         return original(*args)
 
     monkeypatch.setattr(source, "_git", substitute)
     with pytest.raises(ValueError, match="digest"):
-        report.lockbox(source)
+        if filename == "joint_results.json":
+            report.lockbox(source)
+        else:
+            report.post_lockbox_2c(source)
 
 
 def test_committed_report_matches_receipts() -> None:

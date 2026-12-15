@@ -3,7 +3,8 @@
 | Check | Decision | Evidence on the evaluated panels |
 | --- | --- | --- |
 | B1 four-choice accuracy | BLOCK | No reserved arm beat the development mean in either cohort. |
-| Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The combined arm missed relative text loss. |
+| Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The pre-registered 2B combined ridge missed relative text loss. |
+| Relative byte-NLL (2C) | Exploratory | Post-lockbox normalized ridge scored 0.9273 full and 0.8602 parent-deduplicated on the same four families. |
 | CIFAR-100 residual layout | PASS | Probe ridge and both skip variants beat zero weights on Split 2. |
 | Compositional byte NLL | PASS | Probe KL refinement beat Base on average. Only two pairs improved over linear. |
 | Exact compositional answers | HOLD | 0% whole-answer accuracy. |
@@ -84,7 +85,7 @@ B1 used 512 probes. The paired development analysis used 12 families. T1 measure
 
 ### Paired follow-up on 4 reserved families
 
-B1 previously evaluated all 16 families. Each arm uses its fixed development fit. Columns show pooled R². The last two columns use the selected 2B arm on one row per parent. The 1,000 permutations test target assignment within size strata for that arm. They do not compare arms.
+B1 previously evaluated all 16 families. Each arm uses its fixed development fit. Columns show pooled R². The last two columns use the selected 2B arm on one row per parent. The 1,000 permutations test target assignment within size strata conditional on fixed development fits. They do not compare arms.
 
 #### Full
 
@@ -114,7 +115,18 @@ B1 includes 20 rows from 20 parents and 4 families. Open text includes 19 eligib
 | Open uncentered NLL | -2.6932 | 0.0013 | -0.1118 | open/ridge | 0.9939 | 0.9939 | 0.0010 |
 | Open item NLL | -2.6966 | -2.6966 | -0.1115 | open/ridge | 0.9871 | 0.9871 | 0.0010 |
 
-No arm beat the development mean for T1. Raw ridge retained strong T3 prediction. The open channel predicted uncentered domain and individual text byte NLL. The combined arm failed to beat the mean on relative open NLL in either cohort. The 32 open items measure byte loss, while T3 measures choice contrasts.
+No arm beat the development mean for T1. Raw ridge retained strong T3 prediction. The open channel predicted uncentered domain and individual text byte NLL. The combined arm failed to beat the mean on relative open NLL in either cohort. The predictor and penalty changed between domain fits, so this comparison cannot isolate centering. The 32 open items measure byte loss, while T3 measures choice contrasts.
+
+### Relative domain byte-NLL on the same reserved families
+
+2C selected `ScaleNormalizedNLLOnly-OpenRidge` on development after observing the 2B results. This exploratory post-lockbox diagnostic provides no independent cohort confirmation. Each pooled R² uses the frozen development mean on identical eligible rows.
+
+| Cohort | Rows | Pre-registered 2B combined R² | Post-lockbox 2C normalized R² | 2C raw NLL R² |
+| --- | ---: | ---: | ---: | ---: |
+| full | 35 | -0.9938 | 0.9273 | 0.9181 |
+| parent deduplicated | 19 | -3.0464 | 0.8602 | 0.8870 |
+
+Raw NLL ridge scored higher after deduplication. The development choice stays fixed.
 
 ## Provenance
 

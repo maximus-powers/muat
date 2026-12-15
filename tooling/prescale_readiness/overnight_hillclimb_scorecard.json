@@ -772,6 +772,30 @@
           }
         }
       }
+    },
+    "post_lockbox_2c": {
+      "status": "scored",
+      "scope": "Exploratory post-lockbox diagnostic reuse only.",
+      "target": "open_relative",
+      "arm": "ScaleNormalizedNLLOnly-OpenRidge",
+      "cohorts": {
+        "full": {
+          "rows": 35,
+          "families": 4,
+          "development_r2": 0.9132061196470316,
+          "r2": 0.9273437348173501,
+          "macro_r2": 0.907901880014118,
+          "raw_nll_r2": 0.9181440963712197
+        },
+        "parent_deduplicated": {
+          "rows": 19,
+          "families": 4,
+          "development_r2": 0.8511817021414804,
+          "r2": 0.8602387360958533,
+          "macro_r2": 0.8425982564280279,
+          "raw_nll_r2": 0.8870267753366601
+        }
+      }
     }
   },
   "inputs": {
@@ -796,6 +820,9 @@
     "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/joint_results.json": "8871e7a387cb3238155606dedd851bc69ba055dab67a6411d7063139b4282035",
     "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/joint_unseal_start_receipt.json": "f196796e9bba51f252484c46aa2fa5a4a743b732877b7450561ed962c5603afc",
     "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/joint_score_claim.json": "c19387f88e59c0d40357ca52835e07c93368e3541cefb77eaf1c2533bf03771b",
-    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/dev_2b_freeze_manifest.json": "b1da340c40a54c7fd27a2b6e05c1f600caf3eb29175eb931f00292aac168c3a9"
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/dev_2b_freeze_manifest.json": "b1da340c40a54c7fd27a2b6e05c1f600caf3eb29175eb931f00292aac168c3a9",
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/unseal_2c_start_receipt.json": "953e644e5aa51c5ddd84e698d4d650a7d1edc8ec52dd7249323efcf56fa62568",
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/reserved_results.json": "31358bdefc8f87e68e7950d7a9514270d641a9b9166f5108ebe2052d4ac044fe",
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/dev_2c_freeze_manifest.json": "d3763c56abe02b8e9da0086317081dd2fb04d71b928411334a241f0a7121241d"
   }
 }

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import matplotlib as mpl
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 
 mpl.use("Agg")
@@ -25,6 +26,36 @@ TARGETS = {
 SHADES = LinearSegmentedColormap.from_list("skill", ["#a6401b", "#f2f5f7", art.TEAL])
 
 
+def relative_bars(
+    fig: Figure, x: float, y: float, combined: float, scale: float
+) -> None:
+    """Compare only relative byte-NLL, with a shared zero and range."""
+    ax = fig.add_axes((x + 0.231, y, 0.141, 0.058))
+    ax.set(xlim=(-3.2, 1.05), ylim=(-0.5, 1.5))
+    ax.axis("off")
+    ax.axvline(0, color=art.GRAY, lw=1)
+    for i, (label, value) in enumerate(
+        (
+            ("2C Post-Lockbox ScaleNorm-NLL", scale),
+            ("2B Pre-registered combined", combined),
+        )
+    ):
+        color = art.TEAL if value >= 0 else art.RUST
+        ax.barh(i, value, height=0.56, color=color)
+        offset = y + (i + 0.5) * 0.029
+        fig.text(x, offset, label, va="center", size=10)
+        fig.text(
+            x + 0.43,
+            offset,
+            f"{value:.4f}",
+            ha="right",
+            va="center",
+            color=color,
+            weight="bold",
+            size=10,
+        )
+
+
 def plot() -> None:
     source = report.Receipts(ROOT)
     baseline = source.read(report.B1, report.INPUTS[report.B1])
@@ -33,6 +64,7 @@ def plot() -> None:
     )
     dev = source.read(f"{report.JOINT}/dev_2b_freeze_manifest.json")
     held = report.lockbox(source)["cohorts"]
+    diagnostic = report.post_lockbox_2c(source)["cohorts"]
     protocol = first["protocol"]
     if source.inputs[report.B1] != protocol["summary_sha256"]:
         raise ValueError("B1 and the development split differ")
@@ -40,12 +72,20 @@ def plot() -> None:
         f"Development   /   {len(protocol['development'])} families",
         f"Reserved   /   {len(protocol['lockbox'])} families",
         f"B1 previously covered all {baseline['coverage']['families']} families.   "
-        "Pooled R² vs training mean. Rust below zero, teal above. Color saturates at ±1.   "
-        "Text level = uncentered domain byte NLL.",
+        "2C reused the four reserved families after 2B. This exploratory result has no independent confirmation.",
+    )
+    fig.set_size_inches(14, 9.4)
+    fig.text(
+        0.035,
+        0.073,
+        "Pooled R² vs training mean. Rust below zero, teal above. Heatmap saturates at ±1. "
+        "Bars compare relative domain byte-NLL on the same rows.",
+        size=10.5,
+        color=art.MUTED,
     )
     for side, subtitle in enumerate(("Leave one family out", "Fixed development fits")):
         x = 0.035 + side * 0.5
-        fig.text(x, 0.864, subtitle, color=art.MUTED)
+        fig.text(x, 0.876, subtitle, color=art.MUTED)
         for i, (key, cohort) in enumerate(held.items()):
             group = dev["cohorts"][key]
             n = cohort["b1"]["rows"] if side else len(group["allowed_indices"])
@@ -54,7 +94,7 @@ def plot() -> None:
             )
             rows = opened["rows"] if side else opened["N_eligible"]
             families = opened["families"] if side else opened["N_families_eligible"]
-            y = 0.81 - i * 0.353
+            y = 0.826 - i * 0.367
             label = "Parent-deduplicated" if i else "Full cohort"
             fig.text(x, y, label, weight="bold", size=11.5)
             fig.text(
@@ -65,7 +105,7 @@ def plot() -> None:
                 size=10,
                 color=art.MUTED,
             )
-            ax = fig.add_axes((x, y - 0.306, 0.43, 0.278))
+            ax = fig.add_axes((x, y - 0.24, 0.43, 0.222))
             ax.set(xlim=(-1.72, 5.05), ylim=(5, -0.65))
             ax.axis("off")
             for col, header in enumerate(("Col 0", "2A", "2B", "Mask", "2B arm")):
@@ -114,6 +154,15 @@ def plot() -> None:
                         size=9.5,
                         color="white" if abs(score) > 0.62 else art.INK,
                     )
+            combined = cohort["targets"]["open_relative"]["wave2b"]
+            selected = group["targets"]["open_relative"]["ladder"][combined["arm"]]
+            relative_bars(
+                fig,
+                x,
+                y - 0.312,
+                combined["r2"] if side else selected["pooled_grouped_r2"],
+                diagnostic[key]["r2" if side else "development_r2"],
+            )
     art.save(fig, HERE / "overnight_fingerprinting_progression")
 
 
