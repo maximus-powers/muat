@@ -4,8 +4,8 @@ How often must it fail? In three dimensions one row can be exact
 on 99 percent of the lines and still incur error one on another.
 The missing quantity is how quickly the generated weights can change.
 
-I take \(P=uu\Tp\) with \(u\) uniform on the unit sphere, \(a=t=b=1\)
-and \(\eta=0\). Write \(H(P)=H(P,1)\). I keep the worst input within
+Take \(P=uu\Tp\) with \(u\) uniform on the unit sphere, \(a=t=b=1\)
+and \(\eta=0\). Write \(H(P)=H(P,1)\). Keep the worst input within
 each task, then average over tasks. The loss is
 \[
   \ell_H(P)=\sup_{\|x\|_2=1}\big|\|H(P)x\|_2^2-x\Tp Px\big|
@@ -77,8 +77,8 @@ Its mean loss is \(\int_0^\tau(1-s^2/\tau^2)\,ds=2\tau/3\).
 With \(N\) independent test tasks, the probability that \emph{all}
 have zero error is \((1-\tau)^N\). At \(\tau=0.01\), even a hundred
 tasks have a \(0.99^{100}\approx37\%\) chance of missing every failure.
-I find the full error of this generator with one test at \(u_1=0\)
-(Figure~\ref{fig:mean}). The optimal rate in
+One deliberate test with \(u_1=0\) attains the full error for this
+generator (Figure~\ref{fig:mean}). The optimal rate in
 Theorem~\ref{thm:mean} takes \(L\) large at fixed \(n,r\).
 Its upper constant can grow with \(n\).
 \input{mean-figure}
@@ -93,4 +93,5 @@ sampling the band \(s<\tau\). To detect it with probability at least
 independent uniform tasks. At \(\tau=0.01\), 299 tasks suffice for
 95 percent detection and 298 do not. This counts opportunities to
 see \emph{some} loss. Even a sample that hits the band need not find
-the worst loss. I used this generator's formula to locate the peak.
+the worst loss. To probe the peak deliberately we used knowledge
+of this particular generator.

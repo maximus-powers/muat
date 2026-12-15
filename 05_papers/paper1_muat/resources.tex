@@ -1,12 +1,11 @@
 \subsection{How many probes can we submit at once?}\label{sec:rounds}
 
-I ask a binary subject model to write six bits. If I follow its answers
-one at a time, six probes suffice. If I must submit every question
-before seeing an answer, I may need all \(1+2+4+8+16+32=63\)
-prefixes. Where does the uncertainty go when we can afford only
-part of the tree?
+Ask a binary subject model to write six bits. If we follow its answers,
+six probes suffice. If we must submit every question before seeing an
+answer, we may need all \(1+2+4+8+16+32=63\) prefixes. Where does
+the uncertainty go when we can afford only part of the tree?
 
-I fix the prompt. A subject specifies one next bit at each binary prefix
+Fix the prompt. A subject specifies one next bit at each binary prefix
 of length below \(h\), including prefixes it would never visit. Allow
 every such table. Following its answers from the empty prefix gives a
 word \(y\) of length \(h\). A deterministic protocol may ask for at most
@@ -29,7 +28,7 @@ and \(1/2\) otherwise, optimizing also over protocols.
 \end{prop}
 
 \begin{proof}
-I use the path-search adversary of Gerbner and Keszegh
+We use the path-search adversary of Gerbner and Keszegh
 \cite[Thm.~3]{gerbnerpath}. In round \(i\) ask for the next
 \(k=\lfloor\log_2(q_i+1)\rfloor\) levels below the known prefix,
 stopping at the horizon. These cost at most \(2^k-1\) probes and
@@ -54,8 +53,8 @@ unresolved bits attains the half-gap bound.
 For six bits, two rounds of three probes leave four possibilities in
 the worst case. A third round of three resolves them. The equal-budget
 threshold for exact recovery is the classical tree result
-\cite[Cor.~3.1]{gerbnerpath}. I count the remaining words to find
-the error even below that threshold. The probability constraint matters.
+\cite[Cor.~3.1]{gerbnerpath}. Counting the remaining words gives an
+error even below that threshold. The probability constraint matters.
 A coordinatewise midpoint need not be a probability law.
 
 \paragraph{Which histories matter?}
@@ -72,21 +71,21 @@ A fixed panel by itself gives no such uniform hypothesis.
 
 \subsection{How many weights must coexist?}\label{sec:working}
 
-Corollary~\ref{cor:parallel} uses a sum of widths. I can evaluate its
-construction with a running sum. For fixed component models
+Corollary~\ref{cor:parallel} uses a sum of widths. Evaluating its
+construction needs only a running sum. For fixed component models
 \(f_i\) and proportions \(p_i(z)\) computed from a reading \(z\), set
 \[
        s_0=0,\qquad s_i=s_{i-1}+p_i(z)f_i(x).
 \]
 After \(i\) steps the accumulator equals the first \(i\) terms of the
 mixture. The approximation error is unchanged. If each coefficient and
-component can be accessed separately, I need workspace for one such
+component can be accessed separately, we need workspace for one such
 evaluation and the accumulator. The components still have to be stored
 or generated. Even the proportions may occupy a full vector if the
 chosen hypernetwork emits them jointly.
 
 The same distinction applies on both sides of the hypernetwork.
-I count words in fast memory, charging persistent state \(P\) separately
+Count words in fast memory, charging persistent state \(P\) separately
 from temporary workspace. Let \(A\) bound one live boundary state for
 the entire batch, including token positions and any surviving skip
 connections. Let \(M\) bound the largest local workspace, including
@@ -95,7 +94,7 @@ derivatives. All bounds below are sufficient schedules in exact
 arithmetic.
 
 \paragraph{Read a fixed panel.}
-For a chain of \(L\) blocks, I load each block, advance every input in
+For a chain of \(L\) blocks, load each block, advance every input in
 the panel, then release the block. Induction on the blocks gives the
 same readings in \(O(P+A+M)\) space, as in layerwise offloading
 \cite{zeroinference}. Each block is loaded once per sweep if the panel
@@ -112,20 +111,20 @@ cost of generating the output weights.
 Suppose block \(\ell\) uses independently reproducible chunks
 \(W_{\ell c}=D_\phi(z,\ell,c)\). Assume differentiable maps, fixed
 parameters during replay and a scalar loss on the final state.
-I include the trainable parameters, their gradients, the optimizer state
-and the conditioning computation in \(P\). In \(M\) I count one regenerated
-block, its weight adjoints and the generator tape for one chunk.
-On the forward sweep I save each block input. In reverse, I rebuild one
+Include trainable parameters, their gradients, optimizer state and the
+conditioning computation in \(P\). Include a regenerated block with
+its weight adjoints and one chunk's generator tape in \(M\).
+Save each block input on the forward sweep. In reverse, rebuild one
 block from its saved input, differentiate it against the incoming
 adjoint and pass the resulting input adjoint to its predecessor.
-For \(G_{\ell c}=\partial\mathcal L/\partial W_{\ell c}\) I accumulate
+For \(G_{\ell c}=\partial\mathcal L/\partial W_{\ell c}\) accumulate
 \[
    \nabla_{(\phi,z)}\mathcal L
       =\sum_{\ell,c}
          J_{(\phi,z)}D_\phi(z,\ell,c)\Tp G_{\ell c}.
 \]
 Here \(\phi,z\) enter only through the chunks. If \(z\) comes from a
-trainable encoder, I send the accumulated derivative in \(z\) through
+trainable encoder, send the accumulated derivative in \(z\) through
 it once, adding contributions for any shared parameters.
 
 The chain rule gives the full gradient in \(O(P+M+LA)\) space.

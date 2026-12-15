@@ -3,22 +3,22 @@
 Suppose two different answers both work near a reading. On the
 overlap we may move gradually from one answer to the other. A convex
 blend stays within the same error bound. Can we generate weights for
-the blend? This is the only extra question I need to ask.
+the blend? This is the only extra question we will need to ask.
 
-I fix a nonempty family \(\RR\) of output architectures with behaviors
-in \(\BB\). I write \(\sel=\inf_{R\in\RR}\Es(R)\), using the weight
+Fix a nonempty family \(\RR\) of output architectures with behaviors
+in \(\BB\). Write \(\sel=\inf_{R\in\RR}\Es(R)\), using the weight
 space \(W_R\) of the chosen architecture. One architecture must serve
 all readings. It may change with the problem and tolerance.
 
 For a finite list \(b=(b_1,\ldots,b_m)\) in \(\BB\), let
-\(\Delta_m=\{p\in[0,1]^m:\sum_i p_i=1\}\). I give the hypernetwork
+\(\Delta_m=\{p\in[0,1]^m:\sum_i p_i=1\}\). Give the hypernetwork
 \(p\) itself and ask for weights implementing the mixture
 \(M_b(p)=\sum_i p_i b_i\). Denote its best uniform error by
 \[
   \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
              \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-Here I mix behaviors. I need not mix their weights.
+Here the behaviors are mixed. Their weights need not be.
 For comparison, let a predictor choose proportions freely on the
 original problem. Its best error is
 \[
@@ -102,7 +102,7 @@ sharp and attained as a difference of infima on the mixture problem.
 On any given task \(E_b\) can exceed \(\sel\), since an output model
 can realize answers outside the convex hull.
 
-For a nonempty compact convex set \(C\subset\BB\), I can
+For a nonempty compact convex set \(C\subset\BB\), one can instead
 restrict targets, free answers and mixture vertices to \(C\).
 The same proof identifies the worst difference from this restricted
 benchmark with the cost of copying \(C\) from itself. Indeed every
@@ -136,7 +136,7 @@ generate the mixing coefficients \(p_i\). The error of any mixture
 is at most the largest individual error.
 \end{proof}
 
-For example, I concatenate the hidden units of finitely many shallow
+For example, concatenate the hidden units of finitely many shallow
 networks with linear output layers. If the separate widths are
 \(h_i\), width \(\sum_i h_i\) suffices, with the output blocks
 scaled by \(p_i\) and the biases blended. Thus ordinary universal
@@ -147,7 +147,7 @@ approximation passes to continuous weight generation for this family.
 It is tempting to check only two behaviors at a time. Could every
 segment pass while the triangle they bound fails?
 
-I identify the Euclidean plane with \(\mathbb C\) and take \(R(w)=w^2\),
+Identify the Euclidean plane with \(\mathbb C\). Take \(R(w)=w^2\),
 or in real coordinates \((s,t)\mapsto(s^2-t^2,2st)\). Every point
 has a square root. On every line segment one can choose square roots continuously.
 For a segment missing zero, take a continuous argument in a half-plane.
@@ -165,8 +165,8 @@ We are back at the sign change on page one. The real function
        \operatorname{Re}\bigl(e^{-i\theta}w(e^{2i\theta}/2)\bigr)
 \]
 changes sign after a half-turn, hence vanishes somewhere. There
-\(e^{-2i\theta}w(z)^2\) is real and nonpositive. Since
-\(e^{-2i\theta}z=1/2\), the error is at least \(1/2\).
+\(e^{-2i\theta}w(z)^2\) is real and nonpositive, whereas
+\(e^{-2i\theta}z=1/2\). The error is at least \(1/2\).
 Conversely, the translated triangle \(z+1/2\) lies in the closed
 right half-plane. Take its continuous principal square root, including
 zero. The error is exactly \(1/2\) everywhere.
