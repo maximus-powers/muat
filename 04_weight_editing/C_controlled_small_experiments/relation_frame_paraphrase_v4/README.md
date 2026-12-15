@@ -1,9 +1,12 @@
 # Do different relation endings improve paraphrase transfer?
 
-Study 0.5.2 changes the words after the subject in five of six training
-contexts. Both models lost development paraphrase flips. All four fits
-met the feasibility thresholds. The development sample contains 12 edits
-per model and cannot establish a general effect.
+At 32 edits, changing five post-subject verbs reduced paraphrase flips
+from 8 to 5 of 64 on Pythia-70M and from 15 to 11 of 64 on SmolLM2-135M.
+Study 0.5.2 is a paired exploratory reuse of the 4C evaluation split.
+It tests these five substitutions together. It provides no independent
+source-blind replication or general conclusion about context diversity.
+
+## Source access at the development freeze
 
 **Source exposure.** Source inspection displayed the first line of evaluation
 subject names and the 32 control names before fitting. This breaks strict
@@ -11,6 +14,102 @@ source blindness. No evaluation panel was constructed or scored, no evaluation
 anchors were inspected and no historical evaluation results were read.
 The manifest distinguishes these program-level access flags from source
 exposure. The original evaluation split is reused from an earlier study.
+
+## Frozen evaluation
+
+The primary contrast is SuffixDiverse-6Frame minus PrefixOnly-1Frame at
+32 edits, separately for each model. A flip requires a Base miss followed
+by a target top-1 prediction. Each subject contributes two paraphrases.
+Intervals are percentile 95% confidence intervals from 10,000 paired
+bootstrap draws, resampling subjects with both paraphrases together.
+Rate differences are in percentage points (pp). Exact two-sided McNemar
+tests use binary raw hits per subject on either or both paraphrases.
+Wins and losses count subjects for whom only one arm meets that criterion,
+with SuffixDiverse wins first.
+
+| Model | Flip difference, pp [95% CI] | Any hit, wins/losses (p) | Both hit, wins/losses (p) |
+| --- | ---: | ---: | ---: |
+| Pythia-70M | -4.6875 [-10.9375, 1.5625] | 1/4 (0.375) | 0/0 (1) |
+| SmolLM2-135M | -6.25 [-12.5, -1.5625] | 0/4 (0.125) | 0/0 (1) |
+
+Pythia's interval includes zero. SmolLM2's interval is below zero, with
+only four discordant subjects on the any-hit endpoint. The exact tests
+address different binary outcomes from the flip rate. Neither model had
+a discordant both-hit subject at 32 edits.
+
+Each batch uses different subjects. The 8 and 16 edit results are
+secondary and stay separate. Each arm used a full fit and a complete
+refit for every single omission. Exact counts are full-fit exact-prompt
+flips. Omitted counts are target hits on the omitted subjects. Strict
+leave-one-edit-out (LOEO) flips require the full-fit flip to disappear
+on omission. All 12 fits met the frozen feasibility thresholds.
+
+Anchor perplexity (PPL) uses 64 held-out windows, weighted by token count.
+Base PPL was 138.868 for Pythia and 55.192 for SmolLM2. The PPL intervals
+resample paired windows separately. Bleed counts new top-1 predictions of
+the omitted edit's color on another subject when that edit is restored,
+excluding equal-target pairs. The last three columns measure top-1
+preservation, new edited-color intrusions and mean predictive KL from Base
+to the edited model on 32 held-out unedited controls.
+
+### 32 edits (primary)
+
+| Model | Arm | Paraphrase flips | Exact | Omitted | Strict LOEO | Anchor PPL | Bleed | Preserved | Intrusions | Mean KL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pythia-70M | PrefixOnly | 8/64 | 31/32 | 2/32 | 29/32 | 142.617 | 0/896 | 32/32 | 0/32 | 0.103028 |
+| Pythia-70M | SuffixDiverse | 5/64 | 32/32 | 4/32 | 28/32 | 142.527 | 0/896 | 32/32 | 0/32 | 0.061769 |
+| SmolLM2-135M | PrefixOnly | 15/64 | 31/32 | 2/32 | 29/32 | 54.981 | 0/896 | 32/32 | 0/32 | 0.006692 |
+| SmolLM2-135M | SuffixDiverse | 11/64 | 27/32 | 2/32 | 25/32 | 55.217 | 0/896 | 32/32 | 0/32 | 0.017520 |
+
+| SuffixDiverse minus PrefixOnly | Flips, pp [95% CI] | Strict LOEO, pp [95% CI] | PPL difference [95% CI] | Any p | Both p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pythia-70M | -4.6875 [-10.9375, 1.5625] | -3.125 [-15.625, 9.375] | -0.090 [-3.384, 3.270] | 0.375 | 1 |
+| SmolLM2-135M | -6.25 [-12.5, -1.5625] | -12.5 [-28.125, 0] | 0.236 [-0.093, 0.559] | 0.125 | 1 |
+
+### 8 edits (secondary)
+
+| Model | Arm | Paraphrase flips | Exact | Omitted | Strict LOEO | Anchor PPL | Bleed | Preserved | Intrusions | Mean KL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pythia-70M | PrefixOnly | 8/16 | 8/8 | 0/8 | 8/8 | 142.568 | 0/56 | 32/32 | 0/32 | 0.207046 |
+| Pythia-70M | SuffixDiverse | 7/16 | 8/8 | 0/8 | 8/8 | 139.989 | 0/56 | 32/32 | 0/32 | 0.077571 |
+| SmolLM2-135M | PrefixOnly | 3/16 | 7/8 | 1/8 | 7/8 | 55.112 | 0/56 | 32/32 | 0/32 | 0.001375 |
+| SmolLM2-135M | SuffixDiverse | 4/16 | 7/8 | 1/8 | 7/8 | 54.993 | 0/56 | 32/32 | 0/32 | 0.001558 |
+
+| SuffixDiverse minus PrefixOnly | Flips, pp [95% CI] | Strict LOEO, pp [95% CI] | PPL difference [95% CI] | Any p | Both p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pythia-70M | -6.25 [-18.75, 0] | 0 [0, 0] | -2.579 [-4.856, -0.733] | 1 | 1 |
+| SmolLM2-135M | 6.25 [0, 18.75] | 0 [0, 0] | -0.119 [-0.256, 0.007] | 1 | 1 |
+
+### 16 edits (secondary)
+
+| Model | Arm | Paraphrase flips | Exact | Omitted | Strict LOEO | Anchor PPL | Bleed | Preserved | Intrusions | Mean KL |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pythia-70M | PrefixOnly | 8/32 | 15/16 | 1/16 | 14/16 | 143.801 | 0/224 | 30/32 | 0/32 | 0.191781 |
+| Pythia-70M | SuffixDiverse | 9/32 | 15/16 | 3/16 | 12/16 | 142.270 | 1/224 | 30/32 | 1/32 | 0.213549 |
+| SmolLM2-135M | PrefixOnly | 6/32 | 15/16 | 0/16 | 15/16 | 54.998 | 0/224 | 32/32 | 0/32 | 0.006270 |
+| SmolLM2-135M | SuffixDiverse | 5/32 | 13/16 | 0/16 | 13/16 | 55.044 | 0/224 | 32/32 | 0/32 | 0.015409 |
+
+| SuffixDiverse minus PrefixOnly | Flips, pp [95% CI] | Strict LOEO, pp [95% CI] | PPL difference [95% CI] | Any p | Both p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pythia-70M | 3.125 [-6.25, 12.5] | -12.5 [-37.5, 12.5] | -1.531 [-4.228, 0.844] | 1 | 0.5 |
+| SmolLM2-135M | -3.125 [-9.375, 0] | -12.5 [-31.25, 0] | 0.047 [-0.215, 0.353] | 1 | 1 |
+
+Only Pythia at 16 edits showed an incremental cross-edit intrusion
+(1/224) or a new control intrusion (1/32), both under SuffixDiverse.
+At 32 edits both arms preserved all control top-1 predictions, although
+the predictive distributions shifted. Mean KL fell on Pythia and rose
+on SmolLM2 under SuffixDiverse. The [summary](results/eval_4d_summary.json)
+includes mean cross-edit log probability and rank shifts and PPL ratios.
+
+### Historical replay
+
+For all six model and batch combinations, PrefixOnly matched all 22 saved
+fields of 4C `early_opt` at `7357b3450b585b4b2c59931bb1040557c9e3d903`
+exactly, including optimization, refits, anchor losses, cross-edit pairs
+and control KL values. The only added arm field was the derived
+`feasible` flag. Base losses and hit counts also matched. No retuning
+was performed. Every SuffixDiverse contrast against that historical arm
+equals the corresponding contrast against PrefixOnly.
 
 ## Development results
 
@@ -54,24 +153,20 @@ Each arm used 12,960 unpadded Pythia tokens or 12,600 SmolLM2 tokens over
 exactly. The token traces cover 12 edits and three generic multi-word
 placeholders on each tokenizer.
 
-## Reproduction and frozen analysis
+## Verification
 
-Run from this directory with the repository and weight-editing sources on
-the Python path. The ordinary tests use recorded development evidence and
-synthetic fixtures. The optional live test downloads the two pinned checkpoints,
-checks their digests, runs on four CPU threads and removes the isolated cache.
+The [freeze](results/dev_4d_freeze_manifest.json) records development
+status before scoring. The [single-use receipt](results/unseal_4d_start_receipt.json)
+records the start of the completed evaluation. Development and scoring
+are closed. The post-scoring test checks the original list of pinned
+inputs directly because the freeze builder discovers every Python file,
+including tests added after scoring.
+
+From this directory, with the repository and weight-editing sources on
+the Python path and the historical commit available locally, verify the
+records without downloading checkpoints or fitting models.
 
 ```sh
-python -m pytest -q tests
-RUN_4D_DEVELOPMENT=1 python -m pytest -qs tests -k model_invariance
-python freeze_v4.py
+python -B -m pytest -q tests
+shasum -a 256 -c SHA256SUMS
 ```
-
-The frozen lead is the per-model difference in paraphrase flip rate at
-32 edits, diverse minus prefix. The 8 and 16 edit batches remain separate.
-Paired inference resamples subjects with both paraphrases together and
-resamples the 64 anchors separately. The scorer also compares each arm
-with the corresponding historical 4C fit. Exact McNemar tests use raw
-any-hit and both-hit outcomes. The one-use scorer requires separate
-confirmation and the approved manifest digest. Its receipt is consumed
-before access to evaluation inputs, even if a later operation fails.
