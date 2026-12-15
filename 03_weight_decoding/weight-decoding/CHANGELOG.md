@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Added two-sided training subspaces, a zero-initialized conditional core,
+  linearized probe-logit ridge and an explicit abstention check.
+- Compared these methods on [disjoint domains and mixtures of eight skills](../C_controlled_small_experiments/transformer_lora_hillclimb_v2/).
+
 ## 0.5.0
 
 - Added slot-equivariant image decoders, a differentiable probe ridge head,

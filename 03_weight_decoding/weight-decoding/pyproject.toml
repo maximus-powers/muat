@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weight-decoding"
-version = "0.5.0"
+version = "0.5.1"
 description = "Conditional weight reconstruction and decoding"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.0"]
@@ -14,4 +14,4 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.data-files]
-"share/weight-decoding/configs" = ["configs/*.json"]
+"share/weight-decoding/configs" = ["configs/*.json", "configs/*.yaml"]
