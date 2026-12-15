@@ -1,0 +1,2284 @@
+{
+  "emission_commit": "688e461bb37a8fd6535f26627c1f1fcbb0f26ca2",
+  "emissions_sha256": "c40cd340861b6d6c07f4d5b77995a0226390720f30078b0780458f4ddd976f87",
+  "primary_byte_nll": 0.08845441114334784,
+  "rows": {
+    "csv_transform.0.seed_a": {
+      "answer_sha256": "dce4b8d7299f78cc2643694e780a284b68b40628fa96d23e5fc2d5a4d5da2f0a",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        }
+      }
+    },
+    "csv_transform.0.seed_b": {
+      "answer_sha256": "dce4b8d7299f78cc2643694e780a284b68b40628fa96d23e5fc2d5a4d5da2f0a",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        }
+      }
+    },
+    "key_value_lookup.0.seed_a": {
+      "answer_sha256": "ea7d79fbc71a93d2217950881e23805e86a34c1081bde82fed211e8b5302fa0f",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 1.889236831665039,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 1.917535400390625,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 1.889236831665039,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 1.917535400390625,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.269643211364746,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.182948923110962,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.269643211364746,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.182948923110962,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        }
+      }
+    },
+    "key_value_lookup.0.seed_b": {
+      "answer_sha256": "ea7d79fbc71a93d2217950881e23805e86a34c1081bde82fed211e8b5302fa0f",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 1.875897216796875,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 1.875897216796875,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 1.875897216796875,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 1.875897216796875,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 1.9437024593353271,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 1.9529408454895019,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 1.9437024593353271,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 1.9529408454895019,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        }
+      }
+    },
+    "logic_modus_ponens.0.seed_a": {
+      "answer_sha256": "a52026468ce99ffb84c9bfe558f77e5a18b9893050c80acadbdeb4110e523647",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        }
+      }
+    },
+    "logic_modus_ponens.0.seed_b": {
+      "answer_sha256": "a52026468ce99ffb84c9bfe558f77e5a18b9893050c80acadbdeb4110e523647",
+      "scores": {
+        "Base": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.7284156481424966,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.7284156481424966,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        }
+      }
+    },
+    "unit_conversion.0.seed_a": {
+      "answer_sha256": "fccc9cb68437ae362658ea30fc4b66cdba979ab2bb68afe406dc66eca8f35ce1",
+      "scores": {
+        "Base": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 1.9902067184448242,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.02857142857142857,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 1.9849714892251151,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.014285714285714285,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 1.9902067184448242,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.02857142857142857,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 1.9849714892251151,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.014285714285714285,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.872755663735526,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.4143824917929515,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.872755663735526,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.4143824917929515,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        }
+      }
+    },
+    "unit_conversion.0.seed_b": {
+      "answer_sha256": "fccc9cb68437ae362658ea30fc4b66cdba979ab2bb68afe406dc66eca8f35ce1",
+      "scores": {
+        "Base": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "MeanProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 2.05456611088344,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 2.05456611088344,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 2.05456611088344,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 2.05456611088344,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 2.8502867562430247,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 2.409924473081316,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 2.8502867562430247,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OwnProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 2.409924473081316,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+          "byte_nll": 1.9995394774845667,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.014285714285714285,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+          "byte_nll": 1.9995394774845667,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.014285714285714285,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.0/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.5/Linear": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        }
+      }
+    }
+  },
+  "summary": {
+    "Base": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/FiniteSecant/1.0/Linear": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/FiniteSecant/1.5/Linear": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/TangentJ0/1.0/Linear": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/TangentJ0/1.0/Top4Refined": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/TangentJ0/1.5/Linear": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "MeanProbe/TangentJ0/1.5/Top4Refined": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "OwnProbe/FiniteSecant/1.0/Linear": {
+      "byte_nll": 2.140509595189776,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3759672619047619
+    },
+    "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+      "byte_nll": 2.2289640063331237,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3741815476190476
+    },
+    "OwnProbe/FiniteSecant/1.5/Linear": {
+      "byte_nll": 2.140509595189776,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3759672619047619
+    },
+    "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+      "byte_nll": 2.2289640063331237,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3741815476190476
+    },
+    "OwnProbe/TangentJ0/1.0/Linear": {
+      "byte_nll": 2.3502932940210615,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "OwnProbe/TangentJ0/1.0/Top4Refined": {
+      "byte_nll": 2.237951362133026,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "OwnProbe/TangentJ0/1.5/Linear": {
+      "byte_nll": 2.3502932940210615,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "OwnProbe/TangentJ0/1.5/Top4Refined": {
+      "byte_nll": 2.237951362133026,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "ShuffledProbe/FiniteSecant/1.0/Linear": {
+      "byte_nll": 2.4803091951778957,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3704427083333333
+    },
+    "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+      "byte_nll": 2.2914025110857827,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3702752976190476
+    },
+    "ShuffledProbe/FiniteSecant/1.5/Linear": {
+      "byte_nll": 2.4803091951778957,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3704427083333333
+    },
+    "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+      "byte_nll": 2.2914025110857827,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3702752976190476
+    },
+    "ShuffledProbe/TangentJ0/1.0/Linear": {
+      "byte_nll": 2.5363356479576655,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3704427083333333
+    },
+    "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+      "byte_nll": 2.5266536601952145,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3684895833333333
+    },
+    "ShuffledProbe/TangentJ0/1.5/Linear": {
+      "byte_nll": 2.5363356479576655,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3704427083333333
+    },
+    "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+      "byte_nll": 2.5266536601952145,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3684895833333333
+    }
+  },
+  "units": {
+    "csv_transform": {
+      "Base": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "MeanProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "OwnProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.4840331077575684,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.3385416666666667
+      }
+    },
+    "key_value_lookup": {
+      "Base": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "MeanProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "OwnProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.0400737285614015,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.484375
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 1.8825670242309571,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.4765625
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 1.8967163085937502,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.46875
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 1.8825670242309571,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.4765625
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 1.8967163085937502,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.46875
+      },
+      "ShuffledProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.106672835350037,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.4765625
+      },
+      "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.067944884300232,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.46875
+      },
+      "ShuffledProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.106672835350037,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.4765625
+      },
+      "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.067944884300232,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.46875
+      }
+    },
+    "logic_modus_ponens": {
+      "Base": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "MeanProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.3719803889592486,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.3719803889592486,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "OwnProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.015545129776001,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.6666666666666666
+      }
+    },
+    "unit_conversion": {
+      "Base": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "MeanProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "OwnProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 2.0223864146641324,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.014285714285714285
+      },
+      "OwnProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.0197688000542775,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.007142857142857143
+      },
+      "OwnProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 2.0223864146641324,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.014285714285714285
+      },
+      "OwnProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.0197688000542775,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.007142857142857143
+      },
+      "OwnProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 2.8615212099892755,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "OwnProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 2.412153482437134,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "OwnProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 2.8615212099892755,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "OwnProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 2.412153482437134,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "ShuffledProbe/FiniteSecant/1.0/Top4Refined": {
+        "byte_nll": 2.7693154982158115,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.007142857142857143
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "ShuffledProbe/FiniteSecant/1.5/Top4Refined": {
+        "byte_nll": 2.7693154982158115,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.007142857142857143
+      },
+      "ShuffledProbe/TangentJ0/1.0/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "ShuffledProbe/TangentJ0/1.0/Top4Refined": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "ShuffledProbe/TangentJ0/1.5/Linear": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      },
+      "ShuffledProbe/TangentJ0/1.5/Top4Refined": {
+        "byte_nll": 3.5390915189470564,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.0
+      }
+    }
+  }
+}
