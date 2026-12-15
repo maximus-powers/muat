@@ -3,8 +3,10 @@
 | Paper | Scope | Status |
 | --- | --- | --- |
 | 1. The Behavioral Fingerprint — A Meta Universal Approximation Theorem | What probes reveal and when a hypernetwork can continuously generate weights | [Paper, 32 pages](paper1_muat/main.pdf) · [Source](paper1_muat/main.tex) · [Lean supplements](paper1_muat/proofs/README.md) |
-| 2. Implemented system | Behavioral fingerprinting, weight decoding, and weight editing | Planned for `paper2_system/` after the Wave 3 weight-decoding study |
-| 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
+| 2. What Can a Model Fingerprint Reconstruct? | Family transfer, executable weights, single-pass fidelity and editing | [Working draft](paper2_system/main.pdf) · [Manuscript](paper2_system/main.tex) · [Evidence and research guides](paper2_system/README.md) |
+| 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` |
+
+Paper 2 cites the [32-page version of Paper 1](https://github.com/maximus-powers/muat/blob/65c780d1eea76788a20a2559dbb6cd8545dd34c5/05_papers/paper1_muat/main.pdf) at `65c780d1` (manuscript commit `8c73f45c`). All section, result and equation numbers for Paper 1 refer to that version.
 
 ## Paper 1
 

@@ -28,6 +28,14 @@ Two subjects can agree on every item in a probe bank and disagree on the next in
 - James V. Haxby, J. Swaroop Guntupalli, Andrew C. Connolly, Yaroslav O. Halchenko, Bryan R. Conroy, M. Ida Gobbini, Michael Hanke, Peter J. Ramadge (2011). *A Common, High-Dimensional Model of the Representational Space in Human Ventral Temporal Cortex*. Neuron. Hyperalignment aligns individuals using responses to a shared stimulus sequence. Fit the alignment on one set of inputs and test on another. [Source](https://doi.org/10.1016/j.neuron.2011.08.026)
 - Hsin-Yuan Huang, Richard Kueng, John Preskill (2020). *Predicting Many Properties of a Quantum System from Very Few Measurements*. Nature Physics. Classical shadows estimate prespecified observables from randomized quantum measurements. Their error bounds depend on the measurement channel and shadow norm. The experimental analogy is testing how many held-out summaries a fixed fingerprint can support. [Source](https://doi.org/10.1038/s41567-020-0932-7)
 
+## Fingerprints and the cost of observing a model
+
+[Harb et al.](https://arxiv.org/abs/2002.11833) learn states whose action distributions identify useful policy features. [Herrmann et al.](https://proceedings.mlr.press/v235/herrmann24a.html) compare fixed and interactive queries to recurrent networks and train a shared emulator. Test both on the same unseen subjects, with a fixed query budget and a separate imitation panel.
+
+[Sarangi et al.](https://arxiv.org/abs/2609.33901) separate identifying an analytic function from recovering parameters with all-layer activations. The latter uses assumptions on injectivity, coordinates and rank. Record whether the panel returns labels, logits, hidden activations or matrix responses.
+
+For the atlas, compare [EmbedLLM](https://arxiv.org/abs/2410.02223), [LOCUS](https://arxiv.org/abs/2601.21082) and [BULLPEN](https://arxiv.org/abs/2610.41375) on the same family split. Count model calls and generated tokens and disclose which methods see correct answers. Freeze the choice of panel before testing on a new family.
+
 ## A discriminating experiment
 
 For distance-valued anchors, an anchor within $h$ of a subject and panel discrepancy at most $\delta$ imply a subject distance at most $\delta+2h$. Applying this bound to a learned fingerprint requires a distance interpretation and a coverage estimate. [Finite-probe theorem and sharp example](../../01_foundations/B_theory/ClassicalGeometry/Probes.lean)

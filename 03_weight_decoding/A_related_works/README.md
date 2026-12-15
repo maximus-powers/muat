@@ -31,7 +31,7 @@ Predicting a capability score, reconstructing parameter tensors and emitting wor
 
 [Meynent et al.](https://arxiv.org/abs/2503.17138) reconstruct tokenized weights with a behavioral loss. Specify whether responses enter the encoder, the loss or both. [Sarangi et al.](https://arxiv.org/pdf/2609.33901#page=19) give a recovery algorithm when every layer is observed. [ADAPT](https://arxiv.org/abs/2608.22854) transfers weight changes across post-trained variants. Both require information beyond the final class scores used in the vision study.
 
-Following the [distillation fidelity study](https://arxiv.org/abs/2106.05945), retain paired predictions. Compare different subjects trained on the same labels in the same order. Report agreement on subject disagreements as well as task accuracy.
+Following the [distillation fidelity study](https://arxiv.org/abs/2106.05945), retain paired predictions. Compare different subjects trained on the same labels in the same order. Report agreement on subject disagreements as well as task accuracy. The [empirical draft](../../05_papers/paper2_system/README.md) derives what can still be learned if only correct counts survive.
 
 ## Parameter generation architectures and rematerialized synthesis
 
