@@ -10,7 +10,7 @@ JSON
 
 Each row is one design case. Flatten its target values on the same evaluation coordinates. The unknown reading may vary independently by at most `noise` in every probe coordinate. Use fixed units for both matrices. Compare cases within a common request, or run each request separately when conditioning on it exactly.
 
-The [calculation](probe_design.py) uses the maximum norm for both spaces. For target distance Δ, probe distance s and uncertainty η, the closest possible readings have distance `g = max(0, s − 2η)`. Every pair requires `Δ ≤ 2ε + Lg` for uniform error at most ε at slope L. The translated McShane envelopes in [Paper 1](../../05_papers/paper1_muat/main.pdf) show that these inequalities suffice for unrestricted behavioral prediction on the design.
+The [calculation](probe_design.py) uses the maximum norm for both spaces. For target distance Δ, probe distance s and uncertainty η, the closest possible readings have distance `g = max(0, s − 2η)`. Every pair requires `Δ ≤ 2ε + Lg` for uniform error at most ε at slope L. The translated McShane–Whitney envelope in [Paper 1, Section 4.1](../../05_papers/paper1_muat/main.pdf) shows that these inequalities suffice for unrestricted behavioral prediction on the design.
 
 | Probe rows | Noise | Observation error | Error at L = 8 | Least L at ε = 0.1 |
 | --- | ---: | ---: | ---: | ---: |
@@ -43,7 +43,7 @@ Each column is one scalar probe, numbered from zero. The result is one smallest 
 
 ## Counting generated coordinates on a Euclidean ball
 
-For a subject vector of norm at most one, let the readings be `A @ u` and target be `B @ u`. Each row of A represents a **linear scalar measurement**. The [exact calculation](linear_design.py) assumes Euclidean error, exact readings and a continuous code with a freely designed continuous realization into the allowed output span. There is no other input to the realization. The coordinate budget counts task-dependent scalars, excluding fixed parameters.
+For a subject vector of norm at most one, let the readings be `A @ u` and target be `B @ u`. Each row of A represents a **linear scalar measurement**. The [exact calculation](linear_design.py) uses the assumptions of Section 5 of the paper. It requires Euclidean error, exact readings and a continuous code with a freely designed continuous realization into the allowed output span. There is no other input to the realization. The coordinate budget counts task-dependent scalars, excluding fixed parameters.
 
 ```python
 from tooling.metrics.linear_design import assess_linear, minimum_linear_panel
@@ -68,7 +68,7 @@ The [pilot calculation](pilot-geometry.md) applies the theory to paired support 
 
 ## Generating one squared linear form
 
-For a list of directions, [choose their signs](square_design.py) so one continuous hypernetwork can serve every convex mixture of the squared projections. The hypernetwork sees the proportions and returns one weight vector. Error is measured uniformly over the proportions and unit inputs. Section 7 of [Paper 1](../../05_papers/paper1_muat/main.pdf) proves the formula.
+For a list of directions, [choose their signs](square_design.py) so one continuous hypernetwork can serve every convex mixture of the squared projections. The hypernetwork sees the proportions and returns one weight vector. Error is measured uniformly over the proportions and unit inputs. Section 6 of [Paper 1](../../05_papers/paper1_muat/main.pdf) proves the formula.
 
 ```python
 from math import isclose, sqrt

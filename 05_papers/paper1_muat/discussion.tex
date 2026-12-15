@@ -1,82 +1,167 @@
 \section{Relation to earlier work and scope}\label{sec:literature}
 
-\paragraph{What can the readings tell us?}
-For a given observation map the free error is the radius of information
-\cite{traub}. Probe-based neural functionals \cite{sarangi} and
-operator approximation \cite{chen,lu} address what can be inferred from
-samples. HyperDeepONet interprets branch outputs as final-layer weights
-and also generates deeper layers \cite[Secs.~3.3 and 4.1]{hyperdeeponet}.
-Finite convex approximation is classical, including Leray--Schauder
-methods in operator learning \cite{zappala}. Theorem~\ref{thm:muat}
-uses that construction to ask a converse question about an arbitrary
-family of realization maps. The finite lists also measure exactly the
-worst excess over free recovery when that family falls short.
+\paragraph{What does the learner see?}
+Weight-space learning can act on parameter tensors while respecting
+hidden-unit permutations \cite{navon2023dwsnet,zhou2023nfn}.
+ProbeGen \cite{probegen} instead learns inputs and predicts properties
+from the responses. Both the observation and the question matter.
+A property recoverable from a representation and the effect of changing
+that representation are different targets \cite{belinkovprobing,geigerintervention}.
+Section~\ref{sec:pairs} asks for the response to one specified intervention.
+It makes no claim to identify a unique mechanism.
+
+\paragraph{Identification and weight generation.}
+For jointly real analytic \(f:\R^d\times\R^p\to\R^k\) on the whole
+product, Lebesgue-almost every tuple of \(2p+1\) inputs separates all
+distinct functions in the family (Sarangi et al.\ \cite[Thm.~1]{sarangi}).
+Their Theorem~9 and Algorithm~1 recover generic parameters layer by
+layer from activations at sufficiently many generic probes for fully
+connected networks with biases and an injective real analytic
+nonpolynomial activation. Their Lemma~13 and Theorems~16--17 address
+operator approximation, where the predictor also receives the evaluation
+input. Here a hypernetwork must write weights for a prescribed output
+family before evaluation. With a free output map one could simply pass
+the fingerprint and request through as weights and let that map do all
+the work.
+Even with full knowledge and exact realizability, a prescribed \(R\)
+may admit no continuous choice of weights.
+
+Galanti and Wolf \cite[Thm.~4 and \S4.2, Thm.~5]{galanti} use continuous
+selection in their proof of hypernetwork approximation and study
+complexity under a smooth selector hypothesis. We ask how much error
+continuity itself can cost for a given fingerprint and output model.\looseness=-1
+
+\paragraph{From readings to behaviors.}
+The free error is the radius of information \cite{traub}.
+Operator approximation from samples includes the construction of Chen
+and Chen and the branch network of DeepONet \cite{chen,lu}.
+HyperDeepONet generates final-layer weights and also deeper layers
+\cite[Secs.~3.3 and 4.1]{hyperdeeponet}.
+Finite convex approximation is classical, including the Leray--Schauder
+construction discussed by Zappala \cite{zappala}.
+Theorem~\ref{thm:muat} asks when a prescribed family can realize
+these blends with continuously varying weights. Its converse gives
+the exact worst excess over free recovery.\ In Proposition~\ref{prop:affine}
+the strictly feasible weights at each reading form a convex set.
+Each weight works on an open set of readings.\ These are the open lower
+sections of the selection theorem of Yannelis and Prabhakar
+\cite[Thm.~3.1]{yp1983}.\looseness=-1
+
+Michael's classical selection theorem \cite{michael} treats lower
+semicontinuous maps with non\-empty closed convex values in a Banach
+space. Here strict error sets need not be closed.\looseness=-1
 
 \paragraph{Who chooses the output map?}
-Nonlinear widths distinguish pointwise approximation from continuous
-encoding \cite{nonlinear}. Stable widths constrain both maps \cite{stable}.
-Best neural approximants can vary discontinuously \cite{kainen}, and
-symmetries can prevent continuous canonicalization \cite{frames}.
-For the linear case of \eqref{eq:size}, take \(U\) an orthonormal
-basis matrix of \(V\) and \(Q\) one for the row space of \(A\).
-The problem is exactly to approximate \(B\) by \(UXQ\Tp\) with
-\(\operatorname{rank}X\le r\). Sou and Rantzer \cite{sou} treat
-two-sided constraints at strict tolerance. The unrestricted-span
-case also follows by transposing \cite[Cor.~5]{kacham}. Our use
-is as an attained benchmark against all continuous encoders.
-Theorem~\ref{thm:sign} instead fixes the nonlinear realization and
-computes the best uniform error of a continuous generator on each list.
+DeVore, Howard and Micchelli \cite[\S2]{nonlinear} also ask when a
+given parametrization admits a continuous near-best choice.
+Stable widths constrain both maps \cite{stable}.
+Yarotsky \cite{yarotsky17,yarotsky18} shows that some rates for deep
+ReLU networks require discontinuous weight assignments. Best neural
+approximants can vary discontinuously \cite{kainen}. Dym, Lawrence and
+Siegel \cite[Prop.~2.7]{frames} show how symmetries can prevent continuous
+canonicalization. Even a single \(\tanh\) layer admits hidden
+permutations and sign changes, since
+\((-V)\tanh((-W)x)=V\tanh(Wx)\) \cite{sussmann}. A symmetry alone
+does not imply a positive selection error.
 
-\paragraph{What information reaches the decoder?}
+For orthonormal basis matrices \(U,Q\) of \(V\) and the row space
+of \(A\), the linear problem in \eqref{eq:size} approximates \(B\)
+by \(UXQ\Tp\) with \(\operatorname{rank}X\le r\). Sou and Rantzer
+\cite{sou} treat these constraints at strict tolerance. For unrestricted
+span see also \cite[Cor.~5]{kacham} after transposition.
+Theorem~\ref{thm:size} attains the bound against all continuous
+encoders. Theorem~\ref{thm:sign} fixes a nonlinear output map instead.
+
+\paragraph{Which information reaches the decoder?}
 Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one width
 law for transmitting \(Px\) through a continuous code when the decoder
-retains \(P\). This implies the noiseless lower bound in
-Theorem~\ref{thm:three}. Encode \(H(P)x\) and decode \(H(P)\Tp z\).
+retains \(P\). To obtain the noiseless lower bound in
+Theorem~\ref{thm:three}, encode \(H(P)x\) and decode \(H(P)\Tp z\).
 The worst Euclidean error on the unit ball is
-\(\|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P)\) by symmetry. An unrestricted
-scalar encoder could simply transmit \(x\Tp Px\). For the prescribed
-receiver we compute the three errors with uncertainty and an output
-cap, and the mean error rate under a sensitivity bound.
+\(\|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P)\) by symmetry. For the scalar
+target alone, a free encoder could simply transmit \(x\Tp Px\).
+A public manuscript \cite[Prop.~B1]{qaenthrix} gives a parallel
+obstruction for complex Gram factors. Theorem~\ref{thm:readings} asks
+how the row threshold changes when the generator can also measure the
+subject.
 
+An editor such as ROME \cite{meng2022rome} modifies an available model.
+Our standalone generator must supply all the weights that the output
+model will use.
+
+\enlargethispage{\maxdepth}
 \paragraph{Verification.}
-The companion indexes the Lean proofs \cite{lean,mathlib}. They
-include the fixed-list and universal criteria with an arbitrary
-error allowance, Theorem~\ref{thm:three} using \cite{hamsandwich} for
-Borsuk--Ulam, the local bound on spherical sections, the fixed-slope
-optimum and affine selection. The sizing, sign and finite half-turn results, averaging step,
-adapter corollary and noisy copy and edit calculations have analytic
-proofs here.
+The Lean formalizations \cite{lean,mathlib} cover the mixture
+criteria with slack, the fixed-slope optimum, affine selection,
+Theorem~\ref{thm:three} using Borsuk--Ulam \cite{hamsandwich}, and the
+local estimate on spherical sections. For Theorem~\ref{thm:readings} the Lean~4.28
+supplement \texttt{ScalarWidth.lean} checks the obstruction with continuity
+on attainable readings and the exact threshold for \(1\le m\le n\)
+via a separate construction. \texttt{SmoothWidth.lean} checks continuity
+and exactness of the division-free formula with rows permuted.
+\texttt{Comparison.lean} verifies the comparison in Section~\ref{sec:extra}.
+\texttt{NoiseWidth.lean} checks the noisy activation threshold in singular
+coordinates. The singular value decomposition and intervention error
+calculation are analytic steps, as are smoothness, the uncertain gain
+extension of Theorem~\ref{thm:readings}, projection updates, integration,
+sizing, signs, the finite half-turn, the minimax copy and edit table and
+the joint panel.
 
-\section{What a guarantee requires}
-For a hypernetwork \cite{galanti} or generated adapter
-\cite{charakorn2025texttolora}, fix the subjects, request, readings,
-output model, loss and tolerance. Which change can improve the optimum?
+\AtNextBibliography{\addtolength{\itemsep}{0pt minus .5pt}}
+\section{Before training}\label{sec:before}
+Fix the subjects, requests, loss and tolerance \(\varepsilon\).
+Include protected behavior in the edit target. A standalone model
+evaluates \(R(H(S(\theta),q))\). An adapter \cite{charakorn2025texttolora}
+may retain the base and evaluate \(R(\theta+\Delta(S(\theta),q))\).
+A zero residual copies the base without probes. Equal readings can now
+give different outputs. A collision alone no longer settles the question.
 
-\medskip
-\noindent\emph{Can we tell the tasks apart?}
-Identical readings force a shared answer. If the target gap exceeds
-twice the tolerance, no output width helps. Add a distinguishing
-probe or ask if the request removes the distinction.
+If the goal is to read a property, we can stop at the first question.
+For a continuous scalar property, \eqref{eq:fiber} gives the exact error.
+For weight generation, Theorem~\ref{thm:muat} tells us which output
+families have \(\sel=\Eo\) on every compact problem. With a prescribed
+output model, check all three questions.
 
-\smallskip
-\noindent\emph{Can the output model give an adequate answer?}
-Look for weights that work for every task sharing one reading.
-Even perfect measurements can leave a cap or a missing direction
-in the way.
+The table applies to the standalone model.
 
-\smallskip
-\looseness=-1
-\noindent\emph{Can we choose the weights together?}
-On page one, every task has an exact answer. Yet the best continuous
-generator has error one. Adding a second square makes the choice exact.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l@{\quad}>{\raggedright\arraybackslash}p{.35\linewidth}@{\quad}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Error in \eqref{eq:three} & Question & Test and possible change\\
+\midrule
+\(\Eo\) & What is observed? Can targets at the same reading share an answer?
+& One collision with gap \(>2\varepsilon\) rules it out. Change the probes
+or request (Proposition~\ref{prop:recovery}).\\\addlinespace[4pt]
+\(\Er\) & Can the specified output model realize a common answer within tolerance?
+& Check the span or cap. Change the output family
+(Theorems~\ref{thm:size} and~\ref{thm:three}).\\\addlinespace[4pt]
+\(\Es\) & Do feasible weights admit one continuous choice?
+& Check the parametrization. Try more rows or signed readings
+(Theorems~\ref{thm:three} and~\ref{thm:readings}).\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-\medskip
-\enlargethispage*{\baselineskip}
-Return to the two routes in Figure~\ref{fig:lift}. The probes limit
-how closely any prediction can follow the direct route.
-Theorem~\ref{thm:muat} tells us when generating weights adds no
-further error on any compact problem. For each finite list and
-tolerance, one output architecture must approximate every convex
-blend, with weights varying continuously in the proportions. This
-equality of infima gives no optimization rate, sample complexity or
-guarantee on a new population.
+\paragraph{Impossible.}
+A lower bound above tolerance rules out the guarantee. Passing a
+finite sample gives no converse.
+
+\paragraph{Achievable.}
+A construction within tolerance proves feasibility for its class.
+Neural implementation needs density with room for error or an explicit
+circuit. Feasibility alone says nothing about training or generalization.
+
+\paragraph{Unresolved.}
+If the bounds straddle the tolerance, the question remains open.
+At equality with the infimum, we still need a proof of attainment.
+
+Return to the two inputs on page one. Their outputs determine every
+ordinary response. A second square lets us copy the subject, but adds
+no information about the missing sign. One signed reading at \(e_1\)
+settles the intervention question and still leaves a continuous
+one-square copy out of reach. Reading the signed activations at both
+inputs solves both problems.
+
+The first question is what the fingerprint must distinguish. The second
+is what a continuous choice of weights must remember.

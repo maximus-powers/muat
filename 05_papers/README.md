@@ -2,36 +2,39 @@
 
 | Paper | Scope | Status |
 | --- | --- | --- |
-| 1. From Observations to Weights | A Meta Universal Approximation Theorem, exact dimension and probe requirements, and limits of continuous weight selection | [Paper](paper1_muat/main.pdf) · [Source](paper1_muat/main.tex) · [Mathematical companion](paper1_muat/companion.pdf) · [Companion source](paper1_muat/companion.tex) |
+| 1. The Behavioral Fingerprint — A Meta Universal Approximation Theorem | What probes reveal and when a hypernetwork can continuously generate weights | [Paper, 32 pages](paper1_muat/main.pdf) · [Source](paper1_muat/main.tex) · [Lean supplements](paper1_muat/proofs/README.md) |
 | 2. Implemented system | Behavioral fingerprinting, weight decoding, and weight editing | Planned for `paper2_system/` after the Wave 3 weight-decoding study |
 | 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
 
 ## Paper 1
 
-Start with the half-turn on page 1. Section 3 characterizes universal continuous weight generation through finite mixtures. Sections 4 and 5 determine what the observations can support. Section 6 computes exact size requirements for a Euclidean ball and gives a dimension test for mixtures, including the exact error of dropping one coordinate when the readings determine the proportions. Section 7 computes the exact cost of mixing squared linear forms and gives a maximum spanning tree algorithm. Sections 8 and 9 compare the continuous factor obstruction with its mean error. Section 10 shows why editing and copying can require different probes.
+Start with the half-turn on page 1. Two readings determine every output of a squared linear form with a unit weight vector in the plane. Can a hypernetwork choose a weight vector continuously as the line rotates?
 
-The [reading guide](../01_foundations/A_related_works/weight-synthesis.md) identifies prior work. The [design checks](../tooling/metrics/README.md) and [pilot calculation](../tooling/metrics/pilot-geometry.md) are separate from the mathematical claims in the paper. The companion has its own theorem numbering and a Lean index.
+- Section 2 separates observation, representation and selection error. For the compact problems defined there, Theorem 1 in Section 3 gives a criterion for matching the observation error. For every finite list of behaviors and every positive tolerance, one model in the family must admit a continuous choice of weights that approximates every blend within that tolerance.
+- Section 4 asks what a fingerprint must distinguish. Section 4.5 compares copying and editing from the same probes. Appendix A gives weights for the two edits and the constrained copy.
+- Section 5 gives exact probe and weight requirements on a Euclidean ball and computes the cost of one missing coordinate for mixtures when the readings determine the proportions. Section 6 gives the optimal sign choices for mixing squared linear forms.
+- Section 7 asks how many rows a continuous factor needs and how extra readings change that number. Section 8 compares worst-case and average error for uniformly distributed directions.
+- Section 9 covers related work and the scope of the Lean proofs. Section 10 gives checks to run before training. Appendix B counts probe rounds and working memory.
 
-Build both documents in `paper1_muat/` with pdfLaTeX and Biber. The timestamp pins PDF metadata for a rebuild with matching TeX packages.
+The [reading guide](../01_foundations/A_related_works/weight-synthesis.md) identifies prior work. The [design checks](../tooling/metrics/README.md) and [pilot calculation](../tooling/metrics/pilot-geometry.md) are separate from the mathematical claims in the paper.
 
-```sh
-export SOURCE_DATE_EPOCH=1797206400 FORCE_SOURCE_DATE=1
-for paper in main companion; do
-  pdflatex -halt-on-error "$paper.tex" &&
-  biber "$paper" &&
-  pdflatex -halt-on-error "$paper.tex" &&
-  pdflatex -halt-on-error "$paper.tex" || exit 1
-done
-```
+### Build the paper
 
-The [quadratic proof](../01_foundations/B_theory/QuadraticWidth/README.md) has a separate Lean 4.28 toolchain. From the repository root run the following.
+Run from the repository root with latexmk, pdfLaTeX and Biber. The timestamp fixes the PDF metadata for a rebuild with matching TeX packages.
 
 ```sh
-(cd 01_foundations/B_theory/QuadraticWidth && lake exe cache get && lake build QuadraticWidth && lake env lean Audit.lean)
+cd 05_papers/paper1_muat
+SOURCE_DATE_EPOCH=1797206400 FORCE_SOURCE_DATE=1 TZ=UTC \
+  latexmk -norc -pdf \
+  -pdflatex="pdflatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error %O %S" \
+  main.tex
 ```
 
-The [Lean 4.16 correspondence file](paper1_muat/Correspondence.lean) audits the 167 public declarations in Appendix C. Its one private multiplication lemma is checked through the synthesis proof. The index includes the three domain examples. From the repository
-root, build the four pinned packages and check the index with their compiled libraries.
+### Check the proofs
+
+The [quadratic factor proof](../01_foundations/B_theory/QuadraticWidth/README.md) and the [four supplements for Section 7.2](paper1_muat/proofs/README.md) use Lean 4.28.0. The supplements share the quadratic proof’s pinned dependencies. The [foundations](../01_foundations/B_theory/README.md) contain the Lean 4.16.0 results on finite mixtures, recovery and continuous selection.
+
+The [earlier correspondence index](paper1_muat/Correspondence.lean) checks declarations from the foundations and three domain examples. To check that index, run the following from the repository root with the four Lean 4.16.0 packages.
 
 ```sh
 for pkg in 0[1-4]_*/B_theory; do (cd "$pkg" && lake build) || exit 1; done

@@ -1,5 +1,5 @@
 \input{preamble}
-\hypersetup{pdftitle={From Observations to Weights: A Meta Universal Approximation Theorem}}
+\hypersetup{pdftitle={The Behavioral Fingerprint: A Meta Universal Approximation Theorem}}
 \newcommand{\Eo}{E_{\mathrm{obs}}}
 \newcommand{\Er}{E_{\mathrm{rep}}}
 \newcommand{\Es}{E_{\mathrm{sel}}}
@@ -12,117 +12,150 @@
 \newcommand{\Tp}{^{\mathsf T}}
 \newcommand{\RR}{\mathcal R}
 \newcommand{\sel}{E_{\mathrm{sel}}(\RR)}
-\title{From Observations to Weights\\[3pt]\large A Meta Universal Approximation Theorem}
+\title{The Behavioral Fingerprint\\[3pt]\large A Meta Universal Approximation Theorem}
 \author{Maximus Powers}
 \date{December 2026}
 \begin{document}
+\vspace*{-24pt}
 \maketitle
 \begingroup
-\setlength{\leftmargini}{1em}
-\begin{abstract}
-Classical universal approximation asks whether suitable weights
-exist for each function. The Yoneda lemma suggests describing an
-object by how it responds to probes. Can a hypernetwork choose
-weights continuously from such a behavioral fingerprint? Probes that
-measure the same quantities give models of different lineages,
-architectures, and modalities a shared behavioral weight space.
+\setlength{\leftmargini}{0pt}
+\begin{abstract}\fontsize{9.5}{10.8}\selectfont
+Neural networks learn geometric representations of data. Can this relationship be reversed? Can the activations elicited by data of known structure organize neural networks into a shared weight space across architectures and modalities?
 
-Our Meta Universal Approximation Theorem reduces universal
-reconstruction and editing to blending behaviors. On compact metric
-task spaces with continuous observations and targets, continuous
-weight generation can approximate every transformation the
-observations determine if and only if it can approximate all convex
-mixtures of every finite list of behaviors. Both approximations must
-hold uniformly to arbitrary accuracy.
+In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. We investigate how much of a neural network can similarly be determined by its relationships with a finite set of shared probes. Together, these relationships form a behavioral fingerprint.
 
-With separate access to each term, the mixture can be evaluated with
-one term and a running sum in memory.
+Classical universal approximation establishes when suitable weights exist for individual functions. We prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Surprisingly, under our assumptions, this universal capability is equivalent to the ability to continuously generate weights for arbitrary finite mixtures of behaviors to any accuracy.
+
+We characterize the information and architectural constraints governing behavior-based weight reconstruction and editing. We establish when finite observations suffice to reconstruct infinite families of neural networks and when no amount of training data, optimization, or hypernetwork capacity can overcome the limits of reconstruction.
+
+These results establish a mathematical framework for determining, before training begins, what can be achieved through behavior-based weight-space learning and what cannot.
 \end{abstract}
 \endgroup
 
 \section{When can one network generate another?}
-For each continuous function on a compact domain we can choose
-neural network weights to approximate it, under familiar assumptions
-on width and activation \cite{cybenko,hornik}.
-Can a hypernetwork make those choices \emph{continuously}, given
-only a fingerprint of the function and a request? A probe might
-record an output or an activation inside the subject model. Its
-response becomes a coordinate of the fingerprint.
+Fix the inputs and vary the subject model. Its responses form a behavioral
+fingerprint. What must it retain for one continuous rule to write executable
+weights? We judge a copy by its outputs throughout the input domain.
+Its weights may differ from the subject's.
 
-Suppose the fingerprint determines the subject's answer to every
-possible input. Even then, copying can fail.
-
-\paragraph{One line, two directions.}
-Let \(u\) and the input \(x\) be unit vectors in the plane. The subject
-returns \(f_u(x)=(u\cdot x)^2\). The hypernetwork sees \(P=uu\Tp\),
-which determines every answer by \(f_u(x)=x\Tp Px\). It must supply
-one vector \(w(P)\) for the output model \(x\mapsto(w(P)\cdot x)^2\).
-Either \(u\) or \(-u\) works. The difficulty is choosing between them.
-
-Rotate \(u\) through half a turn. The line returns to itself, so the
-matrix \(P=P(u)\) and the generated vector return to their initial
-values. The moving vector \(u\) has reversed. Follow the unsquared
-response \(g(u)=w(P(u))\cdot u\) along the turn.
+\paragraph{Two readings.}
+For unit vectors \(u,x\) in the plane, take hidden activation \(h_u(x)=u\Tp x\) and output \(f_u(x)=h_u(x)^2\).
+Probe at \(e_1\) and \(d=(e_1+e_2)/\sqrt2\). The two outputs
+\(\alpha=f_u(e_1)\) and \(\beta=f_u(d)\) give
 \[
-           P(-u)=P(u),\qquad w(P(-u))=w(P(u)),\qquad g(-u)=-g(u).
+ P=uu\Tp=\begin{pmatrix}
+ \alpha&\beta-1/2\\
+ \beta-1/2&1-\alpha
+ \end{pmatrix},
+ \qquad f_u(x)=x\Tp P x .
 \]
-If the generator is continuous, this scalar must pass through zero.
-At that instant use the moving vector itself as input. The subject
-returns one and the output model returns zero. No continuous choice
-beats the worst error of always returning zero.
+One square \(x\mapsto(w\Tp x)^2\) works with \(w=\pm u\).
+Can we choose \(w(P)\) continuously?
 
-\paragraph{The same observations, one more square.}
-Let the output model add two squared responses. Return the two rows
-of \(P\) as weights. Now \(\|Px\|_2^2=x\Tp P x\) since \(P\Tp P=P\).
-The rule is continuous and exact. The obstruction for one square
-follows from Jenkinson Alvarez \cite[Prop.~27]{alvarez}.
+Rotate \(u\) through half a turn. Both \(P\) and \(w(P)\) return to
+their starting values while \(u\) reverses. Thus \(w(P)\Tp u\) goes
+from a value to its negative and by continuity must pass through zero.
+There, at \(x=u\), the subject returns one
+and the output model zero. The best uniform error is one, attained by
+\(w=0\). See also Jenkinson Alvarez \cite[Prop.~27]{alvarez}.
 
-This example separates two questions. What do the observations
-determine? What can we turn into weights without a discontinuity?
-Theorem~\ref{thm:muat} characterizes when the answers always agree.
+\paragraph{Two repairs.}
+Add a second square and return \(H(P)=P\).
+Since \(P\Tp P=P\), the two rows give \(\|Px\|_2^2=x\Tp Px\).
+Or keep one square and read the signed activations \(h_1=h_u(e_1)\)
+and \(h_2=h_u(d)\). Return \(u=(h_1,\sqrt2 h_2-h_1)\).
+
+Both fingerprints determine every output. Only one permits a continuous choice
+of weights for a single square.
 
 \clearpage
-\paragraph{Read Figure~\ref{fig:lift} one column at a time.}
-On the left, keep the input and output in place. Replace the rule
-between them by a network. Classical approximation asks how closely
-the network can follow a given function. Where does the function
-come from if we can only probe the subject?
+Classical universal approximation asks for weights for each continuous
+function on a compact domain \cite{cybenko,hornik}. Here the function
+itself varies with the fingerprint and request. Can one continuous
+hypernetwork write the weights before the evaluation input is known?
 
+\newcommand{\editexamples}{Proposition~\ref{prop:copy-edit}}
 \input{01_figure}
 
-In the upper right, follow the dashed arrow and then the three sides
-below it. For a presheaf \(F\), a value in \(F(A)\) determines a
-compatible assignment to every probe into \(A\). Evaluating that
-assignment at the identity recovers the value. This is the exact
-correspondence of the Yoneda lemma \cite{yoneda}.
+In the upper right of Figure~\ref{fig:lift}, write
+\(yA=\mathcal C(-,A)\). The Yoneda lemma \cite{yoneda} gives
+\(\mathrm{Nat}(yA,F)\cong F(A)\), naturally in \(A\) and the presheaf \(F\).
+Each \(a\in F(A)\) assigns \(F(g)(a)\) to every probe \(g:P\to A\),
+compatibly with composition. The inverse evaluates this assignment
+at \(\mathrm{id}_A\) to recover \(a\).
 
-In the lower right, the dashed arrow specifies the requested
-behavior. The other route probes the subject, generates weights and
-runs the output model. Now the identity probe need not be available.
-Which finite set of readings lets the two routes agree to within
-\(\varepsilon\)? The half-turn shows why identifying the behavior
-solves only half the problem. Section~\ref{sec:edit} works out the
-two-probe case.
+Taking \(F=yV\) identifies maps \(X\to V\) with natural transformations
+\(yX\to yV\). Hence naturally isomorphic full profiles identify isomorphic
+objects. For a function \(f:X\to V\) the transformation sends each probe
+\(g:P\to X\) to \(f\circ g\). A point \(x:1\to X\) returns \(f(x)\).
+A finite panel \(i:P\hookrightarrow X\) keeps just \(f\circ i\).
+Two functions can agree there. Which differences can we afford to lose?
 
-\paragraph{Which probe can we afford to lose?}
-Suppose two probes return \(u\) and \(v\). Copying a subject
-\(f_{u,v}\) requires both readings if changing either one changes
-its behavior. Now ask for \(f_{q,v}\), supplying \(q\) as part of the
-request. The first probe becomes dispensable. The same subject can require
-different probes for different requests.
+For hidden readings use the chosen activation map in place of \(f\).
+For exact prediction, equal readings at the same request must give equal targets.
+In the lower right, copying \(f_{u,v}\) needs both readings since changing
+either changes its probe output. The edit \(T_q(f_{u,v})=f_{q,v}\)
+supplies \(q\), so only \(v\) is needed.
+
+A reading can be dispensable for one request and essential for another.
+Page one goes further. Even when the request stays fixed and every output
+is known, the choice of what to measure can decide whether we can
+generate weights.
+
+When can we reason about the probes alone? Theorem~\ref{thm:muat} gives
+a test for the output family. Can its weights follow every convex blend
+of any finite list of behaviors, continuously in the proportions, to
+arbitrary accuracy? Fix the tolerance before choosing a panel or
+architecture. Section~\ref{sec:mixtures} explains the additional step
+from continuous rules to neural~hypernetworks.
 
 \clearpage
 \section{Three errors for one task}\label{sec:errors}
-Imagine receiving the same reading twice. You must give the same
-answer both times, even if the hidden subjects differ.
 
-Let \(J\) be a nonempty compact metric space of tasks. A task \(j\)
-specifies a subject model, a request and, when relevant, a measurement
-error. We observe \(Oj\) and seek a behavior \(T_j\). Assume
-\(O:J\to Z\) and \(T:J\to\BB\) are continuous, \(Z\) is metric, and
-\(\BB\) is a real normed space of behaviors. Write \(Y=O(J)\) for
-the attainable readings. An output model, or \emph{receiver}, is
-a continuous map \(R:W\to\BB\) from a nonempty space of weights.
+A subject model \(\theta\) specifies its architecture and weights.
+Let the subjects form a nonempty compact metric space \(\Theta\).
+For example, take the disjoint union of finitely many compact weight
+sets, one for each architecture. A probe gives a continuous scalar
+reading \(s:\Theta\to\R\). For a finite panel \(P\) the
+\emph{behavioral fingerprint} is
+\[
+ S_P(\theta)=(s(\theta))_{s\in P}.
+\]
+A common coordinate needs a common meaning. The same word might be
+spoken to one model and written to another, with both scored on the
+same label. This correspondence is supplied with the probes. It requires
+neither aligned neurons nor a common manifold of weights.
+
+Identify subjects with equal fingerprints. The quotient is the
+\emph{behavioral weight space} for \(P\). It is naturally homeomorphic
+to \(S_P(\Theta)\), since the induced continuous bijection is from a
+compact space to a Hausdorff space. Output probes depend only on the
+realized function. An inner product between two activation
+vectors survives a shared permutation of their units. A signed component
+can separate equivalent realizations, as on page one.
+
+A property of the subject can be read exactly from this space by an
+unconstrained readout if and only if it is constant on each class.
+If the property is continuous, the induced readout is continuous by
+the quotient topology.
+
+For such a question we can stop at the readout. To build a model we
+must go further. A task \(j\) specifies a subject, a request \(q\) and, when relevant,
+measurement noise. In the noiseless case the route is
+\[
+  \underbrace{(S_P(\theta),q)}_{Oj}
+     \ \xrightarrow{\ \text{hypernetwork }H\ }\ w\
+     \xrightarrow{\ \text{output model }R\ }\ R(w)\ \approx\ T_j .
+\]
+More generally, let \(J\) be a nonempty compact metric space of tasks,
+\(Z\) a metric space and \(\BB\) a real normed space of behaviors.
+Assume the observation \(O:J\to Z\) and target \(T:J\to\BB\)
+are continuous. Write \(Y=O(J)\) for the attainable readings, including any noise.
+The output model is a continuous map \(R:W\to\BB\) on a nonempty
+topological space \(W\) of weights. This model receives only \(w\).
+Section~\ref{sec:before} treats the distinction when the original weights
+remain available.
 
 For a prediction \(A:Y\to\BB\), write
 \(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\). Keep the tasks, readings
@@ -139,7 +172,7 @@ and loss fixed. Change only the kind of answer allowed.
 \emph{Observation.} Choose any behavior for each reading.
 How far apart are the targets that must share it?
 
-\emph{Representation.} Supply weights for that answer.
+\emph{Representation.} Supply weights at each reading.
 Can the output model realize a common answer of the same quality?
 
 \emph{Selection.} Make one continuous choice of weights across readings.
@@ -149,21 +182,30 @@ Each restriction shrinks the set of rules, giving the inequalities.
 For the half-turn these three errors are \(0,0,1\) with one square
 and \(0,0,0\) with two. A continuous hypernetwork
 \cite{ha2017hypernetworks} is a candidate for the last infimum,
-whatever its training procedure. An infimum need not be attained.
+whatever its training procedure.
+
+An infimum need not be attained.
+If the old reading, including the request, is a continuous function of
+the new one, each error can only decrease. Precompose the old rule with
+that function. Extra readings can help even when the answer is known.
 
 \input{mixtures}
 \input{recovery}
 \input{affine}
+\input{editing}
 \begingroup
 \widowpenalty=10000
 \input{sizing}
 \endgroup
 \input{orientation}
 \input{quadratic}
-\input{averaging}
 \clearpage
-\input{editing}
+\input{averaging}
 \input{discussion}
 \clearpage
+\appendix
+\input{weights}
+\clearpage
+\input{probes}
 \printbibliography
 \end{document}

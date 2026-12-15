@@ -1,4 +1,5 @@
-\section{When two tasks settle the question}\label{sec:recovery}
+\section{What a fingerprint must distinguish}\label{sec:recovery}
+\subsection{When two tasks settle the question}\label{sec:pairs}
 Three roots of unity defeated a generator that could handle every
 pair. If we only have to \emph{predict}, when can pairs settle the
 whole question? For scalar answers the reason is elementary. At a
@@ -11,8 +12,10 @@ Take a nonempty compact metric input space \(K\), \(d\ge1\), and
  \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
 \]
 Write \(\Delta_{jk}=\|T_j-T_k\|_\infty\) and \(s_{jk}=d_Z(Oj,Ok)\).
-Here a sensitivity bound \(L\) concerns the \emph{realized behavior}
-\(A\). If \(A=R\circ H\), bounds on the two maps multiply.
+The sensitivity bound \(L\) applies to the behavior predicted by \(A\).
+For a network
+\(A=R\circ H\) we have \(\Lip(A)\le\Lip(R)\Lip(H)\) when both
+factors are Lipschitz. A bound on the weights alone does not give \(L\).
 
 \begin{prop}[Recovery from pairs]\label{prop:recovery}
 Under the hypotheses of Section~\ref{sec:errors}, the optimum with
@@ -69,6 +72,27 @@ in a setting where coordinate intervals suffice. The norm matters.
 Three indistinguishable constant targets forming a unit equilateral
 triangle have Euclidean radius \(1/\sqrt3\), larger than \(1/2\).
 
+\paragraph{What can the fingerprint explain?}
+Fix a property before choosing the probes. For a continuous scalar
+property \(g\) on \(\Theta\), take \(K\) to be a point and \(T=g\)
+in \eqref{eq:fiber} with \(O=S_P\). The best uniform error of a
+continuous readout is half the largest difference in \(g\) between
+subjects with the same fingerprint. No output model is needed.
+
+Return to the square on page one. The two outputs determine the
+response to every input. Can they also tell us what would happen at
+\(e_1\) if we added one to the hidden activation before squaring?
+In the subject's fixed hidden coordinate the new output~would~be
+\[
+             G_u(e_1)=(u_1+1)^2=1+P_{11}+2u_1 .
+\]
+The subjects \(u=e_1\) and \(u=-e_1\) agree on every ordinary output.
+After the intervention they return four and zero. The best uniform
+error is two, attained by predicting \(1+P_{11}\). One signed reading
+\(h_u(e_1)=u_1\) makes the error zero. Does that same reading also
+suffice to write the weights of a single square? We return to this
+question in Section~\ref{sec:extra}.
+
 \subsection{Choosing probes under uncertainty}
 For a finite design, row \(i\) has target vector \(t_i\) and nominal
 probe vector \(z_i\). The true reading may be anywhere in the closed
@@ -94,7 +118,7 @@ positive gaps, with an empty maximum taken as zero.
 
 \paragraph{A probe worth adding.}
 Take two targets, \(0\) and \(1\), and allow error \(0.1\).
-The two predictions must still differ by \(0.8\). Can we make that
+The two predictions must still differ by at least \(0.8\). Can we make that
 change at slope eight? We need a reading gap of at least \(0.10\).
 The first probe gives \(0.01\). A second probe offers \(0.11\).
 With noise \(0.005\) at each end, exactly \(0.10\) survives.

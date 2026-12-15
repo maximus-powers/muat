@@ -1,10 +1,12 @@
 \section{What an average can hide}\label{sec:mean}
+Theorem~\ref{thm:readings} changes the measurements. Here we keep
+only \(P\) and change how we judge the error.
 Every continuous generator with too few rows fails somewhere.
 How often must it fail? In three dimensions one row can be exact
 on 99 percent of the lines and still incur error one on another.
 The missing quantity is how quickly the generated weights can change.
 
-Take \(P=uu\Tp\) with \(u\) uniform on the unit sphere, \(a=t=b=1\)
+Take \(P=uu\Tp\) with \(u\) uniform on the unit sphere, \(\alpha=t=b=1\)
 and \(\eta=0\). Write \(H(P)=H(P,1)\). Keep the worst input within
 each task, then average over tasks. The loss is
 \[
@@ -14,12 +16,12 @@ each task, then average over tasks. The loss is
 The equality follows from symmetry. The Lipschitz constant here controls
 the \emph{generated matrix}, with operator norm on both matrix spaces.
 
-\begin{theorem}[Mean error at a fixed sensitivity]\label{thm:mean}
 For \(r\ge1\), let
 \[
  m_r(L)=\inf\{\mathbb E_u\,\ell_H(uu\Tp):
        H:\PP\to\R^{r\times n},\ \sup_P\|H(P)\|_{\op}\le1,\ \Lip(H)\le L\}.
 \]
+\begin{theorem}[Mean error at a fixed sensitivity]\label{thm:mean}
 For \(1\le r<n\) there are positive constants \(c_r,C_{n,r}\) such that
 for all \(L\ge4\),
 \[
@@ -54,7 +56,7 @@ The problem is the division near zero. Stop the denominator at
                 H_\tau(P)=\frac{AP}{\max\{\tau,\|AP\|_{\op}\}} .
 \]
 Write \(a_P=\max\{\tau,\|AP\|_{\op}\}\).
-Adding and subtracting \(AQ/a_P\) gives
+Add and subtract \(AQ/a_P\). Since \(\|AQ\|_{\op}\le a_Q\), we get
 \[
  \|H_\tau(P)-H_\tau(Q)\|_{\op}
  \le \frac{\|A(P-Q)\|_{\op}+|a_P-a_Q|}{a_P}

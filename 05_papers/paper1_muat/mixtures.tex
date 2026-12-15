@@ -1,47 +1,57 @@
 \section{The finite mixture criterion}\label{sec:mixtures}
 
-Why should the ability to blend behaviors settle whether we can
-reconstruct or edit a model? Near each reading, one answer may work.
-Where two such neighborhoods overlap, every convex blend of their
-answers stays within the same error bound. The proportions can
-change continuously. Can the weights do the same?
+Why should a test about averages settle a question about nonlinear
+transformations? A good answer at one fingerprint still works nearby
+if we allow a little slack. Compactness leaves finitely many such
+answers. Where their neighborhoods overlap, we can fade from one
+answer to another without leaving the error tolerance. The proportions
+can depend nonlinearly on the fingerprint. The remaining question is
+whether the weights can follow the blend.
 
-Fix a nonempty family \(\RR\) of output architectures with behaviors
-in \(\BB\). Write \(\sel=\inf_{R\in\RR}\Es(R)\), using the weight
-space \(W_R\) of the chosen architecture. One architecture must serve
-all readings. It may change with the problem and tolerance.
+Fix a nonempty family \(\RR\) of output models \(R:W_R\to\BB\) and
+write \(\sel=\inf_{R\in\RR}\Es(R)\). A single architecture must serve
+all readings in a problem. It may grow with the problem and the desired
+accuracy. A singleton \(\RR\) keeps the architecture fixed.
 
-For a finite list \(b=(b_1,\ldots,b_m)\) in \(\BB\), let
-\(\Delta_m=\{p\in[0,1]^m:\sum_i p_i=1\}\). Give the hypernetwork
-\(p\) itself and ask for weights implementing the mixture
-\(M_b(p)=\sum_i p_i b_i\). Denote its best uniform error by
+Take any list \(b=(b_1,\ldots,b_m)\) of length \(m\ge1\) in \(\BB\).
+We test the whole behavior space, including behaviors the output models
+may fail to realize. Blend the behaviors themselves. Write
+\[
+ \Delta_m=\{p\in[0,1]^m:\textstyle\sum_i p_i=1\},\qquad
+ M_b(p)=\sum_i p_i b_i .
+\]
+For \(m>1\) the finite list gives a continuum of choices of proportions.
+Give the hypernetwork \(p\) itself. Its best uniform error is
 \[
   \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
              \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-Here the behaviors are mixed. Their weights need not be.
-For comparison, let a predictor choose proportions freely on the
-original problem. Its best error is
-\[
-  E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p).
-\]
-These proportions need not even be continuous. How much can it cost
-to replace this freedom by one continuous weight generator?
+On the original problem let \(E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p)\).
+This restricts free answers to the convex hull of the list. We can
+choose proportions separately at each reading. The cost \(\mu(b)\)
+is for continuous weights at \emph{every} blend.
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
-For every finite list \(b\), and then over all lists,
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every finite list in \(\BB\) and every \(\varepsilon>0\),
+one architecture \(R\in\RR\) and one continuous map
+\(H:\Delta_m\to W_R\) give \(\|R(H(p))-M_b(p)\|<\varepsilon\)
+for all \(p\in\Delta_m\). Equivalently, every list has \(\mu(b)=0\).
+\item Every compact problem of Section~\ref{sec:errors} has \(\sel=\Eo\).
+\item Every such problem with \(Oj=Ok\Rightarrow T_j=T_k\) has \(\sel=0\).
+\end{enumerate}
+For every problem and every list,
+\[
+                    \Eo\le\sel\le E_b+\mu(b).
+\]
+For each list some problem attains the upper gap. In fact
 \begin{align}
  \sup_{J,O,T}\bigl(\sel-E_b\bigr)&=\mu(b),\label{eq:local}\\
  \sup_{J,O,T}\bigl(\sel-\Eo\bigr)&=\sup_{m\ge1,\ b\in\BB^m}\mu(b).
  \label{eq:excess}
 \end{align}
-The left sides range over the compact problems in
-Section~\ref{sec:errors}. In particular the following are equivalent.
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item Every finite list has \(\mu(b)=0\).
-\item Every problem has \(\sel=\Eo\).
-\item Every problem with \(Oj=Ok\Rightarrow T_j=T_k\) has \(\sel=0\).
-\end{enumerate}
+Both left sides range over all the compact problems above.
 \end{theorem}
 
 \begin{proof}
@@ -58,8 +68,8 @@ and the generator,
  y\ \longmapsto\ p(y)\ \longmapsto\ H(p(y))\
              \longmapsto\ R(H(p(y))).
 \]
-Choosing the proportions will cost at most \(E_b\) up to any slack.
-Implementing the blend adds at most \(\mu(b)\) up to any slack.
+We can choose the proportions within any slack of \(E_b\), then
+implement the blend within any slack of \(\mu(b)\).
 
 Fix any problem and \(a>E_b\). At each reading \(y\) choose a single
 \(p_y\in\Delta_m\) with error below \(a\) on all of \(O^{-1}(y)\).
@@ -95,35 +105,61 @@ equal answers, these define an exact prediction, proving (ii) implies
 (iii). Taking the mixture problems themselves proves (iii) implies (i).
 \end{proof}
 
+One suitable list can certify a tolerance for a given problem.
+A universal guarantee must pass the test for every list.
+
+\paragraph{Fixed or growing architectures.}
+Even a growing family can face a common dimension limit.
+If each \(W_R\) admits a continuous embedding into \(\R^q\) and \(\dim\BB>q\), take \(O=T\)
+to be the identity on the compact unit sphere of a \((q+1)\)-plane in
+\(\BB\). Borsuk--Ulam forces equal weights at antipodes, hence error
+at least one. Thus (iii) fails.
+
 \paragraph{Why keep the list fixed?}
-If realizable generated behaviors are closed under positive rescaling,
+Suppose for each \(m\) the family of maps
+\(\{R\circ H:R\in\RR,\ H\in C(\Delta_m,W_R)\}\) is closed under
+positive rescaling. Then
 \(\mu(tb)=t\mu(b)\) for \(t>0\). The unrestricted supremum is then
 zero or infinite. For a specified list \eqref{eq:local} is finite,
 sharp and attained as a difference of infima on the mixture problem.
 On any given task \(E_b\) can exceed \(\sel\), since an output model
 can realize answers outside the convex hull.
 
-For a nonempty compact convex set \(C\subset\BB\), one can instead
+\newpage
+\paragraph{Does the generator need the proportions?}
+Set
+\(C=\operatorname{conv}\{b_1,\ldots,b_m\}\). Copying \(c\in C\) from
+\(c\) itself costs exactly \(\mu(b)\). Indeed, this copy problem has
+\(E_b=0\), so Theorem~\ref{thm:muat} bounds its cost by \(\mu(b)\).
+Conversely, computing \(M_b(p)\) first lets any copy rule handle all
+proportions. Thus even redundant descriptions of a blend leave the
+optimum unchanged.
+
+For any nonempty compact convex set \(C\subset\BB\), one can instead
 restrict targets, free answers and mixture vertices to \(C\).
 The same proof identifies the worst difference from this restricted
 benchmark with the cost of copying \(C\) from itself. Indeed every
 mixture in \(C\) can be passed through a generator for the identity on
 \(C\), and that identity is itself an allowed task with zero prediction
 error. Equality of the two errors on each task when this cost vanishes
-requires care. For example, it holds if all receiver outputs lie in \(C\).
+requires care. For example, it holds if all output behaviors lie in \(C\).
 Without that constraint we conclude only that generation is at least
 as accurate as the restricted benchmark.
 
+When the output family consists of all continuous maps from \(\R^r\)
+to \(\BB\), the copy cost is the continuous nonlinear \(r\)-width of \(C\)
+{\renewcommand*{\multicitedelim}{\addsemicolon\space}%
+\cites[Eq.~(1.4)]{nonlinear}[\S1]{stable}}. Equation~\eqref{eq:local} also applies
+when the output maps are prescribed and the task is seen only through
+its readings.
+
 \paragraph{From continuous maps to neural networks.}
-Suppose \(Y\) is a compact subset of Euclidean space and, for each
-chosen \(R\), neural hypernetworks into \(W_R\) are uniformly dense
-in \(C(Y,W_R)\) in a metric inducing its topology.
-Their infimum equals \(\sel\) when we can also choose \(R\).
-Indeed a uniformly small perturbation of \(H\) changes \(R\circ H\)
-uniformly little by continuity along the compact set \(H(Y)\).
-For unconstrained Euclidean weights, ordinary neural approximation
-gives this density coordinate by coordinate \cite{cybenko,hornik}.
-For constrained weights it is an additional hypothesis.
+For compact Euclidean \(Y\), suppose neural hypernetworks are uniformly
+dense in each \(C(Y,W_R)\) for a compatible metric on \(W_R\).
+They give the same infimum, since continuity of \(R\) along the compact
+image \(H(Y)\) makes the change in behavior uniformly small.
+Coordinatewise approximation gives density for Euclidean weights
+\cite{cybenko,hornik}. Constrained weights require a separate argument.
 
 \begin{corollary}[Parallel output models]\label{cor:parallel}
 Suppose individual realizable behaviors are dense in \(\BB\).
@@ -142,6 +178,9 @@ networks with linear output layers. If the separate widths are
 \(h_i\), width \(\sum_i h_i\) suffices, with the output blocks
 scaled by \(p_i\) and the biases blended. Thus ordinary universal
 approximation passes to continuous weight generation for this family.
+With separate access to each model and coefficient, we can evaluate
+the sum one term at a time, keeping a running sum. Appendix~\ref{app:probes}
+gives the corresponding storage bounds.
 
 \subsection{Why two at a time is insufficient}
 
@@ -155,6 +194,7 @@ For a segment missing zero, take a continuous argument in a half-plane.
 For a segment through zero, take roots separately on the two rays.
 They meet at zero. Thus every two-way mixture has zero error.
 
+\newpage
 Now mix the three cube roots of unity. The triangle contains the
 circle \(|z|=1/2\). A continuous generator gives continuous \(w(z)\)
 because every point has unique, continuously varying barycentric
@@ -172,4 +212,9 @@ Conversely, the translated triangle \(z+1/2\) lies in the closed
 right half-plane. Take its continuous principal square root, including
 zero. The error is exactly \(1/2\) everywhere.
 
-Every point and every pair passed. The first failure was a triangle.
+A low-loss path between checkpoints \cite{garipov,ainsworth2023gitrebasin}
+need not trace the requested blend of their outputs. Even tracing every
+segment exactly, as here, can leave the interior out of reach.\par\nopagebreak
+Here we chose a separate rule on each segment. In
+Section~\ref{sec:orient} we ask for one rule on all the edges, so its
+choices must agree at common endpoints.

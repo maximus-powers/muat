@@ -12,7 +12,7 @@ The [registered split](https://github.com/maximus-powers/muat/blob/ad3b22506638a
 | --- | --- | --- |
 | Can the mixtures be recovered exactly? | Yes, even from the first 31 scalar vision coordinates. | The 31 source differences relative to row zero have a nonsingular minor on those columns. Invert it, then apply the target differences. |
 | How many independent scalar readings are necessary? | 31 for linear probes, also 31 for a continuous measurement map into Euclidean space. | The 31 target differences are independent. A smaller code identifies antipodal points of an inscribed ball. |
-| Can a nonlinear hypernetwork match the regularized rule with 30 coordinates? | No. The smallest possible error exceeds 0.915163. | The disjoint mixtures and matching affine construction in [Paper 1, Section 6](../../05_papers/paper1_muat/main.pdf) give the exact value. |
+| Can a nonlinear hypernetwork match the regularized rule with 30 coordinates? | No. The smallest possible error exceeds 0.915163. | The disjoint mixtures and matching affine construction in [Paper 1, Section 5](../../05_papers/paper1_muat/main.pdf) give the exact value. |
 | What happens with the proposed regularized affine map? | Its worst error lies in (0.144792, 0.144793], at support index 25. | The residual on any mixture is a convex combination of the vertex residuals. The centered map factors through 31 coordinates. |
 
 One row of model responses can contain many scalar coordinates. This calculation does **not** say that 31 images, prompts or forward passes suffice to fingerprint an unseen model. It counts independent measurements of an already specified feature vector. For the 32 isolated pairs alone, one separating scalar and an unconstrained continuous interpolant could suffice. Requiring all mixtures changes the answer.
@@ -21,7 +21,7 @@ One row of model responses can contain many scalar coordinates. This calculation
 
 Put $C=I-\mathbf 1\mathbf 1^T/32$, $G=CXX^T C$ and $K=CYY^T C$. Write $Q$ for any orthonormal basis matrix of the zero-sum subspace. On this subspace a unit vector in the one-norm represents the half-difference of two disjoint probability vectors. The sharper dimension bound $\sigma_{31}(Y^TQ)/\sqrt{32}$ lies in (0.812999, 0.813000]. For a threshold $t$ the script tests positive definiteness of $K-32t^2 C$ on a complement of the constant direction. Both terms annihilate the constant vector, so deleting the last row and column suffices.
 
-We can solve the problem exactly. The source differences have full rank, so the readings identify the proportions. With one coordinate missing, Corollary *One coordinate short* gives the optimum $e$. Its reciprocal has a convenient finite form,
+We can solve the problem exactly. The source differences have full rank, so the readings identify the proportions. With one coordinate missing, Corollary 3, *One coordinate short*, gives the optimum $e$. Its reciprocal has a convenient finite form,
 
 $$
 e^{-2}

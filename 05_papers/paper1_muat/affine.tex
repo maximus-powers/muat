@@ -1,10 +1,8 @@
-\section{When continuous weights cost nothing}\label{sec:affine}
-We made predictions continuous by blending nearby answers. What
-happens if we blend the \emph{weights} instead? For a fixed bank of
-features and a generated linear head, either order gives the same
-behavior. For one square, \(u\) and \(-u\) give identical behaviors,
-yet averaging their weights gives zero. The distinction is whether
-the weights that work for a task can safely be averaged.
+\subsection{When continuous weights cost nothing}\label{sec:affine}
+Can we blend the \emph{weights} themselves? For a fixed bank of
+features with a linear head this gives the blend of the behaviors.
+For a single square, \(u\) and \(-u\) give identical behaviors, yet
+averaging their weights gives zero.
 
 \begin{prop}[Convex error sets]\label{prop:affine}
 In Section~\ref{sec:errors}, let \(W\) be a convex subset of a real
@@ -25,9 +23,21 @@ uniform error below \(e\) by compactness. Let \(e\) decrease to \(\Er\).
 For affine \(R\), the error sets are convex by the triangle inequality.
 \end{proof}
 
-The slack matters. We can approach the best error continuously even
-when there is no continuous choice of exact minimizers.
+This removes only the selection gap. The output model may still incur
+a representation cost. Even zero selection error need not give an exact
+continuous rule. For scalar weights and outputs take
+\[
+ R(w)=(w-1)_+-(-w-1)_+,\qquad
+ H_\delta(t)=t+\operatorname{clip}(t/\delta,-1,1),\quad\delta>0.
+\]
+Here \(s_+=\max(s,0)\) and clipping truncates to the indicated interval.
+The output equals \(t\) for \(|t|\ge\delta\) and lies between zero and
+\(t\) otherwise. Thus the error is at most \(\delta\) for every scalar
+blend. Yet on \([-1,1]\) the unique preimages of negative and positive
+\(t\) tend to \(-1\) and \(1\) respectively at zero. No continuous rule
+is exact there.
 
+\pagebreak
 \subsection{Finite probes for a compact family}
 
 A library of probes might distinguish every pair of subjects.
@@ -45,10 +55,11 @@ For an output family satisfying Theorem~\ref{thm:muat}(i),
 \[
   \inf_{P\ {\rm finite}}\sel(O_P,T)
               =\tfrac12\max_{j\sim k}\|T_j-T_k\|_\infty,
-       \qquad O_Pj=(q(j),(s(j))_{s\in P}).
+       \qquad O_Pj=((s(j))_{s\in P},q(j)).
 \]
 In particular, arbitrarily accurate synthesis is possible exactly
-when agreement on all probes implies agreement on the request's answer.
+when, for the same request, agreement on all probes implies agreement
+on the answer. The panel may depend on the tolerance.
 \end{corollary}
 \begin{proof}
 Equivalent tasks share every \emph{prediction}, so their target gap
@@ -57,35 +68,30 @@ Among tasks with the same request, the pairs with
 \(\|T_j-T_k\|_\infty\ge2e\) form a compact set. Each such pair is
 distinguished by some probe, which still works on a neighborhood of
 the pair. A finite subcover supplies \(P\). Now use
-\eqref{eq:fiber} and Theorem~\ref{thm:muat}. The panel can grow as
-\(e\) decreases.
+\eqref{eq:fiber} and Theorem~\ref{thm:muat}.
 \end{proof}
 
+Compactness does two different jobs. For each \(e\) above the bound
+it gives a finite panel that separates pairs with the same request and
+target gap at least \(2e\). In Theorem~\ref{thm:muat} it gives a finite
+list of answers that work locally. One choice tells us what to measure,
+the other what to blend.
+
 For a compact family of continuous subject models, point evaluations
-distinguish distinct functions. Hence a finite panel suffices at each
-positive tolerance for any continuous transformation of those functions
-and a compact metric request. A dictionary of scalar features with
+distinguish distinct functions. Fix a compact metric request space
+and a continuous transformation of function and request. At each positive
+tolerance, one finite panel suffices uniformly over subjects and requests. A dictionary of scalar features with
 dense linear span meets the mixture condition by concatenation with
 a generated linear head. For a prescribed panel the exact strict
 test is \(\|T_j-T_k\|_\infty<2\varepsilon\) whenever \(Oj=Ok\).
 Compactness turns these pointwise strict inequalities into a strict
-uniform bound. This recovers the finite-bank construction of the
-companion and the final-layer interpretation of operator networks
-\cite{chen,lu,hyperdeeponet}.
+uniform bound. The coefficients then serve as final-layer weights,
+as in operator networks \cite{chen,lu,hyperdeeponet}.
 
-\paragraph{A shared behavioral weight space.}
-Take finitely many compact families of subject weights, one for each
-architecture. A probe can use a different input in each family to
-measure the same quantity. For example, a spoken word and its written
-form can each elicit a score for the same label. The correspondence
-between inputs and the meaning of the score must be specified. If each
-reading varies continuously within its family, it is continuous on
-their disjoint union, which is compact. Identify weights with
-identical readings on all probes. The resulting quotient is the
-\emph{behavioral weight space} for these probes. Each point is a
-behavioral fingerprint. By
-Corollary~\ref{cor:panels}, under its hypotheses one finite panel
-works at each tolerance across all families and requests precisely
-when each request gives the same target at equivalent points. For
-reconstruction the target is the behavior we wish to recover. For an
-edit it includes the responses we wish to preserve.
+\paragraph{Across architectures.}
+For the disjoint union in Section~\ref{sec:errors}, suppose each request
+gives the same target to subjects that agree on the entire probe library.
+Under Corollary~\ref{cor:panels}, one finite panel per positive tolerance
+then works simultaneously for all architectures and requests. If two subjects agree
+on the library but a request must separate them, half
+their target distance is a lower bound for every panel.

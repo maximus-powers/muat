@@ -10,7 +10,7 @@
 \AtBeginBibliography{\raggedright}
 \DeclareFieldFormat*{title}{\iffieldundef{doi}
   {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
-\usepackage{float}
+\usepackage{float,titlesec}
 \usepackage[linkcolor=black,citecolor=black,urlcolor=black,hidelinks,pdfauthor={Maximus Powers}]{hyperref}
 \usepackage{enumitem,tikz,longtable}
 \usetikzlibrary{shapes.geometric,patterns}
@@ -20,12 +20,27 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\scshape MUAT}
-\fancyhead[R]{\footnotesize\scshape\nouppercase{\leftmark}}
+% Use the section already in progress, unless a heading starts this page.
+% Record the heading baseline at shipout so a mid-page section cannot steal the header.
+\makeatletter
+\newcommand{\recordsectiontop}[2]{%
+  \ifnum#2>\number\dimexpr 695pt\relax
+    \global\@namedef{sectiontop@#1}{1}%
+  \fi}
+\newcommand{\sectionposition}{\pdfsavepos
+  \write\@auxout{\string\recordsectiontop{\thepage}{\the\pdflastypos}}}
+\newcommand{\runningsection}{%
+  \ifcsname sectiontop@\thepage\endcsname
+    \FirstMark{2e-left}%
+  \else
+    \TopMark{2e-left}%
+  \fi}
+\makeatother
+\fancyhead[R]{\footnotesize\scshape\nouppercase{\runningsection}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\sectionmark}[1]{\markboth{#1}{}}
 \renewcommand{\headrulewidth}{.3pt}
-\usepackage{titlesec}
-\titleformat{\section}[block]{\centering\large\scshape}{\thesection.}{.55em}{}
+\titleformat{\section}[block]{\centering\large\scshape}{\thesection.}{.55em}{}[\sectionposition]
 \titleformat{\subsection}[hang]{\normalsize\itshape}{\thesubsection.}{.55em}{}
 \titlespacing*{\section}{0pt}{2ex plus .5ex}{1.2ex}
 \titlespacing*{\subsection}{0pt}{1.8ex plus .5ex}{.8ex}
@@ -42,6 +57,7 @@
     \rule{4em}{.4pt}
   \end{center}}
 \makeatother
+\defbibheading{bibliography}[\refname]{\section*{#1}\markboth{#1}{}}
 \newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
 \setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.4em}
 \newtheorem{theorem}{Theorem}
