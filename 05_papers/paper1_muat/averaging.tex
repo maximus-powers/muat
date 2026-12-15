@@ -97,3 +97,23 @@ independent uniform tasks. At \(\tau=0.01\), 299 tasks suffice for
 see \emph{some} loss. Even a sample that hits the band need not find
 the worst loss. To probe the peak deliberately we used knowledge
 of this particular generator.
+
+\paragraph{What would it take to remove the failure band?}
+Suppose we can switch among \(k\) continuous generators of \(r\) rows,
+choosing one from \(P\) with no continuity requirement on the switch.
+For the full family of rank-one projectors \(P=uu\Tp\) at unit gain
+and cap, exact copying is possible precisely when \(kr\ge n\).
+If \(kr<n\), stack the generators. By Borsuk--Ulam the resulting odd
+map \(u\mapsto(H_i(uu\Tp)u)_{i=1}^k\) vanishes somewhere. Every choice
+then incurs loss one.
+
+Conversely, split the rows of the identity into \(k\) blocks \(A_i\)
+of \(r\) rows, padding with zeros. Some \(\|A_iP\|_{\op}\) is at least
+\(1/\sqrt{k}\), since \(\sum_i\|A_i u\|_2^2=1\). Use the formula for
+\(H_\tau\) above on each block with \(\tau=1/\sqrt{k}\), and choose
+a largest block norm. The selected weights give zero loss everywhere.
+When \(r<n\) they must jump somewhere, by Theorem~\ref{thm:three}.
+On page one a single bit computed from \(P\) thus replaces the second
+row without revealing the subject's sign. For comparison, the complex
+rank-one construction in \cite[\S8, Prop.~B6]{qaenthrix} selects
+among fixed reference directions.

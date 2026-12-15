@@ -2,18 +2,18 @@
 
 | Paper | Scope | Status |
 | --- | --- | --- |
-| 1. The Behavioral Fingerprint — A Meta Universal Approximation Theorem | What probes reveal and when a hypernetwork can continuously generate weights | [Paper, 32 pages](paper1_muat/main.pdf) · [Source](paper1_muat/main.tex) · [Lean supplements](paper1_muat/proofs/README.md) |
+| 1. The Behavioral Fingerprint — A Meta Universal Approximation Theorem | What probes reveal and when a hypernetwork can continuously generate weights | [Paper, 36 pages](paper1_muat/main.pdf) · [Source](paper1_muat/main.tex) · [Lean supplements](paper1_muat/proofs/README.md) |
 | 2. Implemented system | Behavioral fingerprinting, weight decoding, and weight editing | Planned for `paper2_system/` after the Wave 3 weight-decoding study |
 | 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
 
 ## Paper 1
 
-Start with the half-turn on page 1. Two readings determine every output of a squared linear form with a unit weight vector in the plane. Can a hypernetwork choose a weight vector continuously as the line rotates?
+Start with the half-turn on page 1. Two readings of a squared linear form with a unit weight vector in the plane preserve the uniform distance between any two such models. Can a hypernetwork choose a weight vector continuously as the line rotates?
 
 - Section 2 separates observation, representation and selection error. For the compact problems defined there, Theorem 1 in Section 3 gives a criterion for matching the observation error. For every finite list of behaviors and every positive tolerance, one model in the family must admit a continuous choice of weights that approximates every blend within that tolerance.
-- Section 4 asks what a fingerprint must distinguish. Section 4.5 compares copying and editing from the same probes. Appendix A gives weights for the two edits and the constrained copy.
+- Section 4 asks what a fingerprint must distinguish and how to preserve the distances needed for a whole class of property readouts. Section 4.5 compares copying and editing from the same probes. Appendix A gives weights for the two edits and the constrained copy.
 - Section 5 gives exact probe and weight requirements on a Euclidean ball and computes the cost of one missing coordinate for mixtures when the readings determine the proportions. Section 6 gives the optimal sign choices for mixing squared linear forms.
-- Section 7 asks how many rows a continuous factor needs and how extra readings change that number. Section 8 compares worst-case and average error for uniformly distributed directions.
+- Section 7 shows when a fingerprint can replace the subject for subsequent requests, then prices extra readings in rows of a continuous factor. Section 8 compares worst-case and average error for uniformly distributed directions and explains what changes if a switch may select one of several generators.
 - Section 9 covers related work and the scope of the Lean proofs. Section 10 gives checks to run before training. Appendix B counts probe rounds and working memory.
 
 The [reading guide](../01_foundations/A_related_works/weight-synthesis.md) identifies prior work. The [design checks](../tooling/metrics/README.md) and [pilot calculation](../tooling/metrics/pilot-geometry.md) are separate from the mathematical claims in the paper.

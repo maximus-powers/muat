@@ -1,3 +1,4 @@
+\clearpage
 \section{Relation to earlier work and scope}\label{sec:literature}
 
 \paragraph{What does the learner see?}
@@ -9,6 +10,15 @@ A property recoverable from a representation and the effect of changing
 that representation are different targets \cite{belinkovprobing,geigerintervention}.
 Section~\ref{sec:pairs} asks for the response to one specified intervention.
 It makes no claim to identify a unique mechanism.
+
+\paragraph{What does a representation lose?}
+Comparing observations by their consequences for decisions is classical
+\cite{blackwellExperiments,torgersenDef}. Van Rooyen
+and Williamson \cite[Thm.~7]{features2015} relate expected reconstruction
+error to excess risk for decisions whose regret is controlled by a
+distance. Proposition~\ref{prop:replace} compares uniform errors under
+a behavioral distance. Its sharp guarantee depends on whether we must
+return a prediction, a set of weights, or weights varying continuously.
 
 \paragraph{Identification and weight generation.}
 For jointly real analytic \(f:\R^d\times\R^p\to\R^k\) on the whole
@@ -89,7 +99,6 @@ An editor such as ROME \cite{meng2022rome} modifies an available model.
 Our standalone generator must supply all the weights that the output
 model will use.
 
-\enlargethispage{\maxdepth}
 \paragraph{Verification.}
 The Lean formalizations \cite{lean,mathlib} cover the mixture
 criteria with slack, the fixed-slope optimum, affine selection,
@@ -99,15 +108,18 @@ supplement \texttt{ScalarWidth.lean} checks the obstruction with continuity
 on attainable readings and the exact threshold for \(1\le m\le n\)
 via a separate construction. \texttt{SmoothWidth.lean} checks continuity
 and exactness of the division-free formula with rows permuted.
-\texttt{Comparison.lean} verifies the comparison in Section~\ref{sec:extra}.
+\texttt{Comparison.lean} checks the comparison when the richer
+fingerprint determines the old one and the old one determines the answer.
 \texttt{NoiseWidth.lean} checks the noisy activation threshold in singular
-coordinates. The singular value decomposition and intervention error
-calculation are analytic steps, as are smoothness, the uncertain gain
-extension of Theorem~\ref{thm:readings}, projection updates, integration,
-sizing, signs, the finite half-turn, the minimax copy and edit table and
-the joint panel.
+coordinates. \texttt{Substitution.lean} checks the representation and selection
+bounds in Proposition~\ref{prop:replace} and their common equality case.
+The observation case, dimension and switching arguments, singular
+value decomposition, intervention calculation, smoothness, uncertain
+gain extension of Theorem~\ref{thm:readings}, projection updates,
+integration, sizing, signs, finite half-turn, minimax table and joint
+panel are analytic arguments here.
 
-\AtNextBibliography{\addtolength{\itemsep}{0pt minus .5pt}}
+\AtNextBibliography{\setlength{\itemsep}{.45pt plus .35pt minus .45pt}}
 \section{Before training}\label{sec:before}
 Fix the subjects, requests, loss and tolerance \(\varepsilon\).
 Include protected behavior in the edit target. A standalone model
@@ -116,13 +128,34 @@ may retain the base and evaluate \(R(\theta+\Delta(S(\theta),q))\).
 A zero residual copies the base without probes. Equal readings can now
 give different outputs. A collision alone no longer settles the question.
 
-If the goal is to read a property, we can stop at the first question.
-For a continuous scalar property, \eqref{eq:fiber} gives the exact error.
-For weight generation, Theorem~\ref{thm:muat} tells us which output
-families have \(\sel=\Eo\) on every compact problem. With a prescribed
-output model, check all three questions.
+The two rays in Section~\ref{sec:edit} show how the required probe can
+even reverse. To return \(F_{q,v}\) from scratch, keep \(v\) and drop
+\(u\). If the base supplies \(F_{u,v}\) and we may add a correction
+to its output, then on the two rays
+\[
+        F_{q,v}-F_{u,v}=F_{q,0}-F_{u,0}.
+\]
+Now keep \(u\) and drop \(v\). Evaluating the correction at \(e_1\)
+gives \(q-u\). This argument concerns addition of outputs. A constraint
+on weight updates needs its own analysis.
 
-The table applies to the standalone model.
+\par\pagebreak
+For a standalone model, test the two choices separately.
+
+\emph{Fix the output family.} Can its weights follow every finite
+blend continuously to arbitrary accuracy? If so, the information in
+the readings sets the optimum on every compact task
+(Theorem~\ref{thm:muat}).
+
+\emph{Fix the fingerprint.} How well can we copy the behavioral
+profile within the original family? For every nonexpanding request,
+that cost bounds the increase in error when we discard the subject.
+The copy itself
+attains the bound (Proposition~\ref{prop:replace}).
+
+For a continuous scalar property we can stop at the first question
+below, with exact error \eqref{eq:fiber}. For a prescribed output
+model check all three.
 
 \begin{center}
 \small
@@ -144,8 +177,12 @@ or request (Proposition~\ref{prop:recovery}).\\\addlinespace[4pt]
 \end{center}
 
 \paragraph{Impossible.}
-A lower bound above tolerance rules out the guarantee. Passing a
-finite sample gives no converse.
+A lower bound above tolerance rules out a uniform guarantee.
+A finite panel can yield a continuum of fingerprints. On a finite set
+of attainable readings every weight assignment is continuous, so
+\(\Er=\Es\). A finite test alone cannot detect a gap between them.
+Even the best mean error can decay as \(L^{-r}\) while the worst
+remains one (Theorem~\ref{thm:mean}, \(r<n\)).
 
 \paragraph{Achievable.}
 A construction within tolerance proves feasibility for its class.

@@ -1,4 +1,4 @@
-\par\pagebreak
+\par
 \section{The cost of generating a factor}\label{sec:quadratic}
 One square fails on the full family of lines in the plane. Two
 squares succeed. Does a second square still suffice in a hundred
@@ -61,11 +61,10 @@ and its Gram matrix is \(g(t)P\).
 \end{proof}
 
 \paragraph{How many mixtures witness the obstruction?}
-Fix unit gain and cap, no noise and \(1\le r<n\).
-Write \(\mu_r(\mathbf b)\) for the mixture error of the fixed output
-model with \(r\) squares. For every list \(\mathbf b\) of \(m\) unit
-line projectors, identified with their quadratic behaviors, padding the
-one-row construction of Corollary~\ref{cor:halfturn} gives
+At unit gain and cap without noise, fix \(1\le r<n\). Write
+\(\mu_r(\mathbf b)\) for the mixture cost with \(r\) squares on a list
+of \(m\) unit line projectors. Padding Corollary~\ref{cor:halfturn}
+with zero rows gives
 \[
               \mu_r(\mathbf b)\le\cos^2\!\left(\frac{\pi}{2m}\right)<1 .
 \]
@@ -89,7 +88,7 @@ exists with error at most \(\varepsilon\) exactly when
 For example, to reach \(0.1\) in the case above, we must both
 supply \(n\) rows and raise the cap to at least \(0.9\). With fewer
 rows, even removing the cap leaves the best worst-case error at one.
-Adding capacity to the hypernetwork cannot alter that bound.
+Adding capacity to the hypernetwork cannot alter that uniform bound.
 
 \paragraph{Keep every attainable behavior.}
 Change only what we ask the hypernetwork to return. Compare a
@@ -100,13 +99,32 @@ factor \(D\) with its Gram matrix \(M=D\Tp D\),
  (P,t)&\longmapsto&M&\longmapsto\ x\Tp M x .
  \end{array}
 \]
-Allow every positive semidefinite \(M\) of rank at most \(r\)
-and operator norm at most \(b\). Factoring \(M\) shows that the two
-output models realize exactly the same functions. Yet \(M(P,t)=g(t)P\)
-is continuous and optimal for every \(r\ge1\). We recover error \(c\)
-at a possible cost in storage. For \(r<n\) and noiseless, uncapped
-tasks these same behaviors allow error one or zero solely by changing
-how the weights are specified.
+For positive semidefinite \(M\) of rank at most \(r\) and operator
+norm at most \(b\), the two models realize exactly the same functions
+by factorization. Yet \(M(P,t)=g(t)P\) achieves \(c\) continuously for
+all \(r\ge1\), possibly using more storage. Translation is directional.
+At unit cap with \(r<n\), forming \(D\Tp D\) costs zero. Going back
+costs one by Theorem~\ref{thm:three} on unit projectors, attained
+by returning zero.
+
+\paragraph{Two rows in a hundred dimensions.}
+A loop of lines parametrized by a circle needs at most two rows.
+In general let \(P(y)\) be a continuous rank-one orthogonal projector
+on a compact metric reading space of covering dimension at most \(d\).
+Then \(d+1\) rows suffice in any ambient dimension.
+
+Cover the space by \(P_{jj}>0\). As in Section~\ref{sec:mixtures},
+refine and take continuous coefficients \(\lambda_i\) summing to one,
+at most \(d+1\) positive at a time. Let \(j_i\) be the coordinate of
+the parent set. Choose \(a_i=(1,t_i,\ldots,t_i^d)\Tp\) for distinct
+\(t_i\), so any \(d+1\) or fewer are independent. At each reading,
+\[
+ D=\sum_i\lambda_i a_i e_{j_i}\Tp P
+   =\Big(\sum_i\lambda_i u_{j_i}a_i\Big)u\Tp,\qquad P=uu\Tp .
+\]
+Independence makes the column nonzero since every active \(u_{j_i}\ne0\).
+Thus \(D/\|D\|_{\rm F}\) gives a continuous exact factor without ever
+choosing a continuous sign for \(u\).
 
 \paragraph{Change the readout.}
 Return to \(P\) alone at unit gain and cap, with \(r<n\).
@@ -115,48 +133,91 @@ Allow a scalar bias under the same cap. The best continuous error is
 approximate one. At any perpendicular input the output is at least
 that bias and the target is zero. The constant \(1/2\) attains the bound.
 
-\subsection{How many rows can extra readings save?}\label{sec:extra}
+\subsection{What is an extra reading worth?}\label{sec:extra}
 
-An extra reading may help in two ways. It may resolve a disagreement
-about the answer, as in Section~\ref{sec:pairs}. Or it may let us choose
-weights for an answer we already know. We can measure this second
-benefit in isolation. For sums of squares the first extra scalar
-saves no rows. Each further scalar up to \(n\) can save one.
+How much could we lose by keeping only the fingerprint? To find the
+largest loss over a whole class of requests, ask for a copy.
+
+\begin{prop}[When a fingerprint can replace the subject]\label{prop:replace}
+Let \(S:\Theta\to Y\) be a continuous fingerprint onto a metric space.
+Fix a continuous profile \(F:\Theta\to\BB\) on the compact metric subject
+space, with \(\BB=C(K,\R^d)\) as in Section~\ref{sec:pairs}.
+Write \(e_i(S,T;R)\) for error \(i\) in \eqref{eq:three} with observation
+\(S\) and target \(T\). The first error ignores \(R\).
+
+Let \(T:\Theta\to\BB\) satisfy
+\(\|T(\theta)-T(\phi)\|_\infty\le D_F(\theta,\phi)\) for all subjects.
+For any output model \(R\) and each
+\(i\in\{\mathrm{obs},\mathrm{rep},\mathrm{sel}\}\),
+\[
+ e_i(S,T;R)-e_i(\mathrm{id}_\Theta,T;R)
+      \le \underbrace{e_i(S,F;F)}_{C_i}.
+\]
+Equality holds for \(T=R=F\). For the two weight errors this means
+copying the profile with a member of the original family.
+\end{prop}
+\begin{proof}
+For observation, compare the gaps on each fiber in \eqref{eq:fiber}.
+For the other two errors take a rule \(h:Y\to\Theta\) for making a
+copy and any rule \(G:\Theta\to W\) that uses the full subject.
+Substitute the copy \(\phi=h(S\theta)\) for the subject. Then
+\[
+ \|R(G(\phi))-T(\theta)\|_\infty
+ \le \|R(G(\phi))-T(\phi)\|_\infty
+      +\|F(\phi)-F(\theta)\|_\infty .
+\]
+Take suprema and then infima. For selection both rules and their
+composition are continuous. For representation neither rule need be
+continuous. Equality in the proposition follows in all three cases
+by taking \(T=R=F\). Given the subject, the identity rule is exact.
+\end{proof}
+
+Only observation needs the maximum norm. Choosing a subject in each
+fiber gives \(C_{\mathrm{rep}}\le2C_{\mathrm{obs}}\) by \eqref{eq:fiber}.
+Continuous choice can still cost one. On page one \(F(u)=f_u\) and
+\(S(u)=uu\Tp\) give \(0,0,1\). The intervention falls outside the
+hypothesis on \(T\). It separates subjects at distance zero.
+
+If \(C_i=0\), the two infima agree for \emph{every} \(T=g\circ F\)
+with \(g\) continuous on \(F(\Theta)\). Use uniform continuity on this
+compact image in the same proof. For observation, \(F\) is constant
+on each fiber. The full subject can always supply \(S\theta\).
 
 \paragraph{The largest saving over all output models.}
-Suppose the old fingerprint \(y\in Y\) already determines the answer
-\(f(y)\). A richer fingerprint \(x\in X\) determines \(y=\pi(x)\),
-where \(X,Y\) are nonempty compact metric spaces, \(\pi:X\to Y\)
-is a continuous surjection and \(f:Y\to\BB\) is continuous.
-Both observation errors are zero. The representation errors agree
-because the same targets must be realized. Write \(e_Y(R),e_X(R)\)
-for the selection errors of \(f,f\circ\pi\) at identity readings. Then
+Suppose a richer fingerprint \(x\in X\) determines the old one
+\(y=\pi(x)\), which already determines \(f(y)\). Take \(\pi:X\to Y\)
+a continuous surjection between nonempty compact metric spaces
+and \(f:Y\to\BB\)
+continuous. Both observation errors vanish. Representation costs
+agree. For the selection errors \(e_Y(R),e_X(R)\) of \(f,f\circ\pi\)
+from identity readings, the same argument with \(F=f\circ\pi\) gives
 \[
  \max_R\{e_Y(R)-e_X(R)\}
    =\inf_{S\in C(Y,X)}\max_{y\in Y}\|f(y)-f(\pi(S(y)))\|.
 \]
-The maximum allows every output model in Section~\ref{sec:errors},
-including constrained weights. Here the principle behind
-Figure~\ref{fig:lift} has a metric form \cite[p.~154]{lawvere}.
-For a continuous map \(A\) into \(\BB\) on a compact parameter space
-write \(d(A,R)=\inf_H\|A-R\circ H\|_\infty\) over continuous changes
-of parameters. Composition gives \(d(A,R)\le d(A,D)+d(D,R)\).
-Take \(A=f\) and \(D=f\circ\pi\). This bounds the saving by \(d(A,D)\),
-the right side above. Equality follows by taking \(R=D\), since
-\(d(D,D)=0\).
+Indeed \(\pi\) is onto and the copy task attains the bound.
 
-Compare \eqref{eq:local}. There we fixed the output family and made
-the blend itself the task. Here we fix the task and make the richer
-fingerprints themselves the weights.
+\emph{Two ways to measure the same cost.}
+For continuous \(A,D\) on compact metric weight spaces, write
+\(d(A,D)=d(A,\{D\})\) as in the proof of Theorem~\ref{thm:muat}. Then
+\[
+ \max_{J,O,T}\{\Es(D)-\Es(A)\}
+   =d(A,D)=\max_R\{d(A,R)-d(D,R)\}.
+\]
+That proof gives the left equality. For the right, \(d(A,R)\le d(A,D)+d(D,R)\) by composition, with
+equality at \(R=D\). This identity test \cite[p.~154]{lawvere}
+gives \eqref{eq:local} for one model on taking \(A=M_b\) on the left
+and the saving above on taking \(A=f,D=f\circ\pi\) on the right.
 
-For any extra continuous reading \(h(P)\), the choice \(S(P)=(P,h(P))\)
-is exact, so the saving is zero. With signed readings \(u\) instead,
-\(\pi(u)=uu\Tp\) and \(f(P)(x)=x\Tp Px\). The half-turn on a plane
-forces error at least one for every \(S\), and a constant unit vector
-attains one. Thus the largest saving is one.
+Adding a continuous reading \(h(P)\) saves nothing. Take
+\(S(P)=(P,h(P))\). With signed \(u\) instead, \(\pi(u)=uu\Tp\)
+and \(f(P)(x)=x\Tp Px\). The half-turn forces error one for every
+\(S\), attained by a constant unit vector. The largest saving is one.
 
-Return to the bias-free sum of squares at unit gain and cap, without
-noise. Give the hypernetwork \(P=uu\Tp\) exactly and choose any
+\paragraph{How many rows can extra readings save?}
+For a sum of squares the first extra scalar saves no rows. Each
+further scalar up to \(n\) can save one. Take unit gain and cap,
+no bias and no noise. Give the hypernetwork \(P=uu\Tp\) exactly and choose any
 \(m\ge0\) additional continuous scalar readings
 \(s(u)=(s_1(u),\ldots,s_m(u))\) on the unit sphere. The attainable set is
 \[
@@ -329,21 +390,16 @@ update to vanish on that input. The zero update attains worst-case error one.
 \end{proof}
 
 \paragraph{Extra readings with uncertain gain.}
-For these projection updates and for sums of squares, minimize also
-over the choice of \(m\) exact continuous scalar readings \(s(u)\) in
-addition to \(P\). Observe the gain separately with the same noise
-and retain the cap \(b\).
-In \eqref{eq:law} replace the row threshold \(n\) by \(r_{\min}(m)\)
-of Theorem~\ref{thm:readings}, including \(r_{\min}(m)=1\) for \(m>n\).
-A prescribed panel of constant readings saves no rows.
+For these projection updates and sums of squares, retain the cap and
+noisy gain reading. Minimize also over \(m\) exact continuous scalars
+\(s(u)\) in addition to \(P\). In \eqref{eq:law} replace \(n\) by
+\(r_{\min}(m)\) from Theorem~\ref{thm:readings}. A prescribed panel
+of constants saves nothing.
 
-Indeed the two gains at \(t=1/2\) and the cap at \(\alpha=t=1\) give
-the same lower bounds at fixed \(u\). The earlier free and pointwise
-choices still work. Below the threshold, fix \(\alpha=t=1\).
-The normalized-vector argument of Theorem~\ref{thm:readings} forces
-\(V(P,s(u),1)u=0\) or \(H(P,s(u),1)u=0\), respectively, for some \(u\).
-This needs no cap. Testing \(x=u\) forces error one, attained by zero.
-At or above the threshold multiply the exact rows by \(\sqrt{g(t)}\)
-and, for the product, take their transpose as the other factor.
-The resulting Gram matrix is \(g(t)P\), as required.
-The conclusion concerns this family of projection updates alone.
+At fixed \(u\) the two gains at \(t=1/2\) and the cap at \(\alpha=t=1\)
+still give the sharp observation and representation bounds. Below
+threshold, fix \(\alpha=t=1\). The normalized-vector proof forces
+\(V(P,s(u),1)u=0\) or \(H(P,s(u),1)u=0\), respectively, for some
+\(u\). Test \(x=u\) to force error one, attained by zero. Otherwise
+scale the exact rows by \(\sqrt{g(t)}\) and for the product use their
+transpose as the other factor, giving \(g(t)P\).

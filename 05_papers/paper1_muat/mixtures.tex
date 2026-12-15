@@ -54,59 +54,66 @@ For each list some problem attains the upper gap. In fact
 Both left sides range over all the compact problems above.
 \end{theorem}
 
+\pagebreak
 \begin{proof}
-\emph{Why the bound is necessary.}
-Make the test itself the entire problem. Take \(J=Y=\Delta_m\),
-\(O\) the identity and \(T=M_b\). The free predictor simply returns
-the requested blend. Thus \(E_b=\Eo=0\) and the selection error is
-\(\mu(b)\). This gives both lower bounds.
+\emph{How much does it cost to replace an output model?}
+Take a continuous \(A:X\to\BB\) on a nonempty compact metric space of weights.
+Suppose we can already generate weights for \(A\). How well can we translate
+them continuously into weights for a model in \(\RR\)? Write
+\[
+ d(A,\RR)=\inf_{R\in\RR,\ h\in C(X,W_R)}\|A-R\circ h\|_\infty .
+\]
+On any task, compose the old generator with the translator \(h\). The error of
+the composition is at most the sum of the two errors. Taking infima gives
+\(\sel\le\Es(A)+d(A,\RR)\). Conversely take \(J=X\), observe \(x\) itself and
+ask for \(A(x)\). The old model uses the identity rule at zero cost. The new
+one faces exactly the translation problem. Thus
+\[
+ \max_{J,O,T}\{\sel-\Es(A)\}=d(A,\RR).
+\]
+The maximum is over problems. Neither infimum need be attained.
 
-\emph{Why the test suffices.}
-We will put a continuous choice of proportions between the reading
-and the generator,
+\emph{Why the blend is the right model to replace.}
+Take \(A=M_b\). Its weights are the proportions, and \(d(M_b,\RR)=\mu(b)\).
+The translation takes the form
 \[
  y\ \longmapsto\ p(y)\ \longmapsto\ H(p(y))\
              \longmapsto\ R(H(p(y))).
 \]
-We can choose the proportions within any slack of \(E_b\), then
-implement the blend within any slack of \(\mu(b)\).
+It remains to show that continuous proportions cost nothing, that is,
+\(\Es(M_b)=E_b\).
 
-Fix any problem and \(a>E_b\). At each reading \(y\) choose a single
-\(p_y\in\Delta_m\) with error below \(a\) on all of \(O^{-1}(y)\).
-This same choice works in an open neighborhood of \(y\), since the
-readings where it fails form a compact set,
+Fix \(a>E_b\). At each reading \(y\), choose proportions \(p_y\) giving error
+below \(a\) on the entire fiber \(O^{-1}(y)\). The same choice works nearby,
+since the readings where it fails form the compact set
 \[
-              O\bigl(\{j:\|M_b(p_y)-T_j\|\ge a\}\bigr).
+ O\bigl(\{j:\|M_b(p_y)-T_j\|\ge a\}\bigr).
 \]
-Compactness now gives finitely many such neighborhoods \(U_i\) with
-choices \(p_i\). Give each choice a weight that fades to zero as we
-leave its neighborhood. Specifically, normalize the distances
-\(d(y,Y\setminus U_i)\) to sum to one, using one for an empty
-complement. Call the resulting continuous weights \(\lambda_i(y)\).
-At least one is positive. For \(p(y)=\sum_i\lambda_i(y)p_i\), each
-active choice works at \(y\). Hence
+Choose a finite cover by such good neighborhoods \(U_i\), with choices
+\(p_i\). Normalize the distances \(d(y,Y\setminus U_i)\) to sum to one, using
+one for an empty complement. The resulting continuous coefficients satisfy
+\(\lambda_i(y)>0\) only for \(y\in U_i\). Put \(p(y)=\sum_i\lambda_i(y)p_i\).
+Every active choice works, so
 \[
-   \|M_b(p(Oj))-T_j\|
-   \le\sum_i\lambda_i(Oj)\|M_b(p_i)-T_j\|<a .
+ \|M_b(p(Oj))-T_j\|
+ \le \sum_i\lambda_i(Oj)\|M_b(p_i)-T_j\|<a.
 \]
-A generator with mixture error below \(\mu(b)+\delta\), for
-\(\delta>0\), now gives total error at most \(a+\mu(b)+\delta\)
-by the triangle inequality. Let \(\delta\downarrow0\) and
-\(a\downarrow E_b\).
+Compactness makes the uniform error strictly below \(a\). Letting \(a\)
+decrease to \(E_b\) proves the equality, hence \eqref{eq:local} and the stated
+bound.
 
 \emph{Where the list comes from.}
-We have \(\inf_b E_b=\Eo\). Indeed for \(a>\Eo\) choose an arbitrary
-good behavioral answer at each reading. The same open neighborhoods
-give a finite list of answers covering \(Y\), so even choosing just a
-vertex at each reading suffices for error at most \(a\).
-Now \eqref{eq:local} gives \eqref{eq:excess}. The chain
-\eqref{eq:three} proves (i) implies (ii). If equal readings require
-equal answers, these define an exact prediction, proving (ii) implies
-(iii). Taking the mixture problems themselves proves (iii) implies (i).
+For \(a>\Eo\) start with one good behavioral answer at each reading. The same
+open-cover argument leaves finitely many answers. Use these as the list \(b\).
+Even choosing a vertex at each reading gives \(E_b\le a\). Hence \(\inf_b
+E_b=\Eo\), which gives \eqref{eq:excess} from \eqref{eq:local}. Now (i)
+implies (ii) by \eqref{eq:three}. Equal targets on each fiber give an exact
+free prediction, so (ii) implies (iii). Apply (iii) to
+\(O=\mathrm{id}_{\Delta_m}\), \(T=M_b\) to recover (i).
 \end{proof}
 
-One suitable list can certify a tolerance for a given problem.
-A universal guarantee must pass the test for every list.
+One list can certify a task. For a universal guarantee, the blend
+itself can be the task. We must be able to copy it.
 
 \paragraph{Fixed or growing architectures.}
 Even a growing family can face a common dimension limit.
@@ -125,26 +132,23 @@ sharp and attained as a difference of infima on the mixture problem.
 On any given task \(E_b\) can exceed \(\sel\), since an output model
 can realize answers outside the convex hull.
 
-\newpage
 \paragraph{Does the generator need the proportions?}
-Set
-\(C=\operatorname{conv}\{b_1,\ldots,b_m\}\). Copying \(c\in C\) from
-\(c\) itself costs exactly \(\mu(b)\). Indeed, this copy problem has
-\(E_b=0\), so Theorem~\ref{thm:muat} bounds its cost by \(\mu(b)\).
-Conversely, computing \(M_b(p)\) first lets any copy rule handle all
-proportions. Thus even redundant descriptions of a blend leave the
-optimum unchanged.
+No. Copying each point of the convex hull
+of \(b\) from itself costs exactly \(\mu(b)\). For this task \(E_b=0\),
+so the theorem gives the upper bound. Conversely, given proportions,
+compute \(M_b(p)\) and then copy.
 
-For any nonempty compact convex set \(C\subset\BB\), one can instead
-restrict targets, free answers and mixture vertices to \(C\).
-The same proof identifies the worst difference from this restricted
-benchmark with the cost of copying \(C\) from itself. Indeed every
-mixture in \(C\) can be passed through a generator for the identity on
-\(C\), and that identity is itself an allowed task with zero prediction
-error. Equality of the two errors on each task when this cost vanishes
-requires care. For example, it holds if all output behaviors lie in \(C\).
-Without that constraint we conclude only that generation is at least
-as accurate as the restricted benchmark.
+Thus Theorem~\ref{thm:muat}(i) is equivalent to copying every nonempty
+compact \(K\subset\BB\) from itself to arbitrary accuracy. Apply (iii)
+to the identity on \(K\). For the converse take the convex hulls above.
+As in Figure~\ref{fig:lift}, the identity is the test.
+
+If targets, free answers and list entries are restricted to a nonempty
+compact convex \(C\), the worst excess over this benchmark is exactly
+the cost of copying \(C\). Every blend can be copied and the identity
+itself is an allowed task. At zero copy cost, generation therefore
+matches or improves on the restricted benchmark. Equality follows
+if the output behaviors too must lie in \(C\).
 
 When the output family consists of all continuous maps from \(\R^r\)
 to \(\BB\), the copy cost is the continuous nonlinear \(r\)-width of \(C\)
@@ -184,8 +188,7 @@ gives the corresponding storage bounds.
 
 \subsection{Why two at a time is insufficient}
 
-It is tempting to check only two behaviors at a time. Could every
-segment pass while the triangle they bound fails?
+Could every segment pass while the triangle they bound fails?
 
 Identify the Euclidean plane with \(\mathbb C\). Take \(R(w)=w^2\),
 or in real coordinates \((s,t)\mapsto(s^2-t^2,2st)\). Every point
@@ -194,7 +197,6 @@ For a segment missing zero, take a continuous argument in a half-plane.
 For a segment through zero, take roots separately on the two rays.
 They meet at zero. Thus every two-way mixture has zero error.
 
-\newpage
 Now mix the three cube roots of unity. The triangle contains the
 circle \(|z|=1/2\). A continuous generator gives continuous \(w(z)\)
 because every point has unique, continuously varying barycentric
@@ -218,3 +220,54 @@ segment exactly, as here, can leave the interior out of reach.\par\nopagebreak
 Here we chose a separate rule on each segment. In
 Section~\ref{sec:orient} we ask for one rule on all the edges, so its
 choices must agree at common endpoints.
+
+\paragraph{How many behaviors must be blended at once?}
+A low-dimensional set of readings can require a long list, yet need only
+a few entries at a time. Count the request among the readings.
+For an integer \(d\ge0\) let \(\mu^{[d]}(b)\) denote the mixture error
+with one continuous rule on
+\[
+ \Sigma_d^m=\{p\in\Delta_m:\#\{i:p_i>0\}\le d+1\}.
+\]
+Using covering dimension for \(Y\), we have
+\[
+ \sup_{J,O,T:\,\dim Y\le d}(\sel-\Eo)
+       =\sup_{m\ge1,\ b\in\BB^m}\mu^{[d]}(b).
+\]
+If \(\dim Y\le d\), every finite open cover of \(Y\) has a finite open
+refinement with at most \(d+1\) sets meeting at any point
+\cite[Def.~1.1]{robinsonDim}. Refine the cover in the last step of the proof of
+Theorem~\ref{thm:muat},
+give each new set its own list entry with the answer from its parent, and use
+the same distance weights. The proportions now lie in \(\Sigma_d^m\).
+Composing with its generator proves the upper bound, with arbitrarily small
+slack. For the reverse bound take \(Y=J=\Sigma_d^m\), \(O=\mathrm{id}\),
+\(T=M_b|_Y\). This union of faces has dimension at most \(d\). Indeed the open
+vertex stars of sufficiently fine subdivisions refine any given open cover,
+and at most \(d+1\) stars meet.
+
+At \(d=0\) one architecture must handle every vertex. At \(d=1\)
+one continuous rule must handle all edges, however long the list.
+
+\paragraph{What if we only need a quarter-turn?}
+Take the lines \(u=(\cos\theta,\sin\theta)\), \(0\le\theta\le\pi/2\),
+with the uniform norm on scalar outputs over the unit circle.
+One square copies exactly from \(P\). Take the nonnegative square roots
+of its diagonal. Yet
+\[
+               \Es=0,\qquad \inf_b\{E_b+\mu(b)\}=1/2 .
+\]
+The convex hull of any list comes within \(E_b\) of both endpoint behaviors,
+hence within \(E_b\) of their midpoint, the constant \(1/2\).
+Every square vanishes somewhere on the circle, so
+\(\mu(b)\ge 1/2-E_b\). Conversely, increasingly fine lists on the arc
+including both endpoints have \(E_b\to0\) and \(\mu(b)=1/2\)
+by Theorem~\ref{thm:sign}. All inner products are nonnegative and the
+endpoints are orthogonal.
+
+The costly edge joins the endpoints. The task never needs it. In the
+cover proof we need only the faces whose neighborhoods meet. Cover the
+arc by short intervals overlapping only their neighbors. Interpolating
+the corresponding unit vectors then gives arbitrarily small error as
+the intervals shrink. Universality requires blends that an individual
+task may never encounter.

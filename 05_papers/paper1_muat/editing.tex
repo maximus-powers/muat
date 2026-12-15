@@ -38,6 +38,7 @@ at most one uncertain coordinate. A matrix input can add the errors in
 \(u,v\) and \(uv\). Editing replaces \(uv\) by \(qv\). We allow all
 three coefficients of \(N_w\) to vary freely.
 
+\pagebreak
 \begin{prop}[Copy and edit from two probes]\label{prop:copy-edit}
 Let the readings be \(u+\delta_1,v+\delta_2\).
 Take the worst case over all \((\delta_1,\delta_2)\in[-\eta,\eta]^2\)
@@ -110,6 +111,11 @@ noiseless copying from the retained probe alone costs at least \(1/2\).
 Apply the two corresponding probes to either subject and ask for \(B_{q,v}\)
 on the matrix domain. A single rule \(((u,v),q)\mapsto(v,q,qv)\) works
 without an architecture label. The request fixes the output domain.
+For this profile the distance is
+\(\max_{q\in I}\|B_{q,v}-B_{q,v'}\|_\infty=2|v-v'|\).
+Rectification gives the upper bound \((1+q)|v-v'|\) at fixed \(q\),
+attained on the all-ones matrix with \(s=0\). A whole axis of the
+fingerprint disappears when we compare subjects by their edits.
 
 What if we ask instead for a copy of the matrix subject and allow its
 interaction coefficient to be \(uv\) or \(-uv\)? At \(u=v=1\) the same

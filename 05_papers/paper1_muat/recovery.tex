@@ -79,6 +79,31 @@ in \eqref{eq:fiber} with \(O=S_P\). The best uniform error of a
 continuous readout is half the largest difference in \(g\) between
 subjects with the same fingerprint. No output model is needed.
 
+\paragraph{Choosing the fingerprint before the question.}
+Suppose we care about a whole profile \(F:\Theta\to C(K,\R^d)\),
+continuous in the subject. It gives a distance, possibly zero between
+distinct subjects,
+\[
+ D_F(\theta,\phi)=\|F(\theta)-F(\phi)\|_\infty .
+\]
+Call a real question \(g\) nonexpanding if
+\(|g(\theta)-g(\phi)|\le D_F(\theta,\phi)\). How much of this geometry
+must a continuous fingerprint \(S:\Theta\to Y\) preserve?
+
+For \(L,\varepsilon\ge0\), every such question admits its own
+\(L\)-Lipschitz readout from \(S\)
+with uniform error at most \(\varepsilon\) if and only if
+\[
+ D_F(\theta,\phi)\le 2\varepsilon+L\,d_Y(S\theta,S\phi)
+                      \qquad(\theta,\phi\in\Theta).
+\]
+Sufficiency follows from \eqref{eq:L}. For necessity choose, for each
+pair, a coordinate and input attaining its maximum difference.
+Evaluation there is itself an allowed question. Thus a single panel
+works for all these properties as soon as it works for each individual
+evaluation at the same tolerance and slope.
+
+\paragraph{What if the question concerns an intervention?}
 Return to the square on page one. The two outputs determine the
 response to every input. Can they also tell us what would happen at
 \(e_1\) if we added one to the hidden activation before squaring?
@@ -87,7 +112,8 @@ In the subject's fixed hidden coordinate the new output~would~be
              G_u(e_1)=(u_1+1)^2=1+P_{11}+2u_1 .
 \]
 The subjects \(u=e_1\) and \(u=-e_1\) agree on every ordinary output.
-After the intervention they return four and zero. The best uniform
+After the intervention they return four and zero. This question lies
+outside the class above for the ordinary output profile. The best uniform
 error is two, attained by predicting \(1+P_{11}\). One signed reading
 \(h_u(e_1)=u_1\) makes the error zero. Does that same reading also
 suffice to write the weights of a single square? We return to this
@@ -139,10 +165,9 @@ probe whose readings differ by at least
 \(2\eta+(\Delta_{ij}-2\varepsilon)/L\). Thus a least-cost panel from
 a finite catalog is a set cover problem. Each probe covers the pairs
 for which it meets this threshold. At \(L=0\), only target spread matters.
-The same calculation applies to ordinary regression. Use covariates
-as the readings and responses as the targets. Two records whose
-measurement ranges overlap and whose responses differ by more than
-\(2\varepsilon\) rule out the requested uniform accuracy.
+For ordinary regression two records with overlapping covariate boxes
+and response gap above \(2\varepsilon\) already rule out uniform
+accuracy \(\varepsilon\).
 
 \paragraph{What the test licenses.}
 A violating pair disproves a uniform guarantee on every larger

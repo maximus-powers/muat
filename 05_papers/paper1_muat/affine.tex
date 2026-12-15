@@ -11,21 +11,23 @@ equality holds whenever, for each task \(j\) and each \(e>\Er\),
 the set \(\{w\in W:\|R(w)-T_j\|<e\}\) is convex.
 \end{prop}
 \begin{proof}
-Fix \(e>\Er\). For each \(y\) choose \(w_y\) giving error strictly
-below \(e\) throughout \(O^{-1}(y)\). It still works on a neighborhood
-of \(y\). Indeed the readings where it fails form the compact set
-\(O(\{j:\|R(w_y)-T_j\|\ge e\})\). Take a finite subcover of the good
-neighborhoods and a continuous partition of unity subordinate to it.
-Blend the corresponding weights with these coefficients. At \(Oj\)
-all active weights belong to the strict error set for \(j\), so their
-blend belongs to it by convexity. The resulting continuous choice has
-uniform error below \(e\) by compactness. Let \(e\) decrease to \(\Er\).
-For affine \(R\), the error sets are convex by the triangle inequality.
+Fix \(e>\Er\). Apply the open-cover construction in
+Theorem~\ref{thm:muat} to weights \(w_i\) good on neighborhoods of
+readings, using \(R(w_i)\) in place of \(M_b(p_i)\). At \(Oj\) all
+active weights lie in the strict error set for \(j\). Convexity puts
+their continuous blend \(\sum_i\lambda_i(Oj)w_i\) in that set too.
+Compactness gives uniform error below \(e\). Let \(e\) decrease to
+\(\Er\). For affine \(R\), convexity follows by the triangle inequality.
 \end{proof}
 
-This removes only the selection gap. The output model may still incur
-a representation cost. Even zero selection error need not give an exact
-continuous rule. For scalar weights and outputs take
+Without convexity we can still use \(\lambda_i(y)\) as probabilities
+on the finite list \(w_i\). Every draw of positive probability meets
+the tolerance. Conversely any such draw gives a pointwise choice.
+Thus the infimum of the worst loss over possible draws is \(\Er\)
+when only probabilities must vary continuously. Weights can jump.
+
+Even zero selection error need not give an exact continuous rule.
+For scalar weights and outputs take
 \[
  R(w)=(w-1)_+-(-w-1)_+,\qquad
  H_\delta(t)=t+\operatorname{clip}(t/\delta,-1,1),\quad\delta>0.
@@ -37,7 +39,6 @@ blend. Yet on \([-1,1]\) the unique preimages of negative and positive
 \(t\) tend to \(-1\) and \(1\) respectively at zero. No continuous rule
 is exact there.
 
-\pagebreak
 \subsection{Finite probes for a compact family}
 
 A library of probes might distinguish every pair of subjects.
@@ -71,27 +72,41 @@ the pair. A finite subcover supplies \(P\). Now use
 \eqref{eq:fiber} and Theorem~\ref{thm:muat}.
 \end{proof}
 
-Compactness does two different jobs. For each \(e\) above the bound
-it gives a finite panel that separates pairs with the same request and
-target gap at least \(2e\). In Theorem~\ref{thm:muat} it gives a finite
-list of answers that work locally. One choice tells us what to measure,
-the other what to blend.
+This answers the question under Figure~\ref{fig:lift}. We can lose
+distinctions that leave the answer unchanged. Compactness enters twice.
+Here it gives finitely many probes separating the pairs that matter.
+In Theorem~\ref{thm:muat} it gives finitely many answers to blend.
 
-For a compact family of continuous subject models, point evaluations
-distinguish distinct functions. Fix a compact metric request space
-and a continuous transformation of function and request. At each positive
-tolerance, one finite panel suffices uniformly over subjects and requests. A dictionary of scalar features with
-dense linear span meets the mixture condition by concatenation with
-a generated linear head. For a prescribed panel the exact strict
-test is \(\|T_j-T_k\|_\infty<2\varepsilon\) whenever \(Oj=Ok\).
-Compactness turns these pointwise strict inequalities into a strict
-uniform bound. The coefficients then serve as final-layer weights,
-as in operator networks \cite{chen,lu,hyperdeeponet}.
+Point evaluations separate a compact family of continuous functions.
+Fix a continuous transformation of function and request on a compact
+product. At each positive tolerance one panel works uniformly.
+Under the mixture criterion the strict test for a prescribed panel is \(\|T_j-T_k\|_\infty<2\varepsilon\)
+whenever \(Oj=Ok\). Compactness makes the bound uniform.
+A dictionary with dense linear span passes the mixture test. The
+coefficients serve as final-layer weights, as in operator networks
+\cite{chen,lu,hyperdeeponet}.
+
+\paragraph{Two geometries from one experiment.}
+Let \(a(\theta,x)\) be a continuous scalar response on
+\(\Theta\times K\). Compare subjects by their largest difference
+over inputs, using \(F(\theta)=a(\theta,\cdot)\). Now reverse the
+roles. Compare inputs by
+\(d(x,x')=\max_\theta|a(\theta,x)-a(\theta,x')|\).
+At each \(\delta>0\), uniform continuity gives a finite \(\delta\)-net
+\(P\) of inputs for this pseudometric. Take \(S_P\theta=(a(\theta,x))_{x\in P}\).
+Then
+\[
+ \|S_P\theta-S_P\phi\|_\infty
+ \le D_F(\theta,\phi)
+ \le \|S_P\theta-S_P\phi\|_\infty+2\delta .
+\]
+Moving a maximizing input to the panel changes each response by at most
+\(\delta\). By Section~\ref{sec:pairs}, every nonexpanding scalar question
+now has a readout of slope at most one and error at most \(\delta\).
 
 \paragraph{Across architectures.}
-For the disjoint union in Section~\ref{sec:errors}, suppose each request
-gives the same target to subjects that agree on the entire probe library.
-Under Corollary~\ref{cor:panels}, one finite panel per positive tolerance
-then works simultaneously for all architectures and requests. If two subjects agree
-on the library but a request must separate them, half
-their target distance is a lower bound for every panel.
+For the disjoint union in Section~\ref{sec:errors}, one panel per
+tolerance works across architectures if, for each request, agreement
+on the entire library implies agreement on the target. Otherwise
+half the gap for any indistinguishable pair bounds every panel's error
+from below.
