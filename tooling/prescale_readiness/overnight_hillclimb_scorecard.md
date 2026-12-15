@@ -6,9 +6,9 @@
 | Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The pre-registered 2B combined ridge missed relative text loss. |
 | Relative byte-NLL (2C) | Exploratory | Post-lockbox normalized ridge scored 0.9273 full and 0.8602 parent-deduplicated on the same four families. |
 | CIFAR-100 residual layout | PASS | Probe ridge and both skip variants beat zero weights on Split 2. |
-| Compositional byte NLL | PASS | Probe KL refinement beat Base on average. Only two pairs improved over linear. |
-| Exact compositional answers | HOLD | 0% whole-answer accuracy. |
-| Paraphrase transfer | HOLD | Five verb substitutions reduced flips on both models despite strong exact-prompt attribution in 4C. |
+| Compositional byte NLL | PASS | Locked refinement beat Linear on 2/4 pairs at each size. Selected 410M refinement beat Base on 4/4. |
+| Exact compositional answers | HOLD | At 410M, locked and selected OwnProbe refinement scored 5/256 and 2/256, all on S0+S4. |
+| Paraphrase transfer | HOLD | At 32 edits, all ten routes scored 0/32 on both wordings together. |
 
 ## CIFAR-100 decoding
 
@@ -48,6 +48,24 @@ OwnProbe at cap 1 adjusts the finite-secant weights to reduce six-step probe KL.
 
 Refinement lowered answer loss on 2/4 skill pairs and raised it on the others. S1+S5 supplied 93.3% of the net gain over linear. Disjoint answer loss rose despite better probe fit. Both panels reuse earlier tasks.
 
+## Pythia-410M compositional LoRA scale gate (0.6.0)
+
+Paired exploratory lineage scaling. Both teacher and receiver change size. Two seeds share the same 128 prompts. Exact completion requires every teacher-forced answer token to match. The direct reference fits each pair for 24 steps.
+
+| Arm | Lambda | Nats/byte | Token accuracy | Exact answers | Pairs with hits |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Base | - | 1.965126 | 27.851% | 0/256 | None |
+| ConditionalPrefix | - | 2.230790 | 32.963% | 0/256 | None |
+| Direct pair teacher | - | 1.565985 | 51.004% | 2/256 | S3+S7 |
+| OwnProbe locked Linear | 10 | 1.723252 | 44.896% | 5/256 | S0+S4 |
+| OwnProbe locked Top4Refined | 10 | 1.607325 | 45.605% | 5/256 | S0+S4 |
+| OwnProbe selected Top4Refined | 100 | 1.389223 | 50.369% | 2/256 | S0+S4 |
+| MeanProbe selected Top4Refined | 100 | 1.873230 | 33.511% | 6/256 | S3+S7 |
+
+At the locked 70M penalty (lambda = 10), refinement gained +0.115927 nats/byte over Linear on average and won 2/4 pairs. Both arms improved in answer loss and token accuracy from 70M to 410M. Direct-teacher answer scores played no role in selection. Validation teachers supplied the probe KL targets. Validation-selected OwnProbe (lambda = 100) beat 410M Base on byte NLL in 4/4 pairs.
+
+**HOLD for exact completion across pairs.** OwnProbe produced exact hits only on S0+S4. The MeanProbe and direct pair teacher hits came only from S3+S7. The lowest mean loss still yielded just two exact answers.
+
 ## Editing at 32 edits
 
 Anchor perplexity returned near Base with bounded writes. Strict leave-one-edit-out (LOEO) counts exact-prompt flips lost on refitting without that edit. Paraphrase flips count new hits on two held-out phrasings per subject.
@@ -73,6 +91,42 @@ In 4D (0.5.2), replacing five post-subject verbs together reduced paraphrase fli
 | --- | ---: | ---: |
 | pythia-70m | -4.6875 | -10.9375 to +1.5625 |
 | SmolLM2-135M | -6.2500 | -12.5000 to -1.5625 |
+
+## SmolLM2-360M and Pythia-410M 32-edit paraphrase scale gate (0.6.0)
+
+**HOLD for two-wording generalization.** Across all ten arms, every flip occurred on the second template (index 1), `For {subject}, the designated color is`. The first template (index 0), `{subject} uses the official color`, scored 0/32 in each arm. All Base prompts missed. Every arm had both_hit = 0/32 and both_new = 0/32. With zero discordant subjects on both_hit, exact McNemar p = 1.0 provides no evidence of equivalence.
+
+Any-hit counts subjects with at least one correct wording. R/G/L counts retained, gained and lost subjects for the left route against the right. The two-sided exact McNemar p-values compare subject outcomes. Prompt gains use all 64 prompts and are in percentage points (pp). Comparisons are exploratory and unadjusted for multiplicity.
+
+| Left vs right | Any-hit subjects | Any p | R/G/L | Prompt flips | Prompt gain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SmolLM2-360M (8 writes) early vs SmolLM2-135M early | 26/32 vs 15/32 | 0.00097656 | 15/11/0 | 26/64 vs 15/64 | +17.19 pp |
+| SmolLM2-360M (8 writes) early vs SmolLM2-360M (8 writes) late | 26/32 vs 25/32 | 1.0 | 25/1/0 | 26/64 vs 25/64 | +1.56 pp |
+| Pythia-410M (2 writes) early vs Pythia-70M early | 24/32 vs 8/32 | 0.00003052 | 8/16/0 | 24/64 vs 8/64 | +25.00 pp |
+| Pythia-410M (2 writes) early vs Pythia-410M (2 writes) late | 24/32 vs 24/32 | 1.0 | 24/0/0 | 24/64 vs 24/64 | +0.00 pp |
+| Pythia-410M (4 writes) early vs Pythia-70M early | 30/32 vs 8/32 | 4.76837e-7 | 8/22/0 | 30/64 vs 8/64 | +34.38 pp |
+| Pythia-410M (4 writes) early vs Pythia-410M (4 writes) late | 30/32 vs 19/32 | 0.00097656 | 19/11/0 | 30/64 vs 19/64 | +17.19 pp |
+
+SmolLM2-360M [23..30] shares 7 of 8 sites with its late control [24..31] (26/32 vs 25/32, any p = 1.0). Pythia-410M [14, 18] matches the relative depth and two-write budget of 70M and ties [14, 23] at 24/32. The [17..20] route doubles the 70M budget from two to four writes. Its within-scale late control uses [20..23].
+
+Anchor perplexity stayed within 1% of Base on the larger models, yet 2 to 4 of 32 unedited predictions changed (28-30/32 preserved). Intrusions count new target colors on controls. Cross-edit bleed counts new intrusions relative to omission refits among eligible ordered pairs.
+
+| Route | Block sites | Strict LOEO | Preserved | Intrusions | Cross-edit bleed | Anchor PPL / Base |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SmolLM2-135M early | [5..12] | 29/32 | 32/32 | 0/32 | 0/896 | 0.99616 |
+| SmolLM2-360M (8 writes) early | [23..30] | 26/32 | 29/32 | 0/32 | 2/896 | 0.99982 |
+| SmolLM2-135M late | [22..29] | 21/32 | 32/32 | 0/32 | 1/896 | 1.00486 |
+| SmolLM2-360M (8 writes) late | [24..31] | 26/32 | 30/32 | 0/32 | 0/896 | 1.00652 |
+| Pythia-70M early | [3, 4] | 29/32 | 32/32 | 0/32 | 0/896 | 1.02700 |
+| Pythia-410M (2 writes) early | [14, 18] | 27/32 | 29/32 | 0/32 | 0/896 | 1.00460 |
+| Pythia-70M late | [3, 5] | 29/32 | 32/32 | 0/32 | 0/896 | 1.02544 |
+| Pythia-410M (2 writes) late | [14, 23] | 27/32 | 29/32 | 0/32 | 0/896 | 1.00464 |
+| Pythia-410M (4 writes) early | [17..20] | 27/32 | 28/32 | 0/32 | 0/896 | 1.00789 |
+| Pythia-410M (4 writes) late | [20..23] | 24/32 | 30/32 | 0/32 | 0/896 | 1.00335 |
+
+This exploratory comparison reused the causal_subject_routing_v3 (0.5.1) panel. Earlier source inspection exposed the first line of evaluation subject names and all 32 control names.
+
+**Protocol deviation.** The frozen scale_gate_paraphrase_v5 procedure called for separate human approval of the freeze digest. Execution relied on standing overnight user authorization and independent automated scientific review. No separate per-digest human approval occurred. The start receipt (unseal_5a_start_receipt.json) attests only to the manifest digest and start timestamp.
 
 ## Behavioral fingerprinting
 

@@ -262,6 +262,194 @@ def editing(source: Receipts) -> Record:
     return models
 
 
+def lora_scale_gate(source: Receipts) -> Record:
+    folder = f"{DECODING}/transformer_lora_scale_gate_410m_v5/results"
+    data = source.read(
+        f"{folder}/results_5b.json",
+        "8ebb6674627872721ace45278f187ed274ec5ceefeff169af754aa011b965ad0",
+    )
+    start = source.read(
+        f"{folder}/unseal_5b_score_start.json", data["score_start_sha256"]
+    )
+    frozen = source.read(
+        f"{folder}/dev_5b_freeze_manifest.json", start["freeze_sha256"]
+    )
+    linear = "OwnProbe/Ref70M-FiniteSecant-Linear"
+    locked = "OwnProbe/Ref70M-FiniteSecant-Top4Refined"
+    selected = "OwnProbe/Val410M-FiniteSecant-Top4Refined"
+    arms = {}
+    for label, name in (
+        ("Base", "Base"),
+        ("ConditionalPrefix", "ConditionalPrefix"),
+        ("Direct pair teacher", "Oracle"),
+        ("OwnProbe locked Linear", linear),
+        ("OwnProbe locked Top4Refined", locked),
+        ("OwnProbe selected Top4Refined", selected),
+        (
+            "MeanProbe selected Top4Refined",
+            "MeanProbe/Val410M-FiniteSecant-Top4Refined",
+        ),
+    ):
+        counts = {pair: unit["counts"][name] for pair, unit in data["units"].items()}
+        hits = {pair: row["exact_count"] for pair, row in counts.items()}
+        examples = sum(row["examples"] for row in counts.values())
+        score = data["summary"][name]
+        if (
+            len(hits) != 4
+            or examples != 256
+            or sum(hits.values()) / examples != score["exact_accuracy"]
+        ):
+            raise ValueError(f"Inconsistent exact answers for {label}")
+        arms[label] = {
+            **score,
+            "lambda": frozen["choices"].get(name.partition("/")[2], {}).get("lambda"),
+            "exact_by_pair": hits,
+            "exact_count": sum(hits.values()),
+            "examples": examples,
+        }
+
+    def contrast(arm: str, reference: str) -> Record:
+        gains = [
+            unit["byte_nll_gain"][arm][reference] for unit in data["units"].values()
+        ]
+        return {
+            "gain": data["byte_nll_gain"][arm][reference],
+            "pair_wins": sum(g > 0 for g in gains),
+        }
+
+    return {
+        "scope": data["scope"],
+        "teacher_steps": frozen["protocol"]["adapter_steps"],
+        "arms": arms,
+        "locked_vs_linear": contrast(locked, linear),
+        "selected_vs_base": contrast(selected, "Base"),
+        "exact_status": "HOLD",
+    }
+
+
+ROUTING_DIGESTS = {
+    "SmolLM2-135M": "e5a005f90ea7e26f0d81406056d0c6bdb3c1aef0dcd6ade0d6ea4c199fe81f1c",
+    "pythia-70m": "35bb681402b30b61c882bd950b5955fa67acf564d3e79c0144bd68dce04859b8",
+}
+PARAPHRASE_DIGESTS = {
+    "smol8": "59606efa3d088007a49c102f7a72e7b8df9d80c90f3b8e574a67a1a2c6442635",
+    "pythia2": "d4f2731668065202a176f841f994d3b80849c02516c0e1ff276e4f63c9b1a2c2",
+    "pythia4": "f7bc149ee18eec254112b8915e84f67d00dfa8354cad759273855362cd927550",
+}
+
+
+def _route_score(row: Record, predictions: Record, sites: list[int]) -> Record:
+    flips = predictions["para_flips"]
+    totals = [sum(column) for column in zip(*flips, strict=True)]
+    if not (
+        len(flips) == row["subjects"] == 32
+        and row["base_miss_prompts"] == row["prompts"] == 64
+        and totals == [0, row["para_count"]]
+        and row["any_hit_subjects"] == totals[1]
+        and row["both_hit_subjects"] == row["both_new_flip_subjects"] == 0
+    ):
+        raise ValueError("Unexpected primary paraphrase counts or template order")
+    return {
+        "sites": sites,
+        "template_flips": totals,
+        "any_hit": row["any_hit_subjects"],
+        "both_hit": row["both_hit_subjects"],
+        "both_new": row["both_new_flip_subjects"],
+        "prompt_flips": row["para_count"],
+        "strict_loeo": row["strict_loeo_count"],
+        "anchor_ratio": row["anchor_ratio"],
+        "preserved": row["controls"]["preserved"],
+        "intrusions": row["controls"]["count"],
+        "controls": row["controls"]["n"],
+        "bleed": row["bleed"]["count"],
+        "eligible_pairs": row["bleed"]["n"],
+    }
+
+
+def paraphrase_scale_gate(source: Receipts) -> Record:
+    folder = f"{EDITING}/scale_gate_paraphrase_v5/results"
+    start = source.read(
+        f"{folder}/unseal_5a_start_receipt.json",
+        "fd17a5f98b8cb230cd477f94f027a2302cd930011a69f8dd096ac78fca696e65",
+    )
+    frozen = source.read(
+        f"{folder}/dev_5a_freeze_manifest.json", start["manifest_sha256"]
+    )
+    prior = {
+        model: source.read(
+            f"{EDITING}/causal_subject_routing_v3/results/eval_{model}_32.json", digest
+        )
+        for model, digest in ROUTING_DIGESTS.items()
+    }
+    routes = {}
+    contrasts = []
+    for key, digest in PARAPHRASE_DIGESTS.items():
+        data = source.read(f"{folder}/eval_{key}_32.json", digest)
+        if not data["primary"] or data["manifest_sha256"] != start["manifest_sha256"]:
+            raise ValueError(f"Unexpected primary study or freeze for {key}")
+        config = frozen["models"][data["repo"]]
+        small = config["baseline"].split("/")[-1]
+        large = data["repo"].split("/")[-1].replace("pythia-410m", "Pythia-410M")
+        selected = frozen["selected"][key]
+        reference = small.replace("pythia-70m", "Pythia-70M")
+        label = f"{large} ({len(selected['early'])} writes)"
+        cards = data["scorecards"]
+        for side in ("early", "late"):
+            baseline = _route_score(
+                cards["small"][side],
+                prior[small]["arms"][side + "_opt"],
+                config["baseline_" + side],
+            )
+            small_key = f"{reference} {side}"
+            if routes.setdefault(small_key, baseline) != baseline:
+                raise ValueError("Two write budgets disagree on the smaller reference")
+            routes[f"{label} {side}"] = _route_score(
+                cards["large"][side], data["arms"][side], selected[side]
+            )
+        for other, paired in (
+            (f"{reference} early", data["cross_scale"]["early"]),
+            (f"{label} late", data["within_scale"]),
+        ):
+            counts = paired["subjects_by_endpoint"]["any_hit"]["all"]
+            tests = paired["mcnemar"]
+            contrasts.append(
+                {
+                    "left": f"{label} early",
+                    "right": other,
+                    "retained": counts["retained"],
+                    "gained": counts["gained"],
+                    "lost": counts["lost"],
+                    "any_p": tests["any_hit"]["p_two_sided"],
+                    "both_p": tests["both_hit"]["p_two_sided"],
+                    "both_discordant": tests["both_hit"]["wins"]
+                    + tests["both_hit"]["losses"],
+                    "prompt_gain_pp": 100
+                    * paired["paired_bootstrap"]["new_flip"]["difference"],
+                }
+            )
+    return {
+        "transfer_status": "HOLD",
+        "subjects": 32,
+        "prompts": 64,
+        "templates": [
+            "{subject} uses the official color",
+            "For {subject}, the designated color is",
+        ],
+        "routes": routes,
+        "contrasts": contrasts,
+        "scope": (
+            "This exploratory comparison reused the causal_subject_routing_v3 (0.5.1) panel. "
+            "Earlier source inspection exposed the first line of evaluation subject names and all 32 control names."
+        ),
+        "protocol_deviation": (
+            "The frozen scale_gate_paraphrase_v5 procedure called for separate human approval of the freeze digest. "
+            "Execution relied on standing overnight user authorization and independent automated scientific review. "
+            "No separate per-digest human approval occurred. "
+            "The start receipt (unseal_5a_start_receipt.json) attests only to the manifest digest and start timestamp."
+        ),
+    }
+
+
 def lockbox(source: Receipts) -> Record:
     data = source.read(
         f"{JOINT}/joint_results.json",
@@ -394,9 +582,120 @@ def build(root: Path) -> Record:
         "cifar100": cifar100(source, baseline),
         "lora": lora(source),
         "editing": editing(source),
+        "lora_scale_gate": lora_scale_gate(source),
+        "paraphrase_scale_gate": paraphrase_scale_gate(source),
         "fingerprinting": fingerprinting(source, baseline),
         "inputs": source.inputs,
     }
+
+
+def _lora_report(gate: Record) -> list[str]:
+    locked, selected = gate["locked_vs_linear"], gate["selected_vs_base"]
+    lines = [
+        "## Pythia-410M compositional LoRA scale gate (0.6.0)",
+        "",
+        (
+            f"{gate['scope']} Two seeds share the same 128 prompts. Exact completion requires "
+            "every teacher-forced answer token to match. The direct reference fits each pair "
+            f"for {gate['teacher_steps']} steps."
+        ),
+        "",
+        "| Arm | Lambda | Nats/byte | Token accuracy | Exact answers | Pairs with hits |",
+        "| --- | ---: | ---: | ---: | ---: | --- |",
+    ]
+    for label, row in gate["arms"].items():
+        penalty = "-" if row["lambda"] is None else f"{row['lambda']:g}"
+        hits = ", ".join(pair for pair, count in row["exact_by_pair"].items() if count)
+        lines.append(
+            f"| {label} | {penalty} | {row['byte_nll']:.6f} | {row['token_accuracy']:.3%} | "
+            f"{row['exact_count']}/{row['examples']} | {hits or 'None'} |"
+        )
+    return lines + [
+        "",
+        (
+            f"At the locked 70M penalty (lambda = 10), refinement gained {locked['gain']:+.6f} "
+            f"nats/byte over Linear on average and won {locked['pair_wins']}/4 pairs. "
+            "Both arms improved in answer loss and token accuracy from 70M to 410M. "
+            "Direct-teacher answer scores played no role in selection. Validation teachers supplied the probe KL targets. "
+            f"Validation-selected OwnProbe (lambda = 100) beat 410M Base on byte NLL in {selected['pair_wins']}/4 pairs."
+        ),
+        "",
+        (
+            f"**{gate['exact_status']} for exact completion across pairs.** OwnProbe produced exact hits only on S0+S4. "
+            "The MeanProbe and direct pair teacher hits came only from S3+S7. "
+            "The lowest mean loss still yielded just two exact answers."
+        ),
+        "",
+    ]
+
+
+def _paraphrase_report(gate: Record) -> list[str]:
+    routes = gate["routes"]
+    first, second = gate["templates"]
+    lines = [
+        "## SmolLM2-360M and Pythia-410M 32-edit paraphrase scale gate (0.6.0)",
+        "",
+        (
+            f"**{gate['transfer_status']} for two-wording generalization.** Across all ten arms, "
+            f"every flip occurred on the second template (index 1), `{second}`. "
+            f"The first template (index 0), `{first}`, scored 0/32 in each arm. "
+            "All Base prompts missed. Every arm had both_hit = 0/32 and both_new = 0/32. "
+            "With zero discordant subjects on both_hit, exact McNemar p = 1.0 provides no evidence of equivalence."
+        ),
+        "",
+        (
+            "Any-hit counts subjects with at least one correct wording. R/G/L counts retained, gained "
+            "and lost subjects for the left route against the right. The two-sided exact McNemar p-values "
+            "compare subject outcomes. Prompt gains use all 64 prompts and are in percentage points (pp). "
+            "Comparisons are exploratory and unadjusted for multiplicity."
+        ),
+        "",
+        "| Left vs right | Any-hit subjects | Any p | R/G/L | Prompt flips | Prompt gain |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for contrast in gate["contrasts"]:
+        left, right = contrast["left"], contrast["right"]
+        a, b = routes[left], routes[right]
+        p = contrast["any_p"]
+        probability = f"{p:.8f}" if p < 1 else "1.0"
+        if p < 1e-6:
+            probability = f"{p:.5e}".replace("e-0", "e-")
+        lines.append(
+            f"| {left} vs {right} | {a['any_hit']}/32 vs {b['any_hit']}/32 | {probability} | "
+            f"{contrast['retained']}/{contrast['gained']}/{contrast['lost']} | "
+            f"{a['prompt_flips']}/64 vs {b['prompt_flips']}/64 | {contrast['prompt_gain_pp']:+.2f} pp |"
+        )
+    lines += [
+        "",
+        (
+            "SmolLM2-360M [23..30] shares 7 of 8 sites with its late control [24..31] (26/32 vs 25/32, any p = 1.0). "
+            "Pythia-410M [14, 18] matches the relative depth and two-write budget of 70M and ties [14, 23] at 24/32. "
+            "The [17..20] route doubles the 70M budget from two to four writes. Its within-scale late control uses [20..23]."
+        ),
+        "",
+        (
+            "Anchor perplexity stayed within 1% of Base on the larger models, yet 2 to 4 of 32 unedited predictions "
+            "changed (28-30/32 preserved). Intrusions count new target colors on controls. "
+            "Cross-edit bleed counts new intrusions relative to omission refits among eligible ordered pairs."
+        ),
+        "",
+        "| Route | Block sites | Strict LOEO | Preserved | Intrusions | Cross-edit bleed | Anchor PPL / Base |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name, row in routes.items():
+        sites = row["sites"]
+        blocks = f"[{sites[0]}..{sites[-1]}]" if len(sites) > 2 else str(sites)
+        lines.append(
+            f"| {name} | {blocks} | {row['strict_loeo']}/32 | {row['preserved']}/{row['controls']} | "
+            f"{row['intrusions']}/{row['controls']} | {row['bleed']}/{row['eligible_pairs']} | {row['anchor_ratio']:.5f} |"
+        )
+    return lines + [
+        "",
+        gate["scope"],
+        "",
+        f"**Protocol deviation.** {gate['protocol_deviation']}",
+        "",
+    ]
 
 
 def markdown(card: Record) -> str:
@@ -404,6 +703,8 @@ def markdown(card: Record) -> str:
     c = card["cifar100"]
     paired, control = c["split1_paired"], c["augmented_minus_strict"]
     pairs = card["lora"]["compositional"]["v4"]
+    scale = card["lora_scale_gate"]
+    transfer = card["paraphrase_scale_gate"]
     probes = card["fingerprinting"]
     diagnostic = probes["post_lockbox_2c"]
     full = diagnostic["cohorts"]["full"]
@@ -417,9 +718,9 @@ def markdown(card: Record) -> str:
         "| Continuous profiles | Mixed | Raw ridge predicted T3 contrasts. Open observations predicted text loss levels. The pre-registered 2B combined ridge missed relative text loss. |",
         f"| Relative byte-NLL (2C) | Exploratory | Post-lockbox normalized ridge scored {full['r2']:.4f} full and {dedup['r2']:.4f} parent-deduplicated on the same four families. |",
         f"| CIFAR-100 residual layout | {c['status']} | Probe ridge and both skip variants beat zero weights on Split 2. |",
-        f"| Compositional byte NLL | {pairs['byte_nll_status']} | Probe KL refinement beat Base on average. Only two pairs improved over linear. |",
-        f"| Exact compositional answers | {pairs['exact_status']} | {pairs['refined']['exact_accuracy']:.0%} whole-answer accuracy. |",
-        "| Paraphrase transfer | HOLD | Five verb substitutions reduced flips on both models despite strong exact-prompt attribution in 4C. |",
+        f"| Compositional byte NLL | {pairs['byte_nll_status']} | Locked refinement beat Linear on 2/4 pairs at each size. Selected 410M refinement beat Base on 4/4. |",
+        f"| Exact compositional answers | {scale['exact_status']} | At 410M, locked and selected OwnProbe refinement scored 5/256 and 2/256, all on S0+S4. |",
+        f"| Paraphrase transfer | {transfer['transfer_status']} | At 32 edits, all ten routes scored 0/32 on both wordings together. |",
         "",
         "## CIFAR-100 decoding",
         "",
@@ -524,6 +825,7 @@ def markdown(card: Record) -> str:
             "Disjoint answer loss rose despite better probe fit. Both panels reuse earlier tasks."
         ),
         "",
+        *_lora_report(scale),
         "## Editing at 32 edits",
         "",
         (
@@ -569,6 +871,7 @@ def markdown(card: Record) -> str:
         )
     lines += [
         "",
+        *_paraphrase_report(transfer),
         "## Behavioral fingerprinting",
         "",
         (

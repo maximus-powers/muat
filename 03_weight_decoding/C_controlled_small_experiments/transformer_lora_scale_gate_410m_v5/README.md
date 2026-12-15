@@ -128,7 +128,7 @@ The directly fitted pair-teacher reference (called `Oracle` in the receipts)
 retains its historical upper-bound label in the frozen manifest. A 24-step
 direct fit imposes no mathematical upper bound on exact accuracy, as the
 1/128 direct versus 8/128 selected refined validation hits illustrate.
-The direct teacher played no role in selecting a pipeline.
+Direct-teacher answer scores played no role in selection. The validation teachers' probe distributions supplied the KL targets.
 
 ## Fixed design
 

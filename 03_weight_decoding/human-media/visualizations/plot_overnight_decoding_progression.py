@@ -18,18 +18,25 @@ def plot() -> None:
     source = report.Receipts(ROOT)
     classifiers = report.cifar100(source, source.read(report.BASELINE))
     adapters = report.lora(source)
-    pairs = adapters["compositional"]["v4"]
-    scores = pairs["refined"]
+    gate = report.lora_scale_gate(source)
     fig = art.canvas(
         "CIFAR-100 classifiers",
-        "Pythia-70M LoRA adapters",
-        f"3B-v4 skill pairs   /   {scores['token_accuracy']:.2%} token accuracy, {scores['exact_accuracy']:.0%} exact answers. "
-        f"Refinement helped {pairs['improved_units']}/4 pairs. S1+S5 supplied {pairs['gain_share_s1_s5']:.1%} of the net gain over linear.",
+        "Pythia LoRA adapters",
+        f"{gate['exact_status']} for exact completion across pairs   /   "
+        "At 410M, OwnProbe Top4Refined scored 2-5/256 exact answers, all on S0+S4. Both teacher and receiver grew.",
     )
-    fig.text(0.035, 0.859, "KL in nats per image   /   Label accuracy", color=art.MUTED)
+    fig.set_size_inches(14, 10)
+    pairs = adapters["compositional"]["v4"]
     fig.text(
-        0.535, 0.859, "Cap 1   /   Lower bounds and losses are better", color=art.MUTED
+        0.035,
+        0.073,
+        f"At 70M, refinement reached {pairs['refined']['token_accuracy']:.2%} token accuracy and no exact answers. "
+        f"S1+S5 supplied {pairs['gain_share_s1_s5']:.1%} of the gain over Linear.",
+        color=art.MUTED,
+        size=10.5,
     )
+    fig.text(0.035, 0.87, "KL in nats per image   /   Label accuracy", color=art.MUTED)
+    fig.text(0.535, 0.87, "Lower bounds and answer losses are better", color=art.MUTED)
     arms = [
         ("sane", "SANE", art.GRAY),
         ("ridge", "Probe ridge", art.BLUE),
@@ -80,11 +87,17 @@ def plot() -> None:
             size=9.5,
         )
     for y, metric, title in (
-        (0.52, "l_min", "Operator L_min   /   16 training adapters"),
-        (0.17, "byte_nll", "Answer loss   /   Nats per byte"),
+        (0.674, "l_min", "70M   /   Operator L_min for 16 training adapters"),
+        (0.409, "byte_nll", "70M   /   Answer loss in nats per byte"),
     ):
-        fig.text(0.535, y + 0.258, title, weight="bold", size=12)
-        ax = art.axes(fig, (0.637, y, 0.32, 0.22), "x")
+        fig.text(
+            0.535,
+            y + (0.15 if metric == "l_min" else 0.2),
+            title,
+            weight="bold",
+            size=12,
+        )
+        ax = art.axes(fig, (0.637, y, 0.32, 0.13 if metric == "l_min" else 0.18), "x")
         methods = [("pos0", "Pos0", art.BLUE), ("six_step", "6-step", art.TEAL)]
         if metric == "byte_nll":
             methods = [
@@ -108,6 +121,39 @@ def plot() -> None:
                 ax.text(
                     value + 0.06, i, f"{value:.4f}", va="center", weight="bold", size=10
                 )
+    fig.text(
+        0.535,
+        0.343,
+        "Pythia-410M   /   Skill pairs in nats per byte",
+        weight="bold",
+        size=12,
+    )
+    fig.text(0.961, 0.343, "Exact", ha="right", color=art.MUTED, size=10)
+    methods = [
+        ("Base", "Base", art.GRAY),
+        ("OwnProbe locked Linear", "Locked Linear", art.BLUE),
+        ("OwnProbe locked Top4Refined", "Locked Top4Refined", art.BLUE),
+        ("OwnProbe selected Top4Refined", "Selected Top4Refined", art.TEAL),
+        ("Direct pair teacher", f"{gate['teacher_steps']}-step Direct Pair", art.GRAY),
+    ]
+    ax = art.axes(fig, (0.69, 0.165, 0.20, 0.155), "x")
+    ax.set(xlim=(0, 3.75 * 0.20 / 0.32), ylim=(4.55, -0.55), xticks=[0, 1, 2])
+    ax.set_yticks(range(len(methods)), [label for _, label, _ in methods])
+    for i, (key, _, color) in enumerate(methods):
+        row = gate["arms"][key]
+        loss = row["byte_nll"]
+        ax.barh(i, loss, height=0.68, color=color)
+        ax.text(loss + 0.06, i, f"{loss:.4f}", va="center", weight="bold", size=10)
+        ax.text(
+            1.355,
+            i,
+            f"{row['exact_count']}/{row['examples']}",
+            ha="right",
+            va="center",
+            transform=ax.get_yaxis_transform(),
+            weight="bold",
+            size=10,
+        )
     art.save(fig, HERE / "overnight_decoding_progression")
 
 

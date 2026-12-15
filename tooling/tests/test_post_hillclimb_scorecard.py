@@ -165,3 +165,128 @@ def test_committed_report_matches_receipts() -> None:
     card = report.build(ROOT)
     assert json.loads(stem.with_suffix(".json").read_bytes()) == card
     assert stem.with_suffix(".md").read_text() == report.markdown(card)
+
+
+def test_compositional_scale_gate() -> None:
+    gate = report.lora_scale_gate(report.Receipts(ROOT))
+    assert gate["exact_status"] == "HOLD"
+    assert gate["teacher_steps"] == 24
+    assert gate["locked_vs_linear"] == pytest.approx(
+        {"gain": 0.115927, "pair_wins": 2}, abs=5e-7
+    )
+    assert gate["selected_vs_base"]["pair_wins"] == 4
+    for name, loss, accuracy, penalty, hits, pair in (
+        ("Base", 1.965126, 27.851, None, 0, None),
+        ("ConditionalPrefix", 2.230790, 32.963, None, 0, None),
+        ("Direct pair teacher", 1.565985, 51.004, None, 2, "S3+S7"),
+        ("OwnProbe locked Linear", 1.723252, 44.896, 10, 5, "S0+S4"),
+        ("OwnProbe locked Top4Refined", 1.607325, 45.605, 10, 5, "S0+S4"),
+        ("OwnProbe selected Top4Refined", 1.389223, 50.369, 100, 2, "S0+S4"),
+        ("MeanProbe selected Top4Refined", 1.873230, 33.511, 100, 6, "S3+S7"),
+    ):
+        row = gate["arms"][name]
+        assert round(row["byte_nll"], 6) == loss
+        assert round(row["token_accuracy"] * 100, 3) == accuracy
+        assert (row["lambda"], row["exact_count"], row["examples"]) == (
+            penalty,
+            hits,
+            256,
+        )
+        assert row["exact_by_pair"].get(pair, 0) == hits
+
+
+def test_paraphrase_scale_gate() -> None:
+    card = report.build(ROOT)
+    gate = card["paraphrase_scale_gate"]
+    assert gate["transfer_status"] == "HOLD"
+    assert len(gate["routes"]) == 10
+    for row in gate["routes"].values():
+        assert row["template_flips"] == [0, row["any_hit"]]
+        assert row["both_hit"] == row["both_new"] == 0
+    for name, sites, count, kept, bleed, strict, ratio in (
+        ("SmolLM2-360M (8 writes) early", list(range(23, 31)), 26, 29, 2, 26, 0.99982),
+        ("Pythia-410M (2 writes) early", [14, 18], 24, 29, 0, 27, 1.00460),
+        ("Pythia-410M (4 writes) early", list(range(17, 21)), 30, 28, 0, 27, 1.00789),
+    ):
+        row = gate["routes"][name]
+        assert (row["sites"], row["prompt_flips"], row["any_hit"]) == (
+            sites,
+            count,
+            count,
+        )
+        assert (row["preserved"], row["intrusions"], row["controls"]) == (kept, 0, 32)
+        assert (row["bleed"], row["eligible_pairs"], row["strict_loeo"]) == (
+            bleed,
+            896,
+            strict,
+        )
+        assert round(row["anchor_ratio"], 5) == ratio
+    for contrast, retained, gained, p in zip(
+        gate["contrasts"],
+        [15, 25, 8, 24, 8, 19],
+        [11, 1, 16, 0, 22, 11],
+        [2**-10, 1, 2**-15, 1, 2**-21, 2**-10],
+        strict=True,
+    ):
+        assert (contrast["retained"], contrast["gained"], contrast["lost"]) == (
+            retained,
+            gained,
+            0,
+        )
+        assert contrast["prompt_gain_pp"] == gained * 100 / 64
+        assert contrast["any_p"] == p
+        assert (contrast["both_p"], contrast["both_discordant"]) == (1.0, 0)
+    md = report.markdown(card)
+    for phrase in (
+        "Exact compositional answers | HOLD",
+        "Paraphrase transfer | HOLD",
+        "every flip occurred on the second template (index 1)",
+        "{subject} uses the official color",
+        "For {subject}, the designated color is",
+        "both_hit = 0/32 and both_new = 0/32",
+        "no evidence of equivalence",
+        "26/32 vs 15/32 | 0.00097656",
+        "24/32 vs 8/32 | 0.00003052",
+        "30/32 vs 8/32 | 4.76837e-7",
+        "30/32 vs 19/32 | 0.00097656",
+        "Protocol deviation",
+        "No separate per-digest human approval occurred",
+        "standing overnight user authorization",
+        "independent automated scientific review",
+        "only to the manifest digest and start timestamp",
+        "causal_subject_routing_v3 (0.5.1)",
+        "first line of evaluation subject names and all 32 control names",
+    ):
+        assert phrase in md
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "results_5b.json",
+        "unseal_5b_score_start.json",
+        "dev_5b_freeze_manifest.json",
+        "unseal_5a_start_receipt.json",
+        "dev_5a_freeze_manifest.json",
+        "eval_smol8_32.json",
+        "eval_pythia2_32.json",
+        "eval_pythia4_32.json",
+        "eval_SmolLM2-135M_32.json",
+        "eval_pythia-70m_32.json",
+    ],
+)
+def test_scale_gate_rejects_changed_input(
+    monkeypatch: pytest.MonkeyPatch, filename: str
+) -> None:
+    source = report.Receipts(ROOT)
+    original = source._git
+
+    def substitute(*args: str) -> bytes:
+        return b"{}" if args[-1].endswith("/" + filename) else original(*args)
+
+    monkeypatch.setattr(source, "_git", substitute)
+    with pytest.raises(ValueError, match="digest"):
+        if "5b" in filename:
+            report.lora_scale_gate(source)
+        else:
+            report.paraphrase_scale_gate(source)

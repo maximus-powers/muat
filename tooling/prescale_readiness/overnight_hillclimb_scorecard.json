@@ -277,6 +277,438 @@
       "transfer_status": "HOLD"
     }
   },
+  "lora_scale_gate": {
+    "scope": "Paired exploratory lineage scaling. Both teacher and receiver change size.",
+    "teacher_steps": 24,
+    "arms": {
+      "Base": {
+        "byte_nll": 1.9651256439082305,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.2785147671088875,
+        "lambda": null,
+        "exact_by_pair": {
+          "S0+S4": 0,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 0
+        },
+        "exact_count": 0,
+        "examples": 256
+      },
+      "ConditionalPrefix": {
+        "byte_nll": 2.2307897960482386,
+        "exact_accuracy": 0.0,
+        "token_accuracy": 0.32962974271513285,
+        "lambda": null,
+        "exact_by_pair": {
+          "S0+S4": 0,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 0
+        },
+        "exact_count": 0,
+        "examples": 256
+      },
+      "Direct pair teacher": {
+        "byte_nll": 1.5659846580416934,
+        "exact_accuracy": 0.0078125,
+        "token_accuracy": 0.5100446355549061,
+        "lambda": null,
+        "exact_by_pair": {
+          "S0+S4": 0,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 2
+        },
+        "exact_count": 2,
+        "examples": 256
+      },
+      "OwnProbe locked Linear": {
+        "byte_nll": 1.7232524916118848,
+        "exact_accuracy": 0.01953125,
+        "token_accuracy": 0.4489631972720869,
+        "lambda": 10.0,
+        "exact_by_pair": {
+          "S0+S4": 5,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 0
+        },
+        "exact_count": 5,
+        "examples": 256
+      },
+      "OwnProbe locked Top4Refined": {
+        "byte_nll": 1.6073253362773356,
+        "exact_accuracy": 0.01953125,
+        "token_accuracy": 0.45604639611444675,
+        "lambda": 10.0,
+        "exact_by_pair": {
+          "S0+S4": 5,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 0
+        },
+        "exact_count": 5,
+        "examples": 256
+      },
+      "OwnProbe selected Top4Refined": {
+        "byte_nll": 1.389222577976105,
+        "exact_accuracy": 0.0078125,
+        "token_accuracy": 0.503685779651443,
+        "lambda": 100.0,
+        "exact_by_pair": {
+          "S0+S4": 2,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 0
+        },
+        "exact_count": 2,
+        "examples": 256
+      },
+      "MeanProbe selected Top4Refined": {
+        "byte_nll": 1.8732304564394746,
+        "exact_accuracy": 0.0234375,
+        "token_accuracy": 0.3351083870025015,
+        "lambda": 100.0,
+        "exact_by_pair": {
+          "S0+S4": 0,
+          "S1+S5": 0,
+          "S2+S6": 0,
+          "S3+S7": 6
+        },
+        "exact_count": 6,
+        "examples": 256
+      }
+    },
+    "locked_vs_linear": {
+      "gain": 0.11592715533454911,
+      "pair_wins": 2
+    },
+    "selected_vs_base": {
+      "gain": 0.5759030659321256,
+      "pair_wins": 4
+    },
+    "exact_status": "HOLD"
+  },
+  "paraphrase_scale_gate": {
+    "transfer_status": "HOLD",
+    "subjects": 32,
+    "prompts": 64,
+    "templates": [
+      "{subject} uses the official color",
+      "For {subject}, the designated color is"
+    ],
+    "routes": {
+      "SmolLM2-135M early": {
+        "sites": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "template_flips": [
+          0,
+          15
+        ],
+        "any_hit": 15,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 15,
+        "strict_loeo": 29,
+        "anchor_ratio": 0.996163383712101,
+        "preserved": 32,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "SmolLM2-360M (8 writes) early": {
+        "sites": [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "template_flips": [
+          0,
+          26
+        ],
+        "any_hit": 26,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 26,
+        "strict_loeo": 26,
+        "anchor_ratio": 0.9998231792645174,
+        "preserved": 29,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 2,
+        "eligible_pairs": 896
+      },
+      "SmolLM2-135M late": {
+        "sites": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "template_flips": [
+          0,
+          11
+        ],
+        "any_hit": 11,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 11,
+        "strict_loeo": 21,
+        "anchor_ratio": 1.0048558691313147,
+        "preserved": 32,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 1,
+        "eligible_pairs": 896
+      },
+      "SmolLM2-360M (8 writes) late": {
+        "sites": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "template_flips": [
+          0,
+          25
+        ],
+        "any_hit": 25,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 25,
+        "strict_loeo": 26,
+        "anchor_ratio": 1.0065247962531383,
+        "preserved": 30,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "Pythia-70M early": {
+        "sites": [
+          3,
+          4
+        ],
+        "template_flips": [
+          0,
+          8
+        ],
+        "any_hit": 8,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 8,
+        "strict_loeo": 29,
+        "anchor_ratio": 1.0269961530157168,
+        "preserved": 32,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "Pythia-410M (2 writes) early": {
+        "sites": [
+          14,
+          18
+        ],
+        "template_flips": [
+          0,
+          24
+        ],
+        "any_hit": 24,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 24,
+        "strict_loeo": 27,
+        "anchor_ratio": 1.0046018462081905,
+        "preserved": 29,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "Pythia-70M late": {
+        "sites": [
+          3,
+          5
+        ],
+        "template_flips": [
+          0,
+          8
+        ],
+        "any_hit": 8,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 8,
+        "strict_loeo": 29,
+        "anchor_ratio": 1.0254385331151987,
+        "preserved": 32,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "Pythia-410M (2 writes) late": {
+        "sites": [
+          14,
+          23
+        ],
+        "template_flips": [
+          0,
+          24
+        ],
+        "any_hit": 24,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 24,
+        "strict_loeo": 27,
+        "anchor_ratio": 1.0046369886984228,
+        "preserved": 29,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "Pythia-410M (4 writes) early": {
+        "sites": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "template_flips": [
+          0,
+          30
+        ],
+        "any_hit": 30,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 30,
+        "strict_loeo": 27,
+        "anchor_ratio": 1.0078930721616608,
+        "preserved": 28,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      },
+      "Pythia-410M (4 writes) late": {
+        "sites": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "template_flips": [
+          0,
+          19
+        ],
+        "any_hit": 19,
+        "both_hit": 0,
+        "both_new": 0,
+        "prompt_flips": 19,
+        "strict_loeo": 24,
+        "anchor_ratio": 1.003349130106953,
+        "preserved": 30,
+        "intrusions": 0,
+        "controls": 32,
+        "bleed": 0,
+        "eligible_pairs": 896
+      }
+    },
+    "contrasts": [
+      {
+        "left": "SmolLM2-360M (8 writes) early",
+        "right": "SmolLM2-135M early",
+        "retained": 15,
+        "gained": 11,
+        "lost": 0,
+        "any_p": 0.0009765625,
+        "both_p": 1.0,
+        "both_discordant": 0,
+        "prompt_gain_pp": 17.1875
+      },
+      {
+        "left": "SmolLM2-360M (8 writes) early",
+        "right": "SmolLM2-360M (8 writes) late",
+        "retained": 25,
+        "gained": 1,
+        "lost": 0,
+        "any_p": 1.0,
+        "both_p": 1.0,
+        "both_discordant": 0,
+        "prompt_gain_pp": 1.5625
+      },
+      {
+        "left": "Pythia-410M (2 writes) early",
+        "right": "Pythia-70M early",
+        "retained": 8,
+        "gained": 16,
+        "lost": 0,
+        "any_p": 3.0517578125e-05,
+        "both_p": 1.0,
+        "both_discordant": 0,
+        "prompt_gain_pp": 25.0
+      },
+      {
+        "left": "Pythia-410M (2 writes) early",
+        "right": "Pythia-410M (2 writes) late",
+        "retained": 24,
+        "gained": 0,
+        "lost": 0,
+        "any_p": 1.0,
+        "both_p": 1.0,
+        "both_discordant": 0,
+        "prompt_gain_pp": 0.0
+      },
+      {
+        "left": "Pythia-410M (4 writes) early",
+        "right": "Pythia-70M early",
+        "retained": 8,
+        "gained": 22,
+        "lost": 0,
+        "any_p": 4.76837158203125e-07,
+        "both_p": 1.0,
+        "both_discordant": 0,
+        "prompt_gain_pp": 34.375
+      },
+      {
+        "left": "Pythia-410M (4 writes) early",
+        "right": "Pythia-410M (4 writes) late",
+        "retained": 19,
+        "gained": 11,
+        "lost": 0,
+        "any_p": 0.0009765625,
+        "both_p": 1.0,
+        "both_discordant": 0,
+        "prompt_gain_pp": 17.1875
+      }
+    ],
+    "scope": "This exploratory comparison reused the causal_subject_routing_v3 (0.5.1) panel. Earlier source inspection exposed the first line of evaluation subject names and all 32 control names.",
+    "protocol_deviation": "The frozen scale_gate_paraphrase_v5 procedure called for separate human approval of the freeze digest. Execution relied on standing overnight user authorization and independent automated scientific review. No separate per-digest human approval occurred. The start receipt (unseal_5a_start_receipt.json) attests only to the manifest digest and start timestamp."
+  },
   "fingerprinting": {
     "families": 12,
     "reserved": 4,
@@ -816,6 +1248,16 @@
     "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/pythia-70m.json": "ae9ce8f5b2070c6725c5ffb6ebab68c810222fb25d7affba69a56ef96a6ab1fc",
     "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/SmolLM2-135M.json": "57ca4beac6d0512fba9f7c9e36096eeee105fcdf7cbb27f63fb4c5793a30f694",
     "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/SmolLM2-135M.json": "c7748a3f1f022fa5b2b902dc27d11b46ab7e6d3a46cc2000254e3fe01873cb65",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_scale_gate_410m_v5/results/results_5b.json": "8ebb6674627872721ace45278f187ed274ec5ceefeff169af754aa011b965ad0",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_scale_gate_410m_v5/results/unseal_5b_score_start.json": "814fc3369e8cf606ecde8a2653b5d2a094677090a2c06590cd6af7cd22a8d096",
+    "03_weight_decoding/C_controlled_small_experiments/transformer_lora_scale_gate_410m_v5/results/dev_5b_freeze_manifest.json": "f6c788a6acb9f5f6a5c8b34d3b513bc0a0e3eb4de834c1950d02abc3a649f420",
+    "04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/results/unseal_5a_start_receipt.json": "fd17a5f98b8cb230cd477f94f027a2302cd930011a69f8dd096ac78fca696e65",
+    "04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/results/dev_5a_freeze_manifest.json": "b49b7a08679298de0c0437d379772e7d0dc57e5957c436e9b7530a7bcfcf676f",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/results/eval_SmolLM2-135M_32.json": "e5a005f90ea7e26f0d81406056d0c6bdb3c1aef0dcd6ade0d6ea4c199fe81f1c",
+    "04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/results/eval_pythia-70m_32.json": "35bb681402b30b61c882bd950b5955fa67acf564d3e79c0144bd68dce04859b8",
+    "04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/results/eval_smol8_32.json": "59606efa3d088007a49c102f7a72e7b8df9d80c90f3b8e574a67a1a2c6442635",
+    "04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/results/eval_pythia2_32.json": "d4f2731668065202a176f841f994d3b80849c02516c0e1ff276e4f63c9b1a2c2",
+    "04_weight_editing/C_controlled_small_experiments/scale_gate_paraphrase_v5/results/eval_pythia4_32.json": "f7bc149ee18eec254112b8915e84f67d00dfa8354cad759273855362cd927550",
     "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_hillclimb_v2/dev_2a_freeze_manifest.json": "62a307f2208daa80c77170101b6650a362019f810e3df0c3399e759ae596c6ce",
     "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/joint_results.json": "8871e7a387cb3238155606dedd851bc69ba055dab67a6411d7063139b4282035",
     "02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint_v2/joint_unseal_start_receipt.json": "f196796e9bba51f252484c46aa2fa5a4a743b732877b7450561ed962c5603afc",

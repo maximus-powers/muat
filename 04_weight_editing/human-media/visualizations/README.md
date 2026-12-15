@@ -12,7 +12,7 @@ The archived figure and its [generation script](modal_zoo1_guarded_oneshot_runne
 
 ### Collateral effects and attribution at 32 edits
 
-![Anchor perplexity returned near Base on both models. Strict attribution reached 29 of 32, while paraphrase flips remained rare.](overnight_editing_progression.png)
+![At 32 edits, larger checkpoints gained flips only on the second wording.](overnight_editing_progression.png)
 
 Strict leave-one-edit-out (LOEO) credits a newly correct prompt only
 when omitting that edit and refitting removes the hit. EarlyMidRoute (4C)
@@ -23,4 +23,9 @@ The paired 95% interval included zero for Pythia and lay below zero for
 SmolLM2. These substitutions failed to improve transfer. The study reused
 the split, and some evaluation names were visible before fitting.
 
-[Sequential writes](../../C_controlled_small_experiments/multiblock_editing_and_merging/README.md) · [Bounded writes](../../C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/README.md) · [Routing](../../C_controlled_small_experiments/causal_subject_routing_v3/README.md) · [Verb substitutions](../../C_controlled_small_experiments/relation_frame_paraphrase_v4/README.md) · [SVG](overnight_editing_progression.svg) · [Regenerate from committed JSON with Python](plot_overnight_editing_progression.py)
+The selected 360M route flipped 26/64 prompts. At 410M, two writes
+flipped 24/64 and four writes flipped 30/64. Every flip came on the
+second template, `For {subject}, the designated color is`. All ten routes
+scored 0/32 on both wordings together. Two-wording transfer remains on HOLD.
+
+[Sequential writes](../../C_controlled_small_experiments/multiblock_editing_and_merging/README.md) · [Bounded writes](../../C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/README.md) · [Routing](../../C_controlled_small_experiments/causal_subject_routing_v3/README.md) · [Verb substitutions](../../C_controlled_small_experiments/relation_frame_paraphrase_v4/README.md) · [Scale comparison](../../C_controlled_small_experiments/scale_gate_paraphrase_v5/README.md) · [SVG](overnight_editing_progression.svg) · [Regenerate from committed JSON with Python](plot_overnight_editing_progression.py)
