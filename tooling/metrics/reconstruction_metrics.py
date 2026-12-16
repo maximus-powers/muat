@@ -9,7 +9,7 @@ Computes:
 
 import logging
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict
 
 import numpy as np
 import torch
@@ -124,10 +124,10 @@ def compute_reconstruction_metrics(
     all_margins = []
     
     # Per-pattern collections
-    pattern_metrics = {int(l): {
+    pattern_metrics = {int(label): {
         'cosines': [], 'mses': [], 'func_mses': [], 
         'behavioral_correct': [], 'margins': []
-    } for l in unique_labels}
+    } for label in unique_labels}
     
     # Process in batches for efficiency
     batch_size = 64

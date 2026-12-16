@@ -1,0 +1,57 @@
+{
+  "base": "5eba9c6df2037552dc9ca1e4468d5dc6ffb801c7",
+  "development_sha256": "1ee416d56815b4d2f655434944062a3fee69d9c7d00e36b63c3b18a00104aa13",
+  "freeze_sha256": "0ef375ceb3fb384e39918a7e0e1de35d91a5266fab0c9cdcbc01a7cbea5d1850",
+  "md5": {
+    "test": "f0ef6b0ae62326f3e7ffdfab6717acfc",
+    "train": "16019d7e3df5f24257cddd939b257f8d"
+  },
+  "package": "0.2.0",
+  "partition_sha256": "ad495c51fe8d166de936e3fec1677392b100f4229116d4c343e9c5c31b61914e",
+  "runtime": {
+    "cuda": "13.2",
+    "device": "NVIDIA L4",
+    "python": "3.12.16",
+    "torch": "2.15.0+cu132"
+  },
+  "scorer_sha256": "e9a729d439e53071bd35821130ae8b41470c8c56e4ba1019d41475592bb1bf9d",
+  "selection": {
+    "closed_loop_ridge_plus_dual": {
+      "budget": 2,
+      "validation": 0.25440632551908493
+    },
+    "closed_loop_ridge_refiner": {
+      "budget": 2,
+      "validation": 0.2545975726097822
+    },
+    "probe_sgd_steps": {
+      "budget": 128,
+      "validation": 0.2395288199186325
+    }
+  },
+  "sources": {
+    "C_controlled_small_experiments/query_pool_decoupling/__init__.py": "35f6e2a871706f8f3d474d60f10f86d6fb281c6e954fb98ecc1b37a63de84dba",
+    "C_controlled_small_experiments/query_pool_decoupling/configs/study_config.json": "fd2d61a39b83a4d1109eba1c46b665a83adcb819b49c1e5c36919edca57f3ad6",
+    "C_controlled_small_experiments/query_pool_decoupling/data.py": "cdc411f4452fa3a4b09afd8e0f3de6ec168198b1e60189bd829af11d69bc8b9f",
+    "C_controlled_small_experiments/query_pool_decoupling/dev_freeze.py": "26e1fcc6a9e3da4d6c93affce173a5ba79da96b8cb90ab95be334aed46e2033a",
+    "C_controlled_small_experiments/query_pool_decoupling/experiments.py": "1b8ecf7e864e9dbd90ecae3247f0d3788053710803312a0e6f30dfa1294c19f7",
+    "C_controlled_small_experiments/query_pool_decoupling/models.py": "d602f4aabbc6857965227b4fa3f23edbdc671494e29de3cbcf1cb779751b0878",
+    "C_controlled_small_experiments/query_pool_decoupling/report.py": "7851a80024921e9ba5b2d41806ddf7314b228bbbf3c30c9a12be0bd924393a0e",
+    "C_controlled_small_experiments/query_pool_decoupling/score_frozen.py": "ccd484547340b597a029d606cc864e43a3e9dcf78fdd4bc90be0443f098ff226",
+    "C_controlled_small_experiments/query_pool_decoupling/specialists.py": "637f160e96fad747ca4e80ad9f01d2ecff35c4e073f215d9150b4d8c4ff9d2c0",
+    "C_controlled_small_experiments/query_pool_decoupling/training.py": "0975c47751ec2e776a7e9804ca5ba8a96387e8c15144acaab5e9ac1e0b7d1387",
+    "D_reproduced_medium_experiments/recurrent_parameter_generation/SHA256SUMS": "aa8fd38b14862d686e3ab573d75004c8b724a435ee9983c4df9f0b27fe0e5e62",
+    "D_reproduced_medium_experiments/recurrent_parameter_generation/stage2_scorer/__init__.py": "fc9e07588bc99b8b87da40ef9d00cf390869ef6c242b5c7268aa15f228c26f05",
+    "D_reproduced_medium_experiments/recurrent_parameter_generation/stage2_scorer/evaluate_heldout.py": "e9a729d439e53071bd35821130ae8b41470c8c56e4ba1019d41475592bb1bf9d",
+    "behavioral-refinement/src/behavioral_refinement/__init__.py": "5cfb441d4d614b548678cd876dba903c5a5ce908684cca3466a6e63085dd412a",
+    "behavioral-refinement/src/behavioral_refinement/atoms.py": "a9a2d06d9b76c0bdffd3517473e73523e3fc522b10c2202a811796312b11e39c",
+    "behavioral-refinement/src/behavioral_refinement/beam_search.py": "024fbee2143b7668efe7def352fc5f593f23cbed4ca4b8d3976d521509c60c27",
+    "behavioral-refinement/src/behavioral_refinement/diagnostics.py": "a209a6042d1d92381aede192f0b6d0f671c00f25d6cc2a1e5f04666de10d6d6b",
+    "behavioral-refinement/src/behavioral_refinement/refiner.py": "4541f674ef71b19b043f80c6cb752407189dfbeb1964d86860a752d840829d51",
+    "behavioral-refinement/src/behavioral_refinement/ridge_refiner.py": "684ac3e064152e96891341c075496b31491f07f6dc2e94186ea1599e67d65686",
+    "behavioral-refinement/src/behavioral_refinement/stability.py": "4f8d8d88183cc6253f2634b24262a31459022da4f14fce99385dca1988287445",
+    "behavioral-refinement/src/behavioral_refinement/stream.py": "1bdbc7d321ca3e45bb0c1474ffd64c74ee1cc6f2f3d476bf97223d935e08a577",
+    "behavioral-refinement/src/behavioral_refinement/targets.py": "a71abf4199fc6b09663b144e3eb6d3d738563542b6da1026094958b96e8c0d83",
+    "behavioral-refinement/src/behavioral_refinement/types.py": "a292be3a4fba310cc6d7f3ee9ece51f2ca66aafcfaa470e2cc628eeaff113325"
+  }
+}

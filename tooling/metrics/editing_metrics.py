@@ -10,11 +10,10 @@ Computes:
 
 import logging
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from tqdm import tqdm
 
 logger = logging.getLogger(__name__)
@@ -182,7 +181,7 @@ def compute_editing_metrics(
     model.eval()
     labels_np = labels.numpy()
     unique_labels = np.unique(labels_np)
-    patterns_in_data = [idx_to_pattern[int(l)] for l in unique_labels]
+    patterns_in_data = [idx_to_pattern[int(label)] for label in unique_labels]
     
     logger.info(f"Computing editing metrics for {len(patterns_in_data)} patterns")
     logger.info(f"Total pairs: {len(patterns_in_data) * (len(patterns_in_data) - 1)}")

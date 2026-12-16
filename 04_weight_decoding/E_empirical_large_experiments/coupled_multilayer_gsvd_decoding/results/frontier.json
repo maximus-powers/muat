@@ -1,0 +1,53 @@
+{
+  "alpha": 1.35,
+  "beta": null,
+  "discrete_frontier": {
+    "1024": {
+      "branches": 256,
+      "predicted_kl": 0.028498217820399654,
+      "rank": 4
+    },
+    "1048576": {
+      "branches": 65536,
+      "predicted_kl": 0.02093946384200486,
+      "rank": 4
+    },
+    "16384": {
+      "branches": 4096,
+      "predicted_kl": 0.021114336822530052,
+      "rank": 4
+    },
+    "16777216": {
+      "branches": 65536,
+      "predicted_kl": 0.02093946384200486,
+      "rank": 4
+    },
+    "262144": {
+      "branches": 65536,
+      "predicted_kl": 0.02093946384200486,
+      "rank": 4
+    },
+    "4096": {
+      "branches": 1024,
+      "predicted_kl": 0.022099114379058045,
+      "rank": 4
+    },
+    "4194304": {
+      "branches": 65536,
+      "predicted_kl": 0.02093946384200486,
+      "rank": 4
+    },
+    "65536": {
+      "branches": 16384,
+      "predicted_kl": 0.02096278639914169,
+      "rank": 4
+    }
+  },
+  "floor": 0.020935221849314022,
+  "interior_identified": false,
+  "large_bank_low_rank_kl_difference": -0.002524212598394762,
+  "probe_coefficient": 0.0075629959710856315,
+  "rank_coefficient": 0.0,
+  "rmse": 0.005531769087822981,
+  "small_bank_high_rank_kl_difference": 0.00975140327655901
+}

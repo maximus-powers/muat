@@ -1,0 +1,9 @@
+{
+  "fingerprint_dim": 64,
+  "stream_dim": 32,
+  "hidden_dim": 64,
+  "rank": 4,
+  "depth": 8,
+  "conditioning_mode": "dual_state",
+  "depth_mode": "depth_indexed"
+}

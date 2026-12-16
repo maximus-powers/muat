@@ -1,0 +1,89 @@
+{
+  "anchor_ratios": {
+    "four_choice_byte_nll": 1.001654531477136,
+    "shared_utf8_lexicon_clr": 1.0
+  },
+  "binding_sha256": "3d5bfdeb7aea3c2050f18386c5f481630a00a046a8d76fae322e37a4cc2f646f",
+  "contrast": {
+    "draws": 10000,
+    "interval": 0.95,
+    "left": "shared_utf8_lexicon_clr",
+    "max_ratio": 1.01,
+    "metric": "paired accuracy difference",
+    "rank": 8,
+    "right": "four_choice_byte_nll",
+    "seed": 571,
+    "strata": "domain"
+  },
+  "domains": {
+    "logic": {
+      "four_choice_byte_nll": 7,
+      "four_choice_only_correct": 0,
+      "lexicon_only_correct": 2,
+      "n": 64,
+      "shared_utf8_lexicon_clr": 9
+    },
+    "math": {
+      "four_choice_byte_nll": 57,
+      "four_choice_only_correct": 6,
+      "lexicon_only_correct": 3,
+      "n": 64,
+      "shared_utf8_lexicon_clr": 54
+    },
+    "python": {
+      "four_choice_byte_nll": 34,
+      "four_choice_only_correct": 5,
+      "lexicon_only_correct": 16,
+      "n": 64,
+      "shared_utf8_lexicon_clr": 45
+    },
+    "sql": {
+      "four_choice_byte_nll": 41,
+      "four_choice_only_correct": 9,
+      "lexicon_only_correct": 11,
+      "n": 64,
+      "shared_utf8_lexicon_clr": 43
+    }
+  },
+  "overall": {
+    "four_choice_byte_nll": 139,
+    "four_choice_only_correct": 20,
+    "lexicon_only_correct": 32,
+    "n": 256,
+    "shared_utf8_lexicon_clr": 151
+  },
+  "primary": {
+    "draws": 10000,
+    "estimate": 0.046875,
+    "interval": [
+      -0.0078125,
+      0.09765625
+    ],
+    "positive": false,
+    "seed": 571
+  },
+  "receipt_sha256": "c390d3032be927fe365b4b7008b933a3ee9f20d012887439b2936991934b9f03",
+  "validation": {
+    "four_choice_byte_nll": {
+      "changed_choices": 20,
+      "correct": 66,
+      "n": 128
+    },
+    "shared_utf8_lexicon_clr": {
+      "changed_choices": 0,
+      "correct": 69,
+      "n": 128
+    },
+    "shuffled_donor_observables": {
+      "changed_choices": 0,
+      "correct": 69,
+      "n": 128
+    },
+    "unmodified_receiver": {
+      "changed_choices": 0,
+      "correct": 69,
+      "n": 128
+    }
+  },
+  "validation_components_sha256": "8ea3bfd6ccbc4522051cd8be96f13b8f2c0ace5a9da613fa9fa595c9539ba307"
+}

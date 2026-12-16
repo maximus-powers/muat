@@ -1,0 +1,18 @@
+{
+  "revision": "dbd8fc8bdf4962d03a5e6887057f2ba44ebbcda5",
+  "package": "0.1.1",
+  "domains": ["modular_addition","dyck_depth","sequence_reversal","parity_chain"],
+  "vocabulary": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz()",
+  "frames": ["QA","QB","QC","QD"],
+  "sequence_bytes": 28, "answer_bytes": 4,
+  "instances": {"P":256,"X_fit":4096,"X_val":512,"X_test":1024,"train":16000},
+  "probe_forward_calls": 1024,
+  "split_seed": 1789, "training_frames": 4,
+  "width":64, "heads":4, "teacher_steps":120, "batch_size":128, "learning_rate":0.003,
+  "stream_width":32,"rank":4,"hidden_dim":16,"blocks":8,"prefix_seed":913,
+  "meta_seed":501,"meta_epochs":4,"fit_batch":512,"distill_steps":80,
+  "A": {"claim_tier":"confirmatory","S_val":[31,47],"S_test":[73,89,107,127],"mixtures":24,"margin":0.25,"depths":[1,2,4,8]},
+  "B": {"claim_tier":"confirmatory","seeds":[191,211,223,239],"endpoint_depths":[1,2,4],"target_depth":8,"budgets":[0.15,0.25,0.5],"gammas":[1.25,1.5,2.0,3.0]},
+  "C": {"claim_tier":"confirmatory","sigmas":[0.0,0.25,1.0],"noise_seed":601,"trials":16},
+  "D": {"claim_tier":"exploratory","name":"cross_family_analogy_and_subtraction","seed":701,"grid":[0,0.25,0.5,1,1.5],"shortcut_train_fraction":0.9,"shortcut_test_fraction":0.0}
+}

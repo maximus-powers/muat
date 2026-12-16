@@ -27,12 +27,11 @@ This ensures:
 """
 
 import sys
-import time
 import json
 import datetime
 from pathlib import Path
 from dataclasses import dataclass, asdict
-from typing import Dict, Optional, Tuple
+from typing import Dict, Tuple
 from collections import defaultdict
 
 import torch
@@ -44,10 +43,9 @@ from torch.utils.tensorboard.writer import SummaryWriter
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from hypernet.components.encoders import WeightEncoder, BehavioralEncoder, ResidualMLPBlock
+from hypernet.components.encoders import WeightEncoder, BehavioralEncoder
 from hypernet.components.decoders import SinusoidalPositionEncoder, FiLMBlock
 from hypernet.utils.data import create_dataloaders
-from hypernet.functional_eval import SubjectModel, load_weights_into_model, create_test_inputs
 
 
 @dataclass
@@ -308,7 +306,7 @@ def train_forced_behavioral(
     run_dir.mkdir(parents=True, exist_ok=True)
     
     print(f"\n{'='*60}")
-    print(f"EXPERIMENT 8: Forced Behavioral Dependence")
+    print("EXPERIMENT 8: Forced Behavioral Dependence")
     print(f"{'='*60}")
     print(f"Z_weight dropout: {config.z_weight_dropout}")
     print(f"Device: {device}")

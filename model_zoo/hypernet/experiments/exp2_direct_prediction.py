@@ -301,7 +301,7 @@ def run_experiment(
     scheduler = CosineAnnealingLR(optimizer, T_max=epochs, eta_min=lr * 0.01)
     
     best_cosine_direct = 0
-    start = time.time()
+    _start = time.time()
     
     for epoch in range(epochs):
         train_loss, train_cos = train_epoch(model_direct, train_loader, optimizer, device, use_position=False)
@@ -354,10 +354,10 @@ def run_experiment(
     print("\n" + "=" * 60)
     print("SUMMARY")
     print("=" * 60)
-    print(f"Empirical baseline (input_correlations): ~0.37")
+    print("Empirical baseline (input_correlations): ~0.37")
     print(f"Direct prediction (no position):         {best_cosine_direct:.4f}")
     print(f"Position-aware prediction:               {best_cosine_pos:.4f}")
-    print(f"Weight autoencoder upper bound:          ~0.9998")
+    print("Weight autoencoder upper bound:          ~0.9998")
     print()
     
     if best_cosine_pos > 0.37:

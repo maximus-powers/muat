@@ -1,0 +1,18 @@
+{
+ "base":"8ee4dbdccabed2c06251aa8778d342e2c83357dc",
+ "package":"0.2.0",
+ "partition":"ad495c51fe8d166de936e3fec1677392b100f4229116d4c343e9c5c31b61914e",
+ "features":"1ee416d56815b4d2f655434944062a3fee69d9c7d00e36b63c3b18a00104aa13",
+ "seed_a":312,"seed_b":842,"permutation":915,"generator":507,"draws":[171,247],"shuffle":728,"bootstrap":181,
+ "competence":0.55,"entropy_nats_min":1.9,"screen_per_class":30,
+ "teacher_steps":100,"teacher_lr":0.005,"input_dropout":0.2,
+ "train_tasks":128,"panel":256,"fit":4096,
+ "steps":512,"batch":8,"fit_draws":128,"lr":0.001,
+ "token":64,"hidden":64,"T":64,"beta":[0.0001,0.12],"ddim_steps":16,"eta":0.0,
+ "depths":[1,2,4,8,16],"sgd_steps":[8,32,128],"parallel_steps":512,"dual_steps":128,
+ "selection":"Minimum canonical macro validation KL within each depth or step sweep, ties to smallest budget. Final diffusion checkpoints fixed. Transfer cannot change selection.",
+ "primary":"canonical_aligned behavioral KL minus noise MSE, equal mean over two paired pure-noise DDIM draws of forward KL in nats over all 10000 official images, then equal mean across eight tasks. Negative favors behavioral KL.",
+ "secondary":"All eight differences and descriptive paired percentile 95% interval with 10000 task resamples. Per-task 1000 in-task accuracy, KL and agreement, separate 2000 unique unseen-class image union. No draw selection.",
+ "profile":"Per subject and draw, maximum softmax probability over slots for each item, standardized across items separately for teacher and receiver with population SD. R2 = 1 - mean squared standardized difference. SD <= 1e-8 flagged and excluded.",
+ "seal":"No held-out fitting, screening or predictions and no official test access. Separate human approval required for Stage 2."
+}

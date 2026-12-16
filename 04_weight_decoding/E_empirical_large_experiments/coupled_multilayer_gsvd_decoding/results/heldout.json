@@ -1,0 +1,63 @@
+{
+  "binding_sha256": "eac7e74347bac9972de4d5908444b6642a2592e3714e46c74cfe5c3bc20fcbbe",
+  "calibration_anchors": 64,
+  "claim_sha256": "fa77fddb1a10f2ff18ba2e2cf767a8e317264eba47bb983186d98a521810dd9e",
+  "clusters": 208,
+  "configurations": {
+    "compact_base": {
+      "accuracy": 0.81640625,
+      "anchor_ppl_ratio": 1.0,
+      "correct": 209
+    },
+    "compact_gate": {
+      "accuracy": 0.8046875,
+      "anchor_ppl_ratio": 1.0,
+      "correct": 206
+    },
+    "native": {
+      "accuracy": 0.69140625,
+      "anchor_ppl_ratio": 1.0081115894086587,
+      "correct": 177
+    },
+    "prior": {
+      "accuracy": 0.51953125,
+      "anchor_ppl_ratio": 1.0081969529047432,
+      "correct": 133
+    },
+    "small_base": {
+      "accuracy": 0.5234375,
+      "anchor_ppl_ratio": 1.0,
+      "correct": 134
+    },
+    "small_gate": {
+      "accuracy": 0.54296875,
+      "anchor_ppl_ratio": 1.0,
+      "correct": 139
+    }
+  },
+  "contrasts": {
+    "A": {
+      "adjusted_sign_flip_p": 2e-05,
+      "anchor_gate_passed": true,
+      "bootstrap_95_percent": [
+        0.12109375,
+        0.22265625
+      ],
+      "difference": 0.171875
+    },
+    "B": {
+      "adjusted_sign_flip_p": 0.82846,
+      "anchor_gate_passed": true,
+      "bootstrap_95_percent": [
+        -0.013671875,
+        0.021484375
+      ],
+      "difference": 0.00390625
+    }
+  },
+  "inference": "Sign-flip p-values from the scorer use the frozen two-test adjustment. Marginal paired bootstrap intervals follow panel_reuse_scope.json.",
+  "items": 256,
+  "paired_safetensors_sha256": "fec9c59c6ed445d3ef040b37e08ee689170b1a05532cc5abb997ae0a6241a594",
+  "scope_sha256": "86a2e64cd9c059360753ef8e71752a8b41bbe20e4b6fe7988e9d4406f765b88d",
+  "selected": "small_3_65536_256"
+}

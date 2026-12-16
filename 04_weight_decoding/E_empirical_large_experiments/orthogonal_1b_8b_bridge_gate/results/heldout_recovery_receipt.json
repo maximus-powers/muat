@@ -1,0 +1,36 @@
+{
+  "original_scorer_binding_sha256": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57",
+  "recovery_binding_sha256": "1824e74a2951590326d69956a8cc087d5a285a538cea1b0a7b74b08f0b3e477d",
+  "attempt1_abort_record": {
+    "source_revision": "f787a5dbcb0d0a3aa0019a5c702cea6c59dd84c3",
+    "identical_study_revision": "77820b95836095bbcc296459212228f4560aa4b2",
+    "study_tree": "ce6128fd48b07e6eb4ffaf625d4c458aca16beff",
+    "sandbox_id": "sb-j6LqUdFoOxGVxFBpkEMRiu",
+    "exit_status": 1,
+    "failure_site": "evaluate_heldout.py main() line 151 -> evaluate() line 81 -> claim() line 39 commit()",
+    "heldout_load_line": 89,
+    "base_7b_download_line": 109,
+    "exception": "RuntimeError: commit() can only be called on a mounted volume inside a container",
+    "spent_dict_key": "orthogonal_1b_8b_bridge_gate",
+    "spent_dict_value": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57",
+    "spent_lock": {
+      "path": "/vol/refinement_state/unseal_claims/orthogonal_1b_8b_bridge_gate.lock",
+      "bytes": 65,
+      "sha256": "ebd991d5d9ddc2163a2efa40dc6cdc6637c6d5871ccff6c03538c82043058d19",
+      "content": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57\n"
+    },
+    "heldout_items_loaded": 0,
+    "study_base_7b_cache_entries": 0,
+    "heldout_results_present": false
+  },
+  "human_authorization": "human:124f97e0-4388-4ca0-b3bc-2e9f2c94caea",
+  "function_call_id": "fc-01M9Z431JNAPHFDE8NYFH4M7K6",
+  "container_id": "ta-01M9Z4XTK3VSHA8BTXAFW1NSWR",
+  "started_at": "2026-12-16T10:03:54.740459+00:00",
+  "claimed_at": "2026-12-16T10:04:18.125281+00:00",
+  "output_sha256": {
+    "heldout_paired_vectors.json": "5ba1697d2131affb7a93716872e145501f008f16edc5cb16bfee6d2cc917956d",
+    "heldout_summary.json": "72f8f17676cab8a201d8e968d0f1eedafd259c2de967c6699afd12c109bd0cee"
+  },
+  "scored_at": "2026-12-16T10:08:32.443263+00:00"
+}

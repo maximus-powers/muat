@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -14,17 +15,19 @@ def contrasts(byte_nll: Array) -> Array:
     values = np.asarray(byte_nll, dtype=float)
     if values.shape[-1] != 4 or not np.isfinite(values).all() or np.any(values < 0):
         raise ValueError("Expected finite nonnegative four-choice losses")
-    return values[..., 0:1] - values[..., 1:]
+    return np.asarray(values[..., 0:1] - values[..., 1:])
 
 
 def centered(x: Array) -> Array:
     matrix = np.asarray(x, dtype=float)
     if matrix.ndim != 2 or not matrix.size or not np.isfinite(matrix).all():
         raise ValueError("Expected a nonempty finite matrix")
-    return (matrix - matrix.mean(0)) / np.sqrt(matrix.shape[1])
+    return np.asarray((matrix - matrix.mean(0)) / np.sqrt(matrix.shape[1]))
 
 
-def spectra(observations: Array, target: Array, widths: Sequence[int]) -> dict:
+def spectra(
+    observations: Array, target: Array, widths: Sequence[int]
+) -> dict[str, Any]:
     """Spectral norms on signed coefficient balls with identical per-column scaling."""
     a, b = centered(observations), centered(target)
     if len(a) != len(b) or any(r < 0 for r in widths):
@@ -117,7 +120,7 @@ def verdict(
     return "inconclusive"
 
 
-def _predictors(x: Array, train: NDArray, test: NDArray) -> Array:
+def _predictors(x: Array, train: NDArray[Any], test: NDArray[Any]) -> Array:
     """Linear maps for all eight lambdas, conditional on this fold's inputs only."""
     a, b = x[train], x[test]
     mean = a.mean(0)
@@ -127,11 +130,14 @@ def _predictors(x: Array, train: NDArray, test: NDArray) -> Array:
     eigen, u = np.linalg.eigh(a @ a.T)
     damped = 1 / (np.maximum(eigen, 0)[None, :] + 10.0 ** np.arange(-4, 4)[:, None])
     h = ((b @ a.T @ u)[None, :, :] * damped[:, None, :]) @ u.T
-    return h - h.mean(axis=-1, keepdims=True) + 1 / len(a)
+    return np.asarray(h - h.mean(axis=-1, keepdims=True) + 1 / len(a))
 
 
 def grouped_r2(
-    observations: Array, targets: Array, families: Sequence[str], parents: Sequence[str]
+    observations: Array,
+    targets: Array,
+    families: Sequence[str] | NDArray[Any],
+    parents: Sequence[str] | NDArray[Any],
 ) -> Array:
     """Refit inner selection separately for every target draw, with fixed input folds.
 
@@ -179,7 +185,7 @@ def grouped_r2(
     return 1 - error / baseline
 
 
-def lineage_draws(counts: Sequence[int], seed: int, draws: int = 1000) -> NDArray:
+def lineage_draws(counts: Sequence[int], seed: int, draws: int = 1000) -> NDArray[Any]:
     """Use one representative per parent and preserve parameter-count terciles."""
     if len(counts) < 6:
         raise ValueError("Too few exchangeable lineages")

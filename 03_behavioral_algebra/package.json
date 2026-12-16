@@ -1,0 +1,8 @@
+{
+  "name": "@muat/behavioral-algebra",
+  "private": true,
+  "scripts": {
+    "check": "ruff check behavioral-algebra C_controlled_small_experiments && python -m pytest -q behavioral-algebra/tests",
+    "lint": "ruff check behavioral-algebra"
+  }
+}

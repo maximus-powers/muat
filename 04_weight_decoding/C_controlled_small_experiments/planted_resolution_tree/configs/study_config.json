@@ -1,0 +1,15 @@
+{
+  "package": "0.1.1",
+  "revision": "dbd8fc8bdf4962d03a5e6887057f2ba44ebbcda5",
+  "dimensions": {"input": 16, "output": 4, "stream": 32, "rank": 4, "depth": 8, "hidden": 48},
+  "panels": {"P": [128, 142], "X_fit": [4096, 143], "X_val": [1024, 144], "X_test": [2048, 145]},
+  "teachers": {"train": [128, 1000], "val": [32, 2000], "test": [32, 3000]},
+  "screen": {"seed": 149, "size": 512, "minimum_skill": 0.35},
+  "training": {"seed": 170, "draw_seed": 171, "batch": 32, "epochs": 1, "learning_rates": [0.001, 0.003], "optimizer": "Adam", "gradient_clip": 1.0},
+  "conditioning": {"claim_tier": "confirmatory", "depths": [1,2,4,8], "extrapolate": [12,16,24], "selection": "minimum validation teacher mean MSE averaged over depths 1,2,4,8; ties favor smaller rate", "primary_contrast": "dual_state - weight_only - residual_only + open_loop, mean MSE at training depths", "shuffle_seed": 172, "donor": "previous teacher modulo bank size"},
+  "bootstrap": {"unit": "teacher", "paired": true, "draws": 4096, "seed": 173, "quantiles": [0.025,0.975]},
+  "witness": {"claim_tier": "confirmatory", "seed": 182, "steps": 160, "learning_rate": 0.003, "batch": 128, "endpoint": "paired mean completion error relative to sign-blind floor and weight-swap change"},
+  "weight_tied_vs_depth_indexed": {"claim_tier": "exploratory", "reference": "dual_state", "arms": ["position_free_unscaled", "weight_tied_norm_scaled"]},
+  "prefix_depth_compression": {"claim_tier": "exploratory", "val": [16, 5000], "test": [16, 6000], "tau": 0.98, "depth": 16, "width": 64, "steps": 64, "learning_rate": 0.03, "noise": 0.02, "radii": [0.01, 0.1], "perturbation_seed": 190, "selection": "first pooled validation fidelity crossing, otherwise highest validation fidelity with earliest tie"},
+  "candidate_block_beam_search": {"claim_tier": "exploratory", "collateral_weight": [0.0, 0.5], "damping": [0.0, 0.1], "widths": [1,4,16], "keep": [2,4], "seed": 191, "selection": "minimum final validation MSE at width 4 keep 1 depth 8 then lexicographic"}
+}

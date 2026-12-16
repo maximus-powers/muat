@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 
+from .paths import study_path
 from .scorecard import A1, B1, INPUTS
 
 Record = dict[str, Any]
@@ -62,7 +63,7 @@ class Receipts:
 
     def _blob(self, path: str, expected: str | None) -> bytes:
         if self.revision:
-            raw = self._git("cat-file", "blob", f"{self.revision}:{path}")
+            raw = self._git("cat-file", "blob", f"{self.revision}:{study_path(path)}")
             if raw is not None:
                 return raw
         # Superseded versions are keyed by digest. Current receipts live in the tree.
@@ -70,8 +71,8 @@ class Receipts:
         if expected and archive.is_file():
             with np.load(archive, allow_pickle=False) as pins:
                 if expected in pins:
-                    return pins[expected].tobytes()
-        return (self.root / path).read_bytes()
+                    return bytes(pins[expected].tobytes())
+        return (self.root / study_path(path)).read_bytes()
 
     def read(self, path: str, expected: str | None = None) -> Record:
         raw = self._blob(path, expected)
@@ -400,7 +401,7 @@ def paraphrase_scale_gate(source: Receipts) -> Record:
         )
         for model, digest in ROUTING_DIGESTS.items()
     }
-    routes = {}
+    routes: dict[str, Record] = {}
     contrasts = []
     for key, digest in PARAPHRASE_DIGESTS.items():
         data = source.read(f"{folder}/eval_{key}_32.json", digest)

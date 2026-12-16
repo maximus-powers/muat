@@ -16,20 +16,19 @@ import json
 import datetime
 from pathlib import Path
 from dataclasses import dataclass, asdict
-from typing import Dict, List, Tuple, Optional
-from collections import defaultdict
+from typing import Dict, Tuple
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.optim import AdamW
-from torch.optim.lr_scheduler import CosineAnnealingLR, OneCycleLR
+from torch.optim.lr_scheduler import OneCycleLR
 from torch.utils.data import Dataset, DataLoader
 from torch.utils.tensorboard.writer import SummaryWriter
 from datasets import load_dataset as hf_load_dataset
 
 import numpy as np
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.metrics import classification_report
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 

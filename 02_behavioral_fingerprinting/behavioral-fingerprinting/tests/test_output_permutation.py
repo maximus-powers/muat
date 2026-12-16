@@ -3,7 +3,7 @@ import torch
 from behavioral_fingerprinting.concepts import concept_fingerprint
 
 
-def test_output_order_preserves_fingerprint_and_concept_order_matters():
+def test_output_order_preserves_fingerprint_and_concept_order_matters() -> None:
     logits = torch.tensor(
         [[0.0, 1.0, 4.0], [1.0, 2.0, 4.0], [0.0, 1.0, 2.0], [0.0, 1.0, 3.0]]
     )

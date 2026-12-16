@@ -1,0 +1,70 @@
+{
+  "attempt1_abort_record": {
+    "source_revision": "f787a5dbcb0d0a3aa0019a5c702cea6c59dd84c3",
+    "identical_study_revision": "77820b95836095bbcc296459212228f4560aa4b2",
+    "study_tree": "ce6128fd48b07e6eb4ffaf625d4c458aca16beff",
+    "sandbox_id": "sb-j6LqUdFoOxGVxFBpkEMRiu",
+    "exit_status": 1,
+    "failure_site": "evaluate_heldout.py main() line 151 -> evaluate() line 81 -> claim() line 39 commit()",
+    "heldout_load_line": 89,
+    "base_7b_download_line": 109,
+    "exception": "RuntimeError: commit() can only be called on a mounted volume inside a container",
+    "spent_dict_key": "orthogonal_1b_8b_bridge_gate",
+    "spent_dict_value": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57",
+    "spent_lock": {
+      "path": "/vol/refinement_state/unseal_claims/orthogonal_1b_8b_bridge_gate.lock",
+      "bytes": 65,
+      "sha256": "ebd991d5d9ddc2163a2efa40dc6cdc6637c6d5871ccff6c03538c82043058d19",
+      "content": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57\n"
+    },
+    "heldout_items_loaded": 0,
+    "study_base_7b_cache_entries": 0,
+    "heldout_results_present": false
+  },
+  "original_manifest_sha256": "426407ae32b3f74fb5bb075d35791dbab8faeec02bd2f0948c96c36e10a2b9c1",
+  "original_scorer_binding_sha256": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57",
+  "original_evaluate_heldout_sha256": "2656145d632a0a5739c9d92d46381805ff6f140b57edd500ae11d722bbe6ec62",
+  "stage2_sums_sha256": "ab0dcc78ec6a83dc84e757b114bca149c5d4d1b3655ac984896bbf1ae1490511",
+  "runner_file_sha256": {
+    "__init__.py": "bc63989d1c3ac2b3513a1377aa85dbfc79afcfe6e32431f20b6d8a47bf28cdaa",
+    "README.md": "de1f4c8b41c55b7e73f41fbaf453c20d0aba9618058cc6a2ee53b103cfa86a88",
+    "run_recovery.py": "c24d33f9fd894ad4304eec51f43222ae8bf3f826c20f8470daeffd6039e5909e",
+    "test_recovery_preflight.py": "07ffcd8f7bc9b685194fe2e9c9eaba8d2f2183ea9a4271072f6d211df108643a"
+  },
+  "modal_execution_contract": {
+    "app_name": "muat-behavioral-refinement",
+    "environment_name": "main",
+    "volume_name": "muat-refinement-vol",
+    "volume_id": "vo-ZAdu4iGhzULMl2hMn1InkG",
+    "claims_dict_name": "muat-refinement-unseal-claims",
+    "attempt1_dict_key": "orthogonal_1b_8b_bridge_gate",
+    "recovery_dict_key": "orthogonal_1b_8b_bridge_gate:post_commit_bug_recovery_v1",
+    "attempt1_lock_path": "/vol/refinement_state/unseal_claims/orthogonal_1b_8b_bridge_gate.lock",
+    "recovery_lock_path": "/vol/refinement_state/unseal_claims/orthogonal_1b_8b_bridge_gate.recovery_v1.lock",
+    "durable_export_dir": "/vol/refinement_state/orthogonal_1b_8b_bridge_gate/heldout_exports",
+    "study_output_paths": [
+      "results/heldout_paired_vectors.json",
+      "results/heldout_summary.json",
+      "results/heldout_recovery_receipt.json"
+    ],
+    "gpu": "L40S",
+    "retries": 0,
+    "max_inputs": 1,
+    "max_containers": 1,
+    "timeout": 3600,
+    "runtime": {
+      "torch": "2.8.0",
+      "transformers": "4.57.3",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.22.2",
+      "huggingface-hub": "0.36.2",
+      "accelerate": "1.16.0",
+      "mamba-ssm": "2.3.2.post1",
+      "causal-conv1d": "1.7.0",
+      "modal": "1.7.0",
+      "weight-decoding": "0.7.0",
+      "behavioral-algebra": "0.3.0",
+      "behavioral-fingerprinting": "0.5.0"
+    }
+  }
+}

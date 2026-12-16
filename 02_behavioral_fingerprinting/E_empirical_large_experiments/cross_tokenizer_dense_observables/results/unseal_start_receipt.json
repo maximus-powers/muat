@@ -1,0 +1,11 @@
+{
+  "binding_sha256": "3d5bfdeb7aea3c2050f18386c5f481630a00a046a8d76fae322e37a4cc2f646f",
+  "claim_file": "unseal.claim",
+  "claim_modified_utc": "2026-12-16T07:34:36.626989+00:00",
+  "claim_sha256": "631e8a01bf8b6529636e82dfe80054891a4de6c429a4e249262d43bf5117394b",
+  "invocation_started_utc": "2026-12-16T07:34:16Z",
+  "manifest_sha256": "a08e9cc414f9ee793aa825e899b0e63e0aed828c1436ec3933f550f6d940f82a",
+  "retries": 0,
+  "revision": "c888eb3647e4dd2a027ebaab17af21a71fcba454",
+  "scorer_sha256": "ee0af4aab6e866ce4e013b9a9967c30d8a29222b543d9ce48ad27a5884569225"
+}

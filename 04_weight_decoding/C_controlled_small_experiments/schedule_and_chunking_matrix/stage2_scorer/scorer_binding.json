@@ -1,0 +1,182 @@
+{
+  "basis_sha256": "a7f1b902ecd7f571b56a91ec88a8029fff376520edb1d6c7a4bc7995649ea93b",
+  "freeze_sha256": "3b8fdae7045fedd0047c080855cf888772bfa4439ba8e770406f02fe21ecb18c",
+  "initializer_sha256": "139832cab6e4ed78dff582d11b597d1c401a5093c485c4c60d1f284ff0b6f783",
+  "modules": {
+    "__init__.py": "5cfb441d4d614b548678cd876dba903c5a5ce908684cca3466a6e63085dd412a",
+    "atoms.py": "a9a2d06d9b76c0bdffd3517473e73523e3fc522b10c2202a811796312b11e39c",
+    "beam_search.py": "024fbee2143b7668efe7def352fc5f593f23cbed4ca4b8d3976d521509c60c27",
+    "diagnostics.py": "a209a6042d1d92381aede192f0b6d0f671c00f25d6cc2a1e5f04666de10d6d6b",
+    "refiner.py": "4541f674ef71b19b043f80c6cb752407189dfbeb1964d86860a752d840829d51",
+    "ridge_refiner.py": "684ac3e064152e96891341c075496b31491f07f6dc2e94186ea1599e67d65686",
+    "stability.py": "4f8d8d88183cc6253f2634b24262a31459022da4f14fce99385dca1988287445",
+    "stream.py": "1bdbc7d321ca3e45bb0c1474ffd64c74ee1cc6f2f3d476bf97223d935e08a577",
+    "targets.py": "a71abf4199fc6b09663b144e3eb6d3d738563542b6da1026094958b96e8c0d83",
+    "types.py": "a292be3a4fba310cc6d7f3ee9ece51f2ca66aafcfaa470e2cc628eeaff113325"
+  },
+  "package": "0.2.0",
+  "panels": {
+    "P_retention_anchor": {
+      "id_row_sha256": "8a1ba31ffc5fff3263d8853f3184a7a7ee5ac4dfef000dabd6bb9c2bade86f6a",
+      "n": 256,
+      "raw_sha256": "49f465057a9be82efe79cb5b1b602bf7ebb77a0b31f0efdd6d204a21f028e41c"
+    },
+    "P_target": {
+      "id_row_sha256": "05af1cc202b17c67fc868713431fe0e16485f2f5641b2f5b28d126f11f58afa2",
+      "n": 256,
+      "raw_sha256": "60b4a44cdfa0ee295cb68a345f02229eae9100543fa1fe6e7d1ce564000b7934"
+    },
+    "X_collateral_test": {
+      "id_row_sha256": "fc7d159218c47741b4b88e929df42358a4d6d77589eaf72122cf78476705ff22",
+      "n": 1024,
+      "raw_sha256": "9e8337305c38873214d5ab735eb72877ed4128cc515cc647989aff0522f0aeb8"
+    },
+    "X_collateral_val": {
+      "id_row_sha256": "1e03d41ec8272156f0ec12a0f55e84d3a3e66e08cbfaec81124260077877c18f",
+      "n": 512,
+      "raw_sha256": "9652a2c41fa77f8e3358923febe958f02b42dae95975ac42572be2fe2ec23c6d"
+    },
+    "X_fit": {
+      "id_row_sha256": "d402156ee35e73f550e2e12b9d9c9fb4a4a0fae7299a1759aab3d80dc67178df",
+      "n": 2048,
+      "raw_sha256": "3e41e82a83447246da8cd9e7d145890ea4d43cfdb7eb230eba3d2164533213d1"
+    },
+    "X_screen_and_pretrain": {
+      "id_row_sha256": "766990e65c856c4c6b4454a8c15e298ba85b515c484f7ff86756ce5330dd1dc7",
+      "n": 2048,
+      "raw_sha256": "7a989fbd541475152f3ae0858f981966b89d791a2875aa2e734683b2f123aead"
+    },
+    "X_target_test": {
+      "id_row_sha256": "b7df9854807e61da18e23e41c237c6c24edd01b0dd1be0c795dd111b9f3bb6fc",
+      "n": 1024,
+      "raw_sha256": "4582e1ad810982eba767f1f6ec94d5d24fe639888b4e0fb3a5e3164cea81e1d6"
+    },
+    "X_target_val": {
+      "id_row_sha256": "3c62d2f976aa4976dd9bc94b067439701e02029640bfe22548fda44174bfe0a9",
+      "n": 512,
+      "raw_sha256": "a08c41776e87f4eda23980fb5a9a85cd7ff79362ec388c25e7a1946d8615f2c6"
+    }
+  },
+  "protocol": {
+    "beta": 4.0,
+    "lambda_drift": 2.0,
+    "max_screen_relative_mse": 0.65,
+    "package": "0.2.0",
+    "panels": {
+      "P_retention_anchor": 256,
+      "P_target": 256,
+      "X_collateral_test": 1024,
+      "X_collateral_val": 512,
+      "X_fit": 2048,
+      "X_screen_and_pretrain": 2048,
+      "X_target_test": 1024,
+      "X_target_val": 512
+    },
+    "per_regime": {
+      "test": 16,
+      "train": 32,
+      "val": 16
+    },
+    "primary": {
+      "chunking": "parallel_width_atoms",
+      "claim_tier": "confirmatory",
+      "controls": [
+        "joint_ridge",
+        "best_of_three_orders"
+      ],
+      "endpoint": "X_target_test MSE, cyclic_backfitting minus closed_loop_greedy_ar",
+      "interval": "paired subject bootstrap within equal-weight circuit and composite strata, percentile 95%",
+      "regime": "A",
+      "replicates": 10000,
+      "seed": 53071,
+      "sweeps": [
+        "forward",
+        "reverse",
+        "forward"
+      ]
+    },
+    "promotion": {
+      "axes": [
+        "relative_mse",
+        "synthesis_ms",
+        "synthesis_flops",
+        "inference_us",
+        "drift",
+        "relabel_error"
+      ],
+      "fallback": "no_qualifier",
+      "max_candidates": 3,
+      "max_relabel_error": 0.0001,
+      "max_subject_collateral_mse": 0.04,
+      "min_candidates": 2,
+      "min_relative_gain_each_regime": 0.05,
+      "split": "val",
+      "tie_break": [
+        "relative_mse",
+        "drift",
+        "synthesis_flops",
+        "schedule",
+        "chunking"
+      ]
+    },
+    "revision": "8ee4dbdccabed2c06251aa8778d342e2c83357dc",
+    "ridge": 0.5,
+    "secondary": {
+      "contrast": "cyclic minus greedy by regime and equal mean across eligible representations",
+      "eligible": [
+        "sequential_depth_blocks",
+        "parallel_width_atoms",
+        "spectral_rank_atoms",
+        "anchor_subspace_experts"
+      ]
+    },
+    "seed": 718421
+  },
+  "runtime": {
+    "cpu_threads": 1,
+    "cublas_workspace_config": ":4096:8",
+    "cuda": "13.2",
+    "device": "NVIDIA L4",
+    "python": "3.12.16",
+    "torch": "2.15.0+cu132"
+  },
+  "scorer_sha256": "bc439409fb0cb0e30e9551ac499ccbd5921482463922dc84e7278fca0a67aa10",
+  "study_checksums_sha256": "e20cfe95e13f9e65758d5ea5539d422ca58e24fe7d54d9a9c287bf10800bb3a9",
+  "study_readme_sha256": "7dc8d592896759be8a293073e0e5651f44e00d027de32fa16cbb16d3f7e88e13",
+  "timing_batch": 512,
+  "validation_selection": [
+    {
+      "chunking": "spectral_rank_atoms",
+      "drift": 0.0014140178100205958,
+      "feasible": true,
+      "inference_us": 12.176000280305743,
+      "relabel_error": 1.430511474609375e-06,
+      "relative_mse": 0.22197061519651354,
+      "schedule": "cyclic_backfitting",
+      "synthesis_flops": 137611136.0,
+      "synthesis_ms": 29.528325000000002
+    },
+    {
+      "chunking": "spectral_rank_atoms",
+      "drift": 0.008778075338341296,
+      "feasible": true,
+      "inference_us": 12.176000280305743,
+      "relabel_error": 1.3113021850585938e-06,
+      "relative_mse": 0.23421146527248227,
+      "schedule": "joint_residual_flow",
+      "synthesis_flops": 62482680.0,
+      "synthesis_ms": 12.67622475
+    },
+    {
+      "chunking": "spectral_rank_atoms",
+      "drift": 0.012651451863348484,
+      "feasible": true,
+      "inference_us": 12.176000280305743,
+      "relabel_error": 1.3113021850585938e-06,
+      "relative_mse": 0.2370541966077246,
+      "schedule": "one_shot_parallel",
+      "synthesis_flops": 4853168.0,
+      "synthesis_ms": 1.595678
+    }
+  ]
+}

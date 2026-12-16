@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.special import softmax, xlogy
+from scipy.special import softmax, xlogy  # type: ignore[import-untyped]
 
 from .probe_saturation import contrasts
 
@@ -16,7 +17,9 @@ RANKS = (4, 8, 16, 32, 64)
 PENALTIES = 10.0 ** np.arange(-4, 4)
 
 
-def targets(loss: NDArray, answers: NDArray) -> tuple[dict, NDArray]:
+def targets(
+    loss: NDArray[Any], answers: NDArray[Any]
+) -> tuple[dict[str, Any], NDArray[Any]]:
     """Study layout: eight domains, twelve templates each, eight instances each."""
     if loss.shape[1:] != (768, 4) or answers.shape != (768,):
         raise ValueError("Expected the 768-item study bank")
@@ -33,7 +36,7 @@ def targets(loss: NDArray, answers: NDArray) -> tuple[dict, NDArray]:
     }, accuracy.mean(-1)
 
 
-def features(loss: NDArray, answers: NDArray | None = None) -> NDArray:
+def features(loss: NDArray[Any], answers: NDArray[Any] | None = None) -> NDArray[Any]:
     """Rows are models. Supply observation keys only for the calibrated diagnostic."""
     n, k, _ = loss.shape
     contrasts(loss)
@@ -59,7 +62,7 @@ def features(loss: NDArray, answers: NDArray | None = None) -> NDArray:
     return np.column_stack(parts)
 
 
-def panel_order(x: NDArray, method: str) -> NDArray:
+def panel_order(x: NDArray[Any], method: str) -> NDArray[Any]:
     """Order whole probes from a training-only [model, probe, contrast] cube."""
     n, k, c = x.shape
     x = x - x.mean(0)
@@ -85,10 +88,14 @@ def panel_order(x: NDArray, method: str) -> NDArray:
 
 
 def blocked_draws(
-    parents: NDArray, counts: NDArray, split: NDArray, seed: int, draws: int = 1000
-) -> NDArray:
+    parents: NDArray[Any],
+    counts: NDArray[Any],
+    split: NDArray[Any],
+    seed: int,
+    draws: int = 1000,
+) -> NDArray[Any]:
     """Permute equal-length lineages within representative size terciles and split."""
-    blocks = {}
+    blocks: dict[Any, list[int]] = {}
     for i, parent in enumerate(parents):
         blocks.setdefault(parent, []).append(i)
     cells = defaultdict(list)
@@ -109,17 +116,17 @@ def blocked_draws(
 
 @dataclass
 class Evaluation:
-    scores: NDArray
-    predicted: NDArray
+    scores: NDArray[Any]
+    predicted: NDArray[Any]
     parameters: list[float]
-    inner_loss: NDArray
-    outer_loss: NDArray
-    baseline_loss: NDArray
+    inner_loss: NDArray[Any]
+    outer_loss: NDArray[Any]
+    baseline_loss: NDArray[Any]
 
 
 def nested_search(
-    fits: dict[str, Evaluation], families: NDArray
-) -> tuple[Evaluation, NDArray]:
+    fits: dict[str, Evaluation], families: NDArray[Any]
+) -> tuple[Evaluation, NDArray[Any]]:
     """Select the entire pipeline using only inner validation errors, per fold and draw."""
     arms = list(fits.values())
     risks = np.stack([a.inner_loss for a in arms])
@@ -139,7 +146,7 @@ def nested_search(
     )[choice]
 
 
-def _global_pls(eigen: NDArray, weights: NDArray) -> NDArray:
+def _global_pls(eigen: NDArray[Any], weights: NDArray[Any]) -> NDArray[Any]:
     """Global multiresponse PLS by conjugate gradients in the left singular basis.
 
     One polynomial minimizes Frobenius loss across outputs. Each row of weights
@@ -172,13 +179,13 @@ def _global_pls(eigen: NDArray, weights: NDArray) -> NDArray:
 
 
 def _operators(
-    x: NDArray,
-    train: NDArray,
-    test: NDArray,
+    x: NDArray[Any],
+    train: NDArray[Any],
+    test: NDArray[Any],
     kind: str,
-    y: NDArray,
-    grams: NDArray | None = None,
-) -> NDArray:
+    y: NDArray[Any],
+    grams: NDArray[Any] | None = None,
+) -> NDArray[Any]:
     mean, scale = x[train].mean(0), x[train].std(0)
     z = (x - mean) / np.where(scale < 1e-12, 1, scale)
     if kind == "cosine":
@@ -221,10 +228,12 @@ def _operators(
     else:
         raise ValueError(kind)
     h = (left * factors[..., None, :]) @ u.T
-    return h - h.mean(axis=-1, keepdims=True) + 1 / len(a)
+    return np.asarray(h - h.mean(axis=-1, keepdims=True) + 1 / len(a))
 
 
-def _quadratic(h: NDArray, train: NDArray, test: NDArray, n: int) -> NDArray:
+def _quadratic(
+    h: NDArray[Any], train: NDArray[Any], test: NDArray[Any], n: int
+) -> NDArray[Any]:
     """Squared residual operator, shared by all permutations of fixed designs."""
     residual = np.zeros((len(h), len(test), n))
     residual[:, :, train] = h
@@ -232,28 +241,34 @@ def _quadratic(h: NDArray, train: NDArray, test: NDArray, n: int) -> NDArray:
     return residual.transpose(0, 2, 1) @ residual
 
 
-def _loss(h, train, test, y, grams):
+def _loss(
+    h: NDArray[Any],
+    train: NDArray[Any],
+    test: NDArray[Any],
+    y: NDArray[Any],
+    grams: NDArray[Any] | None,
+) -> NDArray[Any]:
     if grams is None:
         if h.ndim == 3:
             h = h[:, None]
-        return np.square(h @ y[:, train] - y[:, test]).sum((-1, -2))
+        return np.asarray(np.square(h @ y[:, train] - y[:, test]).sum((-1, -2)))
     if h.ndim == 4:
         # PLS learns distinct operators per draw. Contract residuals directly.
         residual = np.zeros((*h.shape[:-1], grams.shape[1]))
         residual[..., train] = h
         residual[..., np.arange(len(test)), test] = -1
-        return ((residual @ grams) * residual).sum((-1, -2))
+        return np.asarray(((residual @ grams) * residual).sum((-1, -2)))
     q = _quadratic(h, train, test, grams.shape[1])
-    return q.reshape(len(h), -1) @ grams.reshape(len(grams), -1).T
+    return np.asarray(q.reshape(len(h), -1) @ grams.reshape(len(grams), -1).T)
 
 
 def evaluate(
-    design: Callable[[NDArray], NDArray],
+    design: Callable[[NDArray[Any]], NDArray[Any]],
     kind: str,
-    target: NDArray,
-    families: NDArray,
-    draws: NDArray | None = None,
-    held: NDArray | None = None,
+    target: NDArray[Any],
+    families: NDArray[Any],
+    draws: NDArray[Any] | None = None,
+    held: NDArray[Any] | None = None,
 ) -> Evaluation:
     """Pooled nested LOFO or one designated test split. First draw is observed."""
     n = len(target)
@@ -297,6 +312,7 @@ def evaluate(
             else:
                 inner += _loss(h, fit, valid, y, grams)
         if fixed:
+            assert grams is not None
             inner = quadratic.reshape(len(grid), -1) @ grams.reshape(len(draws), -1).T
         risks[i] = inner.min(0)
         best = inner.argmin(0)

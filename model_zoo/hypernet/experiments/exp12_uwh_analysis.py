@@ -12,16 +12,12 @@ If UWH holds, ~16 coefficients should explain >90% of weight variance.
 
 import sys
 import json
-import pickle
 import datetime
 from pathlib import Path
 from dataclasses import dataclass, asdict
 from typing import Dict, List, Tuple, Optional
-from collections import defaultdict
 
 import torch
-import torch.nn as nn
-import numpy as np
 from datasets import load_dataset as hf_load_dataset
 from tqdm import tqdm
 
@@ -77,7 +73,7 @@ def extract_weights_from_signature(sample: Dict) -> Optional[Dict[str, torch.Ten
             'structure': weight_structure,
             'pattern': sample.get('classification_completion', 'unknown')
         }
-    except Exception as e:
+    except Exception:
         return None
 
 

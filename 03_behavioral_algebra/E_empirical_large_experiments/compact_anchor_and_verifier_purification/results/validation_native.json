@@ -1,0 +1,78 @@
+{
+  "matched_lora_rft": {
+    "full_vocab_ppl": 32.62893295288086,
+    "max_byte_score_error": 5.364418029785156e-07
+  },
+  "merged_small_coder_compact_anchor_transport": {
+    "full_vocab_ppl": 32.84849548339844,
+    "max_byte_score_error": 7.152557373046875e-07
+  },
+  "merged_small_coder_negated_transport": {
+    "full_vocab_ppl": 32.53565979003906,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "merged_small_coder_pure_scale_delta_transport": {
+    "full_vocab_ppl": 32.81364059448242,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "merged_small_coder_raw_donor_copy": {
+    "full_vocab_ppl": 32.93586349487305,
+    "max_byte_score_error": 7.152557373046875e-07
+  },
+  "merged_small_coder_same_scale_base_transport": {
+    "full_vocab_ppl": 32.67561340332031,
+    "max_byte_score_error": 6.556510925292969e-07
+  },
+  "merged_small_coder_shuffled_delta": {
+    "full_vocab_ppl": 32.44758987426758,
+    "max_byte_score_error": 7.152557373046875e-07
+  },
+  "merged_small_math_compact_anchor_transport": {
+    "full_vocab_ppl": 32.824337005615234,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "merged_small_math_negated_transport": {
+    "full_vocab_ppl": 32.57595443725586,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "merged_small_math_pure_scale_delta_transport": {
+    "full_vocab_ppl": 32.81364059448242,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "merged_small_math_raw_donor_copy": {
+    "full_vocab_ppl": 32.77313995361328,
+    "max_byte_score_error": 6.556510925292969e-07
+  },
+  "merged_small_math_same_scale_base_transport": {
+    "full_vocab_ppl": 32.522586822509766,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "merged_small_math_shuffled_delta": {
+    "full_vocab_ppl": 32.651222229003906,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "orbit_and_verifier_clamped_compile": {
+    "full_vocab_ppl": 32.82656478881836,
+    "max_byte_score_error": 8.344650268554688e-07
+  },
+  "purified_coder": {
+    "full_vocab_ppl": 32.979679107666016,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "purified_math": {
+    "full_vocab_ppl": 32.92974090576172,
+    "max_byte_score_error": 7.152557373046875e-07
+  },
+  "self_verifier": {
+    "full_vocab_ppl": 32.355499267578125,
+    "max_byte_score_error": 4.76837158203125e-07
+  },
+  "small": {
+    "full_vocab_ppl": 32.670867919921875,
+    "max_byte_score_error": 7.152557373046875e-07
+  },
+  "unfiltered_self_distillation": {
+    "full_vocab_ppl": 32.835411071777344,
+    "max_byte_score_error": 9.5367431640625e-07
+  }
+}

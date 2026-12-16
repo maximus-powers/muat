@@ -12,9 +12,12 @@ import sys
 import tempfile
 import time
 import urllib.request
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
+from importlib import import_module
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import torch
@@ -26,10 +29,14 @@ from .behavioral_fidelity import (
     teacher_competence_gate,
 )
 
+Record = dict[str, Any]
+Operator = dict[tuple[int, str], Tensor]
+Hook = Callable[[torch.nn.Module, tuple[Tensor, ...], Tensor], Tensor]
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 LOCKS = ROOT / ".local_agent_state/overnight"
-EDIT = ROOT / "04_weight_editing"
+EDIT = ROOT / "04_weight_decoding"
 STUDY = EDIT / "C_controlled_small_experiments/causal_subject_routing_v3"
 SUMMARY = HERE / "consistent_fidelity_summary.json"
 PILOT = HERE / "consistent_fidelity_length_pilot.json"
@@ -51,25 +58,25 @@ SOFT = "SoftTikhonov11520Tok_EarlyMid"
 
 
 @contextmanager
-def lock(name):
+def lock(name: str) -> Iterator[None]:
     LOCKS.mkdir(parents=True, exist_ok=True)
     with (LOCKS / f"{name}.lock").open("a") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
         yield
 
 
-def pinned_json(path: Path, expected: str) -> dict:
+def pinned_json(path: Path, expected: str) -> Record:
     payload = path.read_bytes()
     if hashlib.sha256(payload).hexdigest() != expected:
         raise ValueError(f"Unexpected digest for {path.name}")
-    return json.loads(payload)
+    return cast(Record, json.loads(payload))
 
 
-def length_pilot() -> dict:
+def length_pilot() -> Record:
     return pinned_json(PILOT, PILOT_SHA256)
 
 
-def fetch_checkpoint(cache: Path, repo: str, spec: dict) -> Path:
+def fetch_checkpoint(cache: Path, repo: str, spec: Record) -> Path:
     """Fetch only the files identified by the pinned study manifest."""
     if spec["revision"] != PINS[repo] or set(spec["sha256"]) != {
         "config.json",
@@ -103,7 +110,9 @@ def fetch_checkpoint(cache: Path, repo: str, spec: dict) -> Path:
 
 
 @contextmanager
-def checkpoints(repos, *, scratch: Path | None = None):
+def checkpoints(
+    repos: Iterable[str], *, scratch: Path | None = None
+) -> Iterator[tuple[Record, Record]]:
     """The frozen LM wrapper uses local files, trust_remote_code=False,
     use_safetensors=True and weights_only=True.
     """
@@ -116,12 +125,12 @@ def checkpoints(repos, *, scratch: Path | None = None):
     ):
         cache = Path(directory)
         sys.dont_write_bytecode = True
-        sys.path[:0] = [str(STUDY), str(EDIT / "weight-editing/src")]
-        import protocol_v3  # noqa: F401  Registers the frozen study modules.
+        sys.path[:0] = [str(STUDY), str(EDIT / "weight-decoding/src")]
+        import_module("protocol_v3")  # Registers the frozen study modules.
 
         for key in ("HF_HOME", "HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE", "HF_XET_CACHE"):
             os.environ[key] = str(cache)
-        from models import LM
+        LM = import_module("models").LM
 
         models = {
             repo: LM(fetch_checkpoint(cache, repo, prior["models"][repo]))
@@ -137,11 +146,15 @@ class Reading:
 
 
 @torch.no_grad()
-def read(lm, ids, mask):
+def read(lm: Any, ids: Tensor, mask: Tensor) -> Reading:
     """Hook raw block outputs, including the residual before final normalization."""
-    states = []
+    states: list[Tensor] = []
 
-    def record(module, args, out):
+    def record(
+        module: torch.nn.Module,
+        args: tuple[Tensor, ...],
+        out: Tensor | tuple[Tensor, ...],
+    ) -> None:
         states.append((out if isinstance(out, Tensor) else out[0]).cpu())
 
     with ExitStack() as stack:
@@ -151,7 +164,7 @@ def read(lm, ids, mask):
         return Reading(lm.head(h).cpu(), states)
 
 
-def compare(a: Reading, b: Reading, ids: Tensor, mask: Tensor) -> dict:
+def compare(a: Reading, b: Reading, ids: Tensor, mask: Tensor) -> Record:
     return asdict(
         single_pass_behavioral_fidelity(
             a.logits,
@@ -165,22 +178,24 @@ def compare(a: Reading, b: Reading, ids: Tensor, mask: Tensor) -> dict:
 
 
 @torch.no_grad()
-def editing(lm, repo, prior):
-    from covariance import calibrations, moments
-    from editing import Calibration
-    from panels import anchors, associations
-    from routing import BOUNDED, SubjectPanel, targets
+def editing(lm: Any, repo: str, prior: Record) -> Record:
+    covariance = import_module("covariance")
+    panels = import_module("panels")
+    routing = import_module("routing")
+    Calibration = import_module("editing").Calibration
     from weight_editing.loeo_attribution import attribute
 
     cfg = json.loads((STUDY / "results/dev_4c_freeze_manifest.json").read_text())[
         "models"
     ][repo]
     fixed = prior["models"][repo]["editing"]["fixed"]
-    rows, english = associations(False)[24:], anchors(False)
-    assert len(rows) == 32 and len(english) == 64 and len(anchors(True)) == 32
+    rows, english = panels.associations(False)[24:], panels.anchors(False)
+    assert len(rows) == 32 and len(english) == 64 and len(panels.anchors(True)) == 32
     # The historical constructor also scores any anchors passed to it. Leave the
     # evaluation panel unopened here and use a development-only placeholder.
-    panel = SubjectPanel(lm, rows, prior["settings"], anchors(True)[:1], ["Lisbon"])
+    panel = routing.SubjectPanel(
+        lm, rows, prior["settings"], panels.anchors(True)[:1], ["Lisbon"]
+    )
     ids, mask, _ = lm.batch(english)
     base = read(lm, ids, mask)
     result = {}
@@ -190,23 +205,25 @@ def editing(lm, repo, prior):
         blocks = cfg["EarlyMidRoute" if bounded else "LateRoute"]
         metrics = calibration = None
         if bounded:
-            cov, count = moments(lm, blocks)
+            cov, count = covariance.moments(lm, blocks)
             assert count == 11520
-            keys = lm.observe([a.prompts()[0] for a in associations(True)])[0]
-            metrics = calibrations(cov, keys, fixed, cfg["lambda"])
-            panel.subject, _ = targets(panel, blocks[0], BOUNDED, cfg["rho"])
+            keys = lm.observe([a.prompts()[0] for a in panels.associations(True)])[0]
+            metrics = covariance.calibrations(cov, keys, fixed, cfg["lambda"])
+            panel.subject, _ = routing.targets(
+                panel, blocks[0], routing.BOUNDED, cfg["rho"]
+            )
         else:
             calibration = Calibration(lm, 0.0)
-        full = {}
+        full: Record = {}
 
         def evaluate(
-            retained,
-            bounded=bounded,
-            metrics=metrics,
-            calibration=calibration,
-            blocks=blocks,
-            full=full,
-        ):
+            retained: tuple[int, ...],
+            bounded: bool = bounded,
+            metrics: Any = metrics,
+            calibration: Any = calibration,
+            blocks: Sequence[int] = blocks,
+            full: Record = full,
+        ) -> tuple[list[bool], list[float]]:
             if bounded:
                 weights = panel.fit_subject(retained, metrics)
                 with panel.apply(weights, True):
@@ -255,7 +272,7 @@ def editing(lm, repo, prior):
     return result
 
 
-def write_json(data: dict) -> None:
+def write_json(data: Record) -> None:
     SUMMARY.write_text(
         json.dumps(data, allow_nan=False, indent=2, sort_keys=True) + "\n"
     )
@@ -354,8 +371,8 @@ def samples(subject: Subject, n: int) -> list[str]:
 
 
 @contextmanager
-def applied(lm, ops):
-    def change(delta):
+def applied(lm: Any, ops: Operator) -> Iterator[None]:
+    def change(delta: Tensor) -> Hook:
         return lambda module, args, out: out + F.linear(args[0], delta)
 
     with ExitStack() as stack:
@@ -369,7 +386,7 @@ def applied(lm, ops):
         yield
 
 
-def train(lm, group, weak):
+def train(lm: Any, group: Sequence[Subject], weak: bool) -> list[Operator]:
     """Independent AdamW states packed along the subject dimension."""
     steps, batch, lr = (24, 8, 0.003) if weak else (160, 1, 0.0015)
     layers = [5] if weak else [2, 3, 4, 5]
@@ -400,7 +417,7 @@ def train(lm, group, weak):
             torch.arange(labels.size(1))[None, :] < last[:, None] - 6, -100
         )
 
-    def pack(t):
+    def pack(t: Tensor) -> Tensor:
         return (
             t.reshape(size, steps, batch, -1)
             .transpose(0, 1)
@@ -411,21 +428,24 @@ def train(lm, group, weak):
 
     inputs, targets = pack(ids[:, :-1]), pack(labels)
 
-    def project(x, block, name):
+    def project(x: Tensor, block: int, name: str) -> Tensor:
         a, b = factors[block, name]
         return 2 * torch.bmm(torch.bmm(x.reshape(size, -1, x.size(-1)), a), b).reshape(
             *x.shape[:-1], width
         )
 
-    def adapt(block):
-        def add(module, args, out):
+    def adapt(block: int) -> Hook:
+        def add(
+            module: torch.nn.Module, args: tuple[Tensor, ...], out: Tensor
+        ) -> Tensor:
             return out + project(args[0], block, "mlp")
 
         return add
 
-    def qv(module, args, out):
+    def qv(module: torch.nn.Module, args: tuple[Tensor, ...], out: Tensor) -> Tensor:
         q, v = [
-            project(args[0], 5, key).unflatten(-1, (heads, -1)) for key in ("q", "v")
+            torch.unflatten(project(args[0], 5, key), -1, (heads, -1))
+            for key in ("q", "v")
         ]
         return out + torch.stack((q, torch.zeros_like(q), v), dim=-2).flatten(-3)
 
@@ -452,16 +472,18 @@ def train(lm, group, weak):
         for key, (a, b) in factors.items()
     }
     if weak:
-        q, v = [ops.pop((5, key)).unflatten(1, (heads, -1)) for key in ("q", "v")]
+        q, v = [
+            torch.unflatten(ops.pop((5, key)), 1, (heads, -1)) for key in ("q", "v")
+        ]
         ops[5, "qv"] = torch.stack([q, torch.zeros_like(q), v], dim=2).flatten(1, 3)
     return [{key: value[i] for key, value in ops.items()} for i in range(size)]
 
 
 @torch.no_grad()
-def validate(lm, group, ops):
+def validate(lm: Any, group: Sequence[Subject], ops: Sequence[Operator]) -> Record:
     batches = [lm.batch(texts("decoder_val_sequences", d)) for d in range(4)]
 
-    def loss(d, op):
+    def loss(d: int, op: Operator) -> float:
         ids, mask, _ = batches[d]
         with applied(lm, op):
             h = lm.trunk(ids[:, :-1].to("mps"), use_cache=False).last_hidden_state
@@ -486,7 +508,7 @@ def validate(lm, group, ops):
 class ProbeBank:
     """Read a subject once. All coordinate proposals query only a bank mixture."""
 
-    def __init__(self, lm, bank):
+    def __init__(self, lm: Any, bank: Sequence[Operator]) -> None:
         self.lm = lm
         self.operators = {key: torch.stack([op[key] for op in bank]) for key in bank[0]}
         panel = [t for d in range(4) for t in texts("probe_panel", d)]
@@ -501,20 +523,23 @@ class ProbeBank:
         ).double()
         self.gram = (self.design @ self.design.T / self.design.size(1)).numpy()
 
-    def observe(self, op):
+    def observe(self, op: Operator) -> Tensor:
         with applied(self.lm, op):
             h = self.lm.trunk(self.inputs, use_cache=False).last_hidden_state
-            return self.lm.head(h[self.row, self.col]).flatten(0, 1).log_softmax(-1)
+            logits: Tensor = self.lm.head(h[self.row, self.col])
+            return logits.flatten(0, 1).log_softmax(-1)
 
-    def mix(self, w):
+    def mix(self, w: Sequence[float] | np.typing.NDArray[np.float64]) -> Operator:
         weights = torch.tensor(w, dtype=torch.float32, device="mps")
         return {
             key: (weights @ stack.flatten(1)).reshape(stack.shape[1:])
             for key, stack in self.operators.items()
         }
 
-    def decode(self, op, penalties, steps):
-        from scipy.optimize import nnls
+    def decode(
+        self, op: Operator, penalties: Sequence[float], steps: Sequence[float]
+    ) -> list[Record]:
+        nnls = import_module("scipy.optimize").nnls
 
         target = self.observe(op)
         probs = target.exp()
@@ -524,7 +549,7 @@ class ProbeBank:
             / self.design.size(1)
         ).numpy()
 
-        def kl(q):
+        def kl(q: Tensor) -> float:
             value = float((probs * (target - q)).sum(1).mean())
             if not math.isfinite(value):
                 raise ArithmeticError("Nonfinite probe KL")
@@ -572,7 +597,7 @@ def cross_domain_pair(domain: int) -> tuple[int, int]:
     return other, other + len(DOMAINS)
 
 
-def macro(items):
+def macro(items: Sequence[Record]) -> Record:
     return {
         key: np.mean([row[key] for row in items], axis=0).tolist()
         for key in items[0]
@@ -581,16 +606,22 @@ def macro(items):
 
 
 @torch.no_grad()
-def score_pairs(lm, bank, plans, held, weak):
+def score_pairs(
+    lm: Any,
+    bank: ProbeBank,
+    plans: Sequence[Record],
+    held: Sequence[Operator],
+    weak: Sequence[Operator],
+) -> tuple[Record, dict[str, Record]]:
     from .behavioral_fidelity import swap_from_totals, swap_sequence_totals
 
-    details = {}
-    totals = {arm: [] for arm in ARMS}
+    details: dict[str, Record] = {}
+    totals: dict[str, list[Tensor]] = {arm: [] for arm in ARMS}
     for d, domain in enumerate(DOMAINS):
         ids, mask, _ = lm.batch(texts("heldout_eval_sequences", d))
         ids, mask = ids.to("mps"), mask.to("mps")
 
-        def observe(op, ids=ids, mask=mask):
+        def observe(op: Operator, ids: Tensor = ids, mask: Tensor = mask) -> Reading:
             with applied(lm, op):
                 return read(lm, ids, mask)
 
@@ -608,7 +639,7 @@ def score_pairs(lm, bank, plans, held, weak):
             for target, i in zip(targets, cross_domain_pair(d), strict=True)
         ]
         teacher = observe(weak[d])
-        domain_result = {
+        domain_result: Record = {
             "arms": {},
             "CrossDomainProbeControl": {
                 "probe_domain": DOMAINS[cross_domain_pair(d)[0]],
@@ -618,9 +649,9 @@ def score_pairs(lm, bank, plans, held, weak):
             "weak_oracle": compare(teacher, teacher, ids, mask),
             "sequence_lengths": mask.sum(1).tolist(),
         }
-        log_probs = {}
+        log_probs: dict[int, Tensor] = {}
 
-        def logp(r, log_probs=log_probs):
+        def logp(r: Reading, log_probs: dict[int, Tensor] = log_probs) -> Tensor:
             if id(r) not in log_probs:
                 log_probs[id(r)] = r.logits.double().log_softmax(-1)
             return log_probs[id(r)]
@@ -630,7 +661,11 @@ def score_pairs(lm, bank, plans, held, weak):
                 compare(t, c, ids, mask) for t, c in zip(targets, pair, strict=True)
             ]
             counts = swap_sequence_totals(
-                *map(logp, targets + pair), mask[:, 1:].bool()
+                logp(targets[0]),
+                logp(targets[1]),
+                logp(pair[0]),
+                logp(pair[1]),
+                mask[:, 1:].bool(),
             )
             totals[arm].append(counts)
             domain_result["arms"][arm] = {
@@ -650,7 +685,7 @@ def score_pairs(lm, bank, plans, held, weak):
     return results, details
 
 
-def decoding(lm):
+def decoding(lm: Any) -> Record:
     lm.model.to("mps")
     weak_group, group = subjects(True), subjects()
     weak = train(lm, weak_group, True)
@@ -753,7 +788,7 @@ def run() -> None:
     print("Elapsed seconds", time.perf_counter() - clock, flush=True)
 
 
-def report(data: dict) -> str:
+def report(data: Record) -> str:
     """Render all tables from the same full-precision records."""
     part = data["decoding"]
     weak, strong = part["weak"], part["strong"]
@@ -799,7 +834,7 @@ def report(data: dict) -> str:
         "",
     ]
 
-    def table(headers, rows):
+    def table(headers: Sequence[str], rows: Iterable[Sequence[object]]) -> None:
         lines.extend(
             [
                 "| " + " | ".join(headers) + " |",
@@ -816,7 +851,7 @@ def report(data: dict) -> str:
             )
         lines.append("")
 
-    def metrics(row, fields):
+    def metrics(row: Record, fields: str) -> list[Any]:
         return [row[key] for key in fields.split()]
 
     groups = [
@@ -912,7 +947,7 @@ def report(data: dict) -> str:
         + [("CrossDomainProbeControl", cross)]
     )
 
-    def fidelity(rows):
+    def fidelity(rows: Iterable[tuple[str, Record]]) -> None:
         table(
             [
                 "Comparison",
@@ -989,7 +1024,7 @@ def report(data: dict) -> str:
         ]
     )
 
-    def interval(row, key):
+    def interval(row: Record, key: str) -> str:
         a, b = row[key + "_ci95"]
         return f"{row[key]:.5f} [{a:.5f}, {b:.5f}]"
 

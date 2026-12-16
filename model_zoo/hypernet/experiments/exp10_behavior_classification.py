@@ -29,8 +29,7 @@ import json
 import datetime
 from pathlib import Path
 from dataclasses import dataclass, asdict
-from typing import Dict, List, Tuple, Optional
-from collections import defaultdict
+from typing import Dict, Tuple
 
 import torch
 import torch.nn as nn
@@ -367,7 +366,7 @@ def create_dataloaders(
     total = len(hf_ds)
     train_size = int(total * config.train_ratio)
     val_size = int(total * config.val_ratio)
-    test_size = total - train_size - val_size
+    _test_size = total - train_size - val_size
     
     indices = list(range(total))
     np.random.seed(42)

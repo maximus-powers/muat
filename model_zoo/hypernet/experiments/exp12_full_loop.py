@@ -13,11 +13,8 @@ This closes the loop and proves the representation is meaningful.
 
 import sys
 import json
-import datetime
 from pathlib import Path
-from dataclasses import dataclass
 from typing import Dict, List, Tuple
-from collections import defaultdict
 
 import torch
 import torch.nn as nn
@@ -25,7 +22,6 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 from datasets import load_dataset as hf_load_dataset
 from tqdm import tqdm
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
@@ -358,7 +354,7 @@ def train_full_loop(epochs=50, device='auto'):
     
     # Loss functions
     class_criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
-    weight_criterion = nn.MSELoss()
+    _weight_criterion = nn.MSELoss()
     
     # Training
     train_ds = TensorDataset(
@@ -502,7 +498,7 @@ def run_editing_experiment(model, data, test_idx, device='auto'):
             orig_pred_source = (orig_logits.argmax(1) == source_idx).float().mean().item()
             orig_pred_target = (orig_logits.argmax(1) == target_idx).float().mean().item()
             
-            print(f"  Before edit:")
+            print("  Before edit:")
             print(f"    Weight reconstruction cosine: {orig_cos:.4f}")
             print(f"    Classified as {source_name}: {orig_pred_source*100:.1f}%")
             print(f"    Classified as {target_name}: {orig_pred_target*100:.1f}%")
@@ -529,7 +525,7 @@ def run_editing_experiment(model, data, test_idx, device='auto'):
                     target_sample_weights = target_weights_gt[0]
                     target_sample_masks = test_data['masks'][target_mask][0]
                     target_masks_flat = target_sample_masks.view(-1).bool()
-                    target_sample_flat = target_sample_weights.view(-1, 11)[target_masks_flat]
+                    _target_sample_flat = target_sample_weights.view(-1, 11)[target_masks_flat]
                     
                     # Cosine to original source weights
                     cos_to_original = F.cosine_similarity(

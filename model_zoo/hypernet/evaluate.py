@@ -17,18 +17,17 @@ import json
 import logging
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 import torch
-import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from hypernet.models import FunctionalHyperNetwork, SubjectNetwork, BehaviorEditor
 from hypernet.train import (
     load_data, test_behavior, evaluate_reconstruction,
-    evaluate_editing, evaluate_all_editing_pairs,
-    ALL_PATTERNS, PATTERN_TO_IDX, IDX_TO_PATTERN,
+    evaluate_all_editing_pairs,
+    ALL_PATTERNS, PATTERN_TO_IDX,
 )
 
 logger = logging.getLogger(__name__)
@@ -281,7 +280,7 @@ def interpolate_behavior(
     target_idx = PATTERN_TO_IDX.get(target_pattern)
     
     if source_idx is None or target_idx is None:
-        logger.error(f"Unknown pattern(s)")
+        logger.error("Unknown pattern(s)")
         return
     
     source_mask = labels == source_idx
@@ -337,7 +336,7 @@ def main():
     subparsers = parser.add_subparsers(dest="command", help="Command to run")
     
     # evaluate command
-    eval_parser = subparsers.add_parser("evaluate", help="Full model evaluation")
+    _eval_parser = subparsers.add_parser("evaluate", help="Full model evaluation")
     
     # edit command
     edit_parser = subparsers.add_parser("edit", help="Edit behavior")

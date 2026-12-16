@@ -1,0 +1,1118 @@
+[
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.15061500668525696,
+    "inference_us": 14.84800036996603,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/0",
+    "synthesis_ms": 2.045463,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.1521107405424118,
+    "inference_us": 14.879000373184681,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 1.335486,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.13298670947551727,
+    "inference_us": 14.878000132739544,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 6.687855,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.1244337186217308,
+    "inference_us": 14.879999682307243,
+    "schedule": "candidate_beam",
+    "subject": "train/A/0",
+    "synthesis_ms": 47.625446,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.03691364824771881,
+    "inference_us": 14.84800036996603,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/0",
+    "synthesis_ms": 18.444716,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.022895416244864464,
+    "inference_us": 14.84800036996603,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/0",
+    "synthesis_ms": 6.2989049999999995,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.23022839426994324,
+    "inference_us": 14.84800036996603,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/0",
+    "synthesis_ms": 9.807324,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.018795881420373917,
+    "inference_us": 14.84800036996603,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/0",
+    "synthesis_ms": 44.78776,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.21760843694210052,
+    "inference_us": 116.06399714946747,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/0",
+    "synthesis_ms": 2.926298,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.21834248304367065,
+    "inference_us": 116.03199690580368,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 4.199622,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.1971176117658615,
+    "inference_us": 116.03199690580368,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 25.259612999999998,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.18351981043815613,
+    "inference_us": 116.06399714946747,
+    "schedule": "candidate_beam",
+    "subject": "train/A/0",
+    "synthesis_ms": 180.897649,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.055114440619945526,
+    "inference_us": 116.03199690580368,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/0",
+    "synthesis_ms": 72.169626,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.042922139167785645,
+    "inference_us": 115.99999666213989,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/0",
+    "synthesis_ms": 27.110424,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.24865299463272095,
+    "inference_us": 116.15999788045883,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/0",
+    "synthesis_ms": 28.260621,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.023828081786632538,
+    "inference_us": 116.03199690580368,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/0",
+    "synthesis_ms": 179.154897,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.06023374944925308,
+    "inference_us": 16.736000776290894,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/0",
+    "synthesis_ms": 1.245304,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.0666946992278099,
+    "inference_us": 16.704000532627106,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 1.276044,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.10447151213884354,
+    "inference_us": 16.736000776290894,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 6.108143,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.09767963737249374,
+    "inference_us": 16.73400029540062,
+    "schedule": "candidate_beam",
+    "subject": "train/A/0",
+    "synthesis_ms": 44.467341999999995,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.07838673889636993,
+    "inference_us": 16.736000776290894,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/0",
+    "synthesis_ms": 16.861883,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.06023374944925308,
+    "inference_us": 16.704000532627106,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/0",
+    "synthesis_ms": 6.948174,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.19718286395072937,
+    "inference_us": 16.704000532627106,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/0",
+    "synthesis_ms": 8.538328,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.06141819432377815,
+    "inference_us": 16.704000532627106,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/0",
+    "synthesis_ms": 41.412898999999996,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.1110437661409378,
+    "inference_us": 16.704000532627106,
+    "schedule": "best_of_three_orders",
+    "subject": "train/A/0",
+    "synthesis_ms": 17.049101999999998,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.06023374944925308,
+    "inference_us": 16.704000532627106,
+    "schedule": "joint_ridge",
+    "subject": "train/A/0",
+    "synthesis_ms": 0.993182,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.012221206910908222,
+    "inference_us": 5.919999908655882,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/0",
+    "synthesis_ms": 2.990868,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.018179092556238174,
+    "inference_us": 5.919999908655882,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 1.641468,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.04046578332781792,
+    "inference_us": 5.919999908655882,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 8.518319,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.03167533874511719,
+    "inference_us": 5.95200015231967,
+    "schedule": "candidate_beam",
+    "subject": "train/A/0",
+    "synthesis_ms": 63.103753999999995,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.01373711321502924,
+    "inference_us": 5.95200015231967,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/0",
+    "synthesis_ms": 24.935700999999998,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.012317478656768799,
+    "inference_us": 5.919999908655882,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/0",
+    "synthesis_ms": 10.587759,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.17190021276474,
+    "inference_us": 5.919999908655882,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/0",
+    "synthesis_ms": 10.691658,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.01291259378194809,
+    "inference_us": 5.919999908655882,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/0",
+    "synthesis_ms": 60.714047,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.12591111660003662,
+    "inference_us": 32.51200169324875,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/0",
+    "synthesis_ms": 9.647611999999999,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.1294851303100586,
+    "inference_us": 32.44800120592117,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 7.056540999999999,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.12834018468856812,
+    "inference_us": 32.44800120592117,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/0",
+    "synthesis_ms": 21.559341,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.13378703594207764,
+    "inference_us": 32.48000144958496,
+    "schedule": "candidate_beam",
+    "subject": "train/A/0",
+    "synthesis_ms": 132.195569,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.07327066361904144,
+    "inference_us": 32.44800120592117,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/0",
+    "synthesis_ms": 55.032064999999996,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.05845697596669197,
+    "inference_us": 32.478999346494675,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/0",
+    "synthesis_ms": 24.349968,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.16207921504974365,
+    "inference_us": 32.48000144958496,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/0",
+    "synthesis_ms": 23.639709,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.05657434090971947,
+    "inference_us": 32.51200169324875,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/0",
+    "synthesis_ms": 130.932604,
+    "zero_delta": 0.33151131868362427
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.3483811616897583,
+    "inference_us": 14.84800036996603,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/16",
+    "synthesis_ms": 0.920982,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.35031795501708984,
+    "inference_us": 14.84800036996603,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 1.1067879999999999,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.34628427028656006,
+    "inference_us": 14.84800036996603,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 6.349596999999999,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.3455894887447357,
+    "inference_us": 14.84800036996603,
+    "schedule": "candidate_beam",
+    "subject": "train/A/16",
+    "synthesis_ms": 45.943743999999995,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.31484997272491455,
+    "inference_us": 14.84800036996603,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/16",
+    "synthesis_ms": 17.786277,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.29852375388145447,
+    "inference_us": 14.84800036996603,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/16",
+    "synthesis_ms": 6.381844999999999,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.38093405961990356,
+    "inference_us": 14.84800036996603,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/16",
+    "synthesis_ms": 8.61393,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.30240321159362793,
+    "inference_us": 14.84800036996603,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/16",
+    "synthesis_ms": 43.733939,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3535020351409912,
+    "inference_us": 116.09599739313126,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/16",
+    "synthesis_ms": 4.133283,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3530796766281128,
+    "inference_us": 116.06399714946747,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 3.047256,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.34115391969680786,
+    "inference_us": 116.09300225973129,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 24.441347,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3428141474723816,
+    "inference_us": 116.15999788045883,
+    "schedule": "candidate_beam",
+    "subject": "train/A/16",
+    "synthesis_ms": 181.32903299999998,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.30848371982574463,
+    "inference_us": 116.09599739313126,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/16",
+    "synthesis_ms": 71.556459,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3053463101387024,
+    "inference_us": 116.03199690580368,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/16",
+    "synthesis_ms": 27.940246,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.37610650062561035,
+    "inference_us": 116.03199690580368,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/16",
+    "synthesis_ms": 28.288404,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3199000656604767,
+    "inference_us": 116.06399714946747,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/16",
+    "synthesis_ms": 181.03119999999998,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3281668424606323,
+    "inference_us": 16.704000532627106,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/16",
+    "synthesis_ms": 1.161435,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3283461630344391,
+    "inference_us": 16.704000532627106,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 1.2308029999999999,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.32579708099365234,
+    "inference_us": 16.73400029540062,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 5.954942,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3234788477420807,
+    "inference_us": 16.70300029218197,
+    "schedule": "candidate_beam",
+    "subject": "train/A/16",
+    "synthesis_ms": 42.674763999999996,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3177686035633087,
+    "inference_us": 16.672000288963318,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/16",
+    "synthesis_ms": 16.533272,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3281668424606323,
+    "inference_us": 16.736000776290894,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/16",
+    "synthesis_ms": 6.8141229999999995,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3917837142944336,
+    "inference_us": 16.70300029218197,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/16",
+    "synthesis_ms": 8.235101,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3212064206600189,
+    "inference_us": 16.704000532627106,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/16",
+    "synthesis_ms": 40.676812,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3313387930393219,
+    "inference_us": 16.704000532627106,
+    "schedule": "best_of_three_orders",
+    "subject": "train/A/16",
+    "synthesis_ms": 16.545401,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.3281668424606323,
+    "inference_us": 16.73400029540062,
+    "schedule": "joint_ridge",
+    "subject": "train/A/16",
+    "synthesis_ms": 0.981949,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.3097386360168457,
+    "inference_us": 5.98399993032217,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/16",
+    "synthesis_ms": 1.4186239999999999,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.32142290472984314,
+    "inference_us": 5.888000130653381,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 1.553521,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.3063129186630249,
+    "inference_us": 5.98399993032217,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 8.334329,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.3038449287414551,
+    "inference_us": 5.919999908655882,
+    "schedule": "candidate_beam",
+    "subject": "train/A/16",
+    "synthesis_ms": 61.930845999999995,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.304306298494339,
+    "inference_us": 5.919999908655882,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/16",
+    "synthesis_ms": 24.151856,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.3156862258911133,
+    "inference_us": 5.888000130653381,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/16",
+    "synthesis_ms": 10.481781,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.3917837142944336,
+    "inference_us": 5.95200015231967,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/16",
+    "synthesis_ms": 10.521663,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.313612163066864,
+    "inference_us": 5.888000130653381,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/16",
+    "synthesis_ms": 59.820339999999995,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.3401296138763428,
+    "inference_us": 32.48000144958496,
+    "schedule": "one_shot_parallel",
+    "subject": "train/A/16",
+    "synthesis_ms": 6.6037289999999995,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.33997660875320435,
+    "inference_us": 32.48000144958496,
+    "schedule": "open_loop_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 6.769671,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.3422972857952118,
+    "inference_us": 32.44800120592117,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/A/16",
+    "synthesis_ms": 22.070370999999998,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.3408496379852295,
+    "inference_us": 32.54399821162224,
+    "schedule": "candidate_beam",
+    "subject": "train/A/16",
+    "synthesis_ms": 132.728591,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.3292497396469116,
+    "inference_us": 32.48000144958496,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/A/16",
+    "synthesis_ms": 57.161742,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.3503403067588806,
+    "inference_us": 32.48000144958496,
+    "schedule": "joint_residual_flow",
+    "subject": "train/A/16",
+    "synthesis_ms": 24.259445,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.3694024085998535,
+    "inference_us": 32.44800120592117,
+    "schedule": "subspace_fusion",
+    "subject": "train/A/16",
+    "synthesis_ms": 23.590930999999998,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.35401085019111633,
+    "inference_us": 32.51200169324875,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/A/16",
+    "synthesis_ms": 132.196751,
+    "zero_delta": 0.3917837142944336
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.18044722080230713,
+    "inference_us": 27.07199938595295,
+    "schedule": "one_shot_parallel",
+    "subject": "train/B/0",
+    "synthesis_ms": 1.033665,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.18110084533691406,
+    "inference_us": 27.03999914228916,
+    "schedule": "open_loop_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 1.6788379999999998,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.15566176176071167,
+    "inference_us": 27.03999914228916,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 9.925829,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.14815518260002136,
+    "inference_us": 27.008000761270523,
+    "schedule": "candidate_beam",
+    "subject": "train/B/0",
+    "synthesis_ms": 69.63305,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.057659298181533813,
+    "inference_us": 27.03999914228916,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/B/0",
+    "synthesis_ms": 27.248316,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.04032743722200394,
+    "inference_us": 27.008000761270523,
+    "schedule": "joint_residual_flow",
+    "subject": "train/B/0",
+    "synthesis_ms": 9.533223,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.2851562798023224,
+    "inference_us": 27.03999914228916,
+    "schedule": "subspace_fusion",
+    "subject": "train/B/0",
+    "synthesis_ms": 14.058333,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "flat_raster_slices",
+    "fit_mse": 0.02396140806376934,
+    "inference_us": 27.07199938595295,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/B/0",
+    "synthesis_ms": 67.646824,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3228992521762848,
+    "inference_us": 128.28800082206726,
+    "schedule": "one_shot_parallel",
+    "subject": "train/B/0",
+    "synthesis_ms": 5.188352999999999,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.3228873014450073,
+    "inference_us": 128.22400033473969,
+    "schedule": "open_loop_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 5.002384999999999,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.2802095413208008,
+    "inference_us": 128.2539963722229,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 30.316937,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.28641051054000854,
+    "inference_us": 128.22400033473969,
+    "schedule": "candidate_beam",
+    "subject": "train/B/0",
+    "synthesis_ms": 224.434532,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.12364131212234497,
+    "inference_us": 128.22400033473969,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/B/0",
+    "synthesis_ms": 90.471189,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.12509925663471222,
+    "inference_us": 128.22400033473969,
+    "schedule": "joint_residual_flow",
+    "subject": "train/B/0",
+    "synthesis_ms": 33.79427,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.338871568441391,
+    "inference_us": 128.25599312782288,
+    "schedule": "subspace_fusion",
+    "subject": "train/B/0",
+    "synthesis_ms": 35.315718,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "sequential_depth_blocks",
+    "fit_mse": 0.03751981258392334,
+    "inference_us": 128.2850056886673,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/B/0",
+    "synthesis_ms": 224.12130499999998,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.09869357943534851,
+    "inference_us": 29.053999111056328,
+    "schedule": "one_shot_parallel",
+    "subject": "train/B/0",
+    "synthesis_ms": 1.413989,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.10363085567951202,
+    "inference_us": 29.054999351501465,
+    "schedule": "open_loop_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 1.492216,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.1552501618862152,
+    "inference_us": 28.991999104619026,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 9.015020999999999,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.13184860348701477,
+    "inference_us": 29.120000079274178,
+    "schedule": "candidate_beam",
+    "subject": "train/B/0",
+    "synthesis_ms": 65.655543,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.12227322161197662,
+    "inference_us": 28.991999104619026,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/B/0",
+    "synthesis_ms": 25.696716,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.09869357943534851,
+    "inference_us": 28.991999104619026,
+    "schedule": "joint_residual_flow",
+    "subject": "train/B/0",
+    "synthesis_ms": 10.33326,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.22498074173927307,
+    "inference_us": 28.991999104619026,
+    "schedule": "subspace_fusion",
+    "subject": "train/B/0",
+    "synthesis_ms": 12.476094,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "parallel_width_atoms",
+    "fit_mse": 0.10230954736471176,
+    "inference_us": 29.023999348282814,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/B/0",
+    "synthesis_ms": 63.772926999999996,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.025103986263275146,
+    "inference_us": 18.303999677300453,
+    "schedule": "one_shot_parallel",
+    "subject": "train/B/0",
+    "synthesis_ms": 2.0251639999999997,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.030707092955708504,
+    "inference_us": 18.33599992096424,
+    "schedule": "open_loop_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 2.116286,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.06737665832042694,
+    "inference_us": 18.33599992096424,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 12.074694,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.05109909176826477,
+    "inference_us": 18.33599992096424,
+    "schedule": "candidate_beam",
+    "subject": "train/B/0",
+    "synthesis_ms": 87.527985,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.015419410541653633,
+    "inference_us": 18.271999433636665,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/B/0",
+    "synthesis_ms": 35.159791,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.017718013375997543,
+    "inference_us": 18.36800016462803,
+    "schedule": "joint_residual_flow",
+    "subject": "train/B/0",
+    "synthesis_ms": 15.102210999999999,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.18362155556678772,
+    "inference_us": 18.303999677300453,
+    "schedule": "subspace_fusion",
+    "subject": "train/B/0",
+    "synthesis_ms": 15.102621,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "spectral_rank_atoms",
+    "fit_mse": 0.014940707013010979,
+    "inference_us": 18.33599992096424,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/B/0",
+    "synthesis_ms": 85.769303,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.1499881148338318,
+    "inference_us": 45.05600035190582,
+    "schedule": "one_shot_parallel",
+    "subject": "train/B/0",
+    "synthesis_ms": 7.418943,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.15070362389087677,
+    "inference_us": 45.08800059556961,
+    "schedule": "open_loop_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 7.303451,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.16088329255580902,
+    "inference_us": 45.08800059556961,
+    "schedule": "closed_loop_greedy_ar",
+    "subject": "train/B/0",
+    "synthesis_ms": 28.657332,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.1601525843143463,
+    "inference_us": 45.08800059556961,
+    "schedule": "candidate_beam",
+    "subject": "train/B/0",
+    "synthesis_ms": 185.29297,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.08572807908058167,
+    "inference_us": 45.024000108242035,
+    "schedule": "cyclic_backfitting",
+    "subject": "train/B/0",
+    "synthesis_ms": 75.98912399999999,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.07286521047353745,
+    "inference_us": 45.08600011467934,
+    "schedule": "joint_residual_flow",
+    "subject": "train/B/0",
+    "synthesis_ms": 32.623518,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.2110748589038849,
+    "inference_us": 45.05600035190582,
+    "schedule": "subspace_fusion",
+    "subject": "train/B/0",
+    "synthesis_ms": 32.561614999999996,
+    "zero_delta": 0.41790398955345154
+  },
+  {
+    "chunking": "anchor_subspace_experts",
+    "fit_mse": 0.06356210261583328,
+    "inference_us": 45.05600035190582,
+    "schedule": "greedy_sixty_proposals",
+    "subject": "train/B/0",
+    "synthesis_ms": 182.070053,
+    "zero_delta": 0.41790398955345154
+  }
+]

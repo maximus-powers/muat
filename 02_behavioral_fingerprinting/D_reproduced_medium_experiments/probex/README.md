@@ -45,7 +45,7 @@ For subject accuracy (Task 1), Ridge fits 40 coefficients and an intercept
 to sorted summaries of the raw statistics. Sorting makes this prediction
 invariant to Concept-Permuted by construction. On DINO → ResNet FP32, the
 strong ranking (Spearman ρ = +0.9024) coexists with poor calibration
-(R² = −1.1821), consistent with a mean offset between trees.
+(R² = -1.1821), consistent with a mean offset between trees.
 
 ### Validation and layer transfer
 
@@ -135,7 +135,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.4934 | 0.4855 | 0.5183 | 100 | -0.2776 | -0.0343 | 0.0621 | -0.0282 |
 | Concept-Permuted | 0.4925 | 0.4866 | 0.5158 | 100 | 0.9394 | 0.9022 | 0.0136 | 0.7450 |
 | Noise-Concept-Stats | 0.5011 | 0.5017 | 0.5266 | 100 | 0.7917 | 0.7202 | 0.0266 | 0.5436 |
-| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | — | 0.0547 | — |
+| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | - | 0.0547 | - |
 
 #### DINO FP32
 
@@ -152,7 +152,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5081 | 0.5006 | 0.5224 | 100 | -0.0461 | -0.1086 | 0.1870 | -0.0681 |
 | Concept-Permuted | 0.5009 | 0.5006 | 0.5240 | 100 | 0.9933 | 0.9283 | 0.0145 | 0.7849 |
 | Noise-Concept-Stats | 0.4963 | 0.5009 | 0.5249 | 100 | 0.6883 | 0.5089 | 0.1114 | 0.3454 |
-| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | — | 0.1856 | — |
+| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | - | 0.1856 | - |
 
 #### ResNet → DINO FP32
 
@@ -169,7 +169,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5053 | 0.5009 | 0.5254 | 100 | -2.2015 | 0.1253 | 0.3444 | 0.0795 |
 | Concept-Permuted | 0.5000 | 0.4973 | 0.5233 | 100 | 0.4319 | 0.8247 | 0.1691 | 0.6525 |
 | Noise-Concept-Stats | 0.5028 | 0.5032 | 0.5240 | 100 | 0.0217 | 0.4259 | 0.2233 | 0.2682 |
-| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | — | 0.1730 | — |
+| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | - | 0.1730 | - |
 
 #### DINO → ResNet FP32
 
@@ -186,7 +186,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5003 | 0.4970 | 0.5246 | 100 | -0.1520 | -0.0211 | 0.0615 | -0.0073 |
 | Concept-Permuted | 0.4973 | 0.4891 | 0.5174 | 100 | -1.1821 | 0.9024 | 0.0613 | 0.7507 |
 | Noise-Concept-Stats | 0.4956 | 0.4926 | 0.5226 | 100 | -56.5692 | 0.2683 | 0.5401 | 0.1896 |
-| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | — | 0.0720 | — |
+| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | - | 0.0720 | - |
 
 <details>
 <summary>BF16 results for both trees and transfer directions</summary>
@@ -206,7 +206,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.4915 | 0.4839 | 0.5175 | 100 | -0.2842 | -0.0411 | 0.0623 | -0.0282 |
 | Concept-Permuted | 0.4936 | 0.4884 | 0.5164 | 100 | 0.9395 | 0.9053 | 0.0138 | 0.7481 |
 | Noise-Concept-Stats | 0.4990 | 0.5034 | 0.5290 | 100 | 0.7914 | 0.7191 | 0.0266 | 0.5423 |
-| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | — | 0.0547 | — |
+| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | - | 0.0547 | - |
 
 #### DINO BF16
 
@@ -223,7 +223,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5080 | 0.5005 | 0.5222 | 100 | -0.0461 | -0.1075 | 0.1870 | -0.0681 |
 | Concept-Permuted | 0.5009 | 0.5006 | 0.5241 | 100 | 0.9933 | 0.9283 | 0.0145 | 0.7849 |
 | Noise-Concept-Stats | 0.4965 | 0.5010 | 0.5250 | 100 | 0.6881 | 0.5094 | 0.1114 | 0.3461 |
-| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | — | 0.1856 | — |
+| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | - | 0.1856 | - |
 
 #### ResNet → DINO BF16
 
@@ -240,7 +240,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5045 | 0.5010 | 0.5253 | 100 | -2.2016 | 0.1253 | 0.3444 | 0.0795 |
 | Concept-Permuted | 0.5000 | 0.4973 | 0.5232 | 100 | 0.4319 | 0.8247 | 0.1691 | 0.6525 |
 | Noise-Concept-Stats | 0.5033 | 0.5032 | 0.5237 | 100 | 0.0217 | 0.4299 | 0.2233 | 0.2707 |
-| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | — | 0.1730 | — |
+| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | - | 0.1730 | - |
 
 #### DINO → ResNet BF16
 
@@ -257,7 +257,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.4970 | 0.4947 | 0.5226 | 100 | -0.1512 | -0.0153 | 0.0615 | -0.0022 |
 | Concept-Permuted | 0.4968 | 0.4919 | 0.5177 | 100 | -1.1926 | 0.9011 | 0.0618 | 0.7494 |
 | Noise-Concept-Stats | 0.4950 | 0.4936 | 0.5227 | 100 | -55.9929 | 0.2720 | 0.5377 | 0.1947 |
-| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | — | 0.0720 | — |
+| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | - | 0.0720 | - |
 
 </details>
 
@@ -279,7 +279,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.4861 | 0.4853 | 0.5164 | 100 | -0.2249 | 0.0455 | 0.0615 | 0.0263 |
 | Concept-Permuted | 0.4941 | 0.4891 | 0.5211 | 100 | 0.9327 | 0.9061 | 0.0145 | 0.7513 |
 | Noise-Concept-Stats | 0.5063 | 0.5080 | 0.5293 | 100 | 0.7973 | 0.7305 | 0.0269 | 0.5594 |
-| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | — | 0.0547 | — |
+| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | - | 0.0547 | - |
 
 #### DINO INT8
 
@@ -296,7 +296,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5071 | 0.5006 | 0.5230 | 100 | -0.0461 | -0.1061 | 0.1870 | -0.0681 |
 | Concept-Permuted | 0.5005 | 0.5007 | 0.5244 | 100 | 0.9933 | 0.9279 | 0.0145 | 0.7855 |
 | Noise-Concept-Stats | 0.4981 | 0.5010 | 0.5247 | 100 | 0.6880 | 0.5053 | 0.1114 | 0.3435 |
-| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | — | 0.1856 | — |
+| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | - | 0.1856 | - |
 
 #### ResNet → DINO INT8
 
@@ -313,7 +313,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5043 | 0.5010 | 0.5256 | 100 | -2.1996 | 0.1252 | 0.3443 | 0.0795 |
 | Concept-Permuted | 0.5003 | 0.4973 | 0.5231 | 100 | 0.4319 | 0.8235 | 0.1691 | 0.6513 |
 | Noise-Concept-Stats | 0.5016 | 0.5032 | 0.5242 | 100 | 0.0216 | 0.4318 | 0.2233 | 0.2713 |
-| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | — | 0.1730 | — |
+| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | - | 0.1730 | - |
 
 #### DINO → ResNet INT8
 
@@ -330,7 +330,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5040 | 0.5025 | 0.5285 | 100 | -0.1572 | -0.0386 | 0.0618 | -0.0098 |
 | Concept-Permuted | 0.4951 | 0.4919 | 0.5205 | 100 | -1.4703 | 0.8922 | 0.0674 | 0.7348 |
 | Noise-Concept-Stats | 0.4998 | 0.5019 | 0.5298 | 100 | -55.1533 | 0.2466 | 0.5337 | 0.1757 |
-| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | — | 0.0720 | — |
+| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | - | 0.0720 | - |
 
 </details>
 
@@ -352,7 +352,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5105 | 0.5113 | 0.5297 | 100 | -4.9438 | -0.1973 | 0.1608 | -0.1472 |
 | Concept-Permuted | 0.5039 | 0.5035 | 0.5248 | 100 | -2.9344 | 0.6970 | 0.1358 | 0.5196 |
 | Noise-Concept-Stats | 0.5075 | 0.5050 | 0.5270 | 100 | -0.0189 | 0.6584 | 0.0585 | 0.4930 |
-| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | — | 0.0547 | — |
+| Train-Mean | 0.4953 | 0.5000 | 0.5000 | 100 | -0.0509 | - | 0.0547 | - |
 
 #### DINO NF4
 
@@ -369,7 +369,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5054 | 0.5035 | 0.5239 | 100 | -0.0462 | -0.1118 | 0.1869 | -0.0649 |
 | Concept-Permuted | 0.5023 | 0.5013 | 0.5232 | 100 | 0.9932 | 0.9275 | 0.0148 | 0.7817 |
 | Noise-Concept-Stats | 0.4980 | 0.5037 | 0.5274 | 100 | 0.6767 | 0.5003 | 0.1144 | 0.3391 |
-| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | — | 0.1856 | — |
+| Train-Mean | 0.4978 | 0.5000 | 0.5000 | 100 | -0.0350 | - | 0.1856 | - |
 
 #### ResNet → DINO NF4
 
@@ -386,7 +386,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5030 | 0.5003 | 0.5258 | 100 | -2.1328 | 0.1295 | 0.3397 | 0.0820 |
 | Concept-Permuted | 0.5009 | 0.4979 | 0.5246 | 100 | 0.4360 | 0.8269 | 0.1682 | 0.6519 |
 | Noise-Concept-Stats | 0.5036 | 0.5021 | 0.5233 | 100 | 0.0317 | 0.4559 | 0.2214 | 0.2865 |
-| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | — | 0.1730 | — |
+| Train-Mean | 0.5023 | 0.5000 | 0.5000 | 100 | -0.0910 | - | 0.1730 | - |
 
 #### DINO → ResNet NF4
 
@@ -403,7 +403,7 @@ decimal places with decimal ties rounded half up.
 | Concept-Shuffled | 0.5026 | 0.5078 | 0.5302 | 100 | -0.1972 | 0.2962 | 0.0655 | 0.1833 |
 | Concept-Permuted | 0.5015 | 0.5028 | 0.5250 | 100 | -43.0590 | 0.6069 | 0.4767 | 0.4436 |
 | Noise-Concept-Stats | 0.4934 | 0.4930 | 0.5185 | 100 | -53.8712 | 0.1947 | 0.5139 | 0.1485 |
-| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | — | 0.0720 | — |
+| Train-Mean | 0.4988 | 0.5000 | 0.5000 | 100 | -0.3563 | - | 0.0720 | - |
 
 </details>
 
@@ -448,7 +448,7 @@ checkpoints. The confirmatory evaluation uses fresh test subjects.
 ### Tasks and comparisons
 
 - **Task 1** predicts a subject's test accuracy. For DINO → ResNet,
-  Concept-Probes has **R² = −3.3415, Spearman ρ = +0.9104** and MAE = 0.0772.
+  Concept-Probes has **R² = -3.3415, Spearman ρ = +0.9104** and MAE = 0.0772.
   Ranking largely survives a cross-tree offset in accuracy levels. Ridge uses
   40 order-free summaries sorted across concepts. Task 1 is invariant to
   Concept-Permuted by construction, so its R² cannot establish a causal
@@ -466,7 +466,7 @@ checkpoints. The confirmatory evaluation uses fresh test subjects.
   [pinned CLI defaults](train_discriminative_probex.py#L161-L164), including
   `rep_dim = 512`. Transfer rows apply the source fit without retraining.
 
-## 0.2.0 — Concept-Probes
+## 0.2.0 - Concept-Probes
 
 This is an end-to-end method comparison. Concept-Probes uses a shared,
 permutation-equivariant per-concept MLP with **9,098 classifier parameters**
@@ -495,7 +495,7 @@ noise. Concept-Hybrid blends the concept and DSProbe predictions on validation.
 
 | Method | Category accuracy | Macro ROC-AUC | mAP | Eligible classes | R² | Spearman ρ | MAE | Kendall τ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full-zoo reference | 0.8420 | — | — | — | — | — | — | — |
+| Full-zoo reference | 0.8420 | - | - | - | - | - | - | - |
 | Upstream Code on Paired 160-Model Slice | 0.6345 | 0.6850 | 0.6983 | 100 | 0.1553 | 0.7316 | 0.0353 | 0.5581 |
 | Concept-Probes | 0.8590 | 0.9331 | 0.9270 | 100 | 0.9448 | 0.9469 | 0.0105 | 0.8146 |
 | DSProbe | 0.6398 | 0.6844 | 0.6890 | 100 | 0.2562 | 0.7310 | 0.0288 | 0.5760 |
@@ -512,13 +512,13 @@ noise. Concept-Hybrid blends the concept and DSProbe predictions on validation.
 | Concept-Shuffled | 0.5165 | 0.5096 | 0.5556 | 100 | -0.2804 | -0.0754 | 0.0507 | -0.0475 |
 | Concept-Permuted | 0.5075 | 0.4951 | 0.5366 | 100 | 0.9448 | 0.9469 | 0.0105 | 0.8146 |
 | Noise-Concept-Stats | 0.4993 | 0.5032 | 0.5451 | 100 | 0.5881 | 0.7851 | 0.0264 | 0.6017 |
-| Train-Mean | 0.5000 | 0.5000 | 0.5000 | 100 | -0.0400 | — | 0.0491 | — |
+| Train-Mean | 0.5000 | 0.5000 | 0.5000 | 100 | -0.0400 | - | 0.0491 | - |
 
 ### DINO ViT-B
 
 | Method | Category accuracy | Macro ROC-AUC | mAP | Eligible classes | R² | Spearman ρ | MAE | Kendall τ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full-zoo reference | 0.7050 | — | — | — | — | — | — | — |
+| Full-zoo reference | 0.7050 | - | - | - | - | - | - | - |
 | Upstream Code on Paired 160-Model Slice | 0.5878 | 0.6162 | 0.6273 | 100 | 0.2283 | 0.7947 | 0.0731 | 0.6213 |
 | Concept-Probes | 0.8870 | 0.9635 | 0.9603 | 100 | 0.9894 | 0.9120 | 0.0153 | 0.7445 |
 | DSProbe | 0.5785 | 0.6100 | 0.6297 | 100 | 0.5990 | 0.7907 | 0.0582 | 0.6290 |
@@ -535,7 +535,7 @@ noise. Concept-Hybrid blends the concept and DSProbe predictions on validation.
 | Concept-Shuffled | 0.5083 | 0.5085 | 0.5431 | 100 | 0.0054 | 0.0332 | 0.1361 | 0.0205 |
 | Concept-Permuted | 0.4960 | 0.5007 | 0.5409 | 100 | 0.9894 | 0.9120 | 0.0153 | 0.7445 |
 | Noise-Concept-Stats | 0.4940 | 0.4958 | 0.5332 | 100 | 0.5691 | 0.2411 | 0.0968 | 0.1463 |
-| Train-Mean | 0.5060 | 0.5000 | 0.5000 | 100 | -0.0031 | — | 0.1354 | — |
+| Train-Mean | 0.5060 | 0.5000 | 0.5000 | 100 | -0.0031 | - | 0.1354 | - |
 
 ### Zero-Shot ResNet → DINO
 
@@ -557,7 +557,7 @@ noise. Concept-Hybrid blends the concept and DSProbe predictions on validation.
 | Concept-Shuffled | 0.5058 | 0.5060 | 0.5421 | 100 | -3.2825 | -0.0400 | 0.3285 | -0.0308 |
 | Concept-Permuted | 0.4970 | 0.5013 | 0.5430 | 100 | 0.2777 | 0.7674 | 0.1524 | 0.5982 |
 | Noise-Concept-Stats | 0.4988 | 0.5043 | 0.5473 | 100 | -0.3090 | 0.1968 | 0.2057 | 0.1232 |
-| Train-Mean | 0.5005 | 0.5000 | 0.5000 | 100 | -0.0077 | — | 0.1159 | — |
+| Train-Mean | 0.5005 | 0.5000 | 0.5000 | 100 | -0.0077 | - | 0.1159 | - |
 
 ### Zero-Shot DINO → ResNet
 
@@ -579,9 +579,9 @@ noise. Concept-Hybrid blends the concept and DSProbe predictions on validation.
 | Concept-Shuffled | 0.5090 | 0.5198 | 0.5587 | 100 | -0.2216 | -0.0968 | 0.0547 | -0.0680 |
 | Concept-Permuted | 0.5028 | 0.4965 | 0.5331 | 100 | -3.3415 | 0.9104 | 0.0772 | 0.7479 |
 | Noise-Concept-Stats | 0.5003 | 0.4887 | 0.5306 | 100 | -112.5394 | 0.3069 | 0.5513 | 0.2014 |
-| Train-Mean | 0.4930 | 0.5000 | 0.5000 | 100 | -0.5168 | — | 0.0616 | — |
+| Train-Mean | 0.4930 | 0.5000 | 0.5000 | 100 | -0.5168 | - | 0.0616 | - |
 
-## 0.1.0 — Generic noise and QR selection
+## 0.1.0 - Generic noise and QR selection
 
 The MUAT drop-in resizes sorted responses to 64 generic noise images into
 the probed weight shape. Random and training-only pivoted QR selection use
@@ -594,7 +594,7 @@ for transfer.
 
 | Method | Category accuracy | Macro ROC-AUC | mAP | Eligible classes | R² | Spearman ρ | MAE | Kendall τ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full-zoo reference | 0.8420 | — | — | — | — | — | — | — |
+| Full-zoo reference | 0.8420 | - | - | - | - | - | - | - |
 | Upstream Code on Paired 160-Model Slice | 0.6345 | 0.6850 | 0.6983 | 100 | 0.1553 | 0.7316 | 0.0353 | 0.5581 |
 | MUAT | 0.4998 | 0.5074 | 0.5478 | 100 | -0.5260 | 0.6441 | 0.0480 | 0.4734 |
 | DSProbe | 0.6398 | 0.6844 | 0.6890 | 100 | 0.2562 | 0.7310 | 0.0288 | 0.5760 |
@@ -606,13 +606,13 @@ for transfer.
 | qr-16 | 0.5010 | 0.5092 | 0.5496 | 100 | -0.8098 | 0.7013 | 0.0507 | 0.5504 |
 | qr-32 | 0.5110 | 0.5163 | 0.5519 | 100 | 0.0660 | 0.7466 | 0.0406 | 0.5581 |
 | qr-64 | 0.5038 | 0.5085 | 0.5470 | 100 | 0.1505 | 0.6758 | 0.0384 | 0.5170 |
-| Train-Mean | 0.5000 | 0.5000 | 0.5000 | 100 | -0.0400 | — | 0.0491 | — |
+| Train-Mean | 0.5000 | 0.5000 | 0.5000 | 100 | -0.0400 | - | 0.0491 | - |
 
 ### DINO ViT-B
 
 | Method | Category accuracy | Macro ROC-AUC | mAP | Eligible classes | R² | Spearman ρ | MAE | Kendall τ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Full-zoo reference | 0.7050 | — | — | — | — | — | — | — |
+| Full-zoo reference | 0.7050 | - | - | - | - | - | - | - |
 | Upstream Code on Paired 160-Model Slice | 0.5878 | 0.6162 | 0.6273 | 100 | 0.2283 | 0.7947 | 0.0731 | 0.6213 |
 | MUAT | 0.5155 | 0.5225 | 0.5556 | 100 | 0.3403 | 0.1079 | 0.1154 | 0.0539 |
 | DSProbe | 0.5785 | 0.6100 | 0.6297 | 100 | 0.5990 | 0.7907 | 0.0582 | 0.6290 |
@@ -624,7 +624,7 @@ for transfer.
 | qr-16 | 0.5145 | 0.5131 | 0.5512 | 100 | 0.3279 | 0.2807 | 0.1302 | 0.1977 |
 | qr-32 | 0.5140 | 0.5233 | 0.5590 | 100 | 0.4034 | 0.2533 | 0.1109 | 0.1797 |
 | qr-64 | 0.5085 | 0.5121 | 0.5507 | 100 | 0.4485 | 0.2997 | 0.1032 | 0.1951 |
-| Train-Mean | 0.5060 | 0.5000 | 0.5000 | 100 | -0.0031 | — | 0.1354 | — |
+| Train-Mean | 0.5060 | 0.5000 | 0.5000 | 100 | -0.0031 | - | 0.1354 | - |
 
 ### Zero-Shot ResNet → DINO
 
@@ -641,11 +641,11 @@ for transfer.
 | qr-16 | 0.4975 | 0.5044 | 0.5505 | 100 | -4.7882 | 0.1696 | 0.4432 | 0.1207 |
 | qr-32 | 0.4890 | 0.4908 | 0.5288 | 100 | -0.2004 | 0.0724 | 0.1903 | 0.0334 |
 | qr-64 | 0.4963 | 0.4949 | 0.5309 | 100 | -1.0030 | -0.0778 | 0.2713 | -0.0616 |
-| Train-Mean | 0.5005 | 0.5000 | 0.5000 | 100 | -0.0077 | — | 0.1159 | — |
+| Train-Mean | 0.5005 | 0.5000 | 0.5000 | 100 | -0.0077 | - | 0.1159 | - |
 
 ## Run provenance
 
-See the [source and commands](UPSTREAM_ORIGIN.md) and [shared driver](/03_weight_decoding/D_reproduced_medium_experiments/sane/modal_app.py).
+See the [source and commands](UPSTREAM_ORIGIN.md) and [shared driver](/04_weight_decoding/D_reproduced_medium_experiments/sane/modal_app.py).
 The pinned upstream `eliahuhorwitz/ProbeX` repository has no license file or
 README license grant. Confirm redistribution permission before publication.
 
@@ -661,13 +661,13 @@ Commit `f3456e3eda2213b6023e82c5678db5ca9dec132e` changed only the expected
 row count to 201 in the protocol. Modal app `ap-XUssmxBNdEt3Z7Cf7hwmQg`
 completed that protocol with all other settings unchanged.
 
-- Receipt — `/vol/96aefa34120d416d8a97fbffffadc2d5/probex-confirmatory.json`
-- Receipt SHA-256 — `74e290f46c942081b812326047d0117aa3f3d605e164ad37beae4efccd617312`
-- `cohort_sha256` — `cf1a9fbd8032398b2019190dbabc63f04f68a8cf0912ecebe0753cad10c8f0ae`
-- ResNet `split_sha256` — `fef6695d740111180a2bb258797a4e9e0f24e0cdd8b3edfe672cabaebcd429df`
-- DINO `split_sha256` — `cbad981fb3b2e63b6492e7f704f9d955beea9c203bc45041ba0cb5a2dece8ce6`
-- ResNet → DINO `split_sha256` — `7573628437228c6ba28d61307095d92f09c3e1d85f6273ad5f5177684b65b83e`
-- DINO → ResNet `split_sha256` — `6dedd9fb20e3ba569f3c5c69586512b11252199957a3d834378d7ea94030cb95`
+- Receipt - `/vol/96aefa34120d416d8a97fbffffadc2d5/probex-confirmatory.json`
+- Receipt SHA-256 - `74e290f46c942081b812326047d0117aa3f3d605e164ad37beae4efccd617312`
+- `cohort_sha256` - `cf1a9fbd8032398b2019190dbabc63f04f68a8cf0912ecebe0753cad10c8f0ae`
+- ResNet `split_sha256` - `fef6695d740111180a2bb258797a4e9e0f24e0cdd8b3edfe672cabaebcd429df`
+- DINO `split_sha256` - `cbad981fb3b2e63b6492e7f704f9d955beea9c203bc45041ba0cb5a2dece8ce6`
+- ResNet → DINO `split_sha256` - `7573628437228c6ba28d61307095d92f09c3e1d85f6273ad5f5177684b65b83e`
+- DINO → ResNet `split_sha256` - `6dedd9fb20e3ba569f3c5c69586512b11252199957a3d834378d7ea94030cb95`
 
 Within each tree, rank test IDs by SHA-256 of the JSON pair
 `[revision, hf_model_id]` at Model-J revision
@@ -690,10 +690,10 @@ digest. The offline comparison also covers the quarantined weights.
 
 Both receipts are named `probex-ablations.json`. All digests below are SHA-256.
 
-- **0.1.0** — `/vol/6593285eb3db44b0b5a19a40bbcc8a0f`,
+- **0.1.0** - `/vol/6593285eb3db44b0b5a19a40bbcc8a0f`,
   commit `0c0763d36668c5de8acd5221ec3cd3d975098bd1`,
   receipt `e69a9869b8751fb046974b5254246a60855d4537a3e9f99351b84b40058fd706`.
-- **0.2.0** — `/vol/44bdafa926dc409aa0d9ef873083f718`,
+- **0.2.0** - `/vol/44bdafa926dc409aa0d9ef873083f718`,
   commit `82c38d38c5d7c88a45bdfc7586ff9f81a77cbf20`,
   receipt `1aa54ce471bf2d98f3e648fdb39dc5ae9f79f4b618177eb7cd846fb5eeb8e0b2`.
   Invocation `ap-C89r871G580Z5r8kveKcPw` disconnected during `fit` before
@@ -701,10 +701,10 @@ Both receipts are named `probex-ablations.json`. All digests below are SHA-256.
 
 Split digests are shared wherever both versions ran.
 
-- ResNet — `e8a4f14ca597a1e8fdec2761b97c0f9260f684d1fe4bac92915a3f1ac64b957a`
-- DINO — `d02fc4cba2446d840358e7c3a67c727c428f99d595ad17d35b6be9d63969eee0`
-- ResNet → DINO — `db9e541c21ea4bb3e9ae99e80edc1d28f43bcd0cbd282f59b2496eace00844e6`
-- DINO → ResNet (0.2.0 only) — `0933f9fefb6c3d1484d4295f632dca3ceb24d30352e87e495391398639034cb6`
+- ResNet - `e8a4f14ca597a1e8fdec2761b97c0f9260f684d1fe4bac92915a3f1ac64b957a`
+- DINO - `d02fc4cba2446d840358e7c3a67c727c428f99d595ad17d35b6be9d63969eee0`
+- ResNet → DINO - `db9e541c21ea4bb3e9ae99e80edc1d28f43bcd0cbd282f59b2496eace00844e6`
+- DINO → ResNet (0.2.0 only) - `0933f9fefb6c3d1484d4295f632dca3ceb24d30352e87e495391398639034cb6`
 
 ---
 
@@ -714,7 +714,7 @@ Official PyTorch Implementation for the "Learning on Model Weights using Tree Ex
     🌐 <a href="https://horwitz.ai/probex" target="_blank">Project</a> | 📃 <a href="https://arxiv.org/abs/2410.13569" target="_blank">Paper</a> | 🤗 <a href="https://huggingface.co/ProbeX" target="_blank">Dataset</a> <br>
 </p>
 
-![](imgs/poster.png)
+[Upstream poster](https://github.com/eliahuhorwitz/ProbeX/blob/e0b29aa590a04a2443040a2704b7fdbfdcd06a68/imgs/poster.png)
 
 ___
 
@@ -774,7 +774,7 @@ Where `SUBSET_NAME` can be one of the following:
 - Discriminative: "SupViT", "DINO", "MAE", "ResNet"
 - Generative: "SD_1k", "SD_200"
 
-Each discriminative model is stored as a separate Hugging Face model repository. The generative models (SD_1k, SD_200) are each stored as a single Hugging Face model repository containing all LoRA weights. The download script handles both formats automatically, with built-in retry logic and resumable downloads — re-running the same command will skip already-downloaded files.
+Each discriminative model is stored as a separate Hugging Face model repository. The generative models (SD_1k, SD_200) are each stored as a single Hugging Face model repository containing all LoRA weights. The download script handles both formats automatically, with built-in retry logic and resumable downloads - re-running the same command will skip already-downloaded files.
 
 Each of the discriminative subsets is about 350GB and each generative subset is about 70GB, so we recommend starting with a single subset.
 

@@ -16,7 +16,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import yaml
-import json
 import sys
 import logging
 import numpy as np
@@ -377,11 +376,11 @@ def print_results(results: dict, all_metrics: dict, sample_data: list):
         inverted = np.array(all_metrics["binary_agreement_inverted"])
         best_agreement = np.maximum(agreements, inverted)
         
-        print(f"  Best agreement (normal or inverted):")
+        print("  Best agreement (normal or inverted):")
         print(f"    Mean:   {np.mean(best_agreement):.4f}")
         print(f"    Median: {np.median(best_agreement):.4f}")
         print(f"    Std:    {np.std(best_agreement):.4f}")
-        print(f"\n  Thresholds:")
+        print("\n  Thresholds:")
         for thresh in [0.5, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0]:
             count = np.sum(best_agreement >= thresh)
             pct = 100 * count / len(best_agreement)
@@ -545,11 +544,11 @@ def debug_single_sample(model, batch, tokenizer, config, device, sample_idx=0):
         reconstructed[i], decoder_mask[i], original_shapes[i]
     )
     
-    print(f"\n1. WEIGHT SHAPES:")
+    print("\n1. WEIGHT SHAPES:")
     for k in orig_weights.keys():
         print(f"   {k}: orig={orig_weights[k].shape}, recon={recon_weights[k].shape}")
     
-    print(f"\n2. WEIGHT VALUES (first layer weight, first 5 values):")
+    print("\n2. WEIGHT VALUES (first layer weight, first 5 values):")
     first_key = list(orig_weights.keys())[0]
     print(f"   Original:      {orig_weights[first_key].flatten()[:5].tolist()}")
     print(f"   Reconstructed: {recon_weights[first_key].flatten()[:5].tolist()}")
@@ -562,7 +561,7 @@ def debug_single_sample(model, batch, tokenizer, config, device, sample_idx=0):
     
     # Model config
     mc = model_configs[i]
-    print(f"\n4. MODEL CONFIG:")
+    print("\n4. MODEL CONFIG:")
     print(f"   vocab_size={mc.get('vocab_size')}, seq_len={mc.get('sequence_length')}, "
           f"layers={mc.get('num_layers')}, neurons={mc.get('neurons_per_layer')}")
     
@@ -600,7 +599,7 @@ def debug_single_sample(model, batch, tokenizer, config, device, sample_idx=0):
     sequence_length = mc.get("sequence_length", 5)
     test_inputs = torch.randint(0, vocab_size, (20, sequence_length)).float().to(device)
     
-    print(f"\n5. TEST INPUTS (first 3):")
+    print("\n5. TEST INPUTS (first 3):")
     for j in range(3):
         print(f"   {test_inputs[j].tolist()}")
     
@@ -609,7 +608,7 @@ def debug_single_sample(model, batch, tokenizer, config, device, sample_idx=0):
         orig_out = orig_model(test_inputs)
         recon_out = recon_model(test_inputs)
     
-    print(f"\n6. RAW OUTPUTS (first 5):")
+    print("\n6. RAW OUTPUTS (first 5):")
     print(f"   Original:      {orig_out[:5].flatten().tolist()}")
     print(f"   Reconstructed: {recon_out[:5].flatten().tolist()}")
     
@@ -617,7 +616,7 @@ def debug_single_sample(model, batch, tokenizer, config, device, sample_idx=0):
     orig_preds = (torch.sigmoid(orig_out) > 0.5).float()
     recon_preds = (torch.sigmoid(recon_out) > 0.5).float()
     
-    print(f"\n7. PREDICTIONS (first 10):")
+    print("\n7. PREDICTIONS (first 10):")
     print(f"   Original:      {orig_preds[:10].flatten().int().tolist()}")
     print(f"   Reconstructed: {recon_preds[:10].flatten().int().tolist()}")
     
@@ -627,7 +626,7 @@ def debug_single_sample(model, batch, tokenizer, config, device, sample_idx=0):
     # Class balance
     orig_class_balance = orig_preds.mean().item()
     recon_class_balance = recon_preds.mean().item()
-    print(f"\n9. CLASS BALANCE (fraction predicting class 1):")
+    print("\n9. CLASS BALANCE (fraction predicting class 1):")
     print(f"   Original:      {orig_class_balance:.4f}")
     print(f"   Reconstructed: {recon_class_balance:.4f}")
     
@@ -691,7 +690,7 @@ def main():
             # Quick check of class balance for all samples in batch
             encoder_input = batch["encoder_input"].to(device)
             decoder_target = batch["decoder_target"].to(device)
-            encoder_mask = batch["encoder_mask"].to(device)
+            _encoder_mask = batch["encoder_mask"].to(device)
             decoder_mask = batch["decoder_mask"].to(device)
             original_shapes = batch["original_shapes"]
             model_configs = batch["model_config"]

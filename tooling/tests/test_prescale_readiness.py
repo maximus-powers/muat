@@ -147,8 +147,8 @@ def test_gap_resamples_tasks_and_loeo_requires_own_flip() -> None:
         weight_bottleneck_gap,
     )
 
-    result = weight_bottleneck_gap([2, 4, 6], [1, 3, 5])
-    assert result.mean == 1 and result.ci95 == (1, 1)
+    gap = weight_bottleneck_gap([2, 4, 6], [1, 3, 5])
+    assert gap.mean == 1 and gap.ci95 == (1, 1)
     result = loeo([0, 0, 1], [1, 1, 1], [[0, 1, 1], [0, 1, 1], [1, 1, 0]], [1, 1, 1])
     assert result.attributed == (True, False, False)
     assert result.flip_count == 2 and result.attributed_count == 1
@@ -168,6 +168,7 @@ def test_projection_uses_both_limits() -> None:
 
 
 def test_scorecard_reproducible_and_data_driven() -> None:
+    from tooling.prescale_readiness.paths import study_path
     from tooling.prescale_readiness.scorecard import assess, markdown, wave0
 
     card = wave0(ROOT)
@@ -178,7 +179,7 @@ def test_scorecard_reproducible_and_data_driven() -> None:
     prefix = ROOT / "tooling/prescale_readiness/wave0_retrospective_scorecard"
     assert json.loads(prefix.with_suffix(".json").read_text()) == card
     assert prefix.with_suffix(".md").read_text() == markdown(card)
-    b1, a1 = [json.loads((ROOT / p).read_bytes()) for p in card["inputs"]]
+    b1, a1 = [json.loads((ROOT / study_path(p)).read_bytes()) for p in card["inputs"]]
     b1["full"]["cv"].update(grouped_r2=[1] * 6, p=0.001)
     a1["methods"]["SANE-ChunkParallel"]["metrics"]["residual_unseen"]["kl"] = 0
     assert [r["status"] for r in assess(b1, a1)] == ["PASS", "BLOCK", "PASS"]
@@ -203,7 +204,7 @@ def test_train_fold_scaling_matches_half_shrinkage() -> None:
 
 
 def test_cli_accepts_resource_receipts(capsys: pytest.CaptureFixture[str]) -> None:
-    from tooling.prescale_readiness.__main__ import main
+    from tooling.prescale_readiness.cli import main
 
     request = {
         "receipts": [
@@ -219,7 +220,7 @@ def test_cli_accepts_resource_receipts(capsys: pytest.CaptureFixture[str]) -> No
 
 
 def test_cli_collision_round_trip(capsys: pytest.CaptureFixture[str]) -> None:
-    from tooling.prescale_readiness.__main__ import main
+    from tooling.prescale_readiness.cli import main
 
     main(["separation", '{"delta":[[0,1],[1,0]],"panel":[[0,0],[0,0]],"eps":0}'])
     report = json.loads(capsys.readouterr().out)

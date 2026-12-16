@@ -9,7 +9,7 @@ import json
 import torch
 from torch import Tensor
 from torch.utils.data import Dataset, DataLoader
-from typing import Dict, List, Tuple, Any, Optional
+from typing import Dict, Tuple, Optional
 from datasets import load_dataset as hf_load_dataset
 
 
@@ -67,7 +67,7 @@ class MUATDataset(Dataset):
         
         # Extract weights from data (format: weights_data['weights'])
         state_dict = weights_data['weights']
-        model_config = weights_data['config']
+        _model_config = weights_data['config']
         
         # Get neuron activations
         neuron_activations = signature_data['neuron_activations']

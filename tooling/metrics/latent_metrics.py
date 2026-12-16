@@ -10,11 +10,10 @@ Computes:
 
 import logging
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from sklearn.metrics import silhouette_score, adjusted_rand_score
 from sklearn.cluster import KMeans
 from sklearn.linear_model import LogisticRegression

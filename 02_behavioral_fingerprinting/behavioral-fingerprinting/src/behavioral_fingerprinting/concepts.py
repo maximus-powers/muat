@@ -17,6 +17,7 @@ FEATURE_NAMES = (
 N_RAW = len(FEATURE_NAMES)
 SUMMARY_NAMES = ("top_half_mean", "bottom_half_mean", "half_gap", "mean", "std")
 
+
 def _entropy_gap(p: torch.Tensor, log_k: float) -> torch.Tensor:
     return log_k + (p * p.clamp_min(1e-12).log()).sum(dim=-1)
 

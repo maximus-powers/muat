@@ -17,21 +17,17 @@ import sys
 import json
 import datetime
 from pathlib import Path
-from dataclasses import dataclass, asdict
-from typing import Dict, List, Tuple, Optional
+from dataclasses import dataclass
+from typing import Dict
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import OneCycleLR
 from torch.utils.data import Dataset, DataLoader
-from torch.utils.tensorboard.writer import SummaryWriter
 from datasets import load_dataset as hf_load_dataset
 
 import numpy as np
-from sklearn.metrics import classification_report
-from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 

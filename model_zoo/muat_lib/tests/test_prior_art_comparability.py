@@ -2,16 +2,11 @@
 from __future__ import annotations
 
 import io
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from milestones.scripts.modal_muat_ablation_lane import (
     verify_ablation_lane_ast_and_volume_hygiene,
@@ -37,6 +32,9 @@ from model_zoo.muat_lib.harness.report_gen import (
     verify_markdown_repo_hygiene,
     verify_markdown_table_against_json,
 )
+
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_prior_inc_1_tokenize_detokenize_all_chunks_and_layouts() -> None:

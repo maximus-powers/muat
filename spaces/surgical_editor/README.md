@@ -8,7 +8,7 @@ app_file: app.py
 
 This local viewer bundles the validated measured summary
 [`yoneda_edit_summary.json`](yoneda_edit_summary.json) (`55,764` bytes,
-SHA-256 `ee1680b7c10576a16eeefe67ff9fee11c1a35740c15c6f88bf6aa3ef119bb5bb`) from the [3,000-edit sequential GPT-2 XL study](../../04_weight_editing/D_reproduced_medium_experiments/alphaedit/muat/README.md).
+SHA-256 `ee1680b7c10576a16eeefe67ff9fee11c1a35740c15c6f88bf6aa3ef119bb5bb`) from the [3,000-edit sequential GPT-2 XL study](../../04_weight_decoding/D_reproduced_medium_experiments/alphaedit/muat/README.md).
 If `yoneda_edit_summary.json` is absent, `app.py` falls back to the clearly
 bannered [`sample_edit_data.json`](sample_edit_data.json); invalid measured
 files fail closed. Partial receipts show only observed checkpoints

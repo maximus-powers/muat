@@ -18,7 +18,7 @@ import sys
 import webbrowser
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 import torch
 import torch.nn.functional as F
@@ -240,7 +240,7 @@ def evaluate_pattern_behaviors(
     
     # Get unique patterns in the dataset
     unique_labels = torch.unique(labels).tolist()
-    patterns_in_data = [IDX_TO_PATTERN[l] for l in unique_labels if l in IDX_TO_PATTERN]
+    patterns_in_data = [IDX_TO_PATTERN[label] for label in unique_labels if label in IDX_TO_PATTERN]
     
     for pattern in patterns_in_data:
         pattern_idx = PATTERN_TO_IDX.get(pattern)
@@ -589,8 +589,8 @@ def load_data(
     
     # Count per pattern
     label_counts = {}
-    for l in deduped["labels"].tolist():
-        p = IDX_TO_PATTERN[int(l)]
+    for label in deduped["labels"].tolist():
+        p = IDX_TO_PATTERN[int(label)]
         label_counts[p] = label_counts.get(p, 0) + 1
     logger.info(f"Pattern distribution: {label_counts}")
     logger.info(f"Deduplication summary: {deduped['deduplication']}")

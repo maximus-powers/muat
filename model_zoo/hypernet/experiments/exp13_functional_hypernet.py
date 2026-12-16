@@ -20,11 +20,8 @@ import json
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import numpy as np
 from pathlib import Path
-from dataclasses import dataclass
-from typing import Dict, List, Tuple, Optional
-from collections import defaultdict
+from typing import Dict, Tuple
 from torch.utils.data import DataLoader, TensorDataset
 from datasets import load_dataset as hf_load_dataset
 from tqdm import tqdm
@@ -421,7 +418,7 @@ def load_dataset_with_weights():
             all_labels.append(PATTERN_TO_IDX[pattern])
             all_configs.append(config)
             
-        except Exception as e:
+        except Exception:
             continue
     
     print(f"Loaded {len(all_weights)} samples")
@@ -616,7 +613,7 @@ def test_behavior_editing(
     w_mean, w_std = norm_stats['w_mean'], norm_stats['w_std']
     s_mean, s_std = norm_stats['s_mean'], norm_stats['s_std']
     
-    weights = data['weights']
+    _weights = data['weights']
     signatures = data['signatures']
     labels = data['labels']
     

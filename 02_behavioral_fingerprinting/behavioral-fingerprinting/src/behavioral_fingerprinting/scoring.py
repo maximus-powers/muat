@@ -23,21 +23,21 @@ def score_sequences(
             full = tokenizer.encode(probe.prompt + text, add_special_tokens=False)
             if tokenizer.bos_token_id is not None:
                 full = [tokenizer.bos_token_id, *full]
-            if full[:len(prefix)] != prefix or len(full) <= len(prefix):
+            if full[: len(prefix)] != prefix or len(full) <= len(prefix):
                 raise ValueError("Unstable continuation boundary")
             rows.append((full, len(prefix), max(1, len(text.encode("utf-8")))))
     losses = []
     with torch.inference_mode():
         for start in range(0, len(rows), batch_size):
-            batch = rows[start:start + batch_size]
+            batch = rows[start : start + batch_size]
             width = max(len(row[0]) for row in batch)
             ids = torch.zeros((len(batch), width), dtype=torch.long)
             mask = torch.zeros_like(ids)
             labels = torch.full_like(ids, -100)
             for j, (seq, context, _) in enumerate(batch):
-                ids[j, :len(seq)] = torch.tensor(seq)
-                mask[j, :len(seq)] = 1
-                labels[j, context:len(seq)] = ids[j, context:len(seq)]
+                ids[j, : len(seq)] = torch.tensor(seq)
+                mask[j, : len(seq)] = 1
+                labels[j, context : len(seq)] = ids[j, context : len(seq)]
             logits = model(
                 ids.to(model.device),
                 attention_mask=mask.to(model.device),
@@ -72,16 +72,23 @@ def main() -> None:
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    tokenizer_factory: Any = AutoTokenizer
+    model_factory: Any = AutoModelForCausalLM
+
     parser = argparse.ArgumentParser()
     parser.add_argument("repo")
     parser.add_argument("--output", type=Path, default=Path("response.json"))
     args = parser.parse_args()
-    tokenizer = AutoTokenizer.from_pretrained(
+    tokenizer = tokenizer_factory.from_pretrained(
         args.repo, trust_remote_code=False, token=False
     )
-    model = AutoModelForCausalLM.from_pretrained(
-        args.repo, trust_remote_code=False, use_safetensors=True,
-        token=False, device_map="auto", torch_dtype="auto",
+    model = model_factory.from_pretrained(
+        args.repo,
+        trust_remote_code=False,
+        use_safetensors=True,
+        token=False,
+        device_map="auto",
+        torch_dtype="auto",
     ).eval()
     result = probe_response(model, tokenizer)
     args.output.write_text(json.dumps(result, allow_nan=False))

@@ -33,8 +33,8 @@ import time
 import json
 import datetime
 from pathlib import Path
-from dataclasses import dataclass, field, asdict
-from typing import Dict, Optional, Tuple, List
+from dataclasses import dataclass, asdict
+from typing import Dict, Optional, Tuple
 from collections import defaultdict
 
 import torch
@@ -46,7 +46,7 @@ from torch.utils.tensorboard.writer import SummaryWriter
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from hypernet.components.encoders import WeightEncoder, BehavioralEncoder, BEHAVIORAL_INDICES
+from hypernet.components.encoders import WeightEncoder, BehavioralEncoder
 from hypernet.components.decoders import DualLatentDecoder
 from hypernet.utils.data import create_dataloaders
 from hypernet.functional_eval import (
@@ -320,7 +320,7 @@ class FunctionalLoss(nn.Module):
         for layer_idx in sorted(layer_neurons.keys()):
             neurons = sorted(layer_neurons[layer_idx], key=lambda x: x[0])
             fan_in = neurons[0][2]
-            num_neurons = len(neurons)
+            _num_neurons = len(neurons)
             
             # Extract weight matrix and biases
             W = torch.stack([n[1][:fan_in] for n in neurons])  # [num_neurons, fan_in]
@@ -366,7 +366,7 @@ def compute_alignment_loss(
         z_behavior_for_align = z_behavior
     
     # Compute cosine similarity
-    mask_expanded = mask.unsqueeze(-1)  # [batch, num_neurons, 1]
+    _mask_expanded = mask.unsqueeze(-1)  # [batch, num_neurons, 1]
     
     # Normalize
     z_b_norm = F.normalize(z_behavior_for_align, dim=-1)
@@ -559,7 +559,7 @@ def evaluate_functional_accuracy(
     model.eval()
     
     from datasets import load_dataset as hf_load_dataset
-    hf_ds = hf_load_dataset('maximuspowers/muat-sigs-with-input-correlations', split='train')
+    _hf_ds = hf_load_dataset('maximuspowers/muat-sigs-with-input-correlations', split='train')
     
     accuracies = []
     correlations = []
@@ -608,7 +608,7 @@ def evaluate_functional_accuracy(
                 # The last layer (max_layer) is the output layer with 1 neuron
                 # num_layers for SubjectModel is the number of HIDDEN layers (not including output)
                 layer_indices = sorted(set(int(p[0].item()) for p in pos))
-                max_layer = max(layer_indices)
+                _max_layer = max(layer_indices)
                 num_hidden_layers = len(layer_indices) - 1  # Exclude output layer
                 
                 neurons_per_layer = int((pos[:, 0] == 0).sum().item())
@@ -642,7 +642,7 @@ def evaluate_functional_accuracy(
                 correlations.append(correlation)
                 total_models += 1
                 
-            except Exception as e:
+            except Exception:
                 continue
         
         if total_models >= n_samples:
@@ -754,7 +754,7 @@ def run_experiment(
     
     # Training loop
     best_val_cosine = 0.0
-    best_val_corr = 0.0
+    _best_val_corr = 0.0
     best_epoch = 0
     global_step = 0
     
@@ -864,7 +864,7 @@ def run_experiment(
     print("\nRunning functional evaluation...")
     func_metrics = evaluate_functional_accuracy(model, val_loader, device, n_samples=100)
     
-    print(f"\nFUNCTIONAL METRICS:")
+    print("\nFUNCTIONAL METRICS:")
     print(f"  Balanced Accuracy: {func_metrics['balanced_accuracy']:.4f}")
     print(f"  Output Correlation: {func_metrics['output_correlation']:.4f}")
     print(f"  Collapse Rate: {func_metrics['collapse_rate']:.2%}")

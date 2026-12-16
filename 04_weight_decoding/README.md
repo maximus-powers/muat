@@ -1,0 +1,84 @@
+# Weight decoding and surgical editing
+
+Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one model or a sequence of usable prefixes `W_1,...,W_K`. A one-shot decoder writes the whole update at once. A surgical editor starts from the base model and constrains changes on protected inputs. A recurrent decoder can run each prefix before writing the next block.
+
+[Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
+
+## What the generator sees
+
+Let $z^\star$ be the requested responses on $P$, copied from one subject or composed from several. Run the first $k$ blocks on the panel. The discrepancy $\Delta y^{(k)}=z^\star-y_k(P)$ records what the receiver still misses. Its hidden states on fixed anchors $P_{\mathrm{anchor}}\subseteq P$ record how it produced those answers. The generator uses both the written weights and this behavioral feedback.
+
+$$
+W_{k+1}=\mathcal R_\phi(z^\star,\Delta y^{(k)},W_{1:k},h_k(P_{\mathrm{anchor}})),
+\qquad h_{k+1}(x)=h_k(x)+F_{W_{k+1}}(h_k(x)).
+$$
+
+During training, supervise every prefix $k=1,\ldots,K$ against reference responses on fresh unlabeled inputs $x\in X_{\mathrm{fit}}\setminus P$. Keep these responses out of the generator's conditioning inputs. At deployment the chosen prefix runs on new inputs without the subjects or generator. A smaller panel discrepancy can coexist with larger errors on unseen inputs.
+
+[The Behavioral Fingerprint, Sections 2 and 3](../05_papers/paper1_muat/main.pdf) separates observation, representation and continuous weight selection. For compact metric task families with continuous observations into a metric space and continuous targets in a real normed behavior space, the finite mixture criterion characterizes when a family of continuous receivers can reach the observation error as an infimum. It requires continuous weight choices to arbitrary uniform accuracy over every finite mixture simplex. Training a finite sequence of blocks supplies no such guarantee.
+
+## Seven controls for a refinement claim
+
+1. **Keep inputs separate.** Split probes $P$, fit queries $X_{\mathrm{fit}}$, validation and test queries $X_{\mathrm{test}}$ by identity and content. Freeze selection, stopping and scoring on validation. Score once on $X_{\mathrm{test}}\setminus P$.
+2. **Match parameter counts at every depth.** For each $K$, compare with a one-shot parallel generator that writes all $K$ blocks from the same target. Match trainable parameters, receiver size, prefix losses and training budget. Remove weight history and behavioral feedback separately.
+3. **Match search compute.** Compare candidate block beam search of width $B$ and depth $K$ with deeper greedy decoding at width one and $K'=BK$ for equal-cost proposals. Count actual FLOPs, including scoring and replay, and adjust the greedy budget if costs differ.
+4. **Gate subject competence.** Set a minimum task score on independent screening data before admitting a subject. Report exclusions by family and task. Copying a weak subject faithfully can still yield poor task performance.
+5. **Check whose behavior survived.** Report within-model row-standardized profile $R^2$ alongside raw error. Standardize each model's profile across items and flag constant rows. Swap fingerprints between competent siblings trained on the same task. On items where they disagree, measure whether predictions follow the supplied sibling.
+6. **Test the standalone Super-Subject.** Run the synthesized receiver alone against the best validation-selected single model, a compatible same-backbone merge and a logit ensemble on aligned outcomes. The ensemble serves as a practical upper benchmark because it can consult every contributor. It gives no mathematical upper bound. Report per-task regressions and inference cost.
+7. **Control for confidence.** For cross-scale secant extrapolation, tune temperature scaling of the larger model on the same validation data. Report ranking changes and calibration alongside task scores. Sharpening alone preserves the ordering.
+
+## Where to start
+
+Follow the [editable install instructions](../AGENTS.md) and import `weight_decoding` in experiments.
+
+| Location | Question |
+| --- | --- |
+| [Related work](A_related_works/README.md) | Which results transfer to this feedback rule? |
+| `B_theory/` | Under which assumptions does a residual step reduce error? |
+| `weight-decoding/` | How are blocks generated and prefixes evaluated? |
+| `C_controlled_small_experiments/` | Can one isolated mechanism explain a gain or failure? |
+| `D_reproduced_medium_experiments/` | Does one substitution improve a reproduced baseline at fixed budget? |
+| `E_empirical_large_experiments/` | Do effects persist across held-out subjects, families and scales? |
+| [Human guide](human-media/README.md) and [figure guide](human-media/visualizations/README.md) | How should a reader interpret a prefix curve or a failed transfer? |
+
+## Controlled small experiments
+
+Each study scored a frozen choice once. The [earlier small-scale results](../docs/muat_small_scale_evidence_report.md) motivate these controls.
+
+| Study | Held-out result | Scope |
+| --- | --- | --- |
+| [Planted resolution tree](C_controlled_small_experiments/planted_resolution_tree/) | Dual interaction -0.003334 MSE, paired 95% CI [-0.005840, -0.001019] | 32 teachers, one fit seed, unequal enabled capacities |
+| [Query pools](C_controlled_small_experiments/query_pool_decoupling/) | Disjoint minus reuse +0.009295 nats, interval [-0.003424, 0.022270] | Eight overlapping CIFAR-100 tasks, no clear gain at 256 probes |
+| [Specialists and depth](../03_behavioral_algebra/C_controlled_small_experiments/specialist_pareto_and_secant/) | Dual regressed on 16 of 16 domain-cohort pairs. Raw gamma 2 KL was 0.851343 versus 0.183378 for unchanged 4L | Four cohorts and four depth seeds. Orbit evidence uses probes only |
+
+From the repository root, run `python -m tooling.prescale_readiness replay --verify` to check the saved records and recompute contrasts without weights. Keep the original start receipts with the results.
+
+## Further controlled comparisons
+
+[Weight decoding 0.7.0](weight-decoding/CHANGELOG.md) adds online inducing attention and coupled low-rank solves. The [adapter](C_controlled_small_experiments/adapter_reconstruction.py) and [preservation](C_controlled_small_experiments/preserved_subspace.py) checks isolate numerical identities.
+
+- [Schedule and layout](C_controlled_small_experiments/schedule_and_chunking_matrix/) found that three cyclic sweeps beat one greedy pass by 0.0200320 MSE. Joint ridge did better still. [Co-scaling](C_controlled_small_experiments/coscaling_and_symmetry_stress_matrix/results/heldout.md) favored the validation allocation over two equal-cost controls on average. Raw weights won the combined gauge comparison.
+- [LoRA synthesis](C_controlled_small_experiments/transformer_lora_synthesis/) missed its primary comparison. [Abstention](C_controlled_small_experiments/transformer_lora_hillclimb_v2/) limited losses. [Longer probes](C_controlled_small_experiments/transformer_lora_conic_multitoken_v3/) gained on one domain. [Secant refinement](C_controlled_small_experiments/transformer_lora_secant_kl_v4/) improved probe KL with mixed answer losses. At [410M](C_controlled_small_experiments/transformer_lora_scale_gate_410m_v5/) both locked methods scored 5/256 exact.
+- [Multi-block edits](C_controlled_small_experiments/multiblock_editing_and_merging/) caused large perplexity increases. [Damping and prefix averaging](C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/) reduced collateral damage. [Subject routing](C_controlled_small_experiments/causal_subject_routing_v3/) gave no clear paraphrase gain. [Verb substitutions](C_controlled_small_experiments/relation_frame_paraphrase_v4/) lost flips. [Larger checkpoints](C_controlled_small_experiments/scale_gate_paraphrase_v5/) still scored 0/32 on both paraphrases together.
+
+## Reproduced systems
+
+[SANE](D_reproduced_medium_experiments/sane/) found different ranking effects on CIFAR-10 and CIFAR-100. [Text-to-LoRA](D_reproduced_medium_experiments/text_to_lora/) reproduced a 20-point OpenBookQA gain, but five reconstruction methods failed the transfer gate. [AlphaEdit](D_reproduced_medium_experiments/alphaedit/muat/) and its [sequential extension](E_empirical_large_experiments/sequential_edits.py) test covariance refresh. In [recurrent parameter generation](D_reproduced_medium_experiments/recurrent_parameter_generation/results/heldout.md), the behavioral diffusion objective increased KL on all eight tasks. One-step ridge performed best across three regimes.
+
+## Larger studies
+
+- [Scratch decoding](E_empirical_large_experiments/from_scratch_bakeoff/) struggled on a new residual layout. The [follow-up](E_empirical_large_experiments/from_scratch_hillclimb_v2/) reached 36.54% on new classes in familiar layouts. The [72M forecast](E_empirical_large_experiments/zero_base_probe_scaling_law/results/heldout.md) explained pooled variation but missed within-channel trends.
+- [Dense fine-tunes](E_empirical_large_experiments/llm_weight_decoding/) failed the synthesis gate. [Cross-architecture decoding](E_empirical_large_experiments/yoneda_decode/) reached 56.8375% on ten-way vision tasks. [Grafting](E_empirical_large_experiments/yoneda_graft/) retrieved familiar concepts after calibration with little evidence of transfer to unseen words.
+- [Multilayer GSVD](E_empirical_large_experiments/coupled_multilayer_gsvd_decoding/results/heldout.md) gained 17.1875 points on reused questions. [Routed blocks](E_empirical_large_experiments/routed_block_growth_and_subspace_beam/results/heldout.md) gained 4.296875 points on SmolLM2-360M while both arms remained below 25%. [Mamba transfer](E_empirical_large_experiments/cross_paradigm_ssm_transformer_and_recursion/results/heldout.md) missed both tests. One joint solve achieved lower KL than three active updates.
+
+In [Study 6](E_empirical_large_experiments/routed_block_growth_and_subspace_beam/results/heldout.md), primary contrast A compared the same nominal rank (64) on SmolLM2-360M. The routed edit used 132,496 floats and the merged head used 122,888. The separate exact storage-matched rank-69 GSVD control used 132,496 floats on SmolLM2 and 123,664 on Qwen2.5-0.5B, matching each router. Only the SmolLM2 gain retained a positive lower bound after matching.
+
+### Five-domain bridge
+
+**0 / 3 confirmatory gates passed** on [375 fresh items](E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/heldout_report.md). Each of five domains contributed two reserved families. The paired bootstrap resampled whole families within domains and reselected the strongest comparator on each draw. With seed 513071, 10,000 draws covered 243 multiplicity patterns. Each tail used 0.025/3.
+
+- **A. Routing.** The Super-Subject scored 48.80% against 46.93% for Qwen2.5-Coder-7B-Instruct (+7 answers, +1.87 pp, adjusted interval [-1.93, +3.78] pp). Math improved from 32.00% to 37.33% and clinical from 26.67% to 30.67%. Python (44.00%), SQL (81.33%) and logic (50.67%) tied. The direction agrees with [earlier routing](../03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md) (+6.40 pp) and [7B validation](E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/validation.md) (+3.47 pp). With just 10 families the interval spans zero. Only inference was label-free. Training the router used 450 labeled screen and probe items, followed by validation selection.
+- **B. Standalone receiver.** Merged SmolLM2-1.7B-Instruct scored 22.93% vs 28.80% for TinyLlama-1.1B (-5.87 pp, adjusted [-13.79, -1.89] pp). It gained one answer over unchanged SmolLM2 (22.67%, +0.26 pp using displayed rates). Calibration and general PPL ratios of 0.9995x and 1.0056x satisfied the 1.01x feasibility cap. General prose affected step selection. Technical PPL of 1.0013x was descriptive. These rank-32 linear MLP edits on a fixed cross-tokenizer backbone failed to reproduce the routed target on new families.
+- **C. Scale forecast.** Against `Qwen/Qwen2.5-7B` at `d149729398750b98c0af14eb82c78cfe92750796`, best-control minus forecast KL was -0.035187 nats (adjusted [-0.065322, -0.004647]). Stage 1 fixed damping at 0.0 and enabled 0/8 clusters. This tested abstention. The forecast equaled temperature-scaled 3B, which trailed unchanged 3B. Descriptive NLL gain was -0.053146 nats.
+
+Attempt 1 aborted at Sandbox `Volume.commit()` with 0 held-out items loaded and 0 base-7B cache entries. Attempt 2 ran in a mounted [`@app.function`](E_empirical_large_experiments/bridge_stage2_function_runner/). The [recovery receipt](E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/heldout_recovery_receipt.json) links both attempts to the outputs. The [catalog](../tooling/prescale_readiness/EXPERIMENTS.md) describes the required offline checks.

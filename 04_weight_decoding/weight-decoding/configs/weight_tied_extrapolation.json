@@ -1,0 +1,8 @@
+{
+  "claim_tier": "exploratory",
+  "base": "dual_state_default.json",
+  "operation": "weight_tied_vs_depth_indexed",
+  "depth_modes": ["weight_tied", "depth_indexed"],
+  "train_depth": 8,
+  "evaluation_depths": [4, 8, 16, 32]
+}

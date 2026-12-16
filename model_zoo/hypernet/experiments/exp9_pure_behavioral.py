@@ -22,13 +22,11 @@ CRITICAL: Z_behavior uses ONLY behavioral features:
 """
 
 import sys
-import time
 import json
 import datetime
 from pathlib import Path
 from dataclasses import dataclass, asdict
-from typing import Dict, Optional, Tuple, List
-from collections import defaultdict
+from typing import Dict, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -40,9 +38,8 @@ from torch.utils.tensorboard.writer import SummaryWriter
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from hypernet.components.encoders import WeightEncoder, ResidualMLPBlock
-from hypernet.components.decoders import SinusoidalPositionEncoder, FiLMBlock, FiLMLayer
+from hypernet.components.decoders import SinusoidalPositionEncoder, FiLMBlock
 from hypernet.utils.data import create_dataloaders
-from hypernet.functional_eval import SubjectModel, load_weights_into_model, create_test_inputs
 
 # CRITICAL: Only behavioral features, NO input_correlations
 BEHAVIORAL_INDICES = [0, 1, 2, 3, 4, 5, 6, 15, 16]  # 9 features
@@ -860,7 +857,7 @@ def test_causality(model, device: str, design: str, n_samples: int = 50) -> Dict
     effects = torch.tensor(effects)
     mean_effects = effects.mean(dim=0).tolist()
     
-    print(f"\nZ_behavior Modification Effects:")
+    print("\nZ_behavior Modification Effects:")
     print(f"{'Noise Scale':<15} {'Output Change':>15}")
     print("-" * 32)
     for scale, effect in zip(noise_scales, mean_effects):
@@ -869,7 +866,7 @@ def test_causality(model, device: str, design: str, n_samples: int = 50) -> Dict
     # Sensitivity = effect per unit noise
     sensitivity = mean_effects[3] / (noise_scales[3] + 1e-8)  # at noise=0.5
     print(f"\nSensitivity (effect @ noise=0.5): {mean_effects[3]:.4f}")
-    print(f"(Higher = Z_behavior modifications have more effect)")
+    print("(Higher = Z_behavior modifications have more effect)")
     
     return {
         'noise_scales': noise_scales,

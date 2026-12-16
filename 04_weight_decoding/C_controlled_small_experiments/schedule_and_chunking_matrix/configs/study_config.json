@@ -1,0 +1,34 @@
+{
+  "revision": "8ee4dbdccabed2c06251aa8778d342e2c83357dc",
+  "package": "0.2.0",
+  "seed": 718421,
+  "panels": {
+    "P_target": 256, "P_retention_anchor": 256,
+    "X_fit": 2048, "X_screen_and_pretrain": 2048,
+    "X_target_val": 512, "X_collateral_val": 512,
+    "X_target_test": 1024, "X_collateral_test": 1024
+  },
+  "per_regime": {"train": 32, "val": 16, "test": 16},
+  "max_screen_relative_mse": 0.65,
+  "ridge": 0.5, "lambda_drift": 2.0, "beta": 4.0,
+  "primary": {
+    "claim_tier": "confirmatory", "regime": "A", "chunking": "parallel_width_atoms",
+    "endpoint": "X_target_test MSE, cyclic_backfitting minus closed_loop_greedy_ar",
+    "sweeps": ["forward", "reverse", "forward"],
+    "controls": ["joint_ridge", "best_of_three_orders"],
+    "interval": "paired subject bootstrap within equal-weight circuit and composite strata, percentile 95%",
+    "replicates": 10000, "seed": 53071
+  },
+  "secondary": {
+    "eligible": ["sequential_depth_blocks", "parallel_width_atoms", "spectral_rank_atoms", "anchor_subspace_experts"],
+    "contrast": "cyclic minus greedy by regime and equal mean across eligible representations"
+  },
+  "promotion": {
+    "split": "val", "max_subject_collateral_mse": 0.04,
+    "max_relabel_error": 0.0001,
+    "min_relative_gain_each_regime": 0.05,
+    "axes": ["relative_mse","synthesis_ms","synthesis_flops","inference_us","drift","relabel_error"],
+    "tie_break": ["relative_mse","drift","synthesis_flops","schedule","chunking"],
+    "min_candidates": 2, "max_candidates": 3, "fallback": "no_qualifier"
+  }
+}

@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from hypernet.models import FunctionalHyperNetwork, SubjectNetwork, BehaviorEditor
 from hypernet.train import (
     load_data, test_behavior, get_test_cases,
-    ALL_PATTERNS, PATTERN_TO_IDX, IDX_TO_PATTERN,
+    PATTERN_TO_IDX, IDX_TO_PATTERN,
 )
 from hypernet.evaluation.latent_metrics import (
     compute_latent_metrics, export_latents_for_projector, LatentMetrics
@@ -551,15 +551,15 @@ def compare_dataset_provenance(checkpoint: Dict, reloaded: Dict) -> Dict:
     ]
     checkpoint_dedup = checkpoint.get("deduplication", {})
     reloaded_dedup = reloaded.get("deduplication", {})
-    for field in [
+    for key in [
         "deduplication_key",
         "before_count",
         "after_count",
         "removed_count",
         "duplicate_weight_signature_hash_count",
     ]:
-        if checkpoint_dedup.get(field) != reloaded_dedup.get(field):
-            mismatched_fields.append(f"deduplication.{field}")
+        if checkpoint_dedup.get(key) != reloaded_dedup.get(key):
+            mismatched_fields.append(f"deduplication.{key}")
     return {
         "matches": len(mismatched_fields) == 0,
         "mismatched_fields": mismatched_fields,
@@ -1882,7 +1882,7 @@ def run_evaluation(
     
     # Get patterns in test set
     unique_labels = torch.unique(test_labels).tolist()
-    patterns_in_test = [IDX_TO_PATTERN[int(l)] for l in unique_labels]
+    patterns_in_test = [IDX_TO_PATTERN[int(label)] for label in unique_labels]
     
     print(f"Test set: {len(test_weights)} samples, {len(patterns_in_test)} patterns")
     if has_saved_indices:
@@ -1968,7 +1968,7 @@ def run_evaluation(
     )
     results.editing_metrics = editing_metrics
     
-    print(f"\nThreshold 0.5:")
+    print("\nThreshold 0.5:")
     print(
         "  Overall Threshold Success Rate: "
         f"{editing_metrics.overall_success_rate_05*100:.1f}%"
@@ -1985,7 +1985,7 @@ def run_evaluation(
     )
     
     # Print success matrix
-    print(f"\nSuccess Matrix (thresholded target positive and negative outputs):")
+    print("\nSuccess Matrix (thresholded target positive and negative outputs):")
     print(f"{'':>15}", end="")
     for t in patterns_in_test[:8]:  # Truncate for display
         print(f"{t[:6]:>8}", end="")
@@ -2004,11 +2004,11 @@ def run_evaluation(
         print()
     
     # Best and worst pairs
-    print(f"\nBest pairs:")
+    print("\nBest pairs:")
     for src, tgt, rate in editing_metrics.best_pairs[:3]:
         print(f"  {src} → {tgt}: {rate*100:.0f}%")
     
-    print(f"\nWorst pairs:")
+    print("\nWorst pairs:")
     for src, tgt, rate in editing_metrics.worst_pairs[:3]:
         print(f"  {src} → {tgt}: {rate*100:.0f}%")
     
@@ -2132,15 +2132,15 @@ def run_evaluation(
     # =========================================================================
     print_header("EVALUATION COMPLETE")
     print(f"Output directory: {output_dir}")
-    print(f"\nFiles generated:")
-    print(f"  - results.json (all metrics)")
-    print(f"  - projector/latent_vectors.tsv (for TensorBoard Projector)")
-    print(f"  - projector/metadata.tsv")
-    print(f"  - editing_matrix_05.tsv")
-    print(f"  - editing_matrix_optimal.tsv")
-    print(f"  - cross_pattern_response.tsv")
+    print("\nFiles generated:")
+    print("  - results.json (all metrics)")
+    print("  - projector/latent_vectors.tsv (for TensorBoard Projector)")
+    print("  - projector/metadata.tsv")
+    print("  - editing_matrix_05.tsv")
+    print("  - editing_matrix_optimal.tsv")
+    print("  - cross_pattern_response.tsv")
     
-    print(f"\nKey Metrics:")
+    print("\nKey Metrics:")
     print(f"  Latent Separability:    {latent_metrics.linear_separability*100:.1f}%")
     print(f"  Reconstruction Accuracy: {recon_metrics.overall_behavioral_accuracy*100:.1f}%")
     print(f"  Editing Success @0.5:    {editing_metrics.overall_success_rate_05*100:.1f}%")

@@ -27,8 +27,8 @@ jobs:
           test "$GITHUB_REF_TYPE" = tag
           case "$GITHUB_REF_NAME" in
             behavioral-fingerprinting-v*) cd 02_behavioral_fingerprinting/behavioral-fingerprinting ;;
-            weight-decoding-v*) cd 03_weight_decoding/weight-decoding ;;
-            weight-editing-v*) cd 04_weight_editing/weight-editing ;;
+            behavioral-algebra-v*) cd 03_behavioral_algebra/behavioral-algebra ;;
+            weight-decoding-v*) cd 04_weight_decoding/weight-decoding ;;
             *) exit 1 ;;
           esac
           python - <<'PY'

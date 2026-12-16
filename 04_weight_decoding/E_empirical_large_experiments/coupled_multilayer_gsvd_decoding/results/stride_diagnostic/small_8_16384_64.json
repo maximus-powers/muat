@@ -1,0 +1,17 @@
+{
+  "accuracy": 0.5729166666666666,
+  "arm": "static_domain_sum",
+  "branches": 16384,
+  "family": "small",
+  "key": "small_8_16384_64",
+  "kl": 0.023722765869735513,
+  "layers": [
+    "model.layers.16.mlp.up_proj",
+    "model.layers.30.mlp.up_proj",
+    "model.layers.31.mlp.up_proj",
+    "model.layers.16.mlp.down_proj"
+  ],
+  "rank": 64,
+  "ratio": 1.0047093501108804,
+  "steps": []
+}

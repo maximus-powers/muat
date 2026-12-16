@@ -1,0 +1,24 @@
+{
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/routed_block_growth_and_subspace_beam.lock",
+  "manifest": "cbca964666e416ad270d32f747c79fc702ac78c4716117e9a6016fdbaa62e9be",
+  "plan": {
+    "A": "routed minus same-rank merged accuracy, routed anchor ratio <= 1.005",
+    "B": "greedy minus selected beam forward KL at depth 4, beam minus greedy accuracy reported alongside",
+    "alpha": 0.0125,
+    "decision": "Positive one-sided paired stratified percentile lower bound, conditional on the anchor gate for A",
+    "domains": 4,
+    "draws": 10000,
+    "items_per_domain": 64,
+    "matched_control": "Descriptive paired routed minus iso_param_fixed_backbone_gsvd accuracy at the routed K for each receiver. Survival requires a positive 1.25th percentile lower bound and both calibration ratios <= 1.005.",
+    "prose": "Frozen selected router. Report token and passage firing before step scaling and native next-token PPL ratios on all three panels. No selection on diagnostic prose.",
+    "receiver": "smol",
+    "secondary": "Deep greedy depth 16 and Qwen comparisons are descriptive",
+    "seed": 37829
+  },
+  "scorer": {
+    "README.md": "b48ace857205e190e4bb18164a328ca47d0029ed3f984882bbcdd849f932dd60",
+    "__init__.py": "28e838e532788aa31286556c6aa44bd074659f8cebf01df2f7ea825c440e78ae",
+    "evaluate_heldout.py": "a1dee4f2a1a1155f845d41bc569f190f47d079c9abd0a0b5ab999a9526ed1e79",
+    "test_stage2_preflight.py": "3eda85baaf3c32373ec3b40f2969cce7158540606f2ef88a86a4a7094aea20cd"
+  }
+}

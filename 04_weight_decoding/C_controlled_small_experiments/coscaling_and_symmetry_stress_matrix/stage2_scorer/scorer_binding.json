@@ -1,0 +1,13 @@
+{
+  "development_sums_sha256": "a37c321db7e5f24e89a736cb6087ed3bd07844153b142ab46b73fce818816e3f",
+  "lock": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/coscaling_and_symmetry_stress_matrix.lock",
+  "manifest_sha256": "664b0b75ee6b7b4e37cddc66f1d828d4cb850ea87469dc46e36a2c4dbbfa0596",
+  "runtime": {
+    "numpy": "2.5.3",
+    "python": "3.12.13",
+    "ridge_dual_sha256": "5d17f8cc75a444c61a0d86e63b0c11f0f27d6a2857c8a77112b6070f7710282f",
+    "scipy": "1.18.1",
+    "torch": "2.14.0"
+  },
+  "scorer_sha256": "ff41823483ecf35886d3b5b86dde581205ed29a4c14435ff1fbd606a35e6042e"
+}

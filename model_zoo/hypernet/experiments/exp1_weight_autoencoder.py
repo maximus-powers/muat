@@ -15,7 +15,6 @@ Success Criterion: >= 0.95 cosine similarity on validation set
 import sys
 import time
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
@@ -157,9 +156,9 @@ def run_experiment(
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     
-    print(f"=" * 60)
+    print("=" * 60)
     print("EXPERIMENT 1: Weight Autoencoder Baseline")
-    print(f"=" * 60)
+    print("=" * 60)
     print(f"Device: {device}")
     print(f"Train samples: {train_samples}, Val samples: {val_samples}")
     print(f"Latent dim: {latent_dim}, Hidden dim: {hidden_dim}")
@@ -228,7 +227,7 @@ def run_experiment(
     print("-" * 60)
     print(f"Training complete in {total_time:.1f}s")
     print()
-    print(f"RESULTS:")
+    print("RESULTS:")
     print(f"  Best validation cosine: {best_cosine:.4f} (epoch {best_epoch+1})")
     print(f"  Final validation cosine: {val_cosine:.4f}")
     print()

@@ -1,0 +1,130 @@
+{
+  "base": "d8ecc72a00580078c34d4342dfab3d80cc17fa9f",
+  "counts": {
+    "fit": 2048,
+    "heldout": 256,
+    "probe": 128,
+    "screen": 64,
+    "val": 128
+  },
+  "development_hash": "f567b05fbbaf5c086d7efe57b9f7ddc4b2a3fc10b1962bf415846854ca3a2864",
+  "edits": {
+    "combined_4096": "e0f985abd9405ba1b76e4efbca6605f9cd2c9581b85c427b355accba105ef81d",
+    "combined_65536": "ab0eaef276794ca56c271e62bede5c40e7f6d1865d96a5b3e5cbcb4cdca4bc43",
+    "four_choice_byte_nll": "7e24d9c3f6c1f136451836cd2248d0eb124b50daa02d4b7a2a2dbd1e5a194796",
+    "prefix_shared_continuation_tree": "6264c1ae23adda565e192c1a5aadd0c76a4a331d2089278aa2bcdb7a2b7b480a",
+    "shared_utf8_lexicon_clr": "573bbb48255ebca69ffeb1225647c6080a0dd71b84f7b9aabb24494a8da17760",
+    "shuffled_donor_observables": "e7ddd85465af71f6276ac7f35fcf3fce8277ec084ccdda647c3631685231d854",
+    "utf8_span_boundary_trajectory": "cb4ad7b8f074254aa0fbcb51faae104c12b9c711ba723cf2a86c6a7f2356a5d8"
+  },
+  "ids": {
+    "fit": "6b71e28b54adf839c94875959541ccbff81c25547b5f347d6902d6084e516773",
+    "heldout": "847044900d4a25094aab59e1c1b9105acdb1db3dc702eb58108537b1f5ee617c",
+    "probe": "6a86be592938a7d46fc506f7022d29a6feadda4abcfa210721e5688f9f89e342",
+    "screen": "dd541b8ce108d96c23179fcf481d08a2f49460f7053af43cad1a3ebb68078ac9",
+    "val": "ea2f484fe372b2259978bb47194bca280ef26680c20737901e2364dc6357ae27"
+  },
+  "inputs": {
+    "../../behavioral-fingerprinting/pyproject.toml": "05a93a02608d2618e3cf71cd2c4b941eb093b687618c3653b93113fa3c49e6d1",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/__init__.py": "00af9f5d06e281b86a805106c44dcfce254e189183ab3a77d25f099cb52ad974",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/capability_panel.py": "8cd4921683fb16755299df067de3a896bf7a56cc0973e1abfbb7bd106adeb643",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/concepts.py": "000d5d580e2aa5c84fcc5b1ec77fde6b92cc040e9c18caadcb038072fdb02e6d",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/descriptors.py": "0880be340a4ae114c6b7d4eeecbc0650d47e5f35b32027f378872db07a4b13ca",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/dual_channel_tokens.py": "22fdeb7f930955428f41e018fb450fc6d3d4fbf85207a4229a96048e15fdf9c9",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/multichannel_probes.py": "3fc769b90845be146631838757a922ffdfd445c034533573868d23240f189553",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/prefix_tree_probes.py": "10dd7b8fe5847cd9790ec771b0c8885b2718e49660bb5cda7451164a83c68723",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/probe_saturation.py": "8f82f5381126b4a5f18a00d372620ec287c203497d87fba2ab82123c3164ee76",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/probing_strategies.py": "d0f2fcec6e7fb5085ca659dc59885509ac5da0cd27fa5fbc5586e4db09c38fc3",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/readout_hillclimb.py": "465968a93e2d1e426abbdfbf2dfc2f1a7bdc787e45015157739d6a0d292dbe07",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/rosetta_probes.py": "607b9657f85660f1968d60cdcbb01f349982c19fdf9450e626660f4bdb3cb91d",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/scoring.py": "1c8b8a186e9e640259e85135e51bca1e82b6ed0258da0b8ffbb3a75e30166f1d",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/streaming_accumulator.py": "5e275dcbd30718c95f433a640711a0af62dfb9d84186f421ba158fdc2edf4c59",
+    "../../behavioral-fingerprinting/src/behavioral_fingerprinting/yoneda_encoder.py": "ff6fc3579b196d18f19124265a92b0e0718d618f8812ca176596d723043f35f8",
+    "README.md": "0642f26cd57491b200e450f4872b792a22d34e5895048fe2f6c90953a7053fb0",
+    "bank.py": "480d71e2f4c55d6a632962e89b9c0f0d6e7fbfb73fbbc60b1ce14cd5b9652b85",
+    "cache_models.py": "73a3e758412ce582402e49c70b057286bf7987d9f1f6f55a3dfeffb47c050e31",
+    "compile_edits.py": "a01f2442b2d3bbdb972cbe4cdd261ffc015d242b4b798605bc7ef23e8af5aa6f",
+    "components.json": "8ea3bfd6ccbc4522051cd8be96f13b8f2c0ace5a9da613fa9fa595c9539ba307",
+    "develop.py": "9a0d26c250bd2e9dad0071aea2ff63126b81e2ca7db58c07171f2764ecc14382",
+    "diagnostics.json": "f1c0c8b7401f36205f193fd23ff854a6ed8986b85da89e188d8d4865dba23dbf",
+    "diagnostics.py": "de3da14b61deeea0c54c52c7dfe5a32d577c42bd36cbce7159619a4476263e56",
+    "evaluation.py": "b98d9e146111f2090011e556aad868f4ba5af1e84511df3d2d31a8dfa5629ca6",
+    "freeze_dev.py": "3b5547c8dc9511b574c6e823edc4c034aa8bb72990885a92806d7be040872bc7",
+    "lexicon.json": "259a2583cdf8b13ec7b062070f1aef36ed61036cbcc9a29f0975092f8110d48e",
+    "pytest.ini": "79be44eda1582f4ad057b8edb0ef29455dd3d3dc353d5cdfc14b67b8144edbe2",
+    "replay_native.py": "e0b5fc33c13850103d5b81e862cbda1d402bc4bf2b79b6f59b58c21f9dad7bfd",
+    "roster.json": "a0515406895ebd392917f8a2a77e24989bb8fe29be92c2f372d73871a62787e7",
+    "runtime.py": "2de7c5f4a381e831f0a4b000b3f69979939f36c3c1ce6b9f62fed0f8081bde14",
+    "score_frozen.py": "c4eb2dff1a38392ee7a4d5469fbabd216882b167202be9df3b5f34f3abdeb25f",
+    "seal.py": "93e7dc6ee57ec76e519459c8157506f771308aad28090081baba2d50d48be668",
+    "stream.json": "e0f9312f895a7e6f95823caed5b1a8905d3ffa6be246dd6d26ad7a152c19b8a3",
+    "test_development.py": "890fa5156c2bbbf7445b2172472186e43aea94e57b68f4f9e09d3da69693ddcf",
+    "validation.json": "f3b71d968dd6143f0ba473f2f5d14f29e5acdd9525328b66c1240e3f9ae21b13"
+  },
+  "primary": {
+    "draws": 10000,
+    "interval": 0.95,
+    "left": "shared_utf8_lexicon_clr",
+    "max_ratio": 1.01,
+    "metric": "paired accuracy difference",
+    "rank": 8,
+    "right": "four_choice_byte_nll",
+    "seed": 571,
+    "strata": "domain"
+  },
+  "snapshots": {
+    "EleutherAI/pythia-410m": {
+      "config.json": "d4c11e84a59c8af4d88446bba53b718f7aef740daa070ded08fd6a9a3aca4fc6",
+      "model.safetensors": "3e09001631bb18ec8a6f4522f8e6ab26a53099e69228f9822adc91bfbe27511b",
+      "special_tokens_map.json": "6f50ab5a5a509a1c309d6171f339b196a900dc9c99ad0408ff23bb615fdae7ad",
+      "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624",
+      "tokenizer_config.json": "70e38394e494931c6f773ba41e19460dd4436526b852207367f04341b4066d3f"
+    },
+    "HuggingFaceTB/SmolLM2-1.7B": {
+      "config.json": "33397f6af8090f7290f27ce6fb1cd23a95fd0915a5c648dfd10b6002aaf7fc48",
+      "generation_config.json": "2056c988e990b0d13670f63f2f3b87b3b6d07edaf7a3416998ba27dab2d8a059",
+      "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+      "model.safetensors": "1193528982f4ac0c0b707ce36fd7dc03a0ef6f3e1a432deb886dce2e90c300c0",
+      "special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+    },
+    "HuggingFaceTB/SmolLM2-360M": {
+      "config.json": "34f7801487078de7e434e19162c497e5cc6ff397080e40e8586627cb68a5168a",
+      "generation_config.json": "2056c988e990b0d13670f63f2f3b87b3b6d07edaf7a3416998ba27dab2d8a059",
+      "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+      "model.safetensors": "7aaff6661428bed033abba9522bec81938678642cca3181fe752b6ca9e1e540f",
+      "special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+    },
+    "Qwen/Qwen2.5-Coder-1.5B": {
+      "config.json": "984abd4b3f21edb957012c7dc4352c462b08e15ffe8384b6d55990885e9dcc9a",
+      "generation_config.json": "444ea57ebf361c659d1f5c23508319b691e181d122588ea3cdd5f68d3e618b1f",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "model.safetensors": "535485b26038ac24f4e8a86e1a73ed417d8992e3192f6305b7fcc4fb92efa210",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "4a917e4772d9b246ef600e1c5d7d81e3a81ae9f3f2d10d78ccb02c86e5fb184a",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": {
+      "config.json": "7ef24df4204405995b8a3936355171b0d80f64fc3bc0ca5991158eaa5c75de50",
+      "generation_config.json": "eb2d264819d797a5ccbd6bb45430d9017d38a4e21c54ca8400851aa0a6f1e9c4",
+      "model.safetensors": "9dc1c1a8c6b29e153dea7aaf2ed6c4d242163489add0e7c14c23889745437be4",
+      "special_tokens_map.json": "6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0",
+      "tokenizer.json": "bcd04f0eadf90287bd26e1a183ac487d8a141b09b06aecb7725bbdd343640f2e",
+      "tokenizer.model": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347",
+      "tokenizer_config.json": "f514e7c3008881b6ba7e6a0cdb44c71ce47dc335920dac143ae7bc788197e53a"
+    }
+  },
+  "versions": {
+    "accelerate": "1.16.0",
+    "behavioral-fingerprinting": "0.5.0",
+    "numpy": "2.5.5",
+    "safetensors": "0.8.0",
+    "torch": "2.8.0",
+    "transformers": "4.57.3"
+  }
+}

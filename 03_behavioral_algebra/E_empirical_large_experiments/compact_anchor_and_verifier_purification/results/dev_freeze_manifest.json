@@ -1,0 +1,283 @@
+{
+  "accepted": 256,
+  "artifacts": {
+    "base.safetensors": "6a042f4a00fbc1666de9fd68c02734bf6de9bbeaa89fab7f367a0cb92b9e97c7",
+    "branches.safetensors": "d44ada3a40f19302b9a32ac001281cea745c0439d77cb5901593bbbb0c929046",
+    "budget.json": "5f6dd04c831f18b40d6acd8390b6f1dbdde4ae049eee9594bb8178cd74ed0dfd",
+    "coder.safetensors": "ca9fd1fe15372405db2227ef32e8ea5c08325f9239138efb40ba466fb8df7608",
+    "compact.safetensors": "971e1ac31ba65b9ee3ebe1a33e2b396ad0259fd61cd2f2b503756c7b44455454",
+    "instruct.safetensors": "b57e22a7b7bec608da9a30675a0742fc04c2a516763b104d983c74f8fc658660",
+    "lexicon.json": "300523e8e9c72ee0b3e41873690751c3add8d37e78a5805635c4961a4cf2593a",
+    "matched_lora_rft.safetensors": "13d3b1e05d9a7daedbf60776357332dfce74ee5f29672f88342d74c474359ce2",
+    "math.safetensors": "1424a431b0478ab89a4ddd71914552dad2121c6bef74c5374e02866359e82a17",
+    "merged_small_coder_compact_anchor_transport.safetensors": "cc2491eb889971929470e07d38981ba516c18e8484ff5b7e0342cae7f6f22bd7",
+    "merged_small_coder_negated_transport.safetensors": "4ae4946cbe942702b2b2b5ba9ca640f8367f81dda33ed5130940fbfef4d2b78d",
+    "merged_small_coder_pure_scale_delta_transport.safetensors": "4190fe5aee258210b2d2e199757066520d0dc5b3afed51851ec15f250d9b4e3d",
+    "merged_small_coder_raw_donor_copy.safetensors": "abca7a73dddf63395abe3e9f2a0c2c1f1e3498f769dff2cba66bd7115782a97a",
+    "merged_small_coder_same_scale_base_transport.safetensors": "243b9978356fccd1381fa7c015c973736d95cb87a7edbfde40adf6990c61637f",
+    "merged_small_coder_shuffled_delta.safetensors": "0556ee78edbe157d0503bdb5c8142a328b70b0d924ca58a1e6b0921949d7bf0c",
+    "merged_small_math_compact_anchor_transport.safetensors": "5b3d84728624f85decf2663ac7520d0639e323266f1ca221af869ec97150fc59",
+    "merged_small_math_negated_transport.safetensors": "479d60127ad94b2c143ff0feeef1b8ce2dc413b07bbf8efcd14e6e233fc90ac3",
+    "merged_small_math_pure_scale_delta_transport.safetensors": "4190fe5aee258210b2d2e199757066520d0dc5b3afed51851ec15f250d9b4e3d",
+    "merged_small_math_raw_donor_copy.safetensors": "5d6426f47f97cb9fc29b5a3358a22552d2f2858d5f9c9839872668afc8b2917a",
+    "merged_small_math_same_scale_base_transport.safetensors": "e296909425e5e7c8abc8279f6312d948d851ddecf6ead03e9c9fa2a0d604e302",
+    "merged_small_math_shuffled_delta.safetensors": "0d3fa673969dbb1f9c0a8e1ff3bcf6b27960e400a2c35617b690a466af8f2b1c",
+    "native.json": "7a936c9bb7f244fdc234c61311da49ddab2b8cc670f3414ec78ad182a8512abf",
+    "orbit_and_verifier_clamped_compile.safetensors": "e075fbaadd701b32597433e5f8956bb492fd156c976d769e1bead5f823a93581",
+    "pairs.json": "bcd8d8432ef8c0c49a6a6dab8b242bdfdfcc9760c8449cdf8204599ceeec0e8f",
+    "purified_coder.safetensors": "22546aaace1daa71c4ba37cf713c311c24124075e10d5a423c55c04473ba578a",
+    "purified_math.safetensors": "a3e257d448bdb2f769a0b3cb5c2a2de43fe5704227448eea8572feb8265708f2",
+    "self_verifier.safetensors": "a41389900b2485618442a99a47b2c29a64dc4baf312ef399081a41fd2506a680",
+    "small.safetensors": "f489ed54549f6e2ca017afaab0c236c23f7cc728a2f9cd1f79f7ea634931ba90",
+    "tiny.safetensors": "1fb486dae6e11f22ac5bc365d98dd61ba043ecadba9d7888507505a6432c8250",
+    "unfiltered_self_distillation.safetensors": "f433c04943cc4d9928ae13deeaa9376bd03f4add7358a10c08c1b7990745f035",
+    "validation.safetensors": "d78c6b5ac4389e294638974ff6188a279cf417f92ea6539187324e8e91e803b0"
+  },
+  "branch_checks": 1024,
+  "budget": {
+    "anchor_passages": 64,
+    "elapsed_seconds": {
+      "matched_lora_rft": 0.3707475420087576,
+      "merged_small_coder_compact_anchor_transport": 0.04356616595759988,
+      "merged_small_coder_negated_transport": 0.04032304196152836,
+      "merged_small_coder_pure_scale_delta_transport": 0.04029087501112372,
+      "merged_small_coder_raw_donor_copy": 0.04177491704467684,
+      "merged_small_coder_same_scale_base_transport": 0.04109991597943008,
+      "merged_small_coder_shuffled_delta": 0.040426291059702635,
+      "merged_small_math_compact_anchor_transport": 0.04021833301521838,
+      "merged_small_math_negated_transport": 0.04063304199371487,
+      "merged_small_math_pure_scale_delta_transport": 0.040353208081796765,
+      "merged_small_math_raw_donor_copy": 0.04026008292566985,
+      "merged_small_math_same_scale_base_transport": 0.04020562500227243,
+      "merged_small_math_shuffled_delta": 0.040882374974898994,
+      "orbit_and_verifier_clamped_compile": 0.04062995908316225,
+      "purified_coder": 0.04050766699947417,
+      "purified_math": 0.040763750090263784,
+      "self_verifier": 0.0411711250199005,
+      "unfiltered_self_distillation": 0.04060883400961757
+    },
+    "pairs": 256,
+    "pairs_sha256": "bcd8d8432ef8c0c49a6a6dab8b242bdfdfcc9760c8449cdf8204599ceeec0e8f",
+    "rank": 16,
+    "seconds_cap": 10,
+    "steps": 1,
+    "verified_methods": [
+      "orbit_and_verifier_clamped_compile",
+      "matched_lora_rft",
+      "self_verifier"
+    ]
+  },
+  "captures": {
+    "base": {
+      "device": "mps:0",
+      "free_after": 26.372364044189453,
+      "free_before": 26.380321502685547,
+      "inputs": "2651ade37d2bdf722e3bb87163896a5decc7437698896a1c6642bd565920c54c",
+      "rows": 640,
+      "sha256": "6a042f4a00fbc1666de9fd68c02734bf6de9bbeaa89fab7f367a0cb92b9e97c7"
+    },
+    "coder": {
+      "device": "mps:0",
+      "free_after": 26.425155639648438,
+      "free_before": 26.43807601928711,
+      "inputs": "e620d317f1380b1312dfbc698eab84666e97afff9277052843b9e75e69e0b1ed",
+      "rows": 640,
+      "sha256": "ca9fd1fe15372405db2227ef32e8ea5c08325f9239138efb40ba466fb8df7608"
+    },
+    "compact": {
+      "device": "mps:0",
+      "free_after": 26.438091278076172,
+      "free_before": 26.500885009765625,
+      "inputs": "a9e5ac246342e23df428e8f11295bee711b04eb82005547a88a5af3ff962f8f0",
+      "rows": 640,
+      "sha256": "971e1ac31ba65b9ee3ebe1a33e2b396ad0259fd61cd2f2b503756c7b44455454"
+    },
+    "instruct": {
+      "device": "mps:0",
+      "free_after": 26.361618041992188,
+      "free_before": 26.372360229492188,
+      "inputs": "76ee534d5d4668567279b9c9359ef64cceda6d09577546a893e4166a53e0885e",
+      "rows": 640,
+      "sha256": "b57e22a7b7bec608da9a30675a0742fc04c2a516763b104d983c74f8fc658660"
+    },
+    "math": {
+      "device": "mps:0",
+      "free_after": 26.380329132080078,
+      "free_before": 26.425148010253906,
+      "inputs": "7dcb81be6e25c58c41a26c8d269ead8221e363d2f8bfe3205a55c5761775d3fd",
+      "rows": 640,
+      "sha256": "1424a431b0478ab89a4ddd71914552dad2121c6bef74c5374e02866359e82a17"
+    },
+    "small": {
+      "device": "mps:0",
+      "free_after": 26.50079345703125,
+      "free_before": 26.558704376220703,
+      "inputs": "0df51a94f58371ebe608e02ade7ede11cac17762ab6c2bbd74c6362b6a16c152",
+      "rows": 640,
+      "sha256": "f489ed54549f6e2ca017afaab0c236c23f7cc728a2f9cd1f79f7ea634931ba90"
+    },
+    "tiny": {
+      "device": "mps:0",
+      "free_after": 26.332260131835938,
+      "free_before": 26.36157989501953,
+      "inputs": "2a1d1ddf27bcb2cc21d5e4176be316f2fcf97c6da2c7bdf9ee85bf747e2666bb",
+      "rows": 640,
+      "sha256": "1fb486dae6e11f22ac5bc365d98dd61ba043ecadba9d7888507505a6432c8250"
+    }
+  },
+  "counts": {
+    "fit_unlabeled": 64,
+    "heldout": 64,
+    "probe": 32,
+    "screen": 16,
+    "val": 48
+  },
+  "fit_pair_orbits": [
+    164,
+    212,
+    80,
+    76,
+    132,
+    136,
+    208,
+    148,
+    64,
+    100,
+    220,
+    204,
+    92,
+    8,
+    104,
+    40,
+    125,
+    209,
+    13,
+    177,
+    1,
+    113,
+    185,
+    61,
+    45,
+    105,
+    213,
+    41,
+    181,
+    9,
+    81,
+    137,
+    18,
+    222,
+    2,
+    218,
+    62,
+    78,
+    46,
+    202,
+    186,
+    118,
+    98,
+    134,
+    154,
+    70,
+    166,
+    38,
+    11,
+    143,
+    119,
+    39,
+    79,
+    107,
+    163,
+    63,
+    167,
+    91,
+    115,
+    147,
+    159,
+    151,
+    123,
+    211
+  ],
+  "heldout_access": 0,
+  "lexicon_size": 4096,
+  "packages": {
+    "behavioral-algebra": "0.2.0",
+    "huggingface-hub": "1.32.0",
+    "safetensors": "0.8.0",
+    "torch": "2.14.0",
+    "transformers": "5.17.0"
+  },
+  "pins": {
+    "base": [
+      "Qwen/Qwen2.5-1.5B",
+      "8faed761d45a263340a0528343f099c05c9a4323"
+    ],
+    "coder": [
+      "Qwen/Qwen2.5-Coder-1.5B",
+      "df3ce67c0e24480f20468b6ef2894622d69eb73b"
+    ],
+    "compact": [
+      "Qwen/Qwen2.5-0.5B",
+      "060db6499f32faf8b98477b0a26969ef7d8b9987"
+    ],
+    "instruct": [
+      "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "31b70e2e869a7173562077fd711b654946d38674"
+    ],
+    "math": [
+      "Qwen/Qwen2.5-Math-1.5B",
+      "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2"
+    ],
+    "small": [
+      "HuggingFaceTB/SmolLM2-360M",
+      "f8027fd0eaeea54caa13c31d31b9fdc459c38b49"
+    ],
+    "tiny": [
+      "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+      "59f6f375b26bde864a6ca194a9a3044570490064"
+    ]
+  },
+  "plan": {
+    "A": "Mean target accuracy difference over both donors and both receivers, compact minus same scale.",
+    "B": "Best individual mean NLL minus precision pool NLL. Also report pool accuracy minus maximum individual accuracy as secondary.",
+    "C": "Self orbit plus verifier native accuracy minus unchanged small model accuracy, conditional on anchor PPL ratio <= 1.01.",
+    "alpha": 0.008333333333333333,
+    "controls": [
+      "pure_scale_delta_transport",
+      "unfiltered_self_distillation",
+      "matched_lora_rft"
+    ],
+    "draws": 10000,
+    "readout": "Teacher-forced log probability per UTF-8 byte, four-way conditional softmax",
+    "rule": "One-sided lower percentile bound strictly above zero. Resample whole orbits paired across all methods. Reselect the best single for every replicate.",
+    "seed": 87109
+  },
+  "platform": "macOS-26.4-arm64-arm-64bit",
+  "precision": "BF16 backbone and rotary buffers, FP32 output projection",
+  "python": "3.12.13",
+  "sources": {
+    "analysis_run.py": "6277eecd917f1bbfe38ef2f038504017de9bb3c6d55450a4937b7110a26a45aa",
+    "audit_native.py": "a9b0549fd79266f34902714e4b92fde1f0009dff43f4a3fbc407fd7c56d1e2c6",
+    "capture.py": "a422b0b24f436c7b46beea369c6d80862a0dddbcdfc4902b3392210ed08ada08",
+    "contrasts.py": "c61c9576fe28324106e0975b7c31d1e2a68e06087363c486df29eacd091fab91",
+    "freeze.py": "344990a9e3c408aa0881b54aea687b059424f2cc8f3ae189d9a9b314d38a57a5",
+    "methods.py": "1b48432ae06afb6a58cdd4ea0b0421760416438a509c9a23b99c63326a0e3fdf",
+    "problems.py": "c4f5306e53c069fb549bf4a5320802e40025df0e86a1ce4a6de407a14cca79c1",
+    "pytest.ini": "07e12af78809b103a9e003b9bf24f9718928fa263046b37bf3ebc9ebbf802ceb",
+    "references.py": "dbb69cd9c062b4cfc39226e9d545d83d841b1c6c1f2370dbd2007b62af3e370b",
+    "report.py": "c9a5082630ce9742e1d3dd4818d26f96b228fc4188a5de0db7f051bca26a762d",
+    "resources.py": "995b6d1ff0d32848b554a3f414bff11ebf49fc10829cc17090aaa7c0380afc65",
+    "results/pilot_digit_index_diagnostic.json": "2006284e6b9603fbd460cd5ce0649d843be18d9d1e52f1daa7751ca2d3181a65",
+    "results/validation.json": "42f678442e9a5fb8f6ddb9b63bc46ef083a9cbc4ec6758470fb56407b69527d7",
+    "results/validation.md": "493abd691cf4273f0a18c1791429dc8549a090afc3fc8e9641d889ea77aa61a0",
+    "results/validation_contrasts.json": "2af6079b74a24084c56069d1470ba4fd25f9d33a073bf71392bd8a443082fa79",
+    "results/validation_digit_counts.json": "f465d3b695e4cafc4f4923594b610ae786f5f2f446eb95c3f22234693660422d",
+    "results/validation_native.json": "f050b906dbc9e8d4937f93455d176f7491edfabec37bad1a03ddd2631ee47fdb",
+    "ruff.toml": "9413e154451db763ffd0463fd93b2f8a64ba80c396a0ea491a4acc94dc4ac84c",
+    "score_frozen.py": "834a3e0453fa97b3259f7600a4b12c665209c2d0e79514c92491e4742f6b71e4",
+    "test_methods.py": "4c694c59634c7c4895683890326d324d6d04f6af5f57271deec708c0dabbccfa",
+    "test_study.py": "e35fec0d76f39b35089be5402facdf74f7dc70fbb3d9cc1dfc4bfb872beb63c0",
+    "training.py": "017a049cddb4e8171e25dc826de55df80710d0350aac54479f5fd23de30d8204",
+    "verify_fit.py": "9b4643715be4aea2bf5416e6b758391d6fef10af195350f0de25f0c2c04abbbf"
+  }
+}
