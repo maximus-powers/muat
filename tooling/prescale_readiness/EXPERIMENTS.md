@@ -822,3 +822,10 @@ passed 86 in an unscored archive of parent `26f76daaeef5`. Its synthetic
 reservation fixtures require absent outputs. Running that suite directly on
 the scored tree gives 55 failed and 31 passed. Keep the 11/11 pinned recovery
 files, live receipts and locks intact and use the parent archive for those tests.
+
+## Planned wild-corpus compiler readiness studies
+
+- `02_behavioral_fingerprinting/C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter`
+- `03_behavioral_algebra/D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution`
+- `04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b`
+- `04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law`
