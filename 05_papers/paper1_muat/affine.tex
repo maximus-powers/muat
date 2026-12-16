@@ -135,7 +135,8 @@ This also gives (i) from (iii) by compactness.
 
 This same quantity prices approximate agreement. For a finite vector
 \(F\) observed with additive errors in a closed norm ball of radius
-\(\eta\), the optimal uniform error in predicting a Gram kernel is
+\(\eta\), the optimal uniform error in predicting the entries of a Gram kernel
+by an unrestricted continuous function is
 \(\omega_{G\mid F}(2\eta)/2\) in the uniform norm. Indeed two reading
 balls meet exactly when their centers are within \(2\eta\). Apply
 \eqref{eq:fiber} on \(K\times K\).
@@ -195,10 +196,62 @@ is equivalent to transfer of all these readouts with vanishing error.
 For a \emph{fixed pair} of encoders, the new head can even vary
 continuously with the old one at any positive slack. Apply
 Proposition~\ref{prop:affine} with the old head observed and the new
-one constrained to the unit ball. This says nothing about which head
-training selects. It also presumes we know which inputs correspond.
+one constrained to the unit ball. This leaves open which head training selects.
 
-\paragraph{Which probes correspond?}\phantomsection\label{sec:calibration}
+\paragraph{What if the head is fitted?}
+So far we could choose any matching head. Fit a linear head without
+bias to each encoder by the same rule. On a sample
+\(S=((x_i,y_i))_{i=1}^m\) in \(K\times[-1,1]\), minimize
+\[
+   m^{-1}\sum_{i=1}^m(w\Tp h(x_i)-y_i)^2+\lambda\|w\|_2^2,\qquad
+   \lambda>0.
+\]
+Write \(p_h(x\mid S)\) for the fitted prediction. How many examples
+do we need to test whether two encoders give close predictions?
+
+\begin{lemma}[One training example at a time]\label{lem:ridge}
+Under the assumptions of Lemma~\ref{lem:transfer}, put
+\(C=\|G_h-G_g\|_\infty\). Let \(B\) be the supremum of
+\(|p_h(x\mid S)-p_g(x\mid S)|\) over \(x\in K\) and all common
+samples of size \(m\ge1\). Let \(b\) use only samples \((s,1)\)
+of size one, with \(s\in K\). Then
+\[
+       \frac{\lambda C}{(\lambda+M^2)^2}
+       \le b\le B\le(\lambda^{-1}+M^2\lambda^{-2})C .
+\]
+\end{lemma}
+\begin{proof}
+A single example gives \(p_h(x\mid s)=G_h(x,s)/(G_h(s,s)+\lambda)\).
+Thus we can recover the kernel by measuring the fitted predictions,
+\[
+    (1-p_h(s\mid s))G_h(x,s)=\lambda p_h(x\mid s).
+\]
+Subtract the identity for \(g\). Since
+\(1-p_h(s\mid s)\ge\lambda/(M^2+\lambda)\) and
+\(|G_g(x,s)|\le M^2\), the first inequality follows.
+
+For the upper bound use kernel perturbation
+\cite[compare][Prop.~1]{cortes2010}. Set
+\(A_h=(G_h(x_i,x_j)/m)_{ij}\),
+\(z_h=(G_h(x,x_i)/\sqrt m)_i\) and \(t=(y_i/\sqrt m)_i\).
+The normal equations give \(p_h(x\mid S)=z_h\Tp(A_h+\lambda I)^{-1}t\).
+Here \(\|t\|_2\le1,\ \|z_h\|_2\le M^2\), and both
+\(\|z_h-z_g\|_2\) and \(\|A_h-A_g\|_{\op}\) are at most \(C\)
+by the entry bounds. Each inverse has norm at most \(1/\lambda\),
+so their difference has norm at most \(C/\lambda^2\) by the
+resolvent identity. Subtract the two predictions.
+\end{proof}
+
+With fixed positive regularization the one-example tests therefore
+settle convergence for all sample sizes. Minimum-norm interpolation
+can behave differently. On two inputs give \(h\) the values
+\((\delta e_1,e_1)\) and \(g\) the values \((\delta e_2,e_1)\),
+\(0<\delta\le1\). Fitting label \(\delta\) on the first point selects
+\(e_1\) and \(e_2\), respectively. Predictions at the second point
+are one and zero even as \(C=\delta\to0\).
+
+\paragraph{Which probes correspond?}
+We have assumed matched inputs.\phantomsection\label{sec:calibration}
 Can we index a speech model's responses by written words?
 The distance \(d\) measures the cost of uncertainty about the pairing.
 

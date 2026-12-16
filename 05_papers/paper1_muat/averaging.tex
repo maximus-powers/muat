@@ -1,10 +1,10 @@
-\section{What an average can hide}\label{sec:mean}
-Theorem~\ref{thm:readings} changes the measurements. Here we keep
-only \(P\) and change how we judge the error.
+\section{What can a test reveal?}\label{sec:mean}
+\subsection{What an average can hide}
+Keep only \(P\) and change how we judge the error.
 Every continuous generator with too few rows fails somewhere.
 How often must it fail? In three dimensions one row can be exact
 on 99 percent of the lines and still incur error one on another.
-The missing quantity is how quickly the generated weights can change.
+How quickly do the weights have to change?
 
 Take \(P=uu\Tp\) with \(u\) uniform on the unit sphere, \(\alpha=t=b=1\)
 and \(\eta=0\). Write \(H(P)=H(P,1)\). Keep the worst input within
@@ -85,18 +85,11 @@ Theorem~\ref{thm:mean} takes \(L\) large at fixed \(n,r\).
 Its upper constant can grow with \(n\).
 \input{mean-figure}
 
-\paragraph{How many random tests would reveal the error?}
-For this generator, detecting any positive loss is equivalent to
-sampling the band \(s<\tau\). To detect it with probability at least
-\(1-\delta\), for \(0<\tau,\delta<1\), we need exactly
-\[
-       N\ \ge\ \left\lceil\frac{\log\delta}{\log(1-\tau)}\right\rceil
-\]
-independent uniform tasks. At \(\tau=0.01\), 299 tasks suffice for
-95 percent detection and 298 do not. This counts opportunities to
-see \emph{some} loss. Even a sample that hits the band need not find
-the worst loss. To probe the peak deliberately we used knowledge
-of this particular generator.
+To detect some loss with probability at least \(1-\delta\), for
+\(0<\tau,\delta<1\), we thus need
+\(N\ge\lceil\log\delta/\log(1-\tau)\rceil\).
+At \(\tau=0.01\), 299 tasks suffice for 95 percent detection and
+298 do not. Hitting the band need not reveal the worst loss.
 
 \paragraph{What would it take to remove the failure band?}
 Suppose we can switch among \(k\) continuous generators of \(r\) rows,
@@ -117,3 +110,134 @@ On page one a single bit computed from \(P\) thus replaces the second
 row without revealing the subject's sign. For comparison, the complex
 rank-one construction in \cite[\S8, Prop.~B6]{qaenthrix} selects
 among fixed reference directions.
+
+\subsection{What can a finite test certify?}\label{sec:finite-tests}
+
+On a finite set of readings every assignment of weights is continuous.
+How can any finite test reveal the cost of continuity? It matters
+whether we fix how fast the weights may move before or after the test.
+
+Return to Section~\ref{sec:errors} with scalar behaviors on a nonempty
+compact metric space \(K\) and a prescribed model \(R:W\to C(K,\R)\)
+with compact metric \(W\). Take a nonempty finite test
+\(S=\{(j_i,x_i)\}_{i=1}^m\subset J\times K\).
+Each question asks for a single value of the target. Give the weights
+a common modulus of continuity \(\omega\), any nondecreasing
+\(\omega:[0,\infty)\to[0,\infty)\) with \(\omega(0)=\omega(0+)=0\).
+Put
+\[
+ q(S,\omega)=\min_{w_1,\ldots,w_m\in W}
+           \max_i |R(w_i)(x_i)-T_{j_i}(x_i)|,
+ \quad d_W(w_i,w_l)\le\omega(d_Y(Oj_i,Oj_l))\quad\forall i,l .
+\]
+Here \(d_Y\) is the metric on the readings \(Y=O(J)\).
+The constraints are closed, constant tuples are feasible and the
+minimum is attained. Equal readings must receive the same weights
+even when tested at different inputs.
+
+\begin{theorem}[Two orders of testing]\label{thm:order}
+For every such problem,
+\[
+ \boxed{\quad \Er(R)=\sup_S\inf_\omega q(S,\omega),\qquad
+              \Es(R)=\inf_\omega\sup_S q(S,\omega).\quad}
+\]
+For Euclidean readings and a convex compact Euclidean weight set,
+both identities hold with just the linear moduli \(\omega(t)=Lt\).
+\end{theorem}
+\begin{proof}
+Fix \(\omega\). Every rule with this modulus must incur loss at
+least \(e=\sup_S q(S,\omega)\). Conversely, impose on \(H\in W^Y\)
+the pairwise modulus constraints and all the inequalities
+\[
+              |R(H(Oj))(x)-T_j(x)|\le e .
+\]
+Each gives a closed set in the compact product \(W^Y\).
+For any finite collection, form a test from its task-input pairs,
+adding one question at each further reading mentioned in a modulus
+constraint. A minimizing tuple extends arbitrarily off those readings
+and satisfies the collection. Compactness gives one rule meeting
+every constraint. Every continuous rule has a modulus by compactness
+of \(Y\). This proves the formula for \(\Es\).
+
+On one finite test any assignment consistent at equal readings has
+some finite Lipschitz constant. Taking the inner infimum over \(\omega\)
+therefore leaves precisely that consistency requirement. The same
+compactness argument with no modulus constraints gives \(\Er\).
+
+In the Euclidean case approximate a continuous \(H\) by blending
+\(H(y_i)\) on a finite cover by small balls of radius \(a\) centered
+at \(y_i\), with weights proportional to \((a-\|y-y_i\|_2)_+\).
+Convexity keeps the result in \(W\). The denominator has positive
+minimum, so the rule is Lipschitz. Uniform continuity of \(H\) and
+\(R\) gives convergence of the realized predictions as \(a\downarrow0\).
+\end{proof}
+
+\paragraph{A certificate at fixed sensitivity.}
+In this Euclidean case write \(q(S,L)\) for the linear modulus and
+\(e_L=\sup_{S'}q(S',L)\). Here \(L\) bounds the weights' sensitivity.
+In \eqref{eq:L} it bounds the predictions' sensitivity.
+Let \(\rho\) be a modulus of \((w,x)\mapsto R(w)(x)\) in the sum
+metric. If the triples \((Oj_i,x_i,T_{j_i}(x_i))\) form a
+\(\delta\)-net of all such triples in the maximum product metric, then
+\[
+             q(S,L)\le e_L\le q(S,L)+\delta+\rho((1+L)\delta).
+\]
+Indeed, extend the minimizing assignment by Kirszbraun's theorem
+\cite{kirsz} and project onto \(W\) without increasing distances.
+At a neighboring triple the weight moves by at most \(L\delta\),
+the input by \(\delta\) and the target by \(\delta\).
+Such nets exist by compactness. Certifying coverage and solving the
+finite optimization can themselves be difficult.
+
+\paragraph{How fast must the weights move?}
+Return to the two readings \(s_u\) on page one. In the plane,
+at angle \(\theta\) they equal
+\(\tfrac12(1+\cos 2\theta,1+\sin 2\theta)\).
+Thus lines at angles \(\theta,\phi\) have Euclidean reading distance
+\(|\sin(\theta-\phi)|\). Copy by one square \((w\Tp x)^2\)
+with \(\|w\|_2\le1\).
+
+\begin{corollary}[A finite test of the half-turn]\label{cor:slope}
+Put \(t=\pi/(2m)\) for \(m\ge2\). Take unit vectors \(u_i\) at angles
+\(t+2it\), \(0\le i<m\). The test \(S_m\) asks for each squared
+projection only at \(x_i=u_i\), where the answer is one. Then
+\[
+ \boxed{\quad q(S_m,L)=\sin^2(\beta-t),\qquad
+     \beta=\arccos\min\{\cos t,\,L\sin(2t)/2\}.\quad}
+\]
+In particular the least slope giving zero loss is \(1/\sin t\).
+\end{corollary}
+\begin{proof}
+At loss \(e<1\), every \(|w_i\Tp u_i|\ge\sqrt{1-e}\).
+Repeat \(w_m=w_0\) at \(u_m=-u_0\). Some adjacent pair of signed
+responses must have opposite signs. Write \(d,s\) for the half-difference
+and half-sum of their weights. The parallelogram law gives
+\(\|d\|_2^2+\|s\|_2^2\le1\), and
+\(\|d\|_2\le L\sin(2t)/2\). The half-sum and half-difference
+of their inputs have lengths \(\cos t,\sin t\). Expanding the
+half-difference of the two responses gives
+\[
+ \sqrt{1-e}\le
+ \tfrac12|w_{i+1}\Tp u_{i+1}-w_i\Tp u_i|
+ \le \|d\|_2\cos t+\|s\|_2\sin t
+ \le\cos(\beta-t).
+\]
+Indeed, write \(\|d\|_2=\cos\gamma\), \(0\le\gamma\le\pi/2\).
+Then \(\|s\|_2\le\sin\gamma\). If \(\beta=t\) the bound is one.
+Otherwise \(\gamma\ge\beta>t\) and cosine decreases on this interval.
+
+Conversely, place the \(m\) unit weights at equally spaced angles from
+\(\beta\) through \(\pi-\beta\), inclusive. Their greatest angular
+deviation from the inputs is \(\beta-t\). Their largest distance is
+\(2\cos\beta\), while distinct readings are at least \(\sin(2t)\)
+apart. Every slope constraint holds.
+\end{proof}
+
+At zero slope the loss is \(\cos^2(\pi/(2m))\), the same number as in
+Corollary~\ref{cor:halfturn} for mixing the lines. Here we test only
+the individual lines. Each finite test admits a perfect fit at some
+slope, yet every fixed slope incurs loss tending to one.
+\[
+ \lim_{m\to\infty}\lim_{L\to\infty}q(S_m,L)=0,\qquad
+ \lim_{L\to\infty}\lim_{m\to\infty}q(S_m,L)=1.
+\]

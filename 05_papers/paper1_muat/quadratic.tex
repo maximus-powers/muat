@@ -464,3 +464,68 @@ On all lines in \(\R^n\), \(n\ge2\), the two units that suffice
 separately become \(n+1\) for a continuous rule from \(P\).
 Optimizing over \(m\) extra continuous scalar readings gives the
 exact width \(r_{\min}(m)+1\) by Theorem~\ref{thm:readings}.
+
+If a deeper network sees \(x\) only through a first affine layer with
+linear part \(W(y)\), error below \(1/2\) still forces \(W(y)u\ne0\)
+by comparing \(0\) and \(u\). Normalizing \(W(y)P(y)\) by its Frobenius
+norm gives a continuous factor, hence at least \(k\) first coordinates.
+With a second ReLU layer \(k\) suffice. Since \(\|Dx\|_2\le1\),
+the first layer passes \((Dx+\mathbf1)_+-\mathbf1=Dx\) to the
+zero-sum construction above, absorbing the subtraction into the
+second layer's biases.
+
+\subsection{One representation for every readout}
+
+In Section~\ref{sec:geometry} we were given features and asked which
+readouts they could support. Now suppose we must construct the features.
+If we know which linear score will be requested, we can return that
+scalar. What if the request arrives later?
+
+\begin{prop}[A common representation]\label{prop:common}
+Let \(P\) range over all rank-\(s\) orthogonal projectors on \(\R^n\),
+\(1\le s\le n\). For \(x\) in the closed unit ball, construct
+\(h(P,x)\in\R^r\) continuously in \(P,x\). An arbitrary decoder,
+given \(P,h(P,x)\) and a unit-ball query \(a\), must approximate
+\(a\Tp Px\). The minimum uniform error is
+\[
+\begin{array}{c|cc}
+ & 1 & 0\\\hline
+ \text{one fixed }P & r<s & r\ge s\\
+ \text{all }P       & r<n & r\ge n .
+\end{array}
+\]
+The same thresholds hold for recovering \(Px\) in Euclidean norm
+and for approximating \(x\Tp Px'\) by
+\(\langle h(P,x),h(P,x')\rangle\) on pairs of unit-ball inputs.
+\end{prop}
+\begin{proof}
+For fixed \(P\), use orthonormal coordinates in its range. For all
+\(P\), use \(h(P,x)=Px\). These give the zero entries. Zero features
+and zero answers always suffice for error one.
+
+It remains to find a unit vector \(u\) in the range of \(P\) with
+\(h(P,u)=h(P,-u)\). The query \(a=u\) gives opposite scores
+\(1,-1\) at these identical readings. The two vector targets are
+\(u,-u\), and the two kernel targets at \((u,\pm u)\) are \(1,-1\).
+For fixed \(P\) and \(r<s\), Borsuk--Ulam gives the collision.
+
+For \(r<n\), take an orthonormal \(s\)-frame
+\((u_1,\ldots,u_s)\) and set \(P=\sum_i u_i u_i\Tp\).
+By Chan, Chen, Frick and Hull \cite[Thm.~1.1]{framespheres},
+a continuous map on these frames with blocks in \(\R^{n-i}\),
+\(1\le i\le s\), has a zero if changing the sign of \(u_i\)
+negates block \(i\) and fixes all other blocks. Use as block \(i\)
+\[
+             h(P,u_i)-h(P,-u_i)
+\]
+padded with zeros if \(r\le n-i\), and the zero block otherwise.
+The signs act as required since they leave \(P\) fixed.
+This gives \(\min\{s,n-r\}\) orthogonal collisions at one \(P\).
+The count is sharp. Taking the first \(r\) coordinates of \(Px\)
+can lose at most \(n-r\) orthogonal directions in its range.
+\end{proof}
+
+Thus even exact knowledge of the geometry leaves a choice of coordinates
+to be made. For \(s\le r<n\) a choice exists separately at every \(P\).
+Allowing nonlinear features and arbitrary downstream decoders still
+leaves uniform error one for a continuous choice across all \(P\).

@@ -114,6 +114,21 @@ one reading are \(-1,1\), and at a second just \(1\).
 The zero model is already optimal with \(e=1\), although it misses
 the second midpoint by one.
 
+The same distance identity holds among \(L\)-Lipschitz predictions,
+with optimum \(E_L\). Let \(A_0\) be the lower envelope in the proof of
+Proposition~\ref{prop:recovery} and \(\delta=\Loss(B)-E_L\) for an
+\(L\)-Lipschitz \(B\). Take the coordinatewise maximum
+\(A=\max\{A_0,B-\delta\}\). Both terms are \(L\)-Lipschitz and at most
+\(T_j+E_L\) at \(Oj\), while \(A_0(Oj)\ge T_j-E_L\).
+The slope and loss of \(B\) give \(A_0\le B+\delta\) everywhere.
+Thus \(A\) is optimal at distance \(\delta\).
+Here the slope bounds predictions. Section~\ref{sec:finite-tests}
+bounds the movement of the weights.
+
+With Euclidean loss the identity can fail. For indistinguishable
+targets \(\pm(1,0)\), the unique optimal answer is the origin, of loss
+one. The answer \((0,1)\) is a unit away but has loss \(\sqrt2\).
+
 \paragraph{What can the fingerprint explain?}
 Fix a property before choosing the probes. For a continuous scalar
 property \(g\) on \(\Theta\), take \(K\) to be a point and \(T=g\)

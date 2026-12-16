@@ -127,10 +127,12 @@ For the boxed guarantee take \(O=\mathrm{id}_Y\) and \(T_y=F(y,\cdot)\)
 in (iii). Uniform continuity makes \(T\) continuous. Conversely take
 \(Y=\Delta_m\) and \(F(p,x)=\sum_i p_i b_i(x)\) to get (i).
 
-In Figure~\ref{fig:lift} we evaluate a natural transformation at the
-identity. Here we test replacement of \(A\) by giving its weights
-directly and asking for its behavior. Section~\ref{sec:extra} turns
-the test around. What does it cost to replace the subject?
+Figure~\ref{fig:lift} evaluates a natural transformation at the identity.
+Here a single task measures the full cost of replacing \(A\).
+Give its weights directly and ask for its behavior. The cost is
+directed. Section~\ref{sec:extra} gives both forms of this metric
+Yoneda identity~\cite[p.~154]{lawvere} and turns the test around.
+What does it cost to replace the subject?
 
 \paragraph{Fixed or growing architectures.}
 Even a growing family can face a common dimension limit.
@@ -302,5 +304,7 @@ Interpolating the corresponding unit vectors gives arbitrarily small
 error as the intervals shrink. Only faces whose neighborhoods meet
 are used in the cover proof.
 
-How do we measure what this one task actually costs? We will compare
-executable predictions with the whole set of optimal predictions.
+The universal test can thus overcharge one architecture on one task.
+Lemma~\ref{lem:task} measures its actual excess under coordinate
+maximum loss. Section~\ref{sec:finite-tests} tests the weights themselves
+by fixing their sensitivity before choosing a finite test.

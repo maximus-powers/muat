@@ -85,7 +85,9 @@ encoders. Theorem~\ref{thm:sign} fixes a nonlinear output map instead.
 \paragraph{Which information reaches the decoder?}
 Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one width
 law for transmitting \(Px\) through a continuous code when the decoder
-retains \(P\). To obtain the noiseless lower bound in
+retains \(P\), for rank one. Proposition~\ref{prop:common} uses the
+frame theorem of Chan et al.~\cite{framespheres} to treat every
+rank and all linear readouts. To obtain the noiseless lower bound in
 Theorem~\ref{thm:three}, encode \(H(P)x\) and decode \(H(P)\Tp z\).
 The worst Euclidean error on the unit ball is
 \(\|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P)\) by symmetry. For the scalar
@@ -111,8 +113,8 @@ and exactness of the division-free construction, the noisy threshold
 in singular coordinates, comparison of fingerprints when the coarser
 one determines the answer, and the two weight bounds of
 Proposition~\ref{prop:replace} with their equality case.
-The remaining arguments, including Lemmas~\ref{lem:task}--\ref{lem:transfer}
-and Corollary~\ref{cor:relu}, are analytic proofs here.
+The remaining arguments, including the results on geometry,
+ReLU width and finite testing, are proved analytically here.
 
 \renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
 \AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
@@ -135,24 +137,22 @@ Now keep \(u\) and drop \(v\). Evaluating the correction at \(e_1\)
 gives \(q-u\). This argument concerns addition of outputs. A constraint
 on weight updates needs its own analysis.
 
-For a standalone model we can run two tests.
+For a standalone model, what can we decide before training?
 
-\emph{Fix the output family.} Can its weights track all blends of any finite
-list continuously in the proportions, to arbitrary accuracy?
-This is equivalent to matching the observation error on every compact
-task (Theorem~\ref{thm:muat}). Failure leaves a particular task open.
-In the coordinate maximum norm its excess is the distance from
-executable predictions to the set of optimal continuous predictions
-(Lemma~\ref{lem:task}).
+\emph{Fix the output family.} Following every finite convex blend to
+arbitrary accuracy with weights continuous in the proportions is
+equivalent to matching the observation error on every compact task
+(Theorem~\ref{thm:muat}). For one task use the distance to optimal
+predictions under coordinate maximum loss (Lemma~\ref{lem:task}) or
+test the weights directly (Theorem~\ref{thm:order}).
 
-\emph{Fix the fingerprint.} How well can we copy the profile within
-its original family? The cost is the sharp worst increase in error
-over nonexpanding requests and output models
-(Proposition~\ref{prop:replace}).
+\emph{Fix the fingerprint.} The cost of copying the profile in its
+original family is the sharp worst increase over nonexpanding requests
+and output models (Proposition~\ref{prop:replace}).
 
-For a continuous scalar property we can stop at the first question
-below, with exact error \eqref{eq:fiber}. For a prescribed output
-model check all three.
+For a scalar property the first row below suffices. A collision gives
+a lower bound in every norm. The exact half-gap formula
+\eqref{eq:fiber} uses coordinate maximum loss.
 
 \begin{center}
 \small
@@ -174,24 +174,28 @@ or request (Proposition~\ref{prop:recovery}).\\\addlinespace[4pt]
 \end{center}
 
 \paragraph{A decision before training.}
-Suppose we want an error of at most \(0.15\) for the update \(\alpha Px\)
-on the unit ball in dimension eight. We know \(P=uu\Tp\), have gain
-uncertainty \(\eta=0.1\) and may design four extra exact continuous
-scalar readings of \(u\). With \(\|UV\|_{\op}\le0.9\), an inner
-width of four forces error one. At five the optimum is
-\(\max\{\eta,1-0.9\}=0.1\) (Theorem~\ref{thm:readings} and
-Corollary~\ref{cor:adapter} with extra readings).
-We could instead design five readings for width four, or return the
-full update matrix.
+Require uniform Euclidean error at most \(0.15\) for \(\alpha Px\)
+on the unit ball in dimension eight. One continuous rule must return
+\(U,V\) with \(\|UV\|_{\op}\le0.9\). We see \(P=uu\Tp\) separately,
+even at \(\alpha=0\), and a gain reading with \(|t-\alpha|\le0.1\).
+We may choose four extra continuous scalar readings of \(u\),
+including signed internal activations. Functions of \(P\) save no rows.
+
+At width four the best uniform error is one. Raising the width to five
+or designing five readings at width four brings it to \(0.1\)
+(Theorem~\ref{thm:readings} and the gain extension of
+Corollary~\ref{cor:adapter}). We can also return the full matrix or switch discontinuously
+between two width-four rules (Section~\ref{sec:mean}), scaling each
+factor by the square root of the clipped gain.
 
 \paragraph{Impossible.}
 A lower bound above tolerance rules out a uniform guarantee.
-A finite panel can yield a continuum of fingerprints. On a finite set
-of attainable readings every weight assignment is continuous, so
-\(\Er=\Es\). A finite test alone cannot detect a gap between them.
-Even the best mean error can decay as \(L^{-r}\) while the worst
-remains one (Theorem~\ref{thm:mean}, \(r<n\)). A switch between
-continuous rules changes the guarantee by changing the protocol.
+For one square in dimension three with exact \(P\) and unit gain
+and cap, the best continuous rule has uniform error one.
+On the same task the optimal mean error at slope \(L\) under uniform
+directions decays as \(1/L\) (Theorem~\ref{thm:mean}).
+Every finite set of lines admits an exact copy. Fix the sensitivity
+first and a finite test can force failure (Theorem~\ref{thm:order}).
 
 \paragraph{Achievable.}
 A construction within tolerance proves feasibility for its class.

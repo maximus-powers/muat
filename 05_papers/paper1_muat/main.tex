@@ -100,16 +100,16 @@ supplies \(q\), so only \(v\) is needed.
 
 The Platonic Representation Hypothesis~\cite{platonic} suggests that
 different networks can come to agree on the geometry of their inputs.
-What would such agreement buy us? On page one the hidden responses to
-the basis vectors have Gram matrix \(P\). We know the entire geometry,
-yet a continuous choice of one row still incurs error one.
-Section~\ref{sec:geometry} shows what agreement does guarantee for
-transferring linear readouts.
+On page one \(P\) gives the entire Gram matrix of the hidden responses
+to the basis vectors. This agreement lets us transfer a whole family
+of linear readouts (Section~\ref{sec:geometry}). It still hides the sign.
 
-When can the readings alone tell us how well we can approximate?
-Theorem~\ref{thm:muat} tests the output family. If we must choose the
-probes before we know the request, Section~\ref{sec:extra} gives a
-second test, this time for the fingerprint.
+The edit in Figure~\ref{fig:lift} solves one task. What certifies an
+output family for \emph{every} task? Theorem~\ref{thm:muat} gives that
+test. For a single architecture, consider the opening puzzle again.
+One square can copy any finite set of lines exactly. How fast must
+its weights move as we test more lines? Section~\ref{sec:finite-tests}
+shows how the order of these two choices accounts for the entire gap.
 
 \clearpage
 \section{Three errors for one task}\label{sec:errors}

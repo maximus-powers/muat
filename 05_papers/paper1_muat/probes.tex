@@ -73,69 +73,43 @@ A fixed panel by itself gives no such uniform hypothesis.
 
 \subsection{How many weights must coexist?}\label{sec:working}
 
-The parallel construction in Corollary~\ref{cor:parallel} uses a sum of widths. Evaluating the
-mixture needs only a running sum. For fixed component models
-\(f_i\) and proportions \(p_i(z)\) computed from a reading \(z\), set
+For the mixture in Corollary~\ref{cor:parallel}, suppose we can access
+each \(f_i(x)\) and \(p_i(z)\) separately. Accumulate
+\(s_0=0,\ s_i=s_{i-1}+p_i(z)f_i(x)\). Only one component workspace
+and the accumulator need be live. The components must still be stored
+or generated. The following schedules use exact arithmetic.
+
+For a chain of \(L\) blocks let \(P\) count persistent fast words,
+including trainable parameters, gradients, optimizer state and
+conditioning. Let \(A\) bound one batch boundary including skip states,
+and \(M\) the maximum local workspace including a live block, its
+adjoints and one generator tape. Load a block, advance the whole panel,
+then release it. This takes \(O(P+A+M)\) fast memory
+\cite{zeroinference}. With untied weights and a panel that fits,
+each block loads once per sweep. Further adaptive rounds may need
+fresh sweeps. For \(B\) vectors and \(N\) dense linear weights used
+once per input, ordinary multiplication takes \(BN\) scalar
+multiplications and at most \(BN\) additions.
+
+Suppose \(z,\phi\) enter the chain only through independently
+reproducible chunks \(W_{\ell c}=D_\phi(z,\ell,c)\)
+\cites{oswaldchunks}[Sec.~3.1]{bicameral}.
+Assume differentiability, a scalar final loss and fixed parameters
+during deterministic replay. Save each block input. Rebuild one block
+at a time in reverse, pass its input adjoint to the preceding block
+and use \(G_{\ell c}=\partial\mathcal L/\partial W_{\ell c}\) to accumulate
 \[
-       s_0=0,\qquad s_i=s_{i-1}+p_i(z)f_i(x).
+    \nabla_{(\phi,z)}\mathcal L
+     =\sum_{\ell,c} J_{(\phi,z)}D_\phi(z,\ell,c)\Tp G_{\ell c}.
 \]
-After \(i\) steps the accumulator equals the first \(i\) terms of the
-mixture. The approximation error is unchanged. If each coefficient and
-component can be accessed separately, we need workspace for one such
-evaluation and the accumulator. The components still have to be stored
-or generated. Even the proportions may occupy a full vector if the
-chosen hypernetwork emits them jointly.
+Pass the accumulated \(z\) derivative through its encoder once,
+adding any shared contributions.
 
-The same distinction applies on both sides of the hypernetwork.
-Count words in fast memory, charging persistent state \(P\) separately
-from temporary workspace. Let \(A\) bound one live boundary state for
-the entire batch, including token positions and any surviving skip
-connections. Let \(M\) bound the largest local workspace, including
-live weights, temporary arrays and, for differentiation, local
-derivatives. All bounds below are sufficient schedules in exact
-arithmetic.
-
-\paragraph{Read a fixed panel.}
-For a chain of \(L\) blocks, load each block, advance every input in
-the panel, then release the block. Induction on the blocks gives the
-same readings in \(O(P+A+M)\) space, as in layerwise offloading
-\cite{zeroinference}. Each block is loaded once per sweep if the panel
-fits and the blocks have separate stored weights. A tied weight may
-be needed again. A new adaptive round may require another sweep.
-For example, take a chain of dense linear layers with \(N\) scalar
-weights in total, each used in just one layer. On a panel of \(B\)
-vectors, ordinary matrix multiplication uses \(BN\) scalar
-multiplications and at most \(BN\) additions. For fixed \(B\) this is
-linear work in \(N\) to read the panel. Generating the output weights is a separate cost.
-
-\paragraph{Differentiate through generated weights.}
-Suppose block \(\ell\) uses independently reproducible chunks
-\(W_{\ell c}=D_\phi(z,\ell,c)\). Assume differentiable maps, fixed
-parameters during replay and a scalar loss on the final state.
-Include trainable parameters, their gradients, optimizer state and the
-conditioning computation in \(P\). Include a regenerated block with
-its weight adjoints and one chunk's generator tape in \(M\).
-Save each block input on the forward sweep. In reverse, rebuild one
-block from its saved input, differentiate it against the incoming
-adjoint and pass the resulting input adjoint to its predecessor.
-For \(G_{\ell c}=\partial\mathcal L/\partial W_{\ell c}\) accumulate
-\[
-   \nabla_{(\phi,z)}\mathcal L
-      =\sum_{\ell,c}
-         J_{(\phi,z)}D_\phi(z,\ell,c)\Tp G_{\ell c}.
-\]
-Here \(\phi,z\) enter only through the chunks. If \(z\) comes from a
-trainable encoder, send the accumulated derivative in \(z\) through
-it once, adding contributions for any shared parameters.
-
-The chain rule gives the full gradient in \(O(P+M+LA)\) space.
-A chunk may be emitted three times, once on the forward sweep, once to
-rebuild the block and once to differentiate its generator. Splitting
-each interval in half and replaying to its midpoint when needed retains
-one boundary per recursion level. This gives \(O(P+M+A\log(1+L))\)
-space and \(O(L\log(1+L))\) block evaluations for comparable blocks
-\cite{revolve,chenreplay}. Chunked hypernetworks \cite{oswaldchunks}
-and regeneration of weight matrices during backpropagation
-\cite[Sec.~3.1]{bicameral} supply precedents. The schedule removes the
-need to hold all generated weights at once. None of \(P,A,M\) is
-guaranteed to stay fixed as the model grows.
+Saving inputs takes \(O(P+M+LA)\) space with at most three emissions
+per chunk, for forward evaluation, replay and differentiation.
+Instead bisect each interval and recompute its midpoint from the
+saved left boundary \cite{revolve,chenreplay}. One boundary per level
+takes \(O(P+M+A\log(1+L))\) space. With \(a=\lfloor L/2\rfloor\),
+the replay count satisfies \(T(L)=a+T(a)+T(L-a)\) for \(L>1\)
+and \(T(1)=O(1)\), hence \(O(L\log(1+L))\) block evaluations.
+The sizes \(P,A,M\) can themselves grow with the model.
