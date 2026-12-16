@@ -54,7 +54,7 @@ Chart squared is squared Euclidean distance in the centered log-probability line
 | students | raw_1.5 | 107.485933 | 0.793644 | 1.698475 | 6.567 |
 | students | raw_3.0 | 165.944761 | 1.134589 | 2.063014 | 3.003 |
 
-Clamping reduced the raw extrapolation error but failed to beat unchanged 4L on either fidelity metric. Temperature scaling improved compiled task NLL at unchanged exact accuracy while increasing KL from 8L. Student task accuracy was low across all targets.
+For compiled targets, clamping reduced both errors versus raw gamma = 2, while unchanged 4L retained lower mean chart error and KL. For students, clamping lowered mean chart error from 106.747575 to 105.748728 versus the unchanged-target student, while mean KL rose from 0.731904 to 0.747510. Temperature scaling improved compiled task NLL at unchanged exact accuracy while increasing KL from 8L. Student task accuracy was low across all targets.
 
 ### C. Probe-only development diagnostic
 
@@ -99,7 +99,7 @@ The meta-training bank alternates between the two development cohorts by mixture
 
 One probe rollout writes the standalone weights. The separate direct distillation comparison starts there and fits a copy of the stream and its eight blocks for 80 updates on fresh responses. It is an empirical reference with extra queries. The primary comparison is macro byte loss at depth eight against the matched parallel decoder and probability mixture. Count any strictly positive home regret as a regression. A Pareto gain requires no regressions and at least one strict improvement. Report all four new seed cohorts individually.
 
-**B. Depth extrapolation, confirmatory.** Depths 1, 2, 4 and 8 are equally spaced on the base-two log scale. Estimate curvature with the validation triple on even rows. Choose the budget minimizing squared centered log-probability error when predicting the four-layer odd rows from depths one and two at requested gamma two. Break ties in grid order. Recompute the final ceiling with the full validation triple. Tune temperature on four-layer validation logits and answer bytes. All seeds selected 0.15. Each seed produced one distinct clamped target across the four requests. Duplicate targets share students.
+**B. Depth extrapolation, confirmatory.** Depths 1, 2, 4 and 8 are equally spaced on the base-two log scale. Estimate curvature with the validation triple on even rows. Choose the budget minimizing squared centered log-probability error when predicting the four-layer odd rows from depths one and two at requested gamma two. Break ties in grid order. Recompute the final ceiling with the full validation triple. All four seeds selected a curvature budget of 0.15. Tune temperature on four-layer validation logits and answer bytes; fitted temperatures varied from 0.73916 to 1.00233. Each seed produced one distinct clamped target across the four requests. Duplicate targets share students.
 
 Each endpoint pair supplies both probe initialization and pointwise fit responses for separate eight-block students. Compare each compiled and standalone prediction with unchanged and temperature-scaled controls. Report mean squared Euclidean distance in centered log-probabilities per answer position, forward KL from the eight-layer reference, task loss and exact accuracy separately. The chart metric sums over vocabulary coordinates. The curvature diagnostic provides no guarantee for unknown depths.
 

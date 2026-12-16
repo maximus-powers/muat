@@ -39,7 +39,7 @@ In a development pilot, even the new covariance representation with random decod
 
 ## Cross-covariance validation
 
-The depth-eight dual model scored 30.42% to 44.51% on the eight unseen validation tasks. Shuffling or swapping readings brought accuracy near 10%. The untrained covariance initialization scored higher than the trained dual model in every cell. The pairing carries signal, but this study gives no evidence that training improved task accuracy over that initialization.
+The depth-eight dual model scored 30.42% to 44.51% on the eight unseen validation tasks. Shuffling or swapping readings brought accuracy near 10%. On validation, the untrained covariance initialization scored higher than the trained dual model in every cell (on held-out data, the fitted dual model beat initialization in the three 64-probe cells and trailed in the other seven). The pairing carries signal, while validation gave no evidence that training improved task accuracy over that initialization.
 
 At 256 probes, using 256 fresh fit images changed all-image KL by +0.000148 nats relative to reuse. The descriptive 95% paired task interval was [-0.012067, 0.013353]. We found no clear benefit from fresh queries on this contrast. Selection by lowest disjoint dual all-image KL chose 1,024 probes, 256 fit images and depth four (0.599929 nats).
 
@@ -90,16 +90,17 @@ For exploration, one fixed depth-eight decoder trained with 256 probes and 24,00
 
 ## Replay and review
 
-Use the pinned editable package, cached CIFAR train archive and an L4. Run from the parent experiment directory in a disposable checkout with the prior reservation mounted at `/vol/refinement_state/query_pool_decoupling/partition.json`. Use a separate volume for replay. The new checkpoints and expanded task list live under `cross_covariance/` beside the original reservation. Preserve the frozen results and volume. For a replay, omit only the copied development manifest from the disposable checkout. Never remove a scoring receipt.
+To verify the intact scored tree without model weights or datasets, run the offline replay and study checks while preserving all original receipts and summaries:
 
 ```sh
-export OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 PATH=/workspace/.venv/bin:/usr/local/bin:$PATH
-python -m query_pool_decoupling.dev_freeze
-ruff check query_pool_decoupling
-ruff format --check query_pool_decoupling
-mypy --strict query_pool_decoupling
-pytest -q -p no:cacheprovider query_pool_decoupling
-(cd query_pool_decoupling && sha256sum -c SHA256SUMS)
+python -m tooling.prescale_readiness replay --verify
+ruff check 05_behavioral_refinement/C_controlled_small_experiments/query_pool_decoupling
+ruff format --check 05_behavioral_refinement/C_controlled_small_experiments/query_pool_decoupling
+mypy --strict 05_behavioral_refinement/C_controlled_small_experiments/query_pool_decoupling
+pytest -q -p no:cacheprovider 05_behavioral_refinement/C_controlled_small_experiments/query_pool_decoupling
+(cd 05_behavioral_refinement/C_controlled_small_experiments/query_pool_decoupling && sha256sum -c SHA256SUMS)
 ```
+
+For optional development reproduction, extract an isolated pre-score `402b43b12a1aee7d482b8cc1176181c376559117` source archive with an empty `results/` output directory, mount a separate volume containing only the pinned `partition.json` reservation alongside the cached CIFAR-100 train archive on an NVIDIA L4 with the pinned editable package, and run `PYTHONPATH=05_behavioral_refinement/C_controlled_small_experiments python -m query_pool_decoupling.dev_freeze`. Preserve all original receipts, manifests and scored results in the main tree.
 
 The [manifest](results/dev_freeze_manifest.json) records the validation selection, task-level results, provenance, training budgets and artifact digests. The single approved evaluation has been consumed. It writes an exclusive receipt before any held-out fitting and refuses a second attempt in the same checkout. Keep that receipt with the original checkout. Each held-out task has 1,000 official in-task examples drawn from a 2,000-image class union. All-image KL and agreement use 10,000 official rows. No scoring or depth selection on official data occurs in development.
