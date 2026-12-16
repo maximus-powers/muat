@@ -1,5 +1,5 @@
 "use strict";
-const { paint, C, PI, sin, cos } = require("./kit.js");
+const { paint, ease, C, PI, sin, cos } = require("./kit.js");
 
 const labels = ["The copy", "Three errors", "Blends", "Probes", "Size", "Signs", "Activations", "Averages"];
 const ink = [C.blue, C.coral, C.green, C.gold, C.green, C.violet, C.violet, C.coral];
@@ -20,21 +20,25 @@ function symbol(d, topic, x, y, color) {
   }
 }
 
-/** Reserve 54 pixels above the diagram without distorting its aspect ratio. */
-function guided(svg, topic) {
+/** Use the full canvas until the table of contents. Fade the header in with
+ * its first diagram. Standalone proof excerpts start with the guide visible. */
+function guided(svg, topic, secondsFromOverview = Infinity) {
+  if (secondsFromOverview < 0) return svg;
   const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/,"").replace(/<\/svg>\s*$/,"");
   return paint(d => {
     d.move(48,54,.925,()=>d.raw(inner));
-    let x = 14;
-    d.line(x,51,1266,51,"#283343",1.5);
-    labels.forEach((label,i) => {
-      const active = i+1 === topic || topic === 0;
-      const color = active ? ink[i] : "#73849C";
-      const center = x+widths[i]/2;
-      if (active) d.line(x+10,51,x+widths[i]-10,51,color,3.2);
-      symbol(d,i+1,center-6-5.2*label.length,26,color);
-      d.text(center+16,34,label,22,active ? C.ink : "#8190A7",active?"sb":"s");
-      x += widths[i];
+    d.fade(ease(secondsFromOverview / 0.32), () => {
+      let x = 14;
+      d.line(x,51,1266,51,"#283343",1.5);
+      labels.forEach((label,i) => {
+        const active = i+1 === topic || topic === 0;
+        const color = active ? ink[i] : "#73849C";
+        const center = x+widths[i]/2;
+        if (active) d.line(x+10,51,x+widths[i]-10,51,color,3.2);
+        symbol(d,i+1,center-6-5.2*label.length,26,color);
+        d.text(center+16,34,label,22,active ? C.ink : "#8190A7",active?"sb":"s");
+        x += widths[i];
+      });
     });
   });
 }

@@ -11,7 +11,9 @@ most 3, each reading at a point p confines the value at x to within
 gold boxes. The panels with 3, 7, 13 and 25 probes keep all earlier readings.
 A finite panel can still leave more than one curve possible.
 
-The guide along the top names the eight questions in the film. The bright
+The hook and the explanations of universal approximation and Yoneda’s lemma
+use the whole canvas. The guide appears with the table of contents and stays
+visible for both of these excerpts. It names eight questions. The bright
 label and underline follow the current question. These excerpts cover the
 opening example and the first of the three errors.
 

@@ -81,3 +81,16 @@ test("the same eight topics stay visible while the active question changes", () 
     assert.ok(svg.includes('stroke="' + ink[chapter - 1] + '" stroke-width="3.2"'));
   }
 });
+
+test("the hook uses the whole frame until the overview introduces the guide", () => {
+  const { paint } = require("./kit.js");
+  const { guided, labels } = require("./guide.js");
+  const picture = paint(d => d.text(640, 360, "What can two probes tell us?"));
+  assert.equal(guided(picture, 1, -1 / 24), picture);
+  const opening = guided(picture, 1, 0);
+  for (const label of labels) assert.ok(!opening.includes(">" + label + "<"));
+  const transition = guided(picture, 1, 0.16);
+  assert.match(transition, /<g opacity="0.5">/);
+  for (const label of labels) assert.ok(transition.includes(">" + label + "<"));
+  assert.equal(guided(picture, 1, 0.32), guided(picture, 1));
+});
