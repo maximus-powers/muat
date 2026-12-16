@@ -1,0 +1,7 @@
+{
+  "claim": "clean_slate_dense_transformer_synthesis:stage2_v1",
+  "manifest": "9e8a37661baac0bb34388cf2b9b9d757b8cf298709d456ddcdcccfd2f7f9b744",
+  "replay": "2a38eb89d8c90f01187317eaed8484bdf7778d0db0c04bd785854427acddef26",
+  "retries": 0,
+  "scorer": "421f8dd6144754a050131bdc0e86119b78eca3206c92334f20dd89667ebe2975"
+}
