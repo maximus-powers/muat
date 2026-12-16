@@ -1,0 +1,29 @@
+{
+  "development_sums_sha256": "a8a2f9bdf9ee62a4d2f89388350bd8a0562ef52ba1ef50f3036f06a4282250ff",
+  "lock": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/active_boundary_probes_and_gauge_canonicalization.lock",
+  "manifest_sha256": "f15d7f6a8e79fab6b05413aa37df7c01cb902cc8c27ebea1430e33b9aef6cdf8",
+  "minimum_free_bytes": 16106127360,
+  "outputs": [
+    "heldout_paired_vectors.json",
+    "heldout_summary.json",
+    "heldout_report.md",
+    "heldout_receipt.json"
+  ],
+  "retries": 0,
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float64",
+    "numpy": "2.5.3",
+    "package": "0.5.0",
+    "python": "3.12.13",
+    "selector_sha256": "d0f2fcec6e7fb5085ca659dc59885509ac5da0cd27fa5fbc5586e4db09c38fc3",
+    "threads": 3,
+    "torch": "2.14.0"
+  },
+  "scorer_sha256": "831f78c9cff0c1cb427261eb626120e7518a5623c8851b1028a81b4adc8095b0",
+  "support_sha256": {
+    "README.md": "825bf6d80a95d55f88f342593bb39809176331a9686c062d20846831625eb822",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_stage2_preflight.py": "b0d702d259870c60055dabb0c40ed69578588a88f472a04154891fbf8938ec88"
+  }
+}
