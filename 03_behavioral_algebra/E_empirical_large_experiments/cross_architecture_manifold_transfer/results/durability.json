@@ -1,0 +1,21 @@
+{
+  "nonce": "5217e648-21d6-4661-ac45-a9a0f6009f83",
+  "writer": {
+    "task": "in-01MA060JHJW70Z4772KCXWNWYZ:1797450123827-0",
+    "commit": "created",
+    "digest": "2ae4e2d56f0756f4be6518126e26b71b4939f45df7ae188fc275ff3688702f63"
+  },
+  "reader": {
+    "task": "in-01MA060QHAVN5G74HTV1GD05S7:1797450128939-0",
+    "reload": "2ae4e2d56f0756f4be6518126e26b71b4939f45df7ae188fc275ff3688702f63"
+  },
+  "cleanup": {
+    "task": "in-01MA060TYVRM0915QB567E5NPH:1797450132443-0",
+    "commit": "removed",
+    "digest": "2ae4e2d56f0756f4be6518126e26b71b4939f45df7ae188fc275ff3688702f63"
+  },
+  "after": {
+    "task": "in-01MA060XXY1A2SWDBPKHF13S6Y:1797450135486-0",
+    "reload": "absent"
+  }
+}

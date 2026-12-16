@@ -1,0 +1,33 @@
+{
+  "clusters": 48,
+  "files": {
+    "PLAN.md": "c7d5ae6c6ddce41844ac31d176d4701b9201e7fa186ccb5b17c96482a9185a2f",
+    "README.md": "f0561d9b3a7c035d6d2323f14476938213bd716b4f167816b22cb352639da25b",
+    "books.json": "97f9b36e934e9375f5f08a7c39e9b025299018a4347f532d369a7fbedf8d32de",
+    "capture.py": "829beb866dd5491a7793d1897d05910c5546ef5b6a8ead51dbcf351678c913c0",
+    "confirm.py": "2b50313905147f4758b10263de59c8fca31d13c27e66610d0ca445d82cae516a",
+    "freeze.py": "e7bf54148c67e0c998b61576d47c68c96d9f0b6f1113925ed925675ef906bb89",
+    "gate.py": "57a33783a7aa9a0a50bd67f8be1a3bd3ddbe7fe35fb748fc69ce9d68a56290c8",
+    "inference.py": "6ee93c8c112d0f12300ea9f278412493ebb46dc9996ae105b8c2534513f91ee3",
+    "launch.py": "417d24de6f8c53f7c0d9cc383f0a04213f30bc22653b999dab34eda6a1071fc9",
+    "models.json": "02e07cd29d1e94cb08f7ea8e39685ca79df963a933245d976b1f26691e82dcab",
+    "panel.py": "a099a95139ab329e6526b64bfb332b9908e441619a0347749f57a517815d8dd0",
+    "results/bank.json": "678a714a3d4f91bb79155eaf8db8fc50a5d8ba44e12b3f310ccc38097f1b4985",
+    "results/development.json": "e445839360e6c31bc77f64a3489a7d9a07137043d111b24eaeebbe4255bef614",
+    "results/durability.json": "70daf5213f0536ccc8677554dcecccfe2d6536617d3cf7e80d048f188341a842",
+    "revisions.py": "0e6e6cc94f078d8ad48bcecf842f968a4f0837e6050dcd11d0bf4af617591d33",
+    "score_frozen.py": "3ec9a6bb27f5cf0d251e4bc480ed297e816eea71a3eb4d39f50d04ad1c788edf",
+    "sources.py": "fd898eda72b5f07747de2eb1dc753435dc90706899bdcd760c64010a1301fe65",
+    "stage2_scorer/__init__.py": "19ac45b957f864e570daa9ef2bbfeab4b47093a13935a8b9ef4539695379fae6",
+    "study.py": "9191ff0415090ad41d6b5c9335f583cacfdefd03a87fbaf7d26b1e9807aecd4d",
+    "synthetic_replay.py": "c2289d19c206ed67295c2530e60f43ccf56ec785ec5ab3eb0bb188793baef334",
+    "test_study.py": "2e12b980ce7c0a8df35cdbedd16b459f76c68451609d21a51ac835245f563756"
+  },
+  "heldout_items": 576,
+  "packages": [
+    "aa215e48d10b6b4165b66c27b55206058be8948cdaef500dfb7fcf886b685557",
+    "88e3bb4e24194380bf48702e1f8740d78e3a3383a7144fdfbc6bba62de75f304"
+  ],
+  "retries": 0,
+  "state": "development frozen"
+}
