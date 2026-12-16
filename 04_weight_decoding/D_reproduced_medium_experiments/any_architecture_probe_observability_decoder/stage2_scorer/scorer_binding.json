@@ -1,0 +1,7 @@
+{
+  "checksums": "eb0e6e1115c92af8ebb7e0e5268bc425c46c5439ea2583dad57b01fedda3e05f",
+  "claim": "any_architecture_probe_observability_decoder",
+  "freeze": "a790e98e9c88fd4d84197bb0211f15d238cad02c7c5d14fbdbb58152279c890e",
+  "retries": 0,
+  "scorer": "de35e002565bef8a25831c34060cac8eb88b605347e8d3fb65789ca5852eaf9b"
+}
