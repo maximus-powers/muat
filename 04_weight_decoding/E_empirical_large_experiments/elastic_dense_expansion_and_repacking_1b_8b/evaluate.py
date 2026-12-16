@@ -104,11 +104,11 @@ if __name__ == "__main__":
     from analysis_plan import report, summarize
 
     dev = collect("validation")
-    summary = summarize(dev, 6)
+    summary = summarize(dev, 6, bootstrap=True)
     results = HERE / "results"
     for key, payload in (("paired_vectors", dev), ("summary", summary)):
         (results / f"validation_{key}.json").write_text(
             json.dumps(payload, indent=2, sort_keys=True) + "\n"
         )
-    (results / "validation_report.md").write_text(report(summary))
-    print(report(summary))
+    (results / "validation_report.md").write_text(report(summary, validation=True))
+    print(report(summary, validation=True))

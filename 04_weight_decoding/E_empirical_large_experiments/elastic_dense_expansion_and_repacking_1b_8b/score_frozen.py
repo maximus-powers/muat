@@ -69,12 +69,15 @@ def verify() -> dict[str, Any]:
     if manifest["sources"] != {str(p.relative_to(HERE)): digest(p) for p in sources()}:
         raise ValueError("Source mismatch")
     validation = summarize(
-        json.loads((RESULTS / "validation_paired_vectors.json").read_text()), 6
+        json.loads((RESULTS / "validation_paired_vectors.json").read_text()),
+        6,
+        bootstrap=True,
     )
     if (
         canonical(validation) != (RESULTS / "validation_summary.json").read_text()
         or validation["selected"] != manifest["selected"]
-        or report(validation) != (RESULTS / "validation_report.md").read_text()
+        or report(validation, validation=True)
+        != (RESULTS / "validation_report.md").read_text()
     ):
         raise ValueError("Validation replay mismatch")
     return manifest

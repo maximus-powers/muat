@@ -6,13 +6,21 @@ import math
 import random
 from typing import Any
 
+from panel import PIPES
+
 DRAWS = 10000
+SEED = 329501
+MATCHED_SINGLE = tuple(8 * PIPES[j // 8][0] + j % 8 for j in range(40))
 RETRIES = 0
 ALPHA = 0.05 / 5
 ARMS = ("base", "repack", "wide", "deep", "contrastive", "cosine")
 DONORS = tuple(f"donor{i}" for i in range(10))
 BIG = DONORS[7:]
 METHODS = (*ARMS, *DONORS, "lcb", "handoff", "shuffled")
+
+
+def lower_bound(values: list[float]) -> float:
+    return round(sorted(values)[math.ceil(ALPHA * DRAWS) - 1], 12)
 
 
 def mean(nums: list[int]) -> float:
@@ -131,7 +139,7 @@ def summarize(
         for k, v in observed.items()
     }
     if bootstrap:
-        rng = random.Random(329501)
+        rng = random.Random(SEED)
         samples = {k: [] for k in comparisons}  # type: dict[str,list[float]]
         for _ in range(DRAWS):
             delta = differences(
@@ -141,8 +149,36 @@ def summarize(
             for k, val in delta.items():
                 samples[k].append(val)
         for k, values in samples.items():
-            lower = round(sorted(values)[math.ceil(ALPHA * DRAWS) - 1], 12)
+            lower = lower_bound(values)
             stats[k].update(lower=lower, passes=lower > 0 and stats[k]["gate"])
+
+        # Restart the stream so the supplemental draws do not depend on the
+        # number of random calls made by the original stratified analysis.
+        rng = random.Random(SEED)
+        paired: dict[str, list[float]] = {"A": [], "C": []}
+        units = {
+            name: [row[single] + row[40 + j] for j, single in enumerate(MATCHED_SINGLE)]
+            for name, row in counts.items()
+            if name in (selected, "base", "repack", "lcb", *BIG)
+        }
+        for _ in range(DRAWS):
+            indices = [rng.randrange(40) for _ in range(40)]
+            totals = {name: sum(row[i] for i in indices) for name, row in units.items()}
+            for key, margins in paired.items():
+                arm, controls, _, _ = comparisons[key]
+                margin = totals[arm] - max(totals[c] for c in controls)
+                margins.append(margin / (80 * n))
+        for key, values in paired.items():
+            lower = lower_bound(values)
+            passes = lower > 0 and stats[key]["gate"]
+            stats[key]["paired_supplement"] = {
+                "units": 40,
+                "seed": SEED,
+                "draws": DRAWS,
+                "lower": lower,
+                "passes": passes,
+            }
+            stats[key]["robust_pass"] = stats[key]["passes"] and passes
     return {
         "selected": selected,
         "accuracy": acc,
@@ -156,9 +192,14 @@ def summarize(
     }
 
 
-def report(summary: dict[str, Any]) -> str:
+def report(summary: dict[str, Any], *, validation: bool = False) -> str:
     lines = [
         "# Paired family results",
+        "",
+        (
+            "This panel tests new full items in known templates with shared primitives and distractor patterns. "
+            "On two-hop composites, downstream donor routing is template-based while the predicted hop-1 branch determines which hop-2 question is scored."
+        ),
         "",
         "All and composite columns give final-answer accuracy. Both counts require both predictions to be correct.",
         "",
@@ -193,10 +234,29 @@ def report(summary: dict[str, Any]) -> str:
             f"The {arm} router fired on {summary['prose_ratios'][arm]['task_fire_rate']:.2%} of task prompts including all counterfactual branches."
         )
     lines.append("")
+    if validation:
+        lines.extend(
+            ["Validation results are descriptive. They cannot confirm a claim.", ""]
+        )
+    lines.extend(
+        [
+            (
+                "Differences and one-sided lower bounds are in percentage points. "
+                "A and C require positive bounds under both the 80-family analysis and the 40 matched pairs, plus applicable gates. "
+                "B and D use only the 40 composite families."
+            ),
+            "",
+        ]
+    )
     for key, row in summary["contrasts"].items():
-        line = f"- {key} has a paired difference of {row['delta']:+.3%}. Gate passed = {row['gate']}."
+        line = f"- {key} difference {100 * row['delta']:+.3f} pp. Gate passed = {row['gate']}."
         if "lower" in row:
-            line += f" Adjusted lower bound = {row['lower']:+.3%}. Confirmed = {row['passes']}."
+            line += f" Original lower bound {100 * row['lower']:+.3f} pp."
+            if "paired_supplement" in row:
+                lower = row["paired_supplement"]["lower"]
+                line += f" Paired lower bound {100 * lower:+.3f} pp. Robust pass = {row['robust_pass']}."
+            else:
+                line += f" Pass = {row['passes']}."
         lines.append(line)
     lines.extend(
         [

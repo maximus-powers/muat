@@ -116,23 +116,49 @@
   "contrasts": {
     "A": {
       "delta": -0.039583333333,
-      "gate": true
+      "gate": true,
+      "lower": -0.0875,
+      "paired_supplement": {
+        "draws": 10000,
+        "lower": -0.091666666667,
+        "passes": false,
+        "seed": 329501,
+        "units": 40
+      },
+      "passes": false,
+      "robust_pass": false
     },
     "B_route": {
       "delta": -0.025,
-      "gate": true
+      "gate": true,
+      "lower": -0.070833333333,
+      "passes": false
     },
     "B_width": {
       "delta": 0.004166666667,
-      "gate": true
+      "gate": true,
+      "lower": -0.025,
+      "passes": false
     },
     "C": {
       "delta": 0.05625,
-      "gate": true
+      "gate": true,
+      "lower": 0.00625,
+      "paired_supplement": {
+        "draws": 10000,
+        "lower": 0.0,
+        "passes": false,
+        "seed": 329501,
+        "units": 40
+      },
+      "passes": true,
+      "robust_pass": false
     },
     "D": {
       "delta": 0.016666666667,
-      "gate": true
+      "gate": true,
+      "lower": -0.045833333333,
+      "passes": false
     }
   },
   "domain": {
@@ -207,7 +233,7 @@
       "SQL": 0.7083333333333334
     }
   },
-  "draws": 0,
+  "draws": 10000,
   "prose_ratios": {
     "base": {
       "general": 1.0,

@@ -22,6 +22,15 @@ IMAGE = modal.Image.debian_slim(python_version="3.11").pip_install(
     "scipy==1.17.1",
     "sentencepiece",
 )
+IMAGE = IMAGE.env(
+    {
+        "PYTHONPATH": ":".join(
+            [str(REMOTE / RELATIVE), *[str(REMOTE / p / "src") for p in PACKAGES]]
+        ),
+        "HF_HUB_OFFLINE": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+    }
+)
 if modal.is_local():
     for package in PACKAGES:
         IMAGE = IMAGE.add_local_dir(
@@ -45,15 +54,97 @@ if modal.is_local():
             ".pytest_cache/**",
         ],
     )
-IMAGE = IMAGE.env(
-    {
-        "PYTHONPATH": ":".join(
-            [str(REMOTE / RELATIVE), *[str(REMOTE / p / "src") for p in PACKAGES]]
-        ),
-        "HF_HUB_OFFLINE": "1",
-        "TOKENIZERS_PARALLELISM": "false",
-    }
+
+
+@app.function(
+    image=IMAGE,
+    volumes={"/vol": VOL},
+    retries=0,
+    single_use_containers=True,
+    serialized=True,
 )
+def preflight(expected: str) -> dict[str, int]:
+    """Read the mounted freeze and offline cache without reserving a claim."""
+    import json
+    from importlib import import_module
+
+    from huggingface_hub import snapshot_download
+
+    from freeze import ROOT, packages
+    from score_frozen import BINDING, HERE, KEY, RESULTS, digest, verify
+
+    VOL.reload()
+    manifest = verify()
+    if (
+        HERE != REMOTE / RELATIVE
+        or digest(BINDING) != expected
+        or packages() != manifest["packages"]
+    ):
+        raise ValueError("Binding or packages changed")
+    for package in PACKAGES:
+        module = import_module(Path(package).name.replace("-", "_"))
+        if not module.__file__ or not Path(module.__file__).is_relative_to(
+            REMOTE / package / "src"
+        ):
+            raise ValueError(f"Unexpected import for {package}")
+    for name in ("arms", "capture", "evaluate", "fit", "fluency", "panel", "routing"):
+        import_module(name)
+
+    fitted = manifest["fitted"]
+    if len(fitted) != 36 or any(
+        digest(ROOT / name) != sha for name, sha in fitted.items()
+    ):
+        raise ValueError("Fitted state changed")
+    pins = manifest["models"]
+    if len(pins) != 10 or pins != json.loads((HERE / "pins.json").read_text()):
+        raise ValueError("Model revisions changed")
+    for name, revision in pins.items():
+        snapshot = Path(
+            snapshot_download(
+                repo_id=name,
+                revision=revision,
+                cache_dir=ROOT / "hf/hub",
+                local_files_only=True,
+            )
+        )
+        index = snapshot / "model.safetensors.index.json"
+        weights = (
+            set(json.loads(index.read_text())["weight_map"].values())
+            if index.exists()
+            else {"model.safetensors"}
+        )
+        if (
+            snapshot.name != revision
+            or not (snapshot / "config.json").is_file()
+            or not any(
+                (snapshot / f).is_file() for f in ("tokenizer.json", "tokenizer.model")
+            )
+            or not weights
+            or not all((snapshot / f).is_file() for f in weights)
+        ):
+            raise ValueError(f"Incomplete snapshot for {name}")
+
+    claims = modal.Dict.from_name(
+        "muat-refinement-unseal-claims", create_if_missing=False
+    )
+    lock = ROOT.parent / "unseal_claims" / (STUDY + ".lock")
+    status = {
+        "claims": int(claims.contains(KEY)),
+        "locks": int(lock.exists()),
+        "heldout_outputs": sum(
+            1
+            for folder in (ROOT / "results", RESULTS)
+            for _ in folder.glob("heldout_*")
+        ),
+    }
+    if any(status.values()):
+        raise FileExistsError("Stage 2 is not sealed")
+    return {
+        "packages": len(PACKAGES),
+        "fitted": len(fitted),
+        "offline_snapshots": len(pins),
+        **status,
+    }
 
 
 @app.function(
@@ -134,7 +225,7 @@ def evaluate_heldout(expected: str, human_authorization: str) -> str:
     single_use_containers=True,
     serialized=True,
 )
-def fresh_reader(expected: str, human_authorization: str) -> dict[str, str]:
+def export_reader(expected: str, human_authorization: str) -> dict[str, str]:
     import json
 
     from freeze import ROOT
@@ -179,7 +270,7 @@ def run(
             if read_only
             else evaluate_heldout.remote(approved_binding_sha256, human_authorization)
         )
-        files = fresh_reader.remote(approved_binding_sha256, human_authorization)
+        files = export_reader.remote(approved_binding_sha256, human_authorization)
     if (
         receipt
         and hashlib.sha256(files["heldout_receipt.json"].encode()).hexdigest()

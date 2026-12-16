@@ -1,5 +1,7 @@
 # Paired family results
 
+This panel tests new full items in known templates with shared primitives and distractor patterns. On two-hop composites, downstream donor routing is template-based while the predicted hop-1 branch determines which hop-2 question is scored.
+
 All and composite columns give final-answer accuracy. Both counts require both predictions to be correct.
 
 |Method|All|Single|Composite|Both|General PPL ratio|Technical PPL ratio|Technical fires / 128|
@@ -29,11 +31,15 @@ Selected dense arm is wide. Chaining switched donors on 174 cases and rescued 4 
 The contrastive router fired on 100.00% of task prompts including all counterfactual branches.
 The cosine router fired on 100.00% of task prompts including all counterfactual branches.
 
-- A has a paired difference of -3.958%. Gate passed = True.
-- B_width has a paired difference of +0.417%. Gate passed = True.
-- B_route has a paired difference of -2.500%. Gate passed = True.
-- C has a paired difference of +5.625%. Gate passed = True.
-- D has a paired difference of +1.667%. Gate passed = True.
+Validation results are descriptive. They cannot confirm a claim.
+
+Differences and one-sided lower bounds are in percentage points. A and C require positive bounds under both the 80-family analysis and the 40 matched pairs, plus applicable gates. B and D use only the 40 composite families.
+
+- A difference -3.958 pp. Gate passed = True. Original lower bound -8.750 pp. Paired lower bound -9.167 pp. Robust pass = False.
+- B_width difference +0.417 pp. Gate passed = True. Original lower bound -2.500 pp. Pass = False.
+- B_route difference -2.500 pp. Gate passed = True. Original lower bound -7.083 pp. Pass = False.
+- C difference +5.625 pp. Gate passed = True. Original lower bound +0.625 pp. Paired lower bound +0.000 pp. Robust pass = False.
+- D difference +1.667 pp. Gate passed = True. Original lower bound -4.583 pp. Pass = False.
 
 ## Single-hop accuracy by donor
 
