@@ -20,6 +20,7 @@ SOURCES = {
     "behavioral_fingerprinting": "02_behavioral_fingerprinting/behavioral-fingerprinting",
     "behavioral_algebra": "03_behavioral_algebra/behavioral-algebra",
     "weight_decoding": "04_weight_decoding/weight-decoding",
+    "weight_editing": "04_weight_decoding/weight-decoding",
 }
 
 

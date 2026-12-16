@@ -87,7 +87,7 @@ def test_driver_import() -> None:
         for k in (
             "authorize(expected, ref)",
             "claims.put(",
-            "lock.open(",
+            "LOCK.open(",
             "VOL.commit()",
             "measure(cohort(",
             "files.items()",
@@ -123,3 +123,20 @@ def test_prior_hash_and_architecture() -> None:
     assert len(meta["panel"]) == len(set(meta["panel"])) == 64
     assert len(meta["prior"]) == 64
     assert tuple(new_net().prior.shape) == (1, 1, 32, 16)
+
+
+def test_export_reader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from score_frozen import FILES
+    from stage2_scorer import evaluate_heldout as driver
+    from stage2_scorer.durability import VOL
+
+    exports = {name: name.encode() + b"\r\n" for name in FILES}
+
+    def reload_volume() -> None:
+        for name, content in exports.items():
+            (tmp_path / name).write_bytes(content)
+
+    monkeypatch.setattr(driver, "OUT", tmp_path)
+    monkeypatch.setattr(VOL, "reload", reload_volume)
+    with pytest.warns(UserWarning, match="executing locally"):
+        assert driver.export_reader.local() == exports

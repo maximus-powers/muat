@@ -1,8 +1,11 @@
 """One human-authorized invocation. No local path to cohort construction."""
 
 import argparse
+import hashlib
+import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import modal
 
@@ -10,10 +13,16 @@ if __package__ in ("", None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from freeze import SOURCES, library_hashes, packages
-from score_frozen import KEY, ROOT, artifacts, authorize, dump, require, verify
+from score_frozen import FILES, KEY, ROOT, artifacts, authorize, dump, require, verify
 from stage2_scorer.durability import BASE, VOL, app
 
-__all__ = ["app", "evaluate_heldout"]
+__all__ = ["app", "evaluate_heldout", "export_reader", "preflight"]
+
+LOCK = Path(
+    "/vol/refinement_state/unseal_claims/behavioral_superposition_load_meter.lock"
+)
+OUT = Path(BASE, "results")
+CLAIMS = "muat-refinement-unseal-claims"
 
 IMAGE = (
     modal.Image.debian_slim(python_version="3.12")
@@ -33,6 +42,64 @@ if modal.is_local():
         )
 
 
+def verified_inputs() -> dict[str, Any]:
+    meta = verify()
+    require(
+        library_hashes({k: Path("/libraries", k) for k in SOURCES}) == meta["packages"],
+        "package drift",
+    )
+    VOL.reload()
+    require(not LOCK.exists() and not any(OUT.glob("heldout_*")), "previous attempt")
+    return meta
+
+
+@app.function(
+    image=IMAGE,
+    volumes={"/vol": VOL},
+    retries=0,
+    single_use_containers=True,
+    serialized=True,
+    include_source=False,
+)
+def preflight() -> dict[str, str | int]:
+    """Check the mounted scorer and frozen prior without consuming the attempt."""
+    meta = verified_inputs()
+    claims = modal.Dict.from_name(CLAIMS, create_if_missing=False)
+    require(not claims.contains(KEY), "claim exists")
+
+    import torch
+
+    import planted
+    from evaluate import measure, restore
+
+    torch.set_num_threads(1)
+    net = restore(meta)
+    require(net.prior.device.type == "cpu" and not net.training, "invalid prior")
+    return {
+        "measure": f"{measure.__module__}.{measure.__name__}",
+        "planted": planted.__name__,
+        "prior": meta["prior"],
+        "device": net.prior.device.type,
+        "claims": 0,
+        "locks": 0,
+        "outputs": 0,
+    }
+
+
+@app.function(
+    image=IMAGE,
+    volumes={"/vol": VOL},
+    retries=0,
+    single_use_containers=True,
+    serialized=True,
+    include_source=False,
+)
+def export_reader() -> dict[str, bytes]:
+    """Read the committed exports in an independent container."""
+    VOL.reload()
+    return {name: (OUT / name).read_bytes() for name in FILES}
+
+
 @app.function(
     image=IMAGE,
     volumes={"/vol": VOL},
@@ -46,17 +113,7 @@ if modal.is_local():
 )
 def evaluate_heldout(expected: str, ref: str) -> str:
     authorize(expected, ref)
-    meta = verify()
-    require(
-        library_hashes({k: Path("/libraries", k) for k in SOURCES}) == meta["packages"],
-        "package drift",
-    )
-    VOL.reload()
-    lock = Path(
-        "/vol/refinement_state/unseal_claims/behavioral_superposition_load_meter.lock"
-    )
-    out = Path(BASE, "results")
-    require(not lock.exists() and not any(out.glob("heldout_*")), "previous attempt")
+    meta = verified_inputs()
     import torch
 
     from evaluate import measure, restore
@@ -64,23 +121,21 @@ def evaluate_heldout(expected: str, ref: str) -> str:
 
     torch.set_num_threads(1)
     net = restore(meta)
-    claims = modal.Dict.from_name(
-        "muat-refinement-unseal-claims", create_if_missing=False
-    )
+    claims = modal.Dict.from_name(CLAIMS, create_if_missing=False)
     record = {"binding": expected, "human_authorization": ref, "retries": 0}
     require(claims.put(KEY, record, skip_if_exists=True), "claim exists")
-    lock.parent.mkdir(parents=True, exist_ok=True)
-    with lock.open("x") as stream:
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK.open("x") as stream:
         stream.write(dump(record))
     VOL.commit()
     rows = measure(cohort(830000, 8), meta["panel"], net)
     files = artifacts(rows, meta, ref)
-    out.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     for filename, content in files.items():
-        with (out / filename).open("x") as stream:
+        with (OUT / filename).open("x") as stream:
             stream.write(content)
     VOL.commit()
-    return str(out)
+    return str(OUT)
 
 
 def main() -> None:
@@ -89,11 +144,19 @@ def main() -> None:
     parser.add_argument("--human-authorization", required=True)
     args = parser.parse_args()
     authorize(args.claim_binding_sha256, args.human_authorization)
-    verify()
+    meta = verify()
     with app.run():
-        print(
-            evaluate_heldout.remote(args.claim_binding_sha256, args.human_authorization)
+        path = evaluate_heldout.remote(
+            args.claim_binding_sha256, args.human_authorization
         )
+        exports = export_reader.remote()
+
+    rows = json.loads(exports[FILES[0]])["rows"]
+    expected = artifacts(rows, meta, args.human_authorization)
+    for name, content in expected.items():
+        require(exports[name] == content.encode(), "replay mismatch " + name)
+    print(path)
+    print(dump({k: hashlib.sha256(v).hexdigest() for k, v in exports.items()}))
 
 
 if __name__ == "__main__":

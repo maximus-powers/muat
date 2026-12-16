@@ -3,8 +3,8 @@
   "contrasts": 3,
   "draws": 10000,
   "key": "behavioral_superposition_load_meter:stage2_v1",
-  "manifest": "e4c83e29b7cf18ac7f11a7abf1dcb7035b67552f87b561e185cea2ab078209b1",
+  "manifest": "d26c95d72f5a53c31e88ca33658b88023255f32e341a429ceda3c59d9d6ebf33",
   "retries": 0,
-  "scorer": "9ec3dc459789c319170b3e8d9e950219fdd867984b5f7752b8fb194fc8ad48fd",
+  "scorer": "568539908a597568f793a7faf8170518912ae06422e4a036d77210d2a859ccac",
   "teachers": 40
 }
