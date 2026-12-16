@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import math
+import platform
 import subprocess
 import sys
 from importlib import import_module
 from pathlib import Path
 from statistics import fmean
+from types import ModuleType
 
 from ._paired_pins import (
     BAKEOFF,
@@ -198,6 +200,12 @@ def verify_records(root: Path, path: Path) -> Record:
                 NONLINEAR: "outputs",
             }[path]
         ]
+    if path == LOAD:
+        check(
+            sorted(p.name for p in results.glob("heldout_*")),
+            sorted([VECTORS, SUMMARY, REPORT, RECEIPT]),
+            "load output inventory",
+        )
     check(outputs, linked, f"{path.name} receipt")
     return {
         **integrity,
@@ -274,6 +282,61 @@ def bakeoff(vectors: Record, frozen: Record) -> tuple[Record, Record]:
     }
 
 
+def _check_load_development(
+    actual: object, expected: object, path: tuple[str, ...] = ()
+) -> None:
+    """Allow cross-platform FP64 drift only in fitted calibrator values."""
+    if type(actual) is type(expected):
+        if isinstance(expected, dict) and isinstance(actual, dict):
+            if actual.keys() == expected.keys():
+                for key, value in expected.items():
+                    _check_load_development(actual[key], value, (*path, key))
+                return
+        elif isinstance(expected, list) and isinstance(actual, list):
+            if len(actual) == len(expected):
+                for i, value in enumerate(expected):
+                    _check_load_development(actual[i], value, (*path, str(i)))
+                return
+        elif isinstance(expected, float) and isinstance(actual, float):
+            fitted = (
+                len(path) >= 3
+                and path[0] == "models"
+                and path[2] in {"mu", "sd", "beta", "intercept"}
+            )
+            if (
+                math.isfinite(actual)
+                and math.isfinite(expected)
+                and abs(actual - expected) <= (1e-12 if fitted else 0)
+            ):
+                return
+        elif actual == expected:
+            return
+    raise ValueError(f"Load selection drift at development.{'.'.join(path)}")
+
+
+def _reconstruct_load(folder: Path, stats: ModuleType) -> Record:
+    """Rebuild all four outputs with the authenticated, frozen coefficients."""
+    results = folder / "results"
+    check(
+        stats.dump(stats.binding()).encode(),
+        (folder / BINDING).read_bytes(),
+        "load binding",
+    )
+    receipt = read(results / RECEIPT)
+    ref = receipt["human_authorization"]
+    stats.authorize(receipt["binding"], ref)
+    data = read(results / "measurements.json")
+    check(data["prior"], read(folder / MANIFEST)["prior"], "load prior")
+    saved = read(results / "development.json")
+    _check_load_development(stats.development(data), saved)
+    rows = read(results / VECTORS)["rows"]
+    artifacts = stats.artifacts(rows, saved, ref)
+    for name in stats.FILES:
+        if artifacts[name].encode() != (results / name).read_bytes():
+            raise ValueError(f"Load replay mismatch: {name}")
+    return saved["models"]
+
+
 def replay_pairs(folder: Path, path: Path) -> Record:
     """Use only pure statistics functions from verified sources, never an evaluator."""
     rows = json.loads((folder / "results" / VECTORS).read_bytes())
@@ -287,7 +350,31 @@ def replay_pairs(folder: Path, path: Path) -> Record:
                 "load packages",
             )
             stats = import_module("score_frozen")
-            models = stats.verify()["models"]
+            if sys.platform == "linux" and platform.machine().lower() in {
+                "x86_64",
+                "amd64",
+            }:
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-E",
+                        "-S",
+                        "score_frozen.py",
+                        "replay",
+                        "--verify",
+                    ],
+                    cwd=folder,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if proc.returncode:
+                    raise ValueError(f"Load replay failed: {proc.stderr.strip()}")
+                models = read(folder / "results/development.json")["models"]
+            else:
+                models = _reconstruct_load(folder, stats)
+            # Keep the scorer's field order in CLI output. The saved JSON sorts keys.
             stats.validate(rows["rows"], 8)
             pairs = stats.paired(rows["rows"], models)
             check(pairs, rows["pairs"], "load pairs")

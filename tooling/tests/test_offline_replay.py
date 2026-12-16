@@ -7,7 +7,10 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
+from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import numpy as np
@@ -1049,6 +1052,100 @@ def test_cli_requires_paired_evidence(frontier_tree: Path, folder: Path) -> None
         assert altered.returncode and vectors.name in altered.stderr
     finally:
         vectors.write_bytes(original)
+
+
+@pytest.fixture
+def load_scorer(frontier_tree: Path) -> Iterator[ModuleType]:
+    from tooling.prescale_readiness.paired import verify_records
+    from tooling.prescale_readiness.replay import study_imports
+
+    verify_records(frontier_tree, LOAD)
+    with study_imports(frontier_tree / LOAD):
+        yield import_module("score_frozen")
+
+
+def test_load_replays_with_pinned_coefficients(
+    load_scorer: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tooling.prescale_readiness.paired import _reconstruct_load
+    from tooling.prescale_readiness.replay import read
+
+    saved = read(load_scorer.RESULTS / "development.json")
+    development, artifacts = load_scorer.development, load_scorer.artifacts
+
+    def perturbed(data: dict[str, Any]) -> dict[str, Any]:
+        result = development(data)
+        beta = result["models"]["combined"]["beta"]
+        beta[0] += 3.2e-15
+        beta[1] += 5e-13
+        return result
+
+    def reconstruct(rows: list[Any], meta: dict[str, Any], ref: str) -> dict[str, str]:
+        assert meta["models"] == saved["models"]
+        return artifacts(rows, meta, ref)
+
+    monkeypatch.setattr(load_scorer, "development", perturbed)
+    monkeypatch.setattr(load_scorer, "artifacts", reconstruct)
+    assert _reconstruct_load(load_scorer.ROOT, load_scorer) == saved["models"]
+
+
+@pytest.mark.parametrize("delta", [2e-12, math.nan, math.inf, -math.inf])
+def test_load_rejects_calibration_drift(
+    load_scorer: ModuleType, monkeypatch: pytest.MonkeyPatch, delta: float
+) -> None:
+    from tooling.prescale_readiness.paired import _reconstruct_load
+
+    development = load_scorer.development
+
+    def perturbed(data: dict[str, Any]) -> dict[str, Any]:
+        result = development(data)
+        result["models"]["combined"]["beta"][0] += delta
+        return result
+
+    monkeypatch.setattr(load_scorer, "development", perturbed)
+    with pytest.raises(ValueError, match="selection drift.*combined.beta"):
+        _reconstruct_load(load_scorer.ROOT, load_scorer)
+
+
+@pytest.mark.parametrize("field", ["key", "penalty"])
+def test_load_rejects_selection_drift(
+    load_scorer: ModuleType, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    from tooling.prescale_readiness.paired import _reconstruct_load
+
+    development = load_scorer.development
+
+    def perturbed(data: dict[str, Any]) -> dict[str, Any]:
+        result = development(data)
+        model = result["models"]["sae"].copy()
+        model[field] = "topk-4-x8" if field == "key" else model["penalty"] + 5e-13
+        result["models"]["sae"] = model
+        return result
+
+    monkeypatch.setattr(load_scorer, "development", perturbed)
+    with pytest.raises(ValueError, match=f"selection drift.*sae.{field}"):
+        _reconstruct_load(load_scorer.ROOT, load_scorer)
+
+
+def test_load_portable_replay(
+    frontier_tree: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tooling.prescale_readiness import paired
+    from tooling.prescale_readiness.replay import read
+
+    monkeypatch.setattr(paired.platform, "machine", lambda: "arm64")
+    pins = paired.verify_records(frontier_tree, LOAD)
+    result = paired.replay_pairs(frontier_tree / LOAD, LOAD)
+    saved = read(frontier_tree / TOOL / "offline_replay_summary.json")
+    assert {"integrity": pins, **result} == saved[LOAD.parts[0]][LOAD.name]
+    assert list(result["combined"]) == ["auc", "drift", "all", "overcomplete"]
+    extra = frontier_tree / LOAD / "results/heldout_extra.json"
+    try:
+        extra.touch()
+        with pytest.raises(ValueError, match="load output inventory"):
+            paired.verify_records(frontier_tree, LOAD)
+    finally:
+        extra.unlink(missing_ok=True)
 
 
 def test_paired_decisions() -> None:
