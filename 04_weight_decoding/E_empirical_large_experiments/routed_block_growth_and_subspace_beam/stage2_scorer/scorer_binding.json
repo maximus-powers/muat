@@ -1,0 +1,22 @@
+{
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/routed_block_growth_and_subspace_beam.lock",
+  "manifest": "89ae52bd90f09bdbfb05ec0a31c1931831c3c6d1d26c176cc80264f445c267ce",
+  "plan": {
+    "A": "routed minus same-rank merged accuracy, routed anchor ratio <= 1.005",
+    "B": "greedy minus selected beam forward KL at depth 4, beam minus greedy accuracy reported alongside",
+    "alpha": 0.0125,
+    "decision": "Positive one-sided paired stratified percentile lower bound, conditional on the anchor gate for A",
+    "domains": 4,
+    "draws": 10000,
+    "items_per_domain": 64,
+    "receiver": "smol",
+    "secondary": "Deep greedy depth 16 and Qwen comparisons are descriptive",
+    "seed": 37829
+  },
+  "scorer": {
+    "README.md": "1377ea62bfa148ce5b1136cb2c9060c34921312e0e40b77b8df0f970941b2073",
+    "__init__.py": "28e838e532788aa31286556c6aa44bd074659f8cebf01df2f7ea825c440e78ae",
+    "evaluate_heldout.py": "9438e34ff7027379ae65b9b893be233b07bbab1cb1597327b2a2ded9011bc4f6",
+    "test_stage2_preflight.py": "90cb2edd0ad6a9f743dee599c28706d4ce4b7b8da0e21cef6136953a099ff2d8"
+  }
+}
