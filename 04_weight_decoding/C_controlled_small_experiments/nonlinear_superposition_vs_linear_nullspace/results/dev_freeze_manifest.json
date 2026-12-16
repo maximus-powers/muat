@@ -1,0 +1,119 @@
+{
+  "bases": [
+    "orthogonal",
+    "tangled_A",
+    "tangled_B",
+    "tangled_C",
+    "gate_A",
+    "gate_B",
+    "gate_C",
+    "up_A",
+    "up_B",
+    "up_C"
+  ],
+  "contrasts": [
+    "A: clean minus selected linear, M/d >= 2",
+    "B: clean minus equal means of tangled and rescaled delta",
+    "C: true minus better mean or swapped task MSE per teacher"
+  ],
+  "d": 16,
+  "fit_start": 20000,
+  "fresh_tokens": 256,
+  "grid": [
+    [
+      8,
+      0.02
+    ],
+    [
+      8,
+      0.05
+    ],
+    [
+      16,
+      0.02
+    ],
+    [
+      16,
+      0.05
+    ],
+    [
+      32,
+      0.02
+    ],
+    [
+      32,
+      0.05
+    ],
+    [
+      64,
+      0.02
+    ],
+    [
+      64,
+      0.05
+    ]
+  ],
+  "heldout_start": 60000,
+  "hidden": 64,
+  "inference": {
+    "adjustment": "Bonferroni",
+    "alpha": 0.05,
+    "alternative": "less",
+    "draws": 10000,
+    "primary": "MSE",
+    "seed": 390,
+    "tests": 3,
+    "unit": "within-cell assignment pair"
+  },
+  "linear_choice": {
+    "16": "linear_tangled_B_16",
+    "32": "linear_tangled_A_32",
+    "64": "linear_tangled_C_1",
+    "8": "linear_tangled_A_16"
+  },
+  "meta_batch": 16,
+  "meta_tokens": 64,
+  "paired_checkpoint_loss": {
+    "200": 0.022934306226670743,
+    "400": 0.021495604235678912
+  },
+  "per_cell_stride": 1000,
+  "per_generator": {
+    "block_gemm_flops_per_token": 8320,
+    "development_meta_gemm_flops": 32289587200,
+    "forward_in_scratch_steps": 0.24775641025641026,
+    "generator_gemm_flops": 791552,
+    "meta_gemm_flops_per_update": 80723968,
+    "parameters": 399984,
+    "scratch_step_gemm_flops": 3194880,
+    "selected_meta_gemm_flops": 32289587200
+  },
+  "probe_tokens": 128,
+  "rank_sweep": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "retries": 0,
+  "runtime": {
+    "gsvd_sha256": "298389c22e8350b3a03d7e5072905f894ef35dd70c85f5796972fb6783926f00",
+    "python": "3.12.13",
+    "torch": "2.14.0"
+  },
+  "selected_step": 400,
+  "split_counts": {
+    "fit": 64,
+    "heldout": 32,
+    "validation": 16
+  },
+  "stage2": "sealed",
+  "state_bytes": 4528041,
+  "state_sha256": "017f798dc8725e9f0bc85458f041b6a97c7f0c688e8a2ca72958cee60bbc48d7",
+  "teacher_sgd_steps": 120,
+  "teacher_stride": 10,
+  "validation_start": 40000
+}
