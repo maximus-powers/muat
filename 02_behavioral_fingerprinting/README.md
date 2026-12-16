@@ -2,7 +2,7 @@
 
 Which questions tell two models apart? A fingerprint records answers on a fixed panel. Its value depends on what those answers predict about other questions and other model families.
 
-The [Python package](behavioral-fingerprinting/README.md) (0.5.0) builds probe banks and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
+The [Python package](behavioral-fingerprinting/README.md) (0.6.0) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
 
 ## Evidence
 
@@ -11,5 +11,11 @@ The [Python package](behavioral-fingerprinting/README.md) (0.5.0) builds probe b
 - **Across families.** The [atlas](E_empirical_large_experiments/yoneda_atlas/) lost to model size on pooled error. In the [200-model panel](E_empirical_large_experiments/probe_saturation/), slow rank growth did not establish accuracy saturation. [Development](E_empirical_large_experiments/probe_hillclimb_v2/) and [reserved-family results](E_empirical_large_experiments/probe_multichannel_joint_v2/) separate predictable answer contrasts from poorly predicted correctness.
 - **Open text.** [open_texts.json](behavioral-fingerprinting/src/behavioral_fingerprinting/open_texts.json) supplies 96 observation passages and 32 targets across seven math domains and programming. [Relative loss prediction](E_empirical_large_experiments/probe_relative_normalization_v3/) reused four reserved families. The [completion record](E_empirical_large_experiments/fixtures/multichannel_200_manifest.json) binds the original `complete_2b.json` digest `2f55793135c02bbf8f46819cd6ca8308304314c7016f562fc7b247a5c6accf14`.
 - **Across tokenizers.** At rank 8, [shared lexical readings](E_empirical_large_experiments/cross_tokenizer_dense_observables/results/heldout.md) scored 151/256 against 139/256 for four-choice byte loss. The 95% interval for the gain was [-0.78125, 9.765625] percentage points. Transfer remains inconclusive. [Prefix-tree streaming](behavioral-fingerprinting/src/behavioral_fingerprinting/prefix_tree_probes.py) with [fixed-size accumulators](behavioral-fingerprinting/src/behavioral_fingerprinting/streaming_accumulator.py) uses O(1) working storage in branch count at fixed dimensions. [Measured allocation](E_empirical_large_experiments/cross_tokenizer_dense_observables/stream.json) stayed at 7073.05224609375 MiB from 256 through 65,536 branches.
+
+## What can a probe measure?
+
+[Active probes](C_controlled_small_experiments/active_boundary_probes_and_gauge_canonicalization/results/heldout_report.md) reduced error against both controls on all 32 teachers. Unpaired probes also recovered scale. The SiLU transformation changed behavior, so the result does not establish a need for boundary pairs.
+
+The [load meter](C_controlled_small_experiments/behavioral_superposition_load_meter/results/heldout_report.md) beat the better baseline error on 30/40 planted teachers and resisted the tested output-preserving transformations. The Jacobian alone had higher R² (0.8869 vs 0.8400). Separation tied at AUROC 1.0. Silent redundancy remains invisible and real checkpoint capacity remains open. See [O3K](../CONCEPTS.md#o3k-observable-load).
 
 The [experiment catalog](../tooling/prescale_readiness/EXPERIMENTS.md) gives replay coverage and checkpoint identities.

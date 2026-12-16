@@ -234,6 +234,7 @@ def check_mounts(legacy_root: Path) -> dict[str, Any]:
     result = subprocess.run(
         [sys.executable, "-I", "-S", str(Path(__file__).with_name("_mounts.py"))],
         cwd=legacy_root,
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -292,4 +293,10 @@ def launch(repo_root: Path, root: Path, command: list[str]) -> int:
     if existing := env.get("PYTHONPATH"):
         paths.append(existing)
     env["PYTHONPATH"] = os.pathsep.join(paths)
-    return subprocess.run(command, cwd=root, env=env).returncode
+    return subprocess.run(command, cwd=root, env=env, check=False).returncode
+
+
+if __name__ == "__main__":
+    from .cli import main
+
+    main(["legacy-layout", *sys.argv[1:]])

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import subprocess
+import sys
 from importlib import import_module
 from pathlib import Path
 from statistics import fmean
@@ -12,11 +14,22 @@ from ._paired_pins import (
     BAKEOFF,
     BAKEOFF_REPORT,
     BOUNDARY,
+    EXPANSION,
     EXPERTS,
     FUSION,
+    LOAD,
+    MANIFEST_PINS,
     NONLINEAR,
+    ORIGINAL_BINDING,
     PINS,
     POLISH,
+    RECOVERY,
+    RECOVERY_BINDING,
+    RECOVERY_PIN,
+    RECOVERY_RECEIPT,
+    RECOVERY_REFERENCE,
+    SYNTHESIS,
+    TRANSFER,
 )
 from .frontier import BINDING, DRAWS, MANIFEST, STAGE, checksum_list
 from .replay import Record, check, digest, read, study_imports
@@ -28,28 +41,113 @@ RECEIPT = "heldout_receipt.json"
 EVALUATOR = STAGE / "evaluate_heldout.py"
 
 
+def expansion_recovery(runner: Path, outputs: Record) -> Record:
+    """Authenticate the sibling before importing or executing any study code."""
+    sums = checksum_list(runner / "SHA256SUMS_RECOVERY", runner, RECOVERY_PIN)
+    path = runner / "results/heldout_recovery_receipt.json"
+    check(digest(path), RECOVERY_RECEIPT, path.name)
+    recovered = read(path)
+    check(recovered["sha256"], outputs, "recovery outputs")
+    check(
+        digest(runner / "recovery_binding.json"), RECOVERY_BINDING, "recovery binding"
+    )
+    return {
+        "SHA256SUMS_RECOVERY": sums,
+        "recovery": {
+            "receipt_sha256": RECOVERY_RECEIPT,
+            "binding_sha256": RECOVERY_BINDING,
+            "original_binding_sha256": ORIGINAL_BINDING,
+            "output_sha256": outputs,
+        },
+    }
+
+
+def replay_expansion(folder: Path) -> Record:
+    """The original replay attests the scores. Only the sibling checks the claim."""
+    runner = folder.parent / RECOVERY.name
+    for directory, args in (
+        (folder, ["score_frozen.py", "replay", "--verify"]),
+        (
+            runner,
+            [
+                "verify_recovery.py",
+                "--approved-original-binding",
+                ORIGINAL_BINDING,
+                "--approved-recovery-binding",
+                RECOVERY_BINDING,
+                "--human-authorization",
+                RECOVERY_REFERENCE,
+            ],
+        ),
+    ):
+        proc = subprocess.run(
+            [sys.executable, "-B", "-E", "-S", *args],
+            cwd=directory,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode:
+            raise ValueError(f"{directory.name} replay failed: {proc.stderr.strip()}")
+    # Both verifiers recompute and byte-compare this file from the paired vectors.
+    return read(folder / "results" / SUMMARY)
+
+
+def verify_manifest(folder: Path, path: Path) -> Record:
+    """Authenticate the embedded source map before following its relative paths."""
+    pins = MANIFEST_PINS[path]
+    check(digest(folder / MANIFEST), pins.manifest, MANIFEST.name)
+    check(digest(folder / BINDING), pins.binding, BINDING.name)
+    files = read(folder / MANIFEST)["files"]
+    check(len(files), pins.entries, "manifest entries")
+    for name, sha in files.items():
+        check(digest(folder / name), sha, name)
+    return {"manifest_entries": pins.entries}
+
+
 def verify_records(root: Path, path: Path) -> Record:
-    """Both lists commit to source bytes, including the manifest and binding."""
+    """Verify source pins before loading any study modules."""
     folder = root / path
     if not folder.is_dir():
         raise FileNotFoundError(f"Missing required study: {path.name}")
-    pins = PINS[path]
-    stage = folder / STAGE
-    dev = checksum_list(folder / "SHA256SUMS", folder, pins.development)
-    scorer = checksum_list(
-        stage / "SHA256SUMS_STAGE2",
-        folder if path in (FUSION, BAKEOFF) else stage,
-        pins.scorer,
-    )
+    if path in MANIFEST_PINS:
+        integrity = verify_manifest(folder, path)
+        receipt_pin = MANIFEST_PINS[path].receipt
+    else:
+        pins = PINS[path]
+        receipt_pin = pins.receipt
+        stage = folder / STAGE
+        dev = checksum_list(folder / "SHA256SUMS", folder, pins.development)
+        scorer = checksum_list(
+            stage / "SHA256SUMS_STAGE2",
+            folder if path in (FUSION, BAKEOFF, SYNTHESIS, EXPANSION) else stage,
+            pins.scorer,
+        )
+        integrity = {"SHA256SUMS": dev, "SHA256SUMS_STAGE2": scorer}
     results = folder / "results"
     manifest = digest(folder / MANIFEST)
     binding = digest(folder / BINDING)
     evaluator = digest(folder / EVALUATOR)
     frozen = read(folder / MANIFEST)
     bound = read(folder / BINDING)
+    check(digest(results / RECEIPT), receipt_pin, RECEIPT)
     receipt = read(results / RECEIPT)
     outputs = {name: digest(results / name) for name in (VECTORS, SUMMARY, REPORT)}
-    if path == FUSION:
+    if path in (LOAD, TRANSFER, SYNTHESIS, EXPANSION):
+        check(bound["manifest"], manifest, MANIFEST.name)
+        check(receipt["binding"], binding, BINDING.name)
+        if path == EXPANSION:
+            check(binding, ORIGINAL_BINDING, "original binding")
+            check(receipt["manifest"], manifest, "receipt manifest")
+            check(outputs, receipt["sha256"], f"{path.name} receipt")
+            check(bound["scorer"]["evaluate_heldout.py"], evaluator, EVALUATOR.name)
+            integrity.update(
+                expansion_recovery(root / RECOVERY, {RECEIPT: receipt_pin, **outputs})
+            )
+        else:
+            check(bound["scorer"], evaluator, EVALUATOR.name)
+        linked = receipt["sha256"]
+    elif path == FUSION:
         check(
             bound["files"],
             {str(MANIFEST): manifest, str(EVALUATOR): evaluator},
@@ -101,13 +199,11 @@ def verify_records(root: Path, path: Path) -> Record:
             }[path]
         ]
     check(outputs, linked, f"{path.name} receipt")
-    check(digest(results / RECEIPT), pins.receipt, RECEIPT)
     return {
-        "SHA256SUMS": dev,
-        "SHA256SUMS_STAGE2": scorer,
+        **integrity,
         "manifest_sha256": manifest,
         "binding_sha256": binding,
-        "results": {RECEIPT: pins.receipt, **outputs},
+        "results": {RECEIPT: receipt_pin, **outputs},
     }
 
 
@@ -183,7 +279,61 @@ def replay_pairs(folder: Path, path: Path) -> Record:
     rows = json.loads((folder / "results" / VECTORS).read_bytes())
     frozen = read(folder / MANIFEST)
     with study_imports(folder):
-        if path == BOUNDARY:
+        if path == LOAD:
+            freeze = import_module("freeze")
+            check(
+                freeze.library_hashes(freeze.packages()),
+                frozen["packages"],
+                "load packages",
+            )
+            stats = import_module("score_frozen")
+            models = stats.verify()["models"]
+            stats.validate(rows["rows"], 8)
+            pairs = stats.paired(rows["rows"], models)
+            check(pairs, rows["pairs"], "load pairs")
+            summary = stats.diagnostics(rows["rows"], models)
+            summary["contrasts"] = stats.bootstrap(pairs)
+            result = {
+                "teachers": len(pairs),
+                "clusters": 8,
+                "seed": 302191,
+                **{k: summary[k] for k in ("contrasts", "combined", "jac")},
+            }
+        elif path == TRANSFER:
+            freeze = import_module("freeze")
+            packages = [
+                freeze.source_digest(folder.parents[2] / p) for p in freeze.PACKAGES
+            ]
+            check(packages, frozen["packages"], "transfer packages")
+            summary = import_module("inference").summarize(rows, confirm=True)
+            result = {"seed": 93431, **summary}
+        elif path == SYNTHESIS:
+            freeze = import_module("freeze")
+            check(
+                freeze.packages(folder.parents[2]),
+                frozen["package_sha256"],
+                "synthesis packages",
+            )
+            stats = import_module("score_frozen")
+            check(rows["adjusted"]["penalty"], frozen["penalty"], "synthesis penalty")
+            summary = stats.summarize(
+                rows["grid"], frozen["coefficients"], rows["adjusted"]
+            )
+            summary["controls"] = stats.diagnostics(rows["controls"], True)
+            result = {k: v for k, v in summary.items() if k != "controls"}
+            result["seed"] = 87251
+            result["scaling_penalty"] = frozen["scaling_penalty"]
+            result["row_minima"] = [
+                row.index(min(row)) for row in rows["adjusted"]["cost"]
+            ]
+        elif path == EXPANSION:
+            summary = replay_expansion(folder)
+            result = {k: v for k, v in summary.items() if k != "domain"}
+            result.update(
+                seed=summary["contrasts"]["A"]["paired_supplement"]["seed"],
+                items=len(rows["correct"]["base"]),
+            )
+        elif path == BOUNDARY:
             summary, result = boundary(rows, frozen)
         elif path == POLISH:
             summary, result = polish(rows, frozen)
@@ -219,7 +369,7 @@ def replay_pairs(folder: Path, path: Path) -> Record:
 
 
 def paired_studies(root: Path) -> dict[Path, Record]:
-    integrity = {path: verify_records(root, path) for path in PINS}
+    integrity = {path: verify_records(root, path) for path in (*PINS, *MANIFEST_PINS)}
     return {
         path: {"integrity": pins, **replay_pairs(root / path, path)}
         for path, pins in integrity.items()

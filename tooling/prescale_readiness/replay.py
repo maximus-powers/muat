@@ -269,7 +269,7 @@ def multichannel(
             flag = key + "_valid"
             check(records[i][flag].tolist(), meta[i][flag], flag)
         # Reconstruct the original member order, scalar identity and ZIP bytes.
-        original = dict(
+        original: Record = dict(
             records[i],
             identity=np.array(json.dumps(receipt["identity"], sort_keys=True)),
         )
@@ -1915,7 +1915,7 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     )
     paired = paired_studies(root)
     frontier = frontier_studies(root)
-    check(len(studies) + len(frontier) + len(paired), 21, "required study count")
+    check(len(studies) + len(frontier) + len(paired), 25, "required study count")
     check(frontier[BRIDGE]["count"], 375, "required bridge observations")
     optional = fidelity(root, require_fidelity)
     if verify:
@@ -1938,3 +1938,9 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     if verify:
         check(result, expected, "replay")
     return result
+
+
+if __name__ == "__main__":
+    from .cli import main
+
+    main(["replay", *sys.argv[1:]])

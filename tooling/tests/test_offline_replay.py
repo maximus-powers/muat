@@ -21,6 +21,15 @@ BRIDGE = LARGE / "orthogonal_1b_8b_bridge_gate"
 RECOVERY = LARGE / "bridge_stage2_function_runner"
 
 
+LOAD = Path(
+    "02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter"
+)
+TRANSFER = Path(
+    "03_behavioral_algebra/E_empirical_large_experiments/cross_architecture_manifold_transfer"
+)
+SYNTHESIS = LARGE / "clean_slate_dense_transformer_synthesis"
+EXPANSION = LARGE / "elastic_dense_expansion_and_repacking_1b_8b"
+EXPANSION_RUNNER = LARGE / "elastic_expansion_stage2_recovery_runner"
 PAIRED = [
     Path(
         "02_behavioral_fingerprinting/C_controlled_small_experiments/active_boundary_probes_and_gauge_canonicalization"
@@ -40,6 +49,10 @@ PAIRED = [
     Path(
         "04_weight_decoding/D_reproduced_medium_experiments/unstarved_chunked_hypernetwork_bakeoff"
     ),
+    SYNTHESIS,
+    EXPANSION,
+    LOAD,
+    TRANSFER,
 ]
 
 
@@ -164,7 +177,8 @@ def copy_replay_tree(tmp_path: Path) -> None:
     for folder in (
         PROBES,
         PAIRED[0],
-        PAIRED[-1],
+        PAIRED[5],
+        LOAD,
         PROBES.parent / "behavioral-fingerprinting",
         Path("04_weight_decoding/weight-decoding"),
         Path("04_weight_decoding/C_controlled_small_experiments"),
@@ -309,7 +323,20 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
         domain = folder.parts[0]
         check(result[domain][folder.name], saved[domain][folder.name], folder.name)
     assert result["fidelity"] == {"present": False}
-    assert result["integrity"]["historical_versions"] >= 14
+    assert result["integrity"]["historical_versions"] == 14
+    assert sum(result["integrity"]["verified_entries"].values()) == 269
+    from tooling.prescale_readiness.replay import REQUIRED_STUDIES
+
+    names = (
+        set(REQUIRED_STUDIES) | {p.name for p, _ in FRONTIER} | {p.name for p in PAIRED}
+    )
+    assert len(names) == 25
+    assert names <= {
+        name
+        for domain, data in result.items()
+        if domain.startswith("0")
+        for name in data
+    }
     counts = [
         (17, 5),
         (31, 5),
@@ -596,9 +623,13 @@ def test_cross_family_receipts(tmp_path: Path) -> None:
     shutil.copytree(
         ROOT / CROSS_FAMILY, folder, ignore=shutil.ignore_patterns(".*", "__pycache__")
     )
+    sources = (
+        ("freeze.py", "stage2_scorer/evaluate_heldout.py")
+        if folder in (LOAD, TRANSFER)
+        else ("SHA256SUMS", "stage2_scorer/SHA256SUMS_STAGE2")
+    )
     for name in (
-        "SHA256SUMS",
-        "stage2_scorer/SHA256SUMS_STAGE2",
+        *sources,
         "stage2_scorer/evaluate_heldout.py",
         "stage2_scorer/scorer_binding.json",
         "results/dev_freeze_manifest.json",
@@ -1003,6 +1034,12 @@ def test_cli_requires_paired_evidence(frontier_tree: Path, folder: Path) -> None
         pairs = json.loads(original)
         if isinstance(pairs, list):
             pairs[0], pairs[1] = pairs[1], pairs[0]
+        elif folder == SYNTHESIS:
+            pairs["adjusted"]["cost"][0][0] += 0.01
+        elif folder == EXPANSION:
+            pairs["correct"]["wide"][0] ^= 1
+        elif folder == LOAD:
+            pairs["pairs"][0]["A"] += 0.01
         elif "kl" in pairs:
             pairs["kl"][0] += 0.01
         else:
@@ -1020,7 +1057,54 @@ def test_paired_decisions() -> None:
 
     studies = paired_studies(ROOT)
     assert set(studies) == set(PAIRED)
-    boundary, polish, growth, nonlinear, fusion, bakeoff = (studies[k] for k in PAIRED)
+    boundary, polish, growth, nonlinear, fusion, bakeoff = (
+        studies[k] for k in PAIRED[:6]
+    )
+    sizes = [(11, 5), (14, 5), (15, 5), (15, 5), (21, 4), (25, 3), (28, 3), (24, 4)]
+    for path, counts in zip(PAIRED[:8], sizes, strict=True):
+        pins = studies[path]["integrity"]
+        assert (
+            pins["SHA256SUMS"]["entries"],
+            pins["SHA256SUMS_STAGE2"]["entries"],
+        ) == counts
+    assert studies[LOAD]["integrity"]["manifest_entries"] == 17
+    assert studies[TRANSFER]["integrity"]["manifest_entries"] == 21
+    load, transfer = studies[LOAD], studies[TRANSFER]
+    assert (load["teachers"], load["clusters"]) == (40, 8)
+    check([load["contrasts"][k]["passes"] for k in "ABC"], [True, True, False], "load")
+    check(load["contrasts"]["A"]["bound"], -1.0101530075, "load error")
+    check(load["contrasts"]["B"]["bound"], -1.8641726563, "load drift")
+    assert load["jac"]["all"]["r2"] > load["combined"]["all"]["r2"]
+    assert (transfer["items"], transfer["families"]) == (576, 48)
+    assert not any(transfer["positive"].values())
+    check(
+        transfer["gains"],
+        {
+            "forecast": -0.000923314442,
+            "denoise": -0.000411744628,
+            "consensus": -0.029513888889,
+        },
+        "transfer",
+    )
+    synthesis = studies[SYNTHESIS]
+    assert synthesis["gates"] == [True, False, False, False]
+    assert synthesis["row_minima"] == [2] * 5
+    check(synthesis["assignment"]["p"], 31 / 120, "assignment")
+    assert synthesis["scaling_penalty"] == 10
+    expansion = studies[EXPANSION]
+    assert expansion["integrity"]["SHA256SUMS_RECOVERY"]["entries"] == 11
+    assert (
+        expansion["integrity"]["recovery"]["receipt_sha256"]
+        == "64e6607fd136a1ae737ab378dc576d63ecb8ee6a4f8696ce713cca7b55d659f6"
+    )
+    assert expansion["items"] == 1200 and expansion["selected"] == "wide"
+    assert expansion["accuracy"]["repack"]["both"] == 108
+    assert expansion["rescue"] == 3
+    contrasts = expansion["contrasts"]
+    assert len(contrasts) == 5 and not any(c["passes"] for c in contrasts.values())
+    for key, lower in (("A", -0.060833333333), ("C", -0.0475)):
+        assert not contrasts[key]["robust_pass"]
+        check(contrasts[key]["paired_supplement"]["lower"], lower, key)
     assert boundary["wins"] == [32, 32, 32]
     assert boundary["contrasts"]["A_met"] and boundary["contrasts"]["B_met"]
     check(polish["contrasts"]["A"]["upper"], -0.027302871621206752, "polish")
@@ -1069,9 +1153,13 @@ def test_release_metadata_is_pinned(frontier_tree: Path, fixture: str) -> None:
 def test_paired_rejects_changed_links(frontier_tree: Path, folder: Path) -> None:
     from tooling.prescale_readiness.paired import verify_records
 
+    sources = (
+        ("freeze.py", "stage2_scorer/evaluate_heldout.py")
+        if folder in (LOAD, TRANSFER)
+        else ("SHA256SUMS", "stage2_scorer/SHA256SUMS_STAGE2")
+    )
     for name in (
-        "SHA256SUMS",
-        "stage2_scorer/SHA256SUMS_STAGE2",
+        *sources,
         "results/dev_freeze_manifest.json",
         "stage2_scorer/scorer_binding.json",
         "results/heldout_receipt.json",
@@ -1085,3 +1173,66 @@ def test_paired_rejects_changed_links(frontier_tree: Path, folder: Path) -> None
                 verify_records(frontier_tree, folder)
         finally:
             file.write_bytes(original)
+
+
+@pytest.mark.parametrize("folder", PAIRED)
+def test_missing_paired_study(frontier_tree: Path, folder: Path) -> None:
+    from tooling.prescale_readiness.paired import verify_records
+
+    study = frontier_tree / folder
+    removed = study.rename(frontier_tree / "removed")
+    try:
+        with pytest.raises(FileNotFoundError, match=folder.name):
+            verify_records(frontier_tree, folder)
+    finally:
+        removed.rename(study)
+
+
+@pytest.mark.parametrize(
+    ("folder", "name"),
+    [
+        *(
+            (EXPANSION, "results/heldout_" + name)
+            for name in (
+                "paired_vectors.json",
+                "receipt.json",
+                "report.md",
+                "summary.json",
+            )
+        ),
+        (EXPANSION_RUNNER, "results/heldout_recovery_receipt.json"),
+        (EXPANSION_RUNNER, "recovery_binding.json"),
+        (EXPANSION_RUNNER, "SHA256SUMS_RECOVERY"),
+        (EXPANSION_RUNNER, "verify_recovery.py"),
+    ],
+)
+def test_expansion_requires_both_records(
+    frontier_tree: Path, folder: Path, name: str
+) -> None:
+    from tooling.prescale_readiness.paired import verify_records
+
+    file = frontier_tree / folder / name
+    original = file.read_bytes()
+    try:
+        file.unlink()
+        with pytest.raises(FileNotFoundError, match=file.name):
+            verify_records(frontier_tree, EXPANSION)
+        file.write_bytes(original + b" ")
+        with pytest.raises(ValueError, match=file.name):
+            verify_records(frontier_tree, EXPANSION)
+    finally:
+        file.write_bytes(original)
+
+
+def test_reconstructed_package_count(tmp_path: Path) -> None:
+    from tooling.prescale_readiness.legacy_layout import PACKAGES, materialize
+
+    materialize(ROOT, tmp_path)
+    assert (
+        sum(
+            p.is_file()
+            for package in PACKAGES[1:]
+            for p in (tmp_path / package).rglob("*")
+        )
+        == 81
+    )

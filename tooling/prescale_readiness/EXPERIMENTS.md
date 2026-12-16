@@ -13,8 +13,11 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-The [six additional paired studies](#paired-studies-of-probes-growth-and-generation)
-include the per-study reproduction commands and checksums.
+Replay covers 25 required studies and 269 historical entries. See the
+[six paired studies](#paired-studies-of-probes-growth-and-generation) and
+[four tests of load, transfer and synthesis](#load-transfer-and-dense-synthesis).
+The legacy workspace reconstructs 81 files across three historical package
+trees using current sources and [archived fixtures](fixtures/).
 
 ## Study index
 
@@ -34,6 +37,7 @@ Each row links to the study under its pillar. C denotes a controlled test, D a r
 | E [Joint channels](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_multichannel_joint%5Fv2/) | 0.4.0, O2A O4E | Four reserved families, full / deduplicated open-domain R² 0.998062 / 0.993868. Relative profile R² -0.993794 / -3.046382. All reserved accuracy R² negative. | Frozen readouts |
 | E [Relative normalization](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/) | 0.4.0, O3E O4E | Reused families. Selected R² 0.927344 / 0.860239 vs raw 0.918144 / 0.887027. No consistent advantage. | Nine readouts per cohort |
 | E [Shared lexical observations](../../02_behavioral_fingerprinting/E_empirical_large_experiments/cross_tokenizer_dense_observables/results/heldout.md) | 0.5.0, O3I O4G O4H | Study 3. Rank 8, +0.046875, interval crosses zero. | Full paired, 256 items |
+| C [Superposition load](../../02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter/) | 0.6.0, O3K | 2/3 passed. Lower error and drift on planted teachers, ceiling tie on separation. | 8 matched seeds |
 
 The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_experiments/README.md) gives the ProbeX driver. The [original panel](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/panel.json) gives each collection attempt's repository and 40-character revision. The [weight-free fixtures](../../02_behavioral_fingerprinting/E_empirical_large_experiments/fixtures/) retain the data needed for the historical calculations. The [open-text bank](../../02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/open_texts.json) has SHA-256 `dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef`. The [completion manifest](../../02_behavioral_fingerprinting/E_empirical_large_experiments/fixtures/multichannel_200_manifest.json) records `complete_2b.json` SHA-256 `2f55793135c02bbf8f46819cd6ca8308304314c7016f562fc7b247a5c6accf14`.
 
@@ -46,6 +50,7 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 | E1 [Cross-family synthesis](../../03_behavioral_algebra/E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.md) | Refinement 0.2.0, O3C O3F O4E | All three adjusted tests missed on 192 questions. See intervals below. | Full paired, items |
 | E [Cluster routing and scale flow](../../03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md) | 0.3.0, O3F O3J | Study 2. Prompt routing passed. Damped 7B forecast lost to unchanged 3B. | Aggregate + digest |
 | E [Compact anchors and verifier](../../03_behavioral_algebra/E_empirical_large_experiments/compact_anchor_and_verifier_purification/results/heldout.md) | 0.2.0, O3F O4E | Study 8. All three lower bounds were at or below zero. | Full paired, 64 orbits |
+| E [Manifold transfer](../../03_behavioral_algebra/E_empirical_large_experiments/cross_architecture_manifold_transfer/) | 0.4.0, O3L O4K | 0/3 supported. Forecast and reconstruction lost on Mamba. Mixed-bank consensus beat 71/90 donors. | 48 families |
 
 **E1 decision intervals.** The routed target minus best specialist was -0.0208333333 (paired 95% [-0.0520833333, 0.0052083333], adjusted [-0.0572916667, 0.0104166667]). The cyclic receiver minus base was +0.0052083333 ([-0.0260416667, 0.0364583333], adjusted [-0.0312500000, 0.0416666667], PPL 1.0064399965). Temperature minus directional KL at 1.4B was +0.0073759960 ([0.0010727639, 0.0144364685], adjusted [-0.0001253667, 0.0160134968]). Only the marginal interval excluded zero for the last contrast.
 
@@ -87,6 +92,8 @@ The [large-study guide](../../04_weight_decoding/E_empirical_large_experiments/R
 | E [Routed blocks and beam](../../04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/results/heldout.md) | 0.6.0, algebra 0.2.0, O3C O4I | Study 6. Both primary tests passed. | Full paired, 256 items |
 | E [SSM transfer and recursion](../../04_weight_decoding/E_empirical_large_experiments/cross_paradigm_ssm_transformer_and_recursion/results/heldout.md) | 0.6.0, algebra 0.2.0, O3C O4E | Study 7. Neither test passed. | Full paired, 256 items |
 | E [Five-domain bridge](../../04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/) | 0.7.0, algebra 0.3.0, fingerprinting 0.5.0, O3J O4G O4H | Study 9. Seven extra correct answers for routing, 0 / 3 gates passed. | Full paired, 375 items |
+| E [Dense synthesis](../../04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis/) | 0.8.0, O3M O4J | 1/4 passed. Small binary KL gain, 2/5 assignment and collapsed rollouts. | 72 families |
+| E [Expansion and repacking](../../04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b/) | 0.8.0, O3J O4K | 0/5 passed. Repacking led receivers but exceeded the prose cap. | 80 families and 40 matched pairs |
 
 ### Decisions and limits of the nine studies
 
@@ -343,7 +350,7 @@ repeat model forward passes or establish a general approximation theorem.
 
 ## Paired studies of probes, growth and generation
 
-The six studies below extend the 15 earlier studies to 21. Each uses 10,000
+These six studies follow the first 15. Each uses 10,000
 paired bootstrap draws. [Replay](paired.py) checks the [pinned lists and
 receipts](_paired_pins.py), then runs the frozen statistical functions on
 `results/heldout_paired_vectors.json`. It never invokes a held-out evaluator.
@@ -592,3 +599,226 @@ daed55167fffb5a07a3a7de75aea7213b9c492cc1f54e924d1e1dfa671669dc9  results/heldou
 ```
 
 </details>
+
+## Load, transfer and dense synthesis
+
+These four studies bring offline replay to **25 studies** (15 earlier, six
+paired studies above and four here). Each used zero retries and 10,000
+bootstrap draws. The [integrity checks](paired.py) authenticate the file maps
+(17 load and 21 transfer entries), the synthesis and expansion checksum lists
+(28 + 3 and 24 + 4 entries), all receipts and the package sources before
+accepting the results. Replay uses frozen observations without running inference.
+
+### [Behavioral superposition load meter](../../02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter/results/heldout_report.md)
+
+**2/3 contrasts passed.** Forty planted teachers of width 16 formed eight
+matched seed clusters. The target was log2(M/d). The [paired observations](../../02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter/results/heldout_paired_vectors.json)
+retain all five loads per cluster. The bootstrap used seed 302191 and
+one-sided Bonferroni bounds.
+
+| Contrast | Estimate | Bound | Decision |
+| --- | ---: | ---: | --- |
+| A. Combined squared error minus the smaller baseline error per teacher | -1.0929783185 | upper -1.0101530075 | Pass |
+| B. Combined drift minus the smaller baseline deviation | -1.8834768763 | upper -1.8641726563 | Pass |
+| C. Separation advantage in AUROC | 0 | lower 0 | Fail |
+
+A compared the combined MUAT estimate with participation ratio (PR) and
+the validation-selected sparse autoencoder (SAE, TopK 4 at 4x expansion).
+It won 30/40 comparisons. In a post-hoc split A was +0.1732 on eight
+cluttered low-load teachers (3/8 wins) and -1.4095 on the other 32.
+The Jacobian-only ablation had lower mean squared error at every load.
+The subset in the last column **includes M/d = 1**.
+
+| Predictor | All R² | All Spearman | R² at M/d >= 1 |
+| --- | ---: | ---: | ---: |
+| Combined | 0.8400 | 0.9418 | 0.7542 |
+| Jacobian only | 0.8869 | 0.9602 | 0.8246 |
+| PR | - | - | 0.1543 |
+| Selected SAE | - | - | 0.1539 |
+
+Under the tested output-preserving transformations, combined drift rounded
+to zero at ten decimals. B took the smaller of PR drift and the maximum SAE
+deviation across the original and twin grid relative to the selected original.
+PR supplied the minimum on 40/40 teachers (mean 1.8835). Selected SAE drift
+was 2.0145 and worst-grid deviation was 2.3730. Grid coefficient of variation
+had median 0.7064 and mean 0.7076. Four paired half-load clutter controls
+moved mean PR/d from 0.3463 to 0.9793 with zero rounded combined change.
+Outputs cannot reveal silent redundancy.
+
+C tied at the ceiling (AUROC 1.0 on 16 clean high-load and eight scarred
+low-load teachers). No method established superiority. Adaptation slack
+rho = 0.0517 applies to this edit only. Five of six exploratory open profiles
+hit the -1.0 calibration floor. None entered confirmation. These data cannot
+establish capacity in real checkpoints.
+
+### [Cross-architecture manifold transfer](../../03_behavioral_algebra/E_empirical_large_experiments/cross_architecture_manifold_transfer/results/heldout_summary.json)
+
+**0/3 directional hypotheses supported.** The Transformer-trained predictor failed to improve on unchanged midpoints or raw single seeds on these 36 Mamba trajectories.
+Both disadvantages appeared in all 48 generator-family averages. The bank
+crossed 130M and 370M with six specializations and three seeds.
+
+| Transfer test | Learned KL | Control KL | Control minus learned (nats) | Adjusted interval |
+| --- | ---: | ---: | ---: | --- |
+| Forecast, steps 4 and 12 to 20 | 0.003167 | unchanged midpoint 0.002244 | -0.000923314442 | [-0.001077782194, -0.000782709284] |
+| Reconstruction, steps 4 and 12 | 0.000656 | raw single seed 0.000244 | -0.000411744628 | [-0.000451206572, -0.000381246548] |
+
+The forecast beat the linear secant (0.004938) and temperature (0.017425)
+in aggregate. On open validation SmolLM2's -0.000901 nats used the secant
+as reference. Its gain against the unchanged midpoint was -0.000706.
+Denoising targeted the inclusive three-seed probability mean.
+
+Four-choice distributions came from byte-normalized continuations conditioned
+on labeled probes. The fixed 24-item global panel contained six Python, five
+SQL, eight math and five synthetic clinical/register items, with zero logic
+or prose items. All six domains entered local evaluation. The 48-family
+bootstrap (seed 93431) conditions on this bank. It cannot isolate architecture
+as the cause or establish that transfer is impossible.
+
+**Mixed-bank consensus** used known task-domain tags, two prompt variants
+and labeled fit calibration across 54 Transformer and 36 Mamba donors.
+Routing excluded held-out query labels. Matched byte lengths and balanced
+positions give the programmatic length rule 25%. Clinical refers to
+synthetic register tasks.
+
+Consensus scored 241/576 (41.84%) against 258/576 (44.79%) for the
+Qwen2.5-0.5B register specialist, seed 101. The -2.9514 pp difference
+(adjusted [-9.8958, -0.1736] pp) uses an in-sample maximum reselected
+on each draw. Holding that winner fixed gave a descriptive 95% interval
+of [-7.29, +1.39] pp, crossing zero. Consensus beat 71/90 donors, including
+all 36 Mambas. Exploratory accounting attributes nine of the 17 missing
+answers to math and five to register tasks.
+
+### [Clean-slate dense Transformer synthesis](../../04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis/results/heldout_report.md)
+
+**1/4 gates passed.** Gate 1 found a small mean binary KL improvement with a
+polish-to-unpolished PPL cap. Changing the control changed both the fingerprint
+and the polish target. The maximum PPL ratio was 1.003579 (fused 1.002412).
+
+| Target | Mean KL | Assigned minus control | Adjusted upper | Relative reduction |
+| --- | ---: | ---: | ---: | ---: |
+| Assigned | 0.306489 | - | - | - |
+| Mean | 0.307466 | -0.000977 | -0.000514 | 0.32% |
+| Cyclic | 0.307098 | -0.000609 | -0.000375 | 0.20% |
+
+All five rows of the [cost matrix](../../04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis/results/heldout_paired_vectors.json)
+independently preferred generated column index 2 (Math). Constraining the
+assignment to be one-to-one recovered 2/5 (p = 31/120 = 0.2583). Only 2/5
+diagonal costs beat the cyclic alternative. Resampling 72 task families
+(seed 87251) conditions on a single Seed D initialization. This offers
+little evidence of reliable teacher identification or independence across seeds.
+
+**Removing trunk modulation improved KL.** With the true target retained
+for polish, Shared-Prior + True-Polish reached **0.232428** (full minus
+this ablation +0.074061). Shuffled-Trunk + True-Polish worsened KL by only
+0.000274 to 0.306763. No foreign Pythia-160M transfer interval excluded zero.
+The tied pretrained vocabulary stayed fixed. Gains from larger meta-training
+populations remain an untested hypothesis.
+
+**Free-form generation collapsed.** In 32 saved 24-token continuations
+(24 problems and eight prose prefixes), the full hybrid emitted just two
+token IDs under the pinned tokenizer. ID 33 was the digit "1" (494 tokens)
+and ID 15442 a nonbreaking space (274 tokens). The shared prior emitted
+768 copies of "1". All 23 models scored 0/24 (0/552 total). Eight-passage
+WikiText NLL was 10.0336 for the full hybrid, 10.2058 for the shared prior
+and 11.6531-16.2740 for specialists. Neither these losses nor the templated
+PPL ratios support a fluency claim.
+
+**Gate 2 failed** (R² = -42.4401). This is the held-out test of the frozen
+forecast, superseding the future tense in [line 12 of the report](../../04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis/results/heldout_report.md#L12).
+The 27-cell Seed C fit used scaling penalty 10 and already included 135M.
+The nine 135M cells test a new seed (Seed D) at a familiar size. LogDet won
+6/9, with paired adjusted upper -0.000333. The test cannot assess unseen-size
+extrapolation.
+
+**Gates 3 and 4 failed** on the Seed A/B fused target. Generator and editor
+each got 266/576 correct and agreed on 576/576 binary items. Validation
+verified constant "1" behavior for Seed C. Seed D correctness vectors
+establish zero disagreements but do not identify which digit was emitted.
+Linear-GSVD got 305/576 and the best of 20 specialists (C3) got 340/576.
+
+The initial CLI deserialization error (`fc-01MA06NDHEYWXJ9D8B6RTJQ8GB`)
+preceded execution and made zero claims. One claimed run
+(`fc-01MA06X564C7WCDGVPBD66ANQS`) produced the scores with zero retries.
+
+### [Elastic dense expansion and repacking](../../04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b/results/heldout_report.md)
+
+**0/5 comparisons passed.** Four-choice scoring used byte-normalized
+continuations on 1,200 new items in known templates. The 600 composites
+are included in that total and share first-hop primitives with the 600
+singles. Final-answer accuracy credits a correct last answer. Both-hop
+counts require both predictions to be correct.
+
+| Receiver | Added tensor bytes | All final answers | Composite finals / 600 | Both hops / 600 | General PPL ratio | Technical PPL ratio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 0 | 289/1200 (24.08%) | 138 | 69 | 1.0000000 | 1.0000000 |
+| Repacking | 0 | 319/1200 (26.58%) | 152 (25.33%) | 108 | 1.0571203 | 0.9950881 |
+| Widening | +453,033,984 | 287/1200 (23.92%) | 135 | 75 | 1.0000606 | 0.9986806 |
+| Deepening | +453,033,984 | 286/1200 (23.83%) | 130 | 69 | 0.9964961 | 0.9987082 |
+| Contrastive | +453,033,984 | 290/1200 (24.17%) | 135 | 68 | 1.0000000 | 1.0000000 |
+| Cosine | +453,033,984 | 279/1200 (23.25%) | 127 | 62 | 1.0000000 | 1.0000000 |
+
+Repacking replaced slices in 24/24 layers (+0 floats, zero net added slots).
+It led receivers descriptively but failed the 1.01 general-prose cap.
+A keeps that comparator. Validation-selected widening lost to the stronger
+of Base and Repacking by 32/1,200 (-0.026666666667). Equal expansion bytes
+measure tensor storage only. Latency was unmeasured. Both expert routers
+fired on all 3,600 task rows including counterfactuals and 0/128 in each
+templated general and technical prose panel. The contrastive router showed
+no specificity advantage.
+
+| Comparison | Difference (pp) | Original lower (pp) | Matched-40 lower (pp) |
+| --- | ---: | ---: | ---: |
+| A. Widening vs stronger of Base and Repacking | -2.667 | -5.500 | -6.083 |
+| B_width. Deepening vs Widening on composites | -0.833 | -3.000 | - |
+| B_route. Deepening vs Contrastive on composites | -0.833 | -4.167 | - |
+| C. ClusterLCB vs strongest large donor | -1.250 | -4.417 | -4.750 |
+| D. Handoff vs strongest same donor or shuffle | -3.333 | -8.500 | - |
+
+The [analysis](../../04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b/analysis_plan.py)
+used one-sided Bonferroni bounds (alpha 0.01 each) and reselected the
+strongest comparator per draw. The original analysis resampled 40 single
+and 40 composite families separately. B and D used only composites.
+A and C also resampled 40 matched family pairs, restarting `Random(329501)`
+for each 10,000-draw analysis. All five `passes` values were false. Both
+paired supplements and both `robust_pass` values were false.
+
+ClusterLCB used correctness on open fit data. It scored 584/1200 (48.67%)
+versus 599/1200 (49.92%) for Qwen2.5-Coder-7B-Instruct. The predicted
+first hop chose the downstream question and the template selected the
+donor. Handoff scored 266/600 (44.33%) against shuffled 267/600 (44.50%)
+and best same donor 286/600 (47.67%). Both-hop counts were 238, 236 and
+257 respectively. Of 164 composites no single donor solved on both hops,
+handoff solved three and shuffle two, descriptively. The 315 donor switches
+are a saved aggregate.
+
+#### Execution and recovery
+
+1. After panel construction, `OfflineModeIsEnabled` stopped the original run
+   before inference (`fc-01MA073P3TND80DRSEWWS4ZEMG` /
+   `ta-01MA073PANJN3BNQQ7RM8YG8NR`). No prompts or indices were logged or viewed.
+2. Modal 1.7.0 input-ID validation stopped `fc-01MA09QT55H1S5YMC4BMHVADRS`
+   before reservation with zero claims and zero prompts.
+3. Scratch launch `fc-01MA0B00JY9HWA5BXVK5ZBS5JK` never started.
+4. The single-use offline-snapshot L40S recovery completed with zero retries
+   (`fc-01MA0B5DKTQG591QB1K03Y04SD` / `ta-01MA0B5EKCX848068HV7W98FZR`).
+
+Unified replay runs both commands below, each from its own scored directory.
+The original verifier alone cannot attest the recovery identity. The
+[sibling receipt](../../04_weight_decoding/E_empirical_large_experiments/elastic_expansion_stage2_recovery_runner/results/heldout_recovery_receipt.json)
+has SHA-256 `64e6607fd136a1ae737ab378dc576d63ecb8ee6a4f8696ce713cca7b55d659f6`
+and links all four original exports.
+
+```sh
+python -S score_frozen.py replay --verify
+cd ../elastic_expansion_stage2_recovery_runner
+python -S verify_recovery.py \
+  --approved-original-binding 73116c096c3fbd2a29409df7706c830694a8154003fad422fb4eba1305e79fb5 \
+  --approved-recovery-binding 6b93fc2a913ecf8a05543665f1a0886f6dcc067d0294b42b18d9b0543d896adc \
+  --human-authorization human:recovery:ba448c22-72a2-4165-921b-ec8b99913400
+```
+
+The original suite passed 12 tests on the scored tree. The recovery suite
+passed 86 in an unscored archive of parent `26f76daaeef5`. Its synthetic
+reservation fixtures require absent outputs. Running that suite directly on
+the scored tree gives 55 failed and 31 passed. Keep the 11/11 pinned recovery
+files, live receipts and locks intact and use the parent archive for those tests.

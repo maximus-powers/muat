@@ -29,6 +29,22 @@ BAKEOFF = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/unstarved_chunked_hypernetwork_bakeoff"
 )
 
+LOAD = Path(
+    "02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter"
+)
+TRANSFER = Path(
+    "03_behavioral_algebra/E_empirical_large_experiments/cross_architecture_manifold_transfer"
+)
+SYNTHESIS = Path(
+    "04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis"
+)
+EXPANSION = Path(
+    "04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b"
+)
+RECOVERY = Path(
+    "04_weight_decoding/E_empirical_large_experiments/elastic_expansion_stage2_recovery_runner"
+)
+
 # The bakeoff receipt only names the two JSON outputs.
 BAKEOFF_REPORT = "01d807216bf2dec4b2671d84f1dd9c14bc348ac56b84e727271478c62c3e8628"
 
@@ -63,4 +79,43 @@ PINS = {
         (3, "a57a8be8958130c0c1bbb00cbc391b81d9b3b9e5a95654385bf8e2cfecfb8d28"),
         "713b2ea179bb8d08e0437286587b3719c4a39ad1513e68fd7f314932cf74fafc",
     ),
+    SYNTHESIS: Pins(
+        (28, "8c84d39ea9503b0c32c84a75a319d9cb6c1e33c4d70535ba262170d35fbea54e"),
+        (3, "afb5fdc9c7996df236e2517058d564c08e6372fdd159bc326bbcb8c35ff92536"),
+        "189aa186d16f5aa11dac4b0e0a3ee3d19baa7ee3d454c8a59b1977fb24008ed8",
+    ),
+    EXPANSION: Pins(
+        (24, "190f602e107753e04058c308871d28ecb2f012a02ce61d5374540fa5343364f8"),
+        (4, "2a6ebf8637ef812d3170bcf1574f09439bab213b9770d8f755f8a0c5472730b7"),
+        "b5b8e439a921a77a660419e8c672b3a86e436633d453d02c421250c71b699799",
+    ),
 }
+
+
+# These studies embed the file map in the manifest instead of SHA256SUMS.
+class ManifestPins(NamedTuple):
+    entries: int
+    manifest: str
+    binding: str
+    receipt: str
+
+
+MANIFEST_PINS = {
+    LOAD: ManifestPins(
+        17,
+        "d26c95d72f5a53c31e88ca33658b88023255f32e341a429ceda3c59d9d6ebf33",
+        "32e5443e940b101e1155c6db28373abab84f64aa23951f9a57a25eac45d0672b",
+        "0ff562cfb94b552f22b05070072142d452dbb934d8e17cdf2d5fda5a8e909c08",
+    ),
+    TRANSFER: ManifestPins(
+        21,
+        "0979810780382c3f12b8141f19fdf8c7ef6c5725fcd936a62bdc682b979a0bea",
+        "3a243b566ebb749f8598521d0c1d05803f3b1b00dc0c5151ade16151754d1d1b",
+        "5a73c4af99a16ef73b2206f76fcfac4d0cf32f4e49b2eedf0e5bcac0475ea62b",
+    ),
+}
+RECOVERY_PIN = (11, "90906386eb676955ecbffc62be2ba211c5e8733cd114c3e87f5a9cd02700a66d")
+RECOVERY_RECEIPT = "64e6607fd136a1ae737ab378dc576d63ecb8ee6a4f8696ce713cca7b55d659f6"
+ORIGINAL_BINDING = "73116c096c3fbd2a29409df7706c830694a8154003fad422fb4eba1305e79fb5"
+RECOVERY_BINDING = "6b93fc2a913ecf8a05543665f1a0886f6dcc067d0294b42b18d9b0543d896adc"
+RECOVERY_REFERENCE = "human:recovery:ba448c22-72a2-4165-921b-ec8b99913400"
