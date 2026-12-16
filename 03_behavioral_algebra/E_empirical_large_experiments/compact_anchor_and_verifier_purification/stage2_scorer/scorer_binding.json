@@ -1,0 +1,14 @@
+{
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/compact_anchor_and_verifier_purification.lock",
+  "manifest": "3dea0365e0a5588d8930c2793730ea27c663690504fea54a5d69b44a001b8655",
+  "plan": {
+    "A": "Mean target accuracy difference over both donors and both receivers, compact minus same scale.",
+    "B": "Best individual mean NLL minus precision pool NLL. Also report pool accuracy minus maximum individual accuracy as secondary.",
+    "C": "Self orbit plus verifier native accuracy minus unchanged small model accuracy, conditional on anchor PPL ratio <= 1.01.",
+    "alpha": 0.008333333333333333,
+    "draws": 10000,
+    "rule": "One-sided lower percentile bound strictly above zero. Resample whole orbits paired across all methods. Reselect the best single for every replicate.",
+    "seed": 87109
+  },
+  "program": "6760c867c83dd3c0f2410552b87728637309f844b463cf2df5b5108b21b0e428"
+}

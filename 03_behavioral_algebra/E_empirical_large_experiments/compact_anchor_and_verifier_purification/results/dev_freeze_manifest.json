@@ -1,0 +1,168 @@
+{
+  "accepted": 256,
+  "artifacts": {
+    "base.safetensors": "813b1d315e7468005c87f88b2c4a3271d291a7235d72365aee2e741e06f1e14d",
+    "branches.safetensors": "4f419e163f8850ca100c5a51b76f5cde1b23a84f1259519c69a6a9e38929b21c",
+    "coder.safetensors": "1099e901cbea95311a1f4f4ca3446a1b2500d046cfa40733852c2a8226f5aa98",
+    "compact.safetensors": "e270ecd0ee50468d2245f26eaac530d202725a8f4963d10dcf06a6820b492c14",
+    "instruct.safetensors": "82d9f0988cea21fe69612216365854c3db5dc79bfda4b864ae38c0179e197b8f",
+    "lexicon.json": "300523e8e9c72ee0b3e41873690751c3add8d37e78a5805635c4961a4cf2593a",
+    "math.safetensors": "a163e47c7827032b1393b9f68971971ae33c474d7203ff2380f0186705eece94",
+    "merged_small_coder_compact_anchor_transport.safetensors": "b4fa1db0580d58c20caf8b2ca7699c4a5abff480e197df2da5ead7c23c8cef90",
+    "merged_small_coder_negated_transport.safetensors": "c9cce95e6352d3e7a09e0e3ccb6ade6e21e57a0da4d2aaf64476b8590ab058ca",
+    "merged_small_coder_raw_donor_copy.safetensors": "a6d50ad4a10f6a4a161d12347edba339b42e55e545b76d10da2ca3ca9340dd4f",
+    "merged_small_coder_same_scale_base_transport.safetensors": "f21d00cde9f615f88320704cdf7d2d9161df5534a9be9c34ef80cf8fb28d0fb2",
+    "merged_small_coder_shuffled_delta.safetensors": "5b59f1bba93126c669f9947dc06757bd8818c470125ad02c8bc1ee3196723c3f",
+    "merged_small_math_compact_anchor_transport.safetensors": "472b85f309bca3193226efaee5f4b7a3c5a1f1f0df6c97655f631b4be42db900",
+    "merged_small_math_negated_transport.safetensors": "7a828c6fc3cdc02617fb6b99596eba32f78e34933a36e44a96d336253b7105df",
+    "merged_small_math_raw_donor_copy.safetensors": "381d9d1d0be053294e9ad6d7fee8d9fdf20a0b4ec851c3fe2b9884c2d96933cd",
+    "merged_small_math_same_scale_base_transport.safetensors": "35b66dc12ce76c0324df5eb2817d6cadbb5cc7a61185d0ce80f4b2fa67f56d36",
+    "merged_small_math_shuffled_delta.safetensors": "df167ec5d50f69ec97fb41e02ef701c34a6609fbc0b14387af800d3366caa521",
+    "purified_coder.safetensors": "8c4022372f5a40e433d40c55d978be817bfc1d5bb9dc2dad8255849970eefc9c",
+    "purified_math.safetensors": "f19e7b466bfe591af87079eb17b87f205afbee4c99259ef7a1875976eb1ae028",
+    "self_orbit.safetensors": "6c17844aaf127010b69a53b5eb1f20a2bf00a63b78659ca7fa1171ff16c646ab",
+    "self_orbit_verifier.safetensors": "81d4e2e96e4ec8ce7032d3961bd5070610dcc1d4fd41a1520a24ed6004265c92",
+    "self_verifier.safetensors": "8208ea6111ea8cbbe165b66dbb15d901f3e9a6d1f3bc381b411461d7e59e0c2e",
+    "small.safetensors": "bff39419757d28a31e846be9e70ee4e0b4255e3d113a90c2eb8de0f061154cc6",
+    "tiny.safetensors": "f8d17e479d007d0d977d798e7c7e7c8694c49821fb210f8668472c6d217d33d6",
+    "validation.safetensors": "609a73f67a2df0d82686432b71ce88ae0936636c2e0c45a330475f5d4aee4df7"
+  },
+  "branch_checks": 65536,
+  "captures": {
+    "base": {
+      "device": "mps:0",
+      "free_after": 26.75354766845703,
+      "free_before": 26.764873504638672,
+      "inputs": "6a5f86bd714d0e1057ac2c4de299114633e13676d19866933e4e23108f11a7e9",
+      "rows": 640,
+      "sha256": "813b1d315e7468005c87f88b2c4a3271d291a7235d72365aee2e741e06f1e14d"
+    },
+    "coder": {
+      "device": "mps:0",
+      "free_after": 26.748294830322266,
+      "free_before": 26.7581787109375,
+      "inputs": "7d960c5b16adecf2bcce3feeafbccc3a9c6423ed97ca352aa75891d0b832dbf6",
+      "rows": 640,
+      "sha256": "1099e901cbea95311a1f4f4ca3446a1b2500d046cfa40733852c2a8226f5aa98"
+    },
+    "compact": {
+      "device": "mps:0",
+      "free_after": 26.768829345703125,
+      "free_before": 26.78054428100586,
+      "inputs": "8da0591e4404ab6f3cd373d3ce62030de652c095ad10cf46c95c3160ea8c3978",
+      "rows": 640,
+      "sha256": "e270ecd0ee50468d2245f26eaac530d202725a8f4963d10dcf06a6820b492c14"
+    },
+    "instruct": {
+      "device": "mps:0",
+      "free_after": 26.742427825927734,
+      "free_before": 26.753536224365234,
+      "inputs": "84bec7294ed9f1653d1771b3a4240715d7765c4436d4477ac8fa47423e2c01f7",
+      "rows": 640,
+      "sha256": "82d9f0988cea21fe69612216365854c3db5dc79bfda4b864ae38c0179e197b8f"
+    },
+    "math": {
+      "device": "mps:0",
+      "free_after": 26.764896392822266,
+      "free_before": 26.74686050415039,
+      "inputs": "176924234227b3b544cce7a0104916b7d2ffccd304a51cf8d0c1db34371a4c18",
+      "rows": 640,
+      "sha256": "a163e47c7827032b1393b9f68971971ae33c474d7203ff2380f0186705eece94"
+    },
+    "small": {
+      "device": "mps:0",
+      "free_after": 27.233959197998047,
+      "free_before": 27.254764556884766,
+      "inputs": "90e3cfd9995be6e258b6e5747000900fe2c3ed35531a99f2f1b92f146987efc5",
+      "rows": 640,
+      "sha256": "bff39419757d28a31e846be9e70ee4e0b4255e3d113a90c2eb8de0f061154cc6"
+    },
+    "tiny": {
+      "device": "mps:0",
+      "free_after": 26.726707458496094,
+      "free_before": 26.74306869506836,
+      "inputs": "49297371ba1a6ca7fa09daa3be1259bb02a8978b32c2d4c059126cdc3802bb57",
+      "rows": 640,
+      "sha256": "f8d17e479d007d0d977d798e7c7e7c8694c49821fb210f8668472c6d217d33d6"
+    }
+  },
+  "counts": {
+    "fit_unlabeled": 64,
+    "heldout": 64,
+    "probe": 32,
+    "screen": 16,
+    "val": 48
+  },
+  "heldout_access": 0,
+  "lexicon_size": 4096,
+  "packages": {
+    "behavioral-algebra": "0.2.0",
+    "huggingface-hub": "1.32.0",
+    "safetensors": "0.8.0",
+    "torch": "2.14.0",
+    "transformers": "5.17.0"
+  },
+  "pins": {
+    "base": [
+      "Qwen/Qwen2.5-1.5B",
+      "8faed761d45a263340a0528343f099c05c9a4323"
+    ],
+    "coder": [
+      "Qwen/Qwen2.5-Coder-1.5B",
+      "df3ce67c0e24480f20468b6ef2894622d69eb73b"
+    ],
+    "compact": [
+      "Qwen/Qwen2.5-0.5B",
+      "060db6499f32faf8b98477b0a26969ef7d8b9987"
+    ],
+    "instruct": [
+      "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "31b70e2e869a7173562077fd711b654946d38674"
+    ],
+    "math": [
+      "Qwen/Qwen2.5-Math-1.5B",
+      "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2"
+    ],
+    "small": [
+      "HuggingFaceTB/SmolLM2-360M",
+      "f8027fd0eaeea54caa13c31d31b9fdc459c38b49"
+    ],
+    "tiny": [
+      "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+      "59f6f375b26bde864a6ca194a9a3044570490064"
+    ]
+  },
+  "plan": {
+    "A": "Mean target accuracy difference over both donors and both receivers, compact minus same scale.",
+    "B": "Best individual mean NLL minus precision pool NLL. Also report pool accuracy minus maximum individual accuracy as secondary.",
+    "C": "Self orbit plus verifier native accuracy minus unchanged small model accuracy, conditional on anchor PPL ratio <= 1.01.",
+    "alpha": 0.008333333333333333,
+    "draws": 10000,
+    "rule": "One-sided lower percentile bound strictly above zero. Resample whole orbits paired across all methods. Reselect the best single for every replicate.",
+    "seed": 87109
+  },
+  "platform": "macOS-26.4-arm64-arm-64bit",
+  "python": "3.12.13",
+  "sources": {
+    "analysis_run.py": "e3ef8d4e3eae7ac76abceaa6ee06f958ec4e446d477a7c5b0230ddd2e23f1d47",
+    "audit_native.py": "d9000491207c3be62dbc2282cf8e6e090875bf5cc7bc739b16b83ac68a0558cf",
+    "capture.py": "73cb881d5ddc090097e83de0ee2d5482ed371fe6efb67a096559cd62a3c7862f",
+    "contrasts.py": "2c5844aeb0c34f1a7b3b27cb762741c24668cf326058b789c5488ebd98500fb0",
+    "freeze.py": "1515cc702e047f86cafcd3c831fa12ac5fd7168f7e5152074eab5eb06f5b9a16",
+    "methods.py": "85683f12afc9c9929bebb9fede1bfb5ca9e904c0bccceced5dd36cd4875d6638",
+    "problems.py": "46bc3d4099d7b89abb10014b5e2297355e1ce7b74f8ccaae268e208c4ac1718f",
+    "pytest.ini": "07e12af78809b103a9e003b9bf24f9718928fa263046b37bf3ebc9ebbf802ceb",
+    "report.py": "c8934c8387c58f0d56a863286d89e68d6de17562108cb78622ebb05c2127c1e0",
+    "resources.py": "06fb580f9a9db139d09650c7c4e9738c375842ad48ebbe5ce76802c377d0eddf",
+    "results/validation.json": "403e690e52c2a88d7c1a8e7294c248e85a712b6a7e2bb71a4e3d2c55b5cfff6e",
+    "results/validation.md": "894bc1d842e755ef7a8e0cdec426273474751e05a9d9dfa76bb0f24697a62231",
+    "results/validation_contrasts.json": "3528f073b86ee1c2f46bbf6d978bfd18f9dfc4f8f2d7eb7e209bcf5f32aa3ccb",
+    "results/validation_digit_counts.json": "61bb9ffa0934f4c97405d0d68de63a9121c8cf8f5cef1df25b487de8843f7af4",
+    "results/validation_native.json": "474b676acd14bca2dd9f74a8dda669da35e9f4a1f5714fedb40f4e99c33d0b78",
+    "ruff.toml": "9413e154451db763ffd0463fd93b2f8a64ba80c396a0ea491a4acc94dc4ac84c",
+    "score_frozen.py": "977562ec150c904ff739e73c9899ef01e0546e5d3043d261ff7da639a104f02d",
+    "test_methods.py": "2b79abfbd461a104556953b205c11ab0fd3b85881d0dc5273a396c075e60eae2",
+    "test_study.py": "b2c711b9d82300cd234739f216c3e495537ac8ada67333a6e405c5f791412fe6",
+    "verify_fit.py": "4a795bfff2dbcbbca3279d0c17e5ebf19e4e8fe53d03cf640cc5937f2537d129"
+  }
+}

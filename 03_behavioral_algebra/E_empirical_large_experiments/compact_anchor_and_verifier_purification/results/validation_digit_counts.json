@@ -1,0 +1,280 @@
+{
+  "predictions": {
+    "base": [
+      0,
+      180,
+      0,
+      12
+    ],
+    "coder": [
+      0,
+      122,
+      70,
+      0
+    ],
+    "compact": [
+      0,
+      184,
+      0,
+      8
+    ],
+    "hard_lcb_winner_take_all": [
+      0,
+      149,
+      43,
+      0
+    ],
+    "instruct": [
+      0,
+      52,
+      140,
+      0
+    ],
+    "math": [
+      0,
+      192,
+      0,
+      0
+    ],
+    "merged_small_coder_compact_anchor_transport": [
+      0,
+      189,
+      2,
+      1
+    ],
+    "merged_small_coder_negated_transport": [
+      0,
+      190,
+      1,
+      1
+    ],
+    "merged_small_coder_raw_donor_copy": [
+      0,
+      187,
+      4,
+      1
+    ],
+    "merged_small_coder_same_scale_base_transport": [
+      0,
+      189,
+      2,
+      1
+    ],
+    "merged_small_coder_shuffled_delta": [
+      1,
+      189,
+      1,
+      1
+    ],
+    "merged_small_math_compact_anchor_transport": [
+      0,
+      191,
+      1,
+      0
+    ],
+    "merged_small_math_negated_transport": [
+      0,
+      190,
+      1,
+      1
+    ],
+    "merged_small_math_raw_donor_copy": [
+      0,
+      191,
+      1,
+      0
+    ],
+    "merged_small_math_same_scale_base_transport": [
+      0,
+      191,
+      1,
+      0
+    ],
+    "merged_small_math_shuffled_delta": [
+      1,
+      189,
+      1,
+      1
+    ],
+    "precision_weighted_log_odds_pool": [
+      0,
+      190,
+      2,
+      0
+    ],
+    "purified_coder": [
+      0,
+      190,
+      1,
+      1
+    ],
+    "purified_math": [
+      0,
+      190,
+      1,
+      1
+    ],
+    "self_orbit": [
+      0,
+      190,
+      1,
+      1
+    ],
+    "self_orbit_verifier": [
+      0,
+      191,
+      1,
+      0
+    ],
+    "self_verifier": [
+      3,
+      186,
+      3,
+      0
+    ],
+    "small": [
+      0,
+      190,
+      1,
+      1
+    ],
+    "target_small_coder_compact_anchor_transport": [
+      4,
+      182,
+      5,
+      1
+    ],
+    "target_small_coder_negated_transport": [
+      10,
+      178,
+      0,
+      4
+    ],
+    "target_small_coder_raw_donor_copy": [
+      0,
+      122,
+      70,
+      0
+    ],
+    "target_small_coder_same_scale_base_transport": [
+      0,
+      187,
+      4,
+      1
+    ],
+    "target_small_coder_shuffled_delta": [
+      35,
+      153,
+      2,
+      2
+    ],
+    "target_small_math_compact_anchor_transport": [
+      3,
+      188,
+      1,
+      0
+    ],
+    "target_small_math_negated_transport": [
+      10,
+      177,
+      1,
+      4
+    ],
+    "target_small_math_raw_donor_copy": [
+      0,
+      192,
+      0,
+      0
+    ],
+    "target_small_math_same_scale_base_transport": [
+      0,
+      192,
+      0,
+      0
+    ],
+    "target_small_math_shuffled_delta": [
+      23,
+      169,
+      0,
+      0
+    ],
+    "target_tiny_coder_compact_anchor_transport": [
+      5,
+      181,
+      4,
+      2
+    ],
+    "target_tiny_coder_negated_transport": [
+      0,
+      188,
+      0,
+      4
+    ],
+    "target_tiny_coder_raw_donor_copy": [
+      0,
+      122,
+      70,
+      0
+    ],
+    "target_tiny_coder_same_scale_base_transport": [
+      0,
+      185,
+      3,
+      4
+    ],
+    "target_tiny_coder_shuffled_delta": [
+      18,
+      169,
+      3,
+      2
+    ],
+    "target_tiny_math_compact_anchor_transport": [
+      16,
+      176,
+      0,
+      0
+    ],
+    "target_tiny_math_negated_transport": [
+      0,
+      186,
+      0,
+      6
+    ],
+    "target_tiny_math_raw_donor_copy": [
+      0,
+      192,
+      0,
+      0
+    ],
+    "target_tiny_math_same_scale_base_transport": [
+      0,
+      189,
+      0,
+      3
+    ],
+    "target_tiny_math_shuffled_delta": [
+      12,
+      177,
+      0,
+      3
+    ],
+    "tiny": [
+      0,
+      188,
+      0,
+      4
+    ],
+    "uniform_log_opinion_pool": [
+      0,
+      191,
+      1,
+      0
+    ]
+  },
+  "reference": [
+    32,
+    64,
+    52,
+    44
+  ]
+}

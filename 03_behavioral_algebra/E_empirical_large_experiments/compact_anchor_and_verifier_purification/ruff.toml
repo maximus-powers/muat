@@ -1,0 +1,3 @@
+src = ["."]
+[lint]
+extend-select = ["I", "UP", "B"]
