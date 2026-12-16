@@ -1,0 +1,337 @@
+{
+  "frontiers": {
+    "flops_kl": [
+      "Raw-Hypernet-0Step",
+      "conditioned/disjoint/Analytic-Readout-Polish-0Grad",
+      "Functional-Replay-Polish-1Step",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-2",
+      "Functional-Replay-Polish-4Step",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ],
+    "flops_mse": [
+      "Raw-Hypernet-0Step",
+      "conditioned/disjoint/Analytic-Readout-Polish-0Grad",
+      "Functional-Replay-Polish-1Step",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-1",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-2",
+      "Functional-Replay-Polish-4Step",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ],
+    "ms_kl": [
+      "Shuffled-Response",
+      "Raw-Hypernet-0Step",
+      "Functional-Replay-Polish-1Step",
+      "Functional-Replay-Polish-4Step",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ],
+    "ms_mse": [
+      "Shuffled-Response",
+      "Raw-Hypernet-0Step",
+      "Functional-Replay-Polish-1Step",
+      "Functional-Replay-Polish-4Step",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ]
+  },
+  "selection": {
+    "arm": "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+    "control": "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+    "pool": "disjoint",
+    "sweeps": 3
+  },
+  "table": {
+    "Functional-Replay-Polish-16Step": {
+      "K_eq": ">256",
+      "flops": 25419776,
+      "kl": 0.005824048195648277,
+      "ms": 8.374270500000002,
+      "mse": 0.01644479844988932,
+      "polish_ms": 8.3179385
+    },
+    "Functional-Replay-Polish-1Step": {
+      "K_eq": ">256",
+      "flops": 1826816,
+      "kl": 0.009852878390062504,
+      "ms": 0.752417,
+      "mse": 0.028105791987926194,
+      "polish_ms": 0.6953955
+    },
+    "Functional-Replay-Polish-4Step": {
+      "K_eq": ">256",
+      "flops": 6545408,
+      "kl": 0.007384834587333274,
+      "ms": 2.3708954999999996,
+      "mse": 0.020915677447575474,
+      "polish_ms": 2.319833
+    },
+    "Functional-Replay-Polish-64Step": {
+      "K_eq": ">256",
+      "flops": 100917248,
+      "kl": 0.005291078393468652,
+      "ms": 32.06904300000001,
+      "mse": 0.014934936994621988,
+      "polish_ms": 32.01664650000001
+    },
+    "Mean-Response": {
+      "K_eq": "16",
+      "flops": 253952,
+      "kl": 0.16131681347803384,
+      "ms": 0.035062499999999996,
+      "mse": 0.49932912880677166,
+      "polish_ms": 0.0
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 980308,
+      "kl": 0.16108505526308783,
+      "ms": 0.819458,
+      "mse": 0.4958873515571566,
+      "polish_ms": 0.7822495
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 2962768,
+      "kl": 0.10060022890141328,
+      "ms": 2.850625,
+      "mse": 0.31039886350975765,
+      "polish_ms": 2.809167
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5606048,
+      "kl": 0.0976414597495954,
+      "ms": 5.4843335,
+      "mse": 0.30211705836417796,
+      "polish_ms": 5.455021
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8249328,
+      "kl": 0.09721178189838396,
+      "ms": 8.046042,
+      "mse": 0.30055209624878004,
+      "polish_ms": 8.0112085
+    },
+    "Random-Feature-Analytic-Readout/shared/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 980308,
+      "kl": 0.1602750860020712,
+      "ms": 0.825562,
+      "mse": 0.4946765054859637,
+      "polish_ms": 0.7899165
+    },
+    "Random-Feature-Analytic-Readout/shared/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 2962768,
+      "kl": 0.10052236178543297,
+      "ms": 2.821396,
+      "mse": 0.3087150791433243,
+      "polish_ms": 2.7857295
+    },
+    "Random-Feature-Analytic-Readout/shared/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5606048,
+      "kl": 0.09746032587036861,
+      "ms": 5.4555620000000005,
+      "mse": 0.2985060450788998,
+      "polish_ms": 5.4159165
+    },
+    "Random-Feature-Analytic-Readout/shared/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8249328,
+      "kl": 0.0969345764564072,
+      "ms": 8.237667,
+      "mse": 0.29694545948886203,
+      "polish_ms": 8.198395999999999
+    },
+    "Raw-Hypernet-0Step": {
+      "K_eq": ">256",
+      "flops": 253952,
+      "kl": 0.011369407255504276,
+      "ms": 0.052125,
+      "mse": 0.032626831123020415,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-16Step": {
+      "K_eq": "16",
+      "flops": 25165824,
+      "kl": 0.1256358263828441,
+      "ms": 7.8578765,
+      "mse": 0.3731668048592257,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-1Step": {
+      "K_eq": "1",
+      "flops": 1572864,
+      "kl": 0.5146246501756141,
+      "ms": 0.5596245,
+      "mse": 1.4683931607733118,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-256Step": {
+      "K_eq": "256",
+      "flops": 402653184,
+      "kl": 0.02826015482135205,
+      "ms": 124.52864649999998,
+      "mse": 0.0809633429508846,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-4Step": {
+      "K_eq": "4",
+      "flops": 6291456,
+      "kl": 0.2859943255697328,
+      "ms": 2.016083,
+      "mse": 0.8175400111832143,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-64Step": {
+      "K_eq": "64",
+      "flops": 100663296,
+      "kl": 0.060874913687649766,
+      "ms": 31.432463499999997,
+      "mse": 0.17619614474916187,
+      "polish_ms": 0.0
+    },
+    "Shuffled-Response": {
+      "K_eq": "16",
+      "flops": 253952,
+      "kl": 0.14472567494527935,
+      "ms": 0.032521,
+      "mse": 0.44660212377972713,
+      "polish_ms": 0.0
+    },
+    "conditioned/disjoint/Analytic-Readout-Polish-0Grad": {
+      "K_eq": ">256",
+      "flops": 980308,
+      "kl": 0.010783037421814171,
+      "ms": 0.8454375000000001,
+      "mse": 0.03090616673681272,
+      "polish_ms": 0.790979
+    },
+    "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": ">256",
+      "flops": 2962768,
+      "kl": 0.008581763673638353,
+      "ms": 2.840104,
+      "mse": 0.024783983707980083,
+      "polish_ms": 2.779375
+    },
+    "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": ">256",
+      "flops": 5606048,
+      "kl": 0.008237414033904792,
+      "ms": 5.586938,
+      "mse": 0.02374935025393206,
+      "polish_ms": 5.5294375
+    },
+    "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": ">256",
+      "flops": 8249328,
+      "kl": 0.008207742726194879,
+      "ms": 8.122145500000002,
+      "mse": 0.023664201655348584,
+      "polish_ms": 8.0700415
+    },
+    "conditioned/shared/Analytic-Readout-Polish-0Grad": {
+      "K_eq": ">256",
+      "flops": 980308,
+      "kl": 0.011029365737593744,
+      "ms": 0.9489575,
+      "mse": 0.0314469682446785,
+      "polish_ms": 0.8929995
+    },
+    "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": ">256",
+      "flops": 2962768,
+      "kl": 0.008602475697702991,
+      "ms": 2.9138755,
+      "mse": 0.024671670555950046,
+      "polish_ms": 2.8634585
+    },
+    "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": ">256",
+      "flops": 5606048,
+      "kl": 0.008423245587501928,
+      "ms": 5.5084375,
+      "mse": 0.024018076996782437,
+      "polish_ms": 5.4593335
+    },
+    "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": ">256",
+      "flops": 8249328,
+      "kl": 0.008381919455298186,
+      "ms": 8.226750500000001,
+      "mse": 0.023888705294601714,
+      "polish_ms": 8.1751875
+    },
+    "mean-nonlinear/disjoint/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 1234260,
+      "kl": 0.137544593331877,
+      "ms": 0.8813335,
+      "mse": 0.4232248308147507,
+      "polish_ms": 0.7902290000000001
+    },
+    "mean-nonlinear/disjoint/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 3216720,
+      "kl": 0.09751506154983429,
+      "ms": 2.8602915,
+      "mse": 0.299267405985213,
+      "polish_ms": 2.774
+    },
+    "mean-nonlinear/disjoint/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5860000,
+      "kl": 0.09509592498251145,
+      "ms": 5.5695630000000005,
+      "mse": 0.2939680423828613,
+      "polish_ms": 5.477167
+    },
+    "mean-nonlinear/disjoint/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8503280,
+      "kl": 0.09487692228772276,
+      "ms": 8.1625835,
+      "mse": 0.29328685647357616,
+      "polish_ms": 8.079
+    },
+    "mean-nonlinear/shared/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 1234260,
+      "kl": 0.13662986550455286,
+      "ms": 0.8767295,
+      "mse": 0.4219420759952776,
+      "polish_ms": 0.7786875
+    },
+    "mean-nonlinear/shared/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 3216720,
+      "kl": 0.09921161107942485,
+      "ms": 2.830583,
+      "mse": 0.30086089787458425,
+      "polish_ms": 2.7406664999999997
+    },
+    "mean-nonlinear/shared/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5860000,
+      "kl": 0.09566122675419521,
+      "ms": 5.525709,
+      "mse": 0.2905046389982619,
+      "polish_ms": 5.431042
+    },
+    "mean-nonlinear/shared/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8503280,
+      "kl": 0.09598964265142268,
+      "ms": 8.1186045,
+      "mse": 0.2913744139419699,
+      "polish_ms": 8.0190415
+    }
+  },
+  "teachers": 16
+}

@@ -1,0 +1,60 @@
+{
+  "checkpoint_sha256": "436469ace6c2a71c6b0db9ffb358642974d0031bea4fcaac480a9043c5bdd4bb",
+  "fit_loss_every_100": [
+    0.13266567885875702,
+    0.08452329784631729,
+    0.06331106275320053,
+    0.050259556621313095,
+    0.05229680612683296,
+    0.036878474056720734,
+    0.04548214375972748,
+    0.03451152518391609,
+    0.0357065312564373,
+    0.041507523506879807,
+    0.03926250338554382,
+    0.03909625485539436,
+    0.022527048364281654,
+    0.02192632295191288,
+    0.024704307317733765,
+    0.02312932349741459,
+    0.020599575713276863,
+    0.021688511595129967
+  ],
+  "fit_teachers": 64,
+  "generator_sha256": "5056b60ea03044f243d3fa9a1b08879ea0b4453a906b083a86126da3f1477e33",
+  "runtime": {
+    "device": "cpu",
+    "interop": 1,
+    "machine": "arm64",
+    "numpy": "2.5.3",
+    "python": "3.12.13",
+    "stability_sha256": "383eb29f04d13b8f990fb9e4a96f230dd68cf873f0bce176fbe791f1f8edacc2",
+    "threads": 3,
+    "torch": "2.14.0",
+    "weight_decoding": "0.7.0"
+  },
+  "scoring": {
+    "A": "selected minus raw MSE, median polish strictly below 50 ms",
+    "B": "selected minus mean-response generator with identical polish MSE",
+    "bootstrap_draws": 10000,
+    "criterion": "nearest-rank upper bound strictly below zero",
+    "one_sided_alpha_per_contrast": 0.025,
+    "queries_per_teacher": 512,
+    "retries": 0,
+    "seed": 85113,
+    "teachers": {
+      "seen": 16,
+      "unseen": 16
+    },
+    "unit": "teacher stratified by combination familiarity"
+  },
+  "selection": {
+    "arm": "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+    "control": "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+    "pool": "disjoint",
+    "sweeps": 3
+  },
+  "stage": 1,
+  "validation_sha256": "6b8b446d8752ce26ff234382daf4ea6d178aa1cc90c705878811ad9c24767a84",
+  "validation_teachers": 16
+}
