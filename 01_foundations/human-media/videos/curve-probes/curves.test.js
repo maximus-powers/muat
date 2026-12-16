@@ -51,3 +51,18 @@ test("every reveal has a narration cue and finite SVG coordinates", () => {
     }
   }
 });
+
+test("each reading pause holds the finished picture for one extra second", () => {
+  const pauses = timeline.filter(cue => cue.stillFrame != null);
+  assert.equal(pauses.length, 7);
+  for (const cue of pauses) {
+    const start = cue.stillFrame / 24;
+    assert.ok(start >= cue.stop && start + 1 <= cue.end - 0.25);
+    const original = { ...cue, stillFrame: undefined, end: cue.end - 1 };
+    const still = frame(original, start);
+    for (let offset = 0; offset <= 24; offset++) {
+      assert.ok(frame(cue, (cue.stillFrame + offset) / 24) === still, cue.id);
+    }
+    assert.ok(frame(cue, cue.end - 0.125) === frame(original, original.end - 0.125), cue.id);
+  }
+});

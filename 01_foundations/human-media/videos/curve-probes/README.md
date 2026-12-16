@@ -25,6 +25,8 @@ Use Node.js 20 or later. Run these commands here to check the examples and
 write numbered SVG frames to new directories. The sequences are silent.
 The timing file contains the matching narration excerpts and their positions
 in the film, in seconds. The renderer skips gaps between excerpts.
+When a cue has a `stillFrame`, that frame is held for one extra second at
+24 fps. The original fade follows the pause.
 
 ```sh
 node --test curves.test.js

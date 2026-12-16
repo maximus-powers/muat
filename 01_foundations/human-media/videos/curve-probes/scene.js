@@ -42,6 +42,12 @@ function shotContext(cue, seconds, m, k) {
 
 
 function frame(cue, seconds) {
+  // Freeze the completed drawing before its fade, then resume the scene clock.
+  if (cue.stillFrame != null) {
+    const start = cue.stillFrame / 24;
+    if (seconds >= start) seconds = Math.max(start, seconds - 1);
+    cue = { ...cue, end: cue.end - 1 };
+  }
   const [name, number] = address(cue.draw);
   const shot = shots[name].find(item => item.cues.includes(number));
   const context = shotContext(cue, seconds, name, number);
