@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weight-decoding"
-version = "0.7.0"
+version = "0.8.0"
 description = "One-shot decoding, residual refinement and constrained weight editing"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.0", "numpy>=1.24", "behavioral-algebra>=0.2.0,<0.4.0"]
+dependencies = ["torch>=2.0", "numpy>=1.24", "scipy>=1.10", "behavioral-algebra>=0.2.0,<0.5.0"]
 
 [project.optional-dependencies]
-yoneda = ["behavioral-fingerprinting>=0.4.0,<0.6.0"]
+yoneda = ["behavioral-fingerprinting>=0.4.0,<0.7.0"]
 
 [tool.setuptools.package-data]
 behavioral_refinement = ["py.typed"]

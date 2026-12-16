@@ -1,0 +1,263 @@
+{
+  "A": "chosen behavioral minus each behavioral baseline, both upper bounds below zero",
+  "B": "boundary behavioral minus boundary uncanonicalized, upper bound below zero",
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 81357,
+    "unit": "paired teacher",
+    "upper_order": 9875
+  },
+  "budgets": [
+    64,
+    128,
+    256,
+    512
+  ],
+  "chosen": "LogDet-Leverage-Diversified",
+  "confirmation_count": 32,
+  "fit": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019,
+    1020,
+    1021,
+    1022,
+    1023,
+    1024,
+    1025,
+    1026,
+    1027,
+    1028,
+    1029,
+    1030,
+    1031
+  ],
+  "gauges": [
+    "identity",
+    "compact",
+    "quarter",
+    "four",
+    "combined"
+  ],
+  "measurement": {
+    "alpha": [
+      0.25,
+      4.0
+    ],
+    "blocks": 2,
+    "context": 32,
+    "leverage_ridge": 0.01,
+    "logits": 16,
+    "ridge": 0.02
+  },
+  "metric": "equal normal and boundary canonical per-coordinate MSE under combined rescaling",
+  "operators": [
+    "Uncanonicalized",
+    "Balanced-Norm-Canonicalization",
+    "Behavioral-Curvature-Canonicalization"
+  ],
+  "panels": [
+    {
+      "budget": 64,
+      "mean_min_eigenvalue": 0.005181664338012391,
+      "participation": 28.045558498193635,
+      "policy": "Random-Dense",
+      "sha256": "672b813865da9cece3fc94a07267bc16a57f32d930bab3ed7f3e236b4aa13fba",
+      "top_share": 0.09961384964569675
+    },
+    {
+      "budget": 128,
+      "mean_min_eigenvalue": 0.0202603887657345,
+      "participation": 40.18496396113995,
+      "policy": "Random-Dense",
+      "sha256": "132db2057f563d07e8c54970c005377456459b8937fc97b999b727951204f973",
+      "top_share": 0.07449172873327835
+    },
+    {
+      "budget": 256,
+      "mean_min_eigenvalue": 0.04964290121337324,
+      "participation": 50.34632228340422,
+      "policy": "Random-Dense",
+      "sha256": "2f982068e4e4408086be4fe199aa9bda5f3b5eb3c25ab50aeaed8a8b569bd770",
+      "top_share": 0.06858362083731406
+    },
+    {
+      "budget": 512,
+      "mean_min_eigenvalue": 0.08991708379076115,
+      "participation": 59.53724062486567,
+      "policy": "Random-Dense",
+      "sha256": "ef78ba6f0bea76e5f06f7d7fadddf1419b97bdc38f54dcf2726bdf6fc9f056f4",
+      "top_share": 0.06245640870559231
+    },
+    {
+      "budget": 64,
+      "mean_min_eigenvalue": 0.0072113400233537505,
+      "participation": 26.720435042295463,
+      "policy": "Variance-Greedy-Active",
+      "sha256": "43dd45f76a6ad8c28de3983b1f879c34be506c197832428f039e8a62a3804e29",
+      "top_share": 0.10346193288929198
+    },
+    {
+      "budget": 128,
+      "mean_min_eigenvalue": 0.03251930168442827,
+      "participation": 34.064029321064694,
+      "policy": "Variance-Greedy-Active",
+      "sha256": "379b9a5fa10ed4c35b6755282ea12624b50d2c57454448ba88dd014b6fc67f8b",
+      "top_share": 0.09716948857335841
+    },
+    {
+      "budget": 256,
+      "mean_min_eigenvalue": 0.0802130898391182,
+      "participation": 37.657733254162046,
+      "policy": "Variance-Greedy-Active",
+      "sha256": "79ce77929b021b827d4d43bd636b367190f6eaf5c27945a73f98f54dc1b656f0",
+      "top_share": 0.09533952165709388
+    },
+    {
+      "budget": 512,
+      "mean_min_eigenvalue": 0.1383532177125133,
+      "participation": 41.53377808353413,
+      "policy": "Variance-Greedy-Active",
+      "sha256": "a7cf933a224524f4b1553154988d3d925d141a6594dfda7d4870fa3ee73f9f3d",
+      "top_share": 0.0912623204886066
+    },
+    {
+      "budget": 64,
+      "mean_min_eigenvalue": 0.007699485255441306,
+      "participation": 26.820637139152097,
+      "policy": "LogDet-Leverage-Diversified",
+      "sha256": "ed46ec38bb1866ddfb8c746481a8a982b0f285cace4cb5c05d659851192d3baf",
+      "top_share": 0.11498859131449087
+    },
+    {
+      "budget": 128,
+      "mean_min_eigenvalue": 0.0429511078280896,
+      "participation": 37.20024882642722,
+      "policy": "LogDet-Leverage-Diversified",
+      "sha256": "b3a2161cd91fac6be881725ee8221a7821de859e05a86684f0e0756e5105d3d0",
+      "top_share": 0.09528818974266035
+    },
+    {
+      "budget": 256,
+      "mean_min_eigenvalue": 0.11045621469943695,
+      "participation": 46.480558235097284,
+      "policy": "LogDet-Leverage-Diversified",
+      "sha256": "3bd2a752d957e8890ae396518da0aeb15b5dffc00976a904758c04f4e8a17ec2",
+      "top_share": 0.08481886582061358
+    },
+    {
+      "budget": 512,
+      "mean_min_eigenvalue": 0.18134565585351536,
+      "participation": 53.20104701267956,
+      "policy": "LogDet-Leverage-Diversified",
+      "sha256": "35c7af46702a801e53414b3ae959f1bcdc57d9f471bb84f065501b37e598787b",
+      "top_share": 0.07939652656508042
+    },
+    {
+      "budget": 64,
+      "mean_min_eigenvalue": 0.002558488114094236,
+      "participation": 21.8823689688425,
+      "policy": "Boundary-Curvature-Plus-LogDet",
+      "sha256": "47970311caee6fd72675599080285999701613e15810ea58fcfd2613586b3b35",
+      "top_share": 0.1321414096353635
+    },
+    {
+      "budget": 128,
+      "mean_min_eigenvalue": 0.017800552641862612,
+      "participation": 31.331015847031505,
+      "policy": "Boundary-Curvature-Plus-LogDet",
+      "sha256": "3bbaff30b86e34a47170138ca6576d2aed658e2fc8b3633cbe3a0a3a447c69bc",
+      "top_share": 0.10761239859340863
+    },
+    {
+      "budget": 256,
+      "mean_min_eigenvalue": 0.059941516578366785,
+      "participation": 42.02267103396781,
+      "policy": "Boundary-Curvature-Plus-LogDet",
+      "sha256": "87c1b856f2f4e50b646017203cd969f67674cebe4af29ed4c6b6544620e2806e",
+      "top_share": 0.09067433578068093
+    },
+    {
+      "budget": 512,
+      "mean_min_eigenvalue": 0.10925970337932563,
+      "participation": 49.12543793822687,
+      "policy": "Boundary-Curvature-Plus-LogDet",
+      "sha256": "b63d2cffd04a662d3e81ceb7d4743a6d011ce2fff99857c6308d635db093c06e",
+      "top_share": 0.08380507204900146
+    }
+  ],
+  "policies": [
+    "Random-Dense",
+    "Variance-Greedy-Active",
+    "LogDet-Leverage-Diversified",
+    "Boundary-Curvature-Plus-LogDet"
+  ],
+  "primary_budget": 128,
+  "retries": 0,
+  "runtime": {
+    "device": "cpu",
+    "dtype": "float64",
+    "numpy": "2.5.3",
+    "package": "0.5.0",
+    "python": "3.12.13",
+    "selector_sha256": "d0f2fcec6e7fb5085ca659dc59885509ac5da0cd27fa5fbc5586e4db09c38fc3",
+    "threads": 3,
+    "torch": "2.14.0"
+  },
+  "sampling": {
+    "boundary_offset": 20000,
+    "compact_offset": 40000,
+    "enrollment_rows": 64,
+    "enrollment_seed": 805,
+    "normal_offset": 10000,
+    "probe_seeds": [
+      701,
+      702
+    ],
+    "rows_per_distribution": 256,
+    "scale_offset": 30000
+  },
+  "selection": "lower validation mean behavioral MSE of the two diversified policies, first on tie",
+  "source_sha256": {
+    "evaluate.py": "402b458d4209f032744338afededd6a27193f061c704fdd4cc019808b49118ab",
+    "experiment.py": "e7cf816da877a32bd6e4c21a85c4b3abea6b00fdb9f2ee36018c7b44a2a8deea",
+    "protocol.py": "f504f981a703d016fb127007ac2e0a7a9041870d81c0a887613d5fa5ae0e0744"
+  },
+  "validation": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015
+  ],
+  "validation_sha256": "ae89731dd7b4bcbe4add333b319f24350081093367b2daddae357b5010de4670",
+  "vectors_sha256": "78f5e123b30a20b1d7a801a7cc27779047d97e4db3ce11ef7534171b63ffb1db"
+}

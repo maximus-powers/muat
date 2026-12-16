@@ -4,6 +4,7 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -46,7 +47,31 @@ def test_committed_receipts_and_decisions() -> None:
     assert dev["parent_deduplicated"]["t3_r2"] == pytest.approx(0.87756656)
 
 
-def test_scorecard_without_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture
+def scorecard_space(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Exercise report generation at the minimum supported free space."""
+    monkeypatch.setattr(
+        shutil, "disk_usage", lambda path: SimpleNamespace(free=25 * 1024**3)
+    )
+
+
+def test_scorecard_rejects_low_space(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        shutil, "disk_usage", lambda path: SimpleNamespace(free=25 * 1024**3 - 1)
+    )
+    with pytest.raises(SystemExit) as error:
+        main(
+            ["build-post-hillclimb", "--root", str(ROOT), "--output-dir", str(tmp_path)]
+        )
+    assert error.value.code == 2
+    assert not list(tmp_path.iterdir())
+
+
+def test_scorecard_without_git(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scorecard_space: None
+) -> None:
     stem = Path("tooling/prescale_readiness/overnight_hillclimb_scorecard")
     for path in json.loads((ROOT / stem.with_suffix(".json")).read_bytes())["inputs"]:
         target = tmp_path / study_path(path)
@@ -81,7 +106,9 @@ def test_historical_receipt_after_git_failure(
         source.read("receipt.json", pin)
 
 
-def test_cli_round_trip(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_round_trip(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], scorecard_space: None
+) -> None:
     args = ["--root", str(ROOT), "--output-dir", str(tmp_path)]
     main(["build-post-hillclimb", *args])
     first = capsys.readouterr().out

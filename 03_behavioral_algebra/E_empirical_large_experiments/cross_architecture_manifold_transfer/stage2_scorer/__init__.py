@@ -1,0 +1,1 @@
+"""Mounted scoring entry point."""

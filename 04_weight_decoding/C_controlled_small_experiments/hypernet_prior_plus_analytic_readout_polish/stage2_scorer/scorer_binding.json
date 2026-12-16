@@ -1,0 +1,14 @@
+{
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/hypernet_prior_plus_analytic_readout_polish.lock",
+  "development_sums_sha256": "c5fadbbe934ebbbc3b8dff3104f99eec61408ab5ca4a6ccc8ca62c62dbc53934",
+  "manifest_sha256": "39181fdc262bfd6c14cb22c52bbb0b52bcc4fe605bdeaaca44667a75894ba798",
+  "min_free_bytes": 16106127360,
+  "outputs": [
+    "heldout_paired_vectors.json",
+    "heldout_summary.json",
+    "heldout_report.md",
+    "heldout_receipt.json"
+  ],
+  "retries": 0,
+  "scorer_sha256": "fce46f773c832bdf17a04d8091c1a85ce49ba16787d23df93a2da89d03cc12bb"
+}

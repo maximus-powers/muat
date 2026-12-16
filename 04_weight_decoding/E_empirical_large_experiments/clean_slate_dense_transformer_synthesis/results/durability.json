@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "action": "create",
+      "commit": "ok",
+      "container": "ta-01MA052C6ECE7HC2RK5D776SCR"
+    },
+    {
+      "container": "ta-01MA052GGNQ1AYC6NSY1AD1P8R",
+      "reload": "ok",
+      "sha256": "224cf427b64b0357c518b3fa1ecf025577c8ec3ba6ce86df30b2fe42d75ecca4"
+    },
+    {
+      "action": "remove",
+      "commit": "ok",
+      "container": "ta-01MA052PWZ44F9VSM6BMN9G3KR"
+    },
+    {
+      "container": "ta-01MA052T9QF45EH15T54SB0YHR",
+      "reload": "ok",
+      "sha256": "absent"
+    }
+  ],
+  "tag": "f84b6b6249de46ccb92336752becf8ce"
+}

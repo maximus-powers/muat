@@ -1,0 +1,6 @@
+expansion: [fixed, net2wider, shared_residual, contrastive_routed]
+experts: 8
+width_per_expert: 7
+hard_negatives: 64
+quantile: 0.05
+metrics: [task_accuracy, background_loss, background_firing]

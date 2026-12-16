@@ -1,0 +1,236 @@
+{
+  "base_stack_bytes": 3221422080,
+  "draws": 10000,
+  "fitted": {
+    "0.fit.pt": "d6b664d85794b9f189cfb8379c4d28e3a9f77e316439704ac8143bcbc38994bc",
+    "0.probe.pt": "af5bb064c3ba4324b9ad78ad2753d09e2e110738565b180e12ab0a09956f76bb",
+    "0.validation.pt": "03af20ebf0e74ddce58d14a7f22e90b462a593b9a9b6e4228c0c0f168e7ffde7",
+    "1.fit.pt": "3fb7bca182be24bb823640e883e7d47555b6dcc498cda9f257cbed13a8630d2f",
+    "1.probe.pt": "4a3050487a019c4daaee5868c2c0897c8f6b8da797206a3cfe02d0bd2f493c9c",
+    "1.validation.pt": "cf2f2e22483654861849f2dcca7c6c51969ba4d4ddbbee471a185dd125f7371a",
+    "2.fit.pt": "5012e52611f0fdc1888771e595e4ed231f000a222f8101b2ecc529c58c3d2abe",
+    "2.probe.pt": "97ef0b43b0d0f5afdb5d16ef1712a56ad67891ba36219c2d57b40dea9a6f7c80",
+    "2.validation.pt": "e62bdfe1d6db06ac76ca443fdea856a32068a0da296341e99d2725cc74e7b3f7",
+    "3.fit.pt": "e775ee93aafef834b2928afab7ab10ae47f79429f969eea5da7414b56fcbca35",
+    "3.probe.pt": "2bb641f355d145a3b3ed887a113005d95c62fe4442c5684d69c9e162e56b3a8f",
+    "3.validation.pt": "b7cea9984b5fd65176e68f237f173af7a79ca204bf674ee14e92313174bdd1e9",
+    "4.fit.pt": "eb095c9c3de77bd430c6433b9fd81fdb1197ed77e566778dc3cf6b79ef21eb36",
+    "4.probe.pt": "12a39064b993f90d4c4798988649bd621ccafa2ce369270809a0b289071586f7",
+    "4.validation.pt": "4404fa585a4637e6c25c24937e76948857dadbffdfa1a87b44abf8447008ad08",
+    "5.fit.pt": "d4d576b2e082595ec8876846f8b5f3210abdee253b2c78744b9aff95f43b9e99",
+    "5.probe.pt": "05e78daa61861db701940f344c49ae659e0158c9ec3fcda4a81bb1e2669a683c",
+    "5.validation.pt": "00927de3894213aa32fe1a6df7786b37721ec58925404d44d498af702665c116",
+    "6.fit.pt": "41c28721da45f9f4108d437d3c07d983bf7cd655fd0e9aeed4cacdec173fbf6b",
+    "6.probe.pt": "a100900012f385383d253963cd5686cff1b90c1e48a2156302d486ace0e5cc59",
+    "6.validation.pt": "3433d57b1c6c5731b608183f2d8a5b1d4b2c0c864967cee6e2169204e0d0c709",
+    "7.fit.pt": "9b288ce7fc1496294ffddac97f0a04b12c8873d8ec202c6100574abe62e079d0",
+    "7.probe.pt": "426cbf9bcef9a08e2f0f37224e9de6bbece3e7bc0c4ee02a01232c4a1e5cdeec",
+    "7.validation.pt": "a671284f0862852aa2bb44cfe6f5df5557a40b5201e31c63bb2861b7862b2129",
+    "8.fit.pt": "a976747a092871138fc9cc429c2c21379bd9b991ac5f6a26aa956209e598ad27",
+    "8.probe.pt": "6b08e9756cf0188cfbcccc51bf52a4e44b1a80d289efadd97b46eef72502cd25",
+    "8.validation.pt": "721617fc66eb0c133e73ab990e38fef01212e039337ec8d1c655b716a4802efd",
+    "9.fit.pt": "5572543667b9b2603c7e81dc5c855b03f6b90d9d1fa8ccbdea776032732549af",
+    "9.probe.pt": "948d787508e266f2b9a405092444c650649d57a4df8ddf4dcb82a831ab17a004",
+    "9.validation.pt": "2ceae2301a5e7cb7fa7b62490984cdb8bf58532119b7780dcec739ac35089fb0",
+    "contrastive.pt": "b453b8980ab6b4dc886e1890b32164cec17fe5bab8a6c195367995dd1e614877",
+    "cosine.pt": "7a4a1e442225d60335289edc2c95eacbde7f6e9e370e6b001318a68ef7458401",
+    "deep.pt": "37a3e3462013df1e14f80e8fc3958817623994f5f35a8b08c67537d444819b05",
+    "repack.pt": "e33f9dfa322c33f9b7a06b838d16f4df60afd910ad4b3dddcb375d811286c305",
+    "router.pt": "202962e9002dabb6d6dd3c08d59a78addc365e5678396b214391a3bb3fc2ff92",
+    "wide.pt": "880ba383aedbeb72c85ff0e7ac2128b53a02b7fe32394fd407762c15eb46a203"
+  },
+  "gpu": "L40S",
+  "items_per_family": 15,
+  "models": {
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": "31b70e2e869a7173562077fd711b654946d38674",
+    "Qwen/Qwen2.5-0.5B": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "Qwen/Qwen2.5-1.5B": "8faed761d45a263340a0528343f099c05c9a4323",
+    "Qwen/Qwen2.5-3B": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+    "Qwen/Qwen2.5-Coder-3B": "09d9bc5d376b0cfa0100a0694ea7de7232525803",
+    "Qwen/Qwen2.5-Coder-7B-Instruct": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "Qwen/Qwen2.5-Math-1.5B": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "Qwen/Qwen2.5-Math-7B-Instruct": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+    "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": "59f6f375b26bde864a6ca194a9a3044570490064",
+    "mistralai/Mistral-7B-Instruct-v0.3": "c170c708c41dac9275d15a8fff4eca08d52bab71"
+  },
+  "packages": {
+    "02_behavioral_fingerprinting/behavioral-fingerprinting": {
+      "sha256": "c9799db794f02de7a195cf211ccf1c7f956b3fc27270120bc390d75caca599bb",
+      "version": "0.6.0"
+    },
+    "03_behavioral_algebra/behavioral-algebra": {
+      "sha256": "49adf11ef44611bfe9ad26df97c01ea01f8f7ac341e2f0937cf6b150898a3503",
+      "version": "0.4.0"
+    },
+    "04_weight_decoding/weight-decoding": {
+      "sha256": "3dbd3f1358fcc7461b403e76dabb3f31bdb4920bd2e02e76a3f81d8d7b3fed8f",
+      "version": "0.8.0"
+    }
+  },
+  "records": {
+    "base": {
+      "bytes": 0,
+      "drift": 0,
+      "ledger": {}
+    },
+    "contrastive": {
+      "bytes": 453033984,
+      "coefficients": [
+        10.059214938453142,
+        1.8550002681293554,
+        2.305849890029744
+      ],
+      "drift": 0.0,
+      "ledger": {
+        "block.read.weight": 301989888,
+        "block.write.weight": 150994944,
+        "router.keys": 49104,
+        "router.slope": 24,
+        "router.threshold": 24
+      }
+    },
+    "cosine": {
+      "bytes": 453033984,
+      "coefficients": [
+        10.882990720421132,
+        7.5766444880906825,
+        1.0291861002961809
+      ],
+      "drift": 0.0,
+      "ledger": {
+        "block.read.weight": 301989888,
+        "block.write.weight": 150994944,
+        "router.keys": 49104,
+        "router.slope": 24,
+        "router.threshold": 24
+      }
+    },
+    "deep": {
+      "bytes": 453033984,
+      "coefficients": [
+        0.05660960312391209,
+        0.10182219134357004,
+        0.052067366730220194
+      ],
+      "drift": 0.0,
+      "ledger": {
+        "0.mlp.read.weight": 78299136,
+        "0.mlp.write.weight": 39149568,
+        "0.out.weight": 8388608,
+        "0.qkv.weight": 25165824,
+        "1.mlp.read.weight": 78299136,
+        "1.mlp.write.weight": 39149568,
+        "1.out.weight": 8388608,
+        "1.qkv.weight": 25165824,
+        "2.mlp.read.weight": 78315520,
+        "2.mlp.write.weight": 39157760,
+        "2.out.weight": 8388608,
+        "2.qkv.weight": 25165824
+      }
+    },
+    "repack": {
+      "bytes": 0,
+      "coefficients": [
+        0.11030874709615121,
+        0.03496641288818179,
+        0.1081821592632775
+      ],
+      "drift": 0.0,
+      "ledger": {}
+    },
+    "wide": {
+      "bytes": 453033984,
+      "coefficients": [
+        0.10740832502031128,
+        0.05933993429335668,
+        0.08352191040307294
+      ],
+      "drift": 0.0,
+      "ledger": {
+        "0.read.weight": 12615680,
+        "0.write.weight": 6307840,
+        "1.read.weight": 12582912,
+        "1.write.weight": 6291456,
+        "10.read.weight": 12582912,
+        "10.write.weight": 6291456,
+        "11.read.weight": 12582912,
+        "11.write.weight": 6291456,
+        "12.read.weight": 12582912,
+        "12.write.weight": 6291456,
+        "13.read.weight": 12582912,
+        "13.write.weight": 6291456,
+        "14.read.weight": 12582912,
+        "14.write.weight": 6291456,
+        "15.read.weight": 12582912,
+        "15.write.weight": 6291456,
+        "16.read.weight": 12582912,
+        "16.write.weight": 6291456,
+        "17.read.weight": 12582912,
+        "17.write.weight": 6291456,
+        "18.read.weight": 12582912,
+        "18.write.weight": 6291456,
+        "19.read.weight": 12582912,
+        "19.write.weight": 6291456,
+        "2.read.weight": 12582912,
+        "2.write.weight": 6291456,
+        "20.read.weight": 12582912,
+        "20.write.weight": 6291456,
+        "21.read.weight": 12582912,
+        "21.write.weight": 6291456,
+        "22.read.weight": 12582912,
+        "22.write.weight": 6291456,
+        "23.read.weight": 12582912,
+        "23.write.weight": 6291456,
+        "3.read.weight": 12582912,
+        "3.write.weight": 6291456,
+        "4.read.weight": 12582912,
+        "4.write.weight": 6291456,
+        "5.read.weight": 12582912,
+        "5.write.weight": 6291456,
+        "6.read.weight": 12582912,
+        "6.write.weight": 6291456,
+        "7.read.weight": 12582912,
+        "7.write.weight": 6291456,
+        "8.read.weight": 12582912,
+        "8.write.weight": 6291456,
+        "9.read.weight": 12582912,
+        "9.write.weight": 6291456
+      }
+    }
+  },
+  "retries": 0,
+  "root": "/vol/refinement_state/elastic_dense_expansion_and_repacking_1b_8b",
+  "selected": "wide",
+  "sources": {
+    "README.md": "64d632e92b1e7ad92f2bb49940795bd27e04c332d49dfc01972fc6b5f80564a1",
+    "analysis_plan.py": "28dd25e888f3f4e6ed8340622b608f6d1131cec49d6a7a6f434534018a2772ce",
+    "arms.py": "8aacf784e5ae2e9c77e696ce380075a782979b1d342ae1ce7026d79a8e7e69db",
+    "capture.py": "27562770b2a5122e89b19cdc18d016d241466dafece71b971b9cc5b6312ba52d",
+    "evaluate.py": "bffa8040730692867c3b7eb2d452c07767e7d2cd5554c3929dd8e7d8ef96cf8b",
+    "fit.py": "947815be68e42c95802623aaf5d5a79265314e0b979443298ab82bb94f030131",
+    "fluency.py": "5d720145bbc10bf9137788272da741ad2c6b3874be7342122e57d61326578553",
+    "freeze.py": "41dcef06b023010cf4c3238eae7eecc4bf9d5e6d669f25ba7a78d89bb93dbebd",
+    "mypy.ini": "eb58a7759f6d62c72f6e5608f8edf25c6133b8a520343911ed3138afa59205a5",
+    "panel.py": "6ba4732fbd89665250780b5a783a5667a544d5f16c9c950f58276faf82b76cf3",
+    "pins.json": "3f832900cb7b9eb6cdbeb74f4a18217baae7afc252d2efd4e890c77d80fc11d7",
+    "results/durability.json": "a45c985aab25599fd1fcc4193a66b31b01b32219d2c28f5f36dfade14146eeae",
+    "results/validation_paired_vectors.json": "88f1d4f54571f4da5bde618a1b087ceff67a7049217c77939d411f8245647d58",
+    "results/validation_report.md": "1a5a2c51c46c85dae1d1ba1fcb2debeeac7d60e098fd94e0fd7af9400361746a",
+    "results/validation_summary.json": "b4b1261e72c96d3c26001551fac415640a4df67475d6f44045a8f59ccc3652f4",
+    "routing.py": "a08bcea0c2c1481ac0d626e75175d3e224df670bed3b5ef08e0c4cfa5dd91608",
+    "score_frozen.py": "f698105deb52b0b953d84bdb9967cccd3f649497d561b4d64d544e6fe1527db4",
+    "test_study.py": "65b004e3a6af44c14d219684c8ae54097cdfaeabf925075db5a93e6f61853e19"
+  },
+  "torch": "2.8.0",
+  "training": {
+    "anchor_lambda": 0.0625,
+    "batch_size": 8,
+    "fit_rows": 128,
+    "nonlinear_passes": 2,
+    "probe_rows": 64,
+    "projection_groups": 3,
+    "repacks": 24,
+    "retries": 0
+  },
+  "transformers": "4.57.3"
+}

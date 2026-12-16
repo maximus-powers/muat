@@ -1,0 +1,11 @@
+{
+  "binding": "32e5443e940b101e1155c6db28373abab84f64aa23951f9a57a25eac45d0672b",
+  "human_authorization": "human:224ee67b-601d-46d3-b3e0-df95dffaab40",
+  "key": "behavioral_superposition_load_meter:stage2_v1",
+  "retries": 0,
+  "sha256": {
+    "heldout_paired_vectors.json": "9bfca295c6bd07ba416e5f72f3b37e7f9340a1740fc144ab11e7fdca81c87f13",
+    "heldout_report.md": "36f0759779f5188a9488c68621ce75c921cd45bb6c8fe66d9e681da1e27552ef",
+    "heldout_summary.json": "feff584476952ca985814609211d7c77eb83a8adb33bdca88036eb4523dc9b1a"
+  }
+}

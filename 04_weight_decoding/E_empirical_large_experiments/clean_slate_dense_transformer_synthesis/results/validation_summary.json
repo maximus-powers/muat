@@ -1,0 +1,336 @@
+{
+  "accuracy": {
+    "editor": 0.487847222222,
+    "linear": 0.545138888889,
+    "strongest": 0.585069444444,
+    "super": 0.487847222222
+  },
+  "accuracy_by_domain": {
+    "Clinical": 0.53125,
+    "Logic": 0.5,
+    "Math": 0.3125,
+    "Python": 0.46875,
+    "Regex": 0.4375,
+    "SQL": 0.53125,
+    "two_hop": 0.536458333333
+  },
+  "assignment": {
+    "accuracy": 0.6,
+    "p": 0.09166666666666666
+  },
+  "contrasts": {
+    "active": {
+      "adjusted_upper": 0.001447778523,
+      "difference": 0.000585114458,
+      "lower": -0.000128982329,
+      "upper": 0.001333889642
+    },
+    "editor": {
+      "adjusted_upper": 0.0,
+      "difference": 0.0,
+      "lower": 0.0,
+      "upper": 0.0
+    },
+    "linear": {
+      "adjusted_upper": 0.154513888889,
+      "difference": 0.057291666667,
+      "lower": -0.027777777778,
+      "upper": 0.142361111111
+    },
+    "max_teacher": {
+      "adjusted_upper": 0.199652777778,
+      "difference": 0.097222222222,
+      "lower": 0.034722222222,
+      "upper": 0.185763888889
+    },
+    "mean": {
+      "adjusted_upper": 0.000387399891,
+      "difference": -7.6296841e-05,
+      "lower": -0.000482748435,
+      "upper": 0.000327705491
+    },
+    "shuffle": {
+      "adjusted_upper": 3.4582851e-05,
+      "difference": -0.000178367189,
+      "lower": -0.000365141991,
+      "upper": 5.12699e-06
+    }
+  },
+  "controls": {
+    "kl": {
+      "foreign_polished": 0.18269136544,
+      "foreign_pure": 0.182671024753,
+      "full": 0.325860643976,
+      "mean_polished": 0.182779137808,
+      "mean_pure": 0.182719606848,
+      "mean_true_polish": 0.182618168864,
+      "prior_true": 0.23070811836,
+      "pure": 0.326646211514,
+      "pure_mean": 0.326846650533,
+      "pure_shuffle": 0.326520201796,
+      "shuffled_true": 0.326021758321
+    },
+    "paired_kl": {
+      "foreign_polished_minus_mean_polished": [
+        -8.7772368e-05,
+        -0.004253142936,
+        0.004206462599
+      ],
+      "foreign_polished_minus_mean_true_polish": [
+        7.3196576e-05,
+        -0.000493225097,
+        0.000638135185
+      ],
+      "foreign_pure_minus_mean_pure": [
+        -4.8582095e-05,
+        -0.000346877917,
+        0.000241186489
+      ],
+      "full_minus_prior_true": [
+        0.095152525616,
+        0.086269502345,
+        0.103483498864
+      ],
+      "full_minus_shuffled_true": [
+        -0.000161114345,
+        -0.000392047184,
+        7.7420617e-05
+      ],
+      "pure_minus_pure_mean": [
+        -0.000200439019,
+        -0.000481327289,
+        8.2646635e-05
+      ],
+      "pure_minus_pure_shuffle": [
+        0.000126009718,
+        1.2504263e-05,
+        0.000234700387
+      ]
+    },
+    "rollouts": {
+      "A0": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9431818182,
+        "prose_nll": 14.3820009232,
+        "solved": 0
+      },
+      "A1": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9772727273,
+        "prose_nll": 14.7805109024,
+        "solved": 0
+      },
+      "A2": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9034090909,
+        "prose_nll": 14.7307388783,
+        "solved": 0
+      },
+      "A3": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.8579545455,
+        "prose_nll": 15.1576117277,
+        "solved": 0
+      },
+      "A4": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9602272727,
+        "prose_nll": 14.428098321,
+        "solved": 0
+      },
+      "B0": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.8011363636,
+        "prose_nll": 16.3781583309,
+        "solved": 0
+      },
+      "B1": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.7556818182,
+        "prose_nll": 16.5423597097,
+        "solved": 0
+      },
+      "B2": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.7556818182,
+        "prose_nll": 16.2759616375,
+        "solved": 0
+      },
+      "B3": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.6534090909,
+        "prose_nll": 16.4775551558,
+        "solved": 0
+      },
+      "B4": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.7386363636,
+        "prose_nll": 16.5762650967,
+        "solved": 0
+      },
+      "C0": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9261363636,
+        "prose_nll": 11.5509647131,
+        "solved": 0
+      },
+      "C1": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.8863636364,
+        "prose_nll": 11.6651091576,
+        "solved": 0
+      },
+      "C2": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9034090909,
+        "prose_nll": 11.6677256823,
+        "solved": 0
+      },
+      "C3": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9375,
+        "prose_nll": 11.7216541767,
+        "solved": 0
+      },
+      "C4": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.9147727273,
+        "prose_nll": 11.9627894163,
+        "solved": 0
+      },
+      "full": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.1136363636,
+        "prose_nll": 9.7267557383,
+        "solved": 0
+      },
+      "prior": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.0454545455,
+        "prose_nll": 9.8817366362,
+        "solved": 0
+      },
+      "pure": {
+        "by_domain": {
+          "Math": 0,
+          "Python": 0,
+          "SQL": 0
+        },
+        "distinct_trigrams": 0.125,
+        "prose_nll": 9.7267427444,
+        "solved": 0
+      }
+    }
+  },
+  "curve": {
+    "0": 0.5034722089767456,
+    "16": 0.5,
+    "256": 0.5190972089767456,
+    "4": 0.5104166865348816,
+    "64": 0.5190972089767456
+  },
+  "draws": 10000,
+  "families": 72,
+  "forecast": [
+    0.141228458377,
+    0.140702797518,
+    0.140372149546,
+    0.140829397183,
+    0.140305221654,
+    0.139975507975,
+    0.138780427017,
+    0.138263877879,
+    0.137938961305
+  ],
+  "gates": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "items": 576,
+  "kl": 0.325860643976,
+  "observed": [
+    0.131046254091,
+    0.128916412891,
+    0.129887213686,
+    0.137953588222,
+    0.13677487833,
+    0.135951208908,
+    0.133572737511,
+    0.131334564312,
+    0.129744055337
+  ],
+  "penalty": 10000000.0,
+  "ppl_ratio": 1.003648858087,
+  "r_squared": -4.842460283131,
+  "super_ratio": 1.00241053868
+}

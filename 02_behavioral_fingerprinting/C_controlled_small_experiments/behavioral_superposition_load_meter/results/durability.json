@@ -1,0 +1,25 @@
+{
+  "device": "cpu",
+  "events": [
+    {
+      "input_id": "in-01MA06ANHFRY4HE2M8SK0RDZV0:1797450454576-0",
+      "operation": "write+commit"
+    },
+    {
+      "input_id": "in-01MA06AS4R3F370D3D1RPCHNDK:1797450458264-0",
+      "operation": "reload",
+      "sha256": "680ca510a64becde3be2822f6474682f205ff33c5dd7d2e199c29d3856788877"
+    },
+    {
+      "input_id": "in-01MA06AWPSDSEJNA6RT87DZYER:1797450461914-0",
+      "operation": "unlink+commit"
+    },
+    {
+      "input_id": "in-01MA06B0KB8JA58E503EYDZ94R:1797450465900-0",
+      "operation": "reload",
+      "sha256": "absent"
+    }
+  ],
+  "nonce": "c2727456303d1c963f325801338ce350",
+  "volume": "muat-refinement-vol"
+}

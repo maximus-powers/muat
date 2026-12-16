@@ -1,0 +1,13 @@
+{
+  "artifacts": {
+    "heldout_paired_vectors.json": "848bcaf8f73813df4c695dd3f446f8ec285dfd7c64ba18a207adcc340d0b19f8",
+    "heldout_report.md": "565b4ec342a20f4e892e5b002713d75c4f7db6c46acc3bf3d3cd679f307933e4",
+    "heldout_summary.json": "14e3ef2c728d60b517a70410c727b586e25d0943da4e15be63d3ff9999dc1351"
+  },
+  "claim": {
+    "authorization": "human:224ee67b-601d-46d3-b3e0-df95dffaab40",
+    "binding_sha256": "dfd2c9c201a85570ebf4fe28b30fe0ab32023af1bca2478ae9bfaa7e27801834",
+    "started_utc": "2026-12-16T18:20:13.623060+00:00"
+  },
+  "manifest_sha256": "39181fdc262bfd6c14cb22c52bbb0b52bcc4fe605bdeaaca44667a75894ba798"
+}

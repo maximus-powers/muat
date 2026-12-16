@@ -1,0 +1,273 @@
+{
+  "accuracy": {
+    "base": {
+      "all": 0.27291666666666664,
+      "both": 30,
+      "composite": 0.25416666666666665,
+      "single": 0.2916666666666667
+    },
+    "contrastive": {
+      "all": 0.28541666666666665,
+      "both": 30,
+      "composite": 0.2791666666666667,
+      "single": 0.2916666666666667
+    },
+    "cosine": {
+      "all": 0.2833333333333333,
+      "both": 32,
+      "composite": 0.2708333333333333,
+      "single": 0.29583333333333334
+    },
+    "deep": {
+      "all": 0.2791666666666667,
+      "both": 33,
+      "composite": 0.25416666666666665,
+      "single": 0.30416666666666664
+    },
+    "donor0": {
+      "all": 0.24791666666666667,
+      "both": 20,
+      "composite": 0.2375,
+      "single": 0.25833333333333336
+    },
+    "donor1": {
+      "all": 0.45,
+      "both": 89,
+      "composite": 0.42083333333333334,
+      "single": 0.4791666666666667
+    },
+    "donor2": {
+      "all": 0.27291666666666664,
+      "both": 30,
+      "composite": 0.25416666666666665,
+      "single": 0.2916666666666667
+    },
+    "donor3": {
+      "all": 0.39375,
+      "both": 76,
+      "composite": 0.4041666666666667,
+      "single": 0.38333333333333336
+    },
+    "donor4": {
+      "all": 0.30416666666666664,
+      "both": 32,
+      "composite": 0.2916666666666667,
+      "single": 0.31666666666666665
+    },
+    "donor5": {
+      "all": 0.325,
+      "both": 37,
+      "composite": 0.31666666666666665,
+      "single": 0.3333333333333333
+    },
+    "donor6": {
+      "all": 0.30833333333333335,
+      "both": 60,
+      "composite": 0.3,
+      "single": 0.31666666666666665
+    },
+    "donor7": {
+      "all": 0.43333333333333335,
+      "both": 85,
+      "composite": 0.42083333333333334,
+      "single": 0.44583333333333336
+    },
+    "donor8": {
+      "all": 0.47708333333333336,
+      "both": 105,
+      "composite": 0.48333333333333334,
+      "single": 0.4708333333333333
+    },
+    "donor9": {
+      "all": 0.45416666666666666,
+      "both": 81,
+      "composite": 0.4166666666666667,
+      "single": 0.49166666666666664
+    },
+    "handoff": {
+      "both": 113,
+      "composite": 0.5041666666666667
+    },
+    "lcb": {
+      "all": 0.5333333333333333,
+      "both": 117,
+      "composite": 0.5291666666666667,
+      "single": 0.5375
+    },
+    "repack": {
+      "all": 0.32083333333333336,
+      "both": 47,
+      "composite": 0.30833333333333335,
+      "single": 0.3333333333333333
+    },
+    "shuffled": {
+      "both": 110,
+      "composite": 0.4875
+    },
+    "wide": {
+      "all": 0.28125,
+      "both": 29,
+      "composite": 0.25,
+      "single": 0.3125
+    }
+  },
+  "both_hops_denominator": 240,
+  "changed_donors": 174,
+  "contrasts": {
+    "A": {
+      "delta": -0.039583333333,
+      "gate": true,
+      "lower": -0.0875,
+      "paired_supplement": {
+        "draws": 10000,
+        "lower": -0.091666666667,
+        "passes": false,
+        "seed": 329501,
+        "units": 40
+      },
+      "passes": false,
+      "robust_pass": false
+    },
+    "B_route": {
+      "delta": -0.025,
+      "gate": true,
+      "lower": -0.070833333333,
+      "passes": false
+    },
+    "B_width": {
+      "delta": 0.004166666667,
+      "gate": true,
+      "lower": -0.025,
+      "passes": false
+    },
+    "C": {
+      "delta": 0.05625,
+      "gate": true,
+      "lower": 0.00625,
+      "paired_supplement": {
+        "draws": 10000,
+        "lower": 0.0,
+        "passes": false,
+        "seed": 329501,
+        "units": 40
+      },
+      "passes": true,
+      "robust_pass": false
+    },
+    "D": {
+      "delta": 0.016666666667,
+      "gate": true,
+      "lower": -0.045833333333,
+      "passes": false
+    }
+  },
+  "domain": {
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": {
+      "Clinical": 0.1875,
+      "Logic": 0.25,
+      "Math": 0.2916666666666667,
+      "Python": 0.2916666666666667,
+      "SQL": 0.4375
+    },
+    "Qwen/Qwen2.5-0.5B": {
+      "Clinical": 0.16666666666666666,
+      "Logic": 0.1875,
+      "Math": 0.22916666666666666,
+      "Python": 0.3541666666666667,
+      "SQL": 0.3541666666666667
+    },
+    "Qwen/Qwen2.5-1.5B": {
+      "Clinical": 0.25,
+      "Logic": 0.375,
+      "Math": 0.3125,
+      "Python": 0.3333333333333333,
+      "SQL": 0.3958333333333333
+    },
+    "Qwen/Qwen2.5-3B": {
+      "Clinical": 0.20833333333333334,
+      "Logic": 0.375,
+      "Math": 0.2916666666666667,
+      "Python": 0.2708333333333333,
+      "SQL": 0.4375
+    },
+    "Qwen/Qwen2.5-Coder-3B": {
+      "Clinical": 0.16666666666666666,
+      "Logic": 0.2708333333333333,
+      "Math": 0.4166666666666667,
+      "Python": 0.4791666666666667,
+      "SQL": 0.5833333333333334
+    },
+    "Qwen/Qwen2.5-Coder-7B-Instruct": {
+      "Clinical": 0.1875,
+      "Logic": 0.3125,
+      "Math": 0.4583333333333333,
+      "Python": 0.5416666666666666,
+      "SQL": 0.7291666666666666
+    },
+    "Qwen/Qwen2.5-Math-1.5B": {
+      "Clinical": 0.3125,
+      "Logic": 0.3541666666666667,
+      "Math": 0.4791666666666667,
+      "Python": 0.5,
+      "SQL": 0.75
+    },
+    "Qwen/Qwen2.5-Math-7B-Instruct": {
+      "Clinical": 0.22916666666666666,
+      "Logic": 0.2916666666666667,
+      "Math": 0.5416666666666666,
+      "Python": 0.5416666666666666,
+      "SQL": 0.75
+    },
+    "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": {
+      "Clinical": 0.22916666666666666,
+      "Logic": 0.2916666666666667,
+      "Math": 0.2916666666666667,
+      "Python": 0.3333333333333333,
+      "SQL": 0.4375
+    },
+    "mistralai/Mistral-7B-Instruct-v0.3": {
+      "Clinical": 0.3333333333333333,
+      "Logic": 0.3125,
+      "Math": 0.4791666666666667,
+      "Python": 0.625,
+      "SQL": 0.7083333333333334
+    }
+  },
+  "draws": 10000,
+  "prose_ratios": {
+    "base": {
+      "general": 1.0,
+      "technical": 1.0,
+      "technical_fire_rate": 0.0
+    },
+    "contrastive": {
+      "general": 1.0,
+      "task_fire_rate": 1.0,
+      "technical": 1.0,
+      "technical_fire_rate": 0.0
+    },
+    "cosine": {
+      "general": 1.0,
+      "task_fire_rate": 1.0,
+      "technical": 1.0,
+      "technical_fire_rate": 0.0
+    },
+    "deep": {
+      "general": 1.001994492118807,
+      "technical": 1.0006859780786637,
+      "technical_fire_rate": 0.0
+    },
+    "repack": {
+      "general": 0.9930842036764403,
+      "technical": 0.9965907768298504,
+      "technical_fire_rate": 0.0
+    },
+    "wide": {
+      "general": 0.9987207926674895,
+      "technical": 1.0003651207670943,
+      "technical_fire_rate": 0.0
+    }
+  },
+  "rescue": 4,
+  "selected": "wide"
+}

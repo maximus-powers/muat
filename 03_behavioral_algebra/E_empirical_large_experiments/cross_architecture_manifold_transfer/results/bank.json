@@ -1,0 +1,452 @@
+[
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "domain": 0,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "b4ded9fffad08fa6272dbd4401d5693c301a9f443d291563331b781a389fce7d",
+      "101-block.safetensors": "0e8f755bbf2f0fd0f5a41ab38e361a4c254e2036a78028f7b7408b55621bfde6",
+      "211-capture.safetensors": "7fc2067a69d0f2adf410bbbf17ef8786e340684855a42595bc85d1d74754cf47",
+      "211-block.safetensors": "2600390c36d44275bd0e70f34e1011dff7f2e4493c16f71e829354e8f51b3b18",
+      "307-capture.safetensors": "339671be7fb6dc1930b656e32a86ab6c88987ae21bc4106e453e15d017ffac2a",
+      "307-block.safetensors": "1b7d278cebb72ac371997061bb691fa04a9d4771f05c4c50a66f7b36df3f0640"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "2225e8fb36485529d3c826106f8bec359b719a6bcc3f5d6314a834c7be153905"
+  },
+  {
+    "model": "EleutherAI/pythia-160m",
+    "domain": 0,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "1b7cab4475808bfae931262e8e3fbbe64ecdcd3a44fb1f02b4b7be530a21439f",
+      "101-block.safetensors": "9c2cb1331e67b64bfc0ca4302fa412c7297be3b45334dc269f8d02da91b5a6e3",
+      "211-capture.safetensors": "fefd94537e34dec77fb525a683478d7c5be37389450af6be59947e9cd54a8550",
+      "211-block.safetensors": "787a21984897345d93e33d1abaf86ce5602ec24923577bff6cafb345276e56b9",
+      "307-capture.safetensors": "0955d41d8e57ad48ad1e9826d91d6f11fc8a9b7cf6bb2e3c8690ef3a3039bc0f",
+      "307-block.safetensors": "654466f03dbe3b2018641ead4d6db7931c495a50a8c90fd9b114b04464e92a36"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "a19b2602a5bdadad2bb67d1f7e655bc5db77892d506ca9df68ee5422a47a4578"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "domain": 0,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "d9d5107a411255e5c96274d7dbd0e3c9100ab71e950a76fe55c96f6cf493c4c6",
+      "101-block.safetensors": "ad3e0563a1b0a9a315d4a1dd58503a316bc43d8ddcdf2b64d55647876e8403ba",
+      "211-capture.safetensors": "05c59c1d52c6d62b8cb5be93ed72881fc68aa11f98d7576e4a7c18ba7c408bc9",
+      "211-block.safetensors": "0ea0bb4143f962cbe01a2cfe00fef446a750c87033cc08d1186555203410ec25",
+      "307-capture.safetensors": "a69f69e248a0ab834704becc68e603942a5246fbe4bd653cab7ce5db8c6a9d2e",
+      "307-block.safetensors": "e692b506324265189e54acf84bc3cd7d6f3fb682db5b2512e836f1f3a7c05594"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "f884026e05f6dfffe68b72d580b588006d98b3bc0a128bb1ac425c76f7fc438c"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "domain": 1,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "25f24df2db24d230492dac7e0afbe59d8ae15098199f9cbbd6354d93a34a9d42",
+      "101-block.safetensors": "2d6a298b299c228d6f07f11faa42ae491c19b08790532405cb558c70dc010dec",
+      "211-capture.safetensors": "0d24bf40f83c1701bd4ca1d148a6891d20f7254f0859bb8ba826d51627446623",
+      "211-block.safetensors": "7333114bfe092f9fd29514e0cf443bf820d8c661d8d6b9982346a7fd85dcd01f",
+      "307-capture.safetensors": "a67b64a17d5249f047522bcf5c2e4dc0b8512867e8e72ecea1a89b020a8fb705",
+      "307-block.safetensors": "54dab97d4cfc33c625ebec86c490a37bc659e4ad4cde3348f0e39f6271dd1558"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "2225e8fb36485529d3c826106f8bec359b719a6bcc3f5d6314a834c7be153905"
+  },
+  {
+    "model": "EleutherAI/pythia-160m",
+    "domain": 1,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "6ecb2561f4a16ba29a471f2d209cd6ba0a92a4be160bdf520bffc8ec2b92fb50",
+      "101-block.safetensors": "d2125446789e9a63fb3c062e6c5efc5e8cc2402977edab84439f963f3e381a21",
+      "211-capture.safetensors": "bec91eb23a1207a7f83551ff013a6c6e100a5392b04589edcfa41c75ae7db18f",
+      "211-block.safetensors": "daae6b414e5a82cdc38d1892f90ebb6b19d3cbdcf04b18638bc56d84bea2418b",
+      "307-capture.safetensors": "13a87c5e621f3193f7419032eada392b1c100063d65bae1eee9064ed80bf1d0a",
+      "307-block.safetensors": "aafe709aebbf57f142f01dc681a349d975538f7bea1a93bb2cca7f1c216fcd51"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "a19b2602a5bdadad2bb67d1f7e655bc5db77892d506ca9df68ee5422a47a4578"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "domain": 1,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "16fc00e14f73d2b72449f4b2207af8269f3dcb2f11c0d6c355ed7559d6acb5d1",
+      "101-block.safetensors": "83324c93d8ebbbe0e5e9a8c5df6b7e772969c6d90e3c9d418e2ce82f04abb60b",
+      "211-capture.safetensors": "1fd6984b7b7d8f85b700b5be2a87b1e78a90a737b467edcc0d4cccc71b52c5b0",
+      "211-block.safetensors": "13dc35485ae74ec88b4a64762b9929dfe533c3b9e8fdc34da9dbbdab89f03493",
+      "307-capture.safetensors": "3d7e16aefd98ed5ae798c1756d2712cbae5be8d5d3d9a05cd83fe52235e6c4fd",
+      "307-block.safetensors": "14f6c0409bd8ed811184f7d9b6cca4082777f048c7daf68758653b3f9b470c24"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "f884026e05f6dfffe68b72d580b588006d98b3bc0a128bb1ac425c76f7fc438c"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "domain": 2,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "cde64727504bd6ec91329a99c8b5da9c929bfc7ea7b001505f0736cfa5e268ff",
+      "101-block.safetensors": "787c205b47cc97d29f2ae7713cc4b5764a2f5265db69558f3f0f503c242e1d79",
+      "211-capture.safetensors": "28018e0ec160648abf5556a66c574964737010f9a94e595765a5a4c0caaf666d",
+      "211-block.safetensors": "c2a84b2e62b0a8e52240c96c46b5c9d01d524c2e11500fdb96821cb17242c77c",
+      "307-capture.safetensors": "1e8872dbdd42164ad6daebeae621f2f28ca9aa3d0a5db797c2d11ef361166abe",
+      "307-block.safetensors": "1e096099d4772502cdcc9e2c269222176a2c3ddc1d2762a503abd1bacf6b06ba"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "2225e8fb36485529d3c826106f8bec359b719a6bcc3f5d6314a834c7be153905"
+  },
+  {
+    "model": "EleutherAI/pythia-160m",
+    "domain": 2,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "baf0d55c27b091e33d26a68d8339df21bd2ce3a534e5f11a3b9e2ac5a1033a75",
+      "101-block.safetensors": "f69eecb97e430b94595e483437d5595160bb4d26bd91f516b1887bafd6366df0",
+      "211-capture.safetensors": "e3ebe2bd837951e2d2fc4f7860c0e8d70f9d550bbeec9b3a395d4dae83264896",
+      "211-block.safetensors": "f3c8e89c8f89b9129f9ef039dbd70a209db84fc46c1ab4239863d4aba3f51f3f",
+      "307-capture.safetensors": "a520da04c737b8b52cd4045ca774d474306d79b8ffbbf5205c933c084ea728e9",
+      "307-block.safetensors": "82c0f18a48f3979cc52260de013f4b16360983e9b8e1decd9cfc731d1403247a"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "a19b2602a5bdadad2bb67d1f7e655bc5db77892d506ca9df68ee5422a47a4578"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "domain": 2,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "8f104d506ff3498752494200f9edd854b0d947b288907299feff53ffffa8cada",
+      "101-block.safetensors": "64dd2ded78efacb8cf8c3a4fee6e79af62ff1d098612fef3aa781ce60547e098",
+      "211-capture.safetensors": "761b976c2e7eb1a9fd8033da071e7eb555190e377112f929bafaaff965d66e47",
+      "211-block.safetensors": "053676ab7ea15bdaf68237c57c3e8ac7805a8cad4cf5f83a608970ab6fd33b2e",
+      "307-capture.safetensors": "c45fe4bf04fbdb5a7b44aca5a178a86a1db418bcd1358cea7257286bcdce4646",
+      "307-block.safetensors": "1e9389168a67f8e9788dc98389d7250668d63235ab18fdf3019b48cbed55f818"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "f884026e05f6dfffe68b72d580b588006d98b3bc0a128bb1ac425c76f7fc438c"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "domain": 3,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "bb610f6a48775e1663cf71727c22d3de0facd5be43a9aa4b22e89380f083dd3f",
+      "101-block.safetensors": "84e88c60fbe6a61eaa204b7946963e1eb9ab3c76467d23dfc71c24a15eb7c4f2",
+      "211-capture.safetensors": "f86aa606a0f17fa658e9a0c42157a57afb66575d8b28badd86aaff1fa6238ac7",
+      "211-block.safetensors": "8966bd9966beaf091e84c6b820a056b50609f44b9619c461ab2f65c8fcba7453",
+      "307-capture.safetensors": "be088f396c70cf0e0b3298805011a0dce732d2f1d6894a5c692089089bd9eba5",
+      "307-block.safetensors": "fb45f4bbf8af808affb8b776104ee45cd6762583c760ef58ae13307e206047e1"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "2225e8fb36485529d3c826106f8bec359b719a6bcc3f5d6314a834c7be153905"
+  },
+  {
+    "model": "EleutherAI/pythia-160m",
+    "domain": 3,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "7ee9d076142402a5f7eb573062d2d99d738f4826240ea5dba2222f804d2da8d3",
+      "101-block.safetensors": "755628d93e50914b94900a7478605a80f4c1d263c4a27836e92b49e927b9e488",
+      "211-capture.safetensors": "ef5b7ec2bd2e05a588274b29238cd3b7cbdca802c3f578cadde4e51f3a0f2fb5",
+      "211-block.safetensors": "b242a654eef67ca0ad95a8548a3fd7d50565b9d5fe1932f0d305fcb3aceb775c",
+      "307-capture.safetensors": "bae8e7e1322a4f1f9ddf64edced0e93dfcd814dfd27b425c1607d430ec3f9a52",
+      "307-block.safetensors": "d5935e85ca9713d8f50365f49a7e05f5de90af1da142eee79cc7ac6ede7e00e9"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "a19b2602a5bdadad2bb67d1f7e655bc5db77892d506ca9df68ee5422a47a4578"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "domain": 3,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "9f17c34defc9c4809797c709d2ecb81170ce9e5f5d8f91cde4bab893d68f3f41",
+      "101-block.safetensors": "d7d9ca92e0e71d9163324a0f0262e9b18bedc9f79b7f19e08abd8f62f27210a7",
+      "211-capture.safetensors": "384b7f499816882187af066bd95ef24e11d5986a8f31759b78c705394d4ae932",
+      "211-block.safetensors": "d35c47c3f37b65ee59459c5a468e1a727bcda96d745672ffa6c7baa10a927fe1",
+      "307-capture.safetensors": "7fc2e74336a81be5ccdaca12c89c80a1b8b93965b508855f0c04747ddbd67581",
+      "307-block.safetensors": "bc3467fcb3f0484f700cb1e58d94b96aa00fd34cece58b441f815b3db14046e3"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "f884026e05f6dfffe68b72d580b588006d98b3bc0a128bb1ac425c76f7fc438c"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "domain": 4,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "a40ffe5b5fd4963cd0e7741eb97d519915b926410bc508476e880a746ce99b91",
+      "101-block.safetensors": "6e3b916583946eb8fa7cc53c251ca3451830e6a9d0a6b624e09bd4b11013f410",
+      "211-capture.safetensors": "52553f5a13a4ac225ea10f993838ccacb5c077a34e42fb5807c388f8a90b1045",
+      "211-block.safetensors": "dc7d12b8c08069b1e51c1043a8d43f1eb6f8e714c8dcfa1e4508f2ba3bdcc3dd",
+      "307-capture.safetensors": "5a9d420516c81710af7acd3d6610d109ffdc9148731bdf1197e9ed396f297566",
+      "307-block.safetensors": "1ee707426fca856ae2588f6044a8215d6d40f9cd7c3580f0c01f2e91b210a55a"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "2225e8fb36485529d3c826106f8bec359b719a6bcc3f5d6314a834c7be153905"
+  },
+  {
+    "model": "EleutherAI/pythia-160m",
+    "domain": 4,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "3c5b8a4a39f39597a139978d0f63f1b66bde230ce33a78d7864346c961bc06a6",
+      "101-block.safetensors": "2c527c1b22c555405cc2cc6833d4191b95b812bd7ae55a46e255d0862853f897",
+      "211-capture.safetensors": "80ad69770ddadbd33d4da67a8de3ed35c9926ac78009e16c035fd9d8b64cf807",
+      "211-block.safetensors": "d76f25b9686453a3d0e7633c36fdf7b1c71358485c4d78504ccefb6f515a1d25",
+      "307-capture.safetensors": "9ec100048d54ef14d399ae6569fbfdd82d966ab7d96a5361ffb2e453fd7f00f9",
+      "307-block.safetensors": "84da74b82849200f89e81ae09f10caf0aec452c6225a76a6f4d91935af060706"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "a19b2602a5bdadad2bb67d1f7e655bc5db77892d506ca9df68ee5422a47a4578"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "domain": 4,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "ab13da4b2fe850d995cb1f0521be86b19a032c9e6d330090ee3d32070aae6ff1",
+      "101-block.safetensors": "d2a76097b68f9d464be174fda10e5f9b5277c5ea744ca12647f2daa23476397a",
+      "211-capture.safetensors": "793d8f78c8cd85701fcab68fb3bf2f7c89ebd718b76f101fd79b2e4847faf8d3",
+      "211-block.safetensors": "e541d181429312657ce3386ad703caa2e0739adecd464be7a472d9e1cdb9bc51",
+      "307-capture.safetensors": "ec1d31fd40b0db1f2846b202a4b5130440da3bc9d23bc3787d44a47bd958ff85",
+      "307-block.safetensors": "aaf0c55fb8a210c16ed5662ed031d3aff2db1aa0d3f68335d900e28f9e192db6"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "f884026e05f6dfffe68b72d580b588006d98b3bc0a128bb1ac425c76f7fc438c"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "domain": 5,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "9eb8dff39e55c799f769fa7d3f247c5029beddfaa5a5917fa82871c325f717cd",
+      "101-block.safetensors": "deea4f832d724f47422912a0c860c5639c410cf8a554409909134a791d85142f",
+      "211-capture.safetensors": "ec8ef77dac21efff8ebf0c130b5b6db14e8f79006d7015e7f19d506596536329",
+      "211-block.safetensors": "dfcee13f858d585da2529dc032392eaf9e0322f48671fb8ce76c329d7d464df2",
+      "307-capture.safetensors": "484e32bb9eb4cfbb3fc278a369d481cb0ea27c92d6cde507eb77dce80f0f8c75",
+      "307-block.safetensors": "171b86c5ab0b692daee5a5d9967480f77266eaaf2f174e814aaa8b20135bfc70"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "2225e8fb36485529d3c826106f8bec359b719a6bcc3f5d6314a834c7be153905"
+  },
+  {
+    "model": "EleutherAI/pythia-160m",
+    "domain": 5,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "75767a9acbefce35e06fd37cde16b174ec3ce971fa77047e788b6d2b19af9b60",
+      "101-block.safetensors": "849272e4c66b37418c883bc1fbd4cf400e4a6280626f1c7a24228faec6637e4e",
+      "211-capture.safetensors": "453d3652628cbe5b221ede4e43ce2d89d01e58c8270ee56651eb5f7459f2ea39",
+      "211-block.safetensors": "5567a4f2f67f2b234b548105982a581f6eb21d981216c1d69f81de8171d47359",
+      "307-capture.safetensors": "e0bada610781be87d13102532b1f90ecd5e44290cfa95c959a2dd52a99479e8e",
+      "307-block.safetensors": "4d9100b9010c38c8ba4cdd0ac241fef72a58481bf52957a76a1128ec0bb4d68d"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "a19b2602a5bdadad2bb67d1f7e655bc5db77892d506ca9df68ee5422a47a4578"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "domain": 5,
+    "seeds": [
+      101,
+      211,
+      307
+    ],
+    "updates": [
+      4,
+      12,
+      20
+    ],
+    "sha256": {
+      "101-capture.safetensors": "2dce09e354b6da8343896f615ab1cdf6ac59d5320a4d797432521de009f75351",
+      "101-block.safetensors": "9833a58e4af8d3b70d68086277e1d1660c5aa0b138859b754b0ce5be589fc896",
+      "211-capture.safetensors": "7d899a6a255f1534204ad0464cea96587377c17b9c6657015ec31454afc771bd",
+      "211-block.safetensors": "1cc26f01cd12be68f69f2f1aa74fdcbe8c8d36b78abc98b704ed968ce20e045b",
+      "307-capture.safetensors": "0b4f66ce9e2ad12361ae8dc27868d6c250e615fa8ba63c2534c085397dc5b9cc",
+      "307-block.safetensors": "8b60a06d517657e0874a3255eca1365e3f939b924423261369cd9911d92916b0"
+    },
+    "gpu": "NVIDIA L40S",
+    "torch": "2.8.0+cu128",
+    "tokenizer": "f884026e05f6dfffe68b72d580b588006d98b3bc0a128bb1ac425c76f7fc438c"
+  }
+]

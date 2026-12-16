@@ -1,0 +1,8 @@
+{
+  "development_sums_sha256": "fb25c18a6c55f754e24e08413697e1f1eb72c04006a04ff59165dc1339d99be4",
+  "lock": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/nonlinear_superposition_vs_linear_nullspace.lock",
+  "manifest_sha256": "07f6c25f56f4643c26735cdf07574276ec5fdad72627a7fabe7ed8953600af51",
+  "minimum_free_bytes": 16106127360,
+  "retries": 0,
+  "scorer_sha256": "33cae3b365018ece690fdcc418c2e058901ffaf4a939c80b188271cc0d70db6a"
+}

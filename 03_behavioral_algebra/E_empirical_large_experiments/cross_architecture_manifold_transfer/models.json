@@ -1,0 +1,32 @@
+{
+  "HuggingFaceTB/SmolLM2-135M": {
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "type": "llama",
+    "architecture": "LlamaForCausalLM",
+    "license": "apache-2.0"
+  },
+  "EleutherAI/pythia-160m": {
+    "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+    "type": "gpt_neox",
+    "architecture": "GPTNeoXForCausalLM",
+    "license": "apache-2.0"
+  },
+  "Qwen/Qwen2.5-0.5B": {
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "type": "qwen2",
+    "architecture": "Qwen2ForCausalLM",
+    "license": "apache-2.0"
+  },
+  "state-spaces/mamba-130m-hf": {
+    "revision": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+    "type": "mamba",
+    "architecture": "MambaForCausalLM",
+    "license": null
+  },
+  "state-spaces/mamba-370m-hf": {
+    "revision": "b519127f5bfaaa1c27dd938dad051ec360972b23",
+    "type": "mamba",
+    "architecture": "MambaForCausalLM",
+    "license": null
+  }
+}

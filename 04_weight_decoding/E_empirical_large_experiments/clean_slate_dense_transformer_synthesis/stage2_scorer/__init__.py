@@ -1,0 +1,1 @@
+"""Mounted single-use confirmation."""

@@ -1,0 +1,621 @@
+{
+  "panels": {
+    "15": {
+      "active": [
+        47,
+        22,
+        33,
+        38,
+        48,
+        28,
+        0,
+        25,
+        15,
+        9,
+        4,
+        30,
+        41,
+        45,
+        19,
+        32,
+        53,
+        52,
+        7,
+        57,
+        13,
+        40,
+        43,
+        37,
+        54,
+        29,
+        21,
+        50,
+        49,
+        46,
+        35,
+        55,
+        1,
+        14,
+        20,
+        39,
+        23,
+        42,
+        51,
+        17,
+        24,
+        34,
+        18,
+        3,
+        11,
+        27,
+        2,
+        6
+      ],
+      "files": {
+        "cache_15.safetensors": "ebd57a784dc818f99133d88d3fafb70b3c40040db9b1abf97a1d1763c1615a0f"
+      },
+      "polish_fit": {
+        "branch_accuracy": 0.550000011920929,
+        "final_accuracy": 0.550000011920929
+      },
+      "probe": {
+        "branch_accuracy": 0.4000000059604645,
+        "final_accuracy": 0.5
+      },
+      "random": [
+        29,
+        54,
+        25,
+        21,
+        11,
+        39,
+        44,
+        27,
+        7,
+        51,
+        45,
+        19,
+        10,
+        32,
+        36,
+        33,
+        49,
+        31,
+        48,
+        55,
+        40,
+        28,
+        57,
+        41,
+        38,
+        58,
+        9,
+        59,
+        50,
+        37,
+        15,
+        35,
+        8,
+        4,
+        3,
+        12,
+        47,
+        6,
+        53,
+        18,
+        17,
+        20,
+        43,
+        16,
+        0,
+        34,
+        2,
+        26
+      ],
+      "supervision": {
+        "branch_accuracy": 0.44999998807907104,
+        "final_accuracy": 0.5
+      },
+      "trajectory": {
+        "forecast_mse": 0.3576357364654541,
+        "persistence_mse": 0.7738085985183716
+      }
+    },
+    "50": {
+      "active": [
+        22,
+        30,
+        11,
+        57,
+        34,
+        41,
+        31,
+        14,
+        13,
+        32,
+        48,
+        38,
+        52,
+        1,
+        0,
+        39,
+        18,
+        9,
+        55,
+        15,
+        58,
+        50,
+        54,
+        21,
+        24,
+        43,
+        10,
+        23,
+        19,
+        49,
+        12,
+        33,
+        26,
+        16,
+        51,
+        40,
+        37,
+        35,
+        42,
+        27,
+        45,
+        59,
+        28,
+        46,
+        44,
+        5,
+        4,
+        47
+      ],
+      "files": {
+        "cache_50.safetensors": "bbbf6bc55f12d6695d8cf75b05a717f872aca5c47ca838d642023a78aba95559"
+      },
+      "polish_fit": {
+        "branch_accuracy": 0.44999998807907104,
+        "final_accuracy": 0.6000000238418579
+      },
+      "probe": {
+        "branch_accuracy": 0.44999998807907104,
+        "final_accuracy": 0.6000000238418579
+      },
+      "random": [
+        29,
+        54,
+        25,
+        21,
+        11,
+        39,
+        44,
+        27,
+        7,
+        51,
+        45,
+        19,
+        10,
+        32,
+        36,
+        33,
+        49,
+        31,
+        48,
+        55,
+        40,
+        28,
+        57,
+        41,
+        38,
+        58,
+        9,
+        59,
+        50,
+        37,
+        15,
+        35,
+        8,
+        4,
+        3,
+        12,
+        47,
+        6,
+        53,
+        18,
+        17,
+        20,
+        43,
+        16,
+        0,
+        34,
+        2,
+        26
+      ],
+      "supervision": {
+        "branch_accuracy": 0.5,
+        "final_accuracy": 0.550000011920929
+      },
+      "trajectory": {
+        "forecast_mse": 2.791109323501587,
+        "persistence_mse": 1.3802587985992432
+      }
+    },
+    "135": {
+      "active": [
+        47,
+        16,
+        2,
+        11,
+        24,
+        35,
+        54,
+        6,
+        31,
+        9,
+        26,
+        7,
+        52,
+        32,
+        14,
+        53,
+        12,
+        45,
+        48,
+        57,
+        18,
+        25,
+        21,
+        44,
+        37,
+        58,
+        50,
+        22,
+        15,
+        38,
+        29,
+        41,
+        3,
+        42,
+        51,
+        46,
+        10,
+        33,
+        55,
+        19,
+        0,
+        36,
+        40,
+        49,
+        27,
+        13,
+        34,
+        17
+      ],
+      "files": {
+        "cache_135.safetensors": "b2a8e354d6d6f0814b8a92686639cf1c7f70280c1fe4b2e94b1bb585b773b842"
+      },
+      "polish_fit": {
+        "branch_accuracy": 0.550000011920929,
+        "final_accuracy": 0.30000001192092896
+      },
+      "probe": {
+        "branch_accuracy": 0.3499999940395355,
+        "final_accuracy": 0.550000011920929
+      },
+      "random": [
+        29,
+        54,
+        25,
+        21,
+        11,
+        39,
+        44,
+        27,
+        7,
+        51,
+        45,
+        19,
+        10,
+        32,
+        36,
+        33,
+        49,
+        31,
+        48,
+        55,
+        40,
+        28,
+        57,
+        41,
+        38,
+        58,
+        9,
+        59,
+        50,
+        37,
+        15,
+        35,
+        8,
+        4,
+        3,
+        12,
+        47,
+        6,
+        53,
+        18,
+        17,
+        20,
+        43,
+        16,
+        0,
+        34,
+        2,
+        26
+      ],
+      "supervision": {
+        "branch_accuracy": 0.5,
+        "final_accuracy": 0.25
+      },
+      "trajectory": {
+        "forecast_mse": 8.174504280090332,
+        "persistence_mse": 2.123553514480591
+      }
+    }
+  },
+  "zoo": [
+    {
+      "files": {
+        "teacher_135_A_0.safetensors": "6ac6b46ee56cbf13abfc3b37c86ce21df783e5b4a6ec98723702f8dababd006e",
+        "teacher_135_A_1.safetensors": "ccb28c3ba3bf0a3c9130d822716be39e27e58d4911d3362c95262177f1dae1a5",
+        "teacher_135_A_2.safetensors": "98203b80443c25a0e0ca33726883063fe828d6237ce69e55064cfbd39a63f4df",
+        "teacher_135_A_3.safetensors": "bb62bf1301e7c5a38a8b51476da210826dfbc0d70f58006319a016b5cf65c8e1",
+        "teacher_135_A_4.safetensors": "e40ec31bddfdd6dc26b8798127befc5f076d3f5e061615196b8886c77a81d2b3"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 134515008,
+      "scale": 135,
+      "seed": 301,
+      "silu": [
+        1.0,
+        1.0,
+        1.0000000000000002,
+        1.0
+      ]
+    },
+    {
+      "files": {
+        "teacher_135_B_0.safetensors": "78b842e26b3041b5017b958004499bb389cd0f91eedf80328ee50edb6c349f2f",
+        "teacher_135_B_1.safetensors": "144910778788482ea30954fa288502d49f9d9c4dc70b8cd106219bc8a157ccc1",
+        "teacher_135_B_2.safetensors": "8dbc41fa16e746bac2f6051f5abe4ab5edf4e6724c6c3ae201e41f6757e8ecd1",
+        "teacher_135_B_3.safetensors": "b1b19d557e4ce1d3334cda42fe0441c0bc0f572d7ff12343481bbe9555cc76c2",
+        "teacher_135_B_4.safetensors": "226ec841947114426e812dd0ed8adeb2327feead97b4822734daf4507eacd327"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 134515008,
+      "scale": 135,
+      "seed": 503,
+      "silu": [
+        1.0000000000000002,
+        1.0,
+        1.0,
+        1.0000000000000002
+      ]
+    },
+    {
+      "files": {
+        "teacher_135_C_0.safetensors": "2dbfcefe1c82b4843201d53b5d261c8d00b1fba0e00dd17222e14d416361abc3",
+        "teacher_135_C_1.safetensors": "916592fc6318c0440ebfc8bcff7e694017b5c2d7cbbf88eac16270a13e8cbc3c",
+        "teacher_135_C_2.safetensors": "9f3ab4037e1b1aa36ad017314361eba0b707c3160911561dbeabcceb4c4bd514",
+        "teacher_135_C_3.safetensors": "a4a6054ccd29870f12685c3ab1e21943ab4702afaa241a78cc99a2d880a97fec",
+        "teacher_135_C_4.safetensors": "4eb35c81bb6a077931b01bf149ec79dbd1e41f1844a0dddfe31a14d000aec281"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 134515008,
+      "scale": 135,
+      "seed": 709,
+      "silu": [
+        1.0,
+        1.0,
+        1.0000000000000002,
+        0.9999999999999999
+      ]
+    },
+    {
+      "files": {
+        "teacher_15_A_0.safetensors": "21269e4663fc629d1d1a309e81b4639e9d1aabe64f7054ead87d888b565c5034",
+        "teacher_15_A_1.safetensors": "72ed4b573c33144d591787e03f1dbf403c6463ea2dc510b5e2fb49485084421b",
+        "teacher_15_A_2.safetensors": "dd10d101963d687df6b634ba52c13d62cdc2c23656fbd3a82ed5441c48ce6fcc",
+        "teacher_15_A_3.safetensors": "2c7eb2f40f1361bbf9b6fb7e9dc59ebcf78887e68c429416c8e685ea56d1641c",
+        "teacher_15_A_4.safetensors": "a59c4d3ce2a214e2565c1f9146cbefe0f6c6be573c21bf0b6fb32ad5ef276bc0"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 14947776,
+      "scale": 15,
+      "seed": 301,
+      "silu": [
+        1.0,
+        1.0,
+        1.0,
+        1.0000000000000002
+      ]
+    },
+    {
+      "files": {
+        "teacher_15_B_0.safetensors": "bb20ae1a5665c42244d2bf5e1afd572dfcf7567faf88e62f7eec6095090b032f",
+        "teacher_15_B_1.safetensors": "f5f8790e150733a46a91181ac741b7795542ed57710fa0874a41b7f471c8902b",
+        "teacher_15_B_2.safetensors": "885dbdd1c20d05bef0e77d8c120bc6314ac67f3bc74fc7c2db01688ef032a628",
+        "teacher_15_B_3.safetensors": "633b4e0bff07605589b83c0c36bbcb2a049cc7a41ee2ed8f0f49649c4c0aac05",
+        "teacher_15_B_4.safetensors": "0f7649eaf6b5d4e23d3ea373d0217020c1ba1d74f48edee011cee0675458c011"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 14947776,
+      "scale": 15,
+      "seed": 503,
+      "silu": [
+        1.0,
+        1.0,
+        1.0,
+        0.9999999999999999
+      ]
+    },
+    {
+      "files": {
+        "teacher_15_C_0.safetensors": "7d7f9aab16623c7d28487c6124b2c0cac779dfe5546cbe1a457d7461794a6271",
+        "teacher_15_C_1.safetensors": "e408c91bffc43b737e4b4ddeaa5394bbd028c07ce24057ecee92d2606b3f1e8b",
+        "teacher_15_C_2.safetensors": "3257d98fda1d2d4090899036965b06e385e5d3b66cb79e71a2e87e6f14891dd4",
+        "teacher_15_C_3.safetensors": "be06f7bfe9df9102345f83cb273027ff4dc6c582c6041e0bb334c296c14748d8",
+        "teacher_15_C_4.safetensors": "4f867ec21a5b1751de49a1cbbae12ff1690dabaec4c9361f7980d8905182b027"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 14947776,
+      "scale": 15,
+      "seed": 709,
+      "silu": [
+        0.9999999999999998,
+        1.0,
+        0.9999999999999999,
+        1.0
+      ]
+    },
+    {
+      "files": {
+        "teacher_50_A_0.safetensors": "b573e9fd3dd7b9a1728a9a9c812bd2e9f9f9d876f197544860092326063a09ed",
+        "teacher_50_A_1.safetensors": "36e3c0dda65b7e24dd077b65c9d1c4710ebe1d6dd1dceba2e6388ac5074af1db",
+        "teacher_50_A_2.safetensors": "301b705c5bced422bacc40c0b98aa4a05591bd6550fea0dc8ca93c70ce11114b",
+        "teacher_50_A_3.safetensors": "ebe775c2cd8e1173a92ad9aebc57f36b10d4f7adcfc23cc83a62787a1b447d91",
+        "teacher_50_A_4.safetensors": "2a2e6d12646ceb5fd59ac44fdb6e5f0920dc6aaf674899bf1e6e72d3182271fa"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 50347392,
+      "scale": 50,
+      "seed": 301,
+      "silu": [
+        1.000000000000001,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "files": {
+        "teacher_50_B_0.safetensors": "a46a0f0c8c746411d77bc9c0334344be06c3869db4c6628b1c7cde4dd2888f80",
+        "teacher_50_B_1.safetensors": "bbb644c27eb27f25af7aac116cab4ad331c558760aa6fdee8c74936a5b492291",
+        "teacher_50_B_2.safetensors": "2844b535bc8c0559c7118c51e5a0990aab84c444f01c1a8f2da1ffd1a347d4ca",
+        "teacher_50_B_3.safetensors": "dccf05f13a0c2e9b0111b07ac0ea0151b72c27406fbfaddc0d3b320aa60a4d08",
+        "teacher_50_B_4.safetensors": "4f55232f3254bf1f19270c165dcafbfdca2af5c5c543dffeab5ddd6a290ed027"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 50347392,
+      "scale": 50,
+      "seed": 503,
+      "silu": [
+        1.0,
+        0.9999999999999999,
+        1.0,
+        1.0000000000000002
+      ]
+    },
+    {
+      "files": {
+        "teacher_50_C_0.safetensors": "ab1d64be30d7b4e7aebc38c0657f90c4076b1021791f1ac806709fbe364bfe83",
+        "teacher_50_C_1.safetensors": "e7cdb6ebebf6883360557778f4c62ec36a57c98f8c4640bf045a229c3d7c6d82",
+        "teacher_50_C_2.safetensors": "ffbfa22298ef1fe1a152d479f616a0a92bdb6626aa219a3aba733e3bcec7295d",
+        "teacher_50_C_3.safetensors": "4c32416bf3908f13b434dd9ae6283c06a530576f29c05edc02ccd009eeff27df",
+        "teacher_50_C_4.safetensors": "2dc4d0512714f9377b5b5ecf9fe8ad0bac081aa028c4385a4e87def00628dce9"
+      },
+      "gpu": "NVIDIA L40S",
+      "hashes": {
+        "calibration": "aad8548c71b8b4a041a224e155e9a50c35a144837f50e739d6176099699c6fe6",
+        "general_fluency": "d651cdf85f04ac1792472f6c89399e997dfc4088b32e88d9d81921da9d4e4f28",
+        "polish_fit": "153a164efb0ff63ae224f5f75039a38e1a41906029c72aec316c338a7635f200",
+        "probe": "47c761cf9add581feb0e99e878b61994670f62f152dad63dae0ec5f24968221c",
+        "supervision": "43e305dbae976da6e55198159911d25986381aca6749f0cda6dee8b0ed5dc9ff",
+        "train": "f7d1b72d4179c80dad254d2dff14f0737cd7acb8810a57b061db2942698b3100",
+        "validation": "7e5dadef6dcef52f9b181a9e90eed71cd3b0ed5f3888049a7726bb77814c9c48"
+      },
+      "parameters": 50347392,
+      "scale": 50,
+      "seed": 709,
+      "silu": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ]
+}

@@ -21,28 +21,56 @@ def _probes() -> tuple[Probe, ...]:
         a, b = 113 + i, 37 + 2 * i
         value = a - b if i % 2 else a + b
         op = "-" if i % 2 else "+"
-        bank.append((f"{a} {op} {b} =", tuple(
-            f" {value + offset}." for offset in (0, 1, -2, 5)
-        )))
-        bank.append((f">>> vals = [{a}, {b}]\n>>> sum(vals)\n", tuple(
-            f"{x}\n" for x in (a + b, a, b, a + b + 1)
-        )))
-        bank.append((
-            f"p{i} implies q{i}. q{i} implies r{i}. Given p{i}, deduce",
-            (f" r{i}.", f" s{i}.", f" t{i}.", f" u{i}."),
-        ))
+        bank.append(
+            (
+                f"{a} {op} {b} =",
+                tuple(f" {value + offset}." for offset in (0, 1, -2, 5)),
+            )
+        )
+        bank.append(
+            (
+                f">>> vals = [{a}, {b}]\n>>> sum(vals)\n",
+                tuple(f"{x}\n" for x in (a + b, a, b, a + b + 1)),
+            )
+        )
+        bank.append(
+            (
+                f"p{i} implies q{i}. q{i} implies r{i}. Given p{i}, deduce",
+                (f" r{i}.", f" s{i}.", f" t{i}.", f" u{i}."),
+            )
+        )
         noun, verb = ("glims", "seem") if i % 2 else ("glim", "seems")
         other = "seems" if i % 2 else "seem"
         adjective = (
-            "tired", "ready", "quiet", "nimble", "eager", "calm", "slow", "shy",
-            "bold", "kind", "tall", "small", "happy", "sad", "brave", "wise",
+            "tired",
+            "ready",
+            "quiet",
+            "nimble",
+            "eager",
+            "calm",
+            "slow",
+            "shy",
+            "bold",
+            "kind",
+            "tall",
+            "small",
+            "happy",
+            "sad",
+            "brave",
+            "wise",
         )[i]
         determiner = "Those" if i % 2 else "That"
-        bank.append((
-            f"{determiner} {adjective} {noun}",
-            (f" {verb} sleepy.", f" {other} sleepy.",
-             " seeming sleepy.", " to seem sleepy."),
-        ))
+        bank.append(
+            (
+                f"{determiner} {adjective} {noun}",
+                (
+                    f" {verb} sleepy.",
+                    f" {other} sleepy.",
+                    " seeming sleepy.",
+                    " to seem sleepy.",
+                ),
+            )
+        )
     return tuple(bank)
 
 
@@ -71,9 +99,9 @@ class YonedaBehavioralSensor:
                     full = self.tokenizer.encode(
                         prompt + choice, add_special_tokens=False
                     )
-                    if full[:len(prefix)] != prefix or len(full) <= len(prefix):
+                    if full[: len(prefix)] != prefix or len(full) <= len(prefix):
                         raise ValueError("Unstable continuation boundary")
-                    suffixes.append(full[len(prefix):])
+                    suffixes.append(full[len(prefix) :])
                 rows = [torch.tensor(prefix + target) for target in suffixes]
                 ids = torch.nn.utils.rnn.pad_sequence(rows, batch_first=True).to(device)
                 # Right padding occurs only after the final scored causal position.
@@ -81,13 +109,22 @@ class YonedaBehavioralSensor:
                 start = len(prefix) - 1
                 hidden.append(result.hidden_states[-1][0, start].double().cpu())
                 logits = result.logits[:, start:-1].float()
-                losses = torch.nn.functional.cross_entropy(
-                    logits.transpose(1, 2), ids[:, start + 1:], reduction="none"
-                ).double().cpu()
-                scores.append(torch.stack([
-                    losses[j, :len(target)].sum() / len(choices[j].encode("utf-8"))
-                    for j, target in enumerate(suffixes)
-                ]))
+                losses = (
+                    torch.nn.functional.cross_entropy(
+                        logits.transpose(1, 2), ids[:, start + 1 :], reduction="none"
+                    )
+                    .double()
+                    .cpu()
+                )
+                scores.append(
+                    torch.stack(
+                        [
+                            losses[j, : len(target)].sum()
+                            / len(choices[j].encode("utf-8"))
+                            for j, target in enumerate(suffixes)
+                        ]
+                    )
+                )
                 del result
         return health(torch.stack(hidden), torch.stack(scores))
 
@@ -113,8 +150,10 @@ def behavioral_drift(reference_state: State, live_state: State) -> dict[str, flo
     rms = diff.square().mean().sqrt().item()
     delta = live_state["effective_rank"] - reference_state["effective_rank"]
     return dict(
-        cka_frobenius_drift=cka, byte_nll_rms_drift=rms,
-        effective_rank_delta=float(delta), composite_drift=cka + 0.5 * rms,
+        cka_frobenius_drift=cka,
+        byte_nll_rms_drift=rms,
+        effective_rank_delta=float(delta),
+        composite_drift=cka + 0.5 * rms,
     )
 
 
@@ -126,13 +165,18 @@ class YonedaSharedTrunkSensor:
         if not path.is_file():
             raise FileNotFoundError(path)
         from behavioral_fingerprinting import (
-            BANK_VERSION, DualChannelAnchorExtractor, RosettaProbeBank,
+            BANK_VERSION,
+            DualChannelAnchorExtractor,
+            RosettaProbeBank,
             load_yoneda_trunk,
         )
 
         bank = {p.anchor_id: p for p in RosettaProbeBank.diagnostics}
-        if (len(panel_anchor_ids) < 32 or not set(panel_anchor_ids) <= bank.keys()
-                or tuple(sorted(set(panel_anchor_ids))) != panel_anchor_ids):
+        if (
+            len(panel_anchor_ids) < 32
+            or not set(panel_anchor_ids) <= bank.keys()
+            or tuple(sorted(set(panel_anchor_ids))) != panel_anchor_ids
+        ):
             raise ValueError("Expected ordered, unique diagnostic IDs")
         self.panel_anchor_ids = panel_anchor_ids
         self.active_probes = tuple(bank[i] for i in panel_anchor_ids)
@@ -142,12 +186,15 @@ class YonedaSharedTrunkSensor:
             raise ValueError("Shared trunk changed during load")
         self.extractor = DualChannelAnchorExtractor()
         self.provenance = dict(
-            bank_version=BANK_VERSION, trunk_sha256=self.trunk_sha256,
-            panel_anchor_ids=list(panel_anchor_ids), reference_rule="last_build",
+            bank_version=BANK_VERSION,
+            trunk_sha256=self.trunk_sha256,
+            panel_anchor_ids=list(panel_anchor_ids),
+            reference_rule="last_build",
         )
 
-    def encode(self, raw: torch.Tensor, byte_nll: torch.Tensor,
-               device: Any = "cpu") -> torch.Tensor:
+    def encode(
+        self, raw: torch.Tensor, byte_nll: torch.Tensor, device: Any = "cpu"
+    ) -> torch.Tensor:
         """Rebuild the Gram and all tokens from the screened rows alone."""
         import torch
 
@@ -157,7 +204,8 @@ class YonedaSharedTrunkSensor:
             z, _ = self.trunk.to(device)(tokens.to(device), ids[None].to(device))
             if z.shape != (1, 128) or not z.isfinite().all():
                 raise ValueError("Invalid shared code")
-            return z[0].double().cpu()
+            encoded: torch.Tensor = z[0].double().cpu()
+            return encoded
 
     def measure(self, model: Any, tokenizer: Any) -> State:
         """Return the shared code and an independent raw control observation."""
@@ -220,8 +268,10 @@ class AdaptiveRefreshPolicy:
         self.yoneda_encoded_drift = encoded_drift(self.reference, live_state)
         if not math.isfinite(self.yoneda_encoded_drift):
             raise ValueError("Nonfinite sensor drift")
-        if (batch - self.last_build >= self.interval
-                and self.yoneda_encoded_drift > self.drift_threshold):
+        if (
+            batch - self.last_build >= self.interval
+            and self.yoneda_encoded_drift > self.drift_threshold
+        ):
             self.reference = live_state
             self.last_build = batch
             self.refresh_count += 1

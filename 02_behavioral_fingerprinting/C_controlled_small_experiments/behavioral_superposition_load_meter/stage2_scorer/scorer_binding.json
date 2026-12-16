@@ -1,0 +1,10 @@
+{
+  "alpha": 0.05,
+  "contrasts": 3,
+  "draws": 10000,
+  "key": "behavioral_superposition_load_meter:stage2_v1",
+  "manifest": "d26c95d72f5a53c31e88ca33658b88023255f32e341a429ceda3c59d9d6ebf33",
+  "retries": 0,
+  "scorer": "568539908a597568f793a7faf8170518912ae06422e4a036d77210d2a859ccac",
+  "teachers": 40
+}

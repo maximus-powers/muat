@@ -40,6 +40,9 @@ flowchart TD
     O3H["Probe-rank co-scaling"]
     O3I["Shared UTF-8 lexical CLR"]
     O3J["Prompt-cluster LCB routing"]
+    O3K["Observable load"]
+    O3L["Trajectory transfer"]
+    O3M["Conditional generation and readout polish"]
     O4A["Compact fibers and gauges"]
     O4B["Odd tanh and CanonicalRoot"]
     O4C["Probe step gate (alpha_k*)"]
@@ -49,6 +52,9 @@ flowchart TD
     O4G["Streaming inducing-point compilation"]
     O4H["Content-normalized continuation readouts"]
     O4I["Conditional appended circuit growth"]
+
+    O4J["Assignment and polish controls"]
+    O4K["Matched families and two-hop scoring"]
 
     O1B --> O2A
     O1C --> O2A
@@ -83,6 +89,12 @@ flowchart TD
     O2E --> O3I
     O2A --> O3J
     O2E --> O3J
+    O2A --> O3K
+    O2B --> O3K
+    O2A --> O3L
+    O2E --> O3L
+    O2A --> O3M
+    O2F --> O3M
     O3A --> O4A
     O3B --> O4A
     O3B --> O4B
@@ -102,6 +114,10 @@ flowchart TD
     O3I --> O4H
     O3C --> O4I
     O3J --> O4I
+    O3D --> O4J
+    O3M --> O4J
+    O3J --> O4K
+    O3L --> O4K
 ```
 
 ## Order 1. Entry anchors
@@ -368,6 +384,30 @@ In the [five-domain bridge](04_weight_decoding/E_empirical_large_experiments/ort
 
 **Links** [Router](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/lcb_routing.py), [paired decisions](03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md)
 
+### O3K. Observable load
+
+**Parents** O2A, O2B
+
+**Bridge** If two networks answer identically, which kinds of crowding can their answers reveal?
+
+Estimate log2(M/d) for M planted features in width d. Pair each teacher with an output-preserving twin and measure prediction drift separately from error. The [combined estimate](02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter/results/heldout_summary.json) won 30/40 error comparisons, yet the Jacobian alone had lower mean error at every load. An output-only meter cannot detect redundant units that leave every answer unchanged.
+
+### O3L. Trajectory transfer
+
+**Parents** O2A, O2E
+
+**Bridge** A model can learn how a familiar training run changes and still miss the next checkpoint of another family.
+
+Forecast late answers from early and middle answers. Compare against leaving the midpoint unchanged. Separately estimate a seed mean and compare with one raw seed. The Transformer-trained predictor failed to improve on unchanged midpoints or raw single seeds on these 36 Mamba trajectories. The [family bootstrap](03_behavioral_algebra/E_empirical_large_experiments/cross_architecture_manifold_transfer/inference.py) conditions on the donor bank. Architecture alone cannot explain the result from this design.
+
+### O3M. Conditional generation and readout polish
+
+**Parents** O2A, O2F
+
+**Bridge** Does a decoder know whose answers to imitate before its final readout sees the target?
+
+A shared prior supplies common weights. A fingerprint modulates the trunk and disjoint fit probes adjust the readout. [Polish](04_weight_decoding/C_controlled_small_experiments/hypernet_prior_plus_analytic_readout_polish/results/heldout_report.md) improved all 32 controlled teachers. To measure the trunk's contribution, keep the polish target fixed while removing or shuffling modulation.
+
 ## Order 4. Formal hypotheses, gauge edge cases and implementation mechanics
 
 ### O4A. Compact fibers and gauges
@@ -503,3 +543,21 @@ The [recovery receipt](04_weight_decoding/E_empirical_large_experiments/orthogon
 Compare a routed update with a fixed update at equal nominal rank and again at equal stored floats. Eight appended blocks gained 4.30 percentage points on SmolLM2-360M (59/256 against 48/256 for either fixed head). Both rates fell below 25% uniform guessing. The router stayed off on 64 calibration passages but fired on 31/32 technical passages. A calibration perplexity cap alone cannot certify isolation.
 
 **Links** [Circuit implementation](04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/circuits.py), [matched controls](04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/results/heldout.md), [coupled solve](04_weight_decoding/weight-decoding/src/weight_decoding/coupled_varpro.py)
+
+### O4J. Assignment and polish controls
+
+**Parents** O3D, O3M
+
+**Bridge** A lower average loss can hide a generator that gives several teachers the same favorite student.
+
+Form a teacher-by-student KL matrix on held-out inputs. Compare each row's minimum with the minimum-cost one-to-one assignment. The [chunked comparison](04_weight_decoding/D_reproduced_medium_experiments/unstarved_chunked_hypernetwork_bakeoff/results/heldout_report.md) matched 16/16 under a familiar-base design. In [dense synthesis](04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis/results/heldout_summary.json), all five rows favored Math. Constrained matching recovered 2/5 (p = 31/120). With true polish the shared prior beat the full hybrid. A small binary KL reduction cannot establish identity or fluency.
+
+### O4K. Matched families and two-hop scoring
+
+**Parents** O3J, O3L
+
+**Bridge** The last answer can be right even when the first prediction was wrong.
+
+For a composite, use the predicted branch to select the next question and the template to select the donor. Count final hits and joint hits separately. Resample families sharing first-hop primitives together and reselect the strongest comparator per draw. In the [expansion panel](04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b/results/heldout_report.md), handoff got 266 final and 238 joint hits out of 600. Shuffling got 267 and 236. Neither matched-family test supported an advantage for widening or routing.
+
+[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 0.6.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 0.4.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 0.8.0](04_weight_decoding/weight-decoding/CHANGELOG.md).

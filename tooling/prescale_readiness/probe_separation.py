@@ -51,6 +51,7 @@ def separation(
             raise ValueError("panel and target distances must match")
         distances = g[i, j]
     else:
+        assert features is not None  # Exactly one input was supplied.
         x = finite(features, 3)
         if len(x) != len(d):
             raise ValueError("feature and target counts must match")

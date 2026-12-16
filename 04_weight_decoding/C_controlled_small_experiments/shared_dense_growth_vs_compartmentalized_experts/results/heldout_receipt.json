@@ -1,0 +1,13 @@
+{
+  "claim": {
+    "approval": "human:224ee67b-601d-46d3-b3e0-df95dffaab40",
+    "binding_sha256": "0778b38f9b480385fdfcdbc2ee6294d351857253cc169afc9be9f25164a1e8b0",
+    "retries": 0,
+    "utc": "2026-12-16T18:20:49.030874+00:00"
+  },
+  "hashes": {
+    "heldout_paired_vectors.json": "d913b7acc13796bf985113e80390d1af5c1b940c33cbe0cd91bd82d2195949a0",
+    "heldout_report.md": "c387b6fdc67a7d0192f4a6e077ffc2c636c753a22bc87571654fbc27a5f0453b",
+    "heldout_summary.json": "036eb8880a4af2af74d5407143563794b257f2982e100e3f3bacbb3e3be0481f"
+  }
+}

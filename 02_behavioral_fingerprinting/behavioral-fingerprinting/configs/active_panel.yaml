@@ -1,0 +1,6 @@
+selection_split: fit
+budget: [32, 64, 128, 256, 512]
+selector: [random_dense, variance_greedy, logdet]
+ridge: 0.01
+scale_diagnostic: [none, profile_silu, paired_silu]
+paired_fraction: 0.25

@@ -1,0 +1,203 @@
+{
+  "contrasts": {
+    "A": {
+      "accuracy": 0.0,
+      "accuracy_interval": [
+        -0.013671875,
+        0.013671875
+      ],
+      "kl": 0.015866067663086625,
+      "kl_interval": [
+        -0.024726192649974384,
+        0.051961927317327766
+      ],
+      "passes": false
+    },
+    "B": {
+      "accuracy": 0.0026041666666666574,
+      "accuracy_interval": [
+        -0.00390625,
+        0.009114583333333334
+      ],
+      "background_ratio": 0.9998141269909657,
+      "kl": -0.03719695692895808,
+      "kl_interval": [
+        -0.10037975927731622,
+        0.032220201318130054
+      ],
+      "passes": true
+    },
+    "C": {
+      "activation": 0.0,
+      "below_five_percent": true,
+      "passes": false
+    }
+  },
+  "counts": {
+    "background": 256,
+    "composition": 512,
+    "primitive": 256
+  },
+  "metrics": {
+    "contrastive": {
+      "background": {
+        "accuracy": 1.0,
+        "activation": 0.0,
+        "kl": 0.04315592515359601,
+        "nll": 0.03973170041829337
+      },
+      "combined": {
+        "accuracy": 0.16145833333333334,
+        "activation": 0.64453125,
+        "kl": 4.576661267256044,
+        "nll": 4.7341440741469265
+      },
+      "composition": {
+        "accuracy": 0.150390625,
+        "activation": 0.552734375,
+        "kl": 4.562462559549061,
+        "nll": 4.720430786222609
+      },
+      "primitive": {
+        "accuracy": 0.18359375,
+        "activation": 0.828125,
+        "kl": 4.605058682670007,
+        "nll": 4.76157064999556
+      }
+    },
+    "cosine": {
+      "background": {
+        "accuracy": 1.0,
+        "activation": 0.0,
+        "kl": 0.043274657781091484,
+        "nll": 0.039493660974089184
+      },
+      "combined": {
+        "accuracy": 0.16927083333333334,
+        "activation": 0.3854166666666667,
+        "kl": 4.569850086019699,
+        "nll": 4.726897561127051
+      },
+      "composition": {
+        "accuracy": 0.154296875,
+        "activation": 0.26953125,
+        "kl": 4.575381309313241,
+        "nll": 4.733811084016206
+      },
+      "primitive": {
+        "accuracy": 0.19921875,
+        "activation": 0.6171875,
+        "kl": 4.558787639432614,
+        "nll": 4.713070515348742
+      }
+    },
+    "deepening": {
+      "background": {
+        "accuracy": 1.0,
+        "activation": 0.0,
+        "kl": 0.03698259640942399,
+        "nll": 0.038375971629903534
+      },
+      "combined": {
+        "accuracy": 0.16536458333333334,
+        "activation": 0.0,
+        "kl": 4.561729165522915,
+        "nll": 4.720230142385165
+      },
+      "composition": {
+        "accuracy": 0.15234375,
+        "activation": 0.0,
+        "kl": 4.693045168640967,
+        "nll": 4.856232823712436
+      },
+      "primitive": {
+        "accuracy": 0.19140625,
+        "activation": 0.0,
+        "kl": 4.299097159286813,
+        "nll": 4.448224779730622
+      }
+    },
+    "fixed": {
+      "background": {
+        "accuracy": 1.0,
+        "activation": 0.0,
+        "kl": 0.04717619211971001,
+        "nll": 0.03825080310291415
+      },
+      "combined": {
+        "accuracy": 0.16536458333333334,
+        "activation": 0.0,
+        "kl": 4.519084842759668,
+        "nll": 4.671597138456986
+      },
+      "composition": {
+        "accuracy": 0.14453125,
+        "activation": 0.0,
+        "kl": 4.632811782659988,
+        "nll": 4.790644659809996
+      },
+      "primitive": {
+        "accuracy": 0.20703125,
+        "activation": 0.0,
+        "kl": 4.291630962959029,
+        "nll": 4.433502095750965
+      }
+    },
+    "repacked": {
+      "background": {
+        "accuracy": 1.0,
+        "activation": 0.0,
+        "kl": 0.04259126092782342,
+        "nll": 0.03963695855279765
+      },
+      "combined": {
+        "accuracy": 0.1640625,
+        "activation": 0.0,
+        "kl": 4.547097131687536,
+        "nll": 4.703242541094439
+      },
+      "composition": {
+        "accuracy": 0.1484375,
+        "activation": 0.0,
+        "kl": 4.604333323501272,
+        "nll": 4.763310054844345
+      },
+      "primitive": {
+        "accuracy": 0.1953125,
+        "activation": 0.0,
+        "kl": 4.432624748060066,
+        "nll": 4.583107513594628
+      }
+    },
+    "widening": {
+      "background": {
+        "accuracy": 1.0,
+        "activation": 0.0,
+        "kl": 0.0423491525421971,
+        "nll": 0.03962959111204247
+      },
+      "combined": {
+        "accuracy": 0.16666666666666666,
+        "activation": 0.0,
+        "kl": 4.509900174758578,
+        "nll": 4.664214449460442
+      },
+      "composition": {
+        "accuracy": 0.150390625,
+        "activation": 0.0,
+        "kl": 4.578328627212148,
+        "nll": 4.735677526770995
+      },
+      "primitive": {
+        "accuracy": 0.19921875,
+        "activation": 0.0,
+        "kl": 4.373043269851439,
+        "nll": 4.521288294839335
+      }
+    }
+  },
+  "selection": {
+    "dense": "widening",
+    "routed": "contrastive"
+  }
+}

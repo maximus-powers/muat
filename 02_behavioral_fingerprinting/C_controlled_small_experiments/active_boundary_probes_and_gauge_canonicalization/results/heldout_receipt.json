@@ -1,0 +1,13 @@
+{
+  "binding_sha256": "57bea9e8f950b22225db9c43030020905e97ae6307770b9b528785224dc24d2a",
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/active_boundary_probes_and_gauge_canonicalization.lock",
+  "human_authorization": "human:224ee67b-601d-46d3-b3e0-df95dffaab40",
+  "manifest_sha256": "f15d7f6a8e79fab6b05413aa37df7c01cb902cc8c27ebea1430e33b9aef6cdf8",
+  "retries": 0,
+  "scorer_sha256": "831f78c9cff0c1cb427261eb626120e7518a5623c8851b1028a81b4adc8095b0",
+  "sha256": {
+    "heldout_paired_vectors.json": "65015590cca3564c44e4ee8df14485c584daf7ed50d626eb7d1d9b7edbc7b790",
+    "heldout_report.md": "d0ce45fa255e921beeaae0afb1a2237eeb9f744d853d8ccc9ce26114276d6a01",
+    "heldout_summary.json": "5cbf113192912e8addd6c4efdaae11349850ec0709851781f16454435cdd6f34"
+  }
+}

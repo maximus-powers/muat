@@ -166,7 +166,12 @@ def _packages(repo: Path, dest: Path) -> None:
         "adapter_losses.py behavioral_probes.py coupled_decoder.py from_scratch_heads.py "
         "functional_decoding.py hillclimb_v2.py lora_shared_chart.py lora_synthesis.py rematerialized_sharding.py",
     )
-    _stage(weights / "src/weight_editing", dest / editing / "src/weight_editing")
+    members(
+        weights / "src/weight_editing",
+        editing / "src/weight_editing",
+        "__init__.py context_damped_multiblock.py hybrid_ties_nullspace.py "
+        "loeo_attribution.py multiblock_allocator.py nullspace_merge.py projection.py woodbury.py",
+    )
     original = refinement / "src/behavioral_refinement"
     members(modules, original, "atoms.py ridge_refiner.py stream.py")
     members(
@@ -229,6 +234,7 @@ def check_mounts(legacy_root: Path) -> dict[str, Any]:
     result = subprocess.run(
         [sys.executable, "-I", "-S", str(Path(__file__).with_name("_mounts.py"))],
         cwd=legacy_root,
+        check=False,
         capture_output=True,
         text=True,
     )
@@ -287,4 +293,10 @@ def launch(repo_root: Path, root: Path, command: list[str]) -> int:
     if existing := env.get("PYTHONPATH"):
         paths.append(existing)
     env["PYTHONPATH"] = os.pathsep.join(paths)
-    return subprocess.run(command, cwd=root, env=env).returncode
+    return subprocess.run(command, cwd=root, env=env, check=False).returncode
+
+
+if __name__ == "__main__":
+    from .cli import main
+
+    main(["legacy-layout", *sys.argv[1:]])

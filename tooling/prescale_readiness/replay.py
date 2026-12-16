@@ -48,14 +48,24 @@ def check(actual: Any, expected: Any, label: str) -> None:
         for key in expected:
             check(actual[key], expected[key], f"{label}.{key}")
         return
-    if isinstance(expected, (list, tuple)) and len(expected) == len(actual):
+    if (
+        isinstance(expected, (list, tuple))
+        and isinstance(actual, (list, tuple))
+        and len(expected) == len(actual)
+    ):
         for i, value in enumerate(expected):
             check(actual[i], value, f"{label}[{i}]")
         return
+    if isinstance(actual, np.generic):
+        actual = actual.item()
     if isinstance(expected, float):
-        if math.isfinite(actual) and abs(expected - actual) <= TOL:
+        if (
+            isinstance(actual, float)
+            and math.isfinite(actual)
+            and abs(expected - actual) <= TOL
+        ):
             return
-    elif actual == expected:
+    elif type(actual) is type(expected) and actual == expected:
         return
     raise ValueError(
         f"Mismatch at {label}: {str(actual)[:120]} vs {str(expected)[:120]}"
@@ -121,7 +131,15 @@ def study_imports(*folders: Path) -> Iterator[None]:
     """Isolate the original stand-alone scripts and their unqualified imports."""
     old_path, old_flag = sys.path.copy(), sys.dont_write_bytecode
     names = {p.stem for folder in folders for p in folder.glob("*.py")}
-    names.update(("behavioral_fingerprinting", "behavioral_algebra", "weight_decoding"))
+    names.update(
+        (
+            "behavioral_fingerprinting",
+            "behavioral_algebra",
+            "weight_decoding",
+            "weight_editing",
+            "behavioral_refinement",
+        )
+    )
 
     def local(name: str) -> bool:
         return name.partition(".")[0] in names
@@ -251,7 +269,7 @@ def multichannel(
             flag = key + "_valid"
             check(records[i][flag].tolist(), meta[i][flag], flag)
         # Reconstruct the original member order, scalar identity and ZIP bytes.
-        original = dict(
+        original: Record = dict(
             records[i],
             identity=np.array(json.dumps(receipt["identity"], sort_keys=True)),
         )
@@ -616,7 +634,8 @@ def scratch(root: Path) -> Record:
         parity[device] = len(tensors)
     with study_imports(
         folder,
-        folder.parents[1] / "weight-decoding/src",
+        root / DECODING / "weight-decoding/src",
+        root / PROBES.parent / "behavioral-fingerprinting/src",
         root / ALGEBRA / "behavioral-algebra/src",
     ):
         inference = import_module("inference")
@@ -1884,6 +1903,7 @@ def bridge_recovery(folder: Path, runner: Path) -> Record:
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     from ._frontier_pins import BRIDGE
     from .frontier import frontier_studies
+    from .paired import paired_studies
 
     studies = behavioral_refinement(root)
     check(sorted(studies), sorted(REQUIRED_STUDIES), "required studies")
@@ -1893,7 +1913,9 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         REQUIRED_HISTORICAL_ENTRIES,
         "historical entries",
     )
+    paired = paired_studies(root)
     frontier = frontier_studies(root)
+    check(len(studies) + len(frontier) + len(paired), 25, "required study count")
     check(frontier[BRIDGE]["count"], 375, "required bridge observations")
     optional = fidelity(root, require_fidelity)
     if verify:
@@ -1911,8 +1933,14 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         ALGEBRA.name: algebra,
         DECODING.name: {**decoding(root), "editing": editing(root), **studies},
     }
-    for path, findings in frontier.items():
+    for path, findings in (frontier | paired).items():
         result[path.parts[0]][path.name] = findings
     if verify:
         check(result, expected, "replay")
     return result
+
+
+if __name__ == "__main__":
+    from .cli import main
+
+    main(["replay", *sys.argv[1:]])

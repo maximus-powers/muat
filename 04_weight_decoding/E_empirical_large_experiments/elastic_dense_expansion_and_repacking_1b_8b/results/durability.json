@@ -1,0 +1,25 @@
+{
+  "nonce": "1a9d15cbd7aac3feb3c248c96eb2254f",
+  "events": [
+    {
+      "operation": "write+commit",
+      "task": "ta-01MA05A1MMP7QJSSDYT90W45WR",
+      "sha256": "2578b1208b9e71c9c6784bc5393f8c178bf9fa9442fa5aebd29e02d84c7bbc33"
+    },
+    {
+      "operation": "reload",
+      "task": "ta-01MA05A6BHPZMXY9WMPA86C0AR",
+      "value": "2578b1208b9e71c9c6784bc5393f8c178bf9fa9442fa5aebd29e02d84c7bbc33"
+    },
+    {
+      "operation": "unlink+commit",
+      "task": "ta-01MA05A9DYH3635FZRPR1EMYMR",
+      "sha256": "2578b1208b9e71c9c6784bc5393f8c178bf9fa9442fa5aebd29e02d84c7bbc33"
+    },
+    {
+      "operation": "reload",
+      "task": "ta-01MA05AD2YC5QN0KQJE04QJS1R",
+      "value": "absent"
+    }
+  ]
+}

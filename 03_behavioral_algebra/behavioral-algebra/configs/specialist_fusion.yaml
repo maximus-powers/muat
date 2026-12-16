@@ -1,0 +1,9 @@
+calibration_split: fit
+clusters: 12
+seeds_per_specialist: 4
+target: [uniform_log_pool, cluster_lcb, orbit_consensus]
+routing: [same_donor, two_hop_handoff, shuffled_handoff]
+forecast: [unchanged_mid, linear_secant, trajectory_denoiser]
+panel_rank: 12
+rank: 8
+noise: [0.0, 0.1]

@@ -1,0 +1,359 @@
+{
+  "contrasts": {
+    "A": {
+      "delta": -0.031992043868790634,
+      "passes": true,
+      "seen": -0.009335039326393948,
+      "unseen": -0.054649048411187326,
+      "upper": -0.027302871621206752
+    },
+    "B": {
+      "delta": -0.24014003331890604,
+      "passes": true,
+      "seen": -0.2702556356186405,
+      "unseen": -0.21002443101917156,
+      "upper": -0.2237424268368774
+    }
+  },
+  "frontiers": {
+    "flops_kl": [
+      "Raw-Hypernet-0Step",
+      "conditioned/disjoint/Analytic-Readout-Polish-0Grad",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-2",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-3",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ],
+    "flops_mse": [
+      "Raw-Hypernet-0Step",
+      "conditioned/disjoint/Analytic-Readout-Polish-0Grad",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-2",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-3",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ],
+    "ms_kl": [
+      "Shuffled-Response",
+      "Raw-Hypernet-0Step",
+      "Functional-Replay-Polish-1Step",
+      "conditioned/disjoint/Analytic-Readout-Polish-0Grad",
+      "Functional-Replay-Polish-4Step",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-2",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-2",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ],
+    "ms_mse": [
+      "Shuffled-Response",
+      "Raw-Hypernet-0Step",
+      "Functional-Replay-Polish-1Step",
+      "conditioned/disjoint/Analytic-Readout-Polish-0Grad",
+      "Functional-Replay-Polish-4Step",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1",
+      "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-2",
+      "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-2",
+      "Functional-Replay-Polish-16Step",
+      "Functional-Replay-Polish-64Step"
+    ]
+  },
+  "selection": {
+    "arm": "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+    "control": "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+    "pool": "disjoint",
+    "sweeps": 3
+  },
+  "table": {
+    "Functional-Replay-Polish-16Step": {
+      "K_eq": ">256",
+      "flops": 25419776,
+      "kl": 0.013502087702596765,
+      "ms": 6.972644,
+      "mse": 0.03927502990672299,
+      "polish_ms": 6.92502
+    },
+    "Functional-Replay-Polish-1Step": {
+      "K_eq": ">256",
+      "flops": 1826816,
+      "kl": 0.02542376513791883,
+      "ms": 0.643083,
+      "mse": 0.07761396093086739,
+      "polish_ms": 0.594541
+    },
+    "Functional-Replay-Polish-4Step": {
+      "K_eq": ">256",
+      "flops": 6545408,
+      "kl": 0.020825423878838838,
+      "ms": 1.9481255,
+      "mse": 0.06304537236851498,
+      "polish_ms": 1.900125
+    },
+    "Functional-Replay-Polish-64Step": {
+      "K_eq": ">256",
+      "flops": 100917248,
+      "kl": 0.007352200507556704,
+      "ms": 26.817980500000004,
+      "mse": 0.020645218729349796,
+      "polish_ms": 26.766189000000004
+    },
+    "Mean-Response": {
+      "K_eq": "16",
+      "flops": 253952,
+      "kl": 0.16014183038308438,
+      "ms": 0.029312,
+      "mse": 0.5022130250340985,
+      "polish_ms": 0.0
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 980308,
+      "kl": 0.15947711569513315,
+      "ms": 0.786708,
+      "mse": 0.4983072857900615,
+      "polish_ms": 0.7556665
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 2962768,
+      "kl": 0.09896975645976137,
+      "ms": 2.6920830000000002,
+      "mse": 0.30508616470134314,
+      "polish_ms": 2.6628540000000003
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5606048,
+      "kl": 0.09568021260299826,
+      "ms": 5.250396500000001,
+      "mse": 0.29487237814061185,
+      "polish_ms": 5.2250625
+    },
+    "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8249328,
+      "kl": 0.09481727430941476,
+      "ms": 7.7985205,
+      "mse": 0.2924050098942236,
+      "polish_ms": 7.7705625000000005
+    },
+    "Random-Feature-Analytic-Readout/shared/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 980308,
+      "kl": 0.15819494352777994,
+      "ms": 0.7815840000000001,
+      "mse": 0.49687893537238037,
+      "polish_ms": 0.7520625
+    },
+    "Random-Feature-Analytic-Readout/shared/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 2962768,
+      "kl": 0.09861603691098082,
+      "ms": 2.6976245,
+      "mse": 0.3044469047856622,
+      "polish_ms": 2.6656035
+    },
+    "Random-Feature-Analytic-Readout/shared/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5606048,
+      "kl": 0.09541001480054004,
+      "ms": 5.244459,
+      "mse": 0.2949288881204548,
+      "polish_ms": 5.2147085
+    },
+    "Random-Feature-Analytic-Readout/shared/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8249328,
+      "kl": 0.09530215250926714,
+      "ms": 7.822417,
+      "mse": 0.2938463923739825,
+      "polish_ms": 7.790521
+    },
+    "Raw-Hypernet-0Step": {
+      "K_eq": "256",
+      "flops": 253952,
+      "kl": 0.027534751050309468,
+      "ms": 0.048167,
+      "mse": 0.08425702044410817,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-16Step": {
+      "K_eq": "16",
+      "flops": 25165824,
+      "kl": 0.12312464353603454,
+      "ms": 6.633792999999999,
+      "mse": 0.3670325643394208,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-1Step": {
+      "K_eq": "1",
+      "flops": 1572864,
+      "kl": 0.5266356007506082,
+      "ms": 0.46241699999999997,
+      "mse": 1.5492294799998223,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-256Step": {
+      "K_eq": "256",
+      "flops": 402653184,
+      "kl": 0.029098471023198947,
+      "ms": 104.77779450000003,
+      "mse": 0.08274291380736025,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-4Step": {
+      "K_eq": "4",
+      "flops": 6291456,
+      "kl": 0.2870206279035204,
+      "ms": 1.7033335,
+      "mse": 0.8390704873409767,
+      "polish_ms": 0.0
+    },
+    "Scratch-AdamW-64Step": {
+      "K_eq": "64",
+      "flops": 100663296,
+      "kl": 0.05901012124347416,
+      "ms": 26.3577905,
+      "mse": 0.17001642450984614,
+      "polish_ms": 0.0
+    },
+    "Shuffled-Response": {
+      "K_eq": "16",
+      "flops": 253952,
+      "kl": 0.13337805535231298,
+      "ms": 0.0252705,
+      "mse": 0.41618208539971424,
+      "polish_ms": 0.0
+    },
+    "conditioned/disjoint/Analytic-Readout-Polish-0Grad": {
+      "K_eq": ">256",
+      "flops": 980308,
+      "kl": 0.025130244595363126,
+      "ms": 0.8026044999999999,
+      "mse": 0.07414926364548405,
+      "polish_ms": 0.755646
+    },
+    "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": ">256",
+      "flops": 2962768,
+      "kl": 0.018497326514206474,
+      "ms": 2.7194374999999997,
+      "mse": 0.054759380185790414,
+      "polish_ms": 2.6725624999999997
+    },
+    "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": ">256",
+      "flops": 5606048,
+      "kl": 0.017913001862380512,
+      "ms": 5.282125,
+      "mse": 0.05283477736743772,
+      "polish_ms": 5.230292
+    },
+    "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": ">256",
+      "flops": 8249328,
+      "kl": 0.017725207448455276,
+      "ms": 7.8648335,
+      "mse": 0.05226497657531753,
+      "polish_ms": 7.816312999999999
+    },
+    "conditioned/shared/Analytic-Readout-Polish-0Grad": {
+      "K_eq": ">256",
+      "flops": 980308,
+      "kl": 0.02544707205514633,
+      "ms": 0.857313,
+      "mse": 0.07515468276317443,
+      "polish_ms": 0.8105835
+    },
+    "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": ">256",
+      "flops": 2962768,
+      "kl": 0.018933084918593624,
+      "ms": 2.7626455,
+      "mse": 0.05599268121920725,
+      "polish_ms": 2.7132285
+    },
+    "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": ">256",
+      "flops": 5606048,
+      "kl": 0.017755038013595664,
+      "ms": 5.321854500000001,
+      "mse": 0.05245985702807819,
+      "polish_ms": 5.275104
+    },
+    "conditioned/shared/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": ">256",
+      "flops": 8249328,
+      "kl": 0.017562195982808938,
+      "ms": 7.841,
+      "mse": 0.0518017440714711,
+      "polish_ms": 7.7913125
+    },
+    "mean-nonlinear/disjoint/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 1234260,
+      "kl": 0.1335214533627548,
+      "ms": 0.820708,
+      "mse": 0.41903804080859525,
+      "polish_ms": 0.7464585
+    },
+    "mean-nonlinear/disjoint/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 3216720,
+      "kl": 0.09552974919462663,
+      "ms": 2.745813,
+      "mse": 0.293590474146446,
+      "polish_ms": 2.671792
+    },
+    "mean-nonlinear/disjoint/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5860000,
+      "kl": 0.09300845957374948,
+      "ms": 5.292896,
+      "mse": 0.28588920885618674,
+      "polish_ms": 5.214874999999999
+    },
+    "mean-nonlinear/disjoint/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8503280,
+      "kl": 0.09263976716161261,
+      "ms": 7.8424365,
+      "mse": 0.2849429948333866,
+      "polish_ms": 7.7655829999999995
+    },
+    "mean-nonlinear/shared/Analytic-Readout-Polish-0Grad": {
+      "K_eq": "16",
+      "flops": 1234260,
+      "kl": 0.13330985569284506,
+      "ms": 0.8340415,
+      "mse": 0.41979688695694045,
+      "polish_ms": 0.7537499999999999
+    },
+    "mean-nonlinear/shared/Coupled-Block-Backfit-Polish-0Grad-1": {
+      "K_eq": "64",
+      "flops": 3216720,
+      "kl": 0.09588793667785929,
+      "ms": 2.7416454999999997,
+      "mse": 0.2929460730711045,
+      "polish_ms": 2.6685619999999997
+    },
+    "mean-nonlinear/shared/Coupled-Block-Backfit-Polish-0Grad-2": {
+      "K_eq": "64",
+      "flops": 5860000,
+      "kl": 0.09427005009435938,
+      "ms": 5.306625500000001,
+      "mse": 0.2883102307105688,
+      "polish_ms": 5.229771
+    },
+    "mean-nonlinear/shared/Coupled-Block-Backfit-Polish-0Grad-3": {
+      "K_eq": "64",
+      "flops": 8503280,
+      "kl": 0.09427564479760839,
+      "ms": 7.8131455,
+      "mse": 0.2878298143709092,
+      "polish_ms": 7.738104
+    }
+  },
+  "teachers": 32
+}
