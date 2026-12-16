@@ -1,0 +1,9 @@
+[tool.ruff]
+extend-exclude = ["vendor_rpg"]
+[tool.mypy]
+strict = true
+mypy_path = "../../C_controlled_small_experiments"
+exclude = ["vendor_rpg/"]
+[[tool.mypy.overrides]]
+module = ["query_pool_decoupling.*"]
+follow_imports = "silent"

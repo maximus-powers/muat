@@ -1,0 +1,20 @@
+{
+  "adaptation": "Ten-way CIFAR-100 MLP, 640-D cross-covariance, LstmModel, ConditionalUNet, DDIMSampler, matched losses. Unmodified sources in vendor_rpg.",
+  "license": "Apache-2.0",
+  "paper": "https://proceedings.neurips.cc/paper_files/paper/2025/file/85de6d4171114a24a083b5cdbc49091f-Paper-Conference.pdf",
+  "published": "Wang et al., NeurIPS 2025 Section 4, Table 11. Binary CIFAR-10 class masks, ViT-Tiny, 1002 seen tasks. Original 96.7 to 98.9 percent and RPG 92.9 to 96.6 percent on ten illustrated unseen tasks. workspace/condition/generalization.py uses Mamba and DDPM.",
+  "repository": "https://github.com/NUS-HPC-AI-Lab/Recurrent-Parameter-Generation",
+  "revision": "65da1ebb750456e10a2629a85d2de57ac567c5c1",
+  "sha256": {
+    "vendor_rpg/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "vendor_rpg/dataset/dataset.py": "894361c3be5be8ad23d8ead556653555bcac780d2a2886adf47229b0f0310825",
+    "vendor_rpg/model/__init__.py": "e7610861a00196c39b583264bce52d7fe0e60b259b9e24f927c92d6ce1ed4e61",
+    "vendor_rpg/model/denoiser.py": "0007ce698232b113561fdcabed221ab3efac8886501ee738d202a2849cdc00ca",
+    "vendor_rpg/model/diffusion.py": "1268e45a2a0a5c02eb4acde96a937d309b1676c20cb837f3d399cf1d2fcfdf53",
+    "vendor_rpg/model/gatemlp.py": "f4301b642ae5728f4c3099249464ba93e7203b557f9d2adc830c5ff5d430d4ce",
+    "vendor_rpg/model/lstm.py": "376a08884ca44cde0d9183591a454c23c8a0fd3c21bbff92f86da1a6b8a251cb",
+    "vendor_rpg/model/mamba.py": "06fe6aad24e97d1377bd8dacb984becd17aee847d928acebc75e59c546fe6aaa",
+    "vendor_rpg/model/transformer.py": "8d5e511699a1682af2eb0f948dddcf5390b8e9d7924aaee92c5977675d23ae1e"
+  },
+  "smoke": "Native LSTM path on development specialists only. No paper accuracy replication."
+}
