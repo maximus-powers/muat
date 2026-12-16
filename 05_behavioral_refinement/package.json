@@ -1,0 +1,7 @@
+{
+  "name": "@muat/behavioral-refinement",
+  "private": true,
+  "scripts": {
+    "check": "ruff check behavioral-refinement/src behavioral-refinement/tests C_controlled_small_experiments && python -m pytest -q behavioral-refinement/tests"
+  }
+}

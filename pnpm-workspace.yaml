@@ -4,3 +4,4 @@ packages:
   - "02_behavioral_fingerprinting"
   - "03_weight_decoding"
   - "04_weight_editing"
+  - "05_behavioral_refinement"
