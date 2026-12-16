@@ -16,7 +16,7 @@ def report() -> None:
         "",
         (
             "192 items in 48 orbits. Accuracy, four correct and agreement are percentages. "
-            "NLL uses natural logs. The best single row takes each metric separately. "
+            "Choice NLL uses the four-way softmax. Byte NLL uses the native full vocabulary and the correct continuation. Both use natural logs. H is prediction entropy in bits. Counts follow answer order 0 through 3. The best single row takes each metric separately. "
             "The full precision tables and native audit are in the adjacent JSON files."
         ),
         "",
@@ -49,16 +49,20 @@ def report() -> None:
             [
                 f"## {title}",
                 "",
-                "| Method | Accuracy | NLL | Four correct | Agreement | PPL | PPL ratio | Step | CLR RMSE |",
-                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+                "| Method | Accuracy | Choice NLL | Byte NLL | Counts | H | Four correct | Agreement | PPL | PPL ratio | Step | CLR RMSE |",
+                "| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
             ]
         )
         for k in keys:
             m = metrics[k]
+            pred = data["predictions"].get(k)
             values = [
                 k,
                 f"{100 * m['accuracy']:.2f}",
                 f"{m['nll']:.5f}",
+                f"{m['byte_nll']:.5f}" if "byte_nll" in m else "",
+                "/".join(map(str, pred["counts"])) if pred else "",
+                f"{pred['entropy_bits']:.4f}" if pred else "",
                 f"{100 * m['all_four']:.2f}",
                 f"{100 * m['agreement']:.2f}",
             ]

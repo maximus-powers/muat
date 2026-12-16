@@ -9,29 +9,14 @@ import torch
 from safetensors.torch import load_file, save_file
 from torch import Tensor
 
-from methods import clamp, clr, guarded, perplexity, pool, purify, statistics, transport
-from problems import Item, development, verify
+from methods import clr, folded_scores, pool, statistics, transport
+from problems import DOMAINS, Item, development
+from references import references
 from resources import CLAIM, HERE, PINS, STATE, write
 
 MEMBERS = ("coder", "math", "instruct", "tiny")
 DONORS = ("coder", "math")
 RECEIVERS = ("small", "tiny")
-FIT = slice(192, 448)
-
-
-def fit_native(
-    small: dict[str, Tensor], ids: Tensor, targets: dict[str, Tensor]
-) -> dict[str, dict[str, float]]:
-    base = perplexity(small, ids, torch.zeros_like(small["head"]))
-    details = {"small": {"ppl": base, "ppl_ratio": 1.0}}
-    for name, target in targets.items():
-        delta, ppl, scale = guarded(small, ids, target, base)
-        if not scale:
-            raise ValueError("No nonzero feasible merge")
-        rows = (small["head"].float() + delta).to(small["head"].dtype)
-        save_file({"rows": rows, "ids": ids}, STATE / f"{name}.safetensors")
-        details[name] = {"ppl": ppl, "ppl_ratio": ppl / base, "scale": scale}
-    return details
 
 
 def install(net: Any, name: str) -> None:
@@ -55,66 +40,79 @@ def shuffled(sizes: list[int]) -> Tensor:
     return torch.cat(order)
 
 
+def coordinates(s: dict[str, Tensor]) -> Tensor:
+    return torch.cat([clr(s["scores"]), clr(s["logits"])], 1)
+
+
+def targets(raw: dict[str, Tensor], perm: Tensor) -> dict[str, Tensor]:
+    out = {}
+    for receiver in RECEIVERS:
+        for donor in DONORS:
+            changes = transport(
+                raw[receiver], raw[donor], raw["compact"], raw["base"], perm
+            )
+            for key, z in changes.items():
+                out[f"target_{receiver}_{donor}_{key}"] = z
+    return out
+
+
+def predictions(z: Tensor) -> dict[str, Any]:
+    pred = z[:, :4].argmax(1)
+    counts = pred.bincount(minlength=4)
+    p = counts.double() / len(pred)
+    return {
+        "counts": counts.tolist(),
+        "entropy_bits": float(
+            -torch.special.xlogy(p, p).sum()
+            / torch.log(torch.tensor(2.0, dtype=torch.double))
+        ),
+        "by_domain": {
+            key: v.bincount(minlength=4).tolist()
+            for key, v in zip(DOMAINS, pred.chunk(4), strict=True)
+        },
+    }
+
+
 def scores(
     items: list[Item], *, final: bool = False
 ) -> tuple[dict[str, Tensor], dict[str, dict[str, float]]]:
     if final != CLAIM.is_file():
         raise PermissionError("Invalid stage")
     dev = development()
-    calibration = torch.tensor([verify(p) for p in dev[:192]])
+    if not final and items != dev[448:]:
+        raise ValueError("Expected validation only")
+    calibration = references(dev[:192])
     root = STATE / "final" if final else STATE
     small = load_file(root / "small.safetensors")
-    raw = {k: clr(load_file(root / f"{k}.safetensors")["logits"]) for k in PINS}
-    raw["small"] = clr(small["hidden"].float() @ small["head"].float().T)
-    subset = slice(0, None) if final else slice(448, None)
-    perm = shuffled([len(items)] if final else [64, 128, 256, 192])
-    out = {k: v[subset] for k, v in raw.items()}
-    train = {}
-    for receiver in RECEIVERS:
-        for donor in DONORS:
-            targets = transport(
-                raw[receiver], raw[donor], raw["compact"], raw["base"], perm
+    subset = slice(None) if final else slice(448, None)
+    raw = {k: coordinates(load_file(root / f"{k}.safetensors"))[subset] for k in PINS}
+    out = targets(raw, shuffled([len(items)]))
+    for k in PINS:
+        out[k] = load_file(root / f"{k}.safetensors")["scores"][subset]
+    stack = torch.stack(
+        [
+            torch.cat(
+                [coordinates(load_file(STATE / f"{k}.safetensors"))[:192], raw[k]]
             )
-            for key, z in targets.items():
-                label = f"{receiver}_{donor}_{key}"
-                out["target_" + label] = z[subset]
-                if not final and receiver == "small":
-                    train["merged_" + label] = z[FIT]
-            if not final and receiver == "small":
-                train[f"purified_{donor}"] = purify(
-                    targets["compact_anchor_transport"][FIT]
-                )
-    stack = torch.stack([raw[k] for k in MEMBERS])
-    if final:
-        ref = torch.stack(
-            [
-                clr(load_file(STATE / f"{k}.safetensors")["logits"][:192])
-                for k in MEMBERS
-            ]
-        )
-        stack = torch.cat((ref, stack), 1)
-    prompts = [p.prompt for p in ((dev[:192] + items) if final else items)]
+            for k in MEMBERS
+        ]
+    )
+    prompts = [p.prompt for p in dev[:192] + items]
     for key, z in pool(stack, calibration, prompts).items():
-        out[key] = z[192:] if final else z[subset]
-    if not final:
-        own = raw["small"][FIT]
-        mask = load_file(STATE / "branches.safetensors")["accepted"]
-        train.update(
-            self_orbit=purify(own),
-            self_verifier=clamp(own, mask),
-            self_orbit_verifier=purify(clamp(own, mask)),
-        )
-        ids = torch.tensor(
-            json.loads((STATE / "lexicon.json").read_text())["ids"]["small"]
-        )
-        details = fit_native(small, ids, train)
-    else:
-        details = json.loads((HERE / "results/validation.json").read_text())["native"]
+        out[key] = z[192:]
+    details = json.loads((STATE / "native.json").read_text())
     for name in details:
         if name == "small":
             continue
         patch = load_file(STATE / f"{name}.safetensors")
-        out[name] = clr(small["hidden"][subset].float() @ patch["rows"].float().T)
+        if not torch.equal(patch["ids"], small["ids"]):
+            raise ValueError("Native vocabulary changed")
+        values = folded_scores(small, patch["rows"])[subset]
+        dense = (
+            small["hidden"][small["starts"][subset]].float()
+            @ patch["rows"][:4096].float().T
+        )
+        out[name] = torch.cat([values, clr(dense)], 1)
     return out, details
 
 
@@ -124,27 +122,37 @@ def table(out: dict[str, Tensor], y: Tensor) -> dict[str, dict[str, float]]:
         k: (min if k == "nll" else max)(metrics[m][k] for m in MEMBERS)
         for k in metrics["small"]
     }
+    for k in set(PINS) | set(json.loads((STATE / "native.json").read_text())):
+        metrics[k]["byte_nll"] = float(-out[k][torch.arange(len(y)), y].mean())
+    for key, z in out.items():
+        if key.startswith("merged_"):
+            ref = out["target_" + key.removeprefix("merged_")]
+            metrics[key]["clr_rmse"] = float(
+                (z[:, 4:] - ref[:, 4:]).square().mean().sqrt()
+            )
     return metrics
 
 
 def validation() -> None:
     torch.set_num_threads(4)
-    items = development()
-    out, details = scores(items)
-    val = items[448:]
-    y = torch.tensor([verify(p) for p in val])
+    val = development()[448:]
+    out, details = scores(val)
+    y = references(val)
     metrics = table(out, y)
-    for key, z in out.items():
-        if key.startswith("merged_"):
-            ref = out["target_" + key.removeprefix("merged_")]
-            metrics[key]["clr_rmse"] = float((z - ref).square().mean().sqrt())
     save_file(
         {k: v[:, :4].contiguous().clone() for k, v in out.items()},
         STATE / "validation.safetensors",
     )
     write(
         HERE / "results/validation.json",
-        {"metrics": metrics, "native": details, "items": len(y), "orbits": len(y) // 4},
+        {
+            "predictions": {k: predictions(z) for k, z in out.items()},
+            "budget": json.loads((STATE / "budget.json").read_text()),
+            "metrics": metrics,
+            "native": details,
+            "items": len(y),
+            "orbits": len(y) // 4,
+        },
     )
 
 

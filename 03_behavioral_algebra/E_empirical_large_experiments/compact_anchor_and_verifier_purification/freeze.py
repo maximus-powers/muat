@@ -1,6 +1,5 @@
 """Bind the tested source, local captures, native rows and development tables."""
 
-import hashlib
 import json
 import platform
 from importlib.metadata import version
@@ -9,11 +8,14 @@ from pathlib import Path
 import torch
 from safetensors.torch import load_file
 
+from capture import encode
 from contrasts import PLAN, bootstrap
-from problems import COUNTS, anchors, development, verify
+from problems import COUNTS, development, partition
+from references import references
 from report import report
 from resources import CLAIM, HERE, PINS, STATE, digest, tokenizer, write
 from score_frozen import BINDING, MANIFEST, PROGRAM, SCORER, preflight
+from training import accepted_pairs
 
 
 def sums(root: Path, paths: list[Path], name: str) -> None:
@@ -27,8 +29,8 @@ def freeze() -> None:
         raise PermissionError("Cannot freeze after release")
     torch.set_num_threads(4)
     val = development()[448:]
-    branch = load_file(STATE / "branches.safetensors")["accepted"]
-    if branch.shape != (256, 256) or not torch.all(branch.sum(1) == 1):
+    branch = accepted_pairs()
+    if branch.shape != (256, 4) or not torch.all(branch.sum(1) == 1):
         raise ValueError("Invalid verifier receipt")
     lex = json.loads((STATE / "lexicon.json").read_text())
     if len(set(lex["words"])) != 4096 or any(
@@ -41,21 +43,19 @@ def freeze() -> None:
         HERE / "results/validation_native.json",
     ]
     out = load_file(STATE / "validation.safetensors")
-    write(reports[1], bootstrap(out, torch.tensor([verify(p) for p in val])))
+    write(reports[1], bootstrap(out, references(val)))
     counts = HERE / "results/validation_digit_counts.json"
     write(
         counts,
         {
-            "reference": torch.bincount(
-                torch.tensor([verify(p) for p in val]), minlength=4
-            ).tolist(),
+            "reference": torch.bincount(references(val), minlength=4).tolist(),
             "predictions": {
                 k: torch.bincount(z.argmax(1), minlength=4).tolist()
                 for k, z in out.items()
             },
         },
     )
-    reports.append(counts)
+    reports.extend([counts, HERE / "results/pilot_digit_index_diagnostic.json"])
     report()
     reports.append(HERE / "results/validation.md")
     native = json.loads(reports[0].read_text())["native"]
@@ -64,18 +64,26 @@ def freeze() -> None:
         abs(full[k]["full_vocab_ppl"] - native[k]["ppl"]) > 0.001 for k in native
     ):
         raise ValueError("Missing native audit")
-    local = ["lexicon.json", "branches.safetensors", "validation.safetensors"] + [
-        f"{k}.safetensors" for k in set(PINS) | set(native)
-    ]
+    local = [
+        "budget.json",
+        "native.json",
+        "pairs.json",
+        "lexicon.json",
+        "branches.safetensors",
+        "validation.safetensors",
+    ] + [f"{k}.safetensors" for k in set(PINS) | set(native)]
     captures = {k: json.loads((STATE / f"{k}.json").read_text()) for k in PINS}
     if any(
         r["rows"] != 640 or r["sha256"] != digest(STATE / f"{k}.safetensors")
         for k, r in captures.items()
     ):
         raise ValueError("Capture mismatch")
-    # Reconstruct the token sequences from development inputs independently of capture.
+    # Rebuild the exact token sequences and compare to the capture fingerprints.
     items = development()
-    for key, (repo, revision) in PINS.items():
+    heldout = set(partition()["heldout"])
+    if any(p.orbit in heldout for p in items):
+        raise ValueError("Split overlap")
+    for key in PINS:
         tok = tokenizer(key)
         prefix = tok.encode(":", add_special_tokens=False)
         decoded = tok.batch_decode(
@@ -83,17 +91,7 @@ def freeze() -> None:
         )
         if decoded != [":" + s for s in lex["words"]]:
             raise ValueError("Nonidentical UTF-8 continuation")
-        prompts = [tok.encode(p.prompt, add_special_tokens=False) for p in items]
-        general = (
-            [tok.encode(p, add_special_tokens=False) for p in anchors()]
-            if key == "small"
-            else []
-        )
-        payload = [repo, revision, prompts, general, lex["ids"][key]]
-        if (
-            hashlib.sha256(json.dumps(payload).encode()).hexdigest()
-            != captures[key]["inputs"]
-        ):
+        if encode(key, items, False)[-1] != captures[key]["inputs"]:
             raise ValueError("Capture is not the development panel")
     sources = (
         sorted(HERE.glob("*.py")) + reports + [HERE / "pytest.ini", HERE / "ruff.toml"]
@@ -103,12 +101,13 @@ def freeze() -> None:
         {
             "pins": PINS,
             "counts": COUNTS,
-            "heldout_access": sum(
-                int(r["rows"]) - len(items) for r in captures.values()
-            ),
+            "heldout_access": sum(p.orbit in heldout for p in items),
+            "fit_pair_orbits": partition()["fit_unlabeled"],
+            "precision": "BF16 backbone and rotary buffers, FP32 output projection",
             "plan": PLAN,
             "captures": captures,
             "lexicon_size": 4096,
+            "budget": json.loads((STATE / "budget.json").read_text()),
             "branch_checks": branch.numel(),
             "accepted": int(branch.sum()),
             "platform": platform.platform(),
@@ -137,7 +136,7 @@ def freeze() -> None:
         },
     )
     stage = [*SCORER.glob("*.py"), SCORER / "README.md", BINDING]
-    sums(SCORER, stage, "SHA256SUMS_STAGE2")
+    sums(HERE, stage, "stage2_scorer/SHA256SUMS_STAGE2")
     sums(
         HERE,
         sources + [HERE / "README.md", MANIFEST, SCORER / "SHA256SUMS_STAGE2"],

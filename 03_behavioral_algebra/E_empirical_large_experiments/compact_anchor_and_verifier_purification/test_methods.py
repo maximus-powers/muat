@@ -67,7 +67,9 @@ def test_orbit_bootstrap() -> None:
     bad = -good
     out = {k: bad for k in MEMBERS}
     out.update(
-        small=bad, self_orbit_verifier=good, precision_weighted_log_odds_pool=good
+        small=bad,
+        orbit_and_verifier_clamped_compile=good,
+        precision_weighted_log_odds_pool=good,
     )
     for r in RECEIVERS:
         for d in DONORS:

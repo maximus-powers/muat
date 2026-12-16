@@ -1,12 +1,9 @@
-"""Orbit construction and deterministic execution. No model text is executed."""
+"""Orbit construction. No model text is executed."""
 
 from __future__ import annotations
 
 import hashlib
 import itertools
-import sqlite3
-from concurrent.futures import ProcessPoolExecutor
-from fractions import Fraction
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -24,6 +21,7 @@ class Item(NamedTuple):
     orbit: int
     form: int
     prompt: str
+    choices: tuple[str, ...]
 
 
 def partition() -> dict[str, list[int]]:
@@ -119,59 +117,35 @@ def make(i: int, j: int) -> Item:
             "Number of satisfying valuations for",
         )[j]
         task = f"{verb} over {','.join(names)}: {expr}"
-    return Item(i, j, f"{task}\nAnswer with one digit (0, 1, 2, 3).\nAnswer:")
+    cue = (
+        "Python check",
+        "Equivalent one-row query",
+        "Solution form for integer n",
+        "Answer",
+    )[d]
+    return Item(i, j, f"{task}\n{cue}:", tuple(continuation(i, j, k) for k in range(4)))
 
 
-def verify(p: Item) -> int:
-    guard(p.orbit)
-    n, d = divmod(p.orbit, 4)
-    a, b, c = 11 + n + 59 * d, 2 + (n + 3 * d) % 7, 3 + (13 * n + 5 * d) % 17
+def continuation(i: int, j: int, k: int) -> str:
+    guard(i)
+    n, d = divmod(i, 4)
     if d == 0:
-
-        def f(x: int) -> int:
-            return (x * b + c) % 4
-
-        return f(a)
+        return f" assert f({11 + n}) == {k}\n"
     if d == 1:
-        db = sqlite3.connect(":memory:")
-        try:
-            return int(
-                db.execute(
-                    f"SELECT (t.k+{c})%4 FROM (SELECT {a}*{b} AS k) AS t"
-                ).fetchone()[0]
-            )
-        finally:
-            db.close()
+        return f" SELECT {k} AS result;"
     if d == 2:
-        return int((Fraction(a) * b + c) % 4)
-
-    def holds(bits: tuple[bool, ...], k: int) -> bool:
-        return bits[abs(k) - 1] == (k > 0)
-
-    formula = clauses(n)
-    return sum(
-        all(holds(bits, x) or holds(bits, y) for x, y in formula)
-        for bits in itertools.product((False, True), repeat=3)
+        return f" {NAMES[j]} = 4n + {k}."
+    count = (
+        "no assignments",
+        "one assignment",
+        "two assignments",
+        "three assignments",
+    )[k]
+    return (
+        f" Exactly {count} satisfy the formula."
+        if k != 1
+        else " Exactly one assignment satisfies the formula."
     )
-
-
-def branches(item: Item) -> list[bool]:
-    # Enumerate the byte-valued counterfactual continuations, including the four valid digits.
-    return [verify(item) == candidate for candidate in range(256)]
-
-
-def clamp_mask() -> torch.Tensor:
-    with ProcessPoolExecutor(max_workers=4) as pool:
-        flags = torch.tensor(
-            list(pool.map(branches, rows("fit_unlabeled"), chunksize=8))
-        )
-    if (
-        flags.shape != (256, 256)
-        or not torch.all(flags[:, :4].sum(1) == 1)
-        or flags[:, 4:].any()
-    ):
-        raise ValueError("Incomplete branch audit")
-    return flags
 
 
 def anchors() -> list[str]:

@@ -1,156 +1,194 @@
-"""Single-model MPS capture with explicit eviction and compact CPU readout state."""
+"""One checkpoint at a time. Keep weights in memory and save only emissions."""
 
 from __future__ import annotations
 
 import gc
 import hashlib
 import json
-from pathlib import Path
 from typing import Any
 
 import torch
-from safetensors.torch import save_file
+from safetensors.torch import load, save_file
 from torch import Tensor
 
+from methods import byte_scores
 from problems import Item, anchors, development
-from resources import (
-    CACHE,
-    CLAIM,
-    PINS,
-    STATE,
-    device_lock,
-    digest,
-    disk,
-    tokenizer,
-    write,
-)
+from resources import CLAIM, PINS, STATE, device_lock, digest, disk, tokenizer, write
 
 
-def evict(snapshot: Path) -> None:
-    blobs = snapshot.parents[1] / "blobs"
-    for link in snapshot.glob("*.safetensors"):
-        blob = link.resolve()
-        if link.is_symlink() and blob.parent == blobs:
-            link.unlink()
-            blob.unlink(missing_ok=True)
-        elif link.is_file() and not link.is_symlink():
-            link.unlink()
+def load_model(key: str) -> Any:
+    """Called under the device lock. Check the pinned LFS digest before loading."""
+    import httpx
+    from huggingface_hub import get_hf_file_metadata, hf_hub_url
+    from transformers import AutoConfig, AutoModelForCausalLM
+
+    repo, rev = PINS[key]
+    config = AutoConfig.from_pretrained(repo, revision=rev, local_files_only=True)
+    url = hf_hub_url(repo, "model.safetensors", revision=rev)
+    meta = get_hf_file_metadata(url)
+    with (
+        httpx.Client(follow_redirects=True, timeout=180) as client,
+        client.stream("GET", url) as r,
+    ):
+        r.raise_for_status()
+        data = b"".join(r.iter_bytes(4 * 1024**2))
+    if len(data) != meta.size or hashlib.sha256(data).hexdigest() != meta.etag:
+        raise ValueError("Weight digest mismatch")
+    weights = load(data)
+    del data
+    with torch.device("meta"):
+        factory: Any = AutoModelForCausalLM
+        net = factory.from_config(config, dtype=torch.bfloat16)
+    if config.tie_word_embeddings and "lm_head.weight" not in weights:
+        weights["lm_head.weight"] = weights["model.embed_tokens.weight"]
+    net.load_state_dict(weights, strict=True, assign=True)
+    net.tie_weights()
+    # Recreate nonpersistent rotary buffers on a real device.
+    net.model.rotary_emb = type(net.model.rotary_emb)(config)
+    return net.eval().to(device="mps:0", dtype=torch.bfloat16)
 
 
-def features(net: Any, ids: list[list[int]], all_positions: bool = False) -> Tensor:
-    order = sorted(range(len(ids)), key=lambda i: len(ids[i]))
-    result = []
-    for offset in range(0, len(ids), 16):
-        group = [ids[i] for i in order[offset : offset + 16]]
-        width = max(map(len, group))
-        x = torch.tensor([s + [0] * (width - len(s)) for s in group], device="mps:0")
-        h = net.model(input_ids=x, use_cache=False).last_hidden_state
-        if all_positions:
-            result.extend(
-                [row[: len(s) - 1].cpu() for row, s in zip(h, group, strict=True)]
-            )
-        else:
-            last = torch.tensor([len(s) - 1 for s in group], device=x.device)
-            result.extend(
-                h[torch.arange(len(group), device=x.device), last].cpu().unbind()
-            )
-    ordered = [v for _, v in sorted(zip(order, result, strict=True))]
-    return torch.cat(ordered) if all_positions else torch.stack(ordered)
-
-
-def emit(
-    net: Any, key: str, idx: Tensor, prompts: list[list[int]], general: list[list[int]]
-) -> dict[str, Tensor]:
-    h = features(net, prompts)
-    head = net.lm_head.weight
-    if net.lm_head.bias is not None:
-        raise ValueError("Expected bias-free output")
-    selected = head.index_select(0, idx.to("mps:0")).cpu()
-    # The shared readout uses FP32 accumulation from the native BF16 weights.
-    out = {"logits": (h.to("mps:0").float() @ selected.to("mps:0").float().T).cpu()}
+def encode(
+    key: str, items: list[Item], final: bool
+) -> tuple[list[list[int]], list[list[int]], list[list[int]], Tensor, str]:
+    tok = tokenizer(key)
+    lex = json.loads((STATE / "lexicon.json").read_text())
+    ids = lex["ids"][key]
+    prompts = []
+    branches = []
+    for item in items:
+        prefix = tok.encode(item.prompt, add_special_tokens=False)
+        for text in item.choices:
+            seq = tok.encode(item.prompt + text, add_special_tokens=False)
+            if (
+                seq[: len(prefix)] != prefix
+                or tok.decode(seq, clean_up_tokenization_spaces=False)
+                != item.prompt + text
+            ):
+                raise ValueError("Invalid continuation boundary")
+            prompts.append(prefix)
+            branches.append(seq[len(prefix) :])
+    general = (
+        [tok.encode(p, add_special_tokens=False) for p in anchors()]
+        if key == "small" and not final
+        else []
+    )
     if key == "small":
-        out.update(hidden=h, head=selected)
+        # A fixed alphabet, including literal numerals unseen in a particular split.
+        alphabet = set(tok.encode("0123456789", add_special_tokens=False))
+        fit_branches = branches if final else branches[4 * 192 : 4 * 448]
+        alphabet.update(t for seq in fit_branches for t in seq)
+        if final:
+            from safetensors.torch import load_file
+
+            ids = load_file(STATE / "small.safetensors")["ids"].tolist()
+            if not alphabet.issubset(ids):
+                raise ValueError("Unknown output row")
+        else:
+            ids = ids + sorted(alphabet.difference(ids))
+    payload = [PINS[key], prompts, branches, general, ids]
+    return (
+        prompts,
+        branches,
+        general,
+        torch.tensor(ids),
+        hashlib.sha256(json.dumps(payload).encode()).hexdigest(),
+    )
+
+
+def features(net: Any, prefixes: list[list[int]], suffixes: list[list[int]]) -> Tensor:
+    seq = [p + s[:-1] for p, s in zip(prefixes, suffixes, strict=True)]
+    order = sorted(range(len(seq)), key=lambda i: len(seq[i]))
+    result: list[Tensor] = []
+    for start in range(0, len(order), 32):
+        group = order[start : start + 32]
+        width = max(len(seq[i]) for i in group)
+        x = torch.tensor(
+            [seq[i] + [0] * (width - len(seq[i])) for i in group], device="mps:0"
+        )
+        hidden = net.model(input_ids=x, use_cache=False).last_hidden_state.cpu()
+        result.extend(
+            hidden[j, len(prefixes[i]) - 1 : len(seq[i])].clone()
+            for j, i in enumerate(group)
+        )
+    return torch.cat([v for _, v in sorted(zip(order, result, strict=True))])
+
+
+def project(
+    h: Tensor, head: Tensor, y: Tensor, ids: Tensor | None = None
+) -> tuple[Tensor, Tensor]:
+    norm = []
+    truth = []
+    for start in range(0, len(h), 256):
+        group = slice(start, start + 256)
+        z = h[group].to("mps:0").float() @ head.T
+        truth.append(z.gather(1, y[group, None].to(z.device)).flatten().cpu())
+        if ids is not None:
+            z.index_fill_(1, ids.to(z.device), -torch.inf)
+        norm.append(z.logsumexp(1).cpu())
+    return torch.cat(norm), torch.cat(truth)
+
+
+def emit(net: Any, key: str, items: list[Item], final: bool) -> dict[str, Tensor]:
+    prompts, branches, general, ids, _ = encode(key, items, final)
+    h = features(net, prompts, branches)
+    lengths = torch.tensor(list(map(len, branches)))
+    sizes = torch.tensor([len(c.encode()) for p in items for c in p.choices])
+    y = torch.tensor([t for s in branches for t in s])
+    head = net.lm_head.weight.float()
+    selected = head.index_select(0, ids.to(head.device)).cpu().bfloat16()
+    starts = (lengths.cumsum(0) - lengths)[::4]
+    out = {"logits": h[starts].float() @ selected[:4096].float().T}
+    if key == "small":
+        tail, _ = project(h, head, y, ids)
+        out.update(
+            hidden=h,
+            head=selected,
+            ids=ids,
+            lengths=lengths,
+            sizes=sizes,
+            tokens=y,
+            tail=tail,
+            starts=starts.contiguous(),
+        )
+        from methods import folded_scores
+
+        out["scores"] = folded_scores(out, selected)
         if general:
-            a = features(net, general, True)
-            y = torch.tensor([i for s in general for i in s[1:]])
-            other = []
-            correct = []
-            full = head.float()
-            for start in range(0, len(a), 128):
-                logits = a[start : start + 128].to("mps:0").float() @ full.T
-                correct.append(
-                    logits.gather(1, y[start : start + 128, None].to("mps:0"))
-                    .cpu()
-                    .flatten()
-                )
-                logits.index_fill_(1, idx.to("mps:0"), -torch.inf)
-                other.append(logits.logsumexp(1).cpu())
-            out.update(
-                anchor=a, other=torch.cat(other), truth=torch.cat(correct), labels=y
-            )
+            a = features(net, [s[:1] for s in general], [s[1:] for s in general])
+            labels = torch.tensor([t for s in general for t in s[1:]])
+            other, truth = project(a, head, labels, ids)
+            out.update(anchor=a, other=other, truth=truth, labels=labels)
+    else:
+        norm, truth = project(h, head, y)
+        out["scores"] = byte_scores(truth - norm, lengths, sizes)
     return out
 
 
 def stream(items: list[Item], *, final: bool = False) -> None:
-    from transformers import AutoModelForCausalLM
-
-    if final != CLAIM.is_file():
-        raise PermissionError("Claim mismatch")
+    if final != CLAIM.is_file() or (not final and items != development()):
+        raise PermissionError("Claim or input mismatch")
     torch.set_num_threads(4)
-    lex = json.loads((STATE / "lexicon.json").read_text())
     dest = STATE / "final" if final else STATE
     dest.mkdir(exist_ok=True)
-    for key, (repo, revision) in PINS.items():
+    for key in PINS:
         path = dest / f"{key}.safetensors"
         receipt = dest / f"{key}.json"
-        idx = torch.tensor(lex["ids"][key])
-        tok = tokenizer(key)
-        prompts = [tok.encode(p.prompt, add_special_tokens=False) for p in items]
-        general = (
-            [tok.encode(p, add_special_tokens=False) for p in anchors()]
-            if key == "small" and not final
-            else []
-        )
-        fingerprint = hashlib.sha256(
-            json.dumps([repo, revision, prompts, general, idx.tolist()]).encode()
-        ).hexdigest()
+        *_, fingerprint = encode(key, items, final)
         if path.exists() and receipt.exists():
             old = json.loads(receipt.read_text())
             if old["inputs"] == fingerprint and old["sha256"] == digest(path):
                 continue
             raise ValueError("Stale capture")
-        for ids in prompts:
-            for digit, t in enumerate(idx[:4].tolist()):
-                if tok.decode(
-                    ids + [t], clean_up_tokenization_spaces=False
-                ) != tok.decode(ids, clean_up_tokenization_spaces=False) + str(digit):
-                    raise ValueError("Continuation mismatch")
-        snapshot = (
-            CACHE
-            / "hub"
-            / ("models--" + repo.replace("/", "--"))
-            / "snapshots"
-            / revision
-        )
         print("Waiting for device", key, flush=True)
         with device_lock(), torch.inference_mode():
-            before = disk(4 * 1024**3)
+            before = disk(200 * 1024**2)
             print("Loading", key, before, flush=True)
-            if not torch.backends.mps.is_available():
-                raise RuntimeError("MPS required")
             net = None
             try:
-                loaded: Any = AutoModelForCausalLM.from_pretrained(
-                    repo,
-                    revision=revision,
-                    trust_remote_code=False,
-                    use_safetensors=True,
-                    dtype=torch.bfloat16,
-                )
-                net = loaded.eval().to("mps:0")
-                del loaded
-                captured = emit(net, key, idx, prompts, general)
-                if not torch.isfinite(captured["logits"]).all():
+                net = load_model(key)
+                captured = emit(net, key, items, final)
+                if not all(torch.isfinite(t).all() for t in captured.values()):
                     raise ArithmeticError(key)
                 save_file(captured, path)
                 torch.mps.synchronize()
@@ -158,9 +196,8 @@ def stream(items: list[Item], *, final: bool = False) -> None:
                 del net
                 gc.collect()
                 torch.mps.empty_cache()
-                evict(snapshot)
             after = disk()
-            print("Evicted", key, after, flush=True)
+            print("Released", key, after, flush=True)
         write(
             receipt,
             {

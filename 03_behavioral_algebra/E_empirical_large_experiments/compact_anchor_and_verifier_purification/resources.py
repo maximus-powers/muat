@@ -14,8 +14,9 @@ ROOT = Path("/Users/max/muat/.local_agent_state")
 NIGHT = ROOT / "overnight"
 CACHE = NIGHT / "hf_stream_cache"
 HERE = Path(__file__).resolve().parent
-STATE = ROOT / "refinement_state" / HERE.name
-CLAIM = STATE.parent / "unseal_claims" / f"{HERE.name}.lock"
+STUDY = ROOT / "refinement_state" / HERE.name
+STATE = STUDY / "content"
+CLAIM = STUDY.parent / "unseal_claims" / f"{HERE.name}.lock"
 for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ[key] = "4"
 os.environ["HF_HOME"] = str(CACHE)
@@ -50,7 +51,7 @@ def write(path: Path, obj: Any) -> None:
 
 def disk(reserve: int = 0) -> float:
     free = shutil.disk_usage("/Users/max").free
-    if free < 20 * 1024**3 + reserve:
+    if free < 25 * 1024**3 + reserve:
         raise OSError(f"Insufficient disk space: {free}")
     return free / 2**30
 

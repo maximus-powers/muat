@@ -13,6 +13,12 @@ PLAN = {
     "A": "Mean target accuracy difference over both donors and both receivers, compact minus same scale.",
     "B": "Best individual mean NLL minus precision pool NLL. Also report pool accuracy minus maximum individual accuracy as secondary.",
     "C": "Self orbit plus verifier native accuracy minus unchanged small model accuracy, conditional on anchor PPL ratio <= 1.01.",
+    "controls": [
+        "pure_scale_delta_transport",
+        "unfiltered_self_distillation",
+        "matched_lora_rft",
+    ],
+    "readout": "Teacher-forced log probability per UTF-8 byte, four-way conditional softmax",
     "alpha": ALPHA,
     "draws": DRAWS,
     "seed": SEED,
@@ -45,7 +51,7 @@ def bootstrap(out: dict[str, Tensor], y: Tensor) -> dict[str, dict[str, float]]:
         "B": torch.stack([draws(k, True) for k in MEMBERS]).amin(0) - draws(pool, True),
         "B_accuracy_secondary": draws(pool)
         - torch.stack([draws(k) for k in MEMBERS]).amax(0),
-        "C": draws("self_orbit_verifier") - draws("small"),
+        "C": draws("orbit_and_verifier_clamped_compile") - draws("small"),
     }
     return {
         k: {"estimate": float(v[0]), "lower": float(torch.quantile(v[1:], ALPHA))}

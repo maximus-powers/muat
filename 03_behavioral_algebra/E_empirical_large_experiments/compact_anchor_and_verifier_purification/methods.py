@@ -25,6 +25,7 @@ def transport(
     return {
         "compact_anchor_transport": receiver + delta,
         "same_scale_base_transport": receiver + 0.5 * (donor - base),
+        "pure_scale_delta_transport": receiver + 0.5 * (base - compact),
         "raw_donor_copy": donor,
         "negated_transport": receiver - delta,
         "shuffled_delta": receiver + delta[perm],
@@ -82,11 +83,12 @@ def pool(x: Tensor, y: Tensor, prompts: list[str]) -> dict[str, Tensor]:
 
 
 def clamp(x: Tensor, mask: Tensor) -> Tensor:
-    if mask.shape != (len(x), 256) or not torch.all(mask[:, :4].sum(1) == 1):
+    if mask.shape != (len(x), 4) or not torch.all(mask[:, :4].sum(1) == 1):
         raise ValueError("Invalid clamp")
     out = x.clone()
     out[:, :4] += mask[:, :4].float() * 4
-    return clr(out)
+    out[:, :4] = clr(out[:, :4])
+    return out
 
 
 def readout(h: Tensor, residual: Tensor) -> Tensor:
@@ -111,11 +113,9 @@ def perplexity(state: dict[str, Tensor], ids: Tensor, delta: Tensor) -> float:
 
 
 def guarded(
-    state: dict[str, Tensor], ids: Tensor, target: Tensor, base_ppl: float
+    state: dict[str, Tensor], ids: Tensor, delta: Tensor, base_ppl: float
 ) -> tuple[Tensor, float, float]:
-    fit = slice(192, 448)
-    delta = readout(state["hidden"][fit].float(), target - clr(state["logits"][fit]))
-    for scale in (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0):
+    for scale in (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625):
         update = scale * delta
         ppl = perplexity(state, ids, update)
         if ppl <= base_ppl * 1.01:
@@ -133,3 +133,30 @@ def statistics(z: Tensor, y: Tensor) -> dict[str, float]:
         "all_four": float(correct.view(-1, 4).all(1).float().mean()),
         "agreement": float((grouped == grouped[:, :1]).all(1).float().mean()),
     }
+
+
+def byte_scores(logp: Tensor, lengths: Tensor, sizes: Tensor) -> Tensor:
+    """Sum teacher-forced token log probabilities per completion, in nats per UTF-8 byte."""
+    return (torch.segment_reduce(logp, "sum", lengths=lengths) / sizes).view(-1, 4)
+
+
+def local_tokens(state: dict[str, Tensor]) -> Tensor:
+    index = torch.full((int(state["ids"].max()) + 1,), -1)
+    index[state["ids"]] = torch.arange(len(state["ids"]))
+    y = index[state["tokens"]]
+    if (y < 0).any():
+        raise ValueError("Unknown candidate token")
+    return y
+
+
+def folded_scores(state: dict[str, Tensor], rows: Tensor) -> Tensor:
+    y = local_tokens(state)
+    logp = []
+    for start in range(0, len(y), 1024):
+        group = slice(start, start + 1024)
+        z = state["hidden"][group].float() @ rows.float().T
+        logp.append(
+            z.gather(1, y[group, None]).flatten()
+            - torch.logaddexp(state["tail"][group], z.logsumexp(1))
+        )
+    return byte_scores(torch.cat(logp), state["lengths"], state["sizes"])
