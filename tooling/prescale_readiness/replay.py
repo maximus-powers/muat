@@ -121,7 +121,7 @@ def study_imports(*folders: Path) -> Iterator[None]:
     """Isolate the original stand-alone scripts and their unqualified imports."""
     old_path, old_flag = sys.path.copy(), sys.dont_write_bytecode
     names = {p.stem for folder in folders for p in folder.glob("*.py")}
-    names.update(("behavioral_fingerprinting", "weight_decoding"))
+    names.update(("behavioral_fingerprinting", "behavioral_algebra", "weight_decoding"))
 
     def local(name: str) -> bool:
         return name.partition(".")[0] in names
@@ -614,7 +614,11 @@ def scratch(root: Path) -> Record:
             "recorded parity",
         )
         parity[device] = len(tensors)
-    with study_imports(folder, folder.parents[1] / "weight-decoding/src"):
+    with study_imports(
+        folder,
+        folder.parents[1] / "weight-decoding/src",
+        root / ALGEBRA / "behavioral-algebra/src",
+    ):
         inference = import_module("inference")
 
         for report in (original, data):
@@ -1298,9 +1302,9 @@ def planted_interaction(frozen: Record, held: Record) -> Record:
     )
     # Accumulate in double to avoid CPU-dependent float32 reduction order.
     # The frozen scorer interpolates quantiles on float32 sample means.
-    bounds = torch.quantile(
-        mean[draws].double().mean(1).float(), torch.tensor(cfg["quantiles"])
-    ).tolist()
+    samples = mean[draws].double().mean(1).float()
+    q = torch.tensor(cfg["quantiles"], dtype=torch.float32)
+    bounds = torch.quantile(samples.double(), q.double()).float().tolist()
     check(bounds, rows["primary"]["ci95"], "teacher interval")
     interaction = float(mean.double().mean().float())
     check(interaction, rows["primary"]["mean"], "interaction mean")

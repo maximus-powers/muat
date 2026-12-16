@@ -199,7 +199,7 @@ def invoke(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_absent_study_fails_verification(tmp_path: Path) -> None:
-    from tooling.prescale_readiness.replay import behavioral_refinement
+    from tooling.prescale_readiness.replay import behavioral_refinement, check
 
     copy_replay_tree(tmp_path)
     algebra = {"specialist_pareto_and_secant", "cross_family_llm_synthesis"}
@@ -213,12 +213,15 @@ def test_absent_study_fails_verification(tmp_path: Path) -> None:
     assert set(studies) == algebra | decoding
     summary = json.loads((tmp_path / TOOL / "offline_replay_summary.json").read_bytes())
     assert sum(summary["integrity"]["verified_entries"].values()) == 269
-    assert {k: summary["03_behavioral_algebra"][k] for k in algebra} == {
-        k: studies[k] for k in algebra
-    }
-    assert {k: summary["04_weight_decoding"][k] for k in decoding} == {
-        k: studies[k] for k in decoding
-    }
+    for domain, names in (
+        ("03_behavioral_algebra", algebra),
+        ("04_weight_decoding", decoding),
+    ):
+        check(
+            {k: studies[k] for k in names},
+            {k: summary[domain][k] for k in names},
+            domain,
+        )
     assert algebra.isdisjoint(summary["04_weight_decoding"])
 
     for name in sorted(studies):
@@ -313,6 +316,7 @@ def test_refinement_from_plain_records(tmp_path: Path) -> None:
         REFINEMENT,
         SPECIALIST,
         behavioral_refinement,
+        check,
     )
 
     for folder in (REFINEMENT, RECURRENT, SPECIALIST, CROSS_FAMILY):
@@ -326,7 +330,7 @@ def test_refinement_from_plain_records(tmp_path: Path) -> None:
     expected = json.loads((ROOT / TOOL / "offline_replay_summary.json").read_bytes())
     result = behavioral_refinement(tmp_path)
     assert len(result) == 6
-    assert result == {
+    expected_studies = {
         name: expected["04_weight_decoding"][name]
         for name in (
             "planted_resolution_tree",
@@ -338,6 +342,7 @@ def test_refinement_from_plain_records(tmp_path: Path) -> None:
         k: expected["03_behavioral_algebra"][k]
         for k in (SPECIALIST.name, CROSS_FAMILY.name)
     }
+    check(result, expected_studies, "behavioral refinement")
     synthesis = result["cross_family_llm_synthesis"]
     assert synthesis["integrity"]["SHA256SUMS"]["entries"] == 22
     assert synthesis["integrity"]["SHA256SUMS_STAGE2"]["entries"] == 10
