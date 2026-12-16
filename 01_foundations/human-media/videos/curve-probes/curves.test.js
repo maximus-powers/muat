@@ -66,3 +66,18 @@ test("each reading pause holds the finished picture for one extra second", () =>
     assert.ok(frame(cue, cue.end - 0.125) === frame(original, original.end - 0.125), cue.id);
   }
 });
+
+test("the same eight topics stay visible while the active question changes", () => {
+  const { labels, ink } = require("./guide.js");
+  assert.equal(labels.length, 8);
+  for (const cue of timeline) {
+    const svg = frame(cue, cue.speech + 0.5);
+    const chapter = Number(cue.id.split(".")[0]);
+    for (const [i, label] of labels.entries()) {
+      const tag = svg.match(new RegExp('<text [^>]*>' + label + '</text>'));
+      assert.ok(tag, label);
+      assert.equal(tag[0].includes('font-weight="600"'), chapter === i + 1);
+    }
+    assert.ok(svg.includes('stroke="' + ink[chapter - 1] + '" stroke-width="3.2"'));
+  }
+});

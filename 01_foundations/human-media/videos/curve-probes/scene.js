@@ -1,5 +1,6 @@
 "use strict";
 const { paint, ease, clamp } = require("./kit.js");
+const { guided } = require("./guide.js");
 const timeline = require("./timing.json");
 const shots = { wave: require("./wave.js").shots, fingerprint: require("./fingerprint.js").shots };
 const AT = Object.fromEntries(timeline.map(t => [t.draw, t]));
@@ -53,7 +54,8 @@ function frame(cue, seconds) {
   const context = shotContext(cue, seconds, name, number);
   const enter = number === shot.cues[0] ? ease((seconds - cue.speech + 0.2) / 0.4) : 1;
   const leave = number === shot.cues.at(-1) ? ease((cue.end - seconds) / 0.25) : 1;
-  return paint(d => d.fade(Math.min(enter, leave), () => shot.draw(d, context)));
+  const svg = paint(d => d.fade(Math.min(enter, leave), () => shot.draw(d, context)));
+  return guided(svg, Number(cue.id.split(".")[0]));
 }
 
 module.exports = { timeline, frame };

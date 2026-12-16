@@ -11,6 +11,10 @@ most 3, each reading at a point p confines the value at x to within
 gold boxes. The panels with 3, 7, 13 and 25 probes keep all earlier readings.
 A finite panel can still leave more than one curve possible.
 
+The guide along the top names the eight questions in the film. The bright
+label and underline follow the current question. These excerpts cover the
+opening example and the first of the three errors.
+
 The wave example has a different obstruction. The output is the square of
 cos(x − θ). Its heights at 0° and 45° determine the entire output curve.
 Sliding θ by 180° preserves the output but reverses the hidden cosine.
