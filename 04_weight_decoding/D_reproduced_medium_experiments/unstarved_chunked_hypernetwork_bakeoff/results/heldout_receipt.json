@@ -1,0 +1,11 @@
+{
+  "authorization": "human:224ee67b-601d-46d3-b3e0-df95dffaab40",
+  "binding": "4184eef0d65631839d14dda15dcd188486f13f83dd266d8fbc3b9f79348eb4ad",
+  "claim": "unstarved_chunked_hypernetwork_bakeoff:stage2_v1",
+  "files": {
+    "heldout_paired_vectors.json": "daed55167fffb5a07a3a7de75aea7213b9c492cc1f54e924d1e1dfa671669dc9",
+    "heldout_summary.json": "61d2b66a175fc22e3c3e92afaf2aee6d459493560054811240b4f5fd48aec700"
+  },
+  "scratch": "03302830-e916-4f6d-9395-be6eea658341",
+  "winner": "HybridTrunk-AnalyticReadout"
+}
