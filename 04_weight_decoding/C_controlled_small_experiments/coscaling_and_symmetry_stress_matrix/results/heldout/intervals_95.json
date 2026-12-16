@@ -1,0 +1,23 @@
+{
+  "confidence_level": 0.95,
+  "contrasts": {
+    "A": {
+      "lower": -0.01707241413876469,
+      "mean": -0.015514028321501503,
+      "upper": -0.013974719203636224
+    },
+    "B": {
+      "lower": 0.02833633034727856,
+      "mean": 0.033260584376723135,
+      "upper": 0.038149024246725644
+    }
+  },
+  "description": "Supplementary two-sided percentile intervals for paired mean MSE differences. The frozen one-sided decisions use contrasts.json.",
+  "draws": 10000,
+  "quantiles": [
+    0.025,
+    0.975
+  ],
+  "seed": 17893,
+  "unit": "teacher"
+}
