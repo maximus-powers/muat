@@ -14,6 +14,36 @@ weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
 
+## Historical study paths
+
+Use `legacy-layout` for studies that resolve paths relative to their original
+files. It restores the separate decoding, editing and refinement packages,
+their studies and the five experiment links. Changed package files come from
+[fixtures](fixtures/) at revision `8e9b67fe7241`. The builder and mount check
+work offline from a plain archive. Use `--repo-root PATH` to select the source.
+
+```sh
+python -m tooling.prescale_readiness legacy-layout --check-mounts
+python -m tooling.prescale_readiness legacy-layout --output-dir /tmp/muat-history
+python -m tooling.prescale_readiness legacy-layout -- python -m pytest -q \
+  03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2 \
+  04_weight_editing/C_controlled_small_experiments/relation_frame_paraphrase_v4
+```
+
+The mount check records local sources and remote destinations in JSON using
+a stand-in for Modal. A missing or empty input fails the check before any
+command runs. No image is built and no job is submitted.
+
+Use an empty output directory outside the source tree. Without one, the
+workspace is temporary. Treat staged files as read-only. Editing a hardlink
+in place changes the source. Files are copied when linking is unavailable.
+
+A command after `--` or `--run` runs in the workspace with the four package
+source directories and workspace root first on `PYTHONPATH`. The launcher
+returns its exit code. For tests that read Git history, including the
+relation-frame suite above, launch from a checkout containing the original
+commits. The launcher uses a private index and reads local Git objects.
+
 ## Behavioral refinement
 
 Replay checks the six studies in behavioral algebra and weight decoding, their checksum

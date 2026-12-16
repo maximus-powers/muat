@@ -4,7 +4,9 @@ import argparse
 import json
 import shutil
 import sys
-from collections.abc import Sequence
+import tempfile
+from collections.abc import Callable, Sequence
+from contextlib import ExitStack
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
@@ -19,7 +21,7 @@ from .scorecard import REFERENCES, markdown, wave0
 from .simplex_continuity import gauge_witness, sample_sizes
 from .transfer_and_attribution import grouped_transfer, loeo, weight_bottleneck_gap
 
-COMMANDS = {
+COMMANDS: dict[str, Callable[..., Any]] = {
     "separation": separation,
     "panels": probe_subsets,
     "ball": ball_bounds,
@@ -36,7 +38,11 @@ def _diagnostic(command: str, payload: dict[str, Any]) -> dict[str, Any]:
     if command == "resources":
         payload["receipts"] = [Receipt(**r) for r in payload["receipts"]]
     result = COMMANDS[command](**payload)
-    data = asdict(result) if is_dataclass(result) else result
+    data = (
+        asdict(result)
+        if is_dataclass(result) and not isinstance(result, type)
+        else result
+    )
     if command == "separation" and data["l_min"] == float("inf"):
         data["l_min"] = "inf"
     if command in REFERENCES:
@@ -66,6 +72,22 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     replay.add_argument("--json-out", type=Path)
     replay.add_argument("--require-fidelity-benchmark", action="store_true")
+    legacy = sub.add_parser(
+        "legacy-layout", help="restore historical study paths offline"
+    )
+    legacy.add_argument(
+        "--repo-root", type=Path, default=Path(__file__).resolve().parents[2]
+    )
+    legacy.add_argument(
+        "--output-dir", type=Path, help="keep the workspace in an empty directory"
+    )
+    legacy.add_argument(
+        "--check-mounts",
+        action="store_true",
+        help="inspect local image sources offline",
+    )
+    legacy.add_argument("--run", nargs=argparse.REMAINDER, metavar="CMD")
+    legacy.add_argument("cmd", nargs=argparse.REMAINDER, help="command following --")
     for command in (report, followup):
         command.add_argument(
             "--root", type=Path, default=Path(__file__).resolve().parents[2]
@@ -78,6 +100,29 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
     args = parser.parse_args(argv)
     try:
+        if args.command == "legacy-layout":
+            from .legacy_layout import check_mounts, launch, materialize
+
+            cmd = args.run if args.run is not None else args.cmd
+            if cmd[:1] == ["--"]:
+                cmd = cmd[1:]
+            if not cmd and (args.run is not None or args.cmd):
+                legacy.error("expected a command")
+            if not (cmd or args.output_dir or args.check_mounts):
+                legacy.error("provide --output-dir, --check-mounts or a command")
+            with ExitStack() as stack:
+                root = args.output_dir or Path(
+                    stack.enter_context(tempfile.TemporaryDirectory())
+                )
+                root = root.resolve()
+                workspace = materialize(args.repo_root, root)
+                if args.check_mounts:
+                    workspace.update(check_mounts(root))
+                if args.check_mounts or not cmd:
+                    print(json.dumps(workspace, indent=2), flush=True)
+                if cmd:
+                    raise SystemExit(launch(args.repo_root, root, cmd))
+            return
         if args.command == "replay":
             from .replay import run
 

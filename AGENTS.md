@@ -42,6 +42,19 @@ git archive HEAD | tar -x -C "$replay"
 (cd "$replay" && PYTHONPATH="$replay:$replay/model_zoo" python -m pytest -q model_zoo)
 ```
 
+For tests that resolve historical package paths, use the compatibility workspace.
+Treat existing files as read-only because they can be hardlinked to the source.
+
+```sh
+python -m tooling.prescale_readiness legacy-layout --check-mounts
+python -m tooling.prescale_readiness legacy-layout -- python -m pytest -q \
+  03_weight_decoding/C_controlled_small_experiments/transformer_lora_hillclimb_v2
+```
+
+Add `--output-dir PATH` before `--` to keep the tree. Building it and checking
+mounts work in a plain archive. Tests that call Git still need local history.
+See [historical studies](tooling/prescale_readiness/EXPERIMENTS.md#historical-study-paths).
+
 Run `pnpm zoo` for the interactive CLI. From `model_zoo/`, a config path
 can name a single YAML file or a directory for batch execution.
 
