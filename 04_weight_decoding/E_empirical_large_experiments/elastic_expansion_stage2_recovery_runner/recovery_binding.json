@@ -1,0 +1,42 @@
+{
+  "attempt1": {
+    "app": "ap-YpvuY5J9xSNYiLiR8lSPCf",
+    "call": "fc-01MA073P3TND80DRSEWWS4ZEMG",
+    "function": "fu-QPfkYLqF5P6qg95LTQ0FfS",
+    "input": "in-01MA073P3XF51WT6XR32B62FN5",
+    "task": "ta-01MA073PANJN3BNQQ7RM8YG8NR"
+  },
+  "manifest": "e91f223867c4b9f72c8ca54db47066a7ed6a607bced39368acbab8f0d659d857",
+  "original_binding": "73116c096c3fbd2a29409df7706c830694a8154003fad422fb4eba1305e79fb5",
+  "original_key": "elastic_dense_expansion_and_repacking_1b_8b:stage2_v1",
+  "original_scorer": "ea67a9844c2acea42d10477b472cec50dd7739b8a041947780cca3701232d5fd",
+  "packages": {
+    "02_behavioral_fingerprinting/behavioral-fingerprinting": {
+      "sha256": "c9799db794f02de7a195cf211ccf1c7f956b3fc27270120bc390d75caca599bb",
+      "version": "0.6.0"
+    },
+    "03_behavioral_algebra/behavioral-algebra": {
+      "sha256": "49adf11ef44611bfe9ad26df97c01ea01f8f7ac341e2f0937cf6b150898a3503",
+      "version": "0.4.0"
+    },
+    "04_weight_decoding/weight-decoding": {
+      "sha256": "3dbd3f1358fcc7461b403e76dabb3f31bdb4920bd2e02e76a3f81d8d7b3fed8f",
+      "version": "0.8.0"
+    }
+  },
+  "recovery_key": "elastic_dense_expansion_and_repacking_1b_8b:stage2_recovery_v1",
+  "retries": 0,
+  "sources": {
+    "README.md": "558650d7d7fb7c57096d540e405aa7f1f8cc1b28ef9736b90fb24e9a2c9fb751",
+    "attempt1_abort_evidence.json": "ff04a90e9b310c79e5d3f5967993989a8f745cd1dbfac09ad4538e9880af3678",
+    "freeze_recovery.py": "fa67ff8c92c04f607474e541b97fd9d788c17cd94dd35abe480172991a53f077",
+    "mypy.ini": "a5b1c0a313a0c32cd72c9691507fb38c983019c4888d0cc179f7d9ee740d865c",
+    "offline.py": "c88cf383f6d5917e2d966f6866560df183c1edddccb74f2b9f78a3c225efe1f4",
+    "recovery_core.py": "b71db61fc8f5595f9c3a326073be5295a8d42985225f7d5bc1009e5bf704c8d6",
+    "run_recovery.py": "b0f9c3019043a58cf20708350022bc8f63bef35ec6eddb009b31f6d7651e345a",
+    "test_recovery_runner.py": "3d3ada07c35b6020dc730bc804a84703635f7ce7145693c93c117a52f3c8fc3e",
+    "tokenizers.json": "1108905058f0820730650c414d571be0299a5d5b9b8c15b38e61c0e23bed8771",
+    "verify_recovery.py": "f0a2ff701b0f330afe43336e21299d396fcefba73565bfe0210c500500af4fdc"
+  },
+  "volume": "vo-ZAdu4iGhzULMl2hMn1InkG"
+}
