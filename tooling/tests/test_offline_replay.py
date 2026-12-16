@@ -249,6 +249,113 @@ def test_refinement_from_plain_records(tmp_path):
     assert specialist["gamma_2"]["compiled"]["raw_minus_temperature"][
         1
     ] == pytest.approx(0.646491, abs=1e-6)
+    matrix = result["schedule_and_chunking_matrix"]
+    assert matrix["improved"] == 16
+    assert matrix["primary"]["difference"] == pytest.approx(-0.0200320, abs=1e-7)
+    assert matrix["primary"]["interval"] == pytest.approx(
+        [-0.0222693, -0.0178800], abs=1e-7
+    )
+    assert list(matrix["spectral_mse"]) == [
+        "cyclic_backfitting",
+        "joint_residual_flow",
+        "one_shot_parallel",
+    ]
+    recurrent = result["recurrent_parameter_generation"]
+    assert recurrent["images"] == 10000
+    assert recurrent["positive_tasks"] == 8
+    assert recurrent["primary"]["mean"] == pytest.approx(0.450758)
+    assert recurrent["primary"]["descriptive_95"] == pytest.approx([0.414482, 0.492653])
+    for study, size in ((matrix, 21), (recurrent, 28)):
+        assert study["integrity"]["SHA256SUMS"]["entries"] == size
+        assert study["integrity"]["SHA256SUMS_STAGE2"]["entries"] == 8
+    for regime, expected_kl in (
+        ("canonical_aligned", 0.177657),
+        ("hidden_permuted", 0.177657),
+        ("cross_architecture", 0.326593),
+    ):
+        scores = recurrent["original_kl"][regime]
+        assert scores["one_step_ridge_panel"] == pytest.approx(expected_kl, abs=1e-6)
+        assert scores["closed_loop_ridge_refiner/2"] < scores["probe_sgd_steps/128"]
+        assert scores["closed_loop_ridge_plus_dual/2"] < scores["probe_sgd_steps/128"]
+
+
+@pytest.mark.parametrize("matrix", [True, False])
+def test_replay_rejects_replaced_stage_files(tmp_path, matrix):
+    from tooling.prescale_readiness.replay import MATRIX, RECURRENT, staged_records
+
+    path = MATRIX if matrix else RECURRENT
+    shutil.copytree(
+        ROOT / path.parents[1],
+        tmp_path / path.parents[1],
+        ignore=shutil.ignore_patterns("*.pt", "__pycache__"),
+    )
+    folder = tmp_path / path
+    scorer = folder / "stage2_scorer"
+    results = (scorer if matrix else folder) / "results"
+    for file in (
+        folder / "README.md",
+        scorer / "evaluate_heldout.py",
+        results / "unseal_start_receipt.json",
+        results / "heldout_summary.json",
+        scorer / "SHA256SUMS_STAGE2",
+    ):
+        original = file.read_bytes()
+        file.write_bytes(original + b" ")
+        with pytest.raises(
+            ValueError,
+            match=file.name if file.name != "evaluate_heldout.py" else "scorer",
+        ):
+            staged_records(folder)
+        file.write_bytes(original)
+
+
+def test_schedule_rejects_altered_pairs_and_selection():
+    from tooling.prescale_readiness.replay import (
+        MATRIX,
+        schedule_contrasts,
+        staged_records,
+    )
+
+    frozen, held, _ = staged_records(ROOT / MATRIX)
+    row = next(
+        r
+        for r in held["rows"]
+        if r["regime"] == "A"
+        and r["chunking"] == "parallel_width_atoms"
+        and r["schedule"] == "cyclic_backfitting"
+    )
+    original = row["heldout_target_mse"]
+    row["heldout_target_mse"] += 0.01
+    with pytest.raises(ValueError, match="width contrast"):
+        schedule_contrasts(frozen, held)
+    row["heldout_target_mse"] = original
+    held["e1_candidates"].reverse()
+    with pytest.raises(ValueError, match="validation selection"):
+        schedule_contrasts(frozen, held)
+
+
+@pytest.mark.parametrize(
+    "arm",
+    [
+        "rpg_diffusion_behavioral_kl",
+        "rpg_diffusion_noise_mse",
+        "closed_loop_ridge_refiner/2",
+        "one_step_ridge_panel",
+        "probe_sgd_steps/128",
+    ],
+)
+def test_recurrent_rejects_altered_draws(arm):
+    from tooling.prescale_readiness.replay import (
+        RECURRENT,
+        recurrent_contrasts,
+        staged_records,
+    )
+
+    frozen, held, _ = staged_records(ROOT / RECURRENT)
+    arms = held["regimes"]["canonical_aligned"]["original"]["arms"]
+    arms[arm]["metrics"]["all_10000_kl"]["draw_task"][0][0] += 0.01
+    with pytest.raises(ValueError, match=arm):
+        recurrent_contrasts(frozen, held)
 
 
 @pytest.mark.parametrize(

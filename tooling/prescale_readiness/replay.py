@@ -332,7 +332,7 @@ def nested(rows: dict, bank: dict, load, first: dict) -> dict:
 
     # This module instance is private to study_imports. Supply fixture rows only.
     study.load_rows = load
-    result = {}
+    result: dict[str, dict[str, float]] = {}
     for key, ref in first["cohorts"].items():
         cohort = study.Cohort([rows[i] for i in ref["allowed_indices"]], bank)
         check(len(set(cohort.families)), 12, "development families")
@@ -570,7 +570,7 @@ def scratch(root: Path) -> dict:
         check(paired, original["paired"], "baseline paired")
         for name, method in baseline.items():
             check(float(tasks(name).mean()), method["metrics"]["split1"]["kl"], name)
-        results = {}
+        results: dict[str, dict[str, dict[str, float]]] = {}
         count = 0
         for name, groups in data["methods"].items():
             results[name] = {}
@@ -652,7 +652,7 @@ def geometry(record: dict) -> dict:
 
 def lora_panel(data: dict) -> dict:
     """Average replicates within a unit before averaging the four units."""
-    groups = data.get("groups", data.get("units"))
+    groups = data["groups"] if "groups" in data else data["units"]
     metrics = ("byte_nll", "token_accuracy", "exact_accuracy")
 
     def average(tables):
@@ -662,7 +662,7 @@ def lora_panel(data: dict) -> dict:
         }
 
     units = []
-    totals = {}
+    totals: dict[str, int] = {}
     check(len(groups), 4, "paired units")
     for group, ref in groups.items():
         pair = [
@@ -1285,7 +1285,7 @@ def specialist_contrasts(frozen: dict, held: dict) -> dict:
     check(held["C"], frozen["C"], "probe diagnostic")
     for part, key in (("A", "S_test"), ("B", "seeds")):
         check(sorted(map(int, held[part])), frozen["config"][part][key], part)
-    cohorts = {}
+    cohorts: dict[str, dict[str, dict]] = {}
     for seed, cohort in held["A"].items():
         check(cohort["gates"], [True] * 4, "competence")
         home = np.asarray(cohort["home"], dtype=np.float32)
@@ -1341,8 +1341,236 @@ def specialist_contrasts(frozen: dict, held: dict) -> dict:
     }
 
 
+MATRIX = REFINEMENT / "schedule_and_chunking_matrix"
+RECURRENT = (
+    REFINEMENT.parent / "D_reproduced_medium_experiments/recurrent_parameter_generation"
+)
+
+# Stage 1 predates the scorer. Its checksum list is itself pinned by the binding.
+STAGED_PINS = {
+    MATRIX.name: (
+        21,
+        "3b8fdae7045fedd0047c080855cf888772bfa4439ba8e770406f02fe21ecb18c",
+        "a884466eb63d45b33381eef1f9105f837013d613b2a16b49a0659966247eb2af",
+        "63204915ffe84120550e78ac625191d4c6187060f576c2d9404dd1b4fe0dd20b",
+    ),
+    RECURRENT.name: (
+        28,
+        "0ef375ceb3fb384e39918a7e0e1de35d91a5266fab0c9cdcbc01a7cbea5d1850",
+        "d96d437e881dc22f2966fc45dee90635aed27b299665475b0c46a1e4c92978d8",
+        "88a41faee6d1919b749b8f061654883f22ef98ae0d16245aef06fa953e6d9129",
+    ),
+}
+
+
+def staged_records(folder: Path) -> tuple[dict, dict, dict]:
+    """Resolve both checksum lists relative to their own directories."""
+    from datetime import datetime, timedelta
+
+    count, freeze_pin, binding_pin, output_pin = STAGED_PINS[folder.name]
+    scorer = folder / "stage2_scorer"
+    manifest = folder / "results/dev_freeze_manifest.json"
+    binding_path = scorer / "scorer_binding.json"
+    check(digest(manifest), freeze_pin, "freeze")
+    check(manifest.with_suffix(".sha256").read_text().split()[0], freeze_pin, "sidecar")
+    check(digest(binding_path), binding_pin, "scorer binding")
+    frozen, binding = read(manifest), read(binding_path)
+    check(binding["freeze_sha256"], freeze_pin, "bound freeze")
+    scorer_pin = digest(scorer / "evaluate_heldout.py")
+    check(scorer_pin, binding["scorer_sha256"], "scorer")
+    matrix = folder.name == MATRIX.name
+    if matrix:
+        study_pin = binding["study_checksums_sha256"]
+        check(binding["protocol"], frozen["protocol"], "protocol")
+        check(binding["panels"], frozen["split"]["panels"], "panels")
+        check(binding["basis_sha256"], frozen["basis_sha256"], "basis")
+        check(
+            binding["validation_selection"],
+            frozen["analysis"]["promotion"]["selected"],
+            "solvers",
+        )
+        check(binding["modules"], frozen["source"]["package"], "frozen modules")
+        package = folder.parents[1] / "behavioral-refinement/src/behavioral_refinement"
+        check(refinement_modules(package, frozen), binding["modules"], "scorer modules")
+    else:
+        sources = binding["sources"]
+        study_pin = sources[
+            str(RECURRENT.relative_to(REFINEMENT.parent) / "SHA256SUMS")
+        ]
+        for name, pin in sources.items():
+            check(digest(folder.parents[1] / name), pin, name)
+        check(binding["selection"], frozen["selection"], "budgets")
+
+    integrity = {}
+    for path, expected, size in (
+        (folder / "SHA256SUMS", study_pin, count),
+        (scorer / "SHA256SUMS_STAGE2", output_pin, 8),
+    ):
+        check(digest(path), expected, path.name)
+        files = list(entries(path))
+        check(len(files), size, path.name)
+        for pin, name in files:
+            check(digest(path.parent / name), pin, name)
+        integrity[path.name] = {"entries": size, "sha256": expected}
+
+    results = (scorer if matrix else folder) / "results"
+    start = read(results / "unseal_start_receipt.json")
+    held = read(results / "heldout_summary.json")
+    check(held["receipt"], start, "embedded receipt")
+    for key, expected in (
+        ("freeze", freeze_pin),
+        ("binding", binding_pin),
+        ("scorer", scorer_pin),
+    ):
+        check(start[key + "_sha256"], expected, "start receipt " + key)
+    stamp = start["utc" if matrix else "started_utc"]
+    check(datetime.fromisoformat(stamp).utcoffset(), timedelta(0), "UTC")
+    if matrix:
+        check(start["basis_sha256"], binding["basis_sha256"], "receipt basis")
+    return frozen, held, integrity
+
+
+def paired_interval(
+    strata: list[np.ndarray], seed: int, replicates: int
+) -> list[float]:
+    """Reproduce the CPU scorer's draw order, weighting each stratum equally."""
+    import torch
+
+    generator = torch.Generator().manual_seed(seed)
+    samples = []
+    for values in strata:
+        n = len(values)
+        indices = torch.randint(n, (replicates, n), generator=generator)
+        samples.append(torch.from_numpy(values)[indices].mean(1))
+    means = torch.stack(samples).mean(0)
+    return torch.quantile(means, means.new_tensor([0.025, 0.975])).tolist()
+
+
+def schedule_contrasts(frozen: dict, held: dict) -> dict:
+    specs = frozen["protocol"]["primary"]
+    groups: dict[tuple[str, str, str], list[dict]] = {}
+    for row in sorted(held["rows"], key=lambda r: r["subject"]):
+        groups.setdefault((row["regime"], row["chunking"], row["schedule"]), []).append(
+            row
+        )
+
+    def mse(regime: str, chunking: str, schedule: str) -> np.ndarray:
+        rows = groups[regime, chunking, schedule]
+        ids = sorted(f"test/{regime}/{i}" for i in range(16))
+        check([r["subject"] for r in rows], ids, schedule + " subjects")
+        return np.array([r["heldout_target_mse"] for r in rows], dtype=float)
+
+    greedy, cyclic = "closed_loop_greedy_ar", "cyclic_backfitting"
+    layout = specs["regime"], specs["chunking"]
+    values = {arm: mse(*layout, arm) for arm in (greedy, cyclic, *specs["controls"])}
+    diff = values[cyclic] - values[greedy]
+    rows = groups[(*layout, greedy)]
+    families = [r["family"] for r in rows]
+    check([r["family"] for r in groups[(*layout, cyclic)]], families, "paired families")
+    strata = {
+        name: diff[np.array(families) == name] for name in ("circuit", "composite")
+    }
+    check([len(v) for v in strata.values()], [8, 8], "stratum sizes")
+    primary = {
+        "pairs": dict(zip((r["subject"] for r in rows), diff.tolist(), strict=True)),
+        "means": {k: float(v.mean()) for k, v in values.items()},
+        "strata": {k: float(v.mean()) for k, v in strata.items()},
+        "difference": float(diff.mean()),
+        "interval": paired_interval(
+            list(strata.values()), specs["seed"], specs["replicates"]
+        ),
+    }
+    check(primary, held["primary"], "width contrast")
+    selected = frozen["analysis"]["promotion"]["selected"]
+    candidates = held["e1_candidates"]
+    check([c["validation"] for c in candidates], selected, "validation selection")
+    solvers: dict[str, dict[str, float]] = {}
+    for candidate in candidates:
+        choice = candidate["validation"]
+        arm = choice["schedule"]
+        check(choice["chunking"], "spectral_rank_atoms", "selected layout")
+        record = candidate["heldout"]
+        check(sorted(record), ["A", "B"], arm)
+        solvers[arm] = {}
+        for regime, cell in record.items():
+            key = regime, choice["chunking"], arm
+            check(
+                (cell["regime"], cell["chunking"], cell["schedule"]),
+                key,
+                "solver identity",
+            )
+            mean = float(mse(*key).mean())
+            check(cell["n"], 16, arm)
+            check(mean, cell["heldout_target_mse"], arm)
+            solvers[arm][regime] = mean
+    check(
+        list(solvers),
+        [cyclic, "joint_residual_flow", "one_shot_parallel"],
+        "solver order",
+    )
+    return {
+        "primary": primary,
+        "improved": int((diff < 0).sum()),
+        "spectral_mse": solvers,
+    }
+
+
+def recurrent_contrasts(frozen: dict, held: dict) -> dict:
+    cfg = frozen["config"]
+    check(held["draws"], cfg["draws"], "paired draws")
+    check(
+        held["denominators"],
+        {"all": 10000, "union": 2000, "in_task": [1000] * 8},
+        "images",
+    )
+    check(held["selection"], frozen["selection"], "validation budgets")
+    regimes = held["regimes"]
+    canonical = "canonical_aligned"
+    check(
+        sorted(regimes), [canonical, "cross_architecture", "hidden_permuted"], "regimes"
+    )
+
+    def kl(regime: str, arm: str) -> np.ndarray:
+        metric = regimes[regime]["original"]["arms"][arm]["metrics"]["all_10000_kl"]
+        draws = np.asarray(metric["draw_task"], dtype=float)
+        check(draws.shape, (2, 8), arm)
+        check(metric["undefined"], 0, arm)
+        check(draws.mean(0).tolist(), metric["tasks"], arm)
+        check(float(draws.mean()), metric["mean"], arm)
+        return draws
+
+    # The scorer subtracts in float32 before averaging paired draws in float64.
+    behavior = kl(canonical, "rpg_diffusion_behavioral_kl")
+    noise = kl(canonical, "rpg_diffusion_noise_mse")
+    delta = np.subtract(behavior, noise, dtype=np.float32).mean(0, dtype=float)
+    primary = {
+        "tasks": delta.tolist(),
+        "mean": float(delta.mean()),
+        "descriptive_95": paired_interval([delta], cfg["bootstrap"], 10000),
+    }
+    check(primary, held["primary"], "behavioral minus noise")
+    arms = [
+        "one_step_ridge_panel",
+        "closed_loop_ridge_refiner/2",
+        "closed_loop_ridge_plus_dual/2",
+        "probe_sgd_steps/128",
+    ]
+    means = {}
+    for regime in regimes:
+        scores = {arm: float(kl(regime, arm).mean()) for arm in arms}
+        if any(scores[arm] >= scores["probe_sgd_steps/128"] for arm in arms[:-1]):
+            raise ValueError(f"Ridge failed to improve on AdamW in {regime}")
+        means[regime] = scores
+    return {
+        "primary": primary,
+        "positive_tasks": int((delta > 0).sum()),
+        "images": held["denominators"]["all"],
+        "original_kl": means,
+    }
+
+
 def behavioral_refinement(root: Path) -> dict:
-    """Check the three one-use records and replay paired statistics on CPU."""
+    """Check the one-use records and replay paired statistics on CPU."""
     result = {}
     for name, compute in zip(
         FREEZES,
@@ -1355,6 +1583,12 @@ def behavioral_refinement(root: Path) -> dict:
             "checksums_sha256": digest(folder / "SHA256SUMS"),
             **compute(frozen, held),
         }
+    for path, evaluate in (
+        (MATRIX, schedule_contrasts),
+        (RECURRENT, recurrent_contrasts),
+    ):
+        frozen, held, integrity = staged_records(root / path)
+        result[path.name] = {"integrity": integrity, **evaluate(frozen, held)}
     return result
 
 
