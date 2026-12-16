@@ -100,16 +100,47 @@ def test_anchor_sets() -> None:
     )
 
 
-def test_stage_two_dispatch_without_rendering() -> None:
-    reserved = [r for r in panel.reservations() if r.split == "heldout"]
+def test_reserved_dispatch_denied() -> None:
+    reserved = next(r for r in panel.reservations() if r.split == "heldout")
     with pytest.raises(PermissionError):
-        panel._case(reserved[0])
-    with patch.object(panel, "_render") as render:
-        panel.load_split("heldout", allow_unsealed_heldout=True)
-        assert [c.args[0] for c in render.call_args_list] == reserved
-        assert all(
-            c.kwargs == {"allow_unsealed_heldout": True} for c in render.call_args_list
-        )
+        panel._case(reserved)
+    with patch.object(panel, "_case") as case:
+        with pytest.raises(PermissionError):
+            panel.load_split("heldout")
+        case.assert_not_called()
+
+
+def test_open_capture_inputs() -> None:
+    from . import capture_open_splits as capture
+
+    with patch.object(panel, "_render", wraps=panel._render) as render:
+        items, prose = capture.inputs()
+    assert len(items) == render.call_count == 1125
+    assert all(
+        c.args[0].split in ("screen", "probe", "fit", "val")
+        for c in render.call_args_list
+    )
+    assert len(prose) == 128
+    assert len(capture.revisions()) == 8
+    assert "Qwen/Qwen2.5-7B" not in capture.revisions()
+
+
+def test_full_vocabulary_probability_and_conditional_entropy() -> None:
+    import torch
+
+    from .observables import measures
+
+    logits = torch.log(torch.tensor([[1.0, 2.0, 3.0, 4.0, 10.0]]))
+    data = measures(logits, [3, 1, 0, 2], [0, 1, 2])
+    probs = torch.tensor([[0.2, 0.1, 0.05, 0.15]])
+    torch.testing.assert_close(data["choice_log_probs"], probs.log())
+    torch.testing.assert_close(data["byte_nll"], -probs.log())
+    assert data["prediction"].item() == 0
+    cond = probs * 2
+    torch.testing.assert_close(data["choice_entropy"], -(cond * cond.log()).sum(1))
+    torch.testing.assert_close(
+        data["clr"], logits[:, :3] - logits[:, :3].mean(1, keepdim=True)
+    )
 
 
 def test_reference_examples() -> None:
@@ -122,3 +153,61 @@ def test_reference_examples() -> None:
     assert verifiers.sql_case("hierarchy", 0).target == ((12 * 11 + 71,),)
     with pytest.raises(ValueError):
         verifiers.python_case("heap", 0).assertions("invalid")
+
+
+def test_download_allowlist_and_disk_reserve() -> None:
+    import shutil
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from . import capture_open_splits as capture
+
+    with patch.object(capture, "hf_hub_download") as fetch:
+        with pytest.raises(ValueError):
+            capture.download(
+                "Qwen/Qwen2.5-7B", "d149729398750b98c0af14eb82c78cfe92750796", Path(".")
+            )
+        with pytest.raises(ValueError):
+            capture.download(capture.CODER, "0" * 40, Path("."))
+        fetch.assert_not_called()
+    with patch.object(
+        shutil, "disk_usage", return_value=SimpleNamespace(free=22 * 2**30 - 1)
+    ):
+        with pytest.raises(OSError):
+            capture.reserve()
+
+
+def test_domain_metrics_and_letter_bias() -> None:
+    import torch
+
+    from . import capture_open_splits as capture
+
+    rows = [
+        panel.Item(panel.Reservation("test", "val", family, i), "", (), answer)
+        for i, (family, answer) in enumerate(zip("aabb", "ABCC", strict=True))
+    ]
+    data = {
+        "byte_nll": torch.arange(16).reshape(4, 4),
+        "prediction": torch.tensor([0, 0, 2, 2]),
+        "choice_entropy": torch.zeros(4),
+    }
+    result, hits = capture.score(rows, [0, 1, 2, 3], data)
+    assert hits == {0, 2, 3}
+    assert result["accuracy"] == 0.75
+    assert result["byte_nll"] == (0 + 5 + 10 + 14) / 4
+    assert result["family_permutation_accuracy"] == 0.75
+    for split in ("probe", "fit"):
+        closed = panel.Item(panel.Reservation("test", split, "a", 0), "", (), None)
+        with pytest.raises(ValueError):
+            capture.score([closed], [0], data)
+
+
+def test_specialist_overlap_and_ceiling() -> None:
+    from . import capture_open_splits as c
+
+    hits = {c.CODER: {0, 1}, c.MATH: {0, 2}, c.SMOL: {0}, c.TINY: set(range(19))}
+    comparison = c.comparison(hits, 20)
+    assert not comparison["below_95_percent"]
+    assert comparison["specialist_leaders"] == [c.CODER, c.MATH]
+    assert comparison["specialist_union_correct"] == 3
+    assert comparison["specialist_unique_correct"] == {c.CODER: 1, c.MATH: 1, c.SMOL: 0}

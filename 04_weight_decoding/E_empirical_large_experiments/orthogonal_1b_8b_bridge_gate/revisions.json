@@ -1,0 +1,15 @@
+{
+  "open": {
+    "Qwen/Qwen2.5-0.5B": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "Qwen/Qwen2.5-Math-1.5B": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": "31b70e2e869a7173562077fd711b654946d38674",
+    "Qwen/Qwen2.5-Coder-3B": "09d9bc5d376b0cfa0100a0694ea7de7232525803",
+    "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": "59f6f375b26bde864a6ca194a9a3044570490064",
+    "Qwen/Qwen2.5-1.5B": "8faed761d45a263340a0528343f099c05c9a4323",
+    "Qwen/Qwen2.5-3B": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+    "state-spaces/mamba-1.4b-hf": "6e46eae61c27280517feef46f536d16b91076f08"
+  },
+  "sealed": {
+    "Qwen/Qwen2.5-7B": "d149729398750b98c0af14eb82c78cfe92750796"
+  }
+}
