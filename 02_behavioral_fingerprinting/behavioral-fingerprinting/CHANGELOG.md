@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Select nested LogDet probe panels from centered fit-teacher responses with
+  `behavioral_fingerprinting.active.logdet_panel`.
+- Recover positive SiLU gate scales from paired boundary probes or by
+  profiling unknown linear coefficients on unpaired probes. The profile
+  assumes full-rank gated contexts and scales between 0.25 and 4.
+
 ## 0.5.0
 
 - Stream FP64 normal equations, anchor moments and randomized Nystrom spectra.

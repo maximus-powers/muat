@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0
+
+- Generate chunks from a learned shared prior and graph-conditioned low-rank
+  updates in `weight_decoding.generation`. Evaluate assignment on independent
+  logits and withhold accuracy when the best matching is ambiguous.
+- Refine a frozen trunk's output map or sweep over block readouts with
+  disjoint fit and acceptance probes. Support reduced-rank variable projection.
+- Widen pointwise networks, add zero-write residual capacity and route
+  sequences using contrastive keys calibrated against background probes.
+
 ## 0.7.0
 
 Add online inducing attention, Fisher-to-anchor subspaces, coupled reduced-rank regression with anchor checks and centroid routing.

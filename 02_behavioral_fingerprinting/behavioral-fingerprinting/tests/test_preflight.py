@@ -1,5 +1,6 @@
 """Local tokenizers and CPU-only probes for the amended extraction."""
 
+from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
 
@@ -73,7 +74,7 @@ def test_digits_position_and_unk() -> None:
 
 @pytest.mark.parametrize("kind", ["metaspace", "bytelevel", "wordpiece"])
 def test_fast_tokenizer_roundtrip(kind: str) -> None:
-    from tokenizers import Tokenizer, decoders, models, pre_tokenizers  # type: ignore[import-untyped]
+    from tokenizers import Tokenizer, decoders, models, pre_tokenizers
     from transformers import PreTrainedTokenizerFast
 
     backend = Tokenizer(models.WordPiece(unk_token="[UNK]"))
@@ -86,11 +87,12 @@ def test_fast_tokenizer_roundtrip(kind: str) -> None:
     else:
         backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
         backend.decoder = decoders.WordPiece(cleanup=False)
-    from tokenizers.trainers import WordPieceTrainer  # type: ignore[import-untyped]
+    from tokenizers.trainers import WordPieceTrainer
 
+    trainer: Callable[..., WordPieceTrainer] = WordPieceTrainer
     text = "Hello world"
     backend.train_from_iterator(
-        [text] * 3, WordPieceTrainer(special_tokens=["[UNK]"], show_progress=False)
+        [text] * 3, trainer(special_tokens=["[UNK]"], show_progress=False)
     )
     factory: Any = PreTrainedTokenizerFast
     tok = factory(tokenizer_object=backend, unk_token="[UNK]")

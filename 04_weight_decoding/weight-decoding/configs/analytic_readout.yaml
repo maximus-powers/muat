@@ -1,0 +1,6 @@
+panels: [encoder, fit, acceptance, test]
+ablation: [unchanged, analytic_readout, block_polish]
+penalty: 512.0
+sweeps: [0, 1, 3]
+ridges: [0.001, 0.01, 0.1, 1.0]
+rank: [null, 4]

@@ -1,0 +1,10 @@
+external_base: zero
+prior: learned_dense
+layers: 4
+chunks: 49
+rows: 128
+columns: 512
+width: 64
+rank: [4, 8]
+conditioning: [paired, mean, shuffled]
+evaluation: [forward_kl, assignment]
