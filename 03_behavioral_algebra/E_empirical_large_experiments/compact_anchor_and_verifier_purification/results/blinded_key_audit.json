@@ -1,0 +1,20 @@
+{
+  "checksums_passed": {
+    "SHA256SUMS": 26,
+    "stage2_scorer/SHA256SUMS_STAGE2": 5
+  },
+  "duplicate_keys": 0,
+  "exact_question_ids": true,
+  "free_bytes": 27919085568,
+  "integer_answers_0_to_3": true,
+  "manifest": "ba1a59debad5931167f4fdacf12e0fc4bd70275d3e6d26851a4118ec08a66a9c",
+  "orbit_count": 64,
+  "report_absent": true,
+  "sha256": {
+    "predictions.safetensors": "2612846042a697d35fafdc1668354f7a0af65ad84bdf221b4887960e2a946a07",
+    "questions.json": "7ea8744397265c943a841e356e23db61e0097cdbaeb0925d2c90d0d0065ae905",
+    "receipt.json": "a347141c2044bbaec2f5db3af1918080a653d729665644608abb77c0cce778b3",
+    "reference_key.json": "f458d5c9a6a0c137fa38a99272a9ca82d4816fed3cbb9b492276e361a731db14"
+  },
+  "verified_utc": "2026-12-16T08:26:56.159415+00:00"
+}
