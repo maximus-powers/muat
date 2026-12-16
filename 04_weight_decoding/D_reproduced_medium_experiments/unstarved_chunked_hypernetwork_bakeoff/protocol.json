@@ -1,0 +1,24 @@
+{
+  "primary": "Part B lowest equal-teacher KL on 96 validation sequences, exact ties by listed order. Rank three frozen-embedding generators plus the hybrid. Lexical ablation secondary.",
+  "order": [
+    "PerceiverChunkedHypernet",
+    "AutoregressiveDepthHypernet",
+    "GraphTokenHypernet",
+    "HybridTrunk-AnalyticReadout"
+  ],
+  "hybrid": "Reuse minimum KL frozen-embedding trunk, polish only on six additional probes. No refit.",
+  "sealed": "16 independent specializations of the three bases cycled by index on math + SQL (0,2), IDs 300..315. Evaluation role 400, 48 general plus 48 math/SQL. Only selected arm vs mean and shuffled.",
+  "primary_heldout": "equal-teacher KL minus shuffled, descriptive 95% paired percentile interval, 10000 bootstrap draws, seed 181. Also report identity matching with fixed-point tail under random labels.",
+  "development": [
+    64,
+    16
+  ],
+  "seed": 53,
+  "steps": 512,
+  "query_sequences": [
+    16,
+    16
+  ],
+  "margin": 0.02,
+  "margin_weight": 0.25
+}
