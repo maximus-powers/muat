@@ -46,7 +46,7 @@ import torch
 from huggingface_hub import hf_hub_download, try_to_load_from_cache
 from safetensors import safe_open
 from safetensors.torch import save_file
-from tokenizers import Tokenizer
+from tokenizers import Tokenizer  # type: ignore[import-untyped]
 from transformers import AutoModelForCausalLM
 
 from . import observables as obs
@@ -63,7 +63,9 @@ LADDER = [f"Qwen/Qwen2.5-{size}B" for size in ("0.5", "1.5", "3")]
 
 def revisions() -> dict[str, str]:
     data = json.loads((HERE / "revisions.json").read_text())
-    pins: dict[str, str] = data["open"]
+    pins: dict[str, str] = {
+        k: data["open"][k] for k in (CODER, MATH, SMOL, TINY, MAMBA, *LADDER)
+    }
     if (
         set(pins) != {CODER, MATH, SMOL, TINY, MAMBA, *LADDER}
         or data["sealed"]

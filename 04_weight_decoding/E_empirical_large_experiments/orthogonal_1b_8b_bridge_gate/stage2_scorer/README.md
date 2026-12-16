@@ -1,0 +1,11 @@
+# Single-use confirmation
+
+Stage 2 is sealed. Do not launch it as a development check. The frozen flow equals its temperature comparator and cannot pass a strict improvement test.
+
+After explicit approval, use one SDK-authenticated Modal worker with retries set to zero, a writable copy of this study, the pinned development runtime, HF access and the existing muat-refinement-vol at /vol. The worker needs the Modal client for an atomic cross-worker claim and a durable volume commit. A sandbox with only the two model and repository secrets lacks this authority. Keep HF_HOME under the study state directory. Supply the independently recorded binding SHA-256 to the module's --claim-binding-sha256 argument. Run as a package from the study parent. The module verifies the two checksum sets, binding, volume assets and absence of a previous claim before attempting an atomic dictionary reservation, exclusive file creation, synchronization and volume commit. Any failure after reservation consumes the attempt. Never remove a claim.
+
+The ordered vectors contain item and family identifiers, correctness for eleven donors in revisions.json order, routed and merged correctness, then forward KL and NLL in flow, temperature, unchanged order. KL compares predictions to the endpoint distribution. NLL uses the question answer. Each is in nats. All domains have equal weight. Resample two complete families with replacement per domain, preserving all item pairs and weighting items equally within a resampled domain. Use 10,000 draws with seed 513071. Only two independent families per domain limit precision.
+
+For A subtract the maximum single accuracy. For B subtract the maximum accuracy over the full at-most-1.7B group including the receiver. For C subtract forecast KL from the smaller control KL. Recompute the maximum or minimum within each draw. Strictly positive lower bounds are required. Both percentile tails use 0.025/3. The NLL comparison is descriptive.
+
+Persist both results files with the frozen study before discarding the worker. For offline verification in a clean copy without Git, run `python -S score_frozen.py replay --verify` from the study directory. No model, credential or network is required. The test uses invented observations and never opens reserved prompts.

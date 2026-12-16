@@ -7,7 +7,10 @@
     "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": "59f6f375b26bde864a6ca194a9a3044570490064",
     "Qwen/Qwen2.5-1.5B": "8faed761d45a263340a0528343f099c05c9a4323",
     "Qwen/Qwen2.5-3B": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
-    "state-spaces/mamba-1.4b-hf": "6e46eae61c27280517feef46f536d16b91076f08"
+    "state-spaces/mamba-1.4b-hf": "6e46eae61c27280517feef46f536d16b91076f08",
+    "Qwen/Qwen2.5-Coder-7B-Instruct": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "Qwen/Qwen2.5-Math-7B-Instruct": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+    "mistralai/Mistral-7B-Instruct-v0.3": "c170c708c41dac9275d15a8fff4eca08d52bab71"
   },
   "sealed": {
     "Qwen/Qwen2.5-7B": "d149729398750b98c0af14eb82c78cfe92750796"
