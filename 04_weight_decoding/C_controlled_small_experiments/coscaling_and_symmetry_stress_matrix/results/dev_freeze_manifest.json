@@ -1,0 +1,136 @@
+{
+  "arms": {
+    "low_probes": [
+      [
+        53,
+        110,
+        1.0
+      ]
+    ],
+    "low_rank": [
+      [
+        101,
+        18,
+        1.0
+      ]
+    ],
+    "optimal": [
+      [
+        77,
+        64,
+        1.0
+      ]
+    ]
+  },
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/coscaling_and_symmetry_stress_matrix.lock",
+  "contrasts": {
+    "A": "Canonical coupled MSE at optimum minus equal mean of the two iso-cost controls",
+    "B": "Combined gauge coupled minus raw MSE at optimal allocation",
+    "alpha_each": 0.0125,
+    "decision": "one-sided percentile upper bound below zero",
+    "draws": 10000,
+    "seed": 17893,
+    "unit": "teacher"
+  },
+  "drift": {
+    "development": {
+      "decoder_max": 1.009634318667348e-12,
+      "teacher_max": 4.440892098500626e-15
+    },
+    "validation": {
+      "decoder_max": 7.066731360076327e-13,
+      "teacher_max": 7.105427357601002e-15
+    }
+  },
+  "evaluation_queries": {
+    "development": 512,
+    "heldout": 4096,
+    "validation": 1024
+  },
+  "files": {
+    "development.csv": "e105f9a8d19aee527fd8db5162cc65de21bbe5716af10c3ce71cbaf82a858136",
+    "development_teachers.csv": "cc4ecab982b4fb299c4d12a129e492b0467052d3ae4df6a89b6d3989b4913371",
+    "seed_counts.csv": "b478495ee4ee48e0b48425e9b21fa52ee4a6f75a0d958d1858277749addf2b59",
+    "validation.csv": "fb9e703a6ee2494081175accd6229c99718d16bc97c9549d8e4d14c3c5fdd054",
+    "validation_frontier.csv": "be7e6a5854b3be7cdae7ca09962be8161b161f8c3eb1c467d1741abff72a1f45",
+    "validation_teachers.csv": "37018f8fb8988f2c0d5dfececbb445fe9a8ff26c322e43cdf1b825e2cd31d83a"
+  },
+  "flops": {
+    "fixed": 70778880,
+    "per_probe": 235520,
+    "per_rank": 122880,
+    "primary": 96778240
+  },
+  "gauges": [
+    "canonical",
+    "hidden_permuted",
+    "noncompact_gl_r_lora",
+    "rmsnorm_scale_shifted"
+  ],
+  "law": {
+    "A": 1.5781796071705068,
+    "B": 0.29795899071247434,
+    "beta": 0.6503673330453865,
+    "c0": 1.1276898234793636e-33,
+    "delta": 0.2610820449501791,
+    "probe_asymptotic_exponent": 0.764122034955171,
+    "rank_asymptotic_exponent": 1.0,
+    "rank_vs_probe_exponent": 1.3086914841536632,
+    "rank_vs_probe_scale": 0.21658186428563406,
+    "rmse": 0.03250086609595575
+  },
+  "methods": [
+    "fisher_anchor_gsvd_coupled_varpro",
+    "one_shot_behavioral_ridge_svd",
+    "raw_weight_space_ridge_hypernet",
+    "active_prefix_tree_gsvd_varpro"
+  ],
+  "probes": [
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096,
+    16384
+  ],
+  "ranks": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "runtime": {
+    "numpy": "2.5.3",
+    "python": "3.12.13",
+    "ridge_dual_sha256": "5d17f8cc75a444c61a0d86e63b0c11f0f27d6a2857c8a77112b6070f7710282f",
+    "scipy": "1.18.1",
+    "torch": "2.14.0"
+  },
+  "scoring": "sealed",
+  "seed_ranges": {
+    "development": [
+      1000,
+      1031
+    ],
+    "training_probe": [
+      2000,
+      2031
+    ],
+    "validation": [
+      3000,
+      3015
+    ]
+  },
+  "stage": 1,
+  "teachers": {
+    "development": 32,
+    "heldout": 32,
+    "validation": 16
+  }
+}
