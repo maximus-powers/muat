@@ -330,3 +330,9 @@ a separate [hash-pinned pilot](consistent_fidelity_length_pilot.json).
 
 These checks replay evaluation and statistics. They do not retrain models,
 repeat model forward passes or establish a general approximation theorem.
+
+## Clean-Slate Hypernetwork, Superposition and Elastic Dense Studies
+
+Controlled, medium-scale and large-scale studies on this branch will extend
+offline replay without a `.git` directory as each study completes its
+single-use held-out evaluation.
