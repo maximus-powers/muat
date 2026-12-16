@@ -1,0 +1,10 @@
+{
+  "claim": "procrustes_gauge_pinning_and_teacher_scaling_law:stage2",
+  "manifest": "650c034737c643cd9016162fc954546779298dbec0bd3e6525e85b95d9736081",
+  "replay": "7a154a03121f82bbf7620e481107d7b054ecfbf1bf6d9161f98b2c62c9054b95",
+  "retries": 0,
+  "scorer": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evaluate_heldout.py": "043f6289112673adfc123e59e35a624a4bafaa73e9c4d466a8f9a4ff53c50fcf"
+  }
+}
