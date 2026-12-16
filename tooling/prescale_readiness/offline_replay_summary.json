@@ -2943,6 +2943,59 @@
     }
   },
   "05_behavioral_refinement": {
+    "cross_family_llm_synthesis": {
+      "contrasts": {
+        "A": {
+          "collateral_ppl_ratio": null,
+          "family_adjusted": [
+            -0.057291666666666664,
+            0.010416666666666666
+          ],
+          "mean": -0.020833333333333332,
+          "paired_95": [
+            -0.052083333333333336,
+            0.005208333333333333
+          ],
+          "passes": false
+        },
+        "B": {
+          "collateral_ppl_ratio": 1.0064399965138027,
+          "family_adjusted": [
+            -0.03125,
+            0.04166666666666667
+          ],
+          "mean": 0.005208333333333333,
+          "paired_95": [
+            -0.026041666666666664,
+            0.036458333333333336
+          ],
+          "passes": false
+        },
+        "C": {
+          "collateral_ppl_ratio": null,
+          "family_adjusted": [
+            -0.00012536666280959767,
+            0.01601349675634656
+          ],
+          "mean": 0.007375996023488793,
+          "paired_95": [
+            0.0010727639195288242,
+            0.014436468524968675
+          ],
+          "passes": false
+        }
+      },
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 22,
+          "sha256": "3ba2194119076c2c21440a0a4321e466743b5cbbc338d08d5ba977279fbbeb49"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 10,
+          "sha256": "ec38674eb58edbac0824520a74e44fd231481a594c7f99b168cd19d809fd7f99"
+        }
+      }
+    },
     "planted_resolution_tree": {
       "checksums_sha256": "a7f2955fb9d9765211a2a660e8b025fc35a6e707136b8205f8795de8ea759020",
       "ci95": [

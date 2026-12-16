@@ -7,10 +7,13 @@ import json
 import math
 import platform
 import sys
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from hashlib import sha256
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import numpy as np
 
@@ -18,6 +21,8 @@ from . import post_hillclimb_scorecard as cards
 from .probe_separation import separation
 from .profile_metrics import row_metrics
 from .scorecard import A1, B1, wave0
+
+Record = dict[str, Any]
 
 PROBES = Path(B1).parents[1]
 FIXTURES = PROBES / "fixtures"
@@ -27,11 +32,11 @@ COHORTS = ("full", "parent_deduplicated")
 TOL = 1e-10
 
 
-def read(path: Path) -> dict:
-    return json.loads(path.read_bytes())
+def read(path: Path) -> Record:
+    return cast(Record, json.loads(path.read_bytes()))
 
 
-def check(actual, expected, label: str) -> None:
+def check(actual: Any, expected: Any, label: str) -> None:
     """Absolute tolerance only. Never accept NaN or omit a key silently."""
     if (
         isinstance(expected, dict)
@@ -59,19 +64,19 @@ def digest(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
-def canonical(data: dict) -> str:
+def canonical(data: Record) -> str:
     return sha256(
         (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
     ).hexdigest()
 
 
-def entries(path: Path):
+def entries(path: Path) -> Iterator[tuple[str, str]]:
     for line in path.read_text().splitlines():
         pin, name = line.split(maxsplit=1)
         yield pin, name
 
 
-def verify_files(root: Path) -> dict:
+def verify_files(root: Path) -> Record:
     folder = root / FIXTURES
     check(digest(folder / "SHA256SUMS"), FIXTURE_SHA, "fixture manifest")
     for pin, name in entries(folder / "SHA256SUMS"):
@@ -110,13 +115,13 @@ def verify_files(root: Path) -> dict:
 
 
 @contextmanager
-def study_imports(*folders: Path):
+def study_imports(*folders: Path) -> Iterator[None]:
     """Isolate the original stand-alone scripts and their unqualified imports."""
     old_path, old_flag = sys.path.copy(), sys.dont_write_bytecode
     names = {p.stem for folder in folders for p in folder.glob("*.py")}
     names.update(("behavioral_fingerprinting", "weight_decoding"))
 
-    def local(name):
+    def local(name: str) -> bool:
         return name.partition(".")[0] in names
 
     saved = {k: v for k, v in sys.modules.copy().items() if local(k)}
@@ -135,7 +140,7 @@ def study_imports(*folders: Path):
         sys.modules.update(saved)
 
 
-def profile(y: np.ndarray, pred: np.ndarray, *, std_tol: float = 1e-12) -> dict:
+def profile(y: np.ndarray, pred: np.ndarray, *, std_tol: float = 1e-12) -> Record:
     rows = row_metrics(y, pred, std_tol)
     if rows.row_cosine is not None:
         check(
@@ -152,7 +157,9 @@ def profile(y: np.ndarray, pred: np.ndarray, *, std_tol: float = 1e-12) -> dict:
     }
 
 
-def responses(folder: Path, protocol: dict):
+def responses(
+    folder: Path, protocol: Record
+) -> tuple[dict[int, Record], np.ndarray, Record]:
     panel = folder / "probe_saturation/panel.json"
     check(digest(panel), protocol["panel_sha256"], "panel")
     records = read(panel)
@@ -185,7 +192,9 @@ def responses(folder: Path, protocol: dict):
     return rows, values.astype(float), read(bank)
 
 
-def multichannel(folder: Path, rows: dict, protocol: dict):
+def multichannel(
+    folder: Path, rows: dict[int, Record], protocol: Record
+) -> tuple[dict[int, Record], dict[int, Record]]:
     index = read(folder / "multichannel_200_manifest.json")
     complete = index["complete"]
     check(canonical(complete), protocol["complete_sha256"], "multichannel completion")
@@ -251,9 +260,11 @@ def multichannel(folder: Path, rows: dict, protocol: dict):
     return records, meta
 
 
-def saturation(rows: dict, loss: np.ndarray, bank: dict, summary: dict) -> dict:
-    import analyze
-    from behavioral_fingerprinting import probe_saturation as sat
+def saturation(
+    rows: dict[int, Record], loss: np.ndarray, bank: Record, summary: Record
+) -> Record:
+    analyze = import_module("analyze")
+    sat = import_module("behavioral_fingerprinting.probe_saturation")
 
     families = np.array([r["model_type"] for r in rows.values()])
     parents = np.array([r["parent_lineage_id"] for r in rows.values()])
@@ -327,8 +338,13 @@ def saturation(rows: dict, loss: np.ndarray, bank: dict, summary: dict) -> dict:
     return result
 
 
-def nested(rows: dict, bank: dict, load, first: dict) -> dict:
-    import diagnostic as study
+def nested(
+    rows: dict[int, Record],
+    bank: Record,
+    load: Callable[[list[Record]], np.ndarray],
+    first: Record,
+) -> Record:
+    study: Any = import_module("diagnostic")
 
     # This module instance is private to study_imports. Supply fixture rows only.
     study.load_rows = load
@@ -372,18 +388,18 @@ class ScalarMath:
     """Use scalar libm before rounding to the study dtype in isolated imports."""
 
     @staticmethod
-    def log(x):
-        return np.vectorize(math.log, otypes=[x.dtype])(x)
+    def log(x: np.ndarray) -> np.ndarray:
+        return cast(np.ndarray, np.vectorize(math.log, otypes=[x.dtype])(x))
 
     @staticmethod
-    def exp(x):
-        return np.vectorize(math.exp, otypes=[x.dtype])(x)
+    def exp(x: np.ndarray) -> np.ndarray:
+        return cast(np.ndarray, np.vectorize(math.exp, otypes=[x.dtype])(x))
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         return getattr(np, name)
 
 
-def native_designs(fit: dict) -> dict:
+def native_designs(fit: Record) -> Record:
     models = {}
     for arm, model in fit["models"].items():
         original = model["design_sha256"]
@@ -391,12 +407,19 @@ def native_designs(fit: dict) -> dict:
     return dict(fit, models=models)
 
 
-def reserved(folder: Path, data, first: dict, second: dict, records: dict, meta: dict):
-    import channels
-    import frozen_fit
-    import joint_unseal_verifier as verifier
-    import score_reserved_families as joint
-    from slice_metrics import metrics
+def reserved(
+    folder: Path,
+    data: SimpleNamespace,
+    first: Record,
+    second: Record,
+    records: dict[int, Record],
+    meta: dict[int, Record],
+) -> tuple[Record, Record]:
+    channels: Any = import_module("channels")
+    frozen_fit = import_module("frozen_fit")
+    verifier = import_module("joint_unseal_verifier")
+    joint = import_module("score_reserved_families")
+    metrics = import_module("slice_metrics").metrics
 
     prior = folder / "probe_multichannel_joint_v2"
     relative = folder / "probe_relative_normalization_v3"
@@ -463,7 +486,7 @@ def reserved(folder: Path, data, first: dict, second: dict, records: dict, meta:
     return joint_scores, profiles
 
 
-def fingerprinting(root: Path) -> dict:
+def fingerprinting(root: Path) -> Record:
     folder = root / PROBES
     src = folder.parent / "behavioral-fingerprinting/src"
     first = read(folder / "probe_hillclimb_v2/dev_2a_freeze_manifest.json")
@@ -493,7 +516,7 @@ def fingerprinting(root: Path) -> dict:
     }
     positions = {i: j for j, i in enumerate(rows)}
 
-    def load(group):
+    def load(group: list[Record]) -> np.ndarray:
         return loss[[positions[row["index"]] for row in group]]
 
     data = SimpleNamespace(rows=rows, bank=bank, orders=orders, load=load)
@@ -520,7 +543,7 @@ def fingerprinting(root: Path) -> dict:
     }
 
 
-def scratch(root: Path) -> dict:
+def scratch(root: Path) -> Record:
     folder = (root / A1).parent
     follow = folder.with_name("from_scratch_hillclimb_v2")
     original = read(root / A1)
@@ -550,7 +573,7 @@ def scratch(root: Path) -> dict:
         )
         parity[device] = len(tensors)
     with study_imports(folder, folder.parents[1] / "weight-decoding/src"):
-        import inference
+        inference = import_module("inference")
 
         for report in (original, data):
             check(
@@ -561,7 +584,7 @@ def scratch(root: Path) -> dict:
         baseline = original["methods"]
         sane = baseline["SANE-ChunkParallel"]
 
-        def tasks(arm):
+        def tasks(arm: str) -> np.ndarray:
             return np.asarray(baseline[arm]["split1_task_kl"])
 
         paired = inference.paired(
@@ -632,7 +655,7 @@ def scratch(root: Path) -> dict:
     }
 
 
-def geometry(record: dict) -> dict:
+def geometry(record: Record) -> Record:
     result = {}
     for probe, row in record["rows"].items():
         panel = np.asarray(row["probe_rms"])
@@ -650,12 +673,12 @@ def geometry(record: dict) -> dict:
     return result
 
 
-def lora_panel(data: dict) -> dict:
+def lora_panel(data: Record) -> Record:
     """Average replicates within a unit before averaging the four units."""
     groups = data["groups"] if "groups" in data else data["units"]
     metrics = ("byte_nll", "token_accuracy", "exact_accuracy")
 
-    def average(tables):
+    def average(tables: list[Record]) -> Record:
         return {
             name: {k: float(np.mean([r[name][k] for r in tables])) for k in metrics}
             for name in tables[0]
@@ -701,7 +724,7 @@ def lora_panel(data: dict) -> dict:
     }
 
 
-def decoding(root: Path) -> dict:
+def decoding(root: Path) -> Record:
     result = scratch(root)
     base = root / cards.DECODING
     for version, study in enumerate(
@@ -726,13 +749,13 @@ def decoding(root: Path) -> dict:
     return result
 
 
-def ppl(row: dict) -> float:
+def ppl(row: Record) -> float:
     check(len(row["tokens"]), 64, "anchor windows")
     check(len(row["nll"]), 64, "anchor losses")
     return math.exp(sum(row["nll"]) / sum(row["tokens"]))
 
 
-def edit_metrics(row: dict, misses: list) -> dict:
+def edit_metrics(row: Record, misses: list[bool]) -> Record:
     if "labels" in row:
         labels = np.asarray(row["labels"])
         check((row["base_top1"] != labels).tolist(), misses, "base misses")
@@ -759,8 +782,8 @@ def edit_metrics(row: dict, misses: list) -> dict:
     return {"strict_loeo": sum(flags), "anchor_ppl": anchor}
 
 
-def multiblock(folder: Path) -> dict:
-    import scoring
+def multiblock(folder: Path) -> Record:
+    scoring: Any = import_module("scoring")
 
     if LINUX_X86:
         scoring.np = ScalarMath()
@@ -795,9 +818,9 @@ def multiblock(folder: Path) -> dict:
     return result
 
 
-def routed(folder: Path, prior: Path) -> dict:
-    import inference
-    import stats_v3
+def routed(folder: Path, prior: Path) -> Record:
+    inference = import_module("inference")
+    stats_v3 = import_module("stats_v3")
 
     result = {}
     for path in sorted((folder / "results").glob("eval_*_[0-9]*.json")):
@@ -842,8 +865,13 @@ def routed(folder: Path, prior: Path) -> dict:
                 old = read(prior / "results" / path.name)["arms"]["early_opt"]
                 check(old, data["early_opt"], "historical pairing")
 
-                def compare(left, right, hits=hits, n=n):
-                    return stats_v3.compare([left, right], [1, -1], hits, seed=119 + n)
+                def compare(
+                    left: Record, right: Record, hits: list[int] = hits, n: int = n
+                ) -> Record:
+                    return cast(
+                        Record,
+                        stats_v3.compare([left, right], [1, -1], hits, seed=119 + n),
+                    )
 
                 tests = {
                     k + "_minus_4c_early_opt": compare(v, old) for k, v in arms.items()
@@ -865,7 +893,7 @@ def routed(folder: Path, prior: Path) -> dict:
     return result
 
 
-def editing(root: Path) -> dict:
+def editing(root: Path) -> Record:
     folder = root / cards.EDITING
     old = folder / "multiblock_editing_and_merging"
     prior = folder / "causal_subject_routing_v3"
@@ -887,15 +915,15 @@ class TreeReceipts(cards.Receipts):
         self.root = root
         self.inputs = {}
 
-    def read(self, path: str, expected: str | None = None) -> dict:
+    def read(self, path: str, expected: str | None = None) -> Record:
         raw = (self.root / path).read_bytes()
         self.inputs[path] = sha256(raw).hexdigest()
         if expected:
             check(self.inputs[path], expected, path)
-        return json.loads(raw)
+        return cast(Record, json.loads(raw))
 
 
-def scorecards(root: Path) -> dict:
+def scorecards(root: Path) -> Record:
     source = TreeReceipts(root)
     baseline = source.read(
         cards.BASELINE,
@@ -922,7 +950,7 @@ def scorecards(root: Path) -> dict:
     return {k: source.inputs[k] for k in (cards.BASELINE, path)}
 
 
-def check_fidelity_arms(dec: dict) -> None:
+def check_fidelity_arms(dec: Record) -> None:
     """Recompute the eight-subject means for all six decoding comparisons."""
     cross = "CrossDomainProbeControl"
     names = (
@@ -953,7 +981,7 @@ def check_fidelity_arms(dec: dict) -> None:
         "layer_token_relative_l2",
     )
 
-    def arms(panel: dict, label: str) -> dict:
+    def arms(panel: Record, label: str) -> Record:
         # The archived summary stores the cross-domain comparison separately.
         if cross not in panel:
             raise ValueError(f"Missing {cross} in {label}")
@@ -996,7 +1024,7 @@ def check_fidelity_arms(dec: dict) -> None:
         check(means, {k: v for k, v in arm.items() if k != "swap"}, name)
 
 
-def fidelity(root: Path, required: bool) -> dict:
+def fidelity(root: Path, required: bool) -> Record:
     path = root / TOOL / "consistent_fidelity_summary.json"
     if not path.is_file():
         if required:
@@ -1111,7 +1139,7 @@ FREEZES = {
 }
 
 
-def refinement_modules(package: Path, frozen: dict) -> dict[str, str]:
+def refinement_modules(package: Path, frozen: Record) -> dict[str, str]:
     """Resolve a single recorded release, even in an uninstalled archive."""
     import ast
 
@@ -1138,7 +1166,7 @@ def refinement_modules(package: Path, frozen: dict) -> dict[str, str]:
     return PACKAGE_RELEASES[version]
 
 
-def refinement_records(folder: Path) -> tuple[dict, dict]:
+def refinement_records(folder: Path) -> tuple[Record, Record]:
     from datetime import datetime, timedelta
 
     pin, start_key, result_key, time_key = FREEZES[folder.name]
@@ -1190,7 +1218,7 @@ def refinement_records(folder: Path) -> tuple[dict, dict]:
     return frozen, held
 
 
-def planted_interaction(frozen: dict, held: dict) -> dict:
+def planted_interaction(frozen: Record, held: Record) -> Record:
     import torch
 
     check(held["teacher_ids"], frozen["teacher_ids"]["test"], "teacher order")
@@ -1222,8 +1250,11 @@ def planted_interaction(frozen: dict, held: dict) -> dict:
     check(float(mean.mean()), rows["primary"]["mean"], "interaction mean")
     swaps = {}
 
-    def balanced(arm: dict, suffix: str) -> float:
-        return sum(arm["branches"][s + suffix]["mse"] for s in ("plus", "minus")) / 2
+    def balanced(arm: Record, suffix: str) -> float:
+        return (
+            sum(float(arm["branches"][s + suffix]["mse"]) for s in ("plus", "minus"))
+            / 2
+        )
 
     for name, arm in held["witness"]["arms"].items():
         check(balanced(arm, ""), arm["mean_mse"], name)
@@ -1236,7 +1267,7 @@ def planted_interaction(frozen: dict, held: dict) -> dict:
     }
 
 
-def query_contrasts(frozen: dict, held: dict) -> dict:
+def query_contrasts(frozen: Record, held: Record) -> Record:
     import torch
 
     report = held["report"]
@@ -1281,11 +1312,11 @@ def query_contrasts(frozen: dict, held: dict) -> dict:
     }
 
 
-def specialist_contrasts(frozen: dict, held: dict) -> dict:
+def specialist_contrasts(frozen: Record, held: Record) -> Record:
     check(held["C"], frozen["C"], "probe diagnostic")
     for part, key in (("A", "S_test"), ("B", "seeds")):
         check(sorted(map(int, held[part])), frozen["config"][part][key], part)
-    cohorts: dict[str, dict[str, dict]] = {}
+    cohorts: dict[str, dict[str, Record]] = {}
     for seed, cohort in held["A"].items():
         check(cohort["gates"], [True] * 4, "competence")
         home = np.asarray(cohort["home"], dtype=np.float32)
@@ -1363,7 +1394,19 @@ STAGED_PINS = {
 }
 
 
-def staged_records(folder: Path) -> tuple[dict, dict, dict]:
+def checksum_lists(lists: tuple[tuple[Path, str, int], ...]) -> Record:
+    integrity = {}
+    for path, expected, size in lists:
+        check(digest(path), expected, path.name)
+        files = list(entries(path))
+        check(len(files), size, path.name)
+        for pin, name in files:
+            check(digest(path.parent / name), pin, name)
+        integrity[path.name] = {"entries": size, "sha256": expected}
+    return integrity
+
+
+def staged_records(folder: Path) -> tuple[Record, Record, Record]:
     """Resolve both checksum lists relative to their own directories."""
     from datetime import datetime, timedelta
 
@@ -1401,17 +1444,12 @@ def staged_records(folder: Path) -> tuple[dict, dict, dict]:
             check(digest(folder.parents[1] / name), pin, name)
         check(binding["selection"], frozen["selection"], "budgets")
 
-    integrity = {}
-    for path, expected, size in (
-        (folder / "SHA256SUMS", study_pin, count),
-        (scorer / "SHA256SUMS_STAGE2", output_pin, 8),
-    ):
-        check(digest(path), expected, path.name)
-        files = list(entries(path))
-        check(len(files), size, path.name)
-        for pin, name in files:
-            check(digest(path.parent / name), pin, name)
-        integrity[path.name] = {"entries": size, "sha256": expected}
+    integrity = checksum_lists(
+        (
+            (folder / "SHA256SUMS", study_pin, count),
+            (scorer / "SHA256SUMS_STAGE2", output_pin, 8),
+        )
+    )
 
     results = (scorer if matrix else folder) / "results"
     start = read(results / "unseal_start_receipt.json")
@@ -1431,7 +1469,10 @@ def staged_records(folder: Path) -> tuple[dict, dict, dict]:
 
 
 def paired_interval(
-    strata: list[np.ndarray], seed: int, replicates: int
+    strata: list[np.ndarray],
+    seed: int,
+    replicates: int,
+    quantiles: tuple[float, ...] = (0.025, 0.975),
 ) -> list[float]:
     """Reproduce the CPU scorer's draw order, weighting each stratum equally."""
     import torch
@@ -1443,12 +1484,12 @@ def paired_interval(
         indices = torch.randint(n, (replicates, n), generator=generator)
         samples.append(torch.from_numpy(values)[indices].mean(1))
     means = torch.stack(samples).mean(0)
-    return torch.quantile(means, means.new_tensor([0.025, 0.975])).tolist()
+    return torch.quantile(means, means.new_tensor(quantiles)).tolist()
 
 
-def schedule_contrasts(frozen: dict, held: dict) -> dict:
+def schedule_contrasts(frozen: Record, held: Record) -> Record:
     specs = frozen["protocol"]["primary"]
-    groups: dict[tuple[str, str, str], list[dict]] = {}
+    groups: dict[tuple[str, str, str], list[Record]] = {}
     for row in sorted(held["rows"], key=lambda r: r["subject"]):
         groups.setdefault((row["regime"], row["chunking"], row["schedule"]), []).append(
             row
@@ -1515,7 +1556,7 @@ def schedule_contrasts(frozen: dict, held: dict) -> dict:
     }
 
 
-def recurrent_contrasts(frozen: dict, held: dict) -> dict:
+def recurrent_contrasts(frozen: Record, held: Record) -> Record:
     cfg = frozen["config"]
     check(held["draws"], cfg["draws"], "paired draws")
     check(
@@ -1569,7 +1610,138 @@ def recurrent_contrasts(frozen: dict, held: dict) -> dict:
     }
 
 
-def behavioral_refinement(root: Path) -> dict:
+CROSS_FAMILY = (
+    REFINEMENT.parent / "E_empirical_large_experiments/cross_family_llm_synthesis"
+)
+
+
+def cross_family_records(folder: Path) -> tuple[Record, Record]:
+    """Verify the frozen code and both checksum lists without opening model state."""
+    from datetime import datetime, timedelta
+
+    scorer = folder / "stage2_scorer"
+    results = folder / "results"
+    manifest = results / "dev_freeze_manifest.json"
+    binding_path = scorer / "scorer_binding.json"
+    freeze_pin = "c48a5580b3900a2cd2cae98cc5464b676a8cba8e3ac663c7095ecc1ae08b7002"
+    binding_pin = "e0588db691b81ee00857de0ceff4131acefd8bc848a31489af64c9ee194a5327"
+    check(digest(manifest), freeze_pin, "freeze")
+    check(manifest.with_suffix(".sha256").read_text().strip(), freeze_pin, "sidecar")
+    check(digest(binding_path), binding_pin, "scorer binding")
+    frozen, binding = read(manifest), read(binding_path)
+    check(binding["manifest"], freeze_pin, "bound freeze")
+    check(binding["contrasts"], frozen["contrasts"], "contrasts")
+    for base, pins, count in (
+        (folder, frozen["sources"], 16),
+        (scorer, binding["scorer"], 4),
+    ):
+        check(len(pins), count, "source count")
+        for name, pin in pins.items():
+            check(digest(base / name), pin, name)
+
+    start = read(results / "unseal_start_receipt.json")
+    check(start["manifest_sha256"], freeze_pin, "start receipt manifest")
+    check(start["binding_sha256"], binding_pin, "start receipt binding")
+    check(
+        start["scorer_sha256"],
+        binding["scorer"]["evaluate_heldout.py"],
+        "start receipt scorer",
+    )
+    check(datetime.fromisoformat(start["started_utc"]).utcoffset(), timedelta(0), "UTC")
+    integrity = checksum_lists(
+        (
+            (
+                folder / "SHA256SUMS",
+                "3ba2194119076c2c21440a0a4321e466743b5cbbc338d08d5ba977279fbbeb49",
+                22,
+            ),
+            (
+                scorer / "SHA256SUMS_STAGE2",
+                "ec38674eb58edbac0824520a74e44fd231481a594c7f99b168cd19d809fd7f99",
+                10,
+            ),
+        )
+    )
+    held = read(results / "heldout_summary.json")
+    check(held["binding"], binding_pin, "held-out binding")
+    splits = held["splits"]
+    for key in ("identity", "anchors"):
+        check(splits[key], frozen["splits"][key], key)
+    prompts = splits["prompt_sha256"]
+    check(len(prompts["heldout"]), 192, "held-out prompts")
+    check(
+        {k: v for k, v in prompts.items() if k != "heldout"},
+        frozen["splits"]["prompt_sha256"],
+        "development prompts",
+    )
+    check(
+        len(set(splits["anchors"]).union(*prompts.values())),
+        704,
+        "unique prompts and anchors",
+    )
+    return held, integrity
+
+
+def cross_family_contrasts(held: Record) -> Record:
+    """Rebuild paired losses from the ordered predictions, clustering prose by fact."""
+    import torch
+
+    observed = held["observed"]
+    for key in ("billion", "large"):
+        if (
+            observed["observed_" + key]["byte_nll"] is None
+            or observed[key]["byte_nll"] is not None
+        ):
+            raise ValueError(f"Confused observed and forecast rows for {key}")
+    receiver = held["receivers"]["small_combined_spectral_cyclic_backfitting"]["8"]
+    ratio = receiver["ppl_ratio"]
+    check(receiver["collateral_pass"], ratio <= 1.01, "anchor gate")
+    scale = held["scale_kl"]["large"]
+    # C stores losses in subtraction order, with temperature on the left.
+    endpoints = {
+        "A": (
+            observed["super"]["accuracy"],
+            observed["best_single_specialist"]["accuracy"],
+        ),
+        "B": (receiver["accuracy"], observed["small"]["accuracy"]),
+        "C": (scale["large_temperature"], scale["large"]),
+    }
+    check(sorted(held["contrasts"]), sorted(endpoints), "primary contrasts")
+    result = {}
+    for track, (lhs, rhs) in endpoints.items():
+        row = held["contrasts"][track]
+        left, right = (
+            np.asarray(row[side + "_per_item"], dtype=np.float64)
+            for side in ("left", "right")
+        )
+        for side, values, expected in (("left", left, lhs), ("right", right, rhs)):
+            if values.shape != (192,) or not np.isfinite(values).all():
+                raise ValueError(f"Invalid {track} {side} observations")
+            check(float(values.mean()), expected, f"{track} {side} mean")
+        diff = left - right
+        if not np.array_equal(diff, row["diff_per_item"]):
+            raise ValueError(f"Inconsistent {track} differences")
+        strata = list(diff.reshape(4, 48))
+        strata[-1] = strata[-1].reshape(12, 4).mean(axis=1)
+        intervals = paired_interval(
+            strata, 571, 10000, (0.025, 0.975, 0.025 / 3, 1 - 0.025 / 3)
+        )
+        mean = float(torch.from_numpy(diff).mean())
+        if abs(lhs - rhs - mean) > 1e-12:
+            raise ValueError(f"Inconsistent {track} aggregate difference")
+        stats = {
+            "mean": mean,
+            "paired_95": intervals[:2],
+            "family_adjusted": intervals[2:],
+            "collateral_ppl_ratio": ratio if track == "B" else None,
+            "passes": intervals[2] > 0 and (track != "B" or ratio <= 1.01),
+        }
+        check(stats, {key: row[key] for key in stats}, f"contrast {track}")
+        result[track] = stats
+    return result
+
+
+def behavioral_refinement(root: Path) -> Record:
     """Check the one-use records and replay paired statistics on CPU."""
     result = {}
     for name, compute in zip(
@@ -1589,10 +1761,15 @@ def behavioral_refinement(root: Path) -> dict:
     ):
         frozen, held, integrity = staged_records(root / path)
         result[path.name] = {"integrity": integrity, **evaluate(frozen, held)}
+    held, integrity = cross_family_records(root / CROSS_FAMILY)
+    result[CROSS_FAMILY.name] = {
+        "integrity": integrity,
+        "contrasts": cross_family_contrasts(held),
+    }
     return result
 
 
-def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> dict:
+def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     files = verify_files(root)
     optional = fidelity(root, require_fidelity)
     if verify:

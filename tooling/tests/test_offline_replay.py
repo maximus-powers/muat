@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -15,7 +16,7 @@ PROBES = Path("02_behavioral_fingerprinting/E_empirical_large_experiments")
 TOOL = Path("tooling/prescale_readiness")
 
 
-def test_weight_free_fixtures():
+def test_weight_free_fixtures() -> None:
     folder = ROOT / PROBES / "fixtures"
     assert (folder / "SHA256SUMS").is_file()
     with np.load(folder / "b1_responses_and_panel.npz", allow_pickle=False) as data:
@@ -27,7 +28,7 @@ def test_weight_free_fixtures():
         assert data["target_valid"].all(axis=1).sum() == 184
 
 
-def test_profile_scale_and_offset():
+def test_profile_scale_and_offset() -> None:
     from tooling.prescale_readiness.replay import profile
 
     y = np.array([[0, 1, 2], [2, 4, 6]], dtype=float)
@@ -41,7 +42,7 @@ def test_profile_scale_and_offset():
     assert flat["standardized_zscore_r2"] is flat["row_cosine"] is None
 
 
-def test_profile_mixed_and_constant_targets():
+def test_profile_mixed_and_constant_targets() -> None:
     from tooling.prescale_readiness.replay import profile
 
     y = np.array([[0, 2], [0, 2], [0, 1]])
@@ -60,7 +61,7 @@ def test_profile_mixed_and_constant_targets():
 
 
 @pytest.fixture
-def fidelity_tree(tmp_path):
+def fidelity_tree(tmp_path: Path) -> tuple[Path, dict[str, Any]]:
     manifest = Path(
         "04_weight_editing/C_controlled_small_experiments/"
         "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
@@ -83,7 +84,9 @@ def fidelity_tree(tmp_path):
         "CrossDomainProbeControl",
     ],
 )
-def test_replay_checks_each_fidelity_arm(tmp_path, fidelity_tree, name):
+def test_replay_checks_each_fidelity_arm(
+    tmp_path: Path, fidelity_tree: tuple[Path, dict[str, Any]], name: str
+) -> None:
     from tooling.prescale_readiness.replay import fidelity
 
     path, data = fidelity_tree
@@ -98,7 +101,9 @@ def test_replay_checks_each_fidelity_arm(tmp_path, fidelity_tree, name):
 @pytest.mark.parametrize(
     "change", ["missing", "wrong_domain", "renamed", "unbalanced", "missing_metric"]
 )
-def test_replay_checks_fidelity_design(tmp_path, fidelity_tree, change):
+def test_replay_checks_fidelity_design(
+    tmp_path: Path, fidelity_tree: tuple[Path, dict[str, Any]], change: str
+) -> None:
     from tooling.prescale_readiness.replay import fidelity
 
     path, data = fidelity_tree
@@ -126,7 +131,7 @@ def test_replay_checks_fidelity_design(tmp_path, fidelity_tree, change):
         fidelity(tmp_path, required=True)
 
 
-def test_replay_without_checkout_or_local_state(tmp_path):
+def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     # Copy only the study trees, their packages and the CLI. A fresh interpreter
     # cannot reuse a module imported by another study in this pytest session.
     for folder in (
@@ -175,7 +180,7 @@ def test_replay_without_checkout_or_local_state(tmp_path):
         TRANSFORMERS_OFFLINE="1",
     )
 
-    def invoke(*args):
+    def invoke(*args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [*cmd, *args],
             cwd=tmp_path,
@@ -212,7 +217,7 @@ def test_replay_without_checkout_or_local_state(tmp_path):
     assert corrupt.returncode and bank.name in corrupt.stderr
 
 
-def test_invalid_omission_flags_are_rejected():
+def test_invalid_omission_flags_are_rejected() -> None:
     from tooling.prescale_readiness.replay import edit_metrics
 
     with pytest.raises(ValueError, match="strict LOEO"):
@@ -221,7 +226,7 @@ def test_invalid_omission_flags_are_rejected():
         )
 
 
-def test_refinement_from_plain_records(tmp_path):
+def test_refinement_from_plain_records(tmp_path: Path) -> None:
     from tooling.prescale_readiness.replay import REFINEMENT, behavioral_refinement
 
     folder = REFINEMENT.parent
@@ -235,6 +240,16 @@ def test_refinement_from_plain_records(tmp_path):
     expected = json.loads((ROOT / TOOL / "offline_replay_summary.json").read_bytes())
     result = behavioral_refinement(tmp_path)
     assert result == expected["05_behavioral_refinement"]
+    synthesis = result["cross_family_llm_synthesis"]
+    assert synthesis["integrity"]["SHA256SUMS"]["entries"] == 22
+    assert synthesis["integrity"]["SHA256SUMS_STAGE2"]["entries"] == 10
+    contrasts = synthesis["contrasts"]
+    assert contrasts["A"]["mean"] == -4 / 192
+    assert contrasts["B"]["mean"] == 1 / 192
+    assert contrasts["B"]["collateral_ppl_ratio"] <= 1.01
+    assert contrasts["C"]["paired_95"][0] > 0
+    assert contrasts["C"]["family_adjusted"][0] < 0
+    assert not any(row["passes"] for row in contrasts.values())
     tree = result["planted_resolution_tree"]
     assert tree["interaction"] == pytest.approx(-0.00333390036)
     assert tree["swap_minus_intact"]["dual_state"] > 0.74
@@ -280,7 +295,7 @@ def test_refinement_from_plain_records(tmp_path):
 
 
 @pytest.mark.parametrize("matrix", [True, False])
-def test_replay_rejects_replaced_stage_files(tmp_path, matrix):
+def test_replay_rejects_replaced_stage_files(tmp_path: Path, matrix: bool) -> None:
     from tooling.prescale_readiness.replay import MATRIX, RECURRENT, staged_records
 
     path = MATRIX if matrix else RECURRENT
@@ -309,7 +324,7 @@ def test_replay_rejects_replaced_stage_files(tmp_path, matrix):
         file.write_bytes(original)
 
 
-def test_schedule_rejects_altered_pairs_and_selection():
+def test_schedule_rejects_altered_pairs_and_selection() -> None:
     from tooling.prescale_readiness.replay import (
         MATRIX,
         schedule_contrasts,
@@ -344,7 +359,7 @@ def test_schedule_rejects_altered_pairs_and_selection():
         "probe_sgd_steps/128",
     ],
 )
-def test_recurrent_rejects_altered_draws(arm):
+def test_recurrent_rejects_altered_draws(arm: str) -> None:
     from tooling.prescale_readiness.replay import (
         RECURRENT,
         recurrent_contrasts,
@@ -366,7 +381,7 @@ def test_recurrent_rejects_altered_draws(arm):
         "specialist_pareto_and_secant",
     ],
 )
-def test_refinement_rejects_rebound_receipts(tmp_path, study):
+def test_refinement_rejects_rebound_receipts(tmp_path: Path, study: str) -> None:
     from tooling.prescale_readiness.replay import REFINEMENT, digest, refinement_records
 
     folder = tmp_path / study
@@ -385,7 +400,7 @@ def test_refinement_rejects_rebound_receipts(tmp_path, study):
         refinement_records(folder)
 
 
-def test_refinement_rejects_inconsistent_observations():
+def test_refinement_rejects_inconsistent_observations() -> None:
     from tooling.prescale_readiness.replay import (
         REFINEMENT,
         planted_interaction,
@@ -408,3 +423,83 @@ def test_refinement_rejects_inconsistent_observations():
     held["A"]["73"]["rows"]["dual_k8"]["regret"][0] += 0.01
     with pytest.raises(ValueError, match="home regret"):
         specialist_contrasts(frozen, held)
+
+
+def test_cross_family_receipts(tmp_path: Path) -> None:
+    from tooling.prescale_readiness.replay import CROSS_FAMILY, cross_family_records
+
+    folder = tmp_path / CROSS_FAMILY.name
+    shutil.copytree(
+        ROOT / CROSS_FAMILY, folder, ignore=shutil.ignore_patterns(".*", "__pycache__")
+    )
+    for name in (
+        "SHA256SUMS",
+        "stage2_scorer/SHA256SUMS_STAGE2",
+        "stage2_scorer/evaluate_heldout.py",
+        "stage2_scorer/scorer_binding.json",
+        "results/dev_freeze_manifest.json",
+        "results/heldout_summary.json",
+        "results/heldout.md",
+        "benchmark.py",
+    ):
+        path = folder / name
+        original = path.read_bytes()
+        path.write_bytes(original + b" ")
+        with pytest.raises(ValueError, match="Mismatch"):
+            cross_family_records(folder)
+        path.write_bytes(original)
+    receipt = folder / "results/unseal_start_receipt.json"
+    start = json.loads(receipt.read_bytes())
+    for field in ("scorer_sha256", "binding_sha256", "manifest_sha256"):
+        receipt.write_text(json.dumps({**start, field: "0" * 64}))
+        with pytest.raises(ValueError, match="start receipt"):
+            cross_family_records(folder)
+
+
+@pytest.mark.parametrize("track", ["A", "B", "C"])
+def test_cross_family_rejects_changed_pairs_and_intervals(track: str) -> None:
+    from tooling.prescale_readiness.replay import (
+        CROSS_FAMILY,
+        cross_family_contrasts,
+        cross_family_records,
+    )
+
+    held, _ = cross_family_records(ROOT / CROSS_FAMILY)
+    row = held["contrasts"][track]
+    for field in (
+        "left_per_item",
+        "right_per_item",
+        "diff_per_item",
+        "paired_95",
+        "family_adjusted",
+    ):
+        original = row[field][0]
+        row[field][0] += 0.01
+        with pytest.raises(ValueError, match=track):
+            cross_family_contrasts(held)
+        row[field][0] = original
+    row["passes"] = True
+    with pytest.raises(ValueError, match=track):
+        cross_family_contrasts(held)
+
+
+def test_cross_family_loss_order_and_anchor_gate() -> None:
+    from tooling.prescale_readiness.replay import (
+        CROSS_FAMILY,
+        cross_family_contrasts,
+        cross_family_records,
+    )
+
+    held, _ = cross_family_records(ROOT / CROSS_FAMILY)
+    receiver = held["receivers"]["small_combined_spectral_cyclic_backfitting"]["8"]
+    receiver["ppl_ratio"] = 1.02
+    with pytest.raises(ValueError, match="anchor gate"):
+        cross_family_contrasts(held)
+    held, _ = cross_family_records(ROOT / CROSS_FAMILY)
+    scale = held["scale_kl"]["large"]
+    scale["large"], scale["large_temperature"] = (
+        scale["large_temperature"],
+        scale["large"],
+    )
+    with pytest.raises(ValueError, match="C left mean"):
+        cross_family_contrasts(held)
