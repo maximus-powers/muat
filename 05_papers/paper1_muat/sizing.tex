@@ -23,12 +23,16 @@ On a unit ball the linear model \(x\mapsto\langle R(w),x\rangle\)
 has uniform error \(\|R(w)-Bu\|_2\). For a subject ellipsoid centered
 at zero, compose \(A,B\) with its linear parametrization.
 
-Fix a subspace \(V\) of the target space. Allow any continuous
-hypernetwork \(H:A(J)\to\R^r\) and any continuous output realization
-\(R:\R^r\to V\). The integer \(r\ge0\) counts real coordinates that
-can vary with the task. The output model gets no other task information.
-Write \(\Pi_V\) for orthogonal projection and extend singular value
-lists by zeros. Use Euclidean norms and their induced operator norms.
+Fix a subspace \(V\) of the target space and \(r\ge0\) real
+coordinates. Write \(\Pi_V\) for orthogonal projection and extend
+singular value lists by zeros. Use Euclidean norms and their induced
+operator norms.
+
+How well can we approximate \(Bu\) uniformly on the closed unit ball
+from \(Au\), with one continuous encoder \(H:A(J)\to\R^r\) and one
+continuous decoder \(R:\R^r\to V\)? The decoder sees only the code.
+Section~\ref{sec:joint} will use this formula when both see a
+changing subspace as well.
 
 \begin{theorem}[Exact sizing on a ball]\label{thm:size}
 Linear \(R,H\) attain the minimum uniform error
@@ -41,13 +45,16 @@ Linear \(R,H\) attain the minimum uniform error
  \right\}.}
 \end{equation}
 \end{theorem}
-The three terms bound a single optimum. They measure the costs of
-missing information, a restricted output span and a short code.
-The three infima in \eqref{eq:three} instead impose successive restrictions
-on the rule for a given output model.
+Write \(a,b,c\) for the three terms in order. When \(r\ge1\) the
+errors of \eqref{eq:three} satisfy
+\[
+ (\Eo,\inf_R\Er(R),\inf_R\Es(R))=(a,\max\{a,b\},\max\{a,b,c\}).
+\]
+Here we optimize the continuous \(R:\R^r\to V\) separately in each
+infimum. Only a continuous choice of code pays for its dimension.
 
-Even an arbitrary readout \(R\) with the same continuous code cannot
-lower the value. For a prescribed linear output map onto \(V\), take its
+Even an arbitrary readout \(R\) with a continuous code cannot
+lower the last value. For a prescribed linear output map onto \(V\), take its
 actual weight dimension \(r\ge\dim V\). The last term is then redundant
 and the same minimum holds.
 
@@ -100,6 +107,14 @@ Apply the construction again, with the actual readings \(A\) and
 the smaller span \(S\). Express the answer in a basis of \(S\),
 padding with zeros. These coordinates are the generated weights.
 \end{proof}
+
+For the first two entries, apply \(B\) to the known projection of
+\(u\) onto \((\ker A)^\perp\) to attain \(a\). For representation the
+first completion gives \(Mu\in V\) from \(Au\) at cost \(\max\{a,b\}\).
+Trace a polygonal path through a finite \(\delta\)-net of \(M(J)\)
+using one real coordinate. An unrestricted encoder can index a nearest
+point. Let \(\delta\downarrow0\). Both lower bounds still apply.
+At \(r=0\) the last two entries equal \(\|B\|_{\op}\) by symmetry.
 
 \paragraph{Counting measurements.}
 For error at most \(\varepsilon\ge0\), set

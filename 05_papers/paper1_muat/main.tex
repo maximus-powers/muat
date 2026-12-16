@@ -23,7 +23,7 @@
 \begin{abstract}\fontsize{9.5}{10.8}\selectfont
 Neural networks learn geometric representations of data. Can this relationship be reversed? Can the activations elicited by data of known structure organize neural networks into a shared weight space across architectures and modalities?
 
-In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. We investigate how much of a neural network can similarly be determined by its relationships with a finite set of shared probes. Together, these relationships form a behavioral fingerprint.
+In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. We investigate how much of a neural network can similarly be determined by its relationships with a finite set of shared probes. Together, these relationships form a behavioral fingerprint. We characterize when behavioral convergence forces the representational alignment envisioned by the Platonic Representation Hypothesis, and when that shared geometry in turn determines behavior.
 
 Classical universal approximation establishes when suitable weights exist for individual functions. We prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Surprisingly, under our assumptions, this universal capability is equivalent to the ability to continuously generate weights for arbitrary finite mixtures of behaviors to any accuracy.
 
@@ -33,11 +33,10 @@ These results establish a mathematical framework for determining, before trainin
 \end{abstract}
 \endgroup
 
-\section{When can one network generate another?}
-Fix the inputs and vary the subject model. Its responses form a behavioral
-fingerprint. What must it retain for one continuous rule to write executable
-weights? We judge a copy by its outputs throughout the input domain.
-Its weights may differ from the subject's.
+\section{Approximating an approximator}
+Fix the inputs and vary the network. From its responses, how accurately
+can we predict its behavior on all inputs? Can we construct a working
+network that approximates it just as well?
 
 \paragraph{Two readings.}
 For unit vectors \(u,x\) in the plane, take hidden activation \(h_u(x)=u\Tp x\) and output \(f_u(x)=h_u(x)^2\).
@@ -50,15 +49,16 @@ Probe at \(e_1\) and \(d=(e_1+e_2)/\sqrt2\). The two outputs
  \end{pmatrix},
  \qquad f_u(x)=x\Tp P x .
 \]
-One square \(x\mapsto(w\Tp x)^2\) works with \(w=\pm u\).
-Can we choose \(w(P)\) continuously?
+The readings \(s_u=(\alpha,\beta)\) preserve distances exactly.
+In fact \(\|f_u-f_v\|_\infty=\|s_u-s_v\|_2\), since
+\((uu\Tp-vv\Tp)^2=\|s_u-s_v\|_2^2 I\).
 
-Rotate \(u\) through half a turn. Both \(P\) and \(w(P)\) return to
-their starting values while \(u\) reverses. Thus \(w(P)\Tp u\) goes
-from a value to its negative and by continuity must pass through zero.
-There, at \(x=u\), the subject returns one
-and the output model zero. The best uniform error is one, attained by
-\(w=0\). See also Jenkinson Alvarez \cite[Prop.~27]{alvarez}.
+One square \((w\Tp x)^2\) suffices for each line. Can \(w\) vary continuously with \(P\)?
+Rotate \(u\) through half a turn. For any continuous \(w(P)\), the weight
+returns to its starting point while \(u\) reverses. Thus \(w(P)\Tp u\)
+vanishes somewhere. At \(x=u\) the target is one and the copy zero.
+The best uniform error is one, attained by \(w=0\)
+\cite[see also][Prop.~27]{alvarez}.
 
 \paragraph{Two repairs.}
 Add a second square and return \(H(P)=P\).
@@ -66,14 +66,14 @@ Since \(P\Tp P=P\), the two rows give \(\|Px\|_2^2=x\Tp Px\).
 Or keep one square and read the signed activations \(h_1=h_u(e_1)\)
 and \(h_2=h_u(d)\). Return \(u=(h_1,\sqrt2 h_2-h_1)\).
 
-Both fingerprints determine every output. Only one permits a continuous choice
-of weights for a single square.
+Both fingerprints determine every output. Only one permits a continuous
+choice of weights for a single square.
 
 \clearpage
-Classical universal approximation asks for weights for each continuous
-function on a compact domain \cite{cybenko,hornik}. Here the function
-itself varies with the fingerprint and request. Can one continuous
-hypernetwork write the weights before the evaluation input is known?
+Classical universal approximation gives weights for each continuous
+function on a compact domain~\cite{cybenko,hornik}. When the function
+varies with the fingerprint and request, can one continuous hypernetwork
+construct the weights before seeing the input \(x\)?
 
 \newcommand{\editexamples}{Proposition~\ref{prop:copy-edit}}
 \input{01_figure}
@@ -98,34 +98,35 @@ In the lower right, copying \(f_{u,v}\) needs both readings since changing
 either changes its probe output. The edit \(T_q(f_{u,v})=f_{q,v}\)
 supplies \(q\), so only \(v\) is needed.
 
-A reading can be dispensable for one request and essential for another.
-Page one goes further. Even when the request stays fixed and every output
-is known, the choice of what to measure can decide whether we can
-generate weights.
+The Platonic Representation Hypothesis~\cite{platonic} suggests that
+different networks can come to agree on the geometry of their inputs.
+On page one \(P\) gives the entire Gram matrix of the hidden responses
+to the basis vectors. This agreement lets us transfer a whole family
+of linear readouts (Section~\ref{sec:geometry}). It still hides the sign.
 
-When can we reason about the probes alone? Theorem~\ref{thm:muat} gives
-a test for the output family. Can its weights follow every convex blend
-of any finite list of behaviors, continuously in the proportions, to
-arbitrary accuracy? Fix the tolerance before choosing a panel or
-architecture. Section~\ref{sec:mixtures} explains the additional step
-from continuous rules to neural~hypernetworks.
+The edit in Figure~\ref{fig:lift} solves one task. What certifies an
+output family for every task? Theorem~\ref{thm:muat} tests whether
+the weights can follow mixtures as their proportions vary.
+One square can copy any finite set of lines. How fast must its
+weights move as we test more lines? Section~\ref{sec:mean} answers
+this and shows when a shared code makes large errors rarer.
 
 \clearpage
 \section{Three errors for one task}\label{sec:errors}
 
-A subject model \(\theta\) specifies its architecture and weights.
-Let the subjects form a nonempty compact metric space \(\Theta\).
-For example, take the disjoint union of finitely many compact weight
-sets, one for each architecture. A probe gives a continuous scalar
-reading \(s:\Theta\to\R\). For a finite panel \(P\) the
-\emph{behavioral fingerprint} is
+A subject \(\theta\) specifies an architecture and its weights.
+Let \(\Theta\) be a nonempty compact metric space of subjects, for
+instance a disjoint union of finitely many compact weight sets.
+A probe is a continuous reading \(s:\Theta\to\R\).
+A finite panel \(P\) gives the \emph{behavioral fingerprint}
 \[
  S_P(\theta)=(s(\theta))_{s\in P}.
 \]
 A common coordinate needs a common meaning. The same word might be
-spoken to one model and written to another, with both scored on the
-same label. This correspondence is supplied with the probes. It requires
-neither aligned neurons nor a common manifold of weights.
+spoken to one model and written to another, both scored on the same
+label. Can we learn the pairing itself from probes?
+Section~\ref{sec:calibration} measures what we lose when it remains
+uncertain. No common neuron ordering or weight manifold is required.
 
 Identify subjects with equal fingerprints. The quotient is the
 \emph{behavioral weight space} for \(P\). It is naturally homeomorphic
@@ -135,10 +136,9 @@ realized function. An inner product between two activation
 vectors survives a shared permutation of their units. A signed component
 can separate equivalent realizations, as on page one.
 
-A property of the subject can be read exactly from this space by an
-unconstrained readout if and only if it is constant on each class.
-If the property is continuous, the induced readout is continuous by
-the quotient topology.
+A property can be read off exactly if and only if it is constant on
+each class. If continuous, it descends continuously by the quotient
+topology.
 
 For such a question we can stop at the readout. To build a model we
 must go further. A task \(j\) specifies a subject, a request \(q\) and, when relevant,
@@ -178,16 +178,14 @@ Can the output model realize a common answer of the same quality?
 \emph{Selection.} Make one continuous choice of weights across readings.
 Do the choices that work separately fit together?
 
-Each restriction shrinks the set of rules, giving the inequalities.
-For the half-turn these three errors are \(0,0,1\) with one square
-and \(0,0,0\) with two. A continuous hypernetwork
-\cite{ha2017hypernetworks} is a candidate for the last infimum,
-whatever its training procedure.
+The half-turn gives \(0,0,1\) with one square and \(0,0,0\) with two.
+Every continuous hypernetwork \cite{ha2017hypernetworks} is a candidate
+for the last infimum, whatever its training procedure. An infimum need
+not be attained.
 
-An infimum need not be attained.
-If the old reading, including the request, is a continuous function of
-the new one, each error can only decrease. Precompose the old rule with
-that function. Extra readings can help even when the answer is known.
+If the old reading, including the request, is a continuous function
+of the new one, precomposition shows that no error increases. Even
+when the answer is known, extra readings can help us choose weights.
 
 \input{mixtures}
 \input{recovery}
@@ -199,7 +197,6 @@ that function. Extra readings can help even when the answer is known.
 \endgroup
 \input{orientation}
 \input{quadratic}
-\clearpage
 \input{averaging}
 \input{discussion}
 \clearpage

@@ -110,6 +110,11 @@ noiseless copying from the retained probe alone costs at least \(1/2\).
 Apply the two corresponding probes to either subject and ask for \(B_{q,v}\)
 on the matrix domain. A single rule \(((u,v),q)\mapsto(v,q,qv)\) works
 without an architecture label. The request fixes the output domain.
+For this profile the distance is
+\(\max_{q\in I}\|B_{q,v}-B_{q,v'}\|_\infty=2|v-v'|\).
+Rectification gives the upper bound \((1+q)|v-v'|\) at fixed \(q\),
+attained on the all-ones matrix with \(s=0\). A whole axis of the
+fingerprint disappears when we compare subjects by their edits.
 
 What if we ask instead for a copy of the matrix subject and allow its
 interaction coefficient to be \(uv\) or \(-uv\)? At \(u=v=1\) the same

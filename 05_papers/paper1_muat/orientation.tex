@@ -113,6 +113,9 @@ For \(m=2\) the two lines are orthogonal. Apply Theorem~\ref{thm:sign}.
 \end{proof}
 
 \paragraph{What the obstruction costs.}
+In the notation of Section~\ref{sec:mixtures}, Theorem~\ref{thm:sign}
+says that \(\mu^{[1]}(b)=\mu(b)\) for squares. A single rule on the edges
+already pays the full price.
 Even the worst list allows improvement over zero at every finite
 \(m\). With arbitrary weight choices at each reading the error is
 at most \(1/2\) for every list. Indeed, keep only the largest
@@ -168,3 +171,29 @@ using one continuous rule on the triangle,
 Representation adds \(1/2\) to the error and continuity adds a further
 \(1/4\). By \eqref{eq:local}, \(3/4\) is also the sharp worst penalty
 relative to free mixtures of these three behaviors.
+
+\paragraph{The same triangle in the coordinates of page one.}
+For \(u=(\cos\theta,\sin\theta)\) the two readings give
+\(z=(2\alpha-1)+i(2\beta-1)=e^{2i\theta}\). The quarter-turn endpoints map to
+\(1,-1\), the three lines to the cube roots of unity of
+Section~\ref{sec:mixtures}. The same coordinates put each blend at
+a point \(z\) of their triangle, with matrix on \(V\)
+\[
+ M(z)=\tfrac12
+ \begin{pmatrix}1+\operatorname{Re}z&\operatorname{Im}z\\
+                 \operatorname{Im}z&1-\operatorname{Re}z\end{pmatrix}.
+\]
+Identify \(w=(w_1,w_2)\) with \(w_1+iw_2\). The eigenvalues of
+\(M(z)-ww\Tp\) are \((1-|w|^2\pm|z-w^2|)/2\), so the uniform error is
+\[
+            \tfrac12\big|1-|w|^2\big|+\tfrac12|z-w^2|.
+\]
+On \(|z|=1/2\) the half-turn forces \(w^2\) to oppose \(z\) or vanish,
+giving at least \(3/4\). For weights outside \(V\) test their projections
+on \(V\).
+
+What costs the last quarter? Subtract \((1-|z|)I_V/2\) from \(M(z)\)
+and extend by zero off \(V\). This continuous matrix has eigenvalues
+\(0,|z|\) in the plane, hence is realizable by one square and incurs
+error at most \(1/2\). We can choose the behavior continuously at this
+cost. Choosing its weights continuously raises the optimum by a quarter.

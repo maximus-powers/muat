@@ -11,21 +11,23 @@ equality holds whenever, for each task \(j\) and each \(e>\Er\),
 the set \(\{w\in W:\|R(w)-T_j\|<e\}\) is convex.
 \end{prop}
 \begin{proof}
-Fix \(e>\Er\). For each \(y\) choose \(w_y\) giving error strictly
-below \(e\) throughout \(O^{-1}(y)\). It still works on a neighborhood
-of \(y\). Indeed the readings where it fails form the compact set
-\(O(\{j:\|R(w_y)-T_j\|\ge e\})\). Take a finite subcover of the good
-neighborhoods and a continuous partition of unity subordinate to it.
-Blend the corresponding weights with these coefficients. At \(Oj\)
-all active weights belong to the strict error set for \(j\), so their
-blend belongs to it by convexity. The resulting continuous choice has
-uniform error below \(e\) by compactness. Let \(e\) decrease to \(\Er\).
-For affine \(R\), the error sets are convex by the triangle inequality.
+Fix \(e>\Er\). Apply the open-cover construction in
+Theorem~\ref{thm:muat} to weights \(w_i\) good on neighborhoods of
+readings, using \(R(w_i)\) in place of \(M_b(p_i)\). At \(Oj\) all
+active weights lie in the strict error set for \(j\). Convexity puts
+their continuous blend \(\sum_i\lambda_i(Oj)w_i\) in that set too.
+Compactness gives uniform error below \(e\). Let \(e\) decrease to
+\(\Er\). For affine \(R\), convexity follows by the triangle inequality.
 \end{proof}
 
-This removes only the selection gap. The output model may still incur
-a representation cost. Even zero selection error need not give an exact
-continuous rule. For scalar weights and outputs take
+Without convexity we can still use \(\lambda_i(y)\) as probabilities
+on the finite list \(w_i\). Every draw of positive probability meets
+the tolerance. Conversely any such draw gives a pointwise choice.
+Thus the infimum of the worst loss over possible draws is \(\Er\)
+when only probabilities must vary continuously. Weights can jump.
+
+Even zero selection error need not give an exact continuous rule.
+For scalar weights and outputs take
 \[
  R(w)=(w-1)_+-(-w-1)_+,\qquad
  H_\delta(t)=t+\operatorname{clip}(t/\delta,-1,1),\quad\delta>0.
@@ -37,8 +39,86 @@ blend. Yet on \([-1,1]\) the unique preimages of negative and positive
 \(t\) tend to \(-1\) and \(1\) respectively at zero. No continuous rule
 is exact there.
 
-\pagebreak
-\subsection{Finite probes for a compact family}
+\paragraph{What if the original network is still available?}
+A residual edit acts on the base weights \(\theta_j\). The same
+update \(w\) can yield different outputs \(R(\theta_j+w)\) on tasks
+with identical readings. Keep \(J,O,Y,T\) of Section~\ref{sec:errors}
+and let \(G:J\times W\to\BB\) be jointly continuous on tasks and
+updates, with \(W\) a nonempty metric space. Write \(e,c\) for the infima of
+\(\sup_j\|G(j,H(Oj))-T_j\|\) over arbitrary and continuous rules
+\(H:Y\to W\), respectively. The editor observes only \(Oj\).
+
+\resultparagraph{cl:connect}{When the local choices fit together.}
+For \(a>e\) take the updates that work on the whole fiber,
+\[
+ F_a(y)=\{w\in W:\max_{Oj=y}\|G(j,w)-T_j\|<a\}.
+\]
+Suppose \(\dim Y\le d\). Then \(c=e\) if each \(F_a(y)\) is
+\((d-1)\)-connected for all \(a>e\). This means it is nonempty
+and every continuous map of a sphere of dimension \(0,\ldots,d-1\)
+into it extends over the ball. For a curve it suffices that any two
+feasible updates can be joined within the set.
+
+Indeed, any compact subset of \(F_a(y)\) stays feasible nearby.
+The tasks violating the bound at some update in that subset form
+a compact set, as do their readings. Thus \(F_a\) is lower locally
+constant. Apply Gutev's selection theorem \cite[Thm.~3.1]{gutev} to
+\(d+1\) copies of \(F_a\). The stated extension conditions give
+a continuous selection, hence \(c\le a\). Let \(a\downarrow e\).
+This is a sufficient test. Disconnected choices may still allow
+one continuous rule.
+
+\paragraph{How much can continuity cost?}
+We can also compare averaging updates with averaging outputs
+\cite[compare][Sec.~4]{soups}.
+
+\begin{lemma}[Retained weights]\label{lem:residual}
+Let \(W\) be convex in a Euclidean ball of radius \(t\).
+If \(G(j,\cdot)\) is differentiable on a neighborhood of the ball
+with \(M\)-Lipschitz derivative there, uniformly in \(j\), then
+\(c-e\le Mt^2/2\). If we know only that each \(G(j,\cdot)\) is
+\(A\)-Lipschitz on \(W\), then \(c-e\le At\). Both bounds are sharp.
+\end{lemma}
+\begin{proof}
+For \(a>e\) blend locally feasible updates \(w_i\) as in
+Proposition~\ref{prop:affine}. At \(y=Oj\) put
+\(\bar w=\sum_i\lambda_i(y)w_i\). The blend of their outputs
+lies within \(a\) of \(T_j\). Taylor expansion at \(\bar w\)
+cancels the linear terms, leaving
+\[
+ \left\|G(j,\bar w)-\sum_i\lambda_i(y)G(j,w_i)\right\|
+ \le \tfrac M2\sum_i\lambda_i(y)\|w_i-\bar w\|_2^2
+ \le \tfrac M2t^2 .
+\]
+The variance is no greater than the mean squared distance to
+the ball center. With only the Lipschitz assumption, the same
+discrepancy is at most \(A\sum_i\lambda_i(y)\|w_i-\bar w\|_2\le At\)
+by Cauchy--Schwarz. Let \(a\) decrease to \(e\).
+
+Observe the scalar base \(b\in[-t,t]\), allow \(|w|\le t\), and
+approximate \(M(|b|+t)^2/2\) by \(M(b+w)^2/2\).
+Choosing \(w=\pm t\) outwards gives \(e=0\). For any continuous
+update, \(b+w(b)\) vanishes somewhere, forcing error at least
+\(Mt^2/2\). The same crossing for \(A|b+w|\) against \(A(|b|+t)\)
+gives the second equality using two ReLU units.
+\end{proof}
+
+\paragraph{Through a deep network.}
+For each task and input let \(z_i=f_i(z_{i-1},w)\) with \(z_0\)
+independent of \(w\). On the relevant Euclidean product domains let
+\(K_i,H_i\) bound the norm and Lipschitz constant of the derivative
+of \(f_i\), uniformly in task and input. Starting from \(a_0=M_0=0\),
+derivative and derivative Lipschitz bounds for \(z_i\) are
+\[
+ a_i=K_i\sqrt{1+a_{i-1}^2},\qquad
+ M_i=K_iM_{i-1}+H_i(1+a_{i-1}^2).
+\]
+The inner map \(w\mapsto(z_{i-1}(w),w)\) has derivative norm at most
+\(\sqrt{1+a_{i-1}^2}\). Apply the chain rule and subtract two products
+\cite[compare][Lem.~4.3]{roulet}. Apply the Taylor bound at each
+input before taking the supremum. These constants can grow with depth.
+
+\subsection{Finite probes and shared geometry}\label{sec:geometry}
 
 A library of probes might distinguish every pair of subjects.
 Can one finite panel do enough for the whole family? Fix the tolerance
@@ -71,27 +151,274 @@ the pair. A finite subcover supplies \(P\). Now use
 \eqref{eq:fiber} and Theorem~\ref{thm:muat}.
 \end{proof}
 
-Compactness does two different jobs. For each \(e\) above the bound
-it gives a finite panel that separates pairs with the same request and
-target gap at least \(2e\). In Theorem~\ref{thm:muat} it gives a finite
-list of answers that work locally. One choice tells us what to measure,
-the other what to blend.
+This answers the question under Figure~\ref{fig:lift}. We can lose
+distinctions that leave the answer unchanged. Compactness enters twice.
+Here it gives finitely many probes separating the pairs that matter.
+In Theorem~\ref{thm:muat} it gives finitely many answers to blend.
 
-For a compact family of continuous subject models, point evaluations
-distinguish distinct functions. Fix a compact metric request space
-and a continuous transformation of function and request. At each positive
-tolerance, one finite panel suffices uniformly over subjects and requests. A dictionary of scalar features with
-dense linear span meets the mixture condition by concatenation with
-a generated linear head. For a prescribed panel the exact strict
-test is \(\|T_j-T_k\|_\infty<2\varepsilon\) whenever \(Oj=Ok\).
-Compactness turns these pointwise strict inequalities into a strict
-uniform bound. The coefficients then serve as final-layer weights,
-as in operator networks \cite{chen,lu,hyperdeeponet}.
+This applies across architectures on the disjoint union of
+Section~\ref{sec:errors}. Point evaluations separate continuous functions.
+For any fixed continuous transformation on a compact family and request
+space, one panel per tolerance therefore suffices under the mixture test.
+A dictionary with dense linear span passes it using the coefficients as
+final weights \cite{chen,lu,hyperdeeponet}.
 
-\paragraph{Across architectures.}
-For the disjoint union in Section~\ref{sec:errors}, suppose each request
-gives the same target to subjects that agree on the entire probe library.
-Under Corollary~\ref{cor:panels}, one finite panel per positive tolerance
-then works simultaneously for all architectures and requests. If two subjects agree
-on the library but a request must separate them, half
-their target distance is a lower bound for every panel.
+\paragraph{Two geometries from one experiment.}
+Let \(a:\Theta\times K\to\R\) be continuous.
+Compare models by \(F(\theta)=a(\theta,\cdot)\). Reverse the roles and
+compare inputs by \(d(x,x')=\max_\theta |a(\theta,x)-a(\theta,x')|\).
+For each \(\delta>0\), uniform continuity gives a finite \(\delta\)-net
+\(P\) for \(d\). Then \(S_P\theta=(a(\theta,x))_{x\in P}\) satisfies
+\[
+ \|S_P\theta-S_P\phi\|_\infty
+ \le D_F(\theta,\phi)
+ \le \|S_P\theta-S_P\phi\|_\infty+2\delta .
+\]
+Moving a maximizing input to the panel changes each response by at most
+\(\delta\). By Section~\ref{sec:pairs}, every nonexpanding scalar question
+now has a readout of slope at most one and error at most \(\delta\).
+
+\paragraph{When does agreement in behavior force agreement in geometry?}
+The Platonic Representation Hypothesis \cite{platonic} suggests that
+trained representations can agree across architectures and modalities.
+We ask a conditional question. When does near agreement of two models'
+outputs force their geometry to agree, and conversely? We compare
+matched inputs \(x\in K\) even across different feature dimensions.
+For a continuous feature map \(h\) take its geometry to be the Gram kernel
+\[
+                 G_h(x,x')=\langle h(x),h(x')\rangle .
+\]
+This comparison ignores orthogonal changes of coordinates but counts
+rescaling. On a compact family, identification at equality gives
+stability. Why training would select such a family is a separate question.
+
+\begin{lemma}[Agreement of two profiles]\label{lem:profiles}
+Let \(F,G\) be continuous maps from the compact metric space \(\Theta\)
+into metric spaces. Denote the respective distances between profiles by
+\(D_F,D_G\). The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every sequence of pairs of subjects,
+\(D_F(\theta_j,\phi_j)\to0\) implies \(D_G(\theta_j,\phi_j)\to0\).
+\item Equal \(F\)-profiles imply equal \(G\)-profiles.
+\item \(G=\Phi\circ F\) for some continuous \(\Phi\) on \(F(\Theta)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Constant pairs give (ii) from (i). To pass from (ii) to (iii) put
+\[
+ \omega_{G\mid F}(t)=\max_{D_F(\theta,\phi)\le t}D_G(\theta,\phi).
+\]
+As \(t\downarrow0\), the maximum tends to \(\omega_{G\mid F}(0)\),
+since a subsequence of maximizing pairs converges to a pair with equal
+\(F\)-profiles. By (ii) this limit is zero. Thus
+\(\Phi(F(\theta))=G(\theta)\) is well defined and uniformly continuous.
+This also gives (i) from (iii) by compactness.
+\end{proof}
+
+This same quantity prices approximate agreement. For a finite vector
+\(F\) observed with additive errors in a closed norm ball of radius
+\(\eta\), the optimal uniform error in predicting the entries of a Gram kernel
+by an unrestricted continuous function is
+\(\omega_{G\mid F}(2\eta)/2\) in the uniform norm. Indeed two reading
+balls meet exactly when their centers are within \(2\eta\). Apply
+\eqref{eq:fiber} on \(K\times K\).
+
+Take \(F\) to be the output function. On \([-1,1]\) the hidden
+features \(x\) and \(|x|\) have identical squared outputs, yet their
+Gram kernels disagree at \((-1,1)\). To test the reverse implication,
+exchange \(F\) and \(G\). The same feature \(x\) with opposite output
+weights has one geometry and two behaviors. On page one both implications
+hold. The kernel \(x\Tp P x'\) and its diagonal \(x\Tp P x\) even
+give the same uniform distance between models, since differences
+of projectors are symmetric. The continuous one-square copy still fails.
+
+\paragraph{Which behaviors does a shared geometry preserve?}
+Allow the linear readout to vary. For a fixed encoder \(h\), let
+\[
+ \mathcal L_h=\{x\mapsto w\Tp h(x):\|w\|_2\le1\}.
+\]
+Can we transfer \emph{every} such readout to another encoder
+\(g\)? Compare also \cite{harvey2024} on linear decodability.
+
+\begin{lemma}[Transfer of linear readouts]\label{lem:transfer}
+Let \(h,g\) be continuous maps on \(K\) into possibly different
+finite-dimensional Euclidean spaces, with norms bounded by \(M\).
+Let \(D\) be the Hausdorff distance in uniform norm between
+\(\mathcal L_h\) and \(\mathcal L_g\), the worst error of matching a
+readout in either direction. Then
+\[
+                    D^2\le\|G_h-G_g\|_\infty\le 4MD.
+\]
+\end{lemma}
+\begin{proof}
+On a finite panel \(x_1,\ldots,x_m\), the score vectors form a compact
+convex set. Its largest score against coefficients \(a\) is
+\(s_h(a)=\|\sum_i a_i h(x_i)\|_2\). Write \(C=\|G_h-G_g\|_\infty\).
+For \(\|a\|_1\le1\), expanding both squares gives
+\[
+       (s_h(a)-s_g(a))^2\le|s_h(a)^2-s_g(a)^2|\le C .
+\]
+Thus each score vector for \(h\) lies within \(\sqrt C\) in maximum
+norm of the set for \(g\). Otherwise a hyperplane separating it from
+that set plus the closed \(\sqrt C\)-ball would give a violating \(a\)
+after normalization. For a fixed head on \(h\), the closed constraints
+on a matching head on \(g\) therefore have the finite intersection
+property in the compact unit ball. One head works on all of \(K\).
+Reverse the roles to obtain \(D^2\le C\).
+
+Conversely \(|s_h(a)-s_g(a)|\le D\) for every such \(a\).
+On two inputs take \(a_\pm=(1,\pm1)/2\).
+By polarization \(G_h(x,x')=s_h(a_+)^2-s_h(a_-)^2\).
+All four scores are at most \(M\), so subtracting the corresponding
+identity for \(g\) gives \(C\le4MD\).
+\end{proof}
+
+Thus for uniformly bounded features, convergence of Gram kernels
+is equivalent to transfer of all these readouts with vanishing error.
+For a \emph{fixed pair} of encoders, the new head can even vary
+continuously with the old one at any positive slack. Apply
+Proposition~\ref{prop:affine} with the old head observed and the new
+one constrained to the unit ball. This leaves open which head training selects.
+
+\paragraph{What if the head is fitted?}
+So far we could choose any matching head. Fit a linear head without
+bias to each encoder. Fix a single \(\lambda>0\) for all sample
+sizes. On a sample
+\(S=((x_i,y_i))_{i=1}^m\) in \(K\times[-1,1]\), minimize
+\[
+   m^{-1}\sum_{i=1}^m(w\Tp h(x_i)-y_i)^2+\lambda\|w\|_2^2,\qquad
+   \lambda>0.
+\]
+Write \(p_h(x\mid S)\) for the fitted prediction. How many examples
+do we need to test whether two encoders give close predictions?
+
+\begin{lemma}[One training example at a time]\label{lem:ridge}
+Under the assumptions of Lemma~\ref{lem:transfer}, put
+\(C=\|G_h-G_g\|_\infty\). Let \(B\) be the supremum of
+\(|p_h(x\mid S)-p_g(x\mid S)|\) over \(x\in K\) and all common
+samples of size \(m\ge1\). Let \(b\) use only samples \((s,1)\)
+of size one, with \(s\in K\). Then
+\[
+       \frac{\lambda C}{(\lambda+M^2)^2}
+       \le b\le B\le(\lambda^{-1}+M^2\lambda^{-2})C .
+\]
+\end{lemma}
+\begin{proof}
+A single example gives \(p_h(x\mid s)=G_h(x,s)/(G_h(s,s)+\lambda)\).
+Thus we can recover the kernel by measuring the fitted predictions,
+\[
+    (1-p_h(s\mid s))G_h(x,s)=\lambda p_h(x\mid s).
+\]
+Subtract the identity for \(g\). Since
+\(1-p_h(s\mid s)\ge\lambda/(M^2+\lambda)\) and
+\(|G_g(x,s)|\le M^2\), the first inequality follows.
+
+For the upper bound use kernel perturbation
+\cite[compare][Prop.~1]{cortes2010}. Set
+\(A_h=(G_h(x_i,x_j)/m)_{ij}\),
+\(z_h=(G_h(x,x_i)/\sqrt m)_i\) and \(t=(y_i/\sqrt m)_i\).
+The normal equations give \(p_h(x\mid S)=z_h\Tp(A_h+\lambda I)^{-1}t\).
+Here \(\|t\|_2\le1,\ \|z_h\|_2\le M^2\), and both
+\(\|z_h-z_g\|_2\) and \(\|A_h-A_g\|_{\op}\) are at most \(C\)
+by the entry bounds. Each inverse has norm at most \(1/\lambda\),
+so their difference has norm at most \(C/\lambda^2\) by the
+resolvent identity. Subtract the two predictions.
+\end{proof}
+
+With fixed positive regularization the one-example tests therefore
+settle convergence for all sample sizes. An unpenalized intercept
+would absorb each singleton label at zero weight. On two inputs
+with labels \(1,-1\), take scalar features \(1,-1\) for one encoder
+and \(0,0\) for the other. Both singleton tests with label one
+predict one everywhere. With both training examples the predictions
+differ by \(1/(1+\lambda)\) at each input.
+
+Minimum-norm interpolation
+can behave differently. On two inputs give \(h\) the values
+\((\delta e_1,e_1)\) and \(g\) the values \((\delta e_2,e_1)\),
+\(0<\delta\le1\). Fitting label \(\delta\) on the first point selects
+\(e_1\) and \(e_2\), respectively. Predictions at the second point
+are one and zero even as \(C=\delta\to0\).
+
+\phantomsection\label{sec:calibration}
+\resultparagraph{cl:pairing}{Which probes correspond?}
+We have assumed matched inputs.
+Can we index a speech model's responses by written words?
+The distance \(d\) measures the cost of uncertainty about the pairing.
+
+Let \(U,K\) be nonempty compact metric spaces of written and spoken
+probes. Allow every combination of a response \(f=a(\theta,\cdot)\)
+and a correspondence \(\psi\) from a nonempty compact family
+\(\Psi\subset C(U,K)\) in the uniform metric. We observe \(f\) exactly
+and finitely many continuous vector readings \(c_i(\psi)\) with arbitrary
+coordinate errors bounded by \(\eta\ge0\), as in \eqref{eq:check}.
+For any nonempty compact \(D\subseteq U\), the optimal uniform error
+in predicting \((f\circ\psi)|_D\) is
+\[
+ \boxed{\displaystyle
+ \Eo(D)=\tfrac12
+   \max_{\substack{\psi,\phi\in\Psi\\
+        \|c_i(\psi)-c_i(\phi)\|_\infty\le2\eta\ \text{for all }i}}
+     \max_{u\in D} d\bigl(\psi(u),\phi(u)\bigr).}
+\]
+Two maps admit common readings exactly when their error boxes meet.
+Maximizing the gap over the shared \(f\) gives \(d\). Joint evaluation
+is continuous on the compact task space, so \eqref{eq:fiber} applies.
+Under the mixture criterion weight generation has the same infimum.
+
+If we read \(f\) only on the finite \(\delta\)-net above, the error
+rises by at most \(\delta\). Two responses agreeing there differ by at
+most \(2\delta\) everywhere. This adds at most \(2\delta\) to the gap.
+
+A readout need not choose a map. With two scores in \([0,1]\) and an
+unknown swap, returning their mean costs at most \(1/2\). Committing
+to an order can cost one.
+
+\resultparagraph{cl:rotation}{How much of a rotation?}
+Balestriero and LeCun \cite[Thm.~1 and Prop.~2]{platonicjepa} give
+conditions for separately trained encoders to agree up to an orthogonal
+map. Inner products of matched embeddings already agree.
+Spanning pairs identify the whole map. How much of it must we
+identify to transfer a single score?
+
+Let \(U=K\) be the unit ball in \(\R^h\). Take \(\psi(x)=Ax\),
+\(f_v(z)=v\Tp z\), with \((A,v)\) ranging over \(\mathrm{O}(h)\times K\),
+including reflections. Observe \(f_v\) and the images of fixed anchors
+spanning \(L\), without noise. Write \(\Pi_L\) for orthogonal projection.
+For these observations the best worst-case error over all compatible
+alignments is
+\[
+ \underbrace{\|(I-\Pi_{AL})v\|_2}_{\text{unmatched part of the score}}
+ \ \cdot\
+ \underbrace{\max_{x\in D}\|(I-\Pi_L)x\|_2}_{\text{unmatched part of the input}} .
+\]
+\par
+Return \(v\Tp A\Pi_L x\), known from the anchors. Cauchy--Schwarz
+bounds the remainder by the product. If both factors are positive,
+take a maximizing \(x\). Extend \(A|_L\) by any linear isometry from
+\(L^\perp\) onto \((AL)^\perp\). Sending the unmatched part of \(x\)
+parallel or antiparallel to that of \(v\) gives two compatible scores
+differing by twice the product.
+
+Thus the score transfers exactly if either part vanishes. Maximizing
+over observations leaves \(\Eo(D)=\max_{x\in D}\|(I-\Pi_L)x\|_2\).
+On the full ball even one missing direction costs one. For
+\(D=B(U)\) with \(B:\R^h\to\R^h\) a linear contraction, the optimum over
+\(m<h\) fixed anchors is \(\sigma_{m+1}(B)\), as in Theorem~\ref{thm:size}.
+Span the first \(m\) left singular directions. Conversely,
+\(\Pi_L B\) kills a unit vector in the span of the first \(m+1\) right
+singular vectors. For \(m\ge h\), spanning anchors give zero error.
+
+\resultparagraph{cl:labels}{Which labels need names?}
+Let both probe sets have \(p\) labels, with all permutations \(\psi\)
+and all scores \(f\in[0,1]^p\) possible. For a simple model of paired anchors
+\cite{anchors}, mark the written labels with bits \(s\in\{0,1\}^p\).
+We read \(s\circ\psi^{-1}\) with error at most \(\eta<1/2\) per bit.
+Reading \(k\) specified scores exactly, \(1\le k\le p\), takes
+\(\lceil\log_2\min\{p,k+1\}\rceil\) freely chosen binary anchors.
+Rounding recovers the bits. Each requested label needs a unique
+string. Two labels with identical strings could swap scores zero and
+one unseen. All unrequested labels can share a string, giving the
+count by binary separation \cite{separation}.
+For three labels, \((1,0,0)\) locates the first score while the other
+two remain interchangeable. At \(\eta=1/2\) every bit can read \(1/2\).

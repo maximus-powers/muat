@@ -1,5 +1,30 @@
 \section{Relation to earlier work and scope}\label{sec:literature}
 
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Classical ingredient & What we calculate\\
+\midrule
+Convex interpolation and directed comparison &
+A test for the output family and the worst excess for each list
+(Theorem~\ref{thm:muat})\\\addlinespace
+Information radius and interval insertion &
+The extra cost of constructing weights on one task
+(Lemma~\ref{lem:task})\\\addlinespace
+Smoothness and parameter averaging &
+Sharp bounds on the cost of continuity when the base model is
+retained (Lemma~\ref{lem:residual})\\\addlinespace
+Spectral completion and equivariant zeros &
+The coordinate count for moving subspaces, even with joint
+nonlinear codes (Proposition~\ref{prop:blocks})\\\addlinespace
+Polar stability and spherical caps &
+The mean distortion exponent under a sensitivity limit
+(Theorem~\ref{thm:joint})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \paragraph{What does the learner see?}
 Weight-space learning can act on parameter tensors while respecting
 hidden-unit permutations \cite{navon2023dwsnet,zhou2023nfn}.
@@ -9,6 +34,15 @@ A property recoverable from a representation and the effect of changing
 that representation are different targets \cite{belinkovprobing,geigerintervention}.
 Section~\ref{sec:pairs} asks for the response to one specified intervention.
 It makes no claim to identify a unique mechanism.
+
+\paragraph{What does a representation lose?}
+Comparing observations by their consequences for decisions is classical
+\cite{blackwellExperiments,torgersenDef}. Van Rooyen
+and Williamson \cite[Thm.~7]{features2015} relate expected reconstruction
+error to excess risk for decisions whose regret is controlled by a
+distance. Proposition~\ref{prop:replace} compares uniform errors under
+a behavioral distance. Its sharp guarantee depends on whether we must
+return a prediction, a set of weights, or weights varying continuously.
 
 \paragraph{Identification and weight generation.}
 For jointly real analytic \(f:\R^d\times\R^p\to\R^k\) on the whole
@@ -75,7 +109,9 @@ encoders. Theorem~\ref{thm:sign} fixes a nonlinear output map instead.
 \paragraph{Which information reaches the decoder?}
 Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one width
 law for transmitting \(Px\) through a continuous code when the decoder
-retains \(P\). To obtain the noiseless lower bound in
+retains \(P\), for rank one. Proposition~\ref{prop:common} uses the
+frame theorem of Chan et al.~\cite{framespheres} to treat every
+rank and all linear readouts. To obtain the noiseless lower bound in
 Theorem~\ref{thm:three}, encode \(H(P)x\) and decode \(H(P)\Tp z\).
 The worst Euclidean error on the unit ball is
 \(\|H(P)\Tp H(P)-P\|_{\op}=\ell_H(P)\) by symmetry. For the scalar
@@ -89,25 +125,24 @@ An editor such as ROME \cite{meng2022rome} modifies an available model.
 Our standalone generator must supply all the weights that the output
 model will use.
 
-\enlargethispage{\maxdepth}
 \paragraph{Verification.}
-The Lean formalizations \cite{lean,mathlib} cover the mixture
-criteria with slack, the fixed-slope optimum, affine selection,
-Theorem~\ref{thm:three} using Borsuk--Ulam \cite{hamsandwich}, and the
-local estimate on spherical sections. For Theorem~\ref{thm:readings} the Lean~4.28
-supplement \texttt{ScalarWidth.lean} checks the obstruction with continuity
-on attainable readings and the exact threshold for \(1\le m\le n\)
-via a separate construction. \texttt{SmoothWidth.lean} checks continuity
-and exactness of the division-free formula with rows permuted.
-\texttt{Comparison.lean} verifies the comparison in Section~\ref{sec:extra}.
-\texttt{NoiseWidth.lean} checks the noisy activation threshold in singular
-coordinates. The singular value decomposition and intervention error
-calculation are analytic steps, as are smoothness, the uncertain gain
-extension of Theorem~\ref{thm:readings}, projection updates, integration,
-sizing, signs, the finite half-turn, the minimax copy and edit table and
-the joint panel.
+See \href{https://github.com/maximus-powers/muat}{\texttt{github.com/maximus-powers/muat}}
+for proofs and build instructions.
+The Lean formalizations \cite{lean,mathlib} cover the mixture criteria
+with slack, the fixed-slope optimum, affine selection,
+Theorem~\ref{thm:three} via Borsuk--Ulam \cite{hamsandwich}, and the
+local estimate on spherical sections. The supplements check the
+threshold of Theorem~\ref{thm:readings} for \(1\le m\le n\), continuity
+and exactness of the division-free construction, the noisy threshold
+in singular coordinates, comparison of fingerprints when the coarser
+one determines the answer, and the two weight bounds of
+Proposition~\ref{prop:replace} with their equality case.
+The remaining arguments, including the results on geometry,
+updates, ReLU width, finite testing and joint codes, are proved here
+analytically.
 
-\AtNextBibliography{\addtolength{\itemsep}{0pt minus .5pt}}
+\renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
+\AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
 \section{Before training}\label{sec:before}
 Fix the subjects, requests, loss and tolerance \(\varepsilon\).
 Include protected behavior in the edit target. A standalone model
@@ -116,13 +151,43 @@ may retain the base and evaluate \(R(\theta+\Delta(S(\theta),q))\).
 A zero residual copies the base without probes. Equal readings can now
 give different outputs. A collision alone no longer settles the question.
 
-If the goal is to read a property, we can stop at the first question.
-For a continuous scalar property, \eqref{eq:fiber} gives the exact error.
-For weight generation, Theorem~\ref{thm:muat} tells us which output
-families have \(\sel=\Eo\) on every compact problem. With a prescribed
-output model, check all three questions.
+The two rays in Section~\ref{sec:edit} show how the required probe can
+even reverse. To return \(F_{q,v}\) from scratch, keep \(v\) and drop
+\(u\). If the base supplies \(F_{u,v}\) and we may add a correction
+to its output, then on the two rays
+\[
+        F_{q,v}-F_{u,v}=F_{q,0}-F_{u,0}.
+\]
+Now keep \(u\) and drop \(v\). Evaluating the correction at \(e_1\)
+gives \(q-u\). This argument concerns addition of outputs.
 
-The table applies to the standalone model.
+For direct updates in a convex ball of radius \(t\) and a model with
+\(M\)-Lipschitz derivative in the update, Lemma~\ref{lem:residual}
+bounds the extra cost of continuity by \(Mt^2/2\).
+Consider a retained linear base \(B\) and target
+\((B+tP)x\), \(t>0\), with only the rank-one projector \(P\) observed.
+Issuing two factors for \((B+UV)x\) cancels \(B\) in the error.
+At inner width \(1\le r<n\), the pointwise error is zero and the
+continuous error is \(t\) over all \(P\), by scaling the unit-gain
+case of Corollary~\ref{cor:adapter}. The direct update \(tP\) is
+continuous.
+
+For a standalone model, what can we decide before training?
+
+\emph{Fix the output family.} Following every finite convex blend to
+arbitrary accuracy with weights continuous in the proportions is
+equivalent to matching the observation error on every compact task
+(Theorem~\ref{thm:muat}). For one task use the distance to optimal
+predictions under coordinate maximum loss (Lemma~\ref{lem:task}) or
+test the weights directly (Theorem~\ref{thm:order}).
+
+\emph{Fix the fingerprint.} The cost of copying the profile in its
+original family is the sharp worst increase over nonexpanding requests
+and output models (Proposition~\ref{prop:replace}).
+
+For a scalar property the first row below suffices. A collision gives
+a lower bound in every norm. The exact half-gap formula
+\eqref{eq:fiber} uses coordinate maximum loss.
 
 \begin{center}
 \small
@@ -143,9 +208,41 @@ or request (Proposition~\ref{prop:recovery}).\\\addlinespace[4pt]
 \end{tabularx}
 \end{center}
 
+\paragraph{A decision before training.}
+Require uniform Euclidean error at most \(0.15\) for \(\alpha Px\)
+on the unit ball in dimension eight. One continuous rule must return
+\(U,V\) with \(\|UV\|_{\op}\le0.9\). We see \(P=uu\Tp\) separately,
+even at \(\alpha=0\), and a gain reading with \(|t-\alpha|\le0.1\).
+We may choose four extra continuous scalar readings of \(u\),
+including signed internal activations. Functions of \(P\) save no rows.
+
+At width four the best uniform error is one. Raising the width to five
+or designing five readings at width four brings it to \(0.1\)
+(Theorem~\ref{thm:readings} and the gain extension of
+Corollary~\ref{cor:adapter}). We can also return the full matrix or switch discontinuously
+between two width-four rules (Section~\ref{sec:mean}), scaling each
+factor by the square root of the clipped gain.
+
+\paragraph{One code or many?}
+Consider \(b\) independent uniform rank-two projectors in dimension
+eight. Preserve their joint action on a unit-ball input for any later
+unit-ball linear query. The decoder knows the projectors.
+Uniform error below one requires \(8b\) real coordinates, even for a
+joint continuous code. At \(3b\) coordinates, average the worst
+error over the projectors and bound the sensitivity of the answers
+to them by \(L\). Separate three-coordinate codes have decay exponent
+two. A joint code has exponent \(b+1\). In particular
+\(-\log D_{3b}(L)/(b\log L)\to1\) as \(b,L\to\infty\)
+(Theorem~\ref{thm:joint} and Claim~\ref{cl:pool}).
+
 \paragraph{Impossible.}
-A lower bound above tolerance rules out the guarantee. Passing a
-finite sample gives no converse.
+A lower bound above tolerance rules out a uniform guarantee.
+For one square in dimension three with exact \(P\) and unit gain
+and cap, the best continuous rule has uniform error one.
+On the same task the optimal mean error at slope \(L\) under uniform
+directions decays as \(1/L\) (Theorem~\ref{thm:mean}).
+Every finite set of lines admits an exact copy. Fix the sensitivity
+first and a finite test can force failure (Theorem~\ref{thm:order}).
 
 \paragraph{Achievable.}
 A construction within tolerance proves feasibility for its class.
@@ -156,12 +253,13 @@ circuit. Feasibility alone says nothing about training or generalization.
 If the bounds straddle the tolerance, the question remains open.
 At equality with the infimum, we still need a proof of attainment.
 
-Return to the two inputs on page one. Their outputs determine every
-ordinary response. A second square lets us copy the subject, but adds
-no information about the missing sign. One signed reading at \(e_1\)
-settles the intervention question and still leaves a continuous
-one-square copy out of reach. Reading the signed activations at both
-inputs solves both problems.
+Return to the two inputs on page one. Their outputs recover \(P\),
+every ordinary response and the Gram geometry of the hidden activation.
+That agreement still hides the sign needed for the intervention.
+One signed reading at \(e_1\) settles the intervention without
+saving a row. A second square restores continuous copying without
+revealing the sign. Reading the signed activations at both inputs
+solves both problems.
 
 The first question is what the fingerprint must distinguish. The second
 is what a continuous choice of weights must remember.
