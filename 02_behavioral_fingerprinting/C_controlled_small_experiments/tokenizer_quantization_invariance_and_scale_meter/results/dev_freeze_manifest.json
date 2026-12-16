@@ -1,0 +1,51 @@
+{
+  "files": {
+    "README.md": "1ddc24d5c270a80cea27b125b12e5e239d82da8c63de2a9b0c5715f2042c973d",
+    "checkpoints.json": "0f7ca6acef0af157ca4e26c88e9a9b65475af3912e7490664c2c25240e022e77",
+    "freeze.py": "0debecf882e94dae2777501fb2df7155ca2cdf13f42b42dd51a50ba737bb0e0a",
+    "healing.py": "6b5ddbb3e733f34e9792f2e11923f7afdb49ae973cd6615b65fd7408007db4b8",
+    "ladder.py": "7571f07543e1833dbc5a886ba292ae65216bb07498b3fde385f7b558ef108ba6",
+    "measure.py": "159e47e677ec7276041f1e0b14b4884841eb14b25ab97308594683b6bbddd449",
+    "mypy.ini": "db706e690e7513cae7354309bf81b5fbf300e003027177e00c1d9c08b41b85ab",
+    "probes.py": "9459503abf5edf6639ceb1d520abff50e64c13b4633db32fa52508c2cb4dea2e",
+    "results/calibration.json": "3d515a430d10b3b432e2fc619c92955fad3c2e7973ab3faff223ca4cb36ef817",
+    "results/durability.json": "3d532c20242161d4277f493af244823ec6981b255ad3212a63475f833a36ea39",
+    "results/pilot.json": "0fac7682c0a46bb8ae8f26632fec02ef02793ab8d548e939bebd3bad99f27bdd",
+    "results/snapshots.json": "a6ed1ebb13f1fdff30c271ec0c2e4dccae67fad3b99c8f1b4a514b710bdb77b7",
+    "results/validation_paired_vectors.json": "a3f71b5479a0380c259820d0b5d60d338614b13e5b6b0ba5619ade01039699e8",
+    "results/validation_report.md": "a9f5b56ed68d05d2b7582db63107fd9950ab815d278cfa08f6c24c59380a8a63",
+    "results/validation_summary.json": "09a2b632584444d485debe59bd6dd782001b6416986cbbc6849068a29b863ffc",
+    "runtime.py": "c499a303dcd3ff01c28b8cf2e33de74a24dfb58205f9e70fbbf84ce920d73923",
+    "score_frozen.py": "a45df5ac196fd671c0a5d17adb5cefb081c25824d140022cc99dab128eddff02",
+    "snapshots.py": "39ebf43c9a649baaf3b283259f9fd410060cb89223bce6f679a1fc784cc51219",
+    "stage2_scorer/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stage2_scorer/durability.py": "d53edef9bfafe72513c99d98aea936adbfe4091b9fc093ae3788c2594e8150a0",
+    "stage2_scorer/evaluate_heldout.py": "ced50e27b0748d9cfac105bf66f42362e86a8f0484ed8d881980a04b17d0b325",
+    "statistics_panel.py": "7c224a4ad9d51bc178304c65190be05ef75ac50f7d691e957a1653abf9a71999",
+    "test_study.py": "9958d1805f43515dc740bf0301b0db810354a344e4b1481ce1106ffa595189a3",
+    "validate.py": "e224a2e6fa80eb48023b7438e810fcdef9ef23bcb7e5d05b6a7bc0761f89f480"
+  },
+  "fit": 120,
+  "heldout": 0,
+  "packages": {
+    "behavioral_algebra": "c33748a1376cbf40386a9e7f14c2edb2465a034b4918022aa6e10d9845f3648a",
+    "behavioral_fingerprinting": "d8a2f2a936ce4ae66ef0e929383c7c4cb1009954d67987248e42b7726b57227e",
+    "weight_decoding": "f361bed269058900b2b27dc7a0a0ed41b3fb4be79159549faa3ca222fa2320a4",
+    "weight_editing": "12ebca856f155cd3717caba5a358b8b9335a0ad09261d5e8fc985f4bd544976f"
+  },
+  "runtime": {
+    "gpu": "L40S",
+    "modal": "1.7.0",
+    "python": "3.12",
+    "torch": "2.8.0",
+    "transformers": "4.57.6"
+  },
+  "thresholds": {
+    "gauge_max": 0,
+    "r2_log2_min": 0.8,
+    "recall_min": 1,
+    "relative_distance_strict_max": 0.05,
+    "seconds_max": 3
+  },
+  "validation": 40
+}
