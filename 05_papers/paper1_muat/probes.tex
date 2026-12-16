@@ -113,3 +113,58 @@ takes \(O(P+M+A\log(1+L))\) space. With \(a=\lfloor L/2\rfloor\),
 the replay count satisfies \(T(L)=a+T(a)+T(L-a)\) for \(L>1\)
 and \(T(1)=O(1)\), hence \(O(L\log(1+L))\) block evaluations.
 The sizes \(P,A,M\) can themselves grow with the model.
+
+
+\clearpage
+\section{A collision on several moving subspaces}\label{sec:parity}
+
+For each block \(\R^{n_i}\) fix a subspace \(W_i\) of dimension
+\(s_i-1\), \(1\le s_i\le n_i\). Keep it fixed while one more line
+\(\ell_i\) varies through \(W_i^\perp\). Put
+\[
+    P_i=\Pi_{W_i\oplus\ell_i},\qquad P=\bigoplus_iP_i,\qquad
+    M=\{(P,x):Px=x,\ \|x\|_2=1\}.
+\]
+Write \(N=\sum_i n_i\), \(S=\sum_i s_i\). The product of the
+projective spaces of the \(\ell_i\) has dimension \(N-S\). Over
+it \(M\) is a unit sphere bundle with fiber \(S^{S-1}\). Thus \(M\)
+is a compact smooth \((N-1)\)-manifold without boundary, with free
+smooth involution \((P,x)\mapsto(P,-x)\).
+
+\begin{lemma}\label{lem:odd-zero}
+Every continuous \(f:M\to\R^{N-1}\) odd in \(x\) has a zero.
+\end{lemma}
+\begin{proof}
+We give the parity argument. For a piecewise linear version of the
+criterion see \cite[Thm.~2]{musin}. The claim is immediate for \(N=1\).
+Otherwise choose a unit vector \(v=(v_i)_i\) with
+\(\Pi_{W_i^\perp}v_i\ne0\) for every \(i\) and identify
+\(v^\perp\) with \(\R^{N-1}\).
+The map \(\Phi(P,x)=\Pi_{v^\perp}x\) has just one antipodal pair
+of zeros. Indeed \(x=\pm v\) forces
+\(\ell_i=\operatorname{span}(\Pi_{W_i^\perp}v_i)\). Near either
+zero the same formula with \(x_i\) determines \(P\) smoothly from
+\(x\). Hence \(x\) gives local coordinates on the sphere, where
+projection onto \(v^\perp\) has invertible differential at \(\pm v\).
+Both zeros are regular.
+
+Suppose \(f\) has no zero. Approximate it uniformly by a smooth map
+within half its minimum norm, for instance by polynomials in the
+ambient coordinates. Taking the odd part gives a smooth zero-free
+\(f_1\). For a real \((N-1)\)-by-\(N\) matrix \(C\), consider
+\[
+     H(t,P,x,C)=(1-t)\Phi(P,x)+t f_1(P,x)+t(1-t)Cx,
+          \qquad 0\le t\le1 .
+\]
+In the interior the derivative in \(C\) is onto since \(x\ne0\).
+The endpoint maps are already regular at zero. Thus \(H^{-1}(0)\)
+is a smooth manifold with boundary, and projection to the matrix
+parameter is a submersion on that boundary. By Sard's
+theorem~\cite{sard}, choose a regular value \(C\) of this projection.
+The corresponding zero set in \([0,1]\times M\) is a compact smooth
+one-manifold. Its boundary consists of the two zeros at \(t=0\).
+
+The free involution reversing \(x\) preserves this zero set and
+exchanges its endpoints. The quotient is a compact one-manifold with
+one boundary point, which is impossible.
+\end{proof}

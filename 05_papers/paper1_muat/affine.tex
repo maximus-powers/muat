@@ -39,6 +39,85 @@ blend. Yet on \([-1,1]\) the unique preimages of negative and positive
 \(t\) tend to \(-1\) and \(1\) respectively at zero. No continuous rule
 is exact there.
 
+\paragraph{What if the original network is still available?}
+A residual edit acts on the base weights \(\theta_j\). The same
+update \(w\) can yield different outputs \(R(\theta_j+w)\) on tasks
+with identical readings. Keep \(J,O,Y,T\) of Section~\ref{sec:errors}
+and let \(G:J\times W\to\BB\) be jointly continuous on tasks and
+updates, with \(W\) a nonempty metric space. Write \(e,c\) for the infima of
+\(\sup_j\|G(j,H(Oj))-T_j\|\) over arbitrary and continuous rules
+\(H:Y\to W\), respectively. The editor observes only \(Oj\).
+
+\resultparagraph{cl:connect}{When the local choices fit together.}
+For \(a>e\) take the updates that work on the whole fiber,
+\[
+ F_a(y)=\{w\in W:\max_{Oj=y}\|G(j,w)-T_j\|<a\}.
+\]
+Suppose \(\dim Y\le d\). Then \(c=e\) if each \(F_a(y)\) is
+\((d-1)\)-connected for all \(a>e\). This means it is nonempty
+and every continuous map of a sphere of dimension \(0,\ldots,d-1\)
+into it extends over the ball. For a curve it suffices that any two
+feasible updates can be joined within the set.
+
+Indeed, any compact subset of \(F_a(y)\) stays feasible nearby.
+The tasks violating the bound at some update in that subset form
+a compact set, as do their readings. Thus \(F_a\) is lower locally
+constant. Apply Gutev's selection theorem \cite[Thm.~3.1]{gutev} to
+\(d+1\) copies of \(F_a\). The stated extension conditions give
+a continuous selection, hence \(c\le a\). Let \(a\downarrow e\).
+This is a sufficient test. Disconnected choices may still allow
+one continuous rule.
+
+\paragraph{How much can continuity cost?}
+We can also compare averaging updates with averaging outputs
+\cite[compare][Sec.~4]{soups}.
+
+\begin{lemma}[Retained weights]\label{lem:residual}
+Let \(W\) be convex in a Euclidean ball of radius \(t\).
+If \(G(j,\cdot)\) is differentiable on a neighborhood of the ball
+with \(M\)-Lipschitz derivative there, uniformly in \(j\), then
+\(c-e\le Mt^2/2\). If we know only that each \(G(j,\cdot)\) is
+\(A\)-Lipschitz on \(W\), then \(c-e\le At\). Both bounds are sharp.
+\end{lemma}
+\begin{proof}
+For \(a>e\) blend locally feasible updates \(w_i\) as in
+Proposition~\ref{prop:affine}. At \(y=Oj\) put
+\(\bar w=\sum_i\lambda_i(y)w_i\). The blend of their outputs
+lies within \(a\) of \(T_j\). Taylor expansion at \(\bar w\)
+cancels the linear terms, leaving
+\[
+ \left\|G(j,\bar w)-\sum_i\lambda_i(y)G(j,w_i)\right\|
+ \le \tfrac M2\sum_i\lambda_i(y)\|w_i-\bar w\|_2^2
+ \le \tfrac M2t^2 .
+\]
+The variance is no greater than the mean squared distance to
+the ball center. With only the Lipschitz assumption, the same
+discrepancy is at most \(A\sum_i\lambda_i(y)\|w_i-\bar w\|_2\le At\)
+by Cauchy--Schwarz. Let \(a\) decrease to \(e\).
+
+Observe the scalar base \(b\in[-t,t]\), allow \(|w|\le t\), and
+approximate \(M(|b|+t)^2/2\) by \(M(b+w)^2/2\).
+Choosing \(w=\pm t\) outwards gives \(e=0\). For any continuous
+update, \(b+w(b)\) vanishes somewhere, forcing error at least
+\(Mt^2/2\). The same crossing for \(A|b+w|\) against \(A(|b|+t)\)
+gives the second equality using two ReLU units.
+\end{proof}
+
+\paragraph{Through a deep network.}
+For each task and input let \(z_i=f_i(z_{i-1},w)\) with \(z_0\)
+independent of \(w\). On the relevant Euclidean product domains let
+\(K_i,H_i\) bound the norm and Lipschitz constant of the derivative
+of \(f_i\), uniformly in task and input. Starting from \(a_0=M_0=0\),
+derivative and derivative Lipschitz bounds for \(z_i\) are
+\[
+ a_i=K_i\sqrt{1+a_{i-1}^2},\qquad
+ M_i=K_iM_{i-1}+H_i(1+a_{i-1}^2).
+\]
+The inner map \(w\mapsto(z_{i-1}(w),w)\) has derivative norm at most
+\(\sqrt{1+a_{i-1}^2}\). Apply the chain rule and subtract two products
+\cite[compare][Lem.~4.3]{roulet}. Apply the Taylor bound at each
+input before taking the supremum. These constants can grow with depth.
+
 \subsection{Finite probes and shared geometry}\label{sec:geometry}
 
 A library of probes might distinguish every pair of subjects.
@@ -100,15 +179,18 @@ Moving a maximizing input to the panel changes each response by at most
 now has a readout of slope at most one and error at most \(\delta\).
 
 \paragraph{When does agreement in behavior force agreement in geometry?}
-The Platonic Representation Hypothesis \cite{platonic} concerns a
-tendency of learned representations to align. We can ask what would
-force such agreement if behaviors converge. Compare models on matched
-inputs \(x\in K\), even when their hidden layers have different widths.
+The Platonic Representation Hypothesis \cite{platonic} suggests that
+trained representations can agree across architectures and modalities.
+We ask a conditional question. When does near agreement of two models'
+outputs force their geometry to agree, and conversely? We compare
+matched inputs \(x\in K\) even across different feature dimensions.
 For a continuous feature map \(h\) take its geometry to be the Gram kernel
 \[
                  G_h(x,x')=\langle h(x),h(x')\rangle .
 \]
-This comparison ignores orthogonal changes of coordinates.
+This comparison ignores orthogonal changes of coordinates but counts
+rescaling. On a compact family, identification at equality gives
+stability. Why training would select such a family is a separate question.
 
 \begin{lemma}[Agreement of two profiles]\label{lem:profiles}
 Let \(F,G\) be continuous maps from the compact metric space \(\Theta\)
@@ -200,7 +282,8 @@ one constrained to the unit ball. This leaves open which head training selects.
 
 \paragraph{What if the head is fitted?}
 So far we could choose any matching head. Fit a linear head without
-bias to each encoder by the same rule. On a sample
+bias to each encoder. Fix a single \(\lambda>0\) for all sample
+sizes. On a sample
 \(S=((x_i,y_i))_{i=1}^m\) in \(K\times[-1,1]\), minimize
 \[
    m^{-1}\sum_{i=1}^m(w\Tp h(x_i)-y_i)^2+\lambda\|w\|_2^2,\qquad
@@ -243,15 +326,23 @@ resolvent identity. Subtract the two predictions.
 \end{proof}
 
 With fixed positive regularization the one-example tests therefore
-settle convergence for all sample sizes. Minimum-norm interpolation
+settle convergence for all sample sizes. An unpenalized intercept
+would absorb each singleton label at zero weight. On two inputs
+with labels \(1,-1\), take scalar features \(1,-1\) for one encoder
+and \(0,0\) for the other. Both singleton tests with label one
+predict one everywhere. With both training examples the predictions
+differ by \(1/(1+\lambda)\) at each input.
+
+Minimum-norm interpolation
 can behave differently. On two inputs give \(h\) the values
 \((\delta e_1,e_1)\) and \(g\) the values \((\delta e_2,e_1)\),
 \(0<\delta\le1\). Fitting label \(\delta\) on the first point selects
 \(e_1\) and \(e_2\), respectively. Predictions at the second point
 are one and zero even as \(C=\delta\to0\).
 
-\paragraph{Which probes correspond?}
-We have assumed matched inputs.\phantomsection\label{sec:calibration}
+\phantomsection\label{sec:calibration}
+\resultparagraph{cl:pairing}{Which probes correspond?}
+We have assumed matched inputs.
 Can we index a speech model's responses by written words?
 The distance \(d\) measures the cost of uncertainty about the pairing.
 
@@ -283,7 +374,7 @@ A readout need not choose a map. With two scores in \([0,1]\) and an
 unknown swap, returning their mean costs at most \(1/2\). Committing
 to an order can cost one.
 
-\emph{How much of a rotation?}
+\resultparagraph{cl:rotation}{How much of a rotation?}
 Balestriero and LeCun \cite[Thm.~1 and Prop.~2]{platonicjepa} give
 conditions for separately trained encoders to agree up to an orthogonal
 map. Inner products of matched embeddings already agree.
@@ -318,7 +409,7 @@ Span the first \(m\) left singular directions. Conversely,
 \(\Pi_L B\) kills a unit vector in the span of the first \(m+1\) right
 singular vectors. For \(m\ge h\), spanning anchors give zero error.
 
-\emph{Which labels need names?}
+\resultparagraph{cl:labels}{Which labels need names?}
 Let both probe sets have \(p\) labels, with all permutations \(\psi\)
 and all scores \(f\in[0,1]^p\) possible. For a simple model of paired anchors
 \cite{anchors}, mark the written labels with bits \(s\in\{0,1\}^p\).

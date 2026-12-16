@@ -23,12 +23,16 @@ On a unit ball the linear model \(x\mapsto\langle R(w),x\rangle\)
 has uniform error \(\|R(w)-Bu\|_2\). For a subject ellipsoid centered
 at zero, compose \(A,B\) with its linear parametrization.
 
-Fix a subspace \(V\) of the target space. Allow any continuous
-hypernetwork \(H:A(J)\to\R^r\) and any continuous output realization
-\(R:\R^r\to V\). The integer \(r\ge0\) counts real coordinates that
-can vary with the task. The output model gets no other task information.
-Write \(\Pi_V\) for orthogonal projection and extend singular value
-lists by zeros. Use Euclidean norms and their induced operator norms.
+Fix a subspace \(V\) of the target space and \(r\ge0\) real
+coordinates. Write \(\Pi_V\) for orthogonal projection and extend
+singular value lists by zeros. Use Euclidean norms and their induced
+operator norms.
+
+How well can we approximate \(Bu\) uniformly on the closed unit ball
+from \(Au\), with one continuous encoder \(H:A(J)\to\R^r\) and one
+continuous decoder \(R:\R^r\to V\)? The decoder sees only the code.
+Section~\ref{sec:joint} will use this formula when both see a
+changing subspace as well.
 
 \begin{theorem}[Exact sizing on a ball]\label{thm:size}
 Linear \(R,H\) attain the minimum uniform error

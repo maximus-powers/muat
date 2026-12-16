@@ -14,19 +14,18 @@ compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
  \boxed{\displaystyle
        \sup_{y\in Y,\,x\in K}\big|F(y,x)-R(H(y))(x)\big|<\varepsilon .}
 \]
-For each \(F,\varepsilon\), one model \(R\) and one rule \(H\) must
-serve all \(y,x\). By Theorem~\ref{thm:muat}, it suffices to test the
-families obtained by varying the proportions in a finite convex blend.
-Passing this test even lets us approach the best prediction error when
-the readings leave the target ambiguous.
+One model and one rule must serve all \(y,x\). Theorem~\ref{thm:muat}
+reduces this guarantee to following finite mixtures. With slack,
+a good answer stays valid nearby. Compactness leaves finitely many
+answers. We average their \emph{behaviors} where neighborhoods overlap.
+Can the weights follow as the proportions change?
 
-Why do averages suffice? With a little slack, a good answer stays valid
-nearby. Compactness leaves finitely many such answers. We average their
-\emph{behaviors} where their neighborhoods overlap. The proportions can
-vary nonlinearly with \(y\). Can the weights follow?
+For the theorem take any real normed \(\BB\) and nonempty family
+\(\RR\) of continuous \(R:W_R\to\BB\) on nonempty topological spaces.
+A compact problem has continuous \(O:J\to Z\), \(T:J\to\BB\) with
+\(J\) nonempty compact metric and \(Z\) metric.
+Write \(\sel=\inf_{R\in\RR}\Es(R)\).
 
-Return to any real normed \(\BB\) and put
-\(\sel=\inf_{R\in\RR}\Es(R)\). A singleton \(\RR\) fixes the architecture.
 For any list \(b=(b_1,\ldots,b_m)\) of \(m\ge1\) behaviors in \(\BB\),
 including ones the models may fail to realize, put
 \[
@@ -203,8 +202,8 @@ generate the mixing coefficients \(p_i\). The error of any mixture
 is at most the largest individual error.
 \end{proof}
 
-\paragraph{A neural form.}
-Fix continuous nonpolynomial activations \(\sigma,\tau\) and nonempty compact
+\resultparagraph{cl:neural}{A neural form.}
+Take continuous nonpolynomial activations \(\sigma,\tau\) and nonempty compact
 \(Y\subset\R^m,\ K\subset\R^n\). For every \(F\in C(Y\times K,\R)\)
 and \(\varepsilon>0\), some \(N\), fixed \(w_i\in\R^n,\ b_i\in\R\)
 and shallow \(\tau\)-network \(H:Y\to\R^N\) as above satisfy
@@ -254,7 +253,7 @@ need not trace output blends. Even a separate exact rule on each
 segment can miss the interior. Section~\ref{sec:orient} asks for one
 rule on all edges, with agreement at shared endpoints.
 
-\paragraph{How many behaviors must be blended at once?}
+\resultparagraph{cl:dim}{How many behaviors must be blended at once?}
 A low-dimensional set of readings can require a long list, yet need only
 a few entries at a time. Count the request among the readings.
 For an integer \(d\ge0\) let \(\mu^{[d]}(b)\) denote the mixture error

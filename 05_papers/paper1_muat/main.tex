@@ -105,11 +105,11 @@ to the basis vectors. This agreement lets us transfer a whole family
 of linear readouts (Section~\ref{sec:geometry}). It still hides the sign.
 
 The edit in Figure~\ref{fig:lift} solves one task. What certifies an
-output family for \emph{every} task? Theorem~\ref{thm:muat} gives that
-test. For a single architecture, consider the opening puzzle again.
-One square can copy any finite set of lines exactly. How fast must
-its weights move as we test more lines? Section~\ref{sec:finite-tests}
-shows how the order of these two choices accounts for the entire gap.
+output family for every task? Theorem~\ref{thm:muat} tests whether
+the weights can follow mixtures as their proportions vary.
+One square can copy any finite set of lines. How fast must its
+weights move as we test more lines? Section~\ref{sec:mean} answers
+this and shows when a shared code makes large errors rarer.
 
 \clearpage
 \section{Three errors for one task}\label{sec:errors}
@@ -197,7 +197,6 @@ when the answer is known, extra readings can help us choose weights.
 \endgroup
 \input{orientation}
 \input{quadratic}
-\clearpage
 \input{averaging}
 \input{discussion}
 \clearpage

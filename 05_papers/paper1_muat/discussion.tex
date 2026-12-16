@@ -1,5 +1,29 @@
-\clearpage
 \section{Relation to earlier work and scope}\label{sec:literature}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Classical ingredient & What we calculate\\
+\midrule
+Convex interpolation and directed comparison &
+A test for the output family and the worst excess for each list
+(Theorem~\ref{thm:muat})\\\addlinespace
+Information radius and interval insertion &
+The extra cost of constructing weights on one task
+(Lemma~\ref{lem:task})\\\addlinespace
+Smoothness and parameter averaging &
+Sharp bounds on the cost of continuity when the base model is
+retained (Lemma~\ref{lem:residual})\\\addlinespace
+Spectral completion and equivariant zeros &
+The coordinate count for moving subspaces, even with joint
+nonlinear codes (Proposition~\ref{prop:blocks})\\\addlinespace
+Polar stability and spherical caps &
+The mean distortion exponent under a sensitivity limit
+(Theorem~\ref{thm:joint})\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \paragraph{What does the learner see?}
 Weight-space learning can act on parameter tensors while respecting
@@ -114,7 +138,8 @@ in singular coordinates, comparison of fingerprints when the coarser
 one determines the answer, and the two weight bounds of
 Proposition~\ref{prop:replace} with their equality case.
 The remaining arguments, including the results on geometry,
-ReLU width and finite testing, are proved analytically here.
+updates, ReLU width, finite testing and joint codes, are proved here
+analytically.
 
 \renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
 \AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
@@ -134,8 +159,18 @@ to its output, then on the two rays
         F_{q,v}-F_{u,v}=F_{q,0}-F_{u,0}.
 \]
 Now keep \(u\) and drop \(v\). Evaluating the correction at \(e_1\)
-gives \(q-u\). This argument concerns addition of outputs. A constraint
-on weight updates needs its own analysis.
+gives \(q-u\). This argument concerns addition of outputs.
+
+For direct updates in a convex ball of radius \(t\) and a model with
+\(M\)-Lipschitz derivative in the update, Lemma~\ref{lem:residual}
+bounds the extra cost of continuity by \(Mt^2/2\).
+Consider a retained linear base \(B\) and target
+\((B+tP)x\), \(t>0\), with only the rank-one projector \(P\) observed.
+Issuing two factors for \((B+UV)x\) cancels \(B\) in the error.
+At inner width \(1\le r<n\), the pointwise error is zero and the
+continuous error is \(t\) over all \(P\), by scaling the unit-gain
+case of Corollary~\ref{cor:adapter}. The direct update \(tP\) is
+continuous.
 
 For a standalone model, what can we decide before training?
 
@@ -187,6 +222,18 @@ or designing five readings at width four brings it to \(0.1\)
 Corollary~\ref{cor:adapter}). We can also return the full matrix or switch discontinuously
 between two width-four rules (Section~\ref{sec:mean}), scaling each
 factor by the square root of the clipped gain.
+
+\paragraph{One code or many?}
+Consider \(b\) independent uniform rank-two projectors in dimension
+eight. Preserve their joint action on a unit-ball input for any later
+unit-ball linear query. The decoder knows the projectors.
+Uniform error below one requires \(8b\) real coordinates, even for a
+joint continuous code. At \(3b\) coordinates, average the worst
+error over the projectors and bound the sensitivity of the answers
+to them by \(L\). Separate three-coordinate codes have decay exponent
+two. A joint code has exponent \(b+1\). In particular
+\(-\log D_{3b}(L)/(b\log L)\to1\) as \(b,L\to\infty\)
+(Theorem~\ref{thm:joint} and Claim~\ref{cl:pool}).
 
 \paragraph{Impossible.}
 A lower bound above tolerance rules out a uniform guarantee.

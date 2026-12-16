@@ -91,21 +91,16 @@ To detect some loss with probability at least \(1-\delta\), for
 At \(\tau=0.01\), 299 tasks suffice for 95 percent detection and
 298 do not. Hitting the band need not reveal the worst loss.
 
-\paragraph{What would it take to remove the failure band?}
-Suppose we can switch among \(k\) continuous generators of \(r\) rows,
-choosing one from \(P\) with no continuity requirement on the switch.
-For the full family of rank-one projectors \(P=uu\Tp\) at unit gain
-and cap, exact copying is possible precisely when \(kr\ge n\).
-If \(kr<n\), stack the generators. By Borsuk--Ulam the resulting odd
-map \(u\mapsto(H_i(uu\Tp)u)_{i=1}^k\) vanishes somewhere. Every choice
-then incurs loss one.
+\resultparagraph{cl:charts}{What would it take to remove the failure band?}
+Suppose we can switch among \(N\) continuous generators of \(r\)
+rows using \(P\) alone. For all rank-one \(P\) at unit gain and
+cap, the count in Lemma~\ref{lem:resource} is \(k=n\) by Borsuk--Ulam.
+With no extra readings exact copying is possible precisely when
+\(Nr\ge n\). Split the rows of \(P\) into \(N\) blocks, padding
+with zeros. As in the proof, normalize a largest block.
+For \(r<n\) the resulting weights must jump somewhere
+by Theorem~\ref{thm:three}.
 
-Conversely, split the rows of the identity into \(k\) blocks \(A_i\)
-of \(r\) rows, padding with zeros. Some \(\|A_iP\|_{\op}\) is at least
-\(1/\sqrt{k}\), since \(\sum_i\|A_i u\|_2^2=1\). Use the formula for
-\(H_\tau\) above on each block with \(\tau=1/\sqrt{k}\), and choose
-a largest block norm. The selected weights give zero loss everywhere.
-When \(r<n\) they must jump somewhere, by Theorem~\ref{thm:three}.
 On page one a single bit computed from \(P\) thus replaces the second
 row without revealing the subject's sign. For comparison, the complex
 rank-one construction in \cite[\S8, Prop.~B6]{qaenthrix} selects
@@ -189,6 +184,54 @@ the input by \(\delta\) and the target by \(\delta\).
 Such nets exist by compactness. Certifying coverage and solving the
 finite optimization can themselves be difficult.
 
+\paragraph{What must be bounded before testing?}
+For arbitrary metric \(W\), restrict the weights to a nonempty
+compact \(C\subseteq W\) and take an outer infimum over \(C\) in
+each formula of Theorem~\ref{thm:order}. These give \(\Er\) and
+\(\Es\), respectively. Every continuous rule has compact image.
+Even for arbitrary rules, at any tolerance above \(\Er\) one constant
+weight works near each reading on the entire fiber, so finitely
+many suffice by the cover argument of Theorem~\ref{thm:muat}.
+
+For \(W=\R^p\) take closed balls of increasing radius. Choosing
+the radius after the test can fail even with a single reading.
+On \([0,1]\) take target zero and
+\(R(w)(x)=(1-|(1+|w|)x-1|)_+\).
+Every function has height one, so both errors are one.
+Yet large \(|w|\) makes it vanish on any prescribed finite test.
+
+For a retained model as in Section~\ref{sec:affine}, test
+\(G(j_i,w_i)(x_i)\). The compactness proof is unchanged.
+For the Euclidean net estimate use \((j,Oj,x,T_j(x))\) in the
+maximum metric and the evaluation modulus \(\rho\) in the sum
+metric on \((j,w,x)\). The correction becomes
+\(\delta+\rho((2+L)\delta)\) since the base task itself can move.
+
+\resultparagraph{cl:slope}{The same signs solve two problems.}
+Take \(m\ge2\) distinct lines in \(\R^n\) with unit representatives
+\(u_i\). Observe \(P_i=u_i u_i\Tp\) in operator norm. To copy
+\(b_i(x)=(u_i\Tp x)^2\) with one square and \(\|v_i\|_2\le1\),
+test only at \(x_i=u_i\). A perfect fit forces \(v_i=\pm u_i\),
+so it copies the full function. For distinct lines
+\[
+  \frac{\|v_i-v_j\|_2^2}{\|P_i-P_j\|_{\op}^2}
+  =\frac{2-2v_i\Tp v_j}{1-(v_i\Tp v_j)^2}
+  =\frac{1}{1-\|v_i-v_j\|_2^2/4}.
+\]
+Thus the signs minimizing the mixture error in Theorem~\ref{thm:sign}
+also minimize the slope needed to copy the individual lines.
+On this finite set of readings the least slope is
+\[
+                    \boxed{L_{\rm exact}=(1-\mu(b))^{-1/2}} .
+\]
+By Corollary~\ref{cor:halfturn} its largest value for \(m\) lines
+is \(\csc(\pi/(2m))\). At this slope every test of at most \(m\)
+lines can be passed, yet the uniform error over all lines is one.
+No bound on the size of a witness works independently of slope.
+Finiteness principles for convex-valued selections
+\cite[Thm.~1.2]{finiteness} have different hypotheses.
+
+
 \paragraph{How fast must the weights move?}
 Return to the two readings \(s_u\) on page one. In the plane,
 at angle \(\theta\) they equal
@@ -241,3 +284,151 @@ slope, yet every fixed slope incurs loss tending to one.
  \lim_{m\to\infty}\lim_{L\to\infty}q(S_m,L)=0,\qquad
  \lim_{L\to\infty}\lim_{m\to\infty}q(S_m,L)=1.
 \]
+
+
+\subsection{What does sharing a code buy on average?}\label{sec:jointmean}
+
+For a single projection the rank counts the coordinates needed
+to preserve all linear readouts. For a continuously moving projection
+the ambient dimension takes its place. Between these two numbers,
+can a joint code make the worst failures rare?
+
+Use the blocks of Proposition~\ref{prop:blocks} and draw the
+\(P_i\) independently and uniformly among rank-\(s_i\) orthogonal
+projectors (rotation-invariant measure). The encoder sees \(P,x\)
+and returns \(h(P,x)\in\R^r\) continuously, before the query \(a\)
+is revealed. The decoder sees only \(P,a,h(P,x)\). Both \(x\)
+and \(a\) range over the closed unit ball of \(\R^N\).
+Allow any decoder \(g\) whose answer \(f(P,a,x)=g(P,a,h(P,x))\)
+is \(L\)-Lipschitz in \(P\) in operator norm, uniformly in \(a,x\).
+Average over the subspaces, keeping the worst input and query.
+\[
+    D_r(L)=\inf_{h,g}\mathbb E_P\, e(P),\qquad
+    e(P)=\sup_{a,x}|f(P,a,x)-a\Tp Px| .
+\]
+We may restrict to bounded answers by clipping to \([-1,1]\).
+
+\begin{theorem}[Joint approximation]\label{thm:joint}
+Write \(S=\sum_i s_i\), \(N=\sum_i n_i\). For \(S\le r<N\),
+\(L\ge2\) and \(d=r-S+1\), there is an absolute constant \(C\) with
+\[
+                 e^{-CN} L^{-d}\le D_r(L)\le e^{CN} L^{-d}.
+\]
+In particular, for \(b\) copies of fixed dimensions \((n,s)\),
+\(1\le s<n\), and \(s\le R<n\) real coordinates per copy,
+\[
+    \boxed{\displaystyle
+    \lim_{b,L\to\infty}
+       \frac{-\log D_{\lfloor bR\rfloor}(L)}{b\log L}=R-s .}
+\]
+The same bounds, allowing a change in \(C\), hold for minimizing
+\(\mathbb E_P\|H(P)\Tp H(P)-P\|_{\op}\) over \(r\)-row factors
+of norm at most one with \(\Lip(H)\le L\) in operator norms.
+\end{theorem}
+
+\begin{proof}
+\emph{A collision and its neighborhood.}
+Choose integers \(0\le d_i\le n_i-s_i\) summing to \(d\).
+In each block restrict the range to a fixed \((s_i-1)\)-plane
+and a line spanned by \(u_i\) in an orthogonal space of dimension
+\(d_i+1\). Denote the resulting projector by \(P(u)\).
+The restricted ambient dimension is \(S+d=r+1\).
+Thus Lemma~\ref{lem:odd-zero} applied to
+\(h(P,x)-h(P,-x)\) gives \(P=P(u^*)\) and a unit \(Px=x\)
+at which the codes agree. Taking \(a=x\) forces \(e(P)\ge1\).
+
+The function \(e\) has slope at most \(L+1\).
+If each \(u_i\) is within angle \(\delta=1/(2(L+1))\) of
+\(u_i^*\), then \(\|P(u)-P(u^*)\|_{\op}\le\delta\) since the
+block norm is the maximum of the sines. Hence \(e(P(u))\ge1/2\).
+Blocks with \(d_i=0\) stay fixed for either sign.
+
+For \(m\ge1\), a spherical cap of angular radius
+\(0<\alpha\le\pi/2\) on \(S^m\) has normalized area between
+\((\alpha/\pi)^m\) and \(\alpha^m\). Indeed divide the integral
+of \(\sin^{m-1}t\) over \([0,\alpha]\) by that over \([0,\pi]\),
+using \(2t/\pi\le\sin t\le t\) on the first half-circle and
+\(\pi/m\le\int_0^\pi\sin^{m-1}t\,dt\le\pi\).
+For independent uniform \(u_i\) we obtain
+\[
+       \mathbb E_u e(P(u))
+       \ \ge\ \tfrac12(\delta/\pi)^d
+       \ \ge\ \tfrac12(3\pi L)^{-d}.
+\]
+This holds for every orientation of the restricted spaces.
+Averaging over independent uniform orthogonal changes of basis in
+the blocks gives the claimed lower bound for \(P\).
+
+\emph{One linear code for the whole family.}
+Set \(\tau=6/L\). For \(\tau>1/10\) use zero answers, since
+\(1\le60^N L^{-d}\). Otherwise take an \(r\)-by-\(N\) matrix
+\(A\) with orthonormal rows. Let \(a_P=\sigma_S(AP)\), the
+smallest stretch of \(A\) on the range of \(P\). It is
+\(1\)-Lipschitz in \(P\). For \(a_P>0\) let \(U_P\) be the polar
+partial isometry of \(AP\), with \(U_P\Tp U_P=P\). Put
+\[
+ H(P)=\lambda_P U_P,\qquad \lambda_P=\min(1,a_P/\tau),
+ \qquad H(P)=0\ \text{if }a_P=0 .
+\]
+For \(0<a_P\le a_Q\), the equal-rank polar perturbation bound
+\cite[Thm.~1.1]{duong} gives
+\[
+ \|U_P-U_Q\|_{\op}\le\frac{4\|P-Q\|_{\op}}{a_P+a_Q}.
+\]
+Multiplying by \(\lambda_P\), then accounting for
+\(|\lambda_P-\lambda_Q|\), gives \(\Lip(H)\le3/\tau\).
+If \(a_P=0\) use \(\lambda_Q\le\|P-Q\|_{\op}/\tau\) directly.
+Encode \(H(P)x\) and take its inner product with \(H(P)a\).
+The answer has slope at most \(6/\tau=L\) and
+\(e(P)=1-\lambda_P^2\le\mathbf1_{\{a_P<\tau\}}\).
+
+\emph{How often does this code fail?}
+Fix \(P\) and draw \(A=A_0Q\) with fixed orthonormal rows in
+\(A_0\) and \(Q\) uniform orthogonal. A unit sphere in dimension
+\(k\) has a Euclidean \(\tau\)-net of size at most
+\(2(2\pi/\tau)^{k-1}\). Pack disjoint angular caps of radius
+\(\tau/2\) around a maximal separated set, or use both points
+for \(k=1\).
+
+Take such nets in the range of \(P\) and in \(\ker A_0\).
+If \(a_P<\tau\), some point \(v\) of the first net satisfies
+\(\|A_0 Qv\|_2<2\tau\). Normalizing the projection of \(Qv\)
+onto \(\ker A_0\) moves \(Qv\) by at most
+\(2\tau+4\tau^2<3\tau\). Hence \(Qv\) is within \(4\tau\)
+of a point of the second net, an angular distance at most
+\(2\pi\tau\). For each fixed \(v\), the point \(Qv\) is uniform on
+\(S^{N-1}\) as \(Q\) varies. The union bound gives
+\[
+ \Pr_A(a_P<\tau)
+ \le 4(2\pi/\tau)^{S-1}(2\pi/\tau)^{N-r-1}
+          (2\pi\tau)^{N-1}
+ \le e^{CN} L^{-d}.
+\]
+Indeed \((N-1)-(S-1)-(N-r-1)=d\). Averaging over \(P\)
+fixes one \(A\) meeting the bound.
+
+The construction has weight slope at most \(L/2\). Conversely
+a unit-capped factor of slope \(L\) gives answers of slope \(2L\),
+so \(D_r(2L)\) lower bounds its expected error.
+Finally the normalized logarithm differs from \(d/b\) by at most
+\(Cn/\log L\), and \(d/b\) differs from \(R-s\) by at most \(1/b\).
+\end{proof}
+
+\resultparagraph{cl:pool}{When does pooling help?}
+Give each of \(b\) identical blocks \(s+t<n\) coordinates for
+an integer \(t\ge1\). If each part of the code sees only its
+own input block, the decay exponent at fixed \(b\) is \(t+1\).
+Indeed, set all other inputs and queries to zero and condition on
+all other projectors. Even if every encoder sees all projectors,
+the other codes then carry no information about the varying input.
+The one-block lower bound applies. Conversely, concatenate the
+one-block factors. Their block diagonal has the same slope bound,
+and the largest block error is bounded by their sum.
+
+With exactly the same total number of coordinates, joint encoding
+gives exponent \(bt+1\). This also quantifies the frequency of large errors. The lower
+bound comes from a set on which the error is at least \(1/2\),
+while the construction is exact outside a set of matching order.
+Thus the same exponents govern the least probability of error
+at least \(1/2\). The limit counts real coordinates and takes \(L\) to infinity. It makes no
+claim about fixed precision or a fixed sensitivity budget.
