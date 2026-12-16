@@ -1,0 +1,8 @@
+[
+ ["EleutherAI/pythia-160m","step1000","f711eaa4e5158955f6fcdff84a2145158b739f77"],
+ ["EleutherAI/pythia-160m","step72000","a1046b6608b5054e7ba3ec45819cdbd6810cb2f2"],
+ ["EleutherAI/pythia-160m","final","50f5173d932e8e61f858120bcb800b97af589f46"],
+ ["HuggingFaceTB/SmolLM2-135M","final","93efa2f097d58c2a74874c7e644dbc9b0cee75a2"],
+ ["Qwen/Qwen2.5-0.5B","final","060db6499f32faf8b98477b0a26969ef7d8b9987"],
+ ["state-spaces/mamba-130m-hf","final","1e76775f628fbf1350fbe4dbb3d971ba64af25a1"]
+]

@@ -1,0 +1,38 @@
+{
+  "files": {
+    "README.md": "9f05fc5ee7837dba9b0fc42d4da0988c784790bc50b0dedab9cbd9f5b0631f9f",
+    "analysis_load.py": "de2fad45d068ba0026070549ca7d873f4690901d44ae626d510fdb9a13e5d383",
+    "behavior.py": "36bfbdc09aeb7be579bb312b450529aa235dc675e54eb806c39f65548f687c7e",
+    "checkpoints.json": "a8b58551fae4931e60ec8577c37c2a0a33840785ea0d39a88ffb2a191f9d8f11",
+    "evaluate.py": "5b1d2fe32071bd547f3403dc9ff2f35a71e75c1b0eec2361cca35c05b077dfe8",
+    "freeze.py": "662b489d5625da748eba2ff905ede9bb72036180d1817e41b18684335e251166",
+    "meters.py": "69c04ec0781b137e3f26fa5484d71eb2a70412b69012ab047ea91004fffa615a",
+    "open_profiles.py": "efad0bccadc5b1c1c79387612f4e0bcdb6814fdfb1daf7aae1ad7ede67b08afb",
+    "planted.py": "14443eb9e4592dfc87039944ecae385322270a56dbde8370468ae3003430ca33",
+    "results/development.json": "82661920fabed252802a8b28c163f9e37f035d2f295a11e678fabba04e04d0fd",
+    "results/durability.json": "4502a3bf2d5dec0b8e2a8b10cf1d8477279fc2ccf309d4c293ca4f6d613a4777",
+    "results/measurements.json": "4c17d4e6483f47e731dfec0aa6dfb9c7a3c57f4a98040134cb521cba29fd678c",
+    "score_frozen.py": "f17438ce119a4b377aea878cce31fda02a3f1a4d7ad41934515734de5638741e",
+    "stage2_scorer/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stage2_scorer/durability.py": "e5b0aa021f9d7ef84c6d8bb07d1e0efc3e5d5f9561fd1798b72ce76bf7d364ea",
+    "stage2_scorer/evaluate_heldout.py": "9ec3dc459789c319170b3e8d9e950219fdd867984b5f7752b8fb194fc8ad48fd",
+    "test_load.py": "8057f7dad12251c9d6a9ee71fe4f29df22f203521e45893e85f80ccaf3194383"
+  },
+  "fit": 40,
+  "heldout": 0,
+  "packages": {
+    "behavioral_algebra": "77f974c8da128c5c45ed4763b92af01d1c2564bf946a16903e615e4c95a3b123",
+    "behavioral_fingerprinting": "39ffafa24a00cc33843d18832d9ece5eeef833733d53cb73bb6e150cbdc56be1",
+    "weight_decoding": "2a87ce8bce9ba6c1387d92eb796a95307e7909a488b47d3cb65c0499560860f2"
+  },
+  "prior": "dba4979dcc00afbba040dd6a42674a6cc1d8fdcc5d16bac27bae05f997a16426",
+  "runtime": {
+    "algebra": "0.4.0",
+    "decoding": "0.8.0",
+    "fingerprinting": "0.6.0",
+    "python": "3.12",
+    "torch": "2.8.0",
+    "transformers": "4.57.6"
+  },
+  "validation": 20
+}
