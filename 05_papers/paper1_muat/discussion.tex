@@ -102,24 +102,17 @@ model will use.
 \paragraph{Verification.}
 See \href{https://github.com/maximus-powers/muat}{\texttt{github.com/maximus-powers/muat}}
 for proofs and build instructions.
-The Lean formalizations \cite{lean,mathlib} cover the mixture
-criteria with slack, the fixed-slope optimum, affine selection,
-Theorem~\ref{thm:three} using Borsuk--Ulam \cite{hamsandwich}, and the
-local estimate on spherical sections. For Theorem~\ref{thm:readings} the Lean~4.28
-supplement \texttt{ScalarWidth.lean} checks the obstruction with continuity
-on attainable readings and the exact threshold for \(1\le m\le n\)
-via a separate construction. \texttt{SmoothWidth.lean} checks continuity
-and exactness of the division-free formula with rows permuted.
-\texttt{Comparison.lean} checks the comparison when the richer
-fingerprint determines the old one and the old one determines the answer.
-\texttt{NoiseWidth.lean} checks the noisy activation threshold in singular
-coordinates. \texttt{Substitution.lean} checks the representation and selection
-bounds in Proposition~\ref{prop:replace} and their common equality case.
-The observation case, dimension and switching arguments, singular
-value decomposition, intervention calculation, smoothness, uncertain
-gain extension of Theorem~\ref{thm:readings}, projection updates,
-integration, sizing, signs, cross-modal alignment, finite half-turn, minimax table and joint
-panel are analytic arguments here.
+The Lean formalizations \cite{lean,mathlib} cover the mixture criteria
+with slack, the fixed-slope optimum, affine selection,
+Theorem~\ref{thm:three} via Borsuk--Ulam \cite{hamsandwich}, and the
+local estimate on spherical sections. The supplements check the
+threshold of Theorem~\ref{thm:readings} for \(1\le m\le n\), continuity
+and exactness of the division-free construction, the noisy threshold
+in singular coordinates, comparison of fingerprints when the coarser
+one determines the answer, and the two weight bounds of
+Proposition~\ref{prop:replace} with their equality case.
+The remaining arguments, including Lemmas~\ref{lem:task}--\ref{lem:transfer}
+and Corollary~\ref{cor:relu}, are analytic proofs here.
 
 \renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
 \AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
@@ -131,7 +124,6 @@ may retain the base and evaluate \(R(\theta+\Delta(S(\theta),q))\).
 A zero residual copies the base without probes. Equal readings can now
 give different outputs. A collision alone no longer settles the question.
 
-\par\pagebreak
 The two rays in Section~\ref{sec:edit} show how the required probe can
 even reverse. To return \(F_{q,v}\) from scratch, keep \(v\) and drop
 \(u\). If the base supplies \(F_{u,v}\) and we may add a correction
@@ -143,18 +135,20 @@ Now keep \(u\) and drop \(v\). Evaluating the correction at \(e_1\)
 gives \(q-u\). This argument concerns addition of outputs. A constraint
 on weight updates needs its own analysis.
 
-For a standalone model, test the two choices separately.
+For a standalone model we can run two tests.
 
-\emph{Fix the output family.} Can its weights follow every finite
-blend continuously to arbitrary accuracy? If so, the information in
-the readings sets the optimum on every compact task
-(Theorem~\ref{thm:muat}).
+\emph{Fix the output family.} Can its weights track all blends of any finite
+list continuously in the proportions, to arbitrary accuracy?
+This is equivalent to matching the observation error on every compact
+task (Theorem~\ref{thm:muat}). Failure leaves a particular task open.
+In the coordinate maximum norm its excess is the distance from
+executable predictions to the set of optimal continuous predictions
+(Lemma~\ref{lem:task}).
 
-\emph{Fix the fingerprint.} How well can we copy the behavioral
-profile within the original family? For every nonexpanding request,
-that cost bounds the increase in error when we discard the subject.
-The copy itself
-attains the bound (Proposition~\ref{prop:replace}).
+\emph{Fix the fingerprint.} How well can we copy the profile within
+its original family? The cost is the sharp worst increase in error
+over nonexpanding requests and output models
+(Proposition~\ref{prop:replace}).
 
 For a continuous scalar property we can stop at the first question
 below, with exact error \eqref{eq:fiber}. For a prescribed output
@@ -179,13 +173,25 @@ or request (Proposition~\ref{prop:recovery}).\\\addlinespace[4pt]
 \end{tabularx}
 \end{center}
 
+\paragraph{A decision before training.}
+Suppose we want an error of at most \(0.15\) for the update \(\alpha Px\)
+on the unit ball in dimension eight. We know \(P=uu\Tp\), have gain
+uncertainty \(\eta=0.1\) and may design four extra exact continuous
+scalar readings of \(u\). With \(\|UV\|_{\op}\le0.9\), an inner
+width of four forces error one. At five the optimum is
+\(\max\{\eta,1-0.9\}=0.1\) (Theorem~\ref{thm:readings} and
+Corollary~\ref{cor:adapter} with extra readings).
+We could instead design five readings for width four, or return the
+full update matrix.
+
 \paragraph{Impossible.}
 A lower bound above tolerance rules out a uniform guarantee.
 A finite panel can yield a continuum of fingerprints. On a finite set
 of attainable readings every weight assignment is continuous, so
 \(\Er=\Es\). A finite test alone cannot detect a gap between them.
 Even the best mean error can decay as \(L^{-r}\) while the worst
-remains one (Theorem~\ref{thm:mean}, \(r<n\)).
+remains one (Theorem~\ref{thm:mean}, \(r<n\)). A switch between
+continuous rules changes the guarantee by changing the protocol.
 
 \paragraph{Achievable.}
 A construction within tolerance proves feasibility for its class.
@@ -196,12 +202,13 @@ circuit. Feasibility alone says nothing about training or generalization.
 If the bounds straddle the tolerance, the question remains open.
 At equality with the infimum, we still need a proof of attainment.
 
-Return to the two inputs on page one. Their outputs determine every
-ordinary response. A second square lets us copy the subject, but adds
-no information about the missing sign. One signed reading at \(e_1\)
-settles the intervention question and still leaves a continuous
-one-square copy out of reach. Reading the signed activations at both
-inputs solves both problems.
+Return to the two inputs on page one. Their outputs recover \(P\),
+every ordinary response and the Gram geometry of the hidden activation.
+That agreement still hides the sign needed for the intervention.
+One signed reading at \(e_1\) settles the intervention without
+saving a row. A second square restores continuous copying without
+revealing the sign. Reading the signed activations at both inputs
+solves both problems.
 
 The first question is what the fingerprint must distinguish. The second
 is what a continuous choice of weights must remember.

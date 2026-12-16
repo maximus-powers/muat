@@ -1,8 +1,9 @@
 \section{The finite mixture criterion}\label{sec:mixtures}
 
-Classical approximation asks for weights for one function. Here the
-function varies with the fingerprint and request \(y\). Can we choose
-the weights continuously in \(y\), before seeing the input \(x\)?
+Classical approximation lets us choose weights one function at a time.
+When the target moves with the fingerprint and request \(y\), can we
+construct the weights continuously in \(y\), before the input \(x\)
+arrives?
 
 Fix a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\).
 Take \(\BB=C(K,\R)\) with the uniform norm on a nonempty compact
@@ -13,15 +14,16 @@ compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
  \boxed{\displaystyle
        \sup_{y\in Y,\,x\in K}\big|F(y,x)-R(H(y))(x)\big|<\varepsilon .}
 \]
-For each \(F,\varepsilon\), one model and one rule must work for all \(y,x\).
-By Theorem~\ref{thm:muat} this is possible exactly when we can reproduce
-every convex blend of any finite list of functions to arbitrary accuracy,
-with weights varying continuously in the proportions.
+For each \(F,\varepsilon\), one model \(R\) and one rule \(H\) must
+serve all \(y,x\). By Theorem~\ref{thm:muat}, it suffices to test the
+families obtained by varying the proportions in a finite convex blend.
+Passing this test even lets us approach the best prediction error when
+the readings leave the target ambiguous.
 
-Why should averages settle a question about nonlinear transformations?
-With a little slack, a good answer still works nearby. Compactness leaves
-finitely many answers. Blend them where their neighborhoods overlap.
-The proportions can depend nonlinearly on \(y\).
+Why do averages suffice? With a little slack, a good answer stays valid
+nearby. Compactness leaves finitely many such answers. We average their
+\emph{behaviors} where their neighborhoods overlap. The proportions can
+vary nonlinearly with \(y\). Can the weights follow?
 
 Return to any real normed \(\BB\) and put
 \(\sel=\inf_{R\in\RR}\Es(R)\). A singleton \(\RR\) fixes the architecture.
@@ -294,9 +296,11 @@ including both endpoints have \(E_b\to0\) and \(\mu(b)=1/2\)
 by Theorem~\ref{thm:sign}. All inner products are nonnegative and the
 endpoints are orthogonal.
 
-The costly edge joins the endpoints. The task never needs it. In the
-cover proof we need only the faces whose neighborhoods meet. Cover the
-arc by short intervals overlapping only their neighbors. Interpolating
-the corresponding unit vectors then gives arbitrarily small error as
-the intervals shrink. Universality requires blends that an individual
-task may never encounter.
+The costly edge joins the endpoints. The task never needs it.
+Cover the arc by short intervals overlapping only their neighbors.
+Interpolating the corresponding unit vectors gives arbitrarily small
+error as the intervals shrink. Only faces whose neighborhoods meet
+are used in the cover proof.
+
+How do we measure what this one task actually costs? We will compare
+executable predictions with the whole set of optimal predictions.

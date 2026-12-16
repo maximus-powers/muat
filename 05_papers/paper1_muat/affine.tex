@@ -39,7 +39,7 @@ blend. Yet on \([-1,1]\) the unique preimages of negative and positive
 \(t\) tend to \(-1\) and \(1\) respectively at zero. No continuous rule
 is exact there.
 
-\subsection{Finite probes for a compact family}
+\subsection{Finite probes and shared geometry}\label{sec:geometry}
 
 A library of probes might distinguish every pair of subjects.
 Can one finite panel do enough for the whole family? Fix the tolerance
@@ -99,6 +99,105 @@ Moving a maximizing input to the panel changes each response by at most
 \(\delta\). By Section~\ref{sec:pairs}, every nonexpanding scalar question
 now has a readout of slope at most one and error at most \(\delta\).
 
+\paragraph{When does agreement in behavior force agreement in geometry?}
+The Platonic Representation Hypothesis \cite{platonic} concerns a
+tendency of learned representations to align. We can ask what would
+force such agreement if behaviors converge. Compare models on matched
+inputs \(x\in K\), even when their hidden layers have different widths.
+For a continuous feature map \(h\) take its geometry to be the Gram kernel
+\[
+                 G_h(x,x')=\langle h(x),h(x')\rangle .
+\]
+This comparison ignores orthogonal changes of coordinates.
+
+\begin{lemma}[Agreement of two profiles]\label{lem:profiles}
+Let \(F,G\) be continuous maps from the compact metric space \(\Theta\)
+into metric spaces. Denote the respective distances between profiles by
+\(D_F,D_G\). The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every sequence of pairs of subjects,
+\(D_F(\theta_j,\phi_j)\to0\) implies \(D_G(\theta_j,\phi_j)\to0\).
+\item Equal \(F\)-profiles imply equal \(G\)-profiles.
+\item \(G=\Phi\circ F\) for some continuous \(\Phi\) on \(F(\Theta)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Constant pairs give (ii) from (i). To pass from (ii) to (iii) put
+\[
+ \omega_{G\mid F}(t)=\max_{D_F(\theta,\phi)\le t}D_G(\theta,\phi).
+\]
+As \(t\downarrow0\), the maximum tends to \(\omega_{G\mid F}(0)\),
+since a subsequence of maximizing pairs converges to a pair with equal
+\(F\)-profiles. By (ii) this limit is zero. Thus
+\(\Phi(F(\theta))=G(\theta)\) is well defined and uniformly continuous.
+This also gives (i) from (iii) by compactness.
+\end{proof}
+
+This same quantity prices approximate agreement. For a finite vector
+\(F\) observed with additive errors in a closed norm ball of radius
+\(\eta\), the optimal uniform error in predicting a Gram kernel is
+\(\omega_{G\mid F}(2\eta)/2\) in the uniform norm. Indeed two reading
+balls meet exactly when their centers are within \(2\eta\). Apply
+\eqref{eq:fiber} on \(K\times K\).
+
+Take \(F\) to be the output function. On \([-1,1]\) the hidden
+features \(x\) and \(|x|\) have identical squared outputs, yet their
+Gram kernels disagree at \((-1,1)\). To test the reverse implication,
+exchange \(F\) and \(G\). The same feature \(x\) with opposite output
+weights has one geometry and two behaviors. On page one both implications
+hold. The kernel \(x\Tp P x'\) and its diagonal \(x\Tp P x\) even
+give the same uniform distance between models, since differences
+of projectors are symmetric. The continuous one-square copy still fails.
+
+\paragraph{Which behaviors does a shared geometry preserve?}
+Allow the linear readout to vary. For a fixed encoder \(h\), let
+\[
+ \mathcal L_h=\{x\mapsto w\Tp h(x):\|w\|_2\le1\}.
+\]
+Can we transfer \emph{every} such readout to another encoder
+\(g\)? Compare also \cite{harvey2024} on linear decodability.
+
+\begin{lemma}[Transfer of linear readouts]\label{lem:transfer}
+Let \(h,g\) be continuous maps on \(K\) into possibly different
+finite-dimensional Euclidean spaces, with norms bounded by \(M\).
+Let \(D\) be the Hausdorff distance in uniform norm between
+\(\mathcal L_h\) and \(\mathcal L_g\), the worst error of matching a
+readout in either direction. Then
+\[
+                    D^2\le\|G_h-G_g\|_\infty\le 4MD.
+\]
+\end{lemma}
+\begin{proof}
+On a finite panel \(x_1,\ldots,x_m\), the score vectors form a compact
+convex set. Its largest score against coefficients \(a\) is
+\(s_h(a)=\|\sum_i a_i h(x_i)\|_2\). Write \(C=\|G_h-G_g\|_\infty\).
+For \(\|a\|_1\le1\), expanding both squares gives
+\[
+       (s_h(a)-s_g(a))^2\le|s_h(a)^2-s_g(a)^2|\le C .
+\]
+Thus each score vector for \(h\) lies within \(\sqrt C\) in maximum
+norm of the set for \(g\). Otherwise a hyperplane separating it from
+that set plus the closed \(\sqrt C\)-ball would give a violating \(a\)
+after normalization. For a fixed head on \(h\), the closed constraints
+on a matching head on \(g\) therefore have the finite intersection
+property in the compact unit ball. One head works on all of \(K\).
+Reverse the roles to obtain \(D^2\le C\).
+
+Conversely \(|s_h(a)-s_g(a)|\le D\) for every such \(a\).
+On two inputs take \(a_\pm=(1,\pm1)/2\).
+By polarization \(G_h(x,x')=s_h(a_+)^2-s_h(a_-)^2\).
+All four scores are at most \(M\), so subtracting the corresponding
+identity for \(g\) gives \(C\le4MD\).
+\end{proof}
+
+Thus for uniformly bounded features, convergence of Gram kernels
+is equivalent to transfer of all these readouts with vanishing error.
+For a \emph{fixed pair} of encoders, the new head can even vary
+continuously with the old one at any positive slack. Apply
+Proposition~\ref{prop:affine} with the old head observed and the new
+one constrained to the unit ball. This says nothing about which head
+training selects. It also presumes we know which inputs correspond.
+
 \paragraph{Which probes correspond?}\phantomsection\label{sec:calibration}
 Can we index a speech model's responses by written words?
 The distance \(d\) measures the cost of uncertainty about the pairing.
@@ -149,7 +248,7 @@ alignments is
  \ \cdot\
  \underbrace{\max_{x\in D}\|(I-\Pi_L)x\|_2}_{\text{unmatched part of the input}} .
 \]
-\par\pagebreak
+\par
 Return \(v\Tp A\Pi_L x\), known from the anchors. Cauchy--Schwarz
 bounds the remainder by the product. If both factors are positive,
 take a maximizing \(x\). Extend \(A|_L\) by any linear isometry from

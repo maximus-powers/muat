@@ -23,7 +23,7 @@
 \begin{abstract}\fontsize{9.5}{10.8}\selectfont
 Neural networks learn geometric representations of data. Can this relationship be reversed? Can the activations elicited by data of known structure organize neural networks into a shared weight space across architectures and modalities?
 
-In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. We investigate how much of a neural network can similarly be determined by its relationships with a finite set of shared probes. Together, these relationships form a behavioral fingerprint.
+In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. We investigate how much of a neural network can similarly be determined by its relationships with a finite set of shared probes. Together, these relationships form a behavioral fingerprint. We characterize when behavioral convergence forces the representational alignment envisioned by the Platonic Representation Hypothesis, and when that shared geometry in turn determines behavior.
 
 Classical universal approximation establishes when suitable weights exist for individual functions. We prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Surprisingly, under our assumptions, this universal capability is equivalent to the ability to continuously generate weights for arbitrary finite mixtures of behaviors to any accuracy.
 
@@ -33,10 +33,10 @@ These results establish a mathematical framework for determining, before trainin
 \end{abstract}
 \endgroup
 
-\section{When can one network generate another?}
-Fix the network and vary the data. Its activations represent the inputs.
-Fix the inputs and vary the network. How much of the network do its
-responses represent? We judge a copy by its behavior on all inputs.
+\section{Approximating an approximator}
+Fix the inputs and vary the network. From its responses, how accurately
+can we predict its behavior on all inputs? Can we construct a working
+network that approximates it just as well?
 
 \paragraph{Two readings.}
 For unit vectors \(u,x\) in the plane, take hidden activation \(h_u(x)=u\Tp x\) and output \(f_u(x)=h_u(x)^2\).
@@ -70,10 +70,10 @@ Both fingerprints determine every output. Only one permits a continuous
 choice of weights for a single square.
 
 \clearpage
-Classical universal approximation asks for weights for each continuous
-function on a compact domain \cite{cybenko,hornik}. Here the function
-itself varies with the fingerprint and request. Can one continuous
-hypernetwork write the weights before the evaluation input is known?
+Classical universal approximation gives weights for each continuous
+function on a compact domain~\cite{cybenko,hornik}. When the function
+varies with the fingerprint and request, can one continuous hypernetwork
+construct the weights before seeing the input \(x\)?
 
 \newcommand{\editexamples}{Proposition~\ref{prop:copy-edit}}
 \input{01_figure}
@@ -98,16 +98,18 @@ In the lower right, copying \(f_{u,v}\) needs both readings since changing
 either changes its probe output. The edit \(T_q(f_{u,v})=f_{q,v}\)
 supplies \(q\), so only \(v\) is needed.
 
-What if we have to choose the probes \emph{before} we know the request?
-Section~\ref{sec:extra} asks when a fingerprint can take the place of
-the subject for a whole class of requests.
+The Platonic Representation Hypothesis~\cite{platonic} suggests that
+different networks can come to agree on the geometry of their inputs.
+What would such agreement buy us? On page one the hidden responses to
+the basis vectors have Gram matrix \(P\). We know the entire geometry,
+yet a continuous choice of one row still incurs error one.
+Section~\ref{sec:geometry} shows what agreement does guarantee for
+transferring linear readouts.
 
-When can we reason about the probes alone? Theorem~\ref{thm:muat} gives
-a test for the output family. Can its weights follow every convex blend
-of any finite list of behaviors, continuously in the proportions, to
-arbitrary accuracy? Fix the tolerance before choosing a panel or
-architecture. Section~\ref{sec:mixtures} explains the additional step
-from continuous rules to neural~hypernetworks.
+When can the readings alone tell us how well we can approximate?
+Theorem~\ref{thm:muat} tests the output family. If we must choose the
+probes before we know the request, Section~\ref{sec:extra} gives a
+second test, this time for the fingerprint.
 
 \clearpage
 \section{Three errors for one task}\label{sec:errors}

@@ -175,8 +175,9 @@ by taking \(T=R=F\). Given the subject, the identity rule is exact.
 Only observation needs the maximum norm. Choosing a subject in each
 fiber gives \(C_{\mathrm{rep}}\le2C_{\mathrm{obs}}\) by \eqref{eq:fiber}.
 Continuous choice can still cost one. On page one \(F(u)=f_u\) and
-\(S(u)=uu\Tp\) give \(0,0,1\). The intervention falls outside the
-hypothesis on \(T\). It separates subjects at distance zero.
+\(S(u)=uu\Tp\) give \(0,0,1\). A different output model can cost less. With two squares
+the same profile is copied exactly from \(P\). The intervention falls
+outside the hypothesis on \(T\). It separates subjects at distance zero.
 
 If \(C_i=0\), the two infima agree for \emph{every} \(T=g\circ F\)
 with \(g\) continuous on \(F(\Theta)\). Use uniform continuity on this
@@ -403,3 +404,63 @@ threshold, fix \(\alpha=t=1\). The normalized-vector proof forces
 \(u\). Test \(x=u\) to force error one, attained by zero. Otherwise
 scale the exact rows by \(\sqrt{g(t)}\) and for the product use their
 transpose as the other factor, giving \(g(t)P\).
+
+\clearpage
+\subsection{Does the obstruction rely on squaring?}\label{sec:relu}
+
+Keep the line \(P=uu\Tp\) and
+ask instead for
+\[
+ \sqrt{x\Tp P x}=|u\Tp x|=(u\Tp x)_++(-u\Tp x)_+ .
+\]
+Two ReLU units suffice for each line. When \(u\) reverses sign,
+the units exchange places. How many units let us choose the weights
+continuously?
+
+Let \(Y\) be a nonempty compact metric space of readings and \(P(y)\)
+a continuous family of rank-one orthogonal projectors on \(\R^n\).
+Write \(k\) for the least number of rows in a continuous factor
+\(D(y)\) with \(D(y)\Tp D(y)=P(y)\). Such a factor always exists,
+since \(D=P\) works.
+
+\begin{corollary}[Sharp width with biases]\label{cor:relu}
+On the closed Euclidean unit ball consider a single hidden layer
+of \(h\ge1\) units with all parameters continuous in \(y\),
+\[
+ N_y(x)=b(y)+\sum_{i=1}^h c_i(y)\,\sigma(w_i(y)\Tp x+a_i(y)).
+\]
+With \(\sigma(t)=t_+\), the minimum uniform error over \(y,x\) for
+\(\sqrt{x\Tp P(y)x}\) is \(1/2\) if \(h\le k\) and zero if \(h\ge k+1\).
+The lower bound for \(h\le k\) holds for every nondecreasing activation.
+\end{corollary}
+\begin{proof}
+The constant \(1/2\) attains error \(1/2\). To do better, fix any
+\(y\) and write \(P(y)=uu\Tp\). At \(-u,0,u\) the target takes the
+values \(1,0,1\). Thus \(N_y(tu)\) cannot be monotone in \(t\).
+For a nondecreasing activation the numbers \(s_i=c_i(y)w_i(y)\Tp u\)
+must therefore take both strict signs. In particular \(h\ge2\).
+
+Stack the rows \(c_i(y)w_i(y)\Tp\) into \(A(y)\).
+Let \(Q:\R^{h-1}\to\mathbf1^\perp\subset\R^h\) be a linear isometry.
+Since \(s=A(y)u\) has entries of opposite signs,
+\[
+ M(y)=Q\Tp A(y)P(y)=(Q\Tp s)u\Tp\ne0.
+\]
+Normalizing by \(\|M(y)\|_{\rm F}\) gives a continuous
+\((h-1)\)-row factor of \(P\), forcing \(h-1\ge k\).
+
+Conversely take \(h=k+1\) and let \(v_i\Tp\) be the rows of \(QD\).
+They sum to zero. Since \((QD)\Tp QD=uu\Tp\), each row vanishes
+on \(u^\perp\) and \(\sum_i\|v_i\|_2^2=1\). Hence
+\[
+ \frac{2\sum_i(v_i\Tp x)_+}{\sum_i\|v_i\|_2}
+ =\frac{\sum_i|v_i\Tp x|}{\sum_i\|v_i\|_2}=|u\Tp x|.
+\]
+The denominator is at least one. These weights are continuous in
+\(y\), and extra units can be set to zero.
+\end{proof}
+
+On all lines in \(\R^n\), \(n\ge2\), the two units that suffice
+separately become \(n+1\) for a continuous rule from \(P\).
+Optimizing over \(m\) extra continuous scalar readings gives the
+exact width \(r_{\min}(m)+1\) by Theorem~\ref{thm:readings}.

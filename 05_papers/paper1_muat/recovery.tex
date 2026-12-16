@@ -72,6 +72,48 @@ in a setting where coordinate intervals suffice. The norm matters.
 Three indistinguishable constant targets forming a unit equilateral
 triangle have Euclidean radius \(1/\sqrt3\), larger than \(1/2\).
 
+\paragraph{What does it cost to match the best prediction?}
+The global mixture bound charged the quarter-turn for an unused chord.
+For one task we can measure the excess exactly. Put \(e=\Eo\) and
+let \(\mathcal A\) be the set of all continuous predictions of loss \(e\).
+By Proposition~\ref{prop:recovery} this set is nonempty.
+
+\begin{lemma}[The cost on one task]\label{lem:task}
+In the coordinate maximum norm above, for every continuous prediction
+\(B:Y\to\BB\) and every prescribed output model \(R\),
+\[
+ \Loss(B)=e+\min_{A\in\mathcal A}\|B-A\|_\infty,\qquad
+ \Es(R)=e+\inf_{A\in\mathcal A}d(A,\{R\}).
+\]
+Here \(d(A,\{R\})\) is the best uniform error in constructing
+\(A\) by a continuous choice of weights for \(R\).
+\end{lemma}
+\begin{proof}
+Set \(\delta=\Loss(B)-e\). With \(M,m\) as above, intersect the
+two intervals at each \(y,x,i\). The first permits error \(e\).
+The second stays within \(\delta\) of \(B_i=B(y)_i(x)\).
+\[
+            [M-e,m+e]\ \cap\ [B_i-\delta,B_i+\delta].
+\]
+Since \(M-m\le2e\) and \(\Loss(B)=e+\delta\), the intervals meet.
+Their intersection still has an upper semicontinuous lower endpoint
+and a lower semicontinuous upper endpoint. The same insertion gives
+\(A\in\mathcal A\) with \(\|B-A\|_\infty\le\delta\).
+The triangle inequality forces equality. Take the infimum over
+\(B=R\circ H\) with \(H\) continuous.
+\end{proof}
+
+For \(\Er\), drop continuity in \(y\) from both \(A\) and \(H\) and
+apply the insertion on \(K\) at each \(y\). The continuous case is a
+classical distance identity \cites[Cor.~2.3]{yost1979}[Thm.~3.1]{dutta2011}.
+Indeed the real continuous functions of \(Oj,x,i\) form a closed
+subalgebra of the continuous functions of \(j,x,i\).
+
+Why allow every optimal prediction? Suppose the scalar targets at
+one reading are \(-1,1\), and at a second just \(1\).
+The zero model is already optimal with \(e=1\), although it misses
+the second midpoint by one.
+
 \paragraph{What can the fingerprint explain?}
 Fix a property before choosing the probes. For a continuous scalar
 property \(g\) on \(\Theta\), take \(K\) to be a point and \(T=g\)
@@ -121,8 +163,9 @@ question in Section~\ref{sec:extra}.
 
 \subsection{Choosing probes under uncertainty}
 For a finite design, row \(i\) has target vector \(t_i\) and nominal
-probe vector \(z_i\). The true reading may be anywhere in the closed
-maximum-norm box of radius \(\eta\) about \(z_i\). Put
+probe vector \(z_i\). Measure reading distances in the
+maximum norm and allow the entire closed box of radius \(\eta\)
+about \(z_i\). Put
 \[
        \Delta_{ij}=\|t_i-t_j\|_\infty,\qquad
        g_{ij}=(\|z_i-z_j\|_\infty-2\eta)_+ .
