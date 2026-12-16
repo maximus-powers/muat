@@ -10,7 +10,7 @@ import torch
 from .data import CFG, SEED, STATE, Record, digest, read_pixels, reserve, save
 from .dev_freeze import MANIFEST, RECEIPT, SUMMARY, check_budget, code_hashes
 from .experiments import Evaluation, evaluate
-from .specialists import Stem, encode, teachers
+from .specialists import Stem, encode, project, teachers
 from .training import name
 
 
@@ -52,7 +52,7 @@ def score(approved: str) -> None:
     net.eval().requires_grad_(False)
 
     def features(x: torch.Tensor) -> torch.Tensor:
-        result: torch.Tensor = (encode(net, x) - dev["mean"]) / dev["scale"]
+        result: torch.Tensor = (encode(net, x) - dev["mean"]) / dev["teacher_scale"]
         return result
 
     def split(role: str) -> tuple[torch.Tensor, torch.Tensor]:
@@ -70,13 +70,14 @@ def score(approved: str) -> None:
     truth = torch.tensor(metadata["fine_labels"], device="cuda")
     if int((truth >= 80).sum()) != 2000 or not (torch.bincount(truth) == 100).all():
         raise ValueError("Unexpected official class sizes")
-    inputs = features(official)
-    panel = dev["features"]["candidate"]
+    multiscale = encode(net, official)
+    inputs = (multiscale - dev["mean"]) / dev["teacher_scale"]
+    panel = dev["teacher_panel"]
     data = Evaluation(
-        panel[:, :256],
+        dev["features"]["candidate"],
         dev["responses"]["candidate"][:24],
         torch.stack([h(panel) for h in heads]),
-        inputs[:, :256],
+        project(multiscale, dev),
         torch.stack([h(inputs) for h in heads]),
         truth,
         maps,

@@ -1,5 +1,7 @@
 """Shared image encoder and independent ten-way MLPs."""
 
+import time
+
 import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
@@ -104,11 +106,12 @@ def teachers(
 ) -> tuple[list[nn.Sequential], list[float]]:
     torch.manual_seed(seed)
     heads = []
+    stream = torch.cuda.Stream()  # type: ignore[no-untyped-call]
     accuracy = []
     for classes in maps:
         targets = slots(classes, y)
         keep = targets >= 0
-        x = features[keep]
+        x = features[keep].bfloat16()
         t = targets[keep]
         model = nn.Sequential(
             nn.Dropout(0.4),
@@ -118,18 +121,59 @@ def teachers(
             nn.Dropout(0.25),
             nn.Linear(256, 10),
         ).cuda()
-        optimizer = torch.optim.AdamW(model.parameters(), lr=0.003, fused=True)
-        for _ in range(CFG["teacher_steps"]):
-            loss = F.cross_entropy(model(x), t, label_smoothing=0.1)
-            optimizer.zero_grad(set_to_none=True)
-            torch.autograd.backward(loss)
-            optimizer.step()
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=0.003, fused=True, capturable=True
+        )
+        # Capture only the repeated full-batch update. Each MLP has its own
+        # training rows, dropout masks, batch statistics and optimizer state.
+        graph = torch.cuda.CUDAGraph()
+        stream.wait_stream(torch.cuda.current_stream())
+        with torch.cuda.stream(stream):
+            for step in range(CFG["teacher_steps"]):
+                if step == 2:
+                    graph.capture_begin()
+                if step <= 2:
+                    with torch.autocast("cuda", dtype=torch.bfloat16):
+                        loss = F.cross_entropy(model(x), t, label_smoothing=0.1)
+                    optimizer.zero_grad(set_to_none=True)
+                    torch.autograd.backward(loss)
+                    optimizer.step()
+                if step == 2:
+                    graph.capture_end()
+                if step >= 2:
+                    graph.replay()
+        torch.cuda.current_stream().wait_stream(stream)
+        if (
+            int(optimizer.state[next(model.parameters())]["step"])
+            != CFG["teacher_steps"]
+        ):
+            raise ValueError("Incorrect specialist update count")
         heads.append(model.eval().requires_grad_(False))
         truth = slots(classes, sy)
         valid = truth >= 0
         correct = int((model(screen[valid]).argmax(1) == truth[valid]).sum())
         accuracy.append(correct / int(valid.sum()))
     return heads, accuracy
+
+
+def fit_pca(features: Tensor, labels: Tensor) -> tuple[Tensor, Tensor, Tensor]:
+    """Whiten the leading 64 principal axes of the training specialists' fit rows."""
+    reference = features[labels < 60].cpu().double()
+    mean = reference.mean(0)
+    centered = reference - mean
+    values, vectors = torch.linalg.eigh(centered.T @ centered / (len(reference) - 1))
+    axes = vectors[:, -64:].flip(1)
+    # Resolve the arbitrary eigenvector sign by its largest loading.
+    axes *= axes.gather(0, axes.abs().argmax(0, keepdim=True)).sign()
+    scale = values[-64:].flip(0).sqrt()
+    if not (scale > 0).all():
+        raise ValueError("Insufficient rank for whitening")
+    return axes.to(features), mean.to(features), scale.to(features)
+
+
+def project(features: Tensor, state: Record) -> Tensor:
+    result: Tensor = ((features - state["mean"]) @ state["W_pca"]) / state["scale"]
+    return result
 
 
 def develop(plan: Record, raw: Tensor, labels: Tensor) -> Record:
@@ -139,34 +183,53 @@ def develop(plan: Record, raw: Tensor, labels: Tensor) -> Record:
     print("stem trained", flush=True)
     all_ids = {role: development_ids(plan, labels, role) for role in plan["train_ids"]}
     x = {role: encode(net, raw[index]) for role, index in all_ids.items()}
-    reference = x["teacher_fit"][labels[train].cuda() < 60]
-    mean = reference.mean(0)
-    scale = reference.std(0).clamp_min(0.01)
-    for role, value in x.items():
-        x[role] = (value - mean) / scale
-    maps = plan["slot_to_class"]
-    heads, accuracy = teachers(
-        x["teacher_fit"],
-        labels[train].cuda(),
-        x["screen"],
-        labels[all_ids["screen"]].cuda(),
-        maps["train"] + maps["validation"],
-        SEED["teacher"],
-    )
-    print("competence", accuracy, flush=True)
-    if min(accuracy) < CFG["competence_floor"]:
-        raise ValueError("Teacher failed the independent screen")
-    return {
+    y = labels[train].cuda()
+    axes, mean, scale = fit_pca(x["teacher_fit"], y)
+    state: Record = {
         "stem": net.state_dict(),
+        "W_pca": axes,
         "mean": mean,
         "scale": scale,
-        "accuracy": accuracy,
-        "features": {key: x[key] for key in ("candidate", "fit", "validation")},
-        "responses": {
-            key: torch.stack(
-                [h(x[key]) for h in (heads[:24] if key == "fit" else heads)]
-            )
-            for key in ("candidate", "fit", "validation")
-        },
-        "labels": labels[all_ids["validation"]],
+        "teacher_scale": x["teacher_fit"][y < 60].std(0).clamp_min(0.01),
     }
+    roles = ("candidate", "fit", "validation")
+    state["features"] = {role: project(x[role], state) for role in roles}
+    # Specialists keep the full standardized multiscale representation.
+    for role, value in x.items():
+        x[role] = (value - mean) / state["teacher_scale"]
+    maps = plan["slot_to_class"]
+    panels = maps["train"] + maps["validation"]
+    if any(max(row) >= 80 for row in panels) or any(
+        max(row) >= 60 for row in maps["train"]
+    ):
+        raise ValueError("Invalid development classes")
+    start = time.monotonic()
+    heads, accuracy = teachers(
+        x["teacher_fit"],
+        y,
+        x["screen"],
+        labels[all_ids["screen"]].cuda(),
+        panels,
+        SEED["teacher"],
+    )
+    count = len(maps["train"])
+    print(
+        "specialist seconds",
+        time.monotonic() - start,
+        "train minimum",
+        min(accuracy[:count]),
+        "validation",
+        accuracy[count:],
+        flush=True,
+    )
+    if min(accuracy) < CFG["competence_floor"]:
+        raise ValueError("Teacher failed the independent screen")
+    state["accuracy"] = accuracy
+    state["teacher_panel"] = x["candidate"]
+    state["labels"] = labels[all_ids["validation"]]
+    state["responses"] = {
+        "candidate": torch.stack([head(x["candidate"]) for head in heads]),
+        "fit": torch.stack([head(x["fit"]) for head in heads[:count]]),
+        "validation": torch.stack([head(x["validation"]) for head in heads[count:]]),
+    }
+    return state

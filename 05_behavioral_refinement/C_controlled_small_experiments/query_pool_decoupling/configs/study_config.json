@@ -6,11 +6,15 @@
   "download": false,
   "seeds": {"split": 42655, "tasks": 13418, "stem": 115, "teacher": 321, "decoder": 642, "draws": 421, "bootstrap": 813},
   "classes_inclusive": {"train": [0,59], "validation": [60,79], "heldout": [80,99]},
-  "tasks": {"train": 24, "validation": 8, "heldout": 8},
+  "tasks": {"train": 192, "validation": 8, "heldout": 8},
   "allocation": {"specialist": 22976, "candidate": 1024, "fit": 24000, "validation": 2000, "official": 10000},
   "duplicates": "Reserve train copies matching official or earlier train rows as inactive specialist IDs. Bind within-official repeats in a second hash spec.",
   "screen_per_class": 30,
   "competence_floor": 0.55,
+  "reservation_sha256": "ad495c51fe8d166de936e3fec1677392b100f4229116d4c343e9c5c31b61914e",
+  "receiver": {"input_dim": 64, "stream_dim": 64, "output_dim": 10, "projection": "whitened PCA on meta-train specialist fit only"},
+  "projector": "feature cross moment with softmax probabilities minus 0.1",
+  "decoder": {"fingerprint_dim": 640, "stream_dim": 64, "rank": 10, "hidden_dim": 128, "depth": 8, "use_anchor_context": true},
   "stem_epochs": 40,
   "teacher_steps": 80,
   "part_a": {
@@ -28,8 +32,8 @@
     "probes": [32,64,128,256],
     "checkpoint": [256,24000,8],
     "svd_tolerance": "float64 eps * max(A.shape) * sigma_max(A)",
-    "subject_prefix_reads": 1024
+    "committee_size": 24, "subject_prefix_reads": 1024
   },
-  "training": {"steps": 120, "episodes_per_step": 1, "query_draws_per_step": 512, "lr": 0.001, "depth": 8},
+  "training": {"initialization": "matched covariance readout using the leading twelve axes", "steps": 3072, "episodes_per_step": 1, "query_draws_per_step": 128, "lr": 0.0001, "depth": 8},
   "scoring": "Once after independent approval and verified manifest digest. Write exclusive receipt before fitting held-out specialists or opening test targets. Abort on any competence failure."
 }

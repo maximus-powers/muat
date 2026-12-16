@@ -12,7 +12,8 @@ from behavioral_refinement import build_hashed_split_spec
 from torch import Tensor
 
 ROOT = Path(__file__).resolve().parent
-STATE = Path("/vol/refinement_state/query_pool_decoupling")
+RESERVATION = Path("/vol/refinement_state/query_pool_decoupling/partition.json")
+STATE = RESERVATION.parent / "cross_covariance"
 RESULTS = ROOT / "results"
 CONFIG = ROOT / "configs/study_config.json"
 CFG = json.loads(CONFIG.read_text())
@@ -33,13 +34,24 @@ def save(path: Path, record: Record) -> None:
 def tasks() -> dict[str, list[list[int]]]:
     rng = random.Random(SEED["tasks"])
     result: dict[str, list[list[int]]] = {}
-    for name, (start, end) in CFG["classes_inclusive"].items():
-        panels = result[name] = []
-        for _ in range(CFG["tasks"][name] // ((end - start + 1) // 10)):
+    # Preserve the four original rounds for each split before extending train.
+    for name, rounds in [
+        ("train", 4),
+        ("validation", 4),
+        ("heldout", 4),
+        ("train", 28),
+    ]:
+        start, end = CFG["classes_inclusive"][name]
+        panels = result.setdefault(name, [])
+        for _ in range(rounds):
             classes = list(range(start, end + 1))
             rng.shuffle(classes)
             panels.extend(classes[i : i + 10] for i in range(0, len(classes), 10))
-        if len({tuple(sorted(row)) for row in panels}) != CFG["tasks"][name]:
+    for name, panels in result.items():
+        if (
+            len({tuple(sorted(row)) for row in panels}) != len(panels)
+            or len(panels) != CFG["tasks"][name]
+        ):
             raise ValueError("Duplicate or missing task")
     return result
 
@@ -174,3 +186,37 @@ def development_ids(plan: Record, labels: Tensor, role: str) -> Tensor:
     if (labels[ids] >= 80).any():
         raise ValueError("Sealed classes in development")
     return ids
+
+
+def development_reservation() -> tuple[Record, Tensor, Tensor]:
+    """Reuse the audited split without reopening any official pixels."""
+    if digest(RESERVATION) != CFG["reservation_sha256"]:
+        raise ValueError("Changed reservation")
+    plan: Record = json.loads(RESERVATION.read_text())
+    expanded = tasks()
+    for name, previous in plan["slot_to_class"].items():
+        if previous != expanded[name][: len(previous)]:
+            raise ValueError("Original task order changed")
+    plan["slot_to_class"] = expanded
+    raw, metadata = read_pixels("train")
+    labels = torch.tensor(metadata["fine_labels"])
+    roles = ("teacher_fit", "screen", "candidate", "fit", "validation")
+    train, screen, probes, fit, val = [
+        development_ids(plan, labels, role) for role in roles
+    ]
+    specialist = torch.cat((train, screen))
+    spec = build_hashed_split_spec(
+        specialist.tolist(),
+        probes.tolist(),
+        fit.tolist(),
+        val.tolist(),
+        raw[specialist],
+        raw[probes],
+        raw[fit],
+        raw[val],
+    )
+    assert spec.hashes is not None
+    for ids, hashes in zip((specialist, probes, fit, val), spec.hashes, strict=True):
+        if tuple(plan["sha256_by_global_id"][i] for i in ids.tolist()) != hashes:
+            raise ValueError("Changed development images")
+    return plan, raw, labels

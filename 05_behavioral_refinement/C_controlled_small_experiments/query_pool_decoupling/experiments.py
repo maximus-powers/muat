@@ -59,6 +59,7 @@ def load(key: str) -> Pair:
 def part_a(model: Pair, data: Evaluation, p: int) -> Record:
     panel = data.candidates[:p]
     rows: dict[str, list[list[float]]] = {}
+    initial = Pair().to(panel.device).eval()
     for i, classes in enumerate(data.maps):
         y = data.readings[i, :p]
         truth = slots(classes, data.labels)
@@ -72,6 +73,9 @@ def part_a(model: Pair, data: Evaluation, p: int) -> Record:
         }
         parallel = model.parallel.forward(model.projector.forward(panel, y))
         preds["parallel_8"] = model.control.forward(data.inputs, parallel)
+        preds["initial_dual_8"] = initial.receiver.forward(
+            data.inputs, initial.blocks(panel, y)
+        )
         preds["uniform_chance"] = torch.zeros_like(target)
         preds["teacher"] = target
         permutation = torch.randperm(
@@ -93,7 +97,7 @@ def part_a(model: Pair, data: Evaluation, p: int) -> Record:
 
 def part_b(model: Pair, data: Evaluation) -> Record:
     candidate = data.candidates
-    if data.committee.shape != (24, 1024, 10):
+    if data.committee.shape != (CFG["part_b"]["committee_size"], 1024, 10):
         raise ValueError("Committee must use only training teachers")
     common = disagreement_probe_selection(data.committee, 256, method="variance")
     uniform = torch.arange(256, device=candidate.device)

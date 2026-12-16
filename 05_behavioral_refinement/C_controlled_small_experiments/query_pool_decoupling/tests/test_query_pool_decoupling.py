@@ -12,8 +12,9 @@ from .. import score_frozen
 from ..data import CFG, development_ids, tasks
 from ..dev_freeze import check_budget
 from ..experiments import measures, select
-from ..models import Pair, prefix_loss
-from ..training import cells, name
+from ..models import CrossCovarianceProjector, Pair, prefix_loss
+from ..specialists import fit_pca, project
+from ..training import cells, name, schedule
 
 
 def test_balanced_distinct_tasks() -> None:
@@ -23,7 +24,9 @@ def test_balanced_distinct_tasks() -> None:
         assert all(len(set(p)) == 10 for p in panels)
         labels = [label for p in panels for label in p]
         assert set(labels) == set(range(lo, hi + 1))
-        assert {labels.count(label) for label in labels} == {4}
+        assert {labels.count(label) for label in labels} == (
+            {32} if role == "train" else {4}
+        )
 
 
 def test_seal_and_pixel_aliases() -> None:
@@ -47,8 +50,10 @@ def test_only_one_reuse_and_identical_budgets() -> None:
         name(64, 256, True)
     rows = {
         name(p, q, r): {
-            "steps": 120,
-            "draws": 61440,
+            "steps": 3072,
+            "task_slot_sha256": "common",
+            "draw_sha256": str(q),
+            "draws": 393216,
             "distinct_drawn": q,
             "alias_fit_to_probes": r,
             "capacity": Pair().capacity(),
@@ -56,28 +61,36 @@ def test_only_one_reuse_and_identical_budgets() -> None:
         for p, q, r in grid
     }
     check_budget(rows)
-    rows[name(256, 256, True)]["steps"] = 121
+    rows[name(256, 256, True)]["steps"] = 3073
     with pytest.raises(ValueError, match="budget"):
         check_budget(rows)
 
 
-@pytest.mark.parametrize("size", [64, 256, 1024])
+@pytest.mark.parametrize("size", [32, 64, 128, 256, 1024])
 def test_frozen_set_projection(size: int) -> None:
     model = Pair()
-    x = torch.randn(size, 256)
+    x = torch.randn(size, 64)
     t = torch.randn(size, 10)
     order = torch.randperm(size)
     z = model.projector.forward(x, t)
-    assert z.shape == (1, 256)
+    assert z.shape == (1, 640)
     torch.testing.assert_close(z, model.projector.forward(x[order], t[order]))
-    assert not any(p.requires_grad for p in model.projector.parameters())
-    assert model.capacity()["dual"] == model.capacity()["parallel"] == 72385
+    slots = torch.randperm(10)
+    torch.testing.assert_close(
+        z.view(64, 10)[:, slots], model.projector.forward(x, t[:, slots]).view(64, 10)
+    )
+    torch.testing.assert_close(
+        z, model.projector.forward(x.repeat(2, 1), t.repeat(2, 1))
+    )
+    assert not list(model.projector.parameters())
+    assert model.capacity()["shared_frozen"] == 0
+    assert model.capacity()["dual"] == model.capacity()["parallel"] == 419969
 
 
 def test_rematerialized_equals_explicit_after_update() -> None:
     reference = Pair()
     actual = deepcopy(reference)
-    p = torch.randn(17, 256)
+    p = torch.randn(17, 64)
     x = torch.randn_like(p)
     y = torch.randn(17, 10)
     t = torch.randn_like(y)
@@ -99,7 +112,7 @@ def test_rematerialized_equals_explicit_after_update() -> None:
 
 def test_fit_changes_do_not_change_emissions() -> None:
     model = Pair()
-    p = torch.randn(11, 256)
+    p = torch.randn(11, 64)
     y = torch.randn(11, 10)
     t = torch.randn_like(y)
 
@@ -154,3 +167,57 @@ def test_receipt_exclusive_and_fail_closed() -> None:
         pytest.raises(RuntimeError, match="already"),
     ):
         score_frozen.verify("invalid")
+
+
+def test_shuffle_destroys_balanced_feature_logit_pairing() -> None:
+    # Each feature meets each slot exactly once after transposing the grid.
+    labels = torch.arange(10).repeat_interleave(10)
+    x = torch.nn.functional.pad(torch.eye(10)[labels] - 0.1, (0, 54))
+    y = 8 * torch.eye(10)[labels]
+    order = torch.arange(100).view(10, 10).T.flatten()
+    projector = CrossCovarianceProjector()
+    assert projector.forward(x, y).norm() > 0.25
+    assert projector.forward(x, y[order]).norm() < 1e-6
+
+
+def test_pca_ignores_validation_and_whitens_training_only() -> None:
+    features = torch.randn(160, 72, generator=torch.Generator().manual_seed(17))
+    labels = torch.tensor([59] * 128 + [60] * 32)
+    axes, mean, scale = fit_pca(features, labels)
+    features[128:] *= 1000
+    torch.testing.assert_close((axes, mean, scale), fit_pca(features, labels))
+    state = {"W_pca": axes, "mean": mean, "scale": scale}
+    z = project(features[:128], state)
+    torch.testing.assert_close(z.mean(0), torch.zeros(64), atol=1e-6, rtol=0)
+    torch.testing.assert_close(z.T @ z / 127, torch.eye(64), atol=1e-5, rtol=0)
+
+
+def test_schedule_matches_across_cells() -> None:
+    tasks, perms, draws = schedule(256)
+    assert tasks.bincount().tolist() == [16] * 192
+    assert torch.equal(perms.sort(1).values, torch.arange(10).expand(3072, -1))
+    assert torch.equal(draws, schedule(256)[2])
+    for q in (256, 4096, 24000):
+        order, slots, indices = schedule(q)
+        assert torch.equal(tasks, order)
+        assert torch.equal(perms, slots)
+        assert indices.shape == (3072, 128)
+        assert torch.equal(torch.unique(indices), torch.arange(q))
+
+
+def test_traced_training_path_matches_package_gradients() -> None:
+    model = Pair()
+    p, x = torch.randn(32, 64), torch.randn(16, 64)
+    y, t = torch.randn(32, 10), torch.randn(16, 10)
+    inputs = (p, y, x, t)
+    with pytest.warns(Warning):
+        traced = torch.jit.trace_module(
+            model, {"rollout_losses": inputs}, check_trace=False
+        )  # type: ignore[no-untyped-call]
+    inputs = (p, y.flip(1), x, t.flip(1))
+    eager = model.losses(*inputs)
+    actual = traced.rollout_losses(*inputs)
+    torch.testing.assert_close(eager, actual)
+    expected = torch.autograd.grad(eager[0] + eager[1], tuple(model.parameters()))
+    gradients = torch.autograd.grad(actual[0] + actual[1], tuple(model.parameters()))
+    torch.testing.assert_close(expected, gradients, atol=1e-5, rtol=1e-5)
