@@ -1,0 +1,20 @@
+{
+  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/shared_dense_growth_vs_compartmentalized_experts.lock",
+  "development_sha256": "eb40936fca5e71a01ceb90a879b96647561bad857e859c53b4fa8ef7a3ec53b6",
+  "freeze_sha256": "bc47e4cb4097c4db36220d914a1ab6a643501e015da76c21550672a4a374e041",
+  "initializer_sha256": "5191aea12b2a7161f6946303091147f2a9c46b557449bcf8cc9f10a3f8d5115b",
+  "outputs": [
+    "heldout_paired_vectors.json",
+    "heldout_summary.json",
+    "heldout_report.md",
+    "heldout_receipt.json"
+  ],
+  "preflight_sha256": "04d0f7893aa22f48a07aa59296106bac0134362a9add9cbd1b4074cd32c522ba",
+  "readme_sha256": "3208698e6c0eb1e0a3a8c2bdbf2ae506792f362f7e7bbf8d3c7112a8e2d81579",
+  "retries": 0,
+  "scorer_sha256": "1dbf3e3baaccb3460df8df808780be52bbba4230107718ad753b434d19895dea",
+  "selection": {
+    "dense": "widening",
+    "routed": "contrastive"
+  }
+}

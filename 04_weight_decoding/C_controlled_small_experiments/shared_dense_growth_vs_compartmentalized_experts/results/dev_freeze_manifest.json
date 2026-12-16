@@ -1,0 +1,328 @@
+{
+  "policy": {
+    "A": "Selected dense minus selected routed on compositions. Require positive accuracy difference and negative KL difference.",
+    "B": "Selected dense minus repacked on all task items. Require positive accuracy difference and background mean NLL ratio <= 1.01 vs repacked.",
+    "C": "Contrastive minus cosine background activation. Require a decrease and contrastive below 0.05.",
+    "counts": {
+      "background": 256,
+      "composition": 512,
+      "primitive": 256
+    },
+    "intervals": "Descriptive percentile 95%, 10000 paired resamples of ordered pairs and primitive skills within type, seed 3941. No population claim.",
+    "retries": 0,
+    "selection": "Within dense and routed families maximize validation composition accuracy, then minimize forward KL, then lexical name."
+  },
+  "runtime": {
+    "device": "cpu",
+    "package": "0.7.0",
+    "python": "3.12.13",
+    "source_sha256": "b9aad58a0dc86b6ba367791ccbb580b343638f7d4fac6a014f7c0292c00dd71f",
+    "threads": 4,
+    "torch": "2.14.0"
+  },
+  "selection": {
+    "dense": "widening",
+    "routed": "contrastive"
+  },
+  "split": {
+    "fit_edges": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        7
+      ]
+    ],
+    "reserved_log_offset": 6,
+    "reserved_outer_minus_inner_modulo_eight": [
+      4,
+      5
+    ],
+    "reserved_primitive_indices": [
+      28,
+      29,
+      30,
+      31
+    ],
+    "validation_edges": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ]
+    ]
+  },
+  "status": "Development frozen. Stage 2 remains sealed.",
+  "training": {
+    "fit_cross_entropy": [
+      1.2223546504974365,
+      0.7740733623504639,
+      0.6101543307304382,
+      0.5197019577026367,
+      0.46214038133621216,
+      0.4353858232498169,
+      0.36697036027908325,
+      0.35317540168762207,
+      0.34662073850631714,
+      0.3395516872406006,
+      0.3334742784500122,
+      0.3322218656539917,
+      0.3242481052875519,
+      0.32260388135910034,
+      0.3208160996437073
+    ],
+    "panels": {
+      "fit": {
+        "n": 3584,
+        "sha256": "d9b11e3231525087ea01d938d2c87d381fe1a8c2077badc3a950c91fedf25e17"
+      },
+      "probe": {
+        "n": 640,
+        "sha256": "e798f94ab44aec3e405afc21ea541a04f17b3e875c4322add863bd0bd1ada833"
+      },
+      "validation": {
+        "n": 1024,
+        "sha256": "8e1687144f89434224b09681d30428fb986e9cb06345ca17d046d9cfb6708db6"
+      }
+    },
+    "seed": 13417,
+    "states": {
+      "contrastive": {
+        "bytes": 46928,
+        "drift": 0.0,
+        "examples": 63936,
+        "floats": 11732,
+        "flops": 31597682688,
+        "flops_per_item": 494208,
+        "sha256": "60dbe02abff178f86d4877f02a727260384623adaa3eb28a9cf990177018b408"
+      },
+      "cosine": {
+        "bytes": 46928,
+        "drift": 0.0,
+        "examples": 63936,
+        "floats": 11732,
+        "flops": 31597682688,
+        "flops_per_item": 494208,
+        "sha256": "eb313bbcb7175698543892be016f805515f42aa279dfe42a3fb3638e53849c49"
+      },
+      "deepening": {
+        "bytes": 46928,
+        "drift": 0.0,
+        "examples": 61776,
+        "floats": 11732,
+        "flops": 31597682688,
+        "flops_per_item": 511488,
+        "sha256": "f953ccdb6ff32ade70a169955a95acf1de51ffbc767543a5e5b0763a12f3030e"
+      },
+      "fixed": {
+        "bytes": 33968,
+        "drift": 0.0,
+        "examples": 0,
+        "floats": 8492,
+        "flops": 0,
+        "flops_per_item": 342144,
+        "sha256": "a9578be431e0e42d9739115258f6a06d47056b8b4ca5aef07c1a5fdab007f182"
+      },
+      "repacked": {
+        "bytes": 33968,
+        "drift": 0.0,
+        "examples": 92352,
+        "floats": 8492,
+        "flops": 31597682688,
+        "flops_per_item": 342144,
+        "sha256": "cacb63a2e000c59825f94b011b32281441da62dc108e3437de06a5c66089598f"
+      },
+      "widening": {
+        "bytes": 46928,
+        "drift": 0.0,
+        "examples": 63492,
+        "floats": 11732,
+        "flops": 31597682688,
+        "flops_per_item": 497664,
+        "sha256": "e9f8c96f9c923377854b8b0c17ae7849049b66160d36bf7129056a5d5d109e0c"
+      }
+    },
+    "steps": 660
+  }
+}
