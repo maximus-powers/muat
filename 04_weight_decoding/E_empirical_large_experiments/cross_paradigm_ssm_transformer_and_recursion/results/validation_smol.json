@@ -1,0 +1,467 @@
+[
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0,
+    "arm": "unmodified_smollm2_360m",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 1.055713150206906
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.5009636818646637
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.48329923050860657
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.9540663530672937
+      }
+    },
+    "file": "smol_large_unmodified_smollm2_360m.safetensors",
+    "kl": 0.9985106039118673,
+    "probes": 0,
+    "rank_per_matrix": 0,
+    "scale": 0.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0006980556946334,
+    "arm": "compile",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7982880990455766
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.1925174829350316
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3639813342265736
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.8068016971544075
+      }
+    },
+    "file": "smol_large_compile.safetensors",
+    "kl": 0.7903971533403974,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0031270353229682,
+    "arm": "shuffled_cross_paradigm_targets",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.9138692265958301
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.3457735439008605
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3983829973082733
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.8821471192725024
+      }
+    },
+    "file": "smol_large_shuffled_cross_paradigm_targets.safetensors",
+    "kl": 0.8850432217693668,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0017073190714725,
+    "arm": "random_transformer_subspaces",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.9913938065111821
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.4461723862266584
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.43970304080592576
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.880871945304034
+      }
+    },
+    "file": "smol_large_random_transformer_subspaces.safetensors",
+    "kl": 0.9395352947119501,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 0.25,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0006980556946334,
+    "arm": "recursive_active_ratchet_gen1",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7982880990455766
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.1925174829350316
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3639813342265736
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.8068016971544075
+      }
+    },
+    "file": "smol_large_recursive_active_ratchet_gen1.safetensors",
+    "kl": 0.7903971533403974,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0003539278076576,
+    "arm": "recursive_active_ratchet_gen2",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7628029553484517
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.1594755286153127
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.354178404106611
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.7879046205458455
+      }
+    },
+    "file": "smol_large_recursive_active_ratchet_gen2.safetensors",
+    "kl": 0.7660903771540553,
+    "probes": 2048,
+    "rank_per_matrix": 2,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0013268335562573,
+    "arm": "recursive_active_ratchet_gen3",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7761232890623407
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.1837367999284665
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3618992817126902
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.784172507420147
+      }
+    },
+    "file": "smol_large_recursive_active_ratchet_gen3.safetensors",
+    "kl": 0.7764829695309111,
+    "probes": 3072,
+    "rank_per_matrix": 3,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0006980556946334,
+    "arm": "recursive_random_ratchet_gen1",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7982880990455766
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.1925174829350316
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3639813342265736
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.8068016971544075
+      }
+    },
+    "file": "smol_large_recursive_random_ratchet_gen1.safetensors",
+    "kl": 0.7903971533403974,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0069799661938035,
+    "arm": "recursive_random_ratchet_gen2",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7586326638066471
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.1725879589964705
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3566432550088634
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.7813048995560555
+      }
+    },
+    "file": "smol_large_recursive_random_ratchet_gen2.safetensors",
+    "kl": 0.7672921943420091,
+    "probes": 2048,
+    "rank_per_matrix": 2,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.006563652783642,
+    "arm": "recursive_random_ratchet_gen3",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.7594049988364188
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.167524610113408
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.3526604466046612
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.7808760400198126
+      }
+    },
+    "file": "smol_large_recursive_random_ratchet_gen3.safetensors",
+    "kl": 0.7651165238935751,
+    "probes": 3072,
+    "rank_per_matrix": 3,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.125,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.001436327717711,
+    "arm": "single_generation_matched_budget",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.3658790859613619
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.6437667311030654
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.2708333333333333,
+        "kl": 0.2711142628064148
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.5582755341128732
+      }
+    },
+    "file": "smol_large_single_generation_matched_budget.safetensors",
+    "kl": 0.4597589034959289,
+    "probes": 3072,
+    "rank_per_matrix": 3,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "large"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0,
+    "arm": "unmodified_smollm2_360m",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.34006937458735614
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.44868167194428255
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.6485393660624764
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.713742764149392
+      }
+    },
+    "file": "smol_emergence_unmodified_smollm2_360m.safetensors",
+    "kl": 0.5377582941858768,
+    "probes": 0,
+    "rank_per_matrix": 0,
+    "scale": 0.0,
+    "student": "smol",
+    "target": "emergence"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0047488166304661,
+    "arm": "compile",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.35280535263429974
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.43451341231321366
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.6370418467049531
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.721549452846812
+      }
+    },
+    "file": "smol_emergence_compile.safetensors",
+    "kl": 0.5364775161248196,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "emergence"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0045427718193483,
+    "arm": "shuffled_cross_paradigm_targets",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.356005028506843
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.4438274412684944
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.6556365559269935
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.7720946574627804
+      }
+    },
+    "file": "smol_emergence_shuffled_cross_paradigm_targets.safetensors",
+    "kl": 0.5568909207912779,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "smol",
+    "target": "emergence"
+  },
+  {
+    "accuracy": 0.09895833333333333,
+    "anchor_nll_base": 3.51244160045277,
+    "anchor_ratio": 1.0031629366743922,
+    "arm": "random_transformer_subspaces",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.08333333333333333,
+        "kl": 0.33390635045893724
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.447293363860432
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.6241012067433999
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.041666666666666664,
+        "kl": 0.6777523767235304
+      }
+    },
+    "file": "smol_emergence_random_transformer_subspaces.safetensors",
+    "kl": 0.5207633244465749,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 0.5,
+    "student": "smol",
+    "target": "emergence"
+  }
+]

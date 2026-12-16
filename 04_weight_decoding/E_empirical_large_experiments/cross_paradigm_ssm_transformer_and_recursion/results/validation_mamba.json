@@ -1,0 +1,467 @@
+[
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0,
+    "arm": "unmodified_mamba_370m",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.9258352443935318
+      },
+      "sql_query": {
+        "accuracy": 0.14583333333333334,
+        "kl": 1.6437211433764087
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 1.2262902226655987
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.1681277274559925
+      }
+    },
+    "file": "mamba_coder_unmodified_mamba_370m.safetensors",
+    "kl": 1.240993584472883,
+    "probes": 0,
+    "rank_per_matrix": 0,
+    "scale": 0.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 0.9994579744303179,
+    "arm": "compile",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.9812565602070126
+      },
+      "sql_query": {
+        "accuracy": 0.14583333333333334,
+        "kl": 1.7464506568461704
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 1.272736581605596
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.305800459086558
+      }
+    },
+    "file": "mamba_coder_compile.safetensors",
+    "kl": 1.3265610644363341,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 0.99929366360229,
+    "arm": "shuffled_cross_paradigm_targets",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2916666666666667,
+        "kl": 0.6319272442632777
+      },
+      "sql_query": {
+        "accuracy": 0.125,
+        "kl": 1.192270659505928
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.20833333333333334,
+        "kl": 1.0920459900431865
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.9445256497508159
+      }
+    },
+    "file": "mamba_coder_shuffled_cross_paradigm_targets.safetensors",
+    "kl": 0.965192385890802,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.22395833333333334,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0073986177981977,
+    "arm": "random_mamba_subspaces",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2916666666666667,
+        "kl": 0.7543615451178788
+      },
+      "sql_query": {
+        "accuracy": 0.125,
+        "kl": 1.4245803356687092
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.22916666666666666,
+        "kl": 1.1209161744864107
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.9857138882232553
+      }
+    },
+    "file": "mamba_coder_random_mamba_subspaces.safetensors",
+    "kl": 1.0713929858740634,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 0.125,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 0.9994579744303179,
+    "arm": "recursive_active_ratchet_gen1",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.9812565602070126
+      },
+      "sql_query": {
+        "accuracy": 0.14583333333333334,
+        "kl": 1.7464506568461704
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 1.272736581605596
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.305800459086558
+      }
+    },
+    "file": "mamba_coder_recursive_active_ratchet_gen1.safetensors",
+    "kl": 1.3265610644363341,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.20833333333333334,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.008245813824833,
+    "arm": "recursive_active_ratchet_gen2",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2708333333333333,
+        "kl": 0.9159738333260634
+      },
+      "sql_query": {
+        "accuracy": 0.125,
+        "kl": 1.639569529416898
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.1875,
+        "kl": 1.288046418379621
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.297429599597326
+      }
+    },
+    "file": "mamba_coder_recursive_active_ratchet_gen2.safetensors",
+    "kl": 1.285254845179977,
+    "probes": 2048,
+    "rank_per_matrix": 2,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.203125,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0083890407318759,
+    "arm": "recursive_active_ratchet_gen3",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2708333333333333,
+        "kl": 0.8826456450815133
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.5927128505056265
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.1875,
+        "kl": 1.3084934886452
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.2128134922007008
+      }
+    },
+    "file": "mamba_coder_recursive_active_ratchet_gen3.safetensors",
+    "kl": 1.2491663691082602,
+    "probes": 3072,
+    "rank_per_matrix": 3,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 0.9994579744303179,
+    "arm": "recursive_random_ratchet_gen1",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.9812565602070126
+      },
+      "sql_query": {
+        "accuracy": 0.14583333333333334,
+        "kl": 1.7464506568461704
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 1.272736581605596
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.305800459086558
+      }
+    },
+    "file": "mamba_coder_recursive_random_ratchet_gen1.safetensors",
+    "kl": 1.3265610644363341,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0043836508109196,
+    "arm": "recursive_random_ratchet_gen2",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2916666666666667,
+        "kl": 0.9661010225061893
+      },
+      "sql_query": {
+        "accuracy": 0.125,
+        "kl": 1.7069532439797037
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.20833333333333334,
+        "kl": 1.290433447463364
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.2999578910736604
+      }
+    },
+    "file": "mamba_coder_recursive_random_ratchet_gen2.safetensors",
+    "kl": 1.3158614012557293,
+    "probes": 2048,
+    "rank_per_matrix": 2,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.203125,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.005598701355795,
+    "arm": "recursive_random_ratchet_gen3",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2708333333333333,
+        "kl": 0.9499915178535016
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 1.6796825250834024
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.1875,
+        "kl": 1.2819158166040652
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 1.2797266529637301
+      }
+    },
+    "file": "mamba_coder_recursive_random_ratchet_gen3.safetensors",
+    "kl": 1.2978291281261747,
+    "probes": 3072,
+    "rank_per_matrix": 3,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.17708333333333334,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0058684121583168,
+    "arm": "single_generation_matched_budget",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.1875,
+        "kl": 0.19477021338628653
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.2701716250368586
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.654371362712738
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.49246397205825776
+      }
+    },
+    "file": "mamba_coder_single_generation_matched_budget.safetensors",
+    "kl": 0.40294429329853526,
+    "probes": 3072,
+    "rank_per_matrix": 3,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "coder"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0,
+    "arm": "unmodified_mamba_370m",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.6519043163851638
+      },
+      "sql_query": {
+        "accuracy": 0.14583333333333334,
+        "kl": 1.0261163823084405
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.6893165614355508
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.5487230327667815
+      }
+    },
+    "file": "mamba_pooled_unmodified_mamba_370m.safetensors",
+    "kl": 0.7290150732239841,
+    "probes": 0,
+    "rank_per_matrix": 0,
+    "scale": 0.0,
+    "student": "mamba",
+    "target": "pooled"
+  },
+  {
+    "accuracy": 0.21354166666666666,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0040516609390706,
+    "arm": "compile",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.450504415471302
+      },
+      "sql_query": {
+        "accuracy": 0.10416666666666667,
+        "kl": 0.8120152236597903
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.1875,
+        "kl": 0.6404479520063233
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.4489098916704679
+      }
+    },
+    "file": "mamba_pooled_compile.safetensors",
+    "kl": 0.5879693707019709,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "pooled"
+  },
+  {
+    "accuracy": 0.21354166666666666,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.001209330782412,
+    "arm": "shuffled_cross_paradigm_targets",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.3125,
+        "kl": 0.6613479781277865
+      },
+      "sql_query": {
+        "accuracy": 0.125,
+        "kl": 1.0531865249537367
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.16666666666666666,
+        "kl": 0.7021073215161677
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.5974464784938868
+      }
+    },
+    "file": "mamba_pooled_shuffled_cross_paradigm_targets.safetensors",
+    "kl": 0.7535220757728944,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 1.0,
+    "student": "mamba",
+    "target": "pooled"
+  },
+  {
+    "accuracy": 0.21875,
+    "anchor_nll_base": 3.519387470592152,
+    "anchor_ratio": 1.0086582406725193,
+    "arm": "random_mamba_subspaces",
+    "domains": {
+      "python_code": {
+        "accuracy": 0.2916666666666667,
+        "kl": 0.5642073723513471
+      },
+      "sql_query": {
+        "accuracy": 0.125,
+        "kl": 0.9389628093456328
+      },
+      "state_tracking_dyck_automata": {
+        "accuracy": 0.20833333333333334,
+        "kl": 0.6485194273275201
+      },
+      "symbolic_math_logic": {
+        "accuracy": 0.25,
+        "kl": 0.48062754959129084
+      }
+    },
+    "file": "mamba_pooled_random_mamba_subspaces.safetensors",
+    "kl": 0.6580792896539477,
+    "probes": 1024,
+    "rank_per_matrix": 1,
+    "scale": 0.125,
+    "student": "mamba",
+    "target": "pooled"
+  }
+]
