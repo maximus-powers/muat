@@ -12,13 +12,14 @@ from contextlib import contextmanager
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import Any, cast
 
 import numpy as np
 
 from . import post_hillclimb_scorecard as cards
-from .paths import ALGEBRA, DECODING, study_path
+from .paths import ALGEBRA, DECODING, PROBE_RELEASE, study_path
 from .probe_separation import separation
 from .profile_metrics import row_metrics
 from .scorecard import A1, B1, wave0
@@ -523,7 +524,11 @@ def fingerprinting(root: Path) -> Record:
         "saturation analysis",
     )
     check(
-        digest(src / "behavioral_fingerprinting/probe_saturation.py"),
+        digest(
+            root
+            / PROBE_RELEASE
+            / "src/behavioral_fingerprinting/probe_saturation.py.in"
+        ),
         first["protocol"]["sources"]["probe_saturation.py"],
         "saturation library",
     )
@@ -543,7 +548,21 @@ def fingerprinting(root: Path) -> Record:
         return loss[[positions[row["index"]] for row in group]]
 
     data = SimpleNamespace(rows=rows, bank=bank, orders=orders, load=load)
-    with study_imports(src, *sorted(folder.glob("probe_*"))):
+    # Keep the three frozen readouts isolated from the installed package.
+    with (
+        TemporaryDirectory() as tmp,
+        study_imports(Path(tmp), *sorted(folder.glob("probe_*"))),
+    ):
+        package = Path(tmp) / "behavioral_fingerprinting"
+        package.mkdir()
+        (package / "__init__.py").touch()
+        for module in ("probe_saturation", "multichannel_probes", "readout_hillclimb"):
+            source = root / PROBE_RELEASE / "src" / package.name / f"{module}.py.in"
+            (package / f"{module}.py").write_bytes(source.read_bytes())
+        for resource in ("open_texts.json", "rosetta_probes.py"):
+            (package / resource).write_bytes(
+                (src / package.name / resource).read_bytes()
+            )
         joint, relative = reserved(folder, data, first, second, records, meta)
         ranks = saturation(rows, loss, bank, summary)
         development = nested(rows, bank, load, first)
@@ -1277,11 +1296,14 @@ def planted_interaction(frozen: Record, held: Record) -> Record:
     draws = torch.randint(
         32, (cfg["draws"], 32), generator=torch.Generator().manual_seed(cfg["seed"])
     )
+    # Accumulate in double to avoid CPU-dependent float32 reduction order.
+    # The frozen scorer interpolates quantiles on float32 sample means.
     bounds = torch.quantile(
-        mean[draws].mean(1), torch.tensor(cfg["quantiles"])
+        mean[draws].double().mean(1).float(), torch.tensor(cfg["quantiles"])
     ).tolist()
     check(bounds, rows["primary"]["ci95"], "teacher interval")
-    check(float(mean.mean()), rows["primary"]["mean"], "interaction mean")
+    interaction = float(mean.double().mean().float())
+    check(interaction, rows["primary"]["mean"], "interaction mean")
     swaps = {}
 
     def balanced(arm: Record, suffix: str) -> float:
@@ -1295,7 +1317,7 @@ def planted_interaction(frozen: Record, held: Record) -> Record:
         check(balanced(arm, "_swap"), arm["swap_mean_mse"], name)
         swaps[name] = balanced(arm, "_swap") - balanced(arm, "")
     return {
-        "interaction": float(mean.mean()),
+        "interaction": interaction,
         "ci95": bounds,
         "swap_minus_intact": swaps,
     }
@@ -1815,7 +1837,50 @@ def behavioral_refinement(root: Path) -> Record:
     return result
 
 
+def bridge_recovery(folder: Path, runner: Path) -> Record:
+    """Trace the two attempts from the original scorer to the published outputs."""
+    stage = folder / "stage2_scorer"
+    results = folder / "results"
+    binding = runner / "recovery_binding.json"
+    recovery = read(binding)
+    receipt = read(results / "heldout_recovery_receipt.json")
+    original = digest(stage / "scorer_binding.json")
+    for key, value in {
+        "original_manifest_sha256": digest(results / "dev_freeze_manifest.json"),
+        "original_scorer_binding_sha256": original,
+        "original_evaluate_heldout_sha256": digest(stage / "evaluate_heldout.py"),
+        "stage2_sums_sha256": digest(stage / "SHA256SUMS_STAGE2"),
+    }.items():
+        check(recovery[key], value, f"recovery binding {key}")
+    abort = recovery["attempt1_abort_record"]
+    check(
+        [
+            abort["heldout_items_loaded"],
+            abort["study_base_7b_cache_entries"],
+            abort["heldout_results_present"],
+            abort["spent_dict_value"],
+        ],
+        [0, 0, False, original],
+        "bridge pre-data abort",
+    )
+    check(receipt["attempt1_abort_record"], abort, "recovery receipt abort")
+    links: Record = {
+        "original_scorer_binding_sha256": original,
+        "recovery_binding_sha256": digest(binding),
+        "output_sha256": {
+            name: digest(results / name)
+            for name in ("heldout_paired_vectors.json", "heldout_summary.json")
+        },
+    }
+    for key, value in links.items():
+        check(receipt[key], value, f"recovery receipt {key}")
+    return links
+
+
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
+    from ._frontier_pins import BRIDGE
+    from .frontier import frontier_studies
+
     studies = behavioral_refinement(root)
     check(sorted(studies), sorted(REQUIRED_STUDIES), "required studies")
     files = verify_files(root)
@@ -1824,6 +1889,8 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         REQUIRED_HISTORICAL_ENTRIES,
         "historical entries",
     )
+    frontier = frontier_studies(root)
+    check(frontier[BRIDGE]["count"], 375, "required bridge observations")
     optional = fidelity(root, require_fidelity)
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
@@ -1840,6 +1907,8 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         ALGEBRA.name: algebra,
         DECODING.name: {**decoding(root), "editing": editing(root), **studies},
     }
+    for path, findings in frontier.items():
+        result[path.parts[0]][path.name] = findings
     if verify:
         check(result, expected, "replay")
     return result

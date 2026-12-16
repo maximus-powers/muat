@@ -36,7 +36,7 @@ Each domain has 75 items. Entries are percentages rounded to two decimals. The l
 
 **Gate A** is label-free at inference only. The router used 450 labeled screen and probe rows. Validation selected the 16-cluster precision pool with z = 1.96. Qwen2.5-Coder-7B-Instruct was the strongest single donor on the held-out panel.
 
-**Gate B** used the full small-model group, including the receiver. Qwen2.5-Math-1.5B led this group. For the selected rank-32 edit at step 0.125, [Stage 1 perplexity ratios](validation_summary.json) compare merged with unchanged SmolLM2.
+**Gate B** used the full small-model group, including the receiver. TinyLlama-1.1B-intermediate-step-1431k-3T led this group with 108/375 correct (28.80%). For the selected rank-32 edit at step 0.125, [Stage 1 perplexity ratios](validation_summary.json) compare merged with unchanged SmolLM2.
 
 | Prose panel | PPL ratio | Interpretation |
 |---|---:|---|

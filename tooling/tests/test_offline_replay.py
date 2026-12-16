@@ -14,6 +14,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 PROBES = Path("02_behavioral_fingerprinting/E_empirical_large_experiments")
 TOOL = Path("tooling/prescale_readiness")
+LARGE = Path("04_weight_decoding/E_empirical_large_experiments")
+BRIDGE = LARGE / "orthogonal_1b_8b_bridge_gate"
+RECOVERY = LARGE / "bridge_stage2_function_runner"
 
 
 def test_weight_free_fixtures() -> None:
@@ -139,10 +142,8 @@ def copy_replay_tree(tmp_path: Path) -> None:
         PROBES.parent / "behavioral-fingerprinting",
         Path("04_weight_decoding/weight-decoding"),
         Path("04_weight_decoding/C_controlled_small_experiments"),
-        Path("04_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff"),
-        Path(
-            "04_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2"
-        ),
+        LARGE,
+        Path("03_behavioral_algebra/behavioral-algebra"),
         Path(
             "04_weight_decoding/D_reproduced_medium_experiments/recurrent_parameter_generation"
         ),
@@ -162,6 +163,8 @@ def copy_replay_tree(tmp_path: Path) -> None:
                 "behavioral_fidelity.py",
             ),
         )
+    assert (tmp_path / BRIDGE / "results/heldout_paired_vectors.json").is_file()
+    assert (tmp_path / RECOVERY / "SHA256SUMS_RECOVERY").is_file()
     assert not any(path.is_symlink() for path in tmp_path.rglob("*"))
     assert not (tmp_path / ".local_agent_state").exists()
     assert not (tmp_path / ".git").exists()
@@ -179,8 +182,8 @@ def invoke(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
     env = dict(
         os.environ,
         PYTHONPATH=str(tmp_path),
-        OMP_NUM_THREADS="4",
-        MKL_NUM_THREADS="4",
+        OMP_NUM_THREADS="3",
+        MKL_NUM_THREADS="3",
         HF_HUB_OFFLINE="1",
         TRANSFORMERS_OFFLINE="1",
     )
@@ -210,7 +213,9 @@ def test_absent_study_fails_verification(tmp_path: Path) -> None:
     assert set(studies) == algebra | decoding
     summary = json.loads((tmp_path / TOOL / "offline_replay_summary.json").read_bytes())
     assert sum(summary["integrity"]["verified_entries"].values()) == 269
-    assert summary["03_behavioral_algebra"] == {k: studies[k] for k in algebra}
+    assert {k: summary["03_behavioral_algebra"][k] for k in algebra} == {
+        k: studies[k] for k in algebra
+    }
     assert {k: summary["04_weight_decoding"][k] for k in decoding} == {
         k: studies[k] for k in decoding
     }
@@ -254,6 +259,22 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     result = json.loads(out.read_bytes())
     assert result == json.loads(completed.stdout)
     assert result["fidelity"] == {"present": False}
+    assert result["integrity"]["historical_versions"] >= 14
+    counts = [
+        (17, 5),
+        (31, 5),
+        (36, 5),
+        (15, 5),
+        (95, 3),
+        (21, 5),
+        (16, 5),
+        (26, 5),
+        (25, 5),
+    ]
+    for (folder, _), (dev, scorer) in zip(FRONTIER, counts, strict=True):
+        row = result[folder.parts[0]][folder.name]
+        assert row["integrity"]["SHA256SUMS"]["entries"] == dev
+        assert row["integrity"]["SHA256SUMS_STAGE2"]["entries"] == scorer
     probes = result["02_behavioral_fingerprinting"]
     assert probes["probe_saturation"]["full"]["grid"][-1]["mean_numerical_rank"] == 197
     profiles = probes["probe_relative_normalization_v3"]
@@ -305,19 +326,18 @@ def test_refinement_from_plain_records(tmp_path: Path) -> None:
     expected = json.loads((ROOT / TOOL / "offline_replay_summary.json").read_bytes())
     result = behavioral_refinement(tmp_path)
     assert len(result) == 6
-    assert (
-        result
-        == {
-            name: expected["04_weight_decoding"][name]
-            for name in (
-                "planted_resolution_tree",
-                "query_pool_decoupling",
-                "schedule_and_chunking_matrix",
-                "recurrent_parameter_generation",
-            )
-        }
-        | expected["03_behavioral_algebra"]
-    )
+    assert result == {
+        name: expected["04_weight_decoding"][name]
+        for name in (
+            "planted_resolution_tree",
+            "query_pool_decoupling",
+            "schedule_and_chunking_matrix",
+            "recurrent_parameter_generation",
+        )
+    } | {
+        k: expected["03_behavioral_algebra"][k]
+        for k in (SPECIALIST.name, CROSS_FAMILY.name)
+    }
     synthesis = result["cross_family_llm_synthesis"]
     assert synthesis["integrity"]["SHA256SUMS"]["entries"] == 22
     assert synthesis["integrity"]["SHA256SUMS_STAGE2"]["entries"] == 10
@@ -621,3 +641,278 @@ def test_blas_variants_only_change_pinned_gram_designs() -> None:
         native = X86_DESIGNS.get(key, key)
         assert row["design_sha256"] == GRAM_256.get(native, native)
         assert models[key]["design_sha256"] == key
+
+
+FRONTIER = [
+    (
+        Path(
+            "04_weight_decoding/C_controlled_small_experiments/coscaling_and_symmetry_stress_matrix"
+        ),
+        "results/heldout/paired_components.json",
+    ),
+    (
+        Path(
+            "03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow"
+        ),
+        "results/heldout_summary.json",
+    ),
+    (
+        Path(
+            "02_behavioral_fingerprinting/E_empirical_large_experiments/cross_tokenizer_dense_observables"
+        ),
+        "results/heldout_receipt.json",
+    ),
+    (
+        Path(
+            "04_weight_decoding/E_empirical_large_experiments/zero_base_probe_scaling_law"
+        ),
+        "results/confirmation.json",
+    ),
+    (
+        Path(
+            "04_weight_decoding/E_empirical_large_experiments/coupled_multilayer_gsvd_decoding"
+        ),
+        "results/heldout.json",
+    ),
+    (
+        Path(
+            "04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam"
+        ),
+        "results/heldout_paired_vectors.json",
+    ),
+    (
+        Path(
+            "04_weight_decoding/E_empirical_large_experiments/cross_paradigm_ssm_transformer_and_recursion"
+        ),
+        "results/heldout_paired_vectors.json",
+    ),
+    (
+        Path(
+            "03_behavioral_algebra/E_empirical_large_experiments/compact_anchor_and_verifier_purification"
+        ),
+        "results/heldout_paired_orbits.json",
+    ),
+    (BRIDGE, "results/heldout_paired_vectors.json"),
+]
+
+
+@pytest.fixture(scope="module")
+def frontier_tree(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    root = tmp_path_factory.mktemp("plain")
+    copy_replay_tree(root)
+    return root
+
+
+@pytest.mark.parametrize("folder", [path for path, _ in FRONTIER])
+def test_frontier_requires_study(frontier_tree: Path, folder: Path) -> None:
+    from tooling.prescale_readiness.frontier import verify_study
+
+    study = frontier_tree / folder
+    removed = study.rename(frontier_tree / "removed")
+    try:
+        with pytest.raises(
+            FileNotFoundError, match=f"Missing required study: {folder.name}"
+        ):
+            verify_study(frontier_tree, folder)
+    finally:
+        removed.rename(study)
+
+
+@pytest.mark.parametrize(
+    ("folder", "payload"),
+    [
+        *FRONTIER,
+        (BRIDGE, "results/heldout_recovery_receipt.json"),
+        (BRIDGE, "results/heldout_summary.json"),
+        (BRIDGE, "results/heldout_report.md"),
+        (BRIDGE, "results/dev_freeze_manifest.json"),
+        (BRIDGE, "../bridge_stage2_function_runner/recovery_binding.json"),
+        (BRIDGE, "../bridge_stage2_function_runner/SHA256SUMS_RECOVERY"),
+        (BRIDGE, "../bridge_stage2_function_runner/run_recovery.py"),
+    ],
+)
+def test_frontier_rejects_missing_or_changed_payload(
+    frontier_tree: Path, folder: Path, payload: str
+) -> None:
+    from tooling.prescale_readiness.frontier import verify_study
+
+    file = frontier_tree / folder / payload
+    original = file.read_bytes()
+    try:
+        file.unlink()
+        with pytest.raises(FileNotFoundError, match=file.name):
+            verify_study(frontier_tree, folder)
+        file.write_bytes(original + b" ")
+        with pytest.raises(ValueError, match=file.name):
+            verify_study(frontier_tree, folder)
+    finally:
+        file.write_bytes(original)
+
+
+def test_bridge_rejects_rebound_vectors(frontier_tree: Path) -> None:
+    from tooling.prescale_readiness.frontier import MANIFEST, bridge_pairs
+    from tooling.prescale_readiness.replay import digest, read
+
+    folder = frontier_tree / BRIDGE
+    vectors = folder / "results/heldout_paired_vectors.json"
+    summary = folder / "results/heldout_summary.json"
+    original, published = vectors.read_bytes(), summary.read_bytes()
+    try:
+        rows = json.loads(original)
+        rows[0]["router"] = 1 - rows[0]["router"]
+        vectors.write_text(json.dumps(rows))
+        summary.write_text(
+            json.dumps({**json.loads(published), "vectors": digest(vectors)})
+        )
+        with pytest.raises(ValueError, match="bridge summary.results.A.gain"):
+            bridge_pairs(folder, read(folder / MANIFEST))
+    finally:
+        vectors.write_bytes(original)
+        summary.write_bytes(published)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "original_scorer_binding_sha256",
+        "recovery_binding_sha256",
+        "heldout_paired_vectors.json",
+        "heldout_summary.json",
+    ],
+)
+def test_bridge_checks_recovery_links(frontier_tree: Path, field: str) -> None:
+    from tooling.prescale_readiness.replay import bridge_recovery
+
+    folder = frontier_tree / BRIDGE
+    receipt = folder / "results/heldout_recovery_receipt.json"
+    original = receipt.read_bytes()
+    try:
+        data = json.loads(original)
+        links = data["output_sha256"] if field.endswith(".json") else data
+        links[field] = "0" * 64
+        receipt.write_text(json.dumps(data))
+        with pytest.raises(ValueError, match=f"recovery receipt .*{field}"):
+            bridge_recovery(folder, frontier_tree / RECOVERY)
+    finally:
+        receipt.write_bytes(original)
+
+
+def test_gsvd_requires_original_package_metadata(frontier_tree: Path) -> None:
+    from tooling.prescale_readiness._frontier_pins import GSVD
+    from tooling.prescale_readiness.frontier import verify_study
+
+    file = frontier_tree / TOOL / "fixtures/weight-decoding-0.7.0/pyproject.toml"
+    original = file.read_bytes()
+    try:
+        file.write_bytes(
+            (
+                frontier_tree / "04_weight_decoding/weight-decoding/pyproject.toml"
+            ).read_bytes()
+        )
+        with pytest.raises(ValueError, match="pyproject.toml"):
+            verify_study(frontier_tree, GSVD)
+    finally:
+        file.write_bytes(original)
+
+
+def test_bridge_pair_replay_on_synthetic_families(tmp_path: Path) -> None:
+    """Use only the public ordering and synthetic outcomes, without a claim."""
+    from tooling.prescale_readiness._frontier_pins import BRIDGE
+    from tooling.prescale_readiness.frontier import BINDING, MANIFEST, bridge_pairs
+    from tooling.prescale_readiness.replay import digest, read
+
+    frozen = read(ROOT / BRIDGE / MANIFEST)
+    (tmp_path / BINDING.parent).mkdir()
+    for name in (BINDING, Path("paired.py")):
+        shutil.copyfile(ROOT / BRIDGE / name, tmp_path / name)
+    results = tmp_path / "results"
+    results.mkdir()
+    file = results / "heldout_paired_vectors.json"
+    rows = [
+        {
+            "id": key,
+            "cluster": cluster,
+            "donors": [0] * 11,
+            "router": 1,
+            "merged": 0,
+            "kl": [1, 2, 3],
+            "nll": [3, 2, 1],
+        }
+        for key, cluster in frozen["order"]
+    ]
+    file.write_text(json.dumps(rows))
+    scores: dict[str, Any] = {"draws": 10000, "tail": 0.025 / 3, "seed": 513071}
+    for key, value in (("A", 1), ("B", 0), ("C", 1), ("nll_descriptive", -2)):
+        scores[key] = {"gain": value, "lower": value, "upper": value}
+        if key != "nll_descriptive":
+            scores[key]["passes"] = value > 0
+    summary = {
+        "binding": digest(tmp_path / BINDING),
+        "vectors": digest(file),
+        "count": 375,
+        "results": scores,
+    }
+    (results / "heldout_summary.json").write_text(json.dumps(summary))
+    assert bridge_pairs(tmp_path, frozen) == summary
+    file.write_text(json.dumps(rows[::-1]))
+    with pytest.raises(ValueError, match="reordered"):
+        bridge_pairs(tmp_path, frozen)
+
+
+def test_frontier_decisions(frontier_tree: Path) -> None:
+    from tooling.prescale_readiness._frontier_pins import (
+        COSCALING,
+        GROWTH,
+        GSVD,
+        LEXICON,
+        PURIFICATION,
+        RECURSION,
+        ROUTING,
+        SCALING,
+    )
+    from tooling.prescale_readiness.frontier import frontier_studies
+
+    studies = frontier_studies(frontier_tree)
+    bridge = studies[BRIDGE]
+    assert bridge["integrity"]["SHA256SUMS_RECOVERY"]["entries"] == 5
+    assert bridge["count"] == 375
+    assert bridge["families"] == 10 and bridge["multiplicity_patterns"] == 243
+    scores = bridge["results"]
+    assert (scores["draws"], scores["seed"], scores["tail"]) == (
+        10000,
+        513071,
+        0.025 / 3,
+    )
+    for key, gain, low, high in (
+        ("A", 0.01866667, -0.01931342, 0.03783784),
+        ("B", -0.05866667, -0.13794595, -0.01887530),
+        ("C", -0.035186761, -0.065321634, -0.004646614),
+    ):
+        row = scores[key]
+        assert not row["passes"]
+        assert (row["gain"], row["lower"], row["upper"]) == pytest.approx(
+            (gain, low, high), abs=5e-9
+        )
+    allocated = studies[COSCALING]["contrasts"]
+    assert allocated["A"]["mean"] == pytest.approx(-0.0155140283)
+    assert allocated["A"]["passes"] and not allocated["B"]["passes"]
+    assert studies[COSCALING]["integrity"]["heldout"]["entries"] == 7
+    assert studies[ROUTING]["correct"] == [213, 197]
+    assert studies[ROUTING]["contrasts"]["B"]["effect"] == pytest.approx(-0.00080281397)
+    lexical = studies[LEXICON]["primary"]
+    assert lexical["interval"] == [-0.0078125, 0.09765625] and not lexical["positive"]
+    law = studies[SCALING]
+    assert law["cells"] == 60 and law["ordered_resamples"] == 256
+    assert law["primary"]["r2"] == pytest.approx(0.707341781)
+    assert all(row["r2"] < 0 for row in law["by_mode"].values())
+    assert studies[GSVD]["sources"] == 104
+    assert studies[GSVD]["contrasts"]["A"]["difference"] == 0.171875
+    growth = studies[GROWTH]["contrasts"]
+    assert growth["A_routed_minus_merged_accuracy"]["passes"]
+    assert growth["B_greedy_minus_beam_kl"]["passes"]
+    assert growth["smol_routed_minus_gsvd_accuracy"]["survives_matching"]
+    assert not growth["qwen_routed_minus_gsvd_accuracy"]["survives_matching"]
+    assert not any(row["passes"] for row in studies[RECURSION]["contrasts"].values())
+    orbits = studies[PURIFICATION]["contrasts"]
+    assert orbits["C"]["lower"] == 0
+    assert not any(orbits[key]["passes"] for key in ("A", "B", "C"))

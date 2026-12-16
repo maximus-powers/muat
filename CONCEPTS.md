@@ -37,12 +37,18 @@ flowchart TD
     O3E["Disagreement and spectrum"]
     O3F["Specialists and secants"]
     O3G["Soft Tikhonov projection"]
+    O3H["Probe-rank co-scaling"]
+    O3I["Shared UTF-8 lexical CLR"]
+    O3J["Prompt-cluster LCB routing"]
     O4A["Compact fibers and gauges"]
     O4B["Odd tanh and CanonicalRoot"]
     O4C["Probe step gate (alpha_k*)"]
     O4D["Three-tensor checkpoint state"]
     O4E["Target versus realization"]
     O4F["Strict full-replay LOEO"]
+    O4G["Streaming inducing-point compilation"]
+    O4H["Content-normalized continuation readouts"]
+    O4I["Conditional appended circuit growth"]
 
     O1B --> O2A
     O1C --> O2A
@@ -71,6 +77,12 @@ flowchart TD
     O2E --> O3F
     O2E --> O3G
     O2F --> O3G
+    O2A --> O3H
+    O2F --> O3H
+    O2A --> O3I
+    O2E --> O3I
+    O2A --> O3J
+    O2E --> O3J
     O3A --> O4A
     O3B --> O4A
     O3B --> O4B
@@ -84,6 +96,12 @@ flowchart TD
     O3F --> O4E
     O3A --> O4F
     O3G --> O4F
+    O3D --> O4G
+    O3H --> O4G
+    O3E --> O4H
+    O3I --> O4H
+    O3C --> O4I
+    O3J --> O4I
 ```
 
 ## Order 1. Entry anchors
@@ -242,6 +260,8 @@ In the sign example, both `w = 1` and `w = -1` give the same first reading, yet 
 
 The study crosses seven schedules with five layouts. The layouts use flat parameter slices, sequential residual blocks, parallel `tanh` units, linear outer-product blocks and anchor-gated experts. Each linear block sums three rank-one terms fitted directly. Check which cells are defined. For fixed reads in Regime A, three cyclic sweeps reduced target MSE by 0.0200320 relative to one greedy pass on average. Joint ridge had still lower mean MSE. Compare solve counts and cost before attributing a gain to order.
 
+On the [Mamba-370M panel](04_weight_decoding/E_empirical_large_experiments/cross_paradigm_ssm_transformer_and_recursion/results/heldout.md), one joint solve reached 0.399634 nats of forward KL against 1.248742 for three active generations. Equal fitted rank and branch count left extra candidate screening in the active arm. Iteration alone gave no improvement here.
+
 **Links** [Compatibility matrix](04_weight_decoding/C_controlled_small_experiments/schedule_and_chunking_matrix/results/compatibility_matrix.json), [scored comparison](04_weight_decoding/C_controlled_small_experiments/schedule_and_chunking_matrix/stage2_scorer/results/heldout.md)
 
 ### O3D. Variable projection and ridge-SVD
@@ -284,6 +304,10 @@ Branch on the answer and repeat with the remaining candidates. A committee can s
 
 For each domain choose a competent specialist on validation data, then measure regret against that specialist as well as aggregate loss. A lower sum can hide regressions. For a secant `B + (gamma - 1)(B - A)`, use a third validation snapshot to limit extrapolation when the path bends. Compare against temperature scaling to isolate confidence changes.
 
+The [7B forecast](03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md) tests this assumption. Uncalibrated linear logit secant flow reached 0.01771911 nats of KL. Even the [damped step](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/post_emergence_flow.py) scored 0.00442221 against 0.00361940 for unchanged 3B. Contrast B missed by 0.000802814 nats on the improvement scale.
+
+The [five-domain forecast](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/heldout_summary.json) shows why abstention needs a separate interpretation. Stage 1 selected 0.0 damping and enabled 0/8 clusters. The forecast then equaled temperature-scaled 3B, so it could never beat the better of that control and unchanged 3B. Unchanged 3B tracked `Qwen/Qwen2.5-7B` at `d149729398750b98c0af14eb82c78cfe92750796` more closely. Gate C failed at -0.035187 nats of KL improvement (adjusted [-0.065322, -0.004647]). Descriptive NLL improvement was -0.053146 nats. This leaves active extrapolation untested.
+
 **Links** [Conditional bounds](03_behavioral_algebra/B_theory/BehavioralAlgebra/SuperSubjectAndSecant.lean), [specialist results](03_behavioral_algebra/C_controlled_small_experiments/specialist_pareto_and_secant/results/heldout.md)
 
 ### O3G. Soft Tikhonov projection
@@ -299,6 +323,50 @@ For each domain choose a competent specialist on validation data, then measure r
 For anchor states `H`, set `C = H^T H / n` and right-multiply a read matrix by `(I + lambda C)^(-1)`. Positive damping shrinks directions with large anchor energy most and leaves null directions unchanged. Check actual collateral drift on separate inputs.
 
 **Links** [Projection](04_weight_decoding/weight-decoding/src/weight_decoding/stability.py), [damped edits](04_weight_decoding/weight-decoding/src/weight_editing/context_damped_multiblock.py)
+
+### O3H. Probe-Rank Co-Scaling
+
+**Parents** O2A, O2F
+
+**Canonical name** Probe-Rank Co-Scaling
+
+**Avoid** universal allocation law, rank equals probe count
+
+**Bridge** With a fixed budget, a decoder can spend more on questions or on directions in which its answer can change.
+
+At fixed width and channel, compare feasible pairs at cost `|P| x R` by setting the panel size to the integer part of budget divided by rank. This proxy differs from the teacher study's measured design in modeled FLOPs. There, (77, 64) beat the mean of (53, 110) and (101, 18) by 0.015514 MSE. In the separate 72M forecast, pooled R² was 0.707342 while all three within-channel R² values were negative. The evidence supports a local tradeoff only.
+
+**Links** [Cost and allocation](04_weight_decoding/C_controlled_small_experiments/coscaling_and_symmetry_stress_matrix/analysis.py), [teacher contrasts](04_weight_decoding/C_controlled_small_experiments/coscaling_and_symmetry_stress_matrix/results/heldout.md), [forecast law](04_weight_decoding/E_empirical_large_experiments/zero_base_probe_scaling_law/law.py), [72M results](04_weight_decoding/E_empirical_large_experiments/zero_base_probe_scaling_law/results/heldout.md)
+
+### O3I. Shared UTF-8 Lexical CLR
+
+**Parents** O2A, O2E
+
+**Canonical name** Shared UTF-8 Lexical Centered Log-Ratio (CLR)
+
+**Avoid** shared token IDs, tokenizer-independent probabilities
+
+**Bridge** Two models may assign different numbers to the same word, so compare the strings they actually emit.
+
+At a fixed boundary, intersect exact decoded UTF-8 strings. Subtract the mean logit over the intersection from each selected logit. This removes a common offset and discards total probability outside that set. At rank 8 the receiver gained 12/256 answers over the four-choice edit, with a paired 95% interval of [-0.0078125, 0.09765625]. On validation, both the lexical and shuffled edits preserved every base choice. This fixed subspace gave no clear evidence of new skills.
+
+**Links** [Lexical coordinates](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/observables.py), [rank-eight comparison](02_behavioral_fingerprinting/E_empirical_large_experiments/cross_tokenizer_dense_observables/results/heldout.md)
+
+### O3J. Inference-Time Prompt-Cluster LCB Routing
+
+**Parents** O2A, O2E
+
+**Canonical name** Inference-Time Prompt-Cluster Lower Confidence Bound (LCB) Routing
+
+**Avoid** label-free training, oracle task routing
+
+**Bridge** A new prompt can resemble questions on which a specialist reliably beat the usual choice.
+
+Fit clusters and estimate paired gains on labeled development examples. Let a challenger replace the fallback only when its lower bound clears zero. At inference the prompt supplies the cluster without a domain label. The router gained 6.4 percentage points (213/250 versus 197/250). Earlier Python and SQL questions recur, limiting the claim to this panel.
+
+In the [five-domain bridge](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/heldout_report.md), 450 labeled screen and probe examples informed routing. Validation selected the pool (+3.47 percentage points against Coder 7B). Only inference was label-free. Routing gained seven held-out answers over Qwen2.5-Coder-7B-Instruct (48.80% vs 46.93%). Math rose from 32.00% to 37.33% and clinical from 26.67% to 30.67%. Python (44.00%), SQL (81.33%) and logic (50.67%) tied. Gate A failed because the adjusted interval for +1.87 points spanned zero [-1.93, +3.78].
+
+**Links** [Router](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/lcb_routing.py), [paired decisions](03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md)
 
 ## Order 4. Formal hypotheses, gauge edge cases and implementation mechanics
 
@@ -370,6 +438,10 @@ With fixed parameters, inputs and step index, advance `(h_fit, h_probe, w_state)
 
 Screen each home specialist on independent data against Base and, where applicable, uniform chance over its valid alphabet of size `m` with loss `log(m)`. Apply the prespecified margins. Compare compiled `y*` with the reference to diagnose target quality and observation limits (`E_obs`). Compare the final `f^(K)` with that target on the same evaluation rows to diagnose realization losses including `E_sel`. These gaps need not isolate a single theoretical term.
 
+In the [blinded orbit study](03_behavioral_algebra/E_empirical_large_experiments/compact_anchor_and_verifier_purification/results/heldout.md), pre-emergent self-clamping with a verifier gained one answer in 256. The lower bound was zero despite a 1.004766 perplexity ratio. This N=1 self-training comparison missed its rule. Four phrasings of a question still form one sampling unit.
+
+In [standalone cross-tokenizer compilation](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/heldout_report.md), the routed target scored 48.80%. The fixed-backbone rank-32 linear MLP edits yielded 22.93% on SmolLM2-1.7B-Instruct, one more answer than unchanged (22.67%). Gate B failed against TinyLlama-1.1B at 28.80% (-5.87 percentage points, adjusted [-13.79, -1.89]). Calibration and general perplexity ratios (0.9995x and 1.0056x) tested feasibility under a 1.01x cap. General prose helped select the step. Technical perplexity (1.0013x) was descriptive. Preserving prose likelihood did not establish transfer to fresh families.
+
 **Links** [Competence gates](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/targets.py), [realization metrics](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/diagnostics.py), [query study](04_weight_decoding/C_controlled_small_experiments/query_pool_decoupling/README.md)
 
 ### O4F. Strict full-replay LOEO
@@ -385,3 +457,49 @@ Screen each home specialist on independent data against Base and, where applicab
 For each retained edit, average its subject-token keys across the chosen prefixes. To omit an edit, remove all its contexts before fitting, rebuild the update from the same base and score every original row. Count a necessary flip only when the full batch flips that row and the omission loses it. Report interference on the other rows separately.
 
 **Links** [Context averaging](04_weight_decoding/weight-decoding/src/weight_editing/context_damped_multiblock.py), [omission evaluator](04_weight_decoding/weight-decoding/src/weight_editing/loeo_attribution.py), [routing study](04_weight_decoding/C_controlled_small_experiments/causal_subject_routing_v3/README.md)
+
+### O4G. Streaming inducing-point compilation
+
+**Parents** O3D, O3H
+
+**Canonical name** Streaming Inducing-Point Compilation
+
+**Avoid** constant total memory, free probes
+
+**Bridge** Keep the running sums needed for a fit and discard each batch of probe activations after it contributes.
+
+For fixed inducing queries, update a running maximum, softmax denominator and weighted numerator per query. Rescale earlier sums whenever the maximum increases. With fixed width, rank, batch and inducing count, working memory is O(1) in the number of branches. Backward replay still reads batches again. A separate normal-equation stream measured the same peak allocation for 256 and 65,536 branches. The two algorithms retain different statistics.
+
+**Links** [Inducing attention](04_weight_decoding/weight-decoding/src/weight_decoding/inducing_attention.py), [normal equations](02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/streaming_accumulator.py), [allocation measurements](02_behavioral_fingerprinting/E_empirical_large_experiments/cross_tokenizer_dense_observables/stream.json)
+
+### O4H. Content-Normalized Continuation Readouts
+
+**Parents** O3E, O3I
+
+**Canonical name** Content-Normalized Continuation Readouts
+
+**Avoid** option letter as content, prior-free competence
+
+**Bridge** A model that always favors the letter B can still assign different probabilities to the full answers.
+
+Score each complete continuation by log probability per UTF-8 byte. Subtract a development-selected multiple of the same score after the null prefix `Answer:`, then center over options. Removing letter-only labels eliminates that source of option-prior collapse. Native token paths, content priors and task difficulty remain. Check option counts and accuracy separately on fresh families.
+
+**0 / 3 bridge gates passed.** The [paired replay](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/paired.py) treats 375 new items as 10 reserved families, two per domain. It reselects each best comparator after resampling whole families. The 10,000 draws (seed 513071, 0.025/3 per tail) cover 243 multiplicity patterns. More draws cannot supply more independent families.
+
+The [recovery receipt](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/heldout_recovery_receipt.json) records a Sandbox `Volume.commit()` abort before any held-out access (0 items loaded, 0 base-7B cache entries). The second attempt used a [mounted function](04_weight_decoding/E_empirical_large_experiments/bridge_stage2_function_runner/).
+
+**Links** [Letter audit](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/open_split_competence_audit.md), [continuation scoring](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/content.py), [validation](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/results/validation.md)
+
+### O4I. Conditional Appended Circuit Growth
+
+**Parents** O3C, O3J
+
+**Canonical name** Conditional Appended Circuit Growth
+
+**Avoid** guaranteed isolation, equal rank means equal storage
+
+**Bridge** A receiver can activate an extra block only on inputs that resemble its training cases.
+
+Compare a routed update with a fixed update at equal nominal rank and again at equal stored floats. Eight appended blocks gained 4.30 percentage points on SmolLM2-360M (59/256 against 48/256 for either fixed head). Both rates fell below 25% uniform guessing. The router stayed off on 64 calibration passages but fired on 31/32 technical passages. A calibration perplexity cap alone cannot certify isolation.
+
+**Links** [Circuit implementation](04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/circuits.py), [matched controls](04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/results/heldout.md), [coupled solve](04_weight_decoding/weight-decoding/src/weight_decoding/coupled_varpro.py)

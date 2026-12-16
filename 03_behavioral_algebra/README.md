@@ -9,3 +9,13 @@ Start with the [worked example](human-media/README.md), [prior work](A_related_w
 - In the [controlled study](C_controlled_small_experiments/specialist_pareto_and_secant/results/heldout.md), the eight-block dual receiver regressed on all 16 home-domain comparisons.
 - The [reproductions](D_reproduced_medium_experiments/README.md) distinguish a weight merge from an ensemble that calls several models.
 - In the [language model study](E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.md), none of the three primary comparisons cleared its adjusted decision rule. A useful target and an accurate receiver require separate evidence.
+
+## Routing and extrapolation
+
+[Behavioral algebra 0.3.0](behavioral-algebra/CHANGELOG.md) adds prompt clustering and a damped forecast across scales. The [cross-family comparison](E_empirical_large_experiments/cross_family_llm_synthesis/) includes Linear and TIES reproductions. Their same-backbone weight merges and the routed target have different inference costs.
+
+The [prompt-only router](E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md) solved 213/250 against 197/250 for the strongest single specialist. It used labels during development. Python and SQL reused 41/50 and 40/50 problems from the earlier study. The 7B forecast lost to unchanged 3B by 0.000802814 nats of forward KL.
+
+In the [blinded orbit study](E_empirical_large_experiments/compact_anchor_and_verifier_purification/results/heldout.md), neither compact transport nor precision pooling cleared its bound. Verifier-guided self-training gained one correct answer in 256 with a lower bound of zero. This single small receiver provides no evidence for a general self-improvement rule.
+
+See the [experiment catalog](../tooling/prescale_readiness/EXPERIMENTS.md) for intervals, checkpoint identities and replay limits.

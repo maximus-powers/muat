@@ -185,7 +185,17 @@ def materialize(repo_root: Path, dest: Path) -> dict[str, Any]:
     dest.mkdir(parents=True, exist_ok=True)
     if any(dest.iterdir()):
         raise ValueError(f"Output directory must be empty: {dest}")
-    excluded = {ALGEBRA.name, DECODING.name, "experiments", "node_modules"}
+    # Rebuild historical roots from the current pillars. Local caches or
+    # results left at the old paths must never enter the reconstructed tree.
+    excluded = {
+        ALGEBRA.name,
+        DECODING.name,
+        DECODE.name,
+        EDIT.name,
+        REFINE.name,
+        "experiments",
+        "node_modules",
+    }
     for entry in repo.iterdir():
         if entry.name in excluded or (
             entry.name.startswith(".")
