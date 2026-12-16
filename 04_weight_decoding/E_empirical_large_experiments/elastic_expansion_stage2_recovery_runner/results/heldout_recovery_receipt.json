@@ -1,0 +1,33 @@
+{
+  "attempt1": {
+    "app": "ap-YpvuY5J9xSNYiLiR8lSPCf",
+    "call": "fc-01MA073P3TND80DRSEWWS4ZEMG",
+    "function": "fu-QPfkYLqF5P6qg95LTQ0FfS",
+    "input": "in-01MA073P3XF51WT6XR32B62FN5",
+    "task": "ta-01MA073PANJN3BNQQ7RM8YG8NR"
+  },
+  "original": {
+    "key": "elastic_dense_expansion_and_repacking_1b_8b:stage2_v1",
+    "lock": "elastic_dense_expansion_and_repacking_1b_8b.lock",
+    "value": "ta-01MA073PANJN3BNQQ7RM8YG8NR"
+  },
+  "recovery": {
+    "key": "elastic_dense_expansion_and_repacking_1b_8b:stage2_recovery_v1",
+    "lock": "elastic_dense_expansion_and_repacking_1b_8b.recovery.lock",
+    "value": {
+      "attempt1_task": "ta-01MA073PANJN3BNQQ7RM8YG8NR",
+      "call": "fc-01MA0B5DKTQG591QB1K03Y04SD",
+      "human_authorization": "human:recovery:ba448c22-72a2-4165-921b-ec8b99913400",
+      "input": "in-01MA0B5DM0PP68D85MYG89M9XQ:1797455525520-0",
+      "original_binding": "73116c096c3fbd2a29409df7706c830694a8154003fad422fb4eba1305e79fb5",
+      "recovery_binding": "6b93fc2a913ecf8a05543665f1a0886f6dcc067d0294b42b18d9b0543d896adc",
+      "task": "ta-01MA0B5EKCX848068HV7W98FZR"
+    }
+  },
+  "sha256": {
+    "heldout_paired_vectors.json": "8b9fba3a9859056d11c06faa7c4a56246f8b1edddc2a2424158b22b600e97487",
+    "heldout_receipt.json": "b5b8e439a921a77a660419e8c672b3a86e436633d453d02c421250c71b699799",
+    "heldout_report.md": "86e00c3aec2a48898b176174b9a0f30f75e0817e68bb4dbf2cb0fe89f323c0a5",
+    "heldout_summary.json": "e2c7f5b536c2370819530d0acdec04999b4a41f3a187b693c405b156fe776c8e"
+  }
+}

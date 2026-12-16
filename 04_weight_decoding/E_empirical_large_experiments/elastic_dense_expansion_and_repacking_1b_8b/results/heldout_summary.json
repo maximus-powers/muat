@@ -1,0 +1,273 @@
+{
+  "accuracy": {
+    "base": {
+      "all": 0.24083333333333334,
+      "both": 69,
+      "composite": 0.23,
+      "single": 0.25166666666666665
+    },
+    "contrastive": {
+      "all": 0.24166666666666667,
+      "both": 68,
+      "composite": 0.225,
+      "single": 0.25833333333333336
+    },
+    "cosine": {
+      "all": 0.2325,
+      "both": 62,
+      "composite": 0.21166666666666667,
+      "single": 0.25333333333333335
+    },
+    "deep": {
+      "all": 0.23833333333333334,
+      "both": 75,
+      "composite": 0.21666666666666667,
+      "single": 0.26
+    },
+    "donor0": {
+      "all": 0.2525,
+      "both": 66,
+      "composite": 0.22333333333333333,
+      "single": 0.2816666666666667
+    },
+    "donor1": {
+      "all": 0.37166666666666665,
+      "both": 151,
+      "composite": 0.33,
+      "single": 0.41333333333333333
+    },
+    "donor2": {
+      "all": 0.24083333333333334,
+      "both": 69,
+      "composite": 0.23,
+      "single": 0.25166666666666665
+    },
+    "donor3": {
+      "all": 0.4058333333333333,
+      "both": 204,
+      "composite": 0.38333333333333336,
+      "single": 0.42833333333333334
+    },
+    "donor4": {
+      "all": 0.26,
+      "both": 61,
+      "composite": 0.22333333333333333,
+      "single": 0.2966666666666667
+    },
+    "donor5": {
+      "all": 0.2925,
+      "both": 115,
+      "composite": 0.2733333333333333,
+      "single": 0.31166666666666665
+    },
+    "donor6": {
+      "all": 0.29333333333333333,
+      "both": 120,
+      "composite": 0.25666666666666665,
+      "single": 0.33
+    },
+    "donor7": {
+      "all": 0.49916666666666665,
+      "both": 257,
+      "composite": 0.4766666666666667,
+      "single": 0.5216666666666666
+    },
+    "donor8": {
+      "all": 0.4583333333333333,
+      "both": 234,
+      "composite": 0.43666666666666665,
+      "single": 0.48
+    },
+    "donor9": {
+      "all": 0.37916666666666665,
+      "both": 176,
+      "composite": 0.36833333333333335,
+      "single": 0.39
+    },
+    "handoff": {
+      "both": 238,
+      "composite": 0.44333333333333336
+    },
+    "lcb": {
+      "all": 0.4866666666666667,
+      "both": 256,
+      "composite": 0.46,
+      "single": 0.5133333333333333
+    },
+    "repack": {
+      "all": 0.2658333333333333,
+      "both": 108,
+      "composite": 0.25333333333333335,
+      "single": 0.2783333333333333
+    },
+    "shuffled": {
+      "both": 236,
+      "composite": 0.445
+    },
+    "wide": {
+      "all": 0.23916666666666667,
+      "both": 75,
+      "composite": 0.225,
+      "single": 0.25333333333333335
+    }
+  },
+  "both_hops_denominator": 600,
+  "changed_donors": 315,
+  "contrasts": {
+    "A": {
+      "delta": -0.026666666667,
+      "gate": false,
+      "lower": -0.055,
+      "paired_supplement": {
+        "draws": 10000,
+        "lower": -0.060833333333,
+        "passes": false,
+        "seed": 329501,
+        "units": 40
+      },
+      "passes": false,
+      "robust_pass": false
+    },
+    "B_route": {
+      "delta": -0.008333333333,
+      "gate": true,
+      "lower": -0.041666666667,
+      "passes": false
+    },
+    "B_width": {
+      "delta": -0.008333333333,
+      "gate": true,
+      "lower": -0.03,
+      "passes": false
+    },
+    "C": {
+      "delta": -0.0125,
+      "gate": true,
+      "lower": -0.044166666667,
+      "paired_supplement": {
+        "draws": 10000,
+        "lower": -0.0475,
+        "passes": false,
+        "seed": 329501,
+        "units": 40
+      },
+      "passes": false,
+      "robust_pass": false
+    },
+    "D": {
+      "delta": -0.033333333333,
+      "gate": true,
+      "lower": -0.085,
+      "passes": false
+    }
+  },
+  "domain": {
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct": {
+      "Clinical": 0.24166666666666667,
+      "Logic": 0.2,
+      "Math": 0.20833333333333334,
+      "Python": 0.275,
+      "SQL": 0.3333333333333333
+    },
+    "Qwen/Qwen2.5-0.5B": {
+      "Clinical": 0.25,
+      "Logic": 0.2,
+      "Math": 0.35,
+      "Python": 0.30833333333333335,
+      "SQL": 0.3
+    },
+    "Qwen/Qwen2.5-1.5B": {
+      "Clinical": 0.21666666666666667,
+      "Logic": 0.275,
+      "Math": 0.35833333333333334,
+      "Python": 0.375,
+      "SQL": 0.3333333333333333
+    },
+    "Qwen/Qwen2.5-3B": {
+      "Clinical": 0.25,
+      "Logic": 0.25833333333333336,
+      "Math": 0.36666666666666664,
+      "Python": 0.375,
+      "SQL": 0.4
+    },
+    "Qwen/Qwen2.5-Coder-3B": {
+      "Clinical": 0.25,
+      "Logic": 0.325,
+      "Math": 0.5,
+      "Python": 0.5083333333333333,
+      "SQL": 0.5583333333333333
+    },
+    "Qwen/Qwen2.5-Coder-7B-Instruct": {
+      "Clinical": 0.3,
+      "Logic": 0.43333333333333335,
+      "Math": 0.525,
+      "Python": 0.6083333333333333,
+      "SQL": 0.7416666666666667
+    },
+    "Qwen/Qwen2.5-Math-1.5B": {
+      "Clinical": 0.2916666666666667,
+      "Logic": 0.31666666666666665,
+      "Math": 0.475,
+      "Python": 0.48333333333333334,
+      "SQL": 0.5
+    },
+    "Qwen/Qwen2.5-Math-7B-Instruct": {
+      "Clinical": 0.275,
+      "Logic": 0.325,
+      "Math": 0.5666666666666667,
+      "Python": 0.5833333333333334,
+      "SQL": 0.65
+    },
+    "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": {
+      "Clinical": 0.2833333333333333,
+      "Logic": 0.24166666666666667,
+      "Math": 0.31666666666666665,
+      "Python": 0.24166666666666667,
+      "SQL": 0.4
+    },
+    "mistralai/Mistral-7B-Instruct-v0.3": {
+      "Clinical": 0.23333333333333334,
+      "Logic": 0.24166666666666667,
+      "Math": 0.45,
+      "Python": 0.44166666666666665,
+      "SQL": 0.5833333333333334
+    }
+  },
+  "draws": 10000,
+  "prose_ratios": {
+    "base": {
+      "general": 1.0,
+      "technical": 1.0,
+      "technical_fire_rate": 0.0
+    },
+    "contrastive": {
+      "general": 1.0,
+      "task_fire_rate": 1.0,
+      "technical": 1.0,
+      "technical_fire_rate": 0.0
+    },
+    "cosine": {
+      "general": 1.0,
+      "task_fire_rate": 1.0,
+      "technical": 1.0,
+      "technical_fire_rate": 0.0
+    },
+    "deep": {
+      "general": 0.996496148013774,
+      "technical": 0.9987081849129695,
+      "technical_fire_rate": 0.0
+    },
+    "repack": {
+      "general": 1.0571203178068551,
+      "technical": 0.9950880937600711,
+      "technical_fire_rate": 0.0
+    },
+    "wide": {
+      "general": 1.0000606069287064,
+      "technical": 0.9986806068927405,
+      "technical_fire_rate": 0.0
+    }
+  },
+  "rescue": 3,
+  "selected": "wide"
+}
