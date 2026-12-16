@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.5989583333333334,
+  "arm": "random_orthogonal_subspaces",
+  "branches": 16384,
+  "family": "small",
+  "key": "small_7_16384_64",
+  "kl": 0.019923382906266184,
+  "layers": [
+    "model.layers.16.mlp.up_proj",
+    "model.layers.30.mlp.up_proj",
+    "model.layers.31.mlp.up_proj",
+    "model.layers.16.mlp.down_proj"
+  ],
+  "rank": 64,
+  "ratio": 1.0083910039045634,
+  "steps": [
+    0.25,
+    0.0625,
+    0.015625,
+    0.0625,
+    0.25,
+    0.0625,
+    0.03125,
+    0.001953125,
+    0.125
+  ]
+}

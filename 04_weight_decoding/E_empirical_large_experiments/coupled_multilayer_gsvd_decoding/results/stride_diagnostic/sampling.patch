@@ -1,0 +1,48 @@
+--- fit.py
++++ fit.py
+@@ -68,21 +68,9 @@
+     return result
+
+
+-def balanced_indices(size: int, limit: int, domains: int = 4) -> Tensor:
+-    """Spread complete domain groups across the stream without stride aliasing."""
+-    if size % domains or limit % domains or size <= 0 or limit <= 0:
+-        raise ValueError("Incomplete domain blocks")
+-    count = min(size, limit) // domains
+-    # Use a fixed permutation of prefix groups to cover branch and topic variation.
+-    groups = torch.randperm(
+-        size // domains, generator=torch.Generator().manual_seed(701)
+-    )[:count]
+-    return (groups[:, None] * domains + torch.arange(domains)).flatten()
+-
+-
+-def correction(keys: Tensor, y: Tensor, domains: int = 4) -> Tensor:
++def correction(keys: Tensor, y: Tensor) -> Tensor:
+     memory = OnlineInducingCrossAttention(keys.size(1)).cuda()
+-    memory.query.copy_(keys[balanced_indices(len(keys), 64, domains)])
++    memory.query.copy_(keys[:: max(1, len(keys) // 64)][:64])
+     values: Tensor = memory(
+         (keys[j : j + 512], y[j : j + 512]) for j in range(0, len(y), 512)
+     )
+@@ -125,7 +113,7 @@
+         cols = bank["col." + k].cuda()
+         anchor = bank["anchor." + k].cuda().float()
+         # Fit a stationary map from CLR errors to local negative gradients.
+-        sample = mask[balanced_indices(len(mask), 512, 4 if len(mask) == n else 1)]
++        sample = mask[:: max(1, len(mask) // 512)][:512]
+         residual = y[sample]
+         g = bank["gradient." + k].flatten(0, 1)[sample.cpu()].cuda().float()
+         kernel = residual @ residual.T
+@@ -250,11 +238,7 @@
+                 for j, (k, b) in enumerate(bases.items())
+             ]
+             design = [s.design for s in sites]
+-            adjust = (
+-                correction(torch.cat(design, 1), y[mask], 1 if routed else 4)
+-                if arm >= 3
+-                else None
+-            )
++            adjust = correction(torch.cat(design, 1), y[mask]) if arm >= 3 else None
+
+             def test(coef: Tensor, sites: list[Site] = sites) -> float:
+                 merge(self.net, self.base, factors(sites, coef))

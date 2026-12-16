@@ -1,0 +1,18 @@
+{
+  "accuracy": 0.5104166666666666,
+  "arm": "dense_utf8_clr_unpooled_last2mlp",
+  "branches": 16384,
+  "family": "small",
+  "key": "small_1_16384_64",
+  "kl": 0.016830875037051222,
+  "layers": [
+    "model.layers.30.mlp.down_proj",
+    "model.layers.31.mlp.down_proj",
+    "lm_head"
+  ],
+  "rank": 64,
+  "ratio": 0.9986859622125536,
+  "steps": [
+    0.03125
+  ]
+}

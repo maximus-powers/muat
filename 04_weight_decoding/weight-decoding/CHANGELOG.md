@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+Add online inducing attention, Fisher-to-anchor subspaces, coupled reduced-rank regression with anchor checks and centroid routing.
+
 ## 0.6.0
 
 Unify one-shot decoding, multi-resolution residual streams and base-anchored editing. The three distributions now cover fingerprinting, behavioral algebra and weight decoding. `AutoregressiveWeightRefiner` names the dual-state refiner. Existing `weight_editing` and `behavioral_refinement` imports remain available. Install `behavioral-algebra==0.2.0` for target construction.

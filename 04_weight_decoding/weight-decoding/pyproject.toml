@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weight-decoding"
-version = "0.6.0"
+version = "0.7.0"
 description = "One-shot decoding, residual refinement and constrained weight editing"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.0", "numpy>=1.24", "behavioral-algebra==0.2.0"]

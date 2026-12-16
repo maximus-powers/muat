@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.59375,
+  "arm": "shuffled_stream_targets",
+  "branches": 16384,
+  "family": "small",
+  "key": "small_6_16384_64",
+  "kl": 0.0233041873449575,
+  "layers": [
+    "model.layers.30.mlp.up_proj",
+    "model.layers.16.mlp.up_proj",
+    "model.layers.31.mlp.up_proj",
+    "model.layers.16.mlp.down_proj"
+  ],
+  "rank": 64,
+  "ratio": 0.9883424989111376,
+  "steps": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ]
+}

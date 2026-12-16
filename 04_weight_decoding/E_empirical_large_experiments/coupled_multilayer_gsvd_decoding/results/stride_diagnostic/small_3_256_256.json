@@ -1,0 +1,27 @@
+{
+  "accuracy": 0.4895833333333333,
+  "arm": "coupled_multilayer_gsvd_varpro_backfitting",
+  "branches": 256,
+  "family": "small",
+  "key": "small_3_256_256",
+  "kl": 0.03604711918832395,
+  "layers": [
+    "model.layers.16.mlp.up_proj",
+    "model.layers.30.mlp.up_proj",
+    "model.layers.31.mlp.up_proj",
+    "model.layers.16.mlp.down_proj"
+  ],
+  "rank": 256,
+  "ratio": 1.0083664564353074,
+  "steps": [
+    0.125,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    1.52587890625e-05,
+    9.5367431640625e-07
+  ]
+}

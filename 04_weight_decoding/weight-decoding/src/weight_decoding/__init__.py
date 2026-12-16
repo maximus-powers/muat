@@ -11,7 +11,7 @@ from .behavioral_probes import (
     extract_matched_passive_features,
 )
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 __all__ = [
     "MODES",
     "NEUTRAL",
@@ -21,6 +21,7 @@ __all__ = [
     "BeamComparison",
     "BeamSearchConfig",
     "Block",
+    "Centroids",
     "ClosedLoopRidgeResidualRefiner",
     "ConditioningMode",
     "CoupledOperatorDecoder",
@@ -29,6 +30,7 @@ __all__ = [
     "DualStateWeightRefiner",
     "Evaluation",
     "OneShotParallelStreamDecoder",
+    "OnlineInducingCrossAttention",
     "RefinementBlock",
     "RefinerConfig",
     "RidgeRefinerConfig",
@@ -50,6 +52,7 @@ __all__ = [
     "compare_beam_vs_iso_flop_greedy",
     "conditioned_sample_models",
     "conditioning_text",
+    "coupled_fit",
     "coupled_layerwise_vjp_backward",
     "differentiable_tokens_to_params",
     "extract_behavioral_probe_features",
@@ -57,6 +60,7 @@ __all__ = [
     "fit_monotone_step_gate",
     "functional_kl_distillation_loss",
     "gradient_parity_error",
+    "gsvd",
     "hybrid",
     "leakage",
     "match_parameter_count",
@@ -69,12 +73,15 @@ __all__ = [
     "rematerialized_anytime_loss",
     "rematerialized_refiner_anytime_loss",
     "rollout_refiner_blocks",
+    "routed_delta",
+    "select_layers",
     "sequential",
     "soft_tikhonov_project_read_matrix",
     "solve",
     "ties",
     "tikhonov_penalty",
     "uncoupled_layerwise_surrogate_backward",
+    "varpro_basis",
     "zero_init_residual_correction",
 ]
 
@@ -102,6 +109,7 @@ try:
         compare_beam_vs_iso_flop_greedy,
     )
     from .coupled_decoder import CoupledOperatorDecoder, YonedaBehavioralProbeEncoder
+    from .coupled_varpro import coupled_fit, varpro_basis
     from .coupled_vjp import (
         coupled_layerwise_vjp_backward,
         uncoupled_layerwise_surrogate_backward,
@@ -115,6 +123,9 @@ try:
         functional_kl_distillation_loss,
         reconstruct_subject_weights,
     )
+    from .gated_routing import Centroids, routed_delta
+    from .gsvd_subspaces import gsvd, select_layers
+    from .inducing_attention import OnlineInducingCrossAttention
     from .refiner import (
         AutoregressiveWeightRefiner,
         DualStateWeightRefiner,

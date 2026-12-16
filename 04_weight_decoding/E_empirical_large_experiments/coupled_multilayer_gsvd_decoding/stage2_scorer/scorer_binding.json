@@ -1,0 +1,16 @@
+{
+  "A": {
+    "cap": 1.01,
+    "comparison": "selected native minus cyclic on SmolLM2"
+  },
+  "B": {
+    "cap": 1.005,
+    "comparison": "mean of gated minus base over both families"
+  },
+  "adjustment": "Bonferroni over two one-sided clustered paired tests",
+  "initializer": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+  "items": 256,
+  "manifest": "b2ea103c27e7492e2a59fe8d5087b2427ec7e14ab7f14fda4297e8a3b72eb3de",
+  "retries": 0,
+  "scorer": "e4d94f99c9bfb72239e11cc0b3467ce9a01ad0eb3759a81471134286c34818f0"
+}
