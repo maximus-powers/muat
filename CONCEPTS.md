@@ -240,7 +240,7 @@ In the sign example, both `w = 1` and `w = -1` give the same first reading, yet 
 
 **Bridge** Once a decoder can write a model in pieces, we can vary both what each piece represents and when it is updated.
 
-Cross one-shot generation, greedy autoregressive generation, beam search, cyclic backfitting and joint residual flow with flat tokens, depth layers, parallel Barron width atoms or heads, spectral rank-r SVD atoms and anchor-gated subspaces. Check which cells are defined. For fixed reads in Regime A, three cyclic sweeps reduced target MSE by 0.0200320 relative to one greedy pass on average. Joint ridge had still lower mean MSE. Compare solve counts and cost before attributing a gain to order.
+The study crosses seven schedules with five layouts. The layouts use flat parameter slices, sequential residual blocks, parallel `tanh` units, linear outer-product blocks and anchor-gated experts. Each linear block sums three rank-one terms fitted directly. Check which cells are defined. For fixed reads in Regime A, three cyclic sweeps reduced target MSE by 0.0200320 relative to one greedy pass on average. Joint ridge had still lower mean MSE. Compare solve counts and cost before attributing a gain to order.
 
 **Links** [Compatibility matrix](05_behavioral_refinement/C_controlled_small_experiments/schedule_and_chunking_matrix/results/compatibility_matrix.json), [scored comparison](05_behavioral_refinement/C_controlled_small_experiments/schedule_and_chunking_matrix/stage2_scorer/results/heldout.md)
 
@@ -254,7 +254,7 @@ Cross one-shot generation, greedy autoregressive generation, beam search, cyclic
 
 **Bridge** When a receiver is linear in some weights, solving for those weights first leaves a smaller problem for the decoder.
 
-VarPro eliminates a linear subproblem conditional on nonlinear parameters. The ridge refiner fits a regularized operator to the current residual, factors it by SVD and tests the nonlinear step. Truncation controls operator error. Uneven probe covariance can change which rank-limited predictor minimizes prediction error. In the recurrent study, both depth-two ridge variants beat 128-step AdamW on mean forward KL in all three regimes. One-step ridge scored best in each.
+VarPro eliminates a linear subproblem conditional on nonlinear parameters. The ridge refiner fits a regularized operator to the current residual, factors it by truncated SVD and tests the nonlinear step. Truncation controls operator error. Uneven probe covariance can change which rank-limited predictor minimizes prediction error. In the recurrent study, both depth-two ridge variants beat 128-step AdamW on mean forward KL in all three regimes. One-step ridge scored best in each.
 
 **Links** [Ridge implementation](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/ridge_refiner.py), [recurrent study](05_behavioral_refinement/D_reproduced_medium_experiments/recurrent_parameter_generation/results/heldout.md)
 
