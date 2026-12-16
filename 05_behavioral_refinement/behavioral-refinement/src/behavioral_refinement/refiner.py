@@ -46,6 +46,14 @@ class DualStateWeightRefiner(_BlockDecoder):
         super().__init__(config)
         self.atoms = WeightAtomEncoder(config.stream_dim, config.hidden_dim)
 
+    def initial_weight_state(self, reference: Tensor) -> Tensor:
+        return reference.new_zeros((self.config.hidden_dim,))
+
+    def advance_weight_state(
+        self, weight_state: Tensor, block: RefinementBlock
+    ) -> Tensor:
+        return 0.5 * weight_state + self.atoms.forward(block)
+
     def propose(
         self,
         target: Tensor,
@@ -56,42 +64,64 @@ class DualStateWeightRefiner(_BlockDecoder):
         count: int = 1,
         generator: torch.Generator | None = None,
     ) -> RefinementBlock:
+        state = self.initial_weight_state(target)
+        for block in history:
+            state = self.advance_weight_state(state, block)
+        return self.propose_from_state(
+            target,
+            residual,
+            state,
+            len(history),
+            anchors,
+            count=count,
+            generator=generator,
+        )
+
+    def propose_from_state(
+        self,
+        target: Tensor,
+        residual: Tensor,
+        weight_state: Tensor,
+        step_index: int,
+        anchors: Tensor | None = None,
+        *,
+        count: int = 1,
+        generator: torch.Generator | None = None,
+    ) -> RefinementBlock:
         """The first proposal is deterministic. Extra proposals use normal latents."""
         cfg = self.config
         if (
-            count < 1
+            type(count) is not int
+            or count < 1
+            or type(step_index) is not int
+            or step_index < 0
             or target.numel() != cfg.fingerprint_dim
             or residual.shape != target.shape
+            or weight_state.shape != (cfg.hidden_dim,)
         ):
-            raise ValueError("Invalid proposal count or fingerprint shape")
-        mode = cfg.conditioning_mode
+            raise ValueError("Invalid proposal count, step or state shape")
         encoded = self.target.forward(target.flatten())
-        zero = torch.zeros_like(encoded)
-        weights, feedback, context = zero, zero, zero
-        norm = residual.norm()
-        scale = norm.new_ones(())
-        if cfg.depth_mode == "weight_tied":
-            scale = norm
-        else:
+        if cfg.depth_mode == "depth_indexed":
             encoded = encoded + _positions(
-                target.new_tensor(len(history) + 1), cfg.hidden_dim
+                target.new_tensor(step_index + 1), cfg.hidden_dim
             )
-        if mode in ("residual_only", "dual_state"):
+        zero = torch.zeros_like(encoded)
+        weights = weight_state if cfg.uses_weights else zero
+        feedback, context = zero, zero
+        scale = residual.norm() if cfg.uses_residual_norm else encoded.new_ones(())
+        if cfg.uses_feedback:
             delta = residual.flatten()
-            if cfg.depth_mode == "weight_tied":
-                delta = delta / norm.clamp_min(torch.finfo(delta.dtype).eps)
+            if cfg.uses_residual_norm:
+                delta = delta / scale.clamp_min(torch.finfo(delta.dtype).eps)
             feedback = self.feedback.forward(delta)
-        if mode in ("weight_only", "dual_state"):
-            for block in history:
-                weights = 0.5 * weights + self.atoms.forward(block)
-        if mode == "dual_state":
+        if cfg.use_anchor_context:
             if (
                 anchors is None
                 or anchors.ndim != 2
                 or not len(anchors)
                 or anchors.size(1) != cfg.stream_dim
             ):
-                raise ValueError("Dual state requires a nonempty anchor matrix")
+                raise ValueError("Expected a nonempty anchor matrix of stream width")
             context = self.anchor.forward(anchors).tanh().mean(0)
         latents = torch.cat(
             (
@@ -159,13 +189,33 @@ class OneShotParallelStreamDecoder(_BlockDecoder):
         return tuple(blocks.select(i) for i in range(cfg.depth))
 
 
+def allocated_parameter_count(module: nn.Module) -> int:
+    return sum(p.numel() for p in module.parameters())
+
+
+def active_parameter_count(
+    refiner: DualStateWeightRefiner | OneShotParallelStreamDecoder,
+) -> int:
+    """Count enabled branches and their input columns in the shared combiner."""
+    count = allocated_parameter_count(refiner)
+    if isinstance(refiner, OneShotParallelStreamDecoder):
+        return count
+    cfg = refiner.config
+    for enabled, branch in (
+        (cfg.uses_feedback, refiner.feedback),
+        (cfg.uses_weights, refiner.atoms),
+        (cfg.use_anchor_context, refiner.anchor),
+    ):
+        if not enabled:
+            count -= allocated_parameter_count(branch) + cfg.hidden_dim**2
+    return count
+
+
 def match_parameter_count(
     refiner: DualStateWeightRefiner,
 ) -> OneShotParallelStreamDecoder:
     reference = next(refiner.parameters())
     control = OneShotParallelStreamDecoder(refiner.config).to(reference)
-    if sum(p.numel() for p in control.parameters()) != sum(
-        p.numel() for p in refiner.parameters()
-    ):
+    if allocated_parameter_count(control) != allocated_parameter_count(refiner):
         raise ValueError("Parameter counts differ")
     return control

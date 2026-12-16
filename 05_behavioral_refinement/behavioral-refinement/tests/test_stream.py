@@ -193,3 +193,16 @@ def test_depth_two_sign_recovery(mode: ConditioningMode) -> None:
             assert float(losses.max()) < 1e-12
         else:
             assert float(losses.mean()) > 0.1
+
+
+def test_atom_sensitivity_to_gate_and_function_changes() -> None:
+    encoder = WeightAtomEncoder(4, 7)
+    stream = AnytimeResidualStream(3, 4, 2)
+    x, block = torch.randn(3, 3), random_block()
+    for changed in (
+        RefinementBlock(block.write, block.read, block.alpha + 1),
+        RefinementBlock(-block.write, block.read, block.alpha),
+        RefinementBlock(block.write, 2 * block.read, block.alpha),
+    ):
+        assert not torch.equal(stream.forward(x, [block]), stream.forward(x, [changed]))
+        assert not torch.equal(encoder.forward(block), encoder.forward(changed))

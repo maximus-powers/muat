@@ -1,5 +1,6 @@
 """Compile aligned fingerprints and select informative probes."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite, sqrt
 from typing import Literal
@@ -59,6 +60,39 @@ def behavioral_subtraction_target(
     return cross_family_analogy_target(full, spurious, base, -beta, simplex=simplex)
 
 
+def verify_specialist_competence(
+    validation_losses: Tensor,
+    baseline_losses: Tensor,
+    home_domains: Sequence[int] | None = None,
+    *,
+    competence_margin: float,
+) -> tuple[bool, ...]:
+    """Screen every nominated subject on its own domain before winner selection."""
+    _finite(validation_losses, baseline_losses)
+    if (
+        validation_losses.ndim != 2
+        or baseline_losses.shape != (validation_losses.size(1),)
+        or not isfinite(competence_margin)
+        or competence_margin < 0
+    ):
+        raise ValueError("Invalid domain table or margin")
+    subjects, domains = validation_losses.shape
+    homes = tuple(range(domains)) if home_domains is None else tuple(home_domains)
+    if len(homes) != subjects or any(
+        type(d) is not int or not 0 <= d < domains for d in homes
+    ):
+        raise ValueError("Assign one valid home domain per specialist")
+    passed = tuple(
+        bool(validation_losses[i, domain] < baseline_losses[domain] - competence_margin)
+        for i, domain in enumerate(homes)
+    )
+    if not all(passed):
+        raise ValueError(
+            f"Specialist {passed.index(False)} fails the competence margin"
+        )
+    return passed
+
+
 def compile_subspace_pareto_target(
     readings: Tensor,
     validation_losses: Tensor,
@@ -87,6 +121,8 @@ class SecantTarget:
     target: Tensor
     gamma: float
     critical_gamma: float
+    requested_gamma: float = 1.0
+    clamped: bool = False
 
 
 def compile_secant_extrapolation_target(
@@ -112,6 +148,8 @@ def compile_secant_extrapolation_target(
         or curvature_budget <= 0
     ):
         raise ValueError("Expected gamma >= 1 and a positive curvature budget")
+    requested = float(gamma)
+    clamped = False
     critical = float("inf")
     if validation is not None:
         prev, left, right = (_coordinates(x, simplex) for x in validation)
@@ -119,16 +157,19 @@ def compile_secant_extrapolation_target(
             raise ValueError("Expected aligned validation readings")
         step = float((right - left).norm())
         curvature = float((right - 2 * left + prev).norm())
-        if curvature:
+        if step == 0.0:
+            critical = 1.0
+            if clamp and gamma > 1.0:
+                gamma, clamped = 1.0, True
+        elif curvature > 0.0:
             critical = (1 + sqrt(1 + 8 * curvature_budget * step / curvature)) / 2
-            if gamma >= critical:
-                if not clamp or critical <= 1:
-                    raise ValueError(
-                        "Extrapolation exceeds the validation curvature budget"
-                    )
-                gamma = 1 + 0.99 * (critical - 1)
+            if clamp and gamma >= critical:
+                gamma = 1.0 if critical <= 1 else 1 + 0.99 * (critical - 1)
+                clamped = True
     result = cross_family_analogy_target(b, b, a, gamma - 1, simplex=simplex)
-    return SecantTarget(result, gamma, critical)
+    return SecantTarget(
+        b if gamma == 1.0 else result, gamma, critical, requested, clamped
+    )
 
 
 def fit_temperature_scaling_control(

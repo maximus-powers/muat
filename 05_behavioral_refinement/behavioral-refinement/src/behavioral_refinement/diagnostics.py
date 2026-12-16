@@ -2,11 +2,47 @@
 
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
+from hashlib import sha256
 
 import torch
 from torch import Tensor
 
 from .types import DisjointSplitSpec
+
+
+def hash_tensor_rows(tensor: Tensor) -> tuple[str, ...]:
+    """Hash each row's dtype, dimensions and contiguous bytes in logical order."""
+    if tensor.ndim == 0:
+        raise ValueError("Expected a tensor with a row dimension")
+    header = f"{tensor.dtype}:{tuple(tensor.shape[1:])}:".encode("ascii")
+    rows = tensor.detach().cpu().contiguous()
+    # A singleton last dimension can be contiguous with a non-unit byte-view stride.
+    if rows.stride(-1) != 1:
+        rows = rows.clone(memory_format=torch.contiguous_format)
+    return tuple(
+        sha256(header + row.reshape(-1).view(torch.uint8).numpy().tobytes()).hexdigest()
+        for row in rows
+    )
+
+
+def build_hashed_split_spec(
+    probe_ids: Sequence[Hashable],
+    fit_ids: Sequence[Hashable],
+    val_ids: Sequence[Hashable],
+    test_ids: Sequence[Hashable],
+    probes: Tensor,
+    fit: Tensor,
+    val: Tensor,
+    test: Tensor,
+) -> DisjointSplitSpec:
+    """Bind stable IDs to raw input hashes before transforming any split."""
+    return DisjointSplitSpec(
+        tuple(probe_ids),
+        tuple(fit_ids),
+        tuple(val_ids),
+        tuple(test_ids),
+        hashes=tuple(hash_tensor_rows(x) for x in (probes, fit, val, test)),
+    )
 
 
 def verify_disjoint_splits(

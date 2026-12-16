@@ -1,6 +1,13 @@
 {
   "claim_tier": "confirmatory",
   "base": "dual_state_default.json",
+  "depth_mode": "depth_indexed",
+  "depths": [1, 2, 4, 8],
+  "use_anchor_context": false,
+  "dual_state_with_anchors": {
+    "conditioning_mode": "dual_state",
+    "use_anchor_context": true
+  },
   "conditioning_modes": ["open_loop", "weight_only", "residual_only", "dual_state"],
   "control": "OneShotParallelStreamDecoder",
   "seeds": [11, 23, 37]

@@ -11,6 +11,7 @@ from behavioral_refinement import (
     disagreement_probe_selection,
     fit_temperature_scaling_control,
     unobserved_kernel_operator_norm,
+    verify_specialist_competence,
 )
 
 
@@ -64,16 +65,59 @@ def test_secant_probability_ratio() -> None:
         )
 
 
-def test_validation_curvature_clamps_or_rejects() -> None:
+def test_validation_curvature_clamped_and_raw() -> None:
     a, b = torch.tensor([2.0, 3.0]), torch.tensor([4.0, 5.0])
     validation = (torch.tensor([0.0]), torch.tensor([1.0]), torch.tensor([3.0]))
     result = compile_secant_extrapolation_target(a, b, 3.0, validation=validation)
     assert 1 < result.gamma < result.critical_gamma < 3
     torch.testing.assert_close(result.target, b + (result.gamma - 1) * (b - a))
-    with pytest.raises(ValueError, match="curvature"):
-        compile_secant_extrapolation_target(
-            a, b, 3.0, validation=validation, clamp=False
+    raw = compile_secant_extrapolation_target(
+        a, b, 3.0, validation=validation, clamp=False
+    )
+    assert result.clamped and not raw.clamped
+    assert raw.critical_gamma == result.critical_gamma
+    assert raw.gamma == raw.requested_gamma == result.requested_gamma == 3.0
+    torch.testing.assert_close(raw.target, b + 2 * (b - a))
+    for clamp in (True, False):
+        boundary = compile_secant_extrapolation_target(
+            a, b, raw.critical_gamma, validation=validation, clamp=clamp
         )
+        assert boundary.clamped == clamp
+        assert boundary.gamma == (result.gamma if clamp else raw.critical_gamma)
+
+
+@pytest.mark.parametrize("flat", [False, True])
+def test_zero_validation_step_returns_endpoint_only_when_clamped(flat: bool) -> None:
+    a, b = torch.tensor([0.2, 0.8]), torch.tensor([0.4, 0.6])
+    validation = (b if flat else a, b, b)
+    capped = compile_secant_extrapolation_target(
+        a, b, 2, validation=validation, simplex=True
+    )
+    raw = compile_secant_extrapolation_target(
+        a, b, 2, validation=validation, simplex=True, clamp=False
+    )
+    assert capped.gamma == capped.critical_gamma == raw.critical_gamma == 1.0
+    assert capped.clamped and torch.equal(capped.target, b)
+    assert not raw.clamped and raw.gamma == capped.requested_gamma == 2.0
+
+
+def test_competence_is_per_specialist_even_when_one_wins_both_domains() -> None:
+    baseline = torch.ones(2)
+    losses = torch.tensor([[0.1, 0.2], [0.3, 0.75]])
+    assert verify_specialist_competence(losses, baseline, competence_margin=0.1) == (
+        True,
+        True,
+    )
+    with pytest.raises(ValueError, match="competence"):
+        verify_specialist_competence(losses, baseline, competence_margin=0.25)
+    assert verify_specialist_competence(
+        losses, baseline, [1, 0], competence_margin=0.25
+    ) == (True, True)
+    for homes in (None, [-1], [2], [0, 1]):
+        with pytest.raises(ValueError, match="home"):
+            verify_specialist_competence(
+                losses[:1], baseline, homes, competence_margin=0.1
+            )
 
 
 def test_linear_validation_keeps_requested_gamma() -> None:

@@ -8,7 +8,11 @@ from torch import Tensor
 
 from .refiner import DualStateWeightRefiner
 from .stability import prefix_preservation_kl, soft_tikhonov_project_read_matrix
-from .stream import AnytimeResidualStream
+from .stream import (
+    AnytimeResidualStream,
+    _check_disjoint_inputs,
+    normalize_stream_state,
+)
 from .types import BeamSearchConfig, DisjointSplitSpec, RefinementBlock
 
 
@@ -20,6 +24,7 @@ class SearchResult:
     forward_blocks: int
     projection_flops: int
     seconds: float
+    atom_updates: int
 
 
 @dataclass(frozen=True)
@@ -32,11 +37,17 @@ class Evaluation:
 @dataclass(frozen=True)
 class BeamComparison:
     beam: Evaluation
-    greedy: Evaluation
+    same_depth_greedy: Evaluation
+    iso_flop_greedy: Evaluation
+
+    @property
+    def greedy(self) -> Evaluation:
+        return self.iso_flop_greedy
 
 
 @dataclass(frozen=True)
 class _Path:
+    weight_state: Tensor
     blocks: tuple[RefinementBlock, ...] = ()
     losses: tuple[float, ...] = ()
     objectives: tuple[float, ...] = ()
@@ -51,19 +62,21 @@ def _proposals(
     config: BeamSearchConfig,
     generator: torch.Generator | None,
 ) -> RefinementBlock:
+    anchors = normalize_stream_state(states)
     proposals = [
-        refiner.propose(
+        refiner.propose_from_state(
             target,
             target - logits[i],
-            p.blocks,
-            states[i],
+            p.weight_state,
+            len(p.blocks),
+            anchors[i],
             count=config.beam_width,
             generator=generator,
         )
         for i, p in enumerate(paths)
     ]
     reads = [
-        soft_tikhonov_project_read_matrix(b.read, states[i], config.damping)
+        soft_tikhonov_project_read_matrix(b.read, anchors[i], config.damping)
         if config.damping
         else b.read
         for i, b in enumerate(proposals)
@@ -95,9 +108,10 @@ def candidate_block_beam_search(
     logits = stream.predict(states)
     if logits[0].shape != target.shape:
         raise ValueError("Expected a target matrix aligned to probe logits")
-    paths = [_Path()]
+    paths = [_Path(refiner.initial_weight_state(target))]
     width = config.beam_width
     cost = 0
+    atom_updates = 0
     for _ in range(config.depth):
         proposals = _proposals(
             refiner, paths, target, logits, states, config, generator
@@ -118,9 +132,12 @@ def candidate_block_beam_search(
         retained = []
         for index in best.tolist():
             parent = paths[index // width]
+            block = proposals.select(index)
+            atom_updates += 1
             retained.append(
                 _Path(
-                    parent.blocks + (proposals.select(index),),
+                    refiner.advance_weight_state(parent.weight_state, block),
+                    parent.blocks + (block,),
                     parent.losses + (float(losses[index]),),
                     parent.objectives + (float(objectives[index]),),
                 )
@@ -138,6 +155,7 @@ def candidate_block_beam_search(
         cost,
         flops,
         perf_counter() - start,
+        atom_updates,
     )
 
 
@@ -177,16 +195,23 @@ def compare_beam_vs_iso_flop_greedy(
         or probes.size(1) != test.size(1)
     ):
         raise ValueError("Each probe and held-out row requires a distinct identity")
-    _, rows = torch.unique(torch.cat((probes, test)), dim=0, return_inverse=True)
-    if torch.isin(rows[len(probes) :], rows[: len(probes)]).any():
-        raise ValueError("Held-out inputs overlap the probe panel")
-    greedy_config = replace(
-        config, depth=config.depth * config.beam_width, beam_width=1, beam_keep=1
-    )
+    _check_disjoint_inputs(probes, test)
+    greedy_config = replace(config, beam_width=1, beam_keep=1)
     beam = candidate_block_beam_search(
         stream, refiner, probes, target, config, generator=generator
     )
-    greedy = candidate_block_beam_search(stream, refiner, probes, target, greedy_config)
+    same_depth = candidate_block_beam_search(
+        stream, refiner, probes, target, greedy_config
+    )
+    iso_flop = candidate_block_beam_search(
+        stream,
+        refiner,
+        probes,
+        target,
+        replace(greedy_config, depth=config.depth * config.beam_width),
+    )
     return BeamComparison(
-        _evaluate(stream, beam, test, labels), _evaluate(stream, greedy, test, labels)
+        beam=_evaluate(stream, beam, test, labels),
+        same_depth_greedy=_evaluate(stream, same_depth, test, labels),
+        iso_flop_greedy=_evaluate(stream, iso_flop, test, labels),
     )

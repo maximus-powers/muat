@@ -48,6 +48,8 @@ class RefinerConfig:
     depth: int = 8
     conditioning_mode: ConditioningMode = "dual_state"
     depth_mode: DepthMode = "depth_indexed"
+    use_anchor_context: bool = False
+    scale_by_residual_norm: bool | None = None
 
     def __post_init__(self) -> None:
         _positive(
@@ -61,6 +63,25 @@ class RefinerConfig:
             ConditioningMode
         ) or self.depth_mode not in get_args(DepthMode):
             raise ValueError("Unknown conditioning or depth mode")
+        if type(self.use_anchor_context) is not bool or (
+            self.scale_by_residual_norm is not None
+            and type(self.scale_by_residual_norm) is not bool
+        ):
+            raise ValueError("Expected boolean anchor and residual scaling flags")
+
+    @property
+    def uses_residual_norm(self) -> bool:
+        if self.scale_by_residual_norm is None:
+            return self.depth_mode == "weight_tied"
+        return self.scale_by_residual_norm
+
+    @property
+    def uses_weights(self) -> bool:
+        return self.conditioning_mode in ("weight_only", "dual_state")
+
+    @property
+    def uses_feedback(self) -> bool:
+        return self.conditioning_mode in ("residual_only", "dual_state")
 
 
 @dataclass(frozen=True)
