@@ -8,11 +8,11 @@ Start with a question you can test. Follow the arrows from Order 1 to Order 4, o
 
 | Where you are writing | Orders | What the reader needs |
 | --- | --- | --- |
-| [Root readme](readme.md) and [human-media openings](05_behavioral_refinement/human-media/README.md) | 1 and 2 | A familiar example and the measurement it motivates |
+| [Root readme](readme.md) and [human-media openings](04_weight_decoding/human-media/README.md) | 1 and 2 | A familiar example and the measurement it motivates |
 | Domain overviews and experiment hypotheses | 2 and 3 | The proposed mechanism, a control and an outcome that could refute it |
 | Proofs, package invariant tests, manuscript methods and appendices | 4 | Exact hypotheses, failure cases, data splits and numerical conventions |
 
-[Foundations](01_foundations/B_theory/) asks what can be recovered in principle. [Behavioral Fingerprinting](02_behavioral_fingerprinting/human-media/README.md) measures `Theta -> Y`. [Behavioral Algebra](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/targets.py) combines aligned readings by `Y^N -> Y*`. [Weight decoding](03_weight_decoding/human-media/README.md) and [surgical editing](04_weight_editing/human-media/README.md) share the interface `(Y*, W_0) -> W`. [Refinement](05_behavioral_refinement/README.md) asks what another block buys. [Manuscripts](05_papers/) draw on these results selectively.
+[Foundations](01_foundations/B_theory/) asks what can be recovered in principle. [Behavioral Fingerprinting](02_behavioral_fingerprinting/human-media/README.md) measures `Theta -> Y`. [Behavioral Algebra](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/targets.py) combines aligned readings by `Y^N -> Y*`. [Weight decoding](04_weight_decoding/human-media/README.md) and [surgical editing](04_weight_decoding/human-media/README.md#when-should-an-editor-refresh-its-preservation-statistics) share the interface `(Y*, W_0) -> W`. [Refinement](04_weight_decoding/README.md) asks what another block buys. [Manuscripts](05_papers/) draw on these results selectively.
 
 ## Dependencies
 
@@ -184,7 +184,7 @@ The categorical analogy concerns determination up to isomorphism by a full famil
 
 For `Y^N -> Y*`, align inputs and output labels first. An analogy moves C by the change from A to B, giving `C + (B - A)`. A mixture averages aligned probabilities. A directional flow takes successive steps in a chosen chart. Specify whether that chart uses probabilities or centered log probabilities.
 
-**Links** [Target operators](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/targets.py), [mixtures](05_papers/paper1_muat/mixtures.tex)
+**Links** [Target operators](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/targets.py), [mixtures](05_papers/paper1_muat/mixtures.tex)
 
 ### O2F. Decoding and editing ((Y*, W_0) to W)
 
@@ -198,7 +198,7 @@ For `Y^N -> Y*`, align inputs and output labels first. An analogy moves C by the
 
 In `(Y*, W_0) -> W`, use `W_0 = 0` for from-scratch synthesis and `W_0 = theta_base` for a base-anchored update. For an edit, also specify the behaviors to preserve and measure their drift separately.
 
-**Links** [From-scratch heads](03_weight_decoding/weight-decoding/src/weight_decoding/from_scratch_heads.py), [editing solver](04_weight_editing/weight-editing/src/weight_editing/context_damped_multiblock.py)
+**Links** [From-scratch heads](04_weight_decoding/weight-decoding/src/weight_decoding/from_scratch_heads.py), [editing solver](04_weight_decoding/weight-decoding/src/weight_editing/context_damped_multiblock.py)
 
 ## Order 3. Project mechanisms, error laws and algorithms
 
@@ -228,7 +228,7 @@ Use `E_obs + E_rep + E_sel + E_eval` as an error budget. Track ambiguity after o
 
 In the sign example, both `w = 1` and `w = -1` give the same first reading, yet the next contribution is `v w`. Seeing the written sign permits `v = w Delta y`. In `W_{1:k} + Delta y^(k)` the plus denotes two inputs. This example establishes a residual-only obstruction. Existence of a continuous selector over an entire family is a further question.
 
-**Links** [Sign witness](05_behavioral_refinement/B_theory/BehavioralRefinement/WeightConditioning.lean), [selection conditions](01_foundations/B_theory/ClassicalGeometry/ContinuousSelection.lean), [conditioning study](05_behavioral_refinement/C_controlled_small_experiments/planted_resolution_tree/README.md)
+**Links** [Sign witness](04_weight_decoding/B_theory/BehavioralRefinement/WeightConditioning.lean), [selection conditions](01_foundations/B_theory/ClassicalGeometry/ContinuousSelection.lean), [conditioning study](04_weight_decoding/C_controlled_small_experiments/planted_resolution_tree/README.md)
 
 ### O3C. Schedule by chunking geometry
 
@@ -242,7 +242,7 @@ In the sign example, both `w = 1` and `w = -1` give the same first reading, yet 
 
 The study crosses seven schedules with five layouts. The layouts use flat parameter slices, sequential residual blocks, parallel `tanh` units, linear outer-product blocks and anchor-gated experts. Each linear block sums three rank-one terms fitted directly. Check which cells are defined. For fixed reads in Regime A, three cyclic sweeps reduced target MSE by 0.0200320 relative to one greedy pass on average. Joint ridge had still lower mean MSE. Compare solve counts and cost before attributing a gain to order.
 
-**Links** [Compatibility matrix](05_behavioral_refinement/C_controlled_small_experiments/schedule_and_chunking_matrix/results/compatibility_matrix.json), [scored comparison](05_behavioral_refinement/C_controlled_small_experiments/schedule_and_chunking_matrix/stage2_scorer/results/heldout.md)
+**Links** [Compatibility matrix](04_weight_decoding/C_controlled_small_experiments/schedule_and_chunking_matrix/results/compatibility_matrix.json), [scored comparison](04_weight_decoding/C_controlled_small_experiments/schedule_and_chunking_matrix/stage2_scorer/results/heldout.md)
 
 ### O3D. Variable projection and ridge-SVD
 
@@ -256,7 +256,7 @@ The study crosses seven schedules with five layouts. The layouts use flat parame
 
 VarPro eliminates a linear subproblem conditional on nonlinear parameters. The ridge refiner fits a regularized operator to the current residual, factors it by truncated SVD and tests the nonlinear step. Truncation controls operator error. Uneven probe covariance can change which rank-limited predictor minimizes prediction error. In the recurrent study, both depth-two ridge variants beat 128-step AdamW on mean forward KL in all three regimes. One-step ridge scored best in each.
 
-**Links** [Ridge implementation](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/ridge_refiner.py), [recurrent study](05_behavioral_refinement/D_reproduced_medium_experiments/recurrent_parameter_generation/results/heldout.md)
+**Links** [Ridge implementation](04_weight_decoding/weight-decoding/src/weight_decoding/ridge_refiner.py), [recurrent study](04_weight_decoding/D_reproduced_medium_experiments/recurrent_parameter_generation/results/heldout.md)
 
 ### O3E. Disagreement and spectrum
 
@@ -270,7 +270,7 @@ VarPro eliminates a linear subproblem conditional on nonlinear parameters. The r
 
 Branch on the answer and repeat with the remaining candidates. A committee can share a blind spot. Compare the tree against random queries at the same budget. Numerical rank counts singular values above a stated threshold, while concentration measures how much squared magnitude lies in the leading directions. A high-rank panel can still spend nearly all its energy on one direction.
 
-**Links** [Disagreement selection](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/targets.py), [probe saturation](02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/README.md)
+**Links** [Disagreement selection](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/targets.py), [probe saturation](02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/README.md)
 
 ### O3F. Specialists and secants
 
@@ -284,7 +284,7 @@ Branch on the answer and repeat with the remaining candidates. A committee can s
 
 For each domain choose a competent specialist on validation data, then measure regret against that specialist as well as aggregate loss. A lower sum can hide regressions. For a secant `B + (gamma - 1)(B - A)`, use a third validation snapshot to limit extrapolation when the path bends. Compare against temperature scaling to isolate confidence changes.
 
-**Links** [Conditional bounds](05_behavioral_refinement/B_theory/BehavioralRefinement/SuperSubjectAndSecant.lean), [specialist results](05_behavioral_refinement/C_controlled_small_experiments/specialist_pareto_and_secant/results/heldout.md)
+**Links** [Conditional bounds](03_behavioral_algebra/B_theory/BehavioralAlgebra/SuperSubjectAndSecant.lean), [specialist results](03_behavioral_algebra/C_controlled_small_experiments/specialist_pareto_and_secant/results/heldout.md)
 
 ### O3G. Soft Tikhonov projection
 
@@ -298,7 +298,7 @@ For each domain choose a competent specialist on validation data, then measure r
 
 For anchor states `H`, set `C = H^T H / n` and right-multiply a read matrix by `(I + lambda C)^(-1)`. Positive damping shrinks directions with large anchor energy most and leaves null directions unchanged. Check actual collateral drift on separate inputs.
 
-**Links** [Projection](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/stability.py), [damped edits](04_weight_editing/weight-editing/src/weight_editing/context_damped_multiblock.py)
+**Links** [Projection](04_weight_decoding/weight-decoding/src/weight_decoding/stability.py), [damped edits](04_weight_decoding/weight-decoding/src/weight_editing/context_damped_multiblock.py)
 
 ## Order 4. Formal hypotheses, gauge edge cases and implementation mechanics
 
@@ -314,7 +314,7 @@ For anchor states `H`, set `C = H^T H / n` and right-multiply a read matrix by `
 
 A continuous observation on a compact task quotient into a metric space has compact fibers. In raw LoRA coordinates `BA = (BG)(G^(-1)A)` for invertible `G` in `GL_r`, so even scalar rescaling can give unbounded factors. Check normalization scale-shift claims against epsilon and affine compensation. Grouped-query key-value permutations require matching query groups and output wiring. Those permutations form a finite symmetry.
 
-**Links** [Compact families](01_foundations/B_theory/ClassicalGeometry/CompactFamily.lean), [LoRA coordinates](03_weight_decoding/weight-decoding/src/weight_decoding/lora_shared_chart.py), [attention construction](01_foundations/B_theory/ClassicalGeometry/AttentionSynthesis.lean)
+**Links** [Compact families](01_foundations/B_theory/ClassicalGeometry/CompactFamily.lean), [LoRA coordinates](04_weight_decoding/weight-decoding/src/weight_decoding/lora_shared_chart.py), [attention construction](01_foundations/B_theory/ClassicalGeometry/AttentionSynthesis.lean)
 
 ### O4B. Odd tanh and CanonicalRoot
 
@@ -328,7 +328,7 @@ A continuous observation on a compact task quotient into a metric space has comp
 
 Because `tanh(-x) = -tanh(x)`, flipping both read and write signs preserves the atom. Use the largest absolute coordinate to fix their joint sign before pooling and test paired flips and rank permutations. The separate `CanonicalRoot` decoder shares nested filters and combines rank-one operators. Shared coordinates alone do not establish uniqueness.
 
-**Links** [Atom encoder](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/atoms.py), [paired sign test](05_behavioral_refinement/behavioral-refinement/tests/test_stream.py), [decoder modules](03_weight_decoding/weight-decoding/src/weight_decoding/)
+**Links** [Atom encoder](04_weight_decoding/weight-decoding/src/weight_decoding/atoms.py), [paired sign test](04_weight_decoding/weight-decoding/tests/test_stream.py), [decoder modules](04_weight_decoding/weight-decoding/src/weight_decoding/)
 
 ### O4C. Probe step gate (alpha_k*)
 
@@ -342,7 +342,7 @@ Because `tanh(-x) = -tanh(x)`, flipping both read and write signs preserves the 
 
 Choose `alpha_k*` by approximate search over nonnegative scales, including zero. Require a strict improvement in the deterministic fixed-panel loss plus a nonnegative quadratic step penalty. A tie keeps zero. For `k > K_train` the gate can still protect that probe loss, while error on unseen inputs can grow. Report both curves.
 
-**Links** [Step gate](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/ridge_refiner.py), [gate tests](05_behavioral_refinement/behavioral-refinement/tests/test_ridge_refiner.py), [exact scalar lemma](05_behavioral_refinement/B_theory/BehavioralRefinement/GreedyResolution.lean)
+**Links** [Step gate](04_weight_decoding/weight-decoding/src/weight_decoding/ridge_refiner.py), [gate tests](04_weight_decoding/weight-decoding/tests/test_ridge_refiner.py), [exact scalar lemma](04_weight_decoding/B_theory/BehavioralRefinement/GreedyResolution.lean)
 
 ### O4D. Three-tensor checkpoint state
 
@@ -356,7 +356,7 @@ Choose `alpha_k*` by approximate search over nonnegative scales, including zero.
 
 With fixed parameters, inputs and step index, advance `(h_fit, h_probe, w_state)` without mutating history. Recompute one block during backpropagation and compare losses and gradients with an uncheckpointed run. The `O(1)`-block claim covers temporary replay work. Saved boundary tensors still accumulate with depth.
 
-**Links** [Checkpoint step](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/stream.py), [gradient parity tests](05_behavioral_refinement/behavioral-refinement/tests/test_recurrent.py)
+**Links** [Checkpoint step](04_weight_decoding/weight-decoding/src/weight_decoding/stream.py), [gradient parity tests](04_weight_decoding/weight-decoding/tests/test_recurrent.py)
 
 ### O4E. Target versus realization
 
@@ -370,7 +370,7 @@ With fixed parameters, inputs and step index, advance `(h_fit, h_probe, w_state)
 
 Screen each home specialist on independent data against Base and, where applicable, uniform chance over its valid alphabet of size `m` with loss `log(m)`. Apply the prespecified margins. Compare compiled `y*` with the reference to diagnose target quality and observation limits (`E_obs`). Compare the final `f^(K)` with that target on the same evaluation rows to diagnose realization losses including `E_sel`. These gaps need not isolate a single theoretical term.
 
-**Links** [Competence gates](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/targets.py), [realization metrics](05_behavioral_refinement/behavioral-refinement/src/behavioral_refinement/diagnostics.py), [query study](05_behavioral_refinement/C_controlled_small_experiments/query_pool_decoupling/README.md)
+**Links** [Competence gates](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/targets.py), [realization metrics](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/diagnostics.py), [query study](04_weight_decoding/C_controlled_small_experiments/query_pool_decoupling/README.md)
 
 ### O4F. Strict full-replay LOEO
 
@@ -384,4 +384,4 @@ Screen each home specialist on independent data against Base and, where applicab
 
 For each retained edit, average its subject-token keys across the chosen prefixes. To omit an edit, remove all its contexts before fitting, rebuild the update from the same base and score every original row. Count a necessary flip only when the full batch flips that row and the omission loses it. Report interference on the other rows separately.
 
-**Links** [Context averaging](04_weight_editing/weight-editing/src/weight_editing/context_damped_multiblock.py), [omission evaluator](04_weight_editing/weight-editing/src/weight_editing/loeo_attribution.py), [routing study](04_weight_editing/C_controlled_small_experiments/causal_subject_routing_v3/README.md)
+**Links** [Context averaging](04_weight_decoding/weight-decoding/src/weight_editing/context_damped_multiblock.py), [omission evaluator](04_weight_decoding/weight-decoding/src/weight_editing/loeo_attribution.py), [routing study](04_weight_decoding/C_controlled_small_experiments/causal_subject_routing_v3/README.md)

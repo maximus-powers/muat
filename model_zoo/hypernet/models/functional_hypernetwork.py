@@ -29,7 +29,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Tuple, Optional, Callable
 import logging
 
@@ -649,7 +649,7 @@ class FunctionalHyperNetwork(nn.Module):
         This compares the outputs of networks with original vs reconstructed weights
         on a fixed set of probe inputs, PLUS a margin preservation term.
         """
-        batch_size = original_weights.size(0)
+        _batch_size = original_weights.size(0)
         probes = self._probe_inputs[:n_probes].to(original_weights.device)
 
         with torch.no_grad():

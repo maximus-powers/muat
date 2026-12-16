@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
+from .paths import study_path
 from .resource_extrapolator import Receipt, project
 
 Record = dict[str, Any]
@@ -59,7 +60,7 @@ def assess(b1: Record, a1: Record) -> list[Record]:
     selected = min(FUNCTIONAL, key=lambda m: methods[m]["selection"]["validation_kl"])
 
     def kl(name: str, split: str = "residual_unseen") -> float:
-        return methods[name]["metrics"][split]["kl"]
+        return float(methods[name]["metrics"][split]["kl"])
 
     zero = kl("Origin-ZeroBase")
     functional = {m: kl(m) for m in FUNCTIONAL}
@@ -106,7 +107,7 @@ def wave0(root: Path) -> Record:
     """Fail closed if either source differs from the sealed Wave-0 snapshot."""
     studies = []
     for path, digest in INPUTS.items():
-        content = (root / path).read_bytes()
+        content = (root / study_path(path)).read_bytes()
         if sha256(content).hexdigest() != digest:
             raise ValueError(f"Wave-0 input digest mismatch for {path}")
         studies.append(json.loads(content))

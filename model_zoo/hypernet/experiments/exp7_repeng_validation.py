@@ -15,15 +15,12 @@ import torch
 import torch.nn.functional as F
 import numpy as np
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional
-from collections import defaultdict
-from dataclasses import asdict
+from typing import Dict, Tuple
 
 import matplotlib
 matplotlib.use('Agg')  # Non-interactive backend
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
-from sklearn.manifold import TSNE
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
@@ -33,7 +30,7 @@ from hypernet.experiments.exp6_dual_encoder import (
 from hypernet.utils.data import create_dataloaders
 from hypernet.functional_eval import (
     SubjectModel, load_weights_into_model, create_test_inputs,
-    compute_functional_agreement, compute_output_correlation
+    compute_functional_agreement
 )
 
 
@@ -147,7 +144,7 @@ def test_latent_structure(data: Dict[str, torch.Tensor], save_dir: Path) -> Dict
     var_behavior = compute_intra_layer_variance(z_b_flat, layer_labels)
     var_weight = compute_intra_layer_variance(z_w_flat, layer_labels)
     
-    print(f"\nIntra-layer variance:")
+    print("\nIntra-layer variance:")
     print(f"  Z_behavior: {var_behavior:.4f}")
     print(f"  Z_weight:   {var_weight:.4f}")
     print(f"  Ratio:      {var_behavior/var_weight:.4f} (lower = more structured)")
@@ -214,7 +211,7 @@ def test_modification_causality(
             z_b = z_behavior[i:i+1]
             z_w = z_weight[i:i+1]
             pos = positions[i:i+1]
-            true_w = weights[i][valid].cpu()
+            _true_w = weights[i][valid].cpu()
             
             # Original prediction
             pred_orig = model.decode(z_b, z_w, pos)[0][valid].cpu()
@@ -282,7 +279,7 @@ def test_interpolation(
     z_behavior = data['z_behavior'].to(device)
     z_weight = data['z_weight'].to(device)
     positions = data['positions'].to(device)
-    weights = data['weights'].to(device)
+    _weights = data['weights'].to(device)
     masks = data['masks'].to(device)
     
     # Find two models with same architecture (same number of neurons)
@@ -303,7 +300,7 @@ def test_interpolation(
     
     # Get latents for both models
     z_b1, z_w1 = z_behavior[idx1:idx1+1], z_weight[idx1:idx1+1]
-    z_b2, z_w2 = z_behavior[idx2:idx2+1], z_weight[idx2:idx2+1]
+    z_b2, _z_w2 = z_behavior[idx2:idx2+1], z_weight[idx2:idx2+1]
     pos = positions[idx1:idx1+1]  # Same architecture
     mask = masks[idx1]
     valid = mask.bool()
@@ -398,7 +395,7 @@ def test_functional_modification(
             z_b = z_behavior[i:i+1]
             z_w = z_weight[i:i+1]
             pos = positions[i:i+1]
-            true_w = weights[i][valid].cpu()
+            _true_w = weights[i][valid].cpu()
             pos_valid = positions[i][valid].cpu()
             
             # Original prediction
@@ -436,7 +433,7 @@ def test_functional_modification(
             # Test
             test_input = create_test_inputs(config, 100)
             
-            orig_out = orig_model(test_input)
+            _orig_out = orig_model(test_input)
             mod_out = mod_model(test_input)
             
             # Check validity
@@ -450,10 +447,10 @@ def test_functional_modification(
                 if agreement < 0.95:  # Meaningfully different
                     different_behaviors += 1
                     
-        except Exception as e:
+        except Exception:
             continue
     
-    print(f"\nResults:")
+    print("\nResults:")
     print(f"  Valid networks: {valid_networks}/{n_test} ({valid_networks/n_test:.1%})")
     print(f"  Different behaviors: {different_behaviors}/{valid_networks} ({different_behaviors/max(1,valid_networks):.1%})")
     if functional_agreements:
@@ -515,11 +512,11 @@ def run_validation(checkpoint_path: str, device: str = "auto"):
     
     print("\n1. Latent Structure:")
     print(f"   Variance ratio (behavior/weight): {results['structure']['variance_ratio']:.4f}")
-    print(f"   (Lower = Z_behavior more structured by layer)")
+    print("   (Lower = Z_behavior more structured by layer)")
     
     print("\n2. Modification Causality:")
     print(f"   Z_behavior sensitivity: {results['causality']['behavior_sensitivity']:.4f}")
-    print(f"   (Higher = modifications have larger effect)")
+    print("   (Higher = modifications have larger effect)")
     
     print("\n3. Interpolation:")
     print(f"   Smoothness: {results['interpolation']['interpolation_smoothness']:.4f}")

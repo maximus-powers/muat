@@ -18,7 +18,7 @@ Install the workspace and its three empirical packages from the repository root.
 pnpm install --frozen-lockfile
 python -m pip install -r model_zoo/requirements.txt pytest matplotlib modal \
   -e 02_behavioral_fingerprinting/behavioral-fingerprinting \
-  -e 03_weight_decoding/weight-decoding -e 04_weight_editing/weight-editing
+  -e 03_behavioral_algebra/behavioral-algebra -e 04_weight_decoding/weight-decoding
 pnpm check
 pnpm lint
 ```
@@ -52,7 +52,7 @@ python cli.py experiment encoder-decoder train --config configs/my_config.yaml
 python cli.py experiment representation-engineering --config configs/rep_eng/my_config.yaml
 ```
 
-## Phase 2 layout
+## Three-pillar layout
 
 Preserve `docs/` intact. The shared Lean libraries live in the foundations.
 Each domain builds against them via a Lake path dependency. Keep the synthetic
@@ -67,16 +67,16 @@ tooling/
     B_theory/
 02_behavioral_fingerprinting/
     behavioral-fingerprinting/
-03_weight_decoding/
+03_behavioral_algebra/
+    behavioral-algebra/
+04_weight_decoding/
     weight-decoding/
-04_weight_editing/
-    weight-editing/
 05_papers/
 ```
 
 Each domain from 02 through 04 contains the following directories alongside
-the package shown above. Only `behavioral-fingerprinting`, `weight-decoding`
-and `weight-editing` are intended for PyPI. Use the distribution name as its
+the package shown above. Only `behavioral-fingerprinting`, `behavioral-algebra`
+and `weight-decoding` are intended for PyPI. Use the distribution name as its
 directory name, without a letter prefix.
 
 | Directory | Contents |

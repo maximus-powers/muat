@@ -51,6 +51,7 @@ lambdalabs.pem
 
 # Node / Turborepo
 .lake/
+build/
 *.egg-info/
 .mypy_cache/
 .ruff_cache/

@@ -45,7 +45,7 @@ class ReconstructionLoss:
         if self.loss_type == "cosine_batch":
             # Flatten and mask
             batch_size = predicted.size(0)
-            mask_expanded = mask.unsqueeze(-1).expand_as(predicted)
+            _mask_expanded = mask.unsqueeze(-1).expand_as(predicted)
             
             # Compute per-sample cosine for proper batching
             cosine_losses = []

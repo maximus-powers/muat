@@ -11,8 +11,7 @@ on a set of test inputs.
 import json
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from typing import Dict, List, Tuple, Optional
+from typing import Dict
 from datasets import load_dataset as hf_load_dataset
 
 
@@ -240,7 +239,7 @@ def test_functional_eval():
     agreement = compute_functional_agreement(original, reconstructed, test_inputs)
     correlation = compute_output_correlation(original, reconstructed, test_inputs)
     
-    print(f"Small noise (0.01 std):")
+    print("Small noise (0.01 std):")
     print(f"  Agreement: {agreement:.4f}")
     print(f"  Correlation: {correlation:.4f}")
     
@@ -252,7 +251,7 @@ def test_functional_eval():
     agreement_large = compute_functional_agreement(original, reconstructed, test_inputs)
     correlation_large = compute_output_correlation(original, reconstructed, test_inputs)
     
-    print(f"Large noise (0.5 std):")
+    print("Large noise (0.5 std):")
     print(f"  Agreement: {agreement_large:.4f}")
     print(f"  Correlation: {correlation_large:.4f}")
     

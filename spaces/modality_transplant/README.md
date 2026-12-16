@@ -14,7 +14,7 @@ dataset, token or GPU is required.
 The viewer loads the bundled measured report
 [`yoneda_graft_summary.json`](yoneda_graft_summary.json) (`sample: false`,
 SHA-256 `cc69626519e54383e5f08700f7795fe8ff536ada275f8e2e95ac48573f06ece5`)
-by default; see the [study report](../../03_weight_decoding/E_empirical_large_experiments/yoneda_graft/)
+by default; see the [study report](../../04_weight_decoding/E_empirical_large_experiments/yoneda_graft/)
 for the 128-anchor paired calibration protocol and findings. If the
 measured summary is removed, the app falls back to `sample_graft_data.json`
 (`sample: true`) and displays **Illustrative sample only. No measured
@@ -42,6 +42,6 @@ A0,B0,B1
 2,5,6
 ```
 
-The limit is 256 KiB of UTF-8 text, 2–256 paired rows, 1–128 columns per
+The limit is 256 KiB of UTF-8 text, 2-256 paired rows, 1-128 columns per
 matrix and finite numbers of absolute value at most one million. Computation
 runs in the local application process. Keep private data out of shared demos.

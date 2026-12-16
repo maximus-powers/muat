@@ -16,12 +16,12 @@ tolerance 1e-10 on floating-point results and exact digest agreement.
 
 ## Behavioral refinement
 
-When the controlled study tree is present, replay checks all three checksum
+Replay checks the six studies in behavioral algebra and weight decoding, their checksum
 lists, pinned source trees, freeze digests and start receipts. It recomputes
 the teacher interaction and sign swaps, task means and disjoint-pool contrast,
 specialist regrets and paired depth contrasts. The bootstrap uses the original
 CPU generators. Replay reads saved observations without loading weights or
-dispatching scoring. See the [study tables](../../05_behavioral_refinement/README.md).
+dispatching scoring. See the [study tables](../../04_weight_decoding/README.md).
 
 ## Behavioral fingerprinting
 
@@ -29,6 +29,7 @@ On Linux x86-64, replay uses scalar logarithms and exponentials in the
 isolated historical modules to avoid differences in vector math. Six derived
 designs have separate exact SHA-256 values paired with their original hashes
 in the verifier. This accounts for platform rounding in log and Gram features.
+The four Gram-based designs also have pins for the 256-column OpenBLAS reduction.
 All source, input archive, prediction and metric checks still apply.
 
 

@@ -1,8 +1,0 @@
-{
-  "name": "@muat/behavioral-refinement",
-  "private": true,
-  "scripts": {
-    "check": "cd .. && pytest -q 05_behavioral_refinement",
-    "lint": "cd .. && ruff check 05_behavioral_refinement"
-  }
-}

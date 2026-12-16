@@ -25,7 +25,7 @@ pnpm build            # Build all
 pnpm lint             # Lint all (TypeScript + Python)
 ```
 
-The research domains cover [behavioral fingerprinting](02_behavioral_fingerprinting/human-media/README.md), [weight decoding](03_weight_decoding/human-media/README.md), and [weight editing](04_weight_editing/human-media/README.md). See the [workspace instructions](AGENTS.md) for editable installs and the existing [model zoo](model_zoo/readme.md) for CLI experiments.
+The research domains cover [behavioral fingerprinting](02_behavioral_fingerprinting/human-media/README.md), [behavioral algebra](03_behavioral_algebra/human-media/README.md), and [weight decoding and editing](04_weight_decoding/human-media/README.md). See the [workspace instructions](AGENTS.md) for editable installs and the existing [model zoo](model_zoo/readme.md) for CLI experiments.
 
 ---
 

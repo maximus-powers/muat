@@ -7,7 +7,7 @@ Each token contains [incoming_weights, bias] for one neuron.
 
 import torch
 from torch import Tensor
-from typing import Dict, List, Tuple, Any
+from typing import Dict, List, Tuple
 
 
 class NeuronTokenizer:

@@ -18,6 +18,7 @@ from typing import Any, cast
 import numpy as np
 
 from . import post_hillclimb_scorecard as cards
+from .paths import ALGEBRA, DECODING, study_path
 from .probe_separation import separation
 from .profile_metrics import row_metrics
 from .scorecard import A1, B1, wave0
@@ -87,18 +88,18 @@ def verify_files(root: Path) -> Record:
         for manifest, pin in index["manifests"].items():
             if isinstance(pin, dict):
                 for name, expected in pin.items():
-                    check(digest(root / name), expected, name)
+                    check(digest(root / study_path(name)), expected, name)
                 counts[manifest] = len(pin)
                 continue
-            path = root / manifest
+            path = root / study_path(manifest)
             check(digest(path), pin, manifest)
             count = 0
             for expected, name in entries(path):
                 file = (
-                    root
+                    root / study_path(name)
                     if name.startswith(("02_", "03_", "04_", "tooling/"))
-                    else path.parent
-                ) / name
+                    else path.parent / name
+                )
                 if expected in history:
                     check(
                         sha256(history[expected].tobytes()).hexdigest(), expected, name
@@ -384,6 +385,17 @@ X86_DESIGNS = {
 }
 
 
+# OpenBLAS on Haswell accumulates the normalized 4096-column Gram
+# products in blocks of 256. Scalar fused multiply-add in that order
+# reproduces all six off-diagonal entries for both pools in each cohort.
+GRAM_256 = {
+    "b2f1afa7898baa059f82551ba4680ae9382e338344958d35060c9495dfed485a": "2a850d5d6c48f44ce36a8fdc978efa0a7bc14407d2b961d70bd755d6255447a0",
+    "1af7335cbb57559b31a212636ac0633dcf116847e1f27f3e85dffee8682feab8": "82166f23244910d9181551f46495cde4e46c325d4bc9d230f9e1c7279db25b27",
+    "c829544eb20646a774841295b6f423aac9874cbf195556a46e13198d622af628": "618d98685ba1000861c3012994b394b34998f2639d1098d028ad4116a0eff36d",
+    "a812d6799830ca1ddb2c0e9ecb1cb472f868a15cf1b6d9b55c35a884127be291": "5afbc33b94b4edfce45210ff4856eb5e3aa2f11bc0452274476decdd8b85dd06",
+}
+
+
 class ScalarMath:
     """Use scalar libm before rounding to the study dtype in isolated imports."""
 
@@ -399,11 +411,14 @@ class ScalarMath:
         return getattr(np, name)
 
 
-def native_designs(fit: Record) -> Record:
+def native_designs(fit: Record, *, gram_256: bool = False) -> Record:
     models = {}
     for arm, model in fit["models"].items():
         original = model["design_sha256"]
-        models[arm] = dict(model, design_sha256=X86_DESIGNS.get(original, original))
+        native = X86_DESIGNS.get(original, original)
+        models[arm] = dict(
+            model, design_sha256=GRAM_256.get(native, native) if gram_256 else native
+        )
     return dict(fit, models=models)
 
 
@@ -461,9 +476,17 @@ def reserved(
         check(test, scored[key]["indices"], "scored rows")
         part = panel.subset(dev + test, ["open_domain", "open_relative"])
         fit = freeze["cohorts"][key]["final_fit"]
-        predictions = frozen_fit.predict(
-            part, np.arange(len(dev)), native_designs(fit) if LINUX_X86 else fit
-        )
+        train = np.arange(len(dev))
+        try:
+            predictions = frozen_fit.predict(
+                part, train, native_designs(fit) if LINUX_X86 else fit
+            )
+        except ValueError as exc:
+            if not LINUX_X86 or str(exc) != "Changed design":
+                raise
+            predictions = frozen_fit.predict(
+                part, train, native_designs(fit, gram_256=True)
+            )
         truth = part.y["open_relative"]
         mean = truth[: len(dev)].mean(0)
         check(mean.tolist(), fit["training_mean"], "training mean")
@@ -544,9 +567,9 @@ def fingerprinting(root: Path) -> Record:
 
 
 def scratch(root: Path) -> Record:
-    folder = (root / A1).parent
+    folder = (root / study_path(A1)).parent
     follow = folder.with_name("from_scratch_hillclimb_v2")
-    original = read(root / A1)
+    original = read(root / study_path(A1))
     data = read(follow / "study_summary.json")
     check(
         digest(follow / "frozen_v2_manifest.json"),
@@ -726,7 +749,7 @@ def lora_panel(data: Record) -> Record:
 
 def decoding(root: Path) -> Record:
     result = scratch(root)
-    base = root / cards.DECODING
+    base = root / study_path(cards.DECODING)
     for version, study in enumerate(
         ("hillclimb_v2", "conic_multitoken_v3", "secant_kl_v4", "scale_gate_410m_v5"), 2
     ):
@@ -894,7 +917,7 @@ def routed(folder: Path, prior: Path) -> Record:
 
 
 def editing(root: Path) -> Record:
-    folder = root / cards.EDITING
+    folder = root / study_path(cards.EDITING)
     old = folder / "multiblock_editing_and_merging"
     prior = folder / "causal_subject_routing_v3"
     scale = folder / "scale_gate_paraphrase_v5"
@@ -916,7 +939,7 @@ class TreeReceipts(cards.Receipts):
         self.inputs = {}
 
     def read(self, path: str, expected: str | None = None) -> Record:
-        raw = (self.root / path).read_bytes()
+        raw = (self.root / study_path(path)).read_bytes()
         self.inputs[path] = sha256(raw).hexdigest()
         if expected:
             check(self.inputs[path], expected, path)
@@ -1033,7 +1056,7 @@ def fidelity(root: Path, required: bool) -> Record:
     data = read(path)
     models = read(
         root
-        / cards.EDITING
+        / study_path(cards.EDITING)
         / "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
     )["models"]
     check(
@@ -1102,7 +1125,18 @@ def fidelity(root: Path, required: bool) -> Record:
     }
 
 
-REFINEMENT = Path("05_behavioral_refinement/C_controlled_small_experiments")
+REQUIRED_STUDIES = (
+    "planted_resolution_tree",
+    "query_pool_decoupling",
+    "specialist_pareto_and_secant",
+    "schedule_and_chunking_matrix",
+    "recurrent_parameter_generation",
+    "cross_family_llm_synthesis",
+)
+REQUIRED_HISTORICAL_ENTRIES = 269
+REFINEMENT = DECODING / "C_controlled_small_experiments"
+SPECIALIST = ALGEBRA / REFINEMENT.name / "specialist_pareto_and_secant"
+PACKAGE_PREFIX = "behavioral-refinement/src/behavioral_refinement/"
 # Module SHA-256 digests at f42904902f40d844dee7ba24aea0c62df4565468.
 PACKAGE_RELEASES = {
     "0.1.1": {
@@ -1115,7 +1149,20 @@ PACKAGE_RELEASES = {
         "stream.py": "1bdbc7d321ca3e45bb0c1474ffd64c74ee1cc6f2f3d476bf97223d935e08a577",
         "targets.py": "8b237238c7c1afb5ff190f97a0ce6b3f4b76bf8ce69388fef0870e98fd24204c",
         "types.py": "a292be3a4fba310cc6d7f3ee9ece51f2ca66aafcfaa470e2cc628eeaff113325",
-    }
+    },
+    # Final release before the targets and decoders became separate packages.
+    "0.2.0": {
+        "__init__.py": "5cfb441d4d614b548678cd876dba903c5a5ce908684cca3466a6e63085dd412a",
+        "atoms.py": "a9a2d06d9b76c0bdffd3517473e73523e3fc522b10c2202a811796312b11e39c",
+        "beam_search.py": "024fbee2143b7668efe7def352fc5f593f23cbed4ca4b8d3976d521509c60c27",
+        "diagnostics.py": "a209a6042d1d92381aede192f0b6d0f671c00f25d6cc2a1e5f04666de10d6d6b",
+        "refiner.py": "4541f674ef71b19b043f80c6cb752407189dfbeb1964d86860a752d840829d51",
+        "ridge_refiner.py": "684ac3e064152e96891341c075496b31491f07f6dc2e94186ea1599e67d65686",
+        "stability.py": "4f8d8d88183cc6253f2634b24262a31459022da4f14fce99385dca1988287445",
+        "stream.py": "1bdbc7d321ca3e45bb0c1474ffd64c74ee1cc6f2f3d476bf97223d935e08a577",
+        "targets.py": "a71abf4199fc6b09663b144e3eb6d3d738563542b6da1026094958b96e8c0d83",
+        "types.py": "a292be3a4fba310cc6d7f3ee9ece51f2ca66aafcfaa470e2cc628eeaff113325",
+    },
 }
 FREEZES = {
     "planted_resolution_tree": (
@@ -1139,10 +1186,8 @@ FREEZES = {
 }
 
 
-def refinement_modules(package: Path, frozen: Record) -> dict[str, str]:
+def refinement_modules(frozen: Record) -> dict[str, str]:
     """Resolve a single recorded release, even in an uninstalled archive."""
-    import ast
-
     versions = {
         section["package"].removeprefix("behavioral-refinement==")
         for key in ("config", "environment", "protocol")
@@ -1151,16 +1196,6 @@ def refinement_modules(package: Path, frozen: Record) -> dict[str, str]:
     if len(versions) != 1:
         raise ValueError("Missing or inconsistent refinement package version")
     version = versions.pop()
-    # Read __version__ from the tree under audit, independent of editable installs.
-    for node in ast.parse((package / "__init__.py").read_text()).body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets
-        ):
-            if ast.literal_eval(node.value) == version:
-                return {p.name: digest(p) for p in sorted(package.glob("*.py"))}
-            break
-    else:
-        raise ValueError("Missing live refinement package version")
     if version not in PACKAGE_RELEASES:
         raise ValueError(f"Unknown refinement package version {version}")
     return PACKAGE_RELEASES[version]
@@ -1191,8 +1226,7 @@ def refinement_records(folder: Path) -> tuple[Record, Record]:
     check(datetime.fromisoformat(start[time_key]).utcoffset(), timedelta(0), "UTC")
     check(held[result_key], pin, "held-out binding")
     frozen = read(manifest)
-    package = folder.parents[1] / "behavioral-refinement/src/behavioral_refinement"
-    modules = refinement_modules(package, frozen)
+    modules = refinement_modules(frozen)
     sources = {p.name: digest(p) for p in folder.glob("*.py")}
     config = "configs/study_config.json"
     if "code" in frozen:
@@ -1433,15 +1467,21 @@ def staged_records(folder: Path) -> tuple[Record, Record, Record]:
             "solvers",
         )
         check(binding["modules"], frozen["source"]["package"], "frozen modules")
-        package = folder.parents[1] / "behavioral-refinement/src/behavioral_refinement"
-        check(refinement_modules(package, frozen), binding["modules"], "scorer modules")
+        check(refinement_modules(frozen), binding["modules"], "scorer modules")
     else:
         sources = binding["sources"]
         study_pin = sources[
             str(RECURRENT.relative_to(REFINEMENT.parent) / "SHA256SUMS")
         ]
+        modules = {
+            name.removeprefix(PACKAGE_PREFIX): pin
+            for name, pin in sources.items()
+            if name.startswith(PACKAGE_PREFIX)
+        }
+        check(modules, PACKAGE_RELEASES[binding["package"]], "bound release")
         for name, pin in sources.items():
-            check(digest(folder.parents[1] / name), pin, name)
+            if not name.startswith(PACKAGE_PREFIX):
+                check(digest(folder.parents[1] / name), pin, name)
         check(binding["selection"], frozen["selection"], "budgets")
 
     integrity = checksum_lists(
@@ -1610,9 +1650,7 @@ def recurrent_contrasts(frozen: Record, held: Record) -> Record:
     }
 
 
-CROSS_FAMILY = (
-    REFINEMENT.parent / "E_empirical_large_experiments/cross_family_llm_synthesis"
-)
+CROSS_FAMILY = ALGEBRA / "E_empirical_large_experiments/cross_family_llm_synthesis"
 
 
 def cross_family_records(folder: Path) -> tuple[Record, Record]:
@@ -1630,6 +1668,7 @@ def cross_family_records(folder: Path) -> tuple[Record, Record]:
     check(digest(binding_path), binding_pin, "scorer binding")
     frozen, binding = read(manifest), read(binding_path)
     check(binding["manifest"], freeze_pin, "bound freeze")
+    check(frozen["package"], PACKAGE_RELEASES["0.2.0"], "synthesis release")
     check(binding["contrasts"], frozen["contrasts"], "contrasts")
     for base, pins, count in (
         (folder, frozen["sources"], 16),
@@ -1743,13 +1782,20 @@ def cross_family_contrasts(held: Record) -> Record:
 
 def behavioral_refinement(root: Path) -> Record:
     """Check the one-use records and replay paired statistics on CPU."""
+    folders = {name: REFINEMENT / name for name in REQUIRED_STUDIES}
+    for path in (SPECIALIST, RECURRENT, CROSS_FAMILY):
+        folders[path.name] = path
+    for name, folder in folders.items():
+        if not (root / folder).is_dir():
+            raise FileNotFoundError(f"Missing required study: {name}")
+
     result = {}
     for name, compute in zip(
         FREEZES,
         (planted_interaction, query_contrasts, specialist_contrasts),
         strict=True,
     ):
-        folder = root / REFINEMENT / name
+        folder = root / folders[name]
         frozen, held = refinement_records(folder)
         result[name] = {
             "checksums_sha256": digest(folder / "SHA256SUMS"),
@@ -1770,7 +1816,14 @@ def behavioral_refinement(root: Path) -> Record:
 
 
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
+    studies = behavioral_refinement(root)
+    check(sorted(studies), sorted(REQUIRED_STUDIES), "required studies")
     files = verify_files(root)
+    check(
+        sum(files["verified_entries"].values()),
+        REQUIRED_HISTORICAL_ENTRIES,
+        "historical entries",
+    )
     optional = fidelity(root, require_fidelity)
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
@@ -1778,18 +1831,15 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
             check(optional, expected["fidelity"], "fidelity integrity")
         else:
             expected["fidelity"] = optional
+    algebra = {name: studies.pop(name) for name in (SPECIALIST.name, CROSS_FAMILY.name)}
     result = {
         "integrity": files,
         "scorecards": scorecards(root),
         "fidelity": optional,
-        "03_weight_decoding": decoding(root),
-        "04_weight_editing": editing(root),
         "02_behavioral_fingerprinting": fingerprinting(root),
+        ALGEBRA.name: algebra,
+        DECODING.name: {**decoding(root), "editing": editing(root), **studies},
     }
-    if (root / REFINEMENT).exists():
-        result["05_behavioral_refinement"] = behavioral_refinement(root)
-    elif verify:
-        expected.pop("05_behavioral_refinement", None)
     if verify:
         check(result, expected, "replay")
     return result

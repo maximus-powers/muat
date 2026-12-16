@@ -37,7 +37,7 @@ modal run experiments/sane/modal_app.py --experiment probex --mode confirmatory 
 ```
 
 On a provisioned GPU worker with the dependencies in
-[modal_app.py](/03_weight_decoding/D_reproduced_medium_experiments/sane/modal_app.py), the first command below runs the original
+[modal_app.py](/04_weight_decoding/D_reproduced_medium_experiments/sane/modal_app.py), the first command below runs the original
 trainer on an existing complete ResNet cache. The last two stream the comparison
 cohort and save results under `runs/probex/`.
 

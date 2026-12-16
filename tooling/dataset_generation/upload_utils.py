@@ -574,7 +574,7 @@ def incremental_save_to_hub(
                 aggregate_stats = compute_aggregate_stats(
                     metrics_dir, valid_example_ids
                 )
-            token_stats = compute_token_stats(new_dataset["train"])
+            token_stats = compute_token_stats(final_dataset["train"])
             card_content = generate_dataset_card_content(
                 config, aggregate_stats, token_stats
             )

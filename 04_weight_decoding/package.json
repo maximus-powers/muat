@@ -1,0 +1,8 @@
+{
+  "name": "@muat/weight-decoding",
+  "private": true,
+  "scripts": {
+    "check": "ruff check weight-decoding C_controlled_small_experiments/*.py && python -m pytest -q weight-decoding/tests && python C_controlled_small_experiments/adapter_reconstruction.py && python C_controlled_small_experiments/preserved_subspace.py --config weight-decoding/configs/preserved_subspace.json",
+    "lint": "ruff check weight-decoding"
+  }
+}

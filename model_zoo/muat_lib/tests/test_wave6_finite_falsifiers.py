@@ -2,14 +2,8 @@
 from __future__ import annotations
 
 import itertools
-import sys
-from pathlib import Path
 
 import torch
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from model_zoo.muat_lib import (
     m4_pre_edit_mri,

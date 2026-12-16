@@ -63,7 +63,7 @@ def test_profile_mixed_and_constant_targets() -> None:
 @pytest.fixture
 def fidelity_tree(tmp_path: Path) -> tuple[Path, dict[str, Any]]:
     manifest = Path(
-        "04_weight_editing/C_controlled_small_experiments/"
+        "04_weight_decoding/C_controlled_small_experiments/"
         "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
     )
     (tmp_path / manifest).parent.mkdir(parents=True)
@@ -131,20 +131,23 @@ def test_replay_checks_fidelity_design(
         fidelity(tmp_path, required=True)
 
 
-def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
+def copy_replay_tree(tmp_path: Path) -> None:
     # Copy only the study trees, their packages and the CLI. A fresh interpreter
     # cannot reuse a module imported by another study in this pytest session.
     for folder in (
         PROBES,
         PROBES.parent / "behavioral-fingerprinting",
-        Path("03_weight_decoding/weight-decoding"),
-        Path("03_weight_decoding/C_controlled_small_experiments"),
-        Path("03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff"),
+        Path("04_weight_decoding/weight-decoding"),
+        Path("04_weight_decoding/C_controlled_small_experiments"),
+        Path("04_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff"),
         Path(
-            "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2"
+            "04_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2"
         ),
-        Path("04_weight_editing/weight-editing"),
-        Path("04_weight_editing/C_controlled_small_experiments"),
+        Path(
+            "04_weight_decoding/D_reproduced_medium_experiments/recurrent_parameter_generation"
+        ),
+        Path("03_behavioral_algebra/C_controlled_small_experiments"),
+        Path("03_behavioral_algebra/E_empirical_large_experiments"),
         Path("tooling/harness"),
         TOOL,
     ):
@@ -162,7 +165,9 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     assert not any(path.is_symlink() for path in tmp_path.rglob("*"))
     assert not (tmp_path / ".local_agent_state").exists()
     assert not (tmp_path / ".git").exists()
-    out = tmp_path / "report.json"
+
+
+def invoke(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
     cmd = [
         sys.executable,
         "-B",
@@ -180,17 +185,71 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
         TRANSFORMERS_OFFLINE="1",
     )
 
-    def invoke(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [*cmd, *args],
-            cwd=tmp_path,
-            env=env,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+    return subprocess.run(
+        [*cmd, *args],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
-    completed = invoke("--json-out", str(out))
+
+def test_absent_study_fails_verification(tmp_path: Path) -> None:
+    from tooling.prescale_readiness.replay import behavioral_refinement
+
+    copy_replay_tree(tmp_path)
+    algebra = {"specialist_pareto_and_secant", "cross_family_llm_synthesis"}
+    decoding = {
+        "planted_resolution_tree",
+        "query_pool_decoupling",
+        "schedule_and_chunking_matrix",
+        "recurrent_parameter_generation",
+    }
+    studies = behavioral_refinement(tmp_path)
+    assert set(studies) == algebra | decoding
+    summary = json.loads((tmp_path / TOOL / "offline_replay_summary.json").read_bytes())
+    assert sum(summary["integrity"]["verified_entries"].values()) == 269
+    assert summary["03_behavioral_algebra"] == {k: studies[k] for k in algebra}
+    assert {k: summary["04_weight_decoding"][k] for k in decoding} == {
+        k: studies[k] for k in decoding
+    }
+    assert algebra.isdisjoint(summary["04_weight_decoding"])
+
+    for name in sorted(studies):
+        (folder,) = tmp_path.glob(f"0[34]_*/*/{name}")
+        removed = folder.rename(tmp_path / "removed")
+        message = f"Missing required study: {name}"
+        with pytest.raises(FileNotFoundError, match=message):
+            behavioral_refinement(tmp_path)
+        missing = invoke(tmp_path)
+        assert missing.returncode != 0
+        assert message in missing.stderr
+        removed.rename(folder)
+
+
+def test_replay_requires_complete_records_without_summary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tooling.prescale_readiness import replay
+
+    studies = dict.fromkeys(replay.REQUIRED_STUDIES)
+    monkeypatch.setattr(replay, "behavioral_refinement", lambda root: studies)
+    monkeypatch.setattr(
+        replay, "verify_files", lambda root: {"verified_entries": {"manifest": 268}}
+    )
+    with pytest.raises(ValueError, match="historical entries"):
+        replay.run(tmp_path, verify=False)
+
+    studies.pop("planted_resolution_tree")
+    with pytest.raises(ValueError, match="required studies"):
+        replay.run(tmp_path, verify=False)
+
+
+def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
+    copy_replay_tree(tmp_path)
+    out = tmp_path / "report.json"
+    completed = invoke(tmp_path, "--json-out", str(out))
     assert completed.returncode == 0, completed.stderr
     result = json.loads(out.read_bytes())
     assert result == json.loads(completed.stdout)
@@ -207,13 +266,13 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
             assert row["standardized_zscore_r2"] == pytest.approx(
                 2 * row["row_cosine"] - 1
             )
-    assert result["03_weight_decoding"]["from_scratch_hillclimb_v2"]["task_rows"] == 320
-    assert len(result["04_weight_editing"]) == 5
-    missing = invoke("--require-fidelity-benchmark")
+    assert result["04_weight_decoding"]["from_scratch_hillclimb_v2"]["task_rows"] == 320
+    assert len(result["04_weight_decoding"]["editing"]) == 5
+    missing = invoke(tmp_path, "--require-fidelity-benchmark")
     assert missing.returncode and "Missing required fidelity" in missing.stderr
     bank = tmp_path / PROBES / "fixtures/b1_prompt_bank.json"
     bank.write_bytes(bank.read_bytes() + b" ")
-    corrupt = invoke("--repo-root", str(tmp_path))
+    corrupt = invoke(tmp_path, "--repo-root", str(tmp_path))
     assert corrupt.returncode and bank.name in corrupt.stderr
 
 
@@ -227,19 +286,38 @@ def test_invalid_omission_flags_are_rejected() -> None:
 
 
 def test_refinement_from_plain_records(tmp_path: Path) -> None:
-    from tooling.prescale_readiness.replay import REFINEMENT, behavioral_refinement
-
-    folder = REFINEMENT.parent
-    shutil.copytree(
-        ROOT / folder,
-        tmp_path / folder,
-        ignore=shutil.ignore_patterns(
-            "__pycache__", ".pytest_cache", ".ruff_cache", "*.pt"
-        ),
+    from tooling.prescale_readiness.replay import (
+        CROSS_FAMILY,
+        RECURRENT,
+        REFINEMENT,
+        SPECIALIST,
+        behavioral_refinement,
     )
+
+    for folder in (REFINEMENT, RECURRENT, SPECIALIST, CROSS_FAMILY):
+        shutil.copytree(
+            ROOT / folder,
+            tmp_path / folder,
+            ignore=shutil.ignore_patterns(
+                "__pycache__", ".pytest_cache", ".ruff_cache", "*.pt"
+            ),
+        )
     expected = json.loads((ROOT / TOOL / "offline_replay_summary.json").read_bytes())
     result = behavioral_refinement(tmp_path)
-    assert result == expected["05_behavioral_refinement"]
+    assert len(result) == 6
+    assert (
+        result
+        == {
+            name: expected["04_weight_decoding"][name]
+            for name in (
+                "planted_resolution_tree",
+                "query_pool_decoupling",
+                "schedule_and_chunking_matrix",
+                "recurrent_parameter_generation",
+            )
+        }
+        | expected["03_behavioral_algebra"]
+    )
     synthesis = result["cross_family_llm_synthesis"]
     assert synthesis["integrity"]["SHA256SUMS"]["entries"] == 22
     assert synthesis["integrity"]["SHA256SUMS_STAGE2"]["entries"] == 10
@@ -302,7 +380,15 @@ def test_replay_rejects_replaced_stage_files(tmp_path: Path, matrix: bool) -> No
     shutil.copytree(
         ROOT / path.parents[1],
         tmp_path / path.parents[1],
-        ignore=shutil.ignore_patterns("*.pt", "__pycache__"),
+        ignore=shutil.ignore_patterns(
+            "*.pt",
+            "__pycache__",
+            ".lake",
+            "B_theory",
+            "human-media",
+            "A_related_works",
+            "E_empirical_large_experiments",
+        ),
     )
     folder = tmp_path / path
     scorer = folder / "stage2_scorer"
@@ -382,10 +468,17 @@ def test_recurrent_rejects_altered_draws(arm: str) -> None:
     ],
 )
 def test_refinement_rejects_rebound_receipts(tmp_path: Path, study: str) -> None:
-    from tooling.prescale_readiness.replay import REFINEMENT, digest, refinement_records
+    from tooling.prescale_readiness.replay import (
+        REFINEMENT,
+        SPECIALIST,
+        digest,
+        refinement_records,
+    )
 
     folder = tmp_path / study
-    shutil.copytree(ROOT / REFINEMENT / study, folder)
+    shutil.copytree(
+        ROOT / (SPECIALIST if study == SPECIALIST.name else REFINEMENT / study), folder
+    )
     receipt = folder / "results/unseal_start_receipt.json"
     pin = digest(receipt)
     data = json.loads(receipt.read_bytes())
@@ -403,6 +496,7 @@ def test_refinement_rejects_rebound_receipts(tmp_path: Path, study: str) -> None
 def test_refinement_rejects_inconsistent_observations() -> None:
     from tooling.prescale_readiness.replay import (
         REFINEMENT,
+        SPECIALIST,
         planted_interaction,
         query_contrasts,
         refinement_records,
@@ -417,9 +511,7 @@ def test_refinement_rejects_inconsistent_observations() -> None:
     held["report"]["part_a"]["panel256_fit256"]["dual_8"]["tasks"][0][3] += 0.01
     with pytest.raises(ValueError, match="panel256_fit256"):
         query_contrasts(frozen, held)
-    frozen, held = refinement_records(
-        ROOT / REFINEMENT / "specialist_pareto_and_secant"
-    )
+    frozen, held = refinement_records(ROOT / SPECIALIST)
     held["A"]["73"]["rows"]["dual_k8"]["regret"][0] += 0.01
     with pytest.raises(ValueError, match="home regret"):
         specialist_contrasts(frozen, held)
@@ -503,3 +595,29 @@ def test_cross_family_loss_order_and_anchor_gate() -> None:
     )
     with pytest.raises(ValueError, match="C left mean"):
         cross_family_contrasts(held)
+
+
+def test_historical_release_pins_are_independent_of_installation() -> None:
+    from tooling.prescale_readiness.replay import PACKAGE_RELEASES, refinement_modules
+
+    for version, pins in PACKAGE_RELEASES.items():
+        frozen = {"config": {"package": "behavioral-refinement==" + version}}
+        assert refinement_modules(frozen) == pins
+    assert len(PACKAGE_RELEASES["0.2.0"]) == 10
+    with pytest.raises(ValueError, match="inconsistent"):
+        refinement_modules(
+            {"config": {"package": "0.1.1"}, "protocol": {"package": "0.2.0"}}
+        )
+    with pytest.raises(ValueError, match="Unknown"):
+        refinement_modules({"config": {"package": "0.3.0"}})
+
+
+def test_blas_variants_only_change_pinned_gram_designs() -> None:
+    from tooling.prescale_readiness.replay import GRAM_256, X86_DESIGNS, native_designs
+
+    models = {key: {"design_sha256": key} for key in [*X86_DESIGNS, "unknown"]}
+    fit = {"models": models}
+    for key, row in native_designs(fit, gram_256=True)["models"].items():
+        native = X86_DESIGNS.get(key, key)
+        assert row["design_sha256"] == GRAM_256.get(native, native)
+        assert models[key]["design_sha256"] == key

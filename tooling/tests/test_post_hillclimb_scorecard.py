@@ -10,6 +10,7 @@ import pytest
 
 from tooling.prescale_readiness import post_hillclimb_scorecard as report
 from tooling.prescale_readiness.cli import main
+from tooling.prescale_readiness.paths import study_path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_committed_receipts_and_decisions() -> None:
     card = report.build(ROOT)
     for path, digest in card["inputs"].items():
-        raw = (ROOT / path).read_bytes()
+        raw = (ROOT / study_path(path)).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == digest
     cifar = card["cifar100"]
     assert (cifar["baseline_status"], cifar["status"]) == ("BLOCK", "PASS")
@@ -48,9 +49,9 @@ def test_committed_receipts_and_decisions() -> None:
 def test_scorecard_without_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     stem = Path("tooling/prescale_readiness/overnight_hillclimb_scorecard")
     for path in json.loads((ROOT / stem.with_suffix(".json")).read_bytes())["inputs"]:
-        target = tmp_path / path
+        target = tmp_path / study_path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        shutil.copyfile(ROOT / study_path(path), target)
     assert not (tmp_path / ".git").exists()
     monkeypatch.setenv("PATH", "")
     main(
@@ -69,13 +70,13 @@ def test_historical_receipt_after_git_failure(
     raw = b'{"version": 1}'
     pin = hashlib.sha256(raw).hexdigest()
     archive = folder / "historical_pins.npz"
-    np.savez(archive, **{pin: np.frombuffer(raw, dtype=np.uint8)})
+    np.savez(archive, allow_pickle=False, **{pin: np.frombuffer(raw, dtype=np.uint8)})
     (tmp_path / "receipt.json").write_text('{"version": 2}')
     source = report.Receipts(tmp_path)
     monkeypatch.setattr(source, "revision", "0" * 40)
     assert source.read("receipt.json", pin) == {"version": 1}
     assert source.inputs["receipt.json"] == pin
-    np.savez(archive, **{pin: np.frombuffer(b"{}", dtype=np.uint8)})
+    np.savez(archive, allow_pickle=False, **{pin: np.frombuffer(b"{}", dtype=np.uint8)})
     with pytest.raises(ValueError, match="digest"):
         source.read("receipt.json", pin)
 

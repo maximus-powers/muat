@@ -3930,7 +3930,7 @@ def main():
     weight_dim = weights.shape[1]
     sig_dim = signatures.shape[1]
     
-    print(f"\nData shapes:")
+    print("\nData shapes:")
     print(f"  Weights: {weights.shape}")
     print(f"  Signatures: {signatures.shape}")
     print(f"  Labels: {labels.shape}")
