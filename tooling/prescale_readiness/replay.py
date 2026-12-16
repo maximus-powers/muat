@@ -1075,6 +1075,20 @@ def fidelity(root: Path, required: bool) -> dict:
 
 
 REFINEMENT = Path("05_behavioral_refinement/C_controlled_small_experiments")
+# Module SHA-256 digests at f42904902f40d844dee7ba24aea0c62df4565468.
+PACKAGE_RELEASES = {
+    "0.1.1": {
+        "__init__.py": "672861e2566d48b932c1f9d29757a21a6a7a8e0bceb162496b0d8228603157e1",
+        "atoms.py": "a9a2d06d9b76c0bdffd3517473e73523e3fc522b10c2202a811796312b11e39c",
+        "beam_search.py": "024fbee2143b7668efe7def352fc5f593f23cbed4ca4b8d3976d521509c60c27",
+        "diagnostics.py": "6f6c948966e2281d265b4e8aebeebff5046b81a8067ef18bcb42ba10ea9646c6",
+        "refiner.py": "4541f674ef71b19b043f80c6cb752407189dfbeb1964d86860a752d840829d51",
+        "stability.py": "4f8d8d88183cc6253f2634b24262a31459022da4f14fce99385dca1988287445",
+        "stream.py": "1bdbc7d321ca3e45bb0c1474ffd64c74ee1cc6f2f3d476bf97223d935e08a577",
+        "targets.py": "8b237238c7c1afb5ff190f97a0ce6b3f4b76bf8ce69388fef0870e98fd24204c",
+        "types.py": "a292be3a4fba310cc6d7f3ee9ece51f2ca66aafcfaa470e2cc628eeaff113325",
+    }
+}
 FREEZES = {
     "planted_resolution_tree": (
         "ff0d6c73a46ba49ac39fd06f554ebf3f975c2fbe8a723ddc77b938501e995fa8",
@@ -1095,6 +1109,33 @@ FREEZES = {
         "utc",
     ),
 }
+
+
+def refinement_modules(package: Path, frozen: dict) -> dict[str, str]:
+    """Resolve a single recorded release, even in an uninstalled archive."""
+    import ast
+
+    versions = {
+        section["package"].removeprefix("behavioral-refinement==")
+        for key in ("config", "environment", "protocol")
+        if "package" in (section := frozen.get(key, {}))
+    }
+    if len(versions) != 1:
+        raise ValueError("Missing or inconsistent refinement package version")
+    version = versions.pop()
+    # Read __version__ from the tree under audit, independent of editable installs.
+    for node in ast.parse((package / "__init__.py").read_text()).body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets
+        ):
+            if ast.literal_eval(node.value) == version:
+                return {p.name: digest(p) for p in sorted(package.glob("*.py"))}
+            break
+    else:
+        raise ValueError("Missing live refinement package version")
+    if version not in PACKAGE_RELEASES:
+        raise ValueError(f"Unknown refinement package version {version}")
+    return PACKAGE_RELEASES[version]
 
 
 def refinement_records(folder: Path) -> tuple[dict, dict]:
@@ -1123,7 +1164,7 @@ def refinement_records(folder: Path) -> tuple[dict, dict]:
     check(held[result_key], pin, "held-out binding")
     frozen = read(manifest)
     package = folder.parents[1] / "behavioral-refinement/src/behavioral_refinement"
-    modules = {p.name: digest(p) for p in sorted(package.glob("*.py"))}
+    modules = refinement_modules(package, frozen)
     sources = {p.name: digest(p) for p in folder.glob("*.py")}
     config = "configs/study_config.json"
     if "code" in frozen:

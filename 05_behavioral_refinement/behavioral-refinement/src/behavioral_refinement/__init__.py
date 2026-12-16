@@ -10,9 +10,11 @@ from .beam_search import (
 )
 from .diagnostics import (
     CompressionMetrics,
+    DecompositionSummary,
     build_hashed_split_spec,
     hash_tensor_rows,
     prefix_depth_compression_metrics,
+    summarize_target_vs_weight_realization,
     verify_disjoint_splits,
 )
 from .refiner import (
@@ -21,6 +23,12 @@ from .refiner import (
     active_parameter_count,
     allocated_parameter_count,
     match_parameter_count,
+)
+from .ridge_refiner import (
+    ClosedLoopRidgeResidualRefiner,
+    RidgeRefinerConfig,
+    fit_monotone_step_gate,
+    zero_init_residual_correction,
 )
 from .stability import (
     prefix_preservation_kl,
@@ -47,6 +55,7 @@ from .targets import (
     fit_temperature_scaling_control,
     unobserved_kernel_operator_norm,
     verify_specialist_competence,
+    verify_valid_alphabet_competence,
 )
 from .types import (
     BeamSearchConfig,
@@ -58,14 +67,16 @@ from .types import (
     RefinerConfig,
 )
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 __all__ = [
     "AnytimeResidualStream",
     "BeamComparison",
     "BeamSearchConfig",
     "ClaimTier",
+    "ClosedLoopRidgeResidualRefiner",
     "CompressionMetrics",
     "ConditioningMode",
+    "DecompositionSummary",
     "DepthMode",
     "DisjointSplitSpec",
     "DualStateWeightRefiner",
@@ -73,6 +84,7 @@ __all__ = [
     "OneShotParallelStreamDecoder",
     "RefinementBlock",
     "RefinerConfig",
+    "RidgeRefinerConfig",
     "SearchResult",
     "SecantTarget",
     "StepLossFn",
@@ -88,6 +100,7 @@ __all__ = [
     "compile_subspace_pareto_target",
     "cross_family_analogy_target",
     "disagreement_probe_selection",
+    "fit_monotone_step_gate",
     "fit_temperature_scaling_control",
     "gradient_parity_error",
     "hash_tensor_rows",
@@ -99,8 +112,11 @@ __all__ = [
     "rematerialized_refiner_anytime_loss",
     "rollout_refiner_blocks",
     "soft_tikhonov_project_read_matrix",
+    "summarize_target_vs_weight_realization",
     "tikhonov_penalty",
     "unobserved_kernel_operator_norm",
     "verify_disjoint_splits",
     "verify_specialist_competence",
+    "verify_valid_alphabet_competence",
+    "zero_init_residual_correction",
 ]

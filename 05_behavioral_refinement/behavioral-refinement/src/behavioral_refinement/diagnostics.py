@@ -3,11 +3,45 @@
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
+from math import isfinite
 
 import torch
 from torch import Tensor
 
 from .types import DisjointSplitSpec
+
+
+@dataclass(frozen=True)
+class DecompositionSummary:
+    """Losses on a common panel. The first emitted block has prefix index one."""
+
+    reference_loss: float
+    compiled_target_loss: float
+    realized_prefix_losses: tuple[float, ...]
+    target_gain: float
+    realization_gap: float
+    best_prefix_index: int
+
+
+def summarize_target_vs_weight_realization(
+    reference_loss: float,
+    compiled_target_loss: float,
+    realized_prefix_losses: Sequence[float],
+) -> DecompositionSummary:
+    """Separate the gain of the compiled behavior from the final weight error."""
+    losses = tuple(realized_prefix_losses)
+    if not losses or not all(
+        isfinite(x) for x in (reference_loss, compiled_target_loss, *losses)
+    ):
+        raise ValueError("Expected finite losses and at least one realized prefix")
+    return DecompositionSummary(
+        reference_loss,
+        compiled_target_loss,
+        losses,
+        reference_loss - compiled_target_loss,
+        losses[-1] - compiled_target_loss,
+        1 + losses.index(min(losses)),
+    )
 
 
 def hash_tensor_rows(tensor: Tensor) -> tuple[str, ...]:

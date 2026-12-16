@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+import behavioral_refinement as br
 import pytest
 import torch
 from behavioral_refinement import (
@@ -12,6 +13,8 @@ from behavioral_refinement import (
     build_hashed_split_spec,
     normalize_stream_state,
 )
+
+from tooling.prescale_readiness.replay import PACKAGE_RELEASES
 
 from .. import protocol
 from ..dataset import (
@@ -192,7 +195,21 @@ def test_invalid_freeze_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_recorded_freeze() -> None:
     assert protocol.DIGEST.read_text().split()[0] == protocol.digest(protocol.MANIFEST)
     report = json.loads(protocol.MANIFEST.read_text())
-    assert report["source_sha256"] == protocol.sources()
+    assert report["config"]["package"] == "0.1.1"
+    if br.__version__ == "0.1.1":
+        sources = protocol.sources()
+    else:
+        root = protocol.ROOT
+        sources = {p.name: protocol.digest(p) for p in root.glob("*.py")}
+        config = "configs/study_config.json"
+        sources[config] = protocol.digest(root / config)
+        sources.update(
+            {
+                "behavioral_refinement/" + name: pin
+                for name, pin in PACKAGE_RELEASES["0.1.1"].items()
+            }
+        )
+    assert report["source_sha256"] == sources
     assert report["test_teachers_evaluated"] == report["test_queries_evaluated"] == 0
     for row in report["selection"].values():
         assert row["score"] == min(v["score"] for v in row["grid"])

@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import isfinite, sqrt
+from math import isfinite, log, sqrt
 from typing import Literal
 
 import torch
@@ -91,6 +91,40 @@ def verify_specialist_competence(
             f"Specialist {passed.index(False)} fails the competence margin"
         )
     return passed
+
+
+def verify_valid_alphabet_competence(
+    validation_losses: Tensor,
+    baseline_losses: Tensor,
+    valid_alphabet_sizes: Sequence[int],
+    home_domains: Sequence[int] | None = None,
+    *,
+    competence_margin: float,
+    alphabet_margin: float = 0.05,
+) -> tuple[bool, ...]:
+    """Require home losses in nats to beat both the baseline and valid-answer chance."""
+    if (
+        baseline_losses.ndim != 1
+        or len(valid_alphabet_sizes) != len(baseline_losses)
+        or any(type(size) is not int or size < 2 for size in valid_alphabet_sizes)
+        or not isfinite(alphabet_margin)
+        or alphabet_margin < 0
+    ):
+        raise ValueError("Invalid valid-alphabet sizes or margin")
+    verify_specialist_competence(
+        validation_losses,
+        baseline_losses,
+        home_domains,
+        competence_margin=competence_margin,
+    )
+    chance = torch.tensor(
+        [log(size) for size in valid_alphabet_sizes],
+        dtype=torch.float64,
+        device=validation_losses.device,
+    )
+    return verify_specialist_competence(
+        validation_losses, chance, home_domains, competence_margin=alphabet_margin
+    )
 
 
 def compile_subspace_pareto_target(

@@ -1,0 +1,12 @@
+{
+  "stream_dim": 64,
+  "rank": 10,
+  "depth": 8,
+  "ridge": 0.01,
+  "head_ridge": 0.001,
+  "preactivation_scale": 0.5,
+  "step_reg": 0.0,
+  "monotone_gate": true,
+  "tikhonov_damping": 0.0,
+  "num_subspaces": 1
+}

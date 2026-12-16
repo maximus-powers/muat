@@ -4,10 +4,13 @@ import json
 from copy import deepcopy
 from unittest.mock import MagicMock, patch
 
+import behavioral_refinement as br
 import pytest
 import torch
 from behavioral_refinement import build_hashed_split_spec
 from torch import Tensor
+
+from tooling.prescale_readiness.replay import PACKAGE_RELEASES
 
 from .. import score_frozen
 from ..data import CFG, development_ids, tasks
@@ -230,7 +233,12 @@ def test_heldout_contrast_and_receipt() -> None:
     pin = score_frozen.digest(MANIFEST)
     assert pin == MANIFEST.with_suffix(".sha256").read_text().split()[0]
     assert pin == receipt["approved_sha256"] == held["freeze"]
-    assert json.loads(MANIFEST.read_text())["code"] == code_hashes()
+    frozen = json.loads(MANIFEST.read_text())
+    assert frozen["environment"]["package"] == "0.1.1"
+    hashes = code_hashes()
+    if br.__version__ != "0.1.1":
+        hashes["package"] = PACKAGE_RELEASES["0.1.1"]
+    assert frozen["code"] == hashes
     assert min(held["competence"]) >= CFG["competence_floor"]
     report = held["report"]
     assert report["in_task_counts"] == [1000] * 8

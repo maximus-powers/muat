@@ -42,6 +42,70 @@ in probe, fit, validation and test order. Select subjects, temperature,
 curvature limits and depth using validation data. Keep test targets out of
 decoding and selection.
 
+## Closed-loop ridge refinement
+
+For a fixed receiver, fit each block directly on its current probe states.
+This example uses probability readings from a ten-class linear teacher.
+The teacher supplies answers only on the probes.
+
+```python
+import torch
+from behavioral_refinement import (
+    AnytimeResidualStream,
+    ClosedLoopRidgeResidualRefiner,
+    RidgeRefinerConfig,
+)
+
+torch.manual_seed(17)
+stream = AnytimeResidualStream(32, 64, 10).requires_grad_(False)
+probes, test = torch.randn(3072, 32).split([1024, 2048])
+teacher = torch.randn(32, 10) / 32**0.5
+target = (probes @ teacher).softmax(-1)
+solver = ClosedLoopRidgeResidualRefiner(RidgeRefinerConfig(64, 10))
+blocks = solver.rollout(stream, probes, target, logit_space=True)
+logits = stream(test, blocks)
+```
+
+Each step pulls the prediction error back through the head and fits a ridge
+operator on RMS-normalized states. The two regularized solves and the SVD
+use float64. The read factors follow the leading left singular vectors.
+The write factors carry the singular values and right singular vectors.
+The truncation minimizes error in the operator. On anisotropic panels this
+can differ from minimizing rank-constrained prediction error.
+
+The default gate searches a nonnegative scale for the actual tanh update.
+It compares the probe loss plus `step_reg * alpha**2` with the unchanged
+state. Ties and unhelpful directions yield a zero step. With a fixed panel
+and deterministic scalar loss, every accepted step lowers probe loss.
+Individual predictions can change and held-out loss can rise. Select depth
+on validation data. The search is approximate and carries no global
+optimality guarantee.
+
+Use MSE for real responses (the default). With `logit_space=True`, supply
+probability rows. The solver centers their log probabilities after flooring
+at machine epsilon and scores cross-entropy on the original probabilities.
+A custom `loss_fn(predictions, target)` changes how the gate scores a step.
+
+- Set `num_subspaces` to a divisor of rank. Farthest probe directions,
+  treating opposite signs as equivalent, define soft squared-cosine weights.
+  Each local solve gets equal rank. The concatenated block needs no router
+  at inference. Compare this choice against one global solve on validation.
+- Pass raw stream states as `protected_anchors` with positive
+  `tikhonov_damping` to suppress reads along those directions.
+- A `learned_correction` takes a matching dual-state refiner with fingerprint
+  size equal to the number of target entries. Construction resets its output
+  layer to zero. Train the additive read and write offsets by replaying
+  emitted blocks on disjoint fit rows. The analytic factors and fitted
+  scalar step are held fixed during backpropagation.
+
+Before composing a target, use `verify_valid_alphabet_competence` with losses
+in nats and the number of valid answers per domain. It raises if a specialist
+fails either strict margin against the baseline or valid-answer chance.
+On the same evaluation rows, `summarize_target_vs_weight_realization`
+reports reference loss minus compiled target loss, final prefix loss minus
+compiled target loss, and the earliest best prefix (numbered from one).
+A positive gap measures how much of the target gain the final weights lost.
+
 ## Training and controls
 
 Each block reads with a rank by width matrix and writes with a width by rank
