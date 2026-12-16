@@ -1,0 +1,9 @@
+{
+  "claim_tier": "exploratory",
+  "competence_margin": 0.15,
+  "gamma": [1.0, 1.25, 1.5, 2.0],
+  "curvature_budget": 0.25,
+  "clamp": true,
+  "simplex": true,
+  "control": "fit_temperature_scaling_control"
+}

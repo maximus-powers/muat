@@ -1,0 +1,11 @@
+{
+  "claim_tier": "exploratory",
+  "base": "dual_state_default.json",
+  "depth": 8,
+  "beam_widths": [1, 4, 16],
+  "beam_keep": 1,
+  "collateral_weight": 0.1,
+  "damping": 0.01,
+  "greedy_depths": [8, 32, 128],
+  "require_disjoint_test": true
+}

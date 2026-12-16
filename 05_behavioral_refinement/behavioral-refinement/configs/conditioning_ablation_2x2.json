@@ -1,0 +1,7 @@
+{
+  "claim_tier": "confirmatory",
+  "base": "dual_state_default.json",
+  "conditioning_modes": ["open_loop", "weight_only", "residual_only", "dual_state"],
+  "control": "OneShotParallelStreamDecoder",
+  "seeds": [11, 23, 37]
+}
