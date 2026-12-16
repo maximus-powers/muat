@@ -1,0 +1,10 @@
+{
+  "key": "elastic_dense_expansion_and_repacking_1b_8b:stage2_v1",
+  "manifest": "be49a491420e12827d827ec4b61b5f9f6c44a7686102207b18e3aa23d6c4762e",
+  "retries": 0,
+  "scorer": {
+    "__init__.py": "267cfd49663aefca1088551bf76e1f601ff84b12b74110d4e87e05b299b55dfc",
+    "evaluate_heldout.py": "3ae7de502f19afcc27ca49f5c663bba6e7f348b0f38a78f8ac545be03141d9a3",
+    "persistence.py": "f255f7fc8c718a5591019855c9d329c528198fe3be33f66d83c899cef0926512"
+  }
+}
