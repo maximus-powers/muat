@@ -1,0 +1,37 @@
+{
+  "accuracy": 0.418402777778,
+  "best": 0.447916666667,
+  "draws": 10000,
+  "families": 48,
+  "forecast": 0.003167370686,
+  "gains": {
+    "consensus": -0.029513888889,
+    "denoise": -0.000411744628,
+    "forecast": -0.000923314442
+  },
+  "intervals": {
+    "consensus": [
+      -0.098958333333,
+      -0.001736111111
+    ],
+    "denoise": [
+      -0.000451206572,
+      -0.000381246548
+    ],
+    "forecast": [
+      -0.001077782194,
+      -0.000782709284
+    ]
+  },
+  "items": 576,
+  "mid": 0.002244056244,
+  "positive": {
+    "consensus": false,
+    "denoise": false,
+    "forecast": false
+  },
+  "reconstruction": 0.000655963873,
+  "secant": 0.004938353747,
+  "single": 0.000244219244,
+  "temperature": 0.01742460079
+}
