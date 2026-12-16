@@ -1,0 +1,10 @@
+{
+  "checkout": "/workspace/repo",
+  "HEAD": "3d4c33dc3bd36d1c8a1f87f1dfb41436d293c6dd",
+  "freeze_sha256": "0ef375ceb3fb384e39918a7e0e1de35d91a5266fab0c9cdcbc01a7cbea5d1850",
+  "scorer_sha256": "e9a729d439e53071bd35821130ae8b41470c8c56e4ba1019d41475592bb1bf9d",
+  "binding_sha256": "d96d437e881dc22f2966fc45dee90635aed27b299665475b0c46a1e4c92978d8",
+  "human_authorization_ref": "human:e1cbbc2c-4260-46be-8f64-f5d5be31d7db",
+  "scientific_review_is_authorization": false,
+  "started_utc": "2026-12-16T03:56:56.909096+00:00"
+}

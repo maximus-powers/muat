@@ -1,4 +1,4 @@
-"""Preflight on disposable fixtures plus read-only development replay."""
+"""Synthetic preflight, read-only development replay and recorded score checks."""
 
 import json
 from pathlib import Path
@@ -8,9 +8,9 @@ import torch
 from query_pool_decoupling import data as prior
 from torch import Tensor
 
+from .. import data, score_frozen, teachers
 from .. import experiments as exp
 from .. import rpg_arms as rpg
-from .. import score_frozen, teachers
 from ..data import Record
 from ..refinement_arms import Controls, Result
 from . import evaluate_heldout as scorer
@@ -209,12 +209,18 @@ def test_synthetic_score(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     )
     scorer.score("synthetic", "human:session/123")
     report = json.loads((scorer.RESULTS / "heldout_summary.json").read_text())
+    assert report["slot_to_class"] == tasks.tolist()
+    check_score(report)
+    assert "all_10000_kl" in (scorer.RESULTS / "heldout.md").read_text()
+
+
+def check_score(report: Record) -> None:
     assert report["denominators"] == {
         "in_task": [1000] * 8,
         "union": 2000,
         "all": 10000,
     }
-    assert report["draws"] == [171, 247] and report["slot_to_class"] == tasks.tolist()
+    assert report["draws"] == [171, 247]
     arms = report["regimes"][exp.ALIGNED]["original"]["arms"]
     behavior, noise = [
         torch.tensor(arms[name]["metrics"]["all_10000_kl"]["draw_task"])
@@ -229,12 +235,56 @@ def test_synthetic_score(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> Non
             arms = block["arms"]
             assert len(arms) == (21 if regime == exp.PERMUTED else 19)
             for arm in arms.values():
-                for metric in arm["metrics"].values():
+                metrics = arm["metrics"]
+                for prefix in ("in_task", "union_2000", "all_10000"):
+                    for metric_name in ("kl", "agreement"):
+                        assert metrics[f"{prefix}_{metric_name}"]["undefined"] == 0
+                assert {key for key in metrics if key.endswith("_accuracy")} == {
+                    "in_task_accuracy"
+                }
+                for metric in metrics.values():
                     assert [len(row) for row in metric["draw_task"]] == [8, 8]
-    assert "all_10000_kl" in (scorer.RESULTS / "heldout.md").read_text()
 
 
-def test_development_parity(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_recorded_score() -> None:
+    summary = scorer.RESULTS / "heldout_summary.json"
+    if not summary.exists():
+        assert not (scorer.RESULTS / "unseal_start_receipt.json").exists()
+        assert not (scorer.RESULTS / "heldout.md").exists()
+        pytest.skip("No held-out results recorded yet")
+    report = json.loads(summary.read_text())
+    receipt = json.loads((scorer.RESULTS / "unseal_start_receipt.json").read_text())
+    assert report["receipt"] == receipt
+    assert receipt["HEAD"] == "3d4c33dc3bd36d1c8a1f87f1dfb41436d293c6dd"
+    assert receipt["human_authorization_ref"] == (
+        "human:e1cbbc2c-4260-46be-8f64-f5d5be31d7db"
+    )
+    assert receipt["scientific_review_is_authorization"] is False
+    assert receipt["freeze_sha256"] == data.digest(scorer.MANIFEST) == scorer.FREEZE
+    assert (
+        receipt["binding_sha256"]
+        == data.digest(scorer.BINDING)
+        == "d96d437e881dc22f2966fc45dee90635aed27b299665475b0c46a1e4c92978d8"
+    )
+    assert receipt["scorer_sha256"] == data.digest(scorer.HERE / "evaluate_heldout.py")
+    pins = json.loads(scorer.BINDING.read_text())
+    assert receipt["scorer_sha256"] == pins["scorer_sha256"]
+    assert report["selection"] == pins["selection"]
+    assert report["slot_to_class"] == prior.tasks()["heldout"]
+    check_score(report)
+    assert (scorer.RESULTS / "heldout.md").read_text() == scorer.markdown(report)
+
+
+def test_development_parity(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    if (scorer.RESULTS / "heldout_summary.json").exists():
+        # The frozen verifier requires a development-only results directory.
+        # Expose exactly its original inputs without moving any scored files.
+        for line in (data.ROOT / "SHA256SUMS").read_text().splitlines():
+            _, name = line.split(maxsplit=1)
+            target = tmp_path / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.symlink_to(data.ROOT / name)
+        monkeypatch.setattr(score_frozen, "ROOT", tmp_path)
     monkeypatch.setattr(prior, "read_pixels", forbidden)
     monkeypatch.setattr(scorer, "check_archive", forbidden)
     monkeypatch.setattr(scorer, "claim", forbidden)
