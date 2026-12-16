@@ -1,0 +1,13 @@
+{
+  "Qwen/Qwen2.5-Coder-1.5B": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+  "Qwen/Qwen2.5-Math-1.5B": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+  "HuggingFaceTB/SmolLM2-1.7B-Instruct": "31b70e2e869a7173562077fd711b654946d38674",
+  "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T": "59f6f375b26bde864a6ca194a9a3044570490064",
+  "Qwen/Qwen2.5-0.5B": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "Qwen/Qwen2.5-1.5B": "8faed761d45a263340a0528343f099c05c9a4323",
+  "Qwen/Qwen2.5-3B": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+  "EleutherAI/pythia-70m": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+  "EleutherAI/pythia-160m": "50f5173d932e8e61f858120bcb800b97af589f46",
+  "EleutherAI/pythia-410m": "9879c9b5f8bea9051dcb0e68dff21493d67e9d4f",
+  "Qwen/Qwen2.5-7B": "d149729398750b98c0af14eb82c78cfe92750796"
+}

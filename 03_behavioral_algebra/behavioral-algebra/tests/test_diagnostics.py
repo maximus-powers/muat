@@ -12,7 +12,7 @@ def test_split_hash_detects_relabelled_rows() -> None:
     spec = build_hashed_split_spec([0], [1], [2], [3], *rows)
     assert spec.hashes is not None and len(set(spec.hashes)) == 4
     with pytest.raises(ValueError, match="Duplicate"):
-        build_hashed_split_spec([0], [1], [2], [3], *rows[:3], rows[0])
+        build_hashed_split_spec([0], [1], [2], [3], rows[0], rows[1], rows[2], rows[0])
 
 
 def test_chance_gate_is_independent_of_baseline() -> None:
