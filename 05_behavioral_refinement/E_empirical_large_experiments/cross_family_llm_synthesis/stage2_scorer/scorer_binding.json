@@ -1,0 +1,26 @@
+{
+  "contrasts": {
+    "A": {
+      "left": "super",
+      "outcome": "overall executable accuracy difference",
+      "right": "best_single_specialist"
+    },
+    "B": {
+      "left": "small_combined_spectral_cyclic_backfitting",
+      "outcome": "overall executable accuracy difference with anchor ratio <= 1.01",
+      "right": "small"
+    },
+    "C": {
+      "left": "large",
+      "outcome": "temperature KL minus directional KL from observed Pythia 1.4B",
+      "right": "large_temperature"
+    }
+  },
+  "manifest": "c48a5580b3900a2cd2cae98cc5464b676a8cba8e3ac663c7095ecc1ae08b7002",
+  "scorer": {
+    "README.md": "a6647ff6d47bae47a0ed8804cf1a6766f8bd9f07908678c6169544105f71b2e3",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evaluate_heldout.py": "ca4ddfa4fe4baeb08f6e27e8f47a1d5ae5eddac0ffd967db52f670289d30d879"
+  },
+  "single_use": true
+}
