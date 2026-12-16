@@ -1,3 +1,5 @@
+import WeightDecoding.BlockGauge
+import WeightDecoding.ProbeSection
 import WeightDecoding.Examples
 import SymmetryCollapse
 import MuatSynthesis
