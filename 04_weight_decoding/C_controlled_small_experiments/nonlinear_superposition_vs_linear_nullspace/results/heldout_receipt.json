@@ -1,0 +1,11 @@
+{
+  "authorization_sha256": "09019ed16dd616f36a2d20f72899cc4c13c804f7b5586325633edb946bc1111c",
+  "binding_sha256": "0d07bf1a8d4f5dfa120113ad7bf7f3f36e8e86b7e923b77d6b000ef0ea8284ee",
+  "outputs": {
+    "heldout_paired_vectors.json": "71ab2196b99352ece3bf411e2fc34ebc654264ff2f1bd48b489e857e574bbbcc",
+    "heldout_report.md": "87c2ae5f4136a701fb13c5f682f678db3ae02cf6975f876dfb3b4c813a5322a8",
+    "heldout_summary.json": "87bc3ecfa05788f49634aab69cfaa9aa0575a45e934e9538bc390e117e23ea39"
+  },
+  "retries": 0,
+  "state_sha256": "017f798dc8725e9f0bc85458f041b6a97c7f0c688e8a2ca72958cee60bbc48d7"
+}
