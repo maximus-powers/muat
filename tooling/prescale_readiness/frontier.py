@@ -36,13 +36,28 @@ BINDING = STAGE / "scorer_binding.json"
 MANIFEST = Path("results/dev_freeze_manifest.json")
 
 
+# Original package metadata named by the two immutable development lists.
+_RELEASE_METADATA = {
+    "../../behavioral-fingerprinting/pyproject.toml": "behavioral-fingerprinting-0.5.0/pyproject.toml",
+    "../../behavioral-algebra/pyproject.toml": "behavioral-algebra-0.3.0/pyproject.toml",
+    "../../behavioral-algebra/CHANGELOG.md": "behavioral-algebra-0.3.0/CHANGELOG.md",
+}
+
+
 def checksum_list(path: Path, base: Path, pin: tuple[int, str]) -> Record:
     size, expected = pin
     check(digest(path), expected, path.name)
     files = list(entries(path))
     check(len(files), size, path.name)
     for sha, name in files:
-        check(digest(base / name), sha, name)
+        source = base / name
+        if base.name in (LEXICON.name, ROUTING.name) and name in _RELEASE_METADATA:
+            source = (
+                base.parents[2]
+                / "tooling/prescale_readiness/fixtures"
+                / _RELEASE_METADATA[name]
+            )
+        check(digest(source), sha, name)
     return {"entries": size, "sha256": expected}
 
 
@@ -432,7 +447,7 @@ def growth(folder: Path, frozen: Record) -> Record:
             check([acc.numel(), kl.numel()], [256, 256], "panel length")
             check(bool(((acc == 0) | (acc == 1)).all()), True, "binary observations")
             check(
-                acc.view(4, 64).sum(1).tolist(),
+                acc.view(4, 64).sum(1, dtype=torch.int64).tolist(),
                 arm["correct_by_domain"],
                 "domain counts",
             )

@@ -166,7 +166,12 @@ def _packages(repo: Path, dest: Path) -> None:
         "adapter_losses.py behavioral_probes.py coupled_decoder.py from_scratch_heads.py "
         "functional_decoding.py hillclimb_v2.py lora_shared_chart.py lora_synthesis.py rematerialized_sharding.py",
     )
-    _stage(weights / "src/weight_editing", dest / editing / "src/weight_editing")
+    members(
+        weights / "src/weight_editing",
+        editing / "src/weight_editing",
+        "__init__.py context_damped_multiblock.py hybrid_ties_nullspace.py "
+        "loeo_attribution.py multiblock_allocator.py nullspace_merge.py projection.py woodbury.py",
+    )
     original = refinement / "src/behavioral_refinement"
     members(modules, original, "atoms.py ridge_refiner.py stream.py")
     members(

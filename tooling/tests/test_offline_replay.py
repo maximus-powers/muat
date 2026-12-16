@@ -1,6 +1,8 @@
 """Exercise the replay from a plain tree with no Git or private state."""
 
+import importlib.util
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -17,6 +19,28 @@ TOOL = Path("tooling/prescale_readiness")
 LARGE = Path("04_weight_decoding/E_empirical_large_experiments")
 BRIDGE = LARGE / "orthogonal_1b_8b_bridge_gate"
 RECOVERY = LARGE / "bridge_stage2_function_runner"
+
+
+PAIRED = [
+    Path(
+        "02_behavioral_fingerprinting/C_controlled_small_experiments/active_boundary_probes_and_gauge_canonicalization"
+    ),
+    Path(
+        "04_weight_decoding/C_controlled_small_experiments/hypernet_prior_plus_analytic_readout_polish"
+    ),
+    Path(
+        "04_weight_decoding/C_controlled_small_experiments/shared_dense_growth_vs_compartmentalized_experts"
+    ),
+    Path(
+        "04_weight_decoding/C_controlled_small_experiments/nonlinear_superposition_vs_linear_nullspace"
+    ),
+    Path(
+        "03_behavioral_algebra/E_empirical_large_experiments/generalist_manifold_denoising_and_fusion"
+    ),
+    Path(
+        "04_weight_decoding/D_reproduced_medium_experiments/unstarved_chunked_hypernetwork_bakeoff"
+    ),
+]
 
 
 def test_weight_free_fixtures() -> None:
@@ -139,6 +163,8 @@ def copy_replay_tree(tmp_path: Path) -> None:
     # cannot reuse a module imported by another study in this pytest session.
     for folder in (
         PROBES,
+        PAIRED[0],
+        PAIRED[-1],
         PROBES.parent / "behavioral-fingerprinting",
         Path("04_weight_decoding/weight-decoding"),
         Path("04_weight_decoding/C_controlled_small_experiments"),
@@ -159,6 +185,8 @@ def copy_replay_tree(tmp_path: Path) -> None:
                 "__pycache__",
                 ".pytest_cache",
                 ".ruff_cache",
+                ".mypy_cache",
+                "*.egg-info",
                 "consistent_fidelity*",
                 "behavioral_fidelity.py",
             ),
@@ -168,9 +196,12 @@ def copy_replay_tree(tmp_path: Path) -> None:
     assert not any(path.is_symlink() for path in tmp_path.rglob("*"))
     assert not (tmp_path / ".local_agent_state").exists()
     assert not (tmp_path / ".git").exists()
+    assert not any(tmp_path.rglob(".mypy_cache"))
 
 
-def invoke(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def invoke(
+    tmp_path: Path, *args: str, isolated: bool = False
+) -> subprocess.CompletedProcess[str]:
     cmd = [
         sys.executable,
         "-B",
@@ -188,6 +219,15 @@ def invoke(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
         TRANSFORMERS_OFFLINE="1",
     )
 
+    if isolated:
+        # Skip .pth files that activate editable packages in the developer environment.
+        roots = set()
+        for name in ("numpy", "torch", "scipy"):
+            spec = importlib.util.find_spec(name)
+            assert spec and spec.origin
+            roots.add(str(Path(spec.origin).resolve().parents[1]))
+        env["PYTHONPATH"] = os.pathsep.join(sorted(roots))
+        cmd.insert(1, "-S")
     return subprocess.run(
         [*cmd, *args],
         cwd=tmp_path,
@@ -255,12 +295,19 @@ def test_replay_requires_complete_records_without_summary(
 
 
 def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
+    from tooling.prescale_readiness.replay import check
+
     copy_replay_tree(tmp_path)
     out = tmp_path / "report.json"
-    completed = invoke(tmp_path, "--json-out", str(out))
+    completed = invoke(tmp_path, "--json-out", str(out), isolated=True)
     assert completed.returncode == 0, completed.stderr
     result = json.loads(out.read_bytes())
-    assert result == json.loads(completed.stdout)
+
+    check(result, json.loads(completed.stdout), "CLI output")
+    saved = json.loads((tmp_path / TOOL / "offline_replay_summary.json").read_bytes())
+    for folder in PAIRED:
+        domain = folder.parts[0]
+        check(result[domain][folder.name], saved[domain][folder.name], folder.name)
     assert result["fidelity"] == {"present": False}
     assert result["integrity"]["historical_versions"] >= 14
     counts = [
@@ -847,7 +894,7 @@ def test_bridge_pair_replay_on_synthetic_families(tmp_path: Path) -> None:
     ]
     file.write_text(json.dumps(rows))
     scores: dict[str, Any] = {"draws": 10000, "tail": 0.025 / 3, "seed": 513071}
-    for key, value in (("A", 1), ("B", 0), ("C", 1), ("nll_descriptive", -2)):
+    for key, value in (("A", 1.0), ("B", 0.0), ("C", 1.0), ("nll_descriptive", -2.0)):
         scores[key] = {"gain": value, "lower": value, "upper": value}
         if key != "nll_descriptive":
             scores[key]["passes"] = value > 0
@@ -858,7 +905,9 @@ def test_bridge_pair_replay_on_synthetic_families(tmp_path: Path) -> None:
         "results": scores,
     }
     (results / "heldout_summary.json").write_text(json.dumps(summary))
-    assert bridge_pairs(tmp_path, frozen) == summary
+    from tooling.prescale_readiness.replay import check
+
+    check(bridge_pairs(tmp_path, frozen), summary, "synthetic bridge")
     file.write_text(json.dumps(rows[::-1]))
     with pytest.raises(ValueError, match="reordered"):
         bridge_pairs(tmp_path, frozen)
@@ -921,3 +970,118 @@ def test_frontier_decisions(frontier_tree: Path) -> None:
     orbits = studies[PURIFICATION]["contrasts"]
     assert orbits["C"]["lower"] == 0
     assert not any(orbits[key]["passes"] for key in ("A", "B", "C"))
+
+
+def test_summary_checks_only_tolerate_float_rounding() -> None:
+    from tooling.prescale_readiness.replay import check
+
+    check(-0.02730287162120675, -0.027302871621206752, "upper")
+    for actual, expected in (
+        (True, 1),
+        (0, False),
+        (1.0, 1),
+        (1, 1.0),
+        (math.nan, 0.0),
+    ):
+        with pytest.raises(ValueError, match="Mismatch"):
+            check(actual, expected, "summary")
+
+
+@pytest.mark.parametrize("folder", PAIRED)
+def test_cli_requires_paired_evidence(frontier_tree: Path, folder: Path) -> None:
+    results = frontier_tree / folder / "results"
+    summary = results / "heldout_summary.json"
+    removed = summary.rename(results / "removed")
+    try:
+        missing = invoke(frontier_tree)
+        assert missing.returncode and summary.name in missing.stderr
+    finally:
+        removed.rename(summary)
+    vectors = results / "heldout_paired_vectors.json"
+    original = vectors.read_bytes()
+    try:
+        pairs = json.loads(original)
+        if isinstance(pairs, list):
+            pairs[0], pairs[1] = pairs[1], pairs[0]
+        elif "kl" in pairs:
+            pairs["kl"][0] += 0.01
+        else:
+            pairs["arms"]["widening"][0][0] ^= 1
+        vectors.write_text(json.dumps(pairs))
+        altered = invoke(frontier_tree)
+        assert altered.returncode and vectors.name in altered.stderr
+    finally:
+        vectors.write_bytes(original)
+
+
+def test_paired_decisions() -> None:
+    from tooling.prescale_readiness.paired import paired_studies
+    from tooling.prescale_readiness.replay import check
+
+    studies = paired_studies(ROOT)
+    assert set(studies) == set(PAIRED)
+    boundary, polish, growth, nonlinear, fusion, bakeoff = (studies[k] for k in PAIRED)
+    assert boundary["wins"] == [32, 32, 32]
+    assert boundary["contrasts"]["A_met"] and boundary["contrasts"]["B_met"]
+    check(polish["contrasts"]["A"]["upper"], -0.027302871621206752, "polish")
+    assert polish["wins"] == 32 and polish["update_ms"] < 50
+    for row, decisions in (
+        (polish, [True, True]),
+        (growth, [False, True, False]),
+        (fusion, [True, False, True]),
+    ):
+        check([v["passes"] for v in row["contrasts"].values()], decisions, "decisions")
+    assert nonlinear["swaps"] == 65536
+    assert nonlinear["contrasts"]["exact_swap_p"] == 1 / 65536
+    assert all(nonlinear["contrasts"][key]["supported"] for key in "ABC")
+    assert fusion["items"] == 864
+    assert bakeoff["same_base"]["wins"] == bakeoff["same_base"]["comparisons"] == 70
+    assert bakeoff["same_base"]["minimum_gap"] == pytest.approx(0.00502778, abs=5e-9)
+    assert bakeoff["assignment"]["correct"] == 16 and bakeoff["assignment"]["unique"]
+    assert bakeoff["p"] == 1 / math.factorial(16)
+    check(bakeoff["mean_interval"], [-0.0594486898, -0.0546366051], "mean")
+
+
+@pytest.mark.parametrize(
+    "fixture",
+    [
+        "behavioral-fingerprinting-0.5.0/pyproject.toml",
+        "behavioral-algebra-0.3.0/pyproject.toml",
+        "behavioral-algebra-0.3.0/CHANGELOG.md",
+    ],
+)
+def test_release_metadata_is_pinned(frontier_tree: Path, fixture: str) -> None:
+    from tooling.prescale_readiness._frontier_pins import LEXICON, ROUTING
+    from tooling.prescale_readiness.frontier import verify_study
+
+    file = frontier_tree / TOOL / "fixtures" / fixture
+    study = LEXICON if "fingerprinting" in fixture else ROUTING
+    original = file.read_bytes()
+    try:
+        file.write_bytes(original + b" ")
+        with pytest.raises(ValueError, match=file.name):
+            verify_study(frontier_tree, study)
+    finally:
+        file.write_bytes(original)
+
+
+@pytest.mark.parametrize("folder", PAIRED)
+def test_paired_rejects_changed_links(frontier_tree: Path, folder: Path) -> None:
+    from tooling.prescale_readiness.paired import verify_records
+
+    for name in (
+        "SHA256SUMS",
+        "stage2_scorer/SHA256SUMS_STAGE2",
+        "results/dev_freeze_manifest.json",
+        "stage2_scorer/scorer_binding.json",
+        "results/heldout_receipt.json",
+        "results/heldout_report.md",
+    ):
+        file = frontier_tree / folder / name
+        original = file.read_bytes()
+        try:
+            file.write_bytes(original + b" ")
+            with pytest.raises(ValueError, match=file.name):
+                verify_records(frontier_tree, folder)
+        finally:
+            file.write_bytes(original)

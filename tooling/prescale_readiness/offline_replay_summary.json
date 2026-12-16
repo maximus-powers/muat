@@ -1,5 +1,48 @@
 {
   "02_behavioral_fingerprinting": {
+    "active_boundary_probes_and_gauge_canonicalization": {
+      "chosen": "LogDet-Leverage-Diversified",
+      "contrasts": {
+        "A_met": true,
+        "B_met": true,
+        "mean": [
+          -2.4381614372254776e-06,
+          -5.709850115900173e-07,
+          -0.016170962947702084
+        ],
+        "upper": [
+          -1.9684867080414563e-06,
+          -4.45820913261773e-07,
+          -0.014327485746148005
+        ]
+      },
+      "count": 32,
+      "draws": 10000,
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 11,
+          "sha256": "a8a2f9bdf9ee62a4d2f89388350bd8a0562ef52ba1ef50f3036f06a4282250ff"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 5,
+          "sha256": "09a2447b5ac19fb97d4881b7895cc6e1bf0d5f0304525414e4ab856530dd0816"
+        },
+        "binding_sha256": "57bea9e8f950b22225db9c43030020905e97ae6307770b9b528785224dc24d2a",
+        "manifest_sha256": "f15d7f6a8e79fab6b05413aa37df7c01cb902cc8c27ebea1430e33b9aef6cdf8",
+        "results": {
+          "heldout_paired_vectors.json": "65015590cca3564c44e4ee8df14485c584daf7ed50d626eb7d1d9b7edbc7b790",
+          "heldout_receipt.json": "3a47c2b369be5eae4fea62b51a9eede5347e0411ae170fb9fe8246855664a8cc",
+          "heldout_report.md": "d0ce45fa255e921beeaae0afb1a2237eeb9f744d853d8ccc9ce26114276d6a01",
+          "heldout_summary.json": "5cbf113192912e8addd6c4efdaae11349850ec0709851781f16454435cdd6f34"
+        }
+      },
+      "seed": 81357,
+      "wins": [
+        32,
+        32,
+        32
+      ]
+    },
     "complete_2b_sha256": "2f55793135c02bbf8f46819cd6ca8308304314c7016f562fc7b247a5c6accf14",
     "cross_tokenizer_dense_observables": {
       "anchor_ratios": {
@@ -847,6 +890,53 @@
           "sha256": "ec38674eb58edbac0824520a74e44fd231481a594c7f99b168cd19d809fd7f99"
         }
       }
+    },
+    "generalist_manifold_denoising_and_fusion": {
+      "choice": "ClusterLCB-CrossSeed-OrbitConsensus",
+      "contrasts": {
+        "A": {
+          "estimate": 0.10995370370370366,
+          "families": 72,
+          "lower": 0.049768518518518545,
+          "passes": true,
+          "upper": 0.15277777777777785
+        },
+        "B": {
+          "estimate": 0.05729166666666663,
+          "families": 32,
+          "lower": -0.033854166666666685,
+          "passes": false,
+          "upper": 0.125
+        },
+        "C": {
+          "estimate": 0.07188473596648239,
+          "families": 72,
+          "lower": 0.0291232156208618,
+          "passes": true,
+          "upper": 0.12292300783336024
+        }
+      },
+      "draws": 10000,
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 21,
+          "sha256": "31ec6930777d0ca1d890f5ea548b63a80d5e3abb2ade89655f480e67cfb8e3ca"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 4,
+          "sha256": "aae850d076db7a3e8f08656353cf566592a98b462dee3e401371f7e423345259"
+        },
+        "binding_sha256": "b553baed5b0b8845e22e81b085c56353b59aefd0c6e0db681f9219d5bc041155",
+        "manifest_sha256": "5de0234d73e0ad9b56e06c76c0628a4e56df89e09054b0fb8fdca57464b040e3",
+        "results": {
+          "heldout_paired_vectors.json": "743b249b9a8dbe2dc926daee592f1abfac0d5bf44b8a49409f1484fda8dd97a4",
+          "heldout_receipt.json": "950ad36903764c1988313ce7efd3d33e26960156d63463ba121cf8ffdef7e335",
+          "heldout_report.md": "1f1fb05a1f55163718a7d9d0c754b7ba5538fef61ba6f408153918601b5a571f",
+          "heldout_summary.json": "427b996d97c51c8799cc66f35d4d69fe1ed03df3507873656c29b534c500f0f5"
+        }
+      },
+      "items": 864,
+      "seed": 41819
     },
     "label_free_lcb_and_post_emergence_flow": {
       "contrasts": {
@@ -2714,6 +2804,95 @@
       },
       "task_rows": 320
     },
+    "hypernet_prior_plus_analytic_readout_polish": {
+      "contrasts": {
+        "A": {
+          "delta": -0.031992043868790634,
+          "passes": true,
+          "seen": -0.009335039326393948,
+          "unseen": -0.054649048411187326,
+          "upper": -0.027302871621206752
+        },
+        "B": {
+          "delta": -0.24014003331890604,
+          "passes": true,
+          "seen": -0.2702556356186405,
+          "unseen": -0.21002443101917156,
+          "upper": -0.2237424268368774
+        }
+      },
+      "draws": 10000,
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 14,
+          "sha256": "c5fadbbe934ebbbc3b8dff3104f99eec61408ab5ca4a6ccc8ca62c62dbc53934"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 5,
+          "sha256": "4ddfe2935670f04b1a9698c28d8df6f9357bc0d3abd484ef31dd515c1501c7c0"
+        },
+        "binding_sha256": "dfd2c9c201a85570ebf4fe28b30fe0ab32023af1bca2478ae9bfaa7e27801834",
+        "manifest_sha256": "39181fdc262bfd6c14cb22c52bbb0b52bcc4fe605bdeaaca44667a75894ba798",
+        "results": {
+          "heldout_paired_vectors.json": "848bcaf8f73813df4c695dd3f446f8ec285dfd7c64ba18a207adcc340d0b19f8",
+          "heldout_receipt.json": "ed8e861e94b2f9efa6f4a34ed0d1ea655fef445f277688e21e1b18bb2f1cca46",
+          "heldout_report.md": "565b4ec342a20f4e892e5b002713d75c4f7db6c46acc3bf3d3cd679f307933e4",
+          "heldout_summary.json": "14e3ef2c728d60b517a70410c727b586e25d0943da4e15be63d3ff9999dc1351"
+        }
+      },
+      "seed": 85113,
+      "selection": {
+        "arm": "conditioned/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+        "control": "Random-Feature-Analytic-Readout/disjoint/Coupled-Block-Backfit-Polish-0Grad-3",
+        "pool": "disjoint",
+        "sweeps": 3
+      },
+      "teachers": 32,
+      "update_ms": 7.816312999999999,
+      "wins": 32
+    },
+    "nonlinear_superposition_vs_linear_nullspace": {
+      "contrasts": {
+        "A": {
+          "difference": -0.009496585609276475,
+          "supported": true,
+          "upper": -0.00834769390714902
+        },
+        "B": {
+          "difference": -0.008120867475882441,
+          "supported": true,
+          "upper": -0.0075026854504980055
+        },
+        "C": {
+          "difference": -0.02398533889903711,
+          "supported": true,
+          "upper": -0.019626117594560517
+        },
+        "exact_swap_p": 1.52587890625e-05
+      },
+      "draws": 10000,
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 15,
+          "sha256": "fb25c18a6c55f754e24e08413697e1f1eb72c04006a04ff59165dc1339d99be4"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 5,
+          "sha256": "c7a75ec6fe4977dd7e5ee1777c524ffb0f446da10229ee260af3eb38cd097775"
+        },
+        "binding_sha256": "0d07bf1a8d4f5dfa120113ad7bf7f3f36e8e86b7e923b77d6b000ef0ea8284ee",
+        "manifest_sha256": "07f6c25f56f4643c26735cdf07574276ec5fdad72627a7fabe7ed8953600af51",
+        "results": {
+          "heldout_paired_vectors.json": "71ab2196b99352ece3bf411e2fc34ebc654264ff2f1bd48b489e857e574bbbcc",
+          "heldout_receipt.json": "d4e85d5c34e6509004b529d26448beeb21c947ab19cacfe46ef2994bb9169836",
+          "heldout_report.md": "87c2ae5f4136a701fb13c5f682f678db3ae02cf6975f876dfb3b4c813a5322a8",
+          "heldout_summary.json": "87bc3ecfa05788f49634aab69cfaa9aa0575a45e934e9538bc390e117e23ea39"
+        }
+      },
+      "seed": 390,
+      "swaps": 65536,
+      "teachers": 32
+    },
     "orthogonal_1b_8b_bridge_gate": {
       "binding": "56d2ca8bbf525fb6c732b30bd6a06fdbfe6480430777efc1ac0257e0949b5c57",
       "count": 375,
@@ -3082,6 +3261,71 @@
           "A": 0.16129420610377565,
           "B": 0.02459208865184337
         }
+      }
+    },
+    "shared_dense_growth_vs_compartmentalized_experts": {
+      "contrasts": {
+        "A": {
+          "accuracy": 0.0,
+          "accuracy_interval": [
+            -0.013671875,
+            0.013671875
+          ],
+          "kl": 0.015866067663086625,
+          "kl_interval": [
+            -0.024726192649974384,
+            0.051961927317327766
+          ],
+          "passes": false
+        },
+        "B": {
+          "accuracy": 0.0026041666666666574,
+          "accuracy_interval": [
+            -0.00390625,
+            0.009114583333333334
+          ],
+          "background_ratio": 0.9998141269909657,
+          "kl": -0.03719695692895808,
+          "kl_interval": [
+            -0.10037975927731622,
+            0.032220201318130054
+          ],
+          "passes": true
+        },
+        "C": {
+          "activation": 0.0,
+          "below_five_percent": true,
+          "passes": false
+        }
+      },
+      "counts": {
+        "background": 256,
+        "composition": 512,
+        "primitive": 256
+      },
+      "draws": 10000,
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 15,
+          "sha256": "eb40936fca5e71a01ceb90a879b96647561bad857e859c53b4fa8ef7a3ec53b6"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 5,
+          "sha256": "e6301cb3ddff932de7be795030d5db3418fc2b1d9249a7786b973bec17c9341a"
+        },
+        "binding_sha256": "0778b38f9b480385fdfcdbc2ee6294d351857253cc169afc9be9f25164a1e8b0",
+        "manifest_sha256": "bc47e4cb4097c4db36220d914a1ab6a643501e015da76c21550672a4a374e041",
+        "results": {
+          "heldout_paired_vectors.json": "d913b7acc13796bf985113e80390d1af5c1b940c33cbe0cd91bd82d2195949a0",
+          "heldout_receipt.json": "38cf0ad3074723e7b11693e212e0c9ef28fcdebc3fd4b68f065bc8949f9dd0a5",
+          "heldout_report.md": "c387b6fdc67a7d0192f4a6e077ffc2c636c753a22bc87571654fbc27a5f0453b",
+          "heldout_summary.json": "036eb8880a4af2af74d5407143563794b257f2982e100e3f3bacbb3e3be0481f"
+        }
+      },
+      "seed": 3941,
+      "selection": {
+        "dense": "widening",
+        "routed": "contrastive"
       }
     },
     "transformer_lora_conic_multitoken_v3": {
@@ -3840,6 +4084,77 @@
           "token_accuracy": 0.36848958333333337
         }
       }
+    },
+    "unstarved_chunked_hypernetwork_bakeoff": {
+      "agreement": 0.8312174566090107,
+      "assignment": {
+        "accuracy": 1.0,
+        "correct": 16,
+        "matches": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "p": 4.779477332387385e-14,
+        "unique": true
+      },
+      "assignment_accuracy": 1.0,
+      "difference": -0.018986895331181586,
+      "draws": 10000,
+      "integrity": {
+        "SHA256SUMS": {
+          "entries": 25,
+          "sha256": "bab7accac40d0e11368771a03cd32974d432416f1d71c2e6760a8710b20f5c87"
+        },
+        "SHA256SUMS_STAGE2": {
+          "entries": 3,
+          "sha256": "a57a8be8958130c0c1bbb00cbc391b81d9b3b9e5a95654385bf8e2cfecfb8d28"
+        },
+        "binding_sha256": "4184eef0d65631839d14dda15dcd188486f13f83dd266d8fbc3b9f79348eb4ad",
+        "manifest_sha256": "47d97bf4a4e434730efe4942419525c67c94070db7f7463e71d695e46bad2a50",
+        "results": {
+          "heldout_paired_vectors.json": "daed55167fffb5a07a3a7de75aea7213b9c492cc1f54e924d1e1dfa671669dc9",
+          "heldout_receipt.json": "713b2ea179bb8d08e0437286587b3719c4a39ad1513e68fd7f314932cf74fafc",
+          "heldout_report.md": "01d807216bf2dec4b2671d84f1dd9c14bc348ac56b84e727271478c62c3e8628",
+          "heldout_summary.json": "61d2b66a175fc22e3c3e92afaf2aee6d459493560054811240b4f5fd48aec700"
+        }
+      },
+      "interval": [
+        -0.02278669085353613,
+        -0.01540675712749362
+      ],
+      "kl": 0.02393966820091009,
+      "mean": 0.08102061972022057,
+      "mean_difference": -0.057080951519310474,
+      "mean_interval": [
+        -0.059448689804412425,
+        -0.05463660508394241
+      ],
+      "p": 4.779477332387385e-14,
+      "same_base": {
+        "comparisons": 70,
+        "minimum_gap": 0.005027776584029198,
+        "wins": 70
+      },
+      "seed": 181,
+      "shuffled": 0.04292656353209168,
+      "student_ce": 0.8101971410214901,
+      "teacher_ce": 0.8246115110814571,
+      "teachers": 16,
+      "winner": "HybridTrunk-AnalyticReadout"
     },
     "zero_base_probe_scaling_law": {
       "by_mode": {
