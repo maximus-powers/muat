@@ -1,8 +1,78 @@
 # Can a standalone receiver combine specialists or extrapolate to a deeper teacher?
 
-[Development tables](results/validation.md) give every validation comparison. The [freeze manifest](results/dev_freeze_manifest.json) binds the source, [configuration](configs/study_config.json), canonical splits, choices and checkpoint hashes. The held-out comparisons are pending.
+[Development tables](results/validation.md) give every validation comparison. The [freeze manifest](results/dev_freeze_manifest.json) binds the source, [configuration](configs/study_config.json), canonical splits, choices and checkpoint hashes. The one-use evaluation is complete.
 
 The eight-block receiver had higher validation loss than its one-block prefix and the probability mixture in both cohorts. It regressed against all four home specialists. Fresh-query distillation helped, but lost most of the reversal behavior. Passing the uniform gate alone is weak evidence for algorithmic competence. Addition and parity losses were close to uniform over the valid answer alphabets. These observations concern this training budget and this fixed encoder.
+
+## Held-out results
+
+The [start receipt](results/unseal_start_receipt.json) binds the [held-out summary](results/heldout_summary.json) to the [development freeze](results/dev_freeze_manifest.json). The [complete tables](results/heldout.md) include all baselines, prefixes and individual depth seeds. Before scoring, the run at `402b43b12a1aee7d482b8cc1176181c376559117` reported `112 passed in 14.81s` with receipts verified absent. Tests now verify the recorded bindings.
+
+### A. Specialist synthesis
+
+All four S_test cohorts passed the validation gate. A loss below ln(64) - 0.25 = 3.909 can pass near valid-alphabet chance for modular_addition (ln(10) = 2.303) and parity_chain (ln(2) = 0.693). Home losses on those domains stayed close to those values. Validation chose each home specialist for its own domain.
+
+Depth-eight dual macro byte NLL averaged **2.400765** versus **2.426416** for parallel and **1.653866** for the probability mixture. Dual at depth one averaged 2.337370. The depth-eight dual receiver regressed on all 16 domain-cohort pairs. It achieved no Pareto gain. Direct distillation with extra queries reached 1.606332 but still regressed on all 16.
+
+Each domain cell shows byte NLL / four-byte exact accuracy (%) / regret against its home specialist. Positive regret counts as a regression. Sum and macro refer to the four losses.
+
+| Seed | Arm | Addition | Dyck | Reversal | Parity | Sum | Macro | Regressions |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 73 | dual_k8 | 2.687562 / 0.000 / +0.378259 | 1.980422 / 0.000 / +1.759392 | 3.592683 / 0.000 / +3.588878 | 1.335135 / 7.812 / +0.641074 | 9.595801 | 2.398950 | 4 |
+| 73 | parallel_k8 | 2.524347 / 0.000 / +0.215044 | 2.023609 / 4.688 / +1.802580 | 3.476030 / 0.000 / +3.472226 | 1.703040 / 7.812 / +1.008979 | 9.727028 | 2.431757 | 4 |
+| 73 | uniform_prob_mixture | 2.912861 / 0.000 / +0.603558 | 1.241659 / 75.781 / +1.020630 | 1.235638 / 1.562 / +1.231834 | 1.171628 / 5.859 / +0.477567 | 6.561787 | 1.640447 | 4 |
+| 89 | dual_k8 | 2.698853 / 0.000 / +0.383470 | 1.960110 / 0.000 / +1.556293 | 3.617649 / 0.000 / +3.613938 | 1.342127 / 9.375 / +0.648282 | 9.618740 | 2.404685 | 4 |
+| 89 | parallel_k8 | 2.527317 / 0.000 / +0.211933 | 2.040742 / 0.000 / +1.636925 | 3.501741 / 0.000 / +3.498030 | 1.651476 / 8.203 / +0.957631 | 9.721275 | 2.430319 | 4 |
+| 89 | uniform_prob_mixture | 2.904612 / 0.000 / +0.589228 | 1.324164 / 0.000 / +0.920347 | 1.229510 / 2.344 / +1.225799 | 1.302180 / 4.688 / +0.608335 | 6.760466 | 1.690116 | 4 |
+| 107 | dual_k8 | 2.698669 / 0.000 / +0.392439 | 1.981451 / 0.000 / +1.959597 | 3.616707 / 0.000 / +3.613091 | 1.312523 / 9.766 / +0.609354 | 9.609349 | 2.402337 | 4 |
+| 107 | parallel_k8 | 2.537837 / 0.000 / +0.231607 | 2.007579 / 5.469 / +1.985726 | 3.492513 / 0.000 / +3.488898 | 1.639435 / 7.812 / +0.936266 | 9.677363 | 2.419341 | 4 |
+| 107 | uniform_prob_mixture | 2.965070 / 0.000 / +0.658840 | 1.141234 / 99.219 / +1.119380 | 1.231451 / 0.000 / +1.227836 | 1.185485 / 7.031 / +0.482317 | 6.523240 | 1.630810 | 4 |
+| 127 | dual_k8 | 2.692329 / 0.000 / +0.388747 | 1.991235 / 0.000 / +1.920792 | 3.608608 / 0.000 / +3.604844 | 1.296180 / 9.375 / +0.597972 | 9.588353 | 2.397088 | 4 |
+| 127 | parallel_k8 | 2.542432 / 0.000 / +0.238850 | 2.016332 / 6.641 / +1.945888 | 3.499067 / 0.000 / +3.495303 | 1.639156 / 7.812 / +0.940947 | 9.696987 | 2.424247 | 4 |
+| 127 | uniform_prob_mixture | 2.916647 / 0.000 / +0.613065 | 1.184926 / 73.438 / +1.114482 | 1.229727 / 6.250 / +1.225962 | 1.285071 / 4.688 / +0.586862 | 6.616371 | 1.654093 | 4 |
+
+### B. Depth extrapolation on X_test
+
+On the log2-depth axis, gamma = 2.0 extends the 2L to 4L step to 8L. Raw 1.25, 1.5 and 3.0 are sensitivity checks. The four clamped requests produced one distinct target per seed. These are means across seeds 191, 211, 223 and 239. The dual generator trained with `checkpointed=False`. Each standalone student was fitted to a compiled target before scoring.
+
+Chart squared is squared Euclidean distance in the centered log-probability linear chart, summed over 64 coordinates and averaged over answer positions. Forward KL is KL(8L || prediction). Both compare with the held-out 8L reference. Byte NLL and exact accuracy use the correct answers. The scorer did not save 8L's own task scores.
+
+| Prediction | Target | Chart squared | KL from 8L | Byte NLL | Exact % |
+| --- | --- | --- | --- | --- | --- |
+| compiled | unchanged | 55.459697 | 0.183378 | 0.975514 | 33.496 |
+| compiled | temperature | 81.562011 | 0.204852 | 0.964693 | 33.496 |
+| compiled | raw_2.0 | 189.087810 | 0.851343 | 1.663988 | 19.800 |
+| compiled | clamped_2.0 | 66.392275 | 0.248432 | 1.043064 | 31.982 |
+| compiled | raw_1.25 | 75.893779 | 0.297490 | 1.094753 | 30.859 |
+| compiled | raw_1.5 | 104.976493 | 0.445523 | 1.247913 | 28.540 |
+| compiled | raw_3.0 | 461.094010 | 2.149393 | 2.982548 | 3.979 |
+| students | unchanged | 106.747575 | 0.731904 | 1.638014 | 8.960 |
+| students | temperature | 140.092079 | 0.733502 | 1.637804 | 8.887 |
+| students | raw_2.0 | 118.812491 | 0.878182 | 1.792868 | 5.127 |
+| students | clamped_2.0 | 105.748728 | 0.747510 | 1.653487 | 7.910 |
+| students | raw_1.25 | 106.262024 | 0.759832 | 1.661211 | 7.251 |
+| students | raw_1.5 | 107.485933 | 0.793644 | 1.698475 | 6.567 |
+| students | raw_3.0 | 165.944761 | 1.134589 | 2.063014 | 3.003 |
+
+Clamping reduced the raw extrapolation error but failed to beat unchanged 4L on either fidelity metric. Temperature scaling improved compiled task NLL at unchanged exact accuracy while increasing KL from 8L. Student task accuracy was low across all targets.
+
+### C. Probe-only development diagnostic
+
+Part C is a P-only development diagnostic copied verbatim from `frozen["C"]`. It supplies no new clean X_test orbit evidence and no probe-panel 8L KL.
+
+### D. Exploratory transfer
+
+Both analogy and subtraction are exploratory. Analogy improved over the target base but remained worse than the donor on NLL. The full teacher already had perfect exact accuracy with misleading hints. The subtraction student retained only 0.391% exact accuracy.
+
+| Exploratory task | Arm or coefficient | Byte NLL | Exact % | First byte % |
+| --- | --- | --- | --- | --- |
+| analogy | 1.5 | 0.026698 | 99.219 | 100.000 |
+| analogy | donor_spec | 0.006612 | 99.219 | 100.000 |
+| analogy | target_base | 0.239510 | 62.891 | 100.000 |
+| subtraction | 0.25 | 0.003668 | 100.000 | 100.000 |
+| subtraction | full | 0.003867 | 100.000 | 100.000 |
+| subtraction | spurious | 3.405845 | 0.000 | 0.000 |
+| subtraction | student | 1.985685 | 0.391 | 32.031 |
 
 ## Measurement and split
 
@@ -33,7 +103,7 @@ One probe rollout writes the standalone weights. The separate direct distillatio
 
 Each endpoint pair supplies both probe initialization and pointwise fit responses for separate eight-block students. Compare each compiled and standalone prediction with unchanged and temperature-scaled controls. Report mean squared Euclidean distance in centered log-probabilities per answer position, forward KL from the eight-layer reference, task loss and exact accuracy separately. The chart metric sums over vocabulary coordinates. The curvature diagnostic provides no guarantee for unknown depths.
 
-**C. Orbit denoising, confirmatory.** Estimate the clean four-frame mean logit vector on P. Pair independent Gaussian draws across methods for each replicate and slot. Compare one observation (256 calls), four independent noisy observations of frame zero (1,024 calls) and four noisy distinct frames (1,024 calls). Cache clean forward passes and draw 16 noise trials per level. The equal-budget comparison isolates frame bias against this chosen mean. Zero clean orbit error follows by construction. This measures estimation error only.
+**C. Orbit denoising, P-only development diagnostic.** Estimate the clean four-frame mean logit vector on P. Pair independent Gaussian draws across methods for each replicate and slot. Compare one observation (256 calls), four independent noisy observations of frame zero (1,024 calls) and four noisy distinct frames (1,024 calls). Cache clean forward passes and draw 16 noise trials per level. The equal-budget comparison isolates frame bias against this chosen mean. Zero clean orbit error follows by construction. This measures estimation error only.
 
 **D. Transfer, exploratory.** Add the Dyck specialization shift of a causal convolutional donor to a transformer in centered log-probabilities. For reversal, plant a prefix hint matching the first answer in exactly 90 percent of training instances. The shortcut-only teacher sees the hint alone. Subtract its shift relative to its uniform-hint marginal. Tune both coefficients by validation byte loss with grid-order ties. Validation and fit hints are independent of answers. Held-out hints are always wrong. The full teacher already attained perfect unbiased validation accuracy, so this pilot gives little evidence of shortcut reliance. The student lost substantial accuracy.
 

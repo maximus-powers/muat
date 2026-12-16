@@ -219,3 +219,85 @@ def test_invalid_omission_flags_are_rejected():
         edit_metrics(
             {"flips": [True], "omitted_hits": [True], "causal": [True]}, [True]
         )
+
+
+def test_refinement_from_plain_records(tmp_path):
+    from tooling.prescale_readiness.replay import REFINEMENT, behavioral_refinement
+
+    folder = REFINEMENT.parent
+    shutil.copytree(
+        ROOT / folder,
+        tmp_path / folder,
+        ignore=shutil.ignore_patterns(
+            "__pycache__", ".pytest_cache", ".ruff_cache", "*.pt"
+        ),
+    )
+    expected = json.loads((ROOT / TOOL / "offline_replay_summary.json").read_bytes())
+    result = behavioral_refinement(tmp_path)
+    assert result == expected["05_behavioral_refinement"]
+    tree = result["planted_resolution_tree"]
+    assert tree["interaction"] == pytest.approx(-0.00333390036)
+    assert tree["swap_minus_intact"]["dual_state"] > 0.74
+    assert result["query_pool_decoupling"]["primary"]["mean"] == pytest.approx(
+        0.00929481164
+    )
+    specialist = result["specialist_pareto_and_secant"]
+    assert (
+        sum(row["dual_k8"]["regressions"] for row in specialist["cohorts"].values())
+        == 16
+    )
+    assert specialist["gamma_2"]["compiled"]["raw_minus_temperature"][
+        1
+    ] == pytest.approx(0.646491, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    "study",
+    [
+        "planted_resolution_tree",
+        "query_pool_decoupling",
+        "specialist_pareto_and_secant",
+    ],
+)
+def test_refinement_rejects_rebound_receipts(tmp_path, study):
+    from tooling.prescale_readiness.replay import REFINEMENT, digest, refinement_records
+
+    folder = tmp_path / study
+    shutil.copytree(ROOT / REFINEMENT / study, folder)
+    receipt = folder / "results/unseal_start_receipt.json"
+    pin = digest(receipt)
+    data = json.loads(receipt.read_bytes())
+    key = next(k for k in data if k.endswith("sha256"))
+    data[key] = "0" * 64
+    receipt.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=receipt.name):
+        refinement_records(folder)
+    checksums = folder / "SHA256SUMS"
+    checksums.write_text(checksums.read_text().replace(pin, digest(receipt)))
+    with pytest.raises(ValueError, match="start receipt"):
+        refinement_records(folder)
+
+
+def test_refinement_rejects_inconsistent_observations():
+    from tooling.prescale_readiness.replay import (
+        REFINEMENT,
+        planted_interaction,
+        query_contrasts,
+        refinement_records,
+        specialist_contrasts,
+    )
+
+    frozen, held = refinement_records(ROOT / REFINEMENT / "planted_resolution_tree")
+    held["conditioning"]["mse"]["weight_only"]["teacher_values"][0][1] += 0.01
+    with pytest.raises(ValueError, match="interaction"):
+        planted_interaction(frozen, held)
+    frozen, held = refinement_records(ROOT / REFINEMENT / "query_pool_decoupling")
+    held["report"]["part_a"]["panel256_fit256"]["dual_8"]["tasks"][0][3] += 0.01
+    with pytest.raises(ValueError, match="panel256_fit256"):
+        query_contrasts(frozen, held)
+    frozen, held = refinement_records(
+        ROOT / REFINEMENT / "specialist_pareto_and_secant"
+    )
+    held["A"]["73"]["rows"]["dual_k8"]["regret"][0] += 0.01
+    with pytest.raises(ValueError, match="home regret"):
+        specialist_contrasts(frozen, held)

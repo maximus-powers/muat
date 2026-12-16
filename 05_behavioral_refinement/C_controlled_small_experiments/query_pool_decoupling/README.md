@@ -1,6 +1,35 @@
 # Do fresh fit queries improve behavioral transfer?
 
-This controlled follow-up reuses CIFAR-100. At 256 fixed probes, does supervising a receiver on 256 different unlabeled images improve validation KL relative to reusing the probes? The primary contrast is disjoint minus reuse for the depth-eight dual decoder. Lower favors fresh queries. This is a development study on one dataset with one training seed.
+This controlled follow-up reuses CIFAR-100. At 256 fixed probes, does supervising a receiver on 256 different unlabeled images improve all-image forward KL relative to reusing the probes? The primary contrast is disjoint minus reuse for the depth-eight dual decoder. Lower favors fresh queries. This is a controlled study on one dataset with one training seed.
+
+## Held-out comparison
+
+The prespecified depth-eight dual contrast at 256 probes was **+0.009295 nats** of all-image forward KL for 256 disjoint fit images minus reusing the probes. The descriptive 95% paired task bootstrap interval **[-0.003424, 0.022270]** spans zero. These eight tasks share images and classes. The result gives no clear evidence of a benefit. Separately, validation chose 1,024 probes, 256 disjoint fit queries and k = 4. Its all-image KL was 0.539774.
+
+Each held-out ten-way task has **1,000** in-task official test images for `task_accuracy`, `task_kl` and `task_agreement`. Their union contains **2,000 unique official IDs** from classes 80 to 99. Each task uses **10,000** official rows for `all_kl` and `all_agreement`, including out-of-task images. These are equal task means. KL runs from teacher to receiver.
+
+| Dual | Task accuracy % | Task KL | Task agreement % | All KL | All agreement % |
+| --- | --- | --- | --- | --- | --- |
+| Disjoint k=8 | 53.475 | 0.774033 | 56.213 | 0.554394 | 49.010 |
+| Reuse k=8 | 54.788 | 0.757594 | 57.300 | 0.545099 | 49.741 |
+| Selected k=4 | 54.375 | 0.760712 | 57.188 | 0.539774 | 50.206 |
+
+### Fitted versus untrained task accuracy
+
+At depth eight, both fitted decoders beat the untrained covariance initialization in the three 64-probe cells and trailed it in all seven larger-panel cells. Teacher accuracy averaged 85.288%. Training used a traced explicit rollout. [Full tables](results/heldout.md) include every prefix, control, paired difference and exploratory panel. The [start receipt](results/unseal_start_receipt.json) binds the [held-out summary](results/heldout_summary.json) to the [development freeze](results/dev_freeze_manifest.json).
+
+| P | Fit | Initial % | Dual % | Parallel % | Dual all KL |
+| --- | --- | --- | --- | --- | --- |
+| 64 | 256 | 46.988 | 48.963 | 48.775 | 0.630067 |
+| 64 | 4096 | 46.988 | 49.438 | 49.275 | 0.640758 |
+| 64 | 24000 | 46.988 | 48.638 | 48.713 | 0.643718 |
+| 256 | 256 | 56.350 | 53.475 | 52.900 | 0.554394 |
+| 256 | 4096 | 56.350 | 54.663 | 54.713 | 0.546387 |
+| 256 | 24000 | 56.350 | 53.688 | 54.038 | 0.549257 |
+| 1024 | 256 | 57.575 | 54.488 | 53.963 | 0.539536 |
+| 1024 | 4096 | 57.575 | 55.325 | 55.563 | 0.528685 |
+| 1024 | 24000 | 57.575 | 56.175 | 55.813 | 0.528803 |
+| 256 | 256 reuse | 56.350 | 54.788 | 54.650 | 0.545099 |
 
 ## What the first validation run caught
 
@@ -33,7 +62,7 @@ The [validation tables](results/validation.md) give all prefixes, controls and p
 
 ## Reservation and seal
 
-The runner verifies the original partition digest, rechecks raw development images against its SHA-256 records and preserves every existing task in output-slot order. The 192 training tasks draw on classes 0 through 59, each appearing 32 times. Eight validation tasks draw on 60 through 79, each appearing four times. All training rows of classes 80 through 99 stay in the specialist reservation, including inactive duplicates. Their eight tasks remain sealed.
+The runner verifies the original partition digest, rechecks raw development images against its SHA-256 records and preserves every existing task in output-slot order. The 192 training tasks draw on classes 0 through 59, each appearing 32 times. Validation uses eight unseen specialist tasks on classes 60 to 79. Each class appears four times. The unlabeled P and X_fit pools can include pixels from those classes. Development fitting excluded classes 80 to 99. All training rows of classes 80 through 99 stay in the specialist reservation, including inactive duplicates. Their eight tasks were reserved for scoring.
 
 | Allocation | IDs | Use |
 | --- | ---: | --- |
@@ -41,7 +70,7 @@ The runner verifies the original partition digest, rechecks raw development imag
 | Candidate probes | 1,024 | Ordered prefixes of one shuffled panel |
 | Unlabeled fit | 24,000 | Ordered prefixes of a separate shuffled pool |
 | Validation | 2,000 | Unseen tasks, all-image and in-task metrics |
-| Official test | 10,000 | Original hash binding reused without opening the test file |
+| Official test | 10,000 | Raw pixel duplicate hashing with no held-out prediction or selection during development |
 
 The original archive has repeated content. A globally unique 60,000-row hash spec would fail. We prioritize official rows, exclude 10 train copies matching test and 14 later train copies matching earlier train images, and never fit or score with those 24 copies. Two repeated official rows have their own hash spec checked against every usable train row. All official IDs remain. The package hashes raw uint8 CHW rows with its dtype and shape header. Train IDs are zero-based, and official IDs start at 50,000. The ordered reservation lives in `partition.json` on the volume. The manifest binds it by digest.
 
@@ -73,4 +102,4 @@ pytest -q -p no:cacheprovider query_pool_decoupling
 (cd query_pool_decoupling && sha256sum -c SHA256SUMS)
 ```
 
-The [manifest](results/dev_freeze_manifest.json) records the validation selection, task-level results, provenance, training budgets and artifact digests. Only after independent approval may the separate scorer accept the approved digest. It writes an exclusive receipt before any held-out fitting and refuses a second attempt in the same checkout. Keep that receipt with the original checkout. Each held-out task has 1,000 official in-task examples drawn from a 2,000-image class union. All-image KL and agreement use 10,000 official rows. No scoring or depth selection on official data occurs in development.
+The [manifest](results/dev_freeze_manifest.json) records the validation selection, task-level results, provenance, training budgets and artifact digests. The single approved evaluation has been consumed. It writes an exclusive receipt before any held-out fitting and refuses a second attempt in the same checkout. Keep that receipt with the original checkout. Each held-out task has 1,000 official in-task examples drawn from a 2,000-image class union. All-image KL and agreement use 10,000 official rows. No scoring or depth selection on official data occurs in development.

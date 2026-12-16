@@ -180,6 +180,8 @@ def test_paired_bootstrap() -> None:
 
 def test_invalid_freeze_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(protocol, "MANIFEST", Path(__file__))
+    monkeypatch.setattr(protocol, "RECEIPT", Path(__file__).with_suffix(".absent"))
+    monkeypatch.setattr(protocol, "SUMMARY", Path(__file__).with_suffix(".absent"))
     with pytest.raises(ValueError, match="digest"):
         protocol.verify("bad")
     monkeypatch.setattr(protocol, "RECEIPT", Path(__file__))
@@ -195,3 +197,23 @@ def test_recorded_freeze() -> None:
     for row in report["selection"].values():
         assert row["score"] == min(v["score"] for v in row["grid"])
     assert report["query_sha256"] == panels()[0].hashes
+
+
+def test_heldout_interaction_and_receipt() -> None:
+    receipt = json.loads(protocol.RECEIPT.read_text())
+    held = json.loads(protocol.SUMMARY.read_text())
+    assert (
+        receipt["manifest_sha256"]
+        == protocol.digest(protocol.MANIFEST)
+        == held["manifest_sha256"]
+    )
+    assert held["teacher_ids"] == identities()["test"]
+    assert min(held["competence"]) >= CONFIG["screen"]["minimum_skill"]
+    rows = held["conditioning"]
+    a, b, c, d = (torch.tensor(rows["mse"][arm]["teacher_values"]) for arm in CELLS)
+    assert d.shape == (32, 7)
+    assert summarize((d - b - c + a)[:, :4].mean(1)) == rows["primary"]
+    for name, arm in held["witness"]["arms"].items():
+        assert arm["swap_flips_sign"] == (name in ("weight_only", "dual_state"))
+    with pytest.raises(FileExistsError):
+        protocol.sealed()

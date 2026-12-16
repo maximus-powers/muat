@@ -1,4 +1,4 @@
-"""Development-only invariants and planted numerical controls."""
+"""Frozen record invariants and planted numerical controls."""
 
 import json
 import math
@@ -143,7 +143,28 @@ def test_frozen_sources_and_seal() -> None:
     m = json.loads(MANIFEST.read_text())
     assert m["sources"] == sources()
     assert DIGEST.read_text().split()[0] == digest(MANIFEST)
-    assert not START.exists() and not SUMMARY.exists()
+    receipt = json.loads(START.read_text())
+    held = json.loads(SUMMARY.read_text())
+    assert receipt["freeze_sha256"] == digest(MANIFEST) == held["freeze_sha256"]
+    assert held["C"] == m["C"]
+    assert sorted(map(int, held["A"])) == CFG["A"]["S_test"]
+    assert sorted(map(int, held["B"])) == CFG["B"]["seeds"]
+    for cohort in held["A"].values():
+        assert all(cohort["gates"])
+        for row in cohort["rows"].values():
+            assert sum(row["byte_nll"]) == pytest.approx(row["sum"])
+            assert row["macro"] == pytest.approx(row["sum"] / 4)
+            regret = [
+                loss - home
+                for loss, home in zip(row["byte_nll"], cohort["home"], strict=True)
+            ]
+            assert row["regret"] == pytest.approx(regret)
+            assert row["regressions"] == sum(r > 0 for r in regret)
+    for seed, record in held["B"].items():
+        assert record["secants"] == m["B"][seed]["secants"]
+        for kind in ("compiled", "students"):
+            for gamma in CFG["B"]["gammas"]:
+                assert record[kind][f"clamped_{gamma}"] == record[kind]["clamped_2.0"]
     assert set(m["audit"]["framed"]) == {"P", "X_fit", "X_val", "train"}
     assert m["audit"]["scored"] == ["X_val"]
     assert all(

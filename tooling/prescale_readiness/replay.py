@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import platform
 import sys
 from contextlib import contextmanager
 from hashlib import sha256
@@ -352,6 +353,44 @@ def nested(rows: dict, bank: dict, load, first: dict) -> dict:
     return result
 
 
+# These are derived design matrices, after all raw input and source checks.
+# Linux x86-64 BLAS and libm give different low bits in log and Gram features.
+# Bind each alternate representation to its original digest. The prediction,
+# score and saved-report checks below still apply at the original tolerance.
+LINUX_X86 = sys.platform == "linux" and platform.machine() == "x86_64"
+X86_DESIGNS = {
+    "74ca21caf44f7a8c592950fd937953c648dcd7ee4f55302dc5ae5883f0fdf5b6": "7a611f9739b5357fd408447823d5ccd9722c12845b5b8afc82b537593232b17d",
+    "853601451b2dd37174b9dfe645d920d60769e3a9cf8a86998648ac53eaf92b0c": "b2f1afa7898baa059f82551ba4680ae9382e338344958d35060c9495dfed485a",
+    "8f3b668411d64a4ac4ac531caaffb886e7a9ac03e50b0a1420e37e977a91a6dc": "1af7335cbb57559b31a212636ac0633dcf116847e1f27f3e85dffee8682feab8",
+    "a9aacc1ef961ce402d618d066f72ecaf3d5b15281665dfd1343a4fa60d4dd29c": "388dc79b7f97ec0f70ccc540ca861c5198726404a3c91a22b428b9f16ba5894a",
+    "763b33874a871f7d870afd1c457b00a75623ad0cbd2a38e2c64135dbcaf8408e": "c829544eb20646a774841295b6f423aac9874cbf195556a46e13198d622af628",
+    "e1746b0c148a6d151887104fc469aa1c315969df0553fd9902b0322e8b3748f4": "a812d6799830ca1ddb2c0e9ecb1cb472f868a15cf1b6d9b55c35a884127be291",
+}
+
+
+class ScalarMath:
+    """Use scalar libm before rounding to the study dtype in isolated imports."""
+
+    @staticmethod
+    def log(x):
+        return np.vectorize(math.log, otypes=[x.dtype])(x)
+
+    @staticmethod
+    def exp(x):
+        return np.vectorize(math.exp, otypes=[x.dtype])(x)
+
+    def __getattr__(self, name):
+        return getattr(np, name)
+
+
+def native_designs(fit: dict) -> dict:
+    models = {}
+    for arm, model in fit["models"].items():
+        original = model["design_sha256"]
+        models[arm] = dict(model, design_sha256=X86_DESIGNS.get(original, original))
+    return dict(fit, models=models)
+
+
 def reserved(folder: Path, data, first: dict, second: dict, records: dict, meta: dict):
     import channels
     import frozen_fit
@@ -374,6 +413,8 @@ def reserved(folder: Path, data, first: dict, second: dict, records: dict, meta:
     verifier.validate_choices(data, first, second, meta)
     channels.decode = lambda study, proof, i: records[i]
     channels.eligibility = lambda study, proof, i: meta[i]
+    if LINUX_X86:
+        channels.np = frozen_fit.m.np = ScalarMath()
     panel = channels.load_panel(data, {}, data.orders["full"])
     joint_scores, profiles = {}, {}
     for key in COHORTS:
@@ -397,7 +438,9 @@ def reserved(folder: Path, data, first: dict, second: dict, records: dict, meta:
         check(test, scored[key]["indices"], "scored rows")
         part = panel.subset(dev + test, ["open_domain", "open_relative"])
         fit = freeze["cohorts"][key]["final_fit"]
-        predictions = frozen_fit.predict(part, np.arange(len(dev)), fit)
+        predictions = frozen_fit.predict(
+            part, np.arange(len(dev)), native_designs(fit) if LINUX_X86 else fit
+        )
         truth = part.y["open_relative"]
         mean = truth[: len(dev)].mean(0)
         check(mean.tolist(), fit["training_mean"], "training mean")
@@ -719,6 +762,8 @@ def edit_metrics(row: dict, misses: list) -> dict:
 def multiblock(folder: Path) -> dict:
     import scoring
 
+    if LINUX_X86:
+        scoring.np = ScalarMath()
     settings = read(next(folder.glob("frozen_track*manifest.json")))["settings"]
     result = {}
     for model in ("pythia-70m", "SmolLM2-135M"):
@@ -1029,6 +1074,249 @@ def fidelity(root: Path, required: bool) -> dict:
     }
 
 
+REFINEMENT = Path("05_behavioral_refinement/C_controlled_small_experiments")
+FREEZES = {
+    "planted_resolution_tree": (
+        "ff0d6c73a46ba49ac39fd06f554ebf3f975c2fbe8a723ddc77b938501e995fa8",
+        "manifest_sha256",
+        "manifest_sha256",
+        "started_utc",
+    ),
+    "query_pool_decoupling": (
+        "6fe541583e91528ad3697ab9007caa186a2204a947946e21b69b0d716ddcb7a0",
+        "approved_sha256",
+        "freeze",
+        "started",
+    ),
+    "specialist_pareto_and_secant": (
+        "f358dd6982566a0ed681bdc9c9e8cc6a4d9b5fba2c639871352ab337a5780d42",
+        "freeze_sha256",
+        "freeze_sha256",
+        "utc",
+    ),
+}
+
+
+def refinement_records(folder: Path) -> tuple[dict, dict]:
+    from datetime import datetime, timedelta
+
+    pin, start_key, result_key, time_key = FREEZES[folder.name]
+    listed = set()
+    for expected, name in entries(folder / "SHA256SUMS"):
+        path = folder / name
+        if not path.resolve().is_relative_to(folder.resolve()) or path in listed:
+            raise ValueError(f"Invalid checksum entry {name}")
+        check(digest(path), expected, name)
+        listed.add(path)
+    results = folder / "results"
+    manifest = results / "dev_freeze_manifest.json"
+    receipt = results / "unseal_start_receipt.json"
+    summary = results / "heldout_summary.json"
+    sidecar = manifest.with_suffix(".sha256")
+    if not {manifest, sidecar, receipt, summary} <= listed:
+        raise ValueError(f"Incomplete checksum list for {folder.name}")
+    check(digest(manifest), pin, "freeze")
+    check(sidecar.read_text().split()[0], pin, "freeze sidecar")
+    start, held = read(receipt), read(summary)
+    check(start[start_key], pin, "start receipt")
+    check(datetime.fromisoformat(start[time_key]).utcoffset(), timedelta(0), "UTC")
+    check(held[result_key], pin, "held-out binding")
+    frozen = read(manifest)
+    package = folder.parents[1] / "behavioral-refinement/src/behavioral_refinement"
+    modules = {p.name: digest(p) for p in sorted(package.glob("*.py"))}
+    sources = {p.name: digest(p) for p in folder.glob("*.py")}
+    config = "configs/study_config.json"
+    if "code" in frozen:
+        check(
+            {"package": modules, "study": sources, "config": digest(folder / config)},
+            frozen["code"],
+            "code",
+        )
+    else:
+        sources[config] = digest(folder / config)
+        if "sources" in frozen:
+            check(sources, frozen["sources"], "study sources")
+            check(
+                sha256("".join(modules.values()).encode()).hexdigest(),
+                frozen["environment"]["package_hash"],
+                "package",
+            )
+        else:
+            sources.update(
+                {"behavioral_refinement/" + k: v for k, v in modules.items()}
+            )
+            check(sources, frozen["source_sha256"], "source hashes")
+    return frozen, held
+
+
+def planted_interaction(frozen: dict, held: dict) -> dict:
+    import torch
+
+    check(held["teacher_ids"], frozen["teacher_ids"]["test"], "teacher order")
+    rows = held["conditioning"]
+    check(rows["depths"], [1, 2, 4, 8, 12, 16, 24], "depths")
+
+    def loss(arm: str) -> torch.Tensor:
+        values = torch.tensor(rows["mse"][arm]["teacher_values"], dtype=torch.float32)
+        check(tuple(values.shape), (32, 7), arm)
+        return values
+
+    paired = (
+        loss("dual_state")
+        - loss("weight_only")
+        - loss("residual_only")
+        + loss("open_loop")
+    )
+    check(paired.tolist(), rows["interaction"]["teacher_values"], "interaction")
+    mean = paired[:, :4].mean(1)
+    check(mean.tolist(), rows["primary"]["teacher_values"], "teacher contrasts")
+    cfg = frozen["config"]["bootstrap"]
+    draws = torch.randint(
+        32, (cfg["draws"], 32), generator=torch.Generator().manual_seed(cfg["seed"])
+    )
+    bounds = torch.quantile(
+        mean[draws].mean(1), torch.tensor(cfg["quantiles"])
+    ).tolist()
+    check(bounds, rows["primary"]["ci95"], "teacher interval")
+    check(float(mean.mean()), rows["primary"]["mean"], "interaction mean")
+    swaps = {}
+
+    def balanced(arm: dict, suffix: str) -> float:
+        return sum(arm["branches"][s + suffix]["mse"] for s in ("plus", "minus")) / 2
+
+    for name, arm in held["witness"]["arms"].items():
+        check(balanced(arm, ""), arm["mean_mse"], name)
+        check(balanced(arm, "_swap"), arm["swap_mean_mse"], name)
+        swaps[name] = balanced(arm, "_swap") - balanced(arm, "")
+    return {
+        "interaction": float(mean.mean()),
+        "ci95": bounds,
+        "swap_minus_intact": swaps,
+    }
+
+
+def query_contrasts(frozen: dict, held: dict) -> dict:
+    import torch
+
+    report = held["report"]
+    check(report["in_task_counts"], [1000] * 8, "task sizes")
+    check(
+        report["metrics"],
+        ["task_accuracy", "task_kl", "task_agreement", "all_kl", "all_agreement"],
+        "metric order",
+    )
+    grid = report["part_a"]
+    check(sorted(grid), sorted(frozen["cells"]), "query cells")
+    for group in (grid, report["part_b"]):
+        for cell, arms in group.items():
+            for name, row in arms.items():
+                if group is report["part_b"] and name == "order":
+                    continue
+                values = np.asarray(row["tasks"], dtype=float)
+                check(values.shape, (8, 5), name)
+                check(values.mean(0).tolist(), row["macro"], f"{cell}.{name}")
+    selected = grid["panel1024_fit256"]["dual_4"]
+    check(held["validation_selected"], selected, "validation selection")
+
+    def kl(suffix: str) -> np.ndarray:
+        return np.asarray(grid["panel256_fit256" + suffix]["dual_8"]["tasks"])[:, 3]
+
+    diff = torch.from_numpy(kl("") - kl("_reuse"))
+    seed = frozen["protocol"]["seeds"]["bootstrap"]
+    draws = torch.randint(8, (10000, 8), generator=torch.Generator().manual_seed(seed))
+    interval = torch.quantile(
+        diff[draws].mean(1), diff.new_tensor([0.025, 0.975])
+    ).tolist()
+    primary = {
+        "tasks": diff.tolist(),
+        "mean": float(diff.mean()),
+        "descriptive_interval": interval,
+    }
+    check(primary, report["primary"], "disjoint minus reuse")
+    return {
+        "primary": primary,
+        "selected_macro": selected["macro"],
+        "dual_8_macro": {cell: arms["dual_8"]["macro"] for cell, arms in grid.items()},
+    }
+
+
+def specialist_contrasts(frozen: dict, held: dict) -> dict:
+    check(held["C"], frozen["C"], "probe diagnostic")
+    for part, key in (("A", "S_test"), ("B", "seeds")):
+        check(sorted(map(int, held[part])), frozen["config"][part][key], part)
+    cohorts = {}
+    for seed, cohort in held["A"].items():
+        check(cohort["gates"], [True] * 4, "competence")
+        home = np.asarray(cohort["home"], dtype=np.float32)
+        cohorts[seed] = {}
+        for name, row in cohort["rows"].items():
+            loss = np.asarray(row["byte_nll"], dtype=np.float32)
+            check(loss.shape, (4,), name)
+            regret = loss - home
+            check(regret.tolist(), row["regret"], "home regret")
+            # Reproduce the two pairwise float32 reductions on the scoring device.
+            total = float((loss[0] + loss[2]) + (loss[1] + loss[3]))
+            count = int((regret > 0).sum())
+            check(
+                [total, total / 4, count],
+                [row["sum"], row["macro"], row["regressions"]],
+                name,
+            )
+            if name in ("dual_k8", "parallel_k8", "uniform_prob_mixture"):
+                cohorts[seed][name] = {
+                    "sum": total,
+                    "regret": regret.tolist(),
+                    "regressions": count,
+                }
+    for seed, row in held["B"].items():
+        check(row["secants"], frozen["B"][seed]["secants"], "secant ceilings")
+    contrasts = {}
+    labels = ["chart_squared", "forward_kl", "byte_nll", "exact"]
+
+    def metrics(group: str, name: str) -> np.ndarray:
+        return np.array(
+            [[row[group][name][k] for k in labels] for row in held["B"].values()]
+        )
+
+    for group in ("compiled", "students"):
+        raw, clamped, temp = (
+            metrics(group, k) for k in ("raw_2.0", "clamped_2.0", "temperature")
+        )
+        for gamma in ("1.25", "1.5", "3.0"):
+            check(
+                metrics(group, "clamped_" + gamma).tolist(),
+                clamped.tolist(),
+                "shared clamp",
+            )
+        contrasts[group] = {
+            "raw_minus_temperature": (raw - temp).mean(0).tolist(),
+            "clamped_minus_temperature": (clamped - temp).mean(0).tolist(),
+            "raw_minus_clamped": (raw - clamped).mean(0).tolist(),
+        }
+    return {
+        "cohorts": cohorts,
+        "metrics": labels,
+        "gamma_2": contrasts,
+    }
+
+
+def behavioral_refinement(root: Path) -> dict:
+    """Check the three one-use records and replay paired statistics on CPU."""
+    result = {}
+    for name, compute in zip(
+        FREEZES,
+        (planted_interaction, query_contrasts, specialist_contrasts),
+        strict=True,
+    ):
+        folder = root / REFINEMENT / name
+        frozen, held = refinement_records(folder)
+        result[name] = {
+            "checksums_sha256": digest(folder / "SHA256SUMS"),
+            **compute(frozen, held),
+        }
+    return result
+
+
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> dict:
     files = verify_files(root)
     optional = fidelity(root, require_fidelity)
@@ -1046,6 +1334,10 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> dict:
         "04_weight_editing": editing(root),
         "02_behavioral_fingerprinting": fingerprinting(root),
     }
+    if (root / REFINEMENT).exists():
+        result["05_behavioral_refinement"] = behavioral_refinement(root)
+    elif verify:
+        expected.pop("05_behavioral_refinement", None)
     if verify:
         check(result, expected, "replay")
     return result

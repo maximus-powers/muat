@@ -1,5 +1,6 @@
 """Small deterministic checks. No CIFAR targets or GPU needed."""
 
+import json
 from copy import deepcopy
 from unittest.mock import MagicMock, patch
 
@@ -10,8 +11,8 @@ from torch import Tensor
 
 from .. import score_frozen
 from ..data import CFG, development_ids, tasks
-from ..dev_freeze import check_budget
-from ..experiments import measures, select
+from ..dev_freeze import MANIFEST, RECEIPT, SUMMARY, check_budget, code_hashes
+from ..experiments import difference, measures, select
 from ..models import CrossCovarianceProjector, Pair, prefix_loss
 from ..specialists import fit_pca, project
 from ..training import cells, name, schedule
@@ -221,3 +222,21 @@ def test_traced_training_path_matches_package_gradients() -> None:
     expected = torch.autograd.grad(eager[0] + eager[1], tuple(model.parameters()))
     gradients = torch.autograd.grad(actual[0] + actual[1], tuple(model.parameters()))
     torch.testing.assert_close(expected, gradients, atol=1e-5, rtol=1e-5)
+
+
+def test_heldout_contrast_and_receipt() -> None:
+    receipt = json.loads(RECEIPT.read_text())
+    held = json.loads(SUMMARY.read_text())
+    pin = score_frozen.digest(MANIFEST)
+    assert pin == MANIFEST.with_suffix(".sha256").read_text().split()[0]
+    assert pin == receipt["approved_sha256"] == held["freeze"]
+    assert json.loads(MANIFEST.read_text())["code"] == code_hashes()
+    assert min(held["competence"]) >= CFG["competence_floor"]
+    report = held["report"]
+    assert report["in_task_counts"] == [1000] * 8
+    grid = report["part_a"]
+    assert set(grid) == {name(*cell) for cell in cells()}
+    assert difference(grid) == report["primary"]
+    assert held["validation_selected"] == grid[name(1024, 256, False)]["dual_4"]
+    with pytest.raises(RuntimeError, match="already"):
+        score_frozen.verify(pin)

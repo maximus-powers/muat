@@ -41,4 +41,14 @@ From the repository root, install the editable package with `python -m pip insta
 | `E_empirical_large_experiments/` | Do effects persist across held-out subjects, families and scales? |
 | [Human guide](human-media/README.md) and [figure guide](human-media/visualizations/README.md) | How should a reader interpret a prefix curve or a failed transfer? |
 
-The three experiment directories describe the study plan. The [earlier small-scale results](../docs/muat_small_scale_evidence_report.md) motivate the controls but do not establish a benefit from feedback.
+## Controlled small experiments
+
+Each study scored a frozen choice once. The [earlier small-scale results](../docs/muat_small_scale_evidence_report.md) motivate these controls.
+
+| Study | Held-out result | Scope |
+| --- | --- | --- |
+| [Planted resolution tree](C_controlled_small_experiments/planted_resolution_tree/) | Dual interaction -0.003334 MSE, paired 95% CI [-0.005840, -0.001019] | 32 teachers, one fit seed, unequal enabled capacities |
+| [Query pools](C_controlled_small_experiments/query_pool_decoupling/) | Disjoint minus reuse +0.009295 nats, interval [-0.003424, 0.022270] | Eight overlapping CIFAR-100 tasks, no clear gain at 256 probes |
+| [Specialists and depth](C_controlled_small_experiments/specialist_pareto_and_secant/) | Dual regressed on 16 of 16 domain-cohort pairs. Raw gamma 2 KL was 0.851343 versus 0.183378 for unchanged 4L | Four cohorts and four depth seeds. Orbit evidence uses probes only |
+
+From the repository root, run `python -m tooling.prescale_readiness replay --verify` to check the saved records and recompute contrasts without weights. Keep the original start receipts with the results.

@@ -10,8 +10,12 @@ decode three blocks on four probes and score the frozen path on two new rows.
 ```python
 import torch
 from behavioral_refinement import (
-    AnytimeResidualStream, BeamSearchConfig, DisjointSplitSpec,
-    DualStateWeightRefiner, RefinerConfig, compare_beam_vs_iso_flop_greedy,
+    AnytimeResidualStream,
+    BeamSearchConfig,
+    DisjointSplitSpec,
+    DualStateWeightRefiner,
+    RefinerConfig,
+    compare_beam_vs_iso_flop_greedy,
 )
 
 torch.manual_seed(7)
@@ -20,7 +24,12 @@ refiner = DualStateWeightRefiner(RefinerConfig(8, 8, 2, depth=3))
 probes, test = torch.randn(4, 3), torch.randn(2, 3)
 target, labels = torch.randn(4, 2), torch.randn(2, 2)
 comparison = compare_beam_vs_iso_flop_greedy(
-    stream, refiner, probes, target, test, labels,
+    stream,
+    refiner,
+    probes,
+    target,
+    test,
+    labels,
     DisjointSplitSpec((0, 1, 2, 3), (), (), (4, 5)),
     BeamSearchConfig(depth=3, beam_width=4),
 )

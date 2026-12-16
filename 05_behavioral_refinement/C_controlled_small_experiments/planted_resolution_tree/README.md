@@ -2,9 +2,82 @@
 
 Can a decoder exploit the blocks it wrote, the probe errors those blocks left, or both? This controlled study separates that question from the existence of a good prefix expansion. It uses [behavioral-refinement](../../behavioral-refinement/) 0.1.1 at `dbd8fc8bdf4962d03a5e6887057f2ba44ebbcda5`. The [reading guide](../../A_related_works/README.md) explains the connection to greedy ridge approximation.
 
+## Held-out conditioning
+
+Across 32 teachers and 2,048 test queries, the strict factorial interaction was **-0.003334 MSE** (paired teacher bootstrap 95% CI **[-0.005840, -0.001019]**). For each teacher we took dual_state - weight_only - residual_only + open_loop and averaged k = 1, 2, 4, 8 before the 4,096 resamples. The four arms use `depth_indexed` and `use_anchor_context=False`. The negative interaction indicates a larger loss reduction from adding weight history when residuals were available. The interval conditions on one training run and the selected rates. Enabled capacities differ, so it cannot isolate information from capacity. The [start receipt](results/unseal_start_receipt.json) binds the [held-out summary](results/heldout_summary.json) to the [development freeze](results/dev_freeze_manifest.json).
+
+The development table reports enabled (`active_parameter_count`) parameters. Each decoder has 75,857 allocated (`allocated_parameter_count`). The four factorial arms enable 39,569, 45,041, 66,497 and 71,969 respectively. Evidence for training with `rematerialized_refiner_anytime_loss` and checkpointing here covers the planted refiners and package parity tests. The query study traces an explicit rollout and the specialist generator disables checkpointing.
+
+| MSE | 1 | 2 | 4 | 8 |
+| --- | --- | --- | --- | --- |
+| open_loop | 0.063510 | 0.051160 | 0.049537 | 0.048767 |
+| weight_only | 0.062202 | 0.050395 | 0.049443 | 0.048303 |
+| residual_only | 0.065417 | 0.051854 | 0.049307 | 0.051135 |
+| dual_state | 0.063371 | 0.047342 | 0.045607 | 0.045427 |
+| dual_state_with_anchors | 0.054537 | 0.044760 | 0.042928 | 0.043272 |
+| one_shot_parallel | 0.065866 | 0.054871 | 0.050421 | 0.052350 |
+| position_free_unscaled | 0.071662 | 0.053579 | 0.050709 | 0.051806 |
+| weight_tied_norm_scaled | 0.065375 | 0.066182 | 0.065570 | 0.066432 |
+| zero_prediction | 0.199789 | 0.199789 | 0.199789 | 0.199789 |
+| shuffled_probe_readings | 0.167974 | 0.159288 | 0.154080 | 0.154316 |
+| competent_sibling_swap | 0.085184 | 0.073791 | 0.073689 | 0.074090 |
+| interaction | -0.000738 | -0.003747 | -0.003606 | -0.005245 |
+
+### Zero-shot depth extrapolation
+
+These longer prefixes received no fit or selection weight. Dual-state error rose beyond depth eight.
+
+| MSE | 12 | 16 | 24 |
+| --- | --- | --- | --- |
+| open_loop | 0.056513 | 0.062371 | 0.065592 |
+| weight_only | 0.050174 | 0.051647 | 0.052451 |
+| residual_only | 0.050777 | 0.051493 | 0.052996 |
+| dual_state | 0.046827 | 0.049988 | 0.050272 |
+| dual_state_with_anchors | 0.043748 | 0.045509 | 0.048491 |
+| one_shot_parallel | 0.053134 | 0.055587 | 0.057430 |
+| position_free_unscaled | 0.052736 | 0.053384 | 0.054035 |
+| weight_tied_norm_scaled | 0.066782 | 0.066905 | 0.066968 |
+| zero_prediction | 0.199789 | 0.199789 | 0.199789 |
+| shuffled_probe_readings | 0.153257 | 0.153152 | 0.156527 |
+| competent_sibling_swap | 0.076707 | 0.080987 | 0.081549 |
+| interaction | 0.002388 | 0.009219 | 0.010417 |
+
+### Separate balanced sign witness
+
+The exogenous +1 and -1 first weights are equally likely. In the scalar example a blind completion has mean loss 1 + c², at least 1, while c = sign gives zero. This is a constructed ambiguity, separate from the teacher factorial. In the constrained neural completion the probe, residual and anchor differences were zero. The blind floor was 0.186220 MSE. Swapping only the weights shown to the decoder while holding the executed block fixed flipped the write in both weight-aware arms and neither blind arm.
+
+| Arm | Plus | Minus | Balanced | Weight swap |
+| --- | --- | --- | --- | --- |
+| dual_state | 9.828896e-09 | 5.102795e-10 | 5.169588e-09 | 0.7447765 |
+| open_loop | 0.1862424 | 0.1861984 | 0.1862204 | 0.1862204 |
+| residual_only | 0.1861912 | 0.1862496 | 0.1862204 | 0.1862204 |
+| weight_only | 1.973541e-09 | 1.460854e-09 | 1.717198e-09 | 0.7448102 |
+
+### Exploratory search and compression
+
+A greedy depth of B * K matches **projection FLOPs only for beam_keep = 1**. It does not match atom updates or elapsed time in general. K = 8. Counts are per teacher. Seconds and final MSEs are teacher means. The gap subtracts probe loss from held-out loss. The JSON retains every trajectory.
+
+| B | Keep | Run | forward_blocks | projection_flops | atom_updates | seconds | Probe | Held out | Gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | beam | 8 | 524288 | 8 | 0.010518 | 0.056222 | 0.045427 | -0.010796 |
+| 1 | 1 | B * K greedy | 8 | 524288 | 8 | 0.010406 | 0.056222 | 0.045427 | -0.010796 |
+| 1 | 1 | K greedy | 8 | 524288 | 8 | 0.010381 | 0.056222 | 0.045427 | -0.010796 |
+| 4 | 1 | beam | 32 | 2097152 | 8 | 0.012197 | 0.053429 | 0.043529 | -0.009901 |
+| 4 | 1 | B * K greedy | 32 | 2097152 | 32 | 0.040887 | 0.061796 | 0.051029 | -0.010767 |
+| 4 | 1 | K greedy | 8 | 524288 | 8 | 0.010310 | 0.056222 | 0.045427 | -0.010796 |
+| 4 | 2 | beam | 60 | 3932160 | 16 | 0.018220 | 0.051225 | 0.042509 | -0.008715 |
+| 4 | 4 | beam | 116 | 7602176 | 32 | 0.030990 | 0.050119 | 0.041985 | -0.008133 |
+| 16 | 1 | beam | 128 | 8388608 | 8 | 0.017242 | 0.048154 | 0.040337 | -0.007817 |
+| 16 | 1 | B * K greedy | 128 | 8388608 | 128 | 0.163632 | 0.083977 | 0.070332 | -0.013645 |
+| 16 | 1 | K greedy | 8 | 524288 | 8 | 0.010360 | 0.056222 | 0.045427 | -0.010796 |
+| 16 | 2 | beam | 240 | 15728640 | 16 | 0.027251 | 0.046548 | 0.039665 | -0.006883 |
+| 16 | 4 | beam | 464 | 30408704 | 32 | 0.049115 | 0.044838 | 0.038839 | -0.005999 |
+
+The 16 deep MLPs reached pooled fidelity 0.552318 at validation-selected depth three. No prefix reached 0.98. Peak test fidelity was 0.554950 at depth four, a descriptive comparison only.
+
 ## Development freeze
 
-The [manifest](results/dev_freeze_manifest.json) binds [settings](configs/study_config.json), package and runner sources, raw contiguous float32 SHA-256 digests, teacher identities, all candidate validation results and thirteen external checkpoints. Development generates test inputs only for identity, overlap and hash checks. It drops the tensor before training. Test teacher seeds are reserved without constructing those teachers. No test score is in this report.
+The [manifest](results/dev_freeze_manifest.json) binds [settings](configs/study_config.json), package and runner sources, raw contiguous float32 SHA-256 digests, teacher identities, all candidate validation results and thirteen external checkpoints. Development generates test inputs only for identity, overlap and hash checks. It drops the tensor before training. Test teacher seeds are reserved without constructing those teachers. The development manifest contains no test scores.
 
 A fixed encoder embeds 16 inputs in 32 coordinates. Four output coordinates receive rank-four residual updates. For levels indexed from zero, read slopes grow as `0.45 * 1.45^k` and gates decay as `0.55 * 0.52^k`. Each teacher perturbs the coarse axes and supplies independent signed details. On 512 independent screening rows, the task is to recover the shared unperturbed coarse response. Skill is one minus MSE divided by the smaller zero or constant-mean MSE. The run stops if any teacher falls below 0.35. All 128 training and 32 validation teachers passed, with minima 0.519 and 0.556. Mean planted prefix MSE decreased through depth eight.
 
