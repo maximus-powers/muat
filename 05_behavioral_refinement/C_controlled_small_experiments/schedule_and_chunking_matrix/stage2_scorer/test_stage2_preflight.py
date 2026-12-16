@@ -1,4 +1,4 @@
-"""Only temporary claims, synthetic scoring and read-only validation replay."""
+"""Test isolated scoring and verify saved validation and held-out evidence."""
 
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -8,7 +8,7 @@ import pytest
 import torch
 from torch import Tensor
 
-from .. import measurement, protocol, splits
+from .. import analysis, measurement, protocol, splits
 from .. import schedules as sch
 from ..chunkings import RANK, WIDTH
 from ..splits import CFG, Record
@@ -201,6 +201,35 @@ def test_validation_bootstrap() -> None:
         scorer.primary(width)
         == json.loads(protocol.MANIFEST.read_text())["analysis"]["primary"]
     )
+
+
+def test_heldout_receipt_and_primary() -> None:
+    """Replay the frozen estimator from saved observations without scoring."""
+    results = scorer.HERE / "results"
+    summary = results / scorer.SUMMARY
+    if not summary.exists():
+        pytest.skip("No held-out summary available")
+
+    report = json.loads(summary.read_text())
+    receipt = json.loads((results / scorer.START).read_text())
+    binding_path = scorer.HERE / "scorer_binding.json"
+    bound = json.loads(binding_path.read_text())
+    assert report["receipt"] == receipt
+    assert receipt["binding_sha256"] == protocol.hash_file(binding_path)
+    assert receipt["freeze_sha256"] == scorer.FREEZE == bound["freeze_sha256"]
+    for key in ("scorer_sha256", "basis_sha256", "runtime"):
+        assert receipt[key] == bound[key]
+    assert scorer.authorization(receipt["human_authorization_ref"])
+    assert [c["validation"] for c in report["e1_candidates"]] == bound[
+        "validation_selection"
+    ]
+
+    rows = [
+        {**row, "target_mse": row["heldout_target_mse"]}
+        for row in report["rows"]
+        if row["regime"] == "A" and row["chunking"] == WIDTH
+    ]
+    assert analysis.primary(rows) == report["primary"]
 
 
 def test_synthetic_scoring(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

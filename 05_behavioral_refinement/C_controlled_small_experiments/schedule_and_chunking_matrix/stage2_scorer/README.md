@@ -2,6 +2,22 @@
 
 The [development freeze](../results/dev_freeze_manifest.json) fixes the cohort sizes, screening threshold, ridge, schedules, layouts, analysis and three validation choices. The [scorer binding](scorer_binding.json) pins these choices, the scorer, package sources, input commitments, read basis and runtime. Check its SHA-256 against the independently reviewed value before authorizing a run.
 
+## Held-out results
+
+The [single evaluation](results/heldout.md) is complete. The sole confirmatory comparison used fixed-read parallel width in Regime A. Three cyclic sweeps (24 solves) reduced target MSE from 0.2206919 for one greedy sweep (8 solves) to 0.2006599. Both stored 960 scalars and fitted 192 writes. All 16 subjects improved. The paired difference (cyclic minus greedy) was **-0.0200320**, with a 95% bootstrap interval of **[-0.0222693, -0.0178800]** from 10,000 draws within two equally weighted strata. The reduction was larger for single circuits (0.0335775) than for composites (0.0064864). The joint ridge control reached 0.1929850 in one global solve.
+
+Validation alone determined E1 promotion. The three spectral candidates remain in their frozen order. Relative MSE averages the two regime means of subject errors divided by their respective zero-delta errors.
+
+| Spectral schedule | A target MSE | B target MSE | Relative MSE | B drift MSE |
+| --- | ---: | ---: | ---: | ---: |
+| Cyclic backfitting | 0.1589817 | 0.0143746 | 0.2272241 | 0.0014858 |
+| Joint residual flow | 0.1642396 | 0.0197723 | 0.2412935 | 0.0084630 |
+| One-shot parallel | 0.1612942 | 0.0245921 | 0.2434319 | 0.0111549 |
+
+Target MSE used 1,024 test rows. Regime B adds a branch to the unchanged base and measures drift on 1,024 separate collateral test rows. All three candidates met the 0.04 drift limit on all 16 edits. Timing used the first 512 target rows. The four home regrets on Regime A composites measure how closely the receiver imitates each requested specialist on its own domain.
+
+All 21 development checksums and 5/5 reviewed scorer payload checksums passed before scoring. The original checksum list had SHA-256 `0243d8dbbcf0b2e7ecdead09bd6734d8e41da00eb02f8326b453167e89de3c68`. The [updated list](SHA256SUMS_STAGE2) covers the five files including this documentation and the integrity test, plus the [start receipt](results/unseal_start_receipt.json), [observations and summary](results/heldout_summary.json) and [report](results/heldout.md). The scorer and binding are unchanged.
+
 ## Preflight without scoring
 
 From this directory run the following checks on the dedicated L4 with the editable package installed.
