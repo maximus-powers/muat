@@ -1,0 +1,10 @@
+name = "BehavioralRefinement"
+version = "0.1.0"
+defaultTargets = ["BehavioralRefinement"]
+
+[[require]]
+name = "foundations"
+path = "../../01_foundations/B_theory"
+
+[[lean_lib]]
+name = "BehavioralRefinement"
