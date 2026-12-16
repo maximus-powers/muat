@@ -40,7 +40,7 @@ RECEIVERS = ("smol", "qwen")
 
 def disk() -> float:
     free = shutil.disk_usage("/Users/max").free / 1024**3
-    if free < 20:
+    if free < 25:
         raise OSError(f"Only {free:.3f} GiB free")
     return free
 
@@ -75,7 +75,10 @@ def tokenizer(name: str) -> Any:
 
 def model(name: str) -> Any:
     repo, rev = PINS[name]
-    disk()
+    # Reserve space before starting a cold download under the Metal lock.
+    required = {"smol": 0.75, "qwen": 1.0}.get(name, 3.5)
+    if disk() < 25 + required:
+        raise OSError(f"Insufficient space for {name} and 25 GiB reserve")
     net: Any = AutoModelForCausalLM.from_pretrained(
         repo,
         revision=rev,

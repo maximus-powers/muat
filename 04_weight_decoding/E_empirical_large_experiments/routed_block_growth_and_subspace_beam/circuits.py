@@ -18,6 +18,7 @@ RANK = 8
 BUDGET = 512
 ROUTED = "appended_routed_circuit_blocks"
 PLAIN = "appended_ungated_residual_blocks"
+ISO = "iso_param_fixed_backbone_gsvd"
 MERGED = "fixed_backbone_merged_low_rank"
 SHUFFLE = "shuffled_fit_targets"
 RANDOM = "random_router_centroids"
@@ -212,13 +213,61 @@ def factors(path: Path, r: Router | None, inverse: Tensor, linear: bool) -> Fact
     return out
 
 
+def float_count(f: Factors) -> int:
+    return sum(t.numel() for t in f.values() if t.is_floating_point())
+
+
+def iso_factors(data: Design, k: int) -> Factors:
+    # Reinvest the router's K keys and two whitening vectors in the final
+    # projection. The K thresholds and K original steps fund 2K fitted steps.
+    d = data.x.shape[-1]
+    rank, half = divmod(2 * RANK * k + k + 2, 2)
+    reads = data.reads[-1][:, :rank].contiguous()
+    f = {"linear": torch.tensor(True), "reads": reads}
+    if half:
+        # K=1 leaves d floats. Fit a full write from the dominant coordinate
+        # of the next generalized direction, storing only its integer index.
+        f["coordinate"] = data.reads[-1][:, rank].abs().argmax()
+        reads = with_coordinate(f)
+    groups = reads.tensor_split(2 * k, dim=1)
+    pred = torch.zeros_like(data.target)
+    writes, steps = [], []
+    for group in groups:
+        pred, write, step = update(data.x[-1] @ group, data.target, pred)
+        writes.append(write @ data.inverse)
+        steps.append(step)
+    f["writes"] = torch.cat(writes)
+    f["alpha"] = torch.tensor(steps, dtype=torch.double)
+    f["sizes"] = torch.tensor([g.shape[1] for g in groups])
+    if float_count(f) != (2 * RANK * k + k + 2) * d + 2 * k:
+        raise ValueError("GSVD budget mismatch")
+    return f
+
+
+def with_coordinate(f: Factors) -> Tensor:
+    read = f["reads"]
+    if "coordinate" in f:
+        extra = read.new_zeros((len(read), 1))
+        extra[int(f["coordinate"])] = 1
+        read = torch.cat((read, extra), dim=1)
+    return read
+
+
+def linear_map(f: Factors) -> tuple[Tensor, Tensor]:
+    if "sizes" in f:
+        scale = f["alpha"].repeat_interleave(f["sizes"])
+        return with_coordinate(f), f["writes"] * scale[:, None]
+    read = torch.cat(list(f["reads"]), dim=1)
+    write = (f["writes"] * f["alpha"][:, None, None]).flatten(0, 1)
+    return read, write
+
+
 def replay(h: Tensor, f: Factors) -> Tensor:
     h = h.double()
     final = h[-1].clone()
     if bool(f["linear"]):
         # h (I + V U) W is the factorized original head with a single merged update.
-        read = torch.cat(list(f["reads"]), dim=1)
-        write = (f["writes"] * f["alpha"][:, None, None]).flatten(0, 1)
+        read, write = linear_map(f)
         return final + (h[-1] @ read) @ write
     g = (
         gates(h[-1], Router(*(f[key] for key in Router._fields)))

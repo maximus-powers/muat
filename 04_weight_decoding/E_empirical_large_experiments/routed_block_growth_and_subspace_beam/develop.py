@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from typing import Any
@@ -12,6 +13,7 @@ from safetensors.torch import save_file
 
 from circuits import (
     BASE,
+    ISO,
     MERGED,
     PLAIN,
     PROBE,
@@ -22,14 +24,16 @@ from circuits import (
     Router,
     design,
     factors,
+    float_count,
     gates,
+    iso_factors,
     replay,
     routing,
     search,
 )
 from collect import PINS, RECEIVERS, disk, metal
-from evaluate import likelihood, load, metrics, target
-from panel import ROOT, STATE, development, digest, keys, oracle
+from evaluate import likelihood, load, metrics, prose_summary, prose_table, target
+from panel import ROOT, STATE, development, digest, keys, oracle, prose_panels
 
 RESULTS = ROOT / "results"
 WIDTHS = (1, 4, 8, 16, 32)
@@ -173,11 +177,89 @@ def run(name: str, y: torch.Tensor) -> None:
     print(name, chosen, disk(), flush=True)
 
 
+def controls(name: str, y: torch.Tensor) -> None:
+    # Preserve all previous rows and the validation-selected K. No diagnostic
+    # passage participates in fitting, selection or the calibration cap.
+    path = RESULTS / f"validation_{name}.json"
+    report = json.loads(path.read_text())
+    chosen = report["selected"][:5]
+    rows = [row for row in report["rows"] if row["method"] != ISO]
+    d = load(name)
+    x, a, head = d["task"], d["anchor"], d["head"]
+    data = design(x, a, head, y)
+    answers = torch.tensor([oracle(key) for key in keys("val")])
+    iso_states = {BASE: a[-1]}
+    routed = load(f"{name}/{chosen[0]}")
+    for row in rows:
+        if row["method"] != BASE:
+            row["floats"] = float_count(load(f"{name}/{row['id']}"))
+    new_rows = []
+    for k in DEPTHS:
+        key = f"{ISO}_{k}_1_1"
+        f = iso_factors(data, k)
+        budget = next(
+            row["floats"] for row in rows if row["method"] == ROUTED and row["k"] == k
+        )
+        if float_count(f) != budget:
+            raise ValueError(key)
+        save_file(f, str(STATE / name / (key + ".safetensors")))
+        iso_states[key] = replay(a, f)
+        kl, acc = metrics(replay(x[:, 704:], f), head, y[704:], answers)
+        new_rows.append(
+            {
+                "id": key,
+                "method": ISO,
+                "k": k,
+                "width": 1,
+                "keep": 1,
+                "rank": len(f["writes"]),
+                "floats": budget,
+                "projection_count": len(f["alpha"]),
+                "alpha": f["alpha"].tolist(),
+                "kl": float(kl.mean()),
+                "accuracy": float(acc.mean()),
+                "by_domain": acc.view(4, -1).mean(1).tolist(),
+            }
+        )
+    summary = prose_summary(name, routed, d, iso_states)
+    if abs(float(summary[BASE]) - report["base_nll"]) > 1e-5:
+        raise ValueError("Calibration NLL mismatch")
+    for row in new_rows:
+        ratio = math.exp(float(summary[row["id"]] - summary[BASE]))
+        row.update(anchor_ppl_ratio=ratio, admissible=ratio <= 1.005)
+        index = next(
+            i
+            for i, other in enumerate(rows)
+            if other["method"] == MERGED and other["k"] == row["k"]
+        )
+        rows.insert(index + 1, row)
+    match = chosen[0].replace(ROUTED, ISO)
+    report.update(
+        rows=rows, selected=[*chosen, match], prose=prose_table(summary, routed)
+    )
+    save_file(
+        summary,
+        str(STATE / f"prose_{name}.safetensors"),
+        metadata={
+            "revision": PINS[name][1],
+            "panels": digest(json.dumps(prose_panels())),
+            "router": chosen[0],
+        },
+    )
+    path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    print(name, report["prose"], new_rows[3], flush=True)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--controls-only", action="store_true")
+    args = parser.parse_args()
     check_inputs()
     RESULTS.mkdir(exist_ok=True)
     y = target(
         [load(n)["task"] for n in ("coder", "math", "instruct")], [512, 64, 128, 192]
     )
     for name in RECEIVERS:
-        run(name, y)
+        if not args.controls_only:
+            run(name, y)
+        controls(name, y)

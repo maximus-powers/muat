@@ -8,10 +8,17 @@ SmolLM2-360M and Qwen2.5-0.5B on the same 192 development questions.
 ## What changed on validation
 
 On SmolLM2 the selected eight-block router answered 42 questions correctly.
-The rank-64 merged head answered 41 and the base answered 40. The one-question
-advantage over the merged head came from logic. The merged head had lower
-forward KL. Going to 16 routed blocks erased the accuracy gain. On Qwen the
-eight-block router tied both the base and the merged head at 54 correct.
+Both the rank-64 merged head and the rank-69 exact-budget GSVD head answered
+41, and the base answered 40. The one-question advantage over each fixed
+head came from logic. Both fixed heads had lower forward KL. Going to 16
+routed blocks erased the accuracy gain. On Qwen the eight-block router tied
+the base and both fixed heads at 54 correct.
+
+The selected routers fired on 31 of 32 technical passages each. On general
+prose SmolLM2 abstained throughout, while Qwen fired on 29 of 32 passages.
+On technical prose the token rates were 7.67% and 38.81% respectively.
+The corresponding perplexity ratios were 1.000246 and 0.999808. Near-unit
+perplexity can therefore coexist with frequent false positives.
 
 Width 32 with one surviving child per parent minimized validation KL among wide
 beams on each receiver. On SmolLM2 it scored 0.3069 nats versus 0.3183 for
@@ -68,12 +75,35 @@ bitwise unchanged states on these calibration passages. It does not guarantee
 preservation on unseen prose. We also sweep nine offsets for each K. Anchor
 perplexity uses the full native head on every token after each first token.
 
-The growth arms use the final tap. Each has 2 x 8 x K x d read and write
-coefficients, plus step scalars. Router statistics are extra fixed calibration
-data. The linear control evaluates the merged head in factored form,
-H (I + V U) W. A test compares it with explicit matrix merging. The shuffled
-control permutes specialist targets for write fitting and retains the shared
-read bank. The other controls use ungated tanh reads or random unit centroids.
+The growth arms use the final tap of width d. The matched-rank control uses
+16Kd read and write coefficients plus K probe steps. The routed arm also
+stores Kd centroid entries, K thresholds and 2d whitening entries. Counting
+all floating tensors gives (17K + 2)d + 2K. Integer indices and flags cost
+no floats. This measures allocated edit storage before merging. Per-token
+work differs because gating can skip blocks and a fitted step can be zero.
+
+The exact-budget control spends those floats on linear GSVD factors at the
+same final projection. Earlier layers stay fixed. Both linear controls
+evaluate H (I + V U) W in factored form. Tests compare logits with explicitly
+merging into the output matrix. The exact-budget control divides consecutive
+directions as evenly as possible across 2K independently fitted steps, using
+the same fit ridge and probe line search. At K = 8 the 69 reads and writes
+plus 16 steps cost 132,496 floats on SmolLM2 and 123,664 on Qwen. At K = 1
+the remainder after nine full directions buys one d-vector write from the
+largest absolute coordinate of the tenth GSVD read. Only its index is stored.
+Every depth is checked against the same calibration PPL cap of 1.005.
+
+The two additional panels contain 32 original English passages each. The
+technical panel has eight paragraphs apiece on mathematics, algorithms,
+databases and logic. Neither panel enters fitting or selection. For each
+passage we score the positions predicting tokens two through the end and
+count any positive gate before step scaling. A passage fires at least once
+or it contributes zero. Perplexity ratios use pooled token losses with the
+full native vocabulary. These short authored panels cannot establish
+population false-positive rates.
+
+The shuffled control permutes specialist targets for write fitting and retains
+the shared read bank. The other controls use ungated tanh reads or random unit centroids.
 
 The search bank has four taps and 32 rank-eight groups per tap. Each depth-four
 step divides 128 proposals round-robin among current parents. The root retains
@@ -87,19 +117,23 @@ active inference cost are separate quantities.
 ## Freeze and replay
 
 Among routed rows with anchor ratio at most 1.005, maximize validation accuracy,
-then minimize KL and K. Pair with the same-rank merged control. For beams wider
+then minimize KL and K. Pair with both fixed heads at that K. For beams wider
 than one, minimize admissible validation KL, then prefer higher accuracy,
 smaller width and smaller keep. The two directional SmolLM2 contrasts use
 10,000 domain-stratified paired draws and one-sided alpha 0.0125 each.
 The primary beam measure is KL reduction. Its accuracy difference, the
-deeper greedy control and the Qwen results are descriptive.
+deeper greedy control and the Qwen results are descriptive. The matched
+GSVD comparison is a descriptive falsification check added after seeing
+development results. It leaves the two original tests and selection intact.
 
 Run from this directory in the editable workspace with PyTorch, Transformers,
 safetensors and the three distributions installed. Use Python 3.12 and set
 OMP_NUM_THREADS, MKL_NUM_THREADS and VECLIB_MAXIMUM_THREADS to 4. Collection
 uses mps:0 under the shared lock, checks free space and evicts each checkpoint.
 Only compact summaries and fitted factors persist locally. To reproduce in
-a fresh development workspace, run these commands in order.
+a fresh development workspace, run these commands in order. With the
+original development rows and factors already present, use
+`python3 develop.py --controls-only` in place of collection and development.
 
 ```sh
 python3 collect.py
@@ -108,7 +142,7 @@ python3 reporting.py
 python3 seal.py
 python3 score_frozen.py
 shasum -a 256 -c SHA256SUMS
-(cd stage2_scorer && shasum -a 256 -c SHA256SUMS_STAGE2)
+shasum -a 256 -c stage2_scorer/SHA256SUMS_STAGE2
 ```
 
 Use only the last three checks to verify an existing freeze. The Python

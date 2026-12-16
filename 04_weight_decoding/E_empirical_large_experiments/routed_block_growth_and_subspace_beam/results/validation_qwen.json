@@ -48,7 +48,8 @@
       "rank": 8,
       "projection_count": 1,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 17026
     },
     {
       "id": "appended_ungated_residual_blocks_1_1_1",
@@ -74,7 +75,8 @@
       "rank": 8,
       "projection_count": 1,
       "anchor_ppl_ratio": 0.9994498505434847,
-      "admissible": true
+      "admissible": true,
+      "floats": 14337
     },
     {
       "id": "fixed_backbone_merged_low_rank_1_1_1",
@@ -100,6 +102,31 @@
       "rank": 8,
       "projection_count": 1,
       "anchor_ppl_ratio": 0.9996451730655175,
+      "admissible": true,
+      "floats": 14337
+    },
+    {
+      "id": "iso_param_fixed_backbone_gsvd_1_1_1",
+      "method": "iso_param_fixed_backbone_gsvd",
+      "k": 1,
+      "width": 1,
+      "keep": 1,
+      "rank": 10,
+      "floats": 17026,
+      "projection_count": 2,
+      "alpha": [
+        1.0,
+        0.8968653897225348
+      ],
+      "kl": 0.42910419336935995,
+      "accuracy": 0.2604166666666667,
+      "by_domain": [
+        0.2916666666666667,
+        0.3333333333333333,
+        0.2916666666666667,
+        0.125
+      ],
+      "anchor_ppl_ratio": 1.00196966474326,
       "admissible": true
     },
     {
@@ -126,7 +153,8 @@
       "rank": 8,
       "projection_count": 1,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 17026
     },
     {
       "id": "random_router_centroids_1_1_1",
@@ -152,7 +180,8 @@
       "rank": 8,
       "projection_count": 1,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 17026
     },
     {
       "id": "appended_routed_circuit_blocks_2_1_1",
@@ -180,7 +209,8 @@
       "rank": 16,
       "projection_count": 2,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 32260
     },
     {
       "id": "appended_ungated_residual_blocks_2_1_1",
@@ -208,7 +238,8 @@
       "rank": 16,
       "projection_count": 2,
       "anchor_ppl_ratio": 0.9983493947424725,
-      "admissible": true
+      "admissible": true,
+      "floats": 28674
     },
     {
       "id": "fixed_backbone_merged_low_rank_2_1_1",
@@ -236,6 +267,33 @@
       "rank": 16,
       "projection_count": 2,
       "anchor_ppl_ratio": 0.9987216226716205,
+      "admissible": true,
+      "floats": 28674
+    },
+    {
+      "id": "iso_param_fixed_backbone_gsvd_2_1_1",
+      "method": "iso_param_fixed_backbone_gsvd",
+      "k": 2,
+      "width": 1,
+      "keep": 1,
+      "rank": 18,
+      "floats": 32260,
+      "projection_count": 4,
+      "alpha": [
+        1.0,
+        0.9287630073703664,
+        0.9780243672175183,
+        1.0
+      ],
+      "kl": 0.4184037187636182,
+      "accuracy": 0.2708333333333333,
+      "by_domain": [
+        0.3125,
+        0.3541666666666667,
+        0.2916666666666667,
+        0.125
+      ],
+      "anchor_ppl_ratio": 0.9985843147048851,
       "admissible": true
     },
     {
@@ -264,7 +322,8 @@
       "rank": 16,
       "projection_count": 2,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 32260
     },
     {
       "id": "random_router_centroids_2_1_1",
@@ -292,7 +351,8 @@
       "rank": 16,
       "projection_count": 2,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 32260
     },
     {
       "id": "appended_routed_circuit_blocks_4_1_1",
@@ -324,7 +384,8 @@
       "rank": 32,
       "projection_count": 4,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "appended_ungated_residual_blocks_4_1_1",
@@ -356,7 +417,8 @@
       "rank": 32,
       "projection_count": 4,
       "anchor_ppl_ratio": 0.9971343130873784,
-      "admissible": true
+      "admissible": true,
+      "floats": 57348
     },
     {
       "id": "fixed_backbone_merged_low_rank_4_1_1",
@@ -388,6 +450,37 @@
       "rank": 32,
       "projection_count": 4,
       "anchor_ppl_ratio": 0.9977772339396431,
+      "admissible": true,
+      "floats": 57348
+    },
+    {
+      "id": "iso_param_fixed_backbone_gsvd_4_1_1",
+      "method": "iso_param_fixed_backbone_gsvd",
+      "k": 4,
+      "width": 1,
+      "keep": 1,
+      "rank": 35,
+      "floats": 62728,
+      "projection_count": 8,
+      "alpha": [
+        1.0,
+        0.9287630073703664,
+        0.9876158867480743,
+        1.0,
+        0.8242938671366334,
+        1.0,
+        0.9271838140343412,
+        1.0
+      ],
+      "kl": 0.3969725863671008,
+      "accuracy": 0.2864583333333333,
+      "by_domain": [
+        0.3333333333333333,
+        0.3958333333333333,
+        0.2916666666666667,
+        0.125
+      ],
+      "anchor_ppl_ratio": 0.9976291707648325,
       "admissible": true
     },
     {
@@ -420,7 +513,8 @@
       "rank": 32,
       "projection_count": 4,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "random_router_centroids_4_1_1",
@@ -452,7 +546,8 @@
       "rank": 32,
       "projection_count": 4,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "appended_routed_circuit_blocks_8_1_1",
@@ -492,7 +587,8 @@
       "rank": 64,
       "projection_count": 8,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 123664
     },
     {
       "id": "appended_ungated_residual_blocks_8_1_1",
@@ -532,7 +628,8 @@
       "rank": 64,
       "projection_count": 8,
       "anchor_ppl_ratio": 0.9961780226560902,
-      "admissible": true
+      "admissible": true,
+      "floats": 114696
     },
     {
       "id": "fixed_backbone_merged_low_rank_8_1_1",
@@ -572,6 +669,45 @@
       "rank": 64,
       "projection_count": 8,
       "anchor_ppl_ratio": 0.9967477945588322,
+      "admissible": true,
+      "floats": 114696
+    },
+    {
+      "id": "iso_param_fixed_backbone_gsvd_8_1_1",
+      "method": "iso_param_fixed_backbone_gsvd",
+      "k": 8,
+      "width": 1,
+      "keep": 1,
+      "rank": 69,
+      "floats": 123664,
+      "projection_count": 16,
+      "alpha": [
+        1.0,
+        0.9287630073703664,
+        0.9876158867480743,
+        0.982066240803593,
+        0.8802152305075215,
+        1.0,
+        0.9763494535524821,
+        0.9078104951847326,
+        0.8942127272830316,
+        0.8662965467824688,
+        0.8535374312484354,
+        0.9706562230609557,
+        0.8613988653692456,
+        0.9050442042671744,
+        0.8608274043248214,
+        0.7614640024686594
+      ],
+      "kl": 0.4008090212057498,
+      "accuracy": 0.28125,
+      "by_domain": [
+        0.3125,
+        0.3958333333333333,
+        0.2916666666666667,
+        0.125
+      ],
+      "anchor_ppl_ratio": 0.996729396545954,
       "admissible": true
     },
     {
@@ -612,7 +748,8 @@
       "rank": 64,
       "projection_count": 8,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 123664
     },
     {
       "id": "random_router_centroids_8_1_1",
@@ -652,7 +789,8 @@
       "rank": 64,
       "projection_count": 8,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 123664
     },
     {
       "id": "appended_routed_circuit_blocks_16_1_1",
@@ -708,7 +846,8 @@
       "rank": 128,
       "projection_count": 16,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 245536
     },
     {
       "id": "appended_ungated_residual_blocks_16_1_1",
@@ -764,7 +903,8 @@
       "rank": 128,
       "projection_count": 16,
       "anchor_ppl_ratio": 0.9934404760919264,
-      "admissible": true
+      "admissible": true,
+      "floats": 229392
     },
     {
       "id": "fixed_backbone_merged_low_rank_16_1_1",
@@ -820,6 +960,61 @@
       "rank": 128,
       "projection_count": 16,
       "anchor_ppl_ratio": 0.9935300468491964,
+      "admissible": true,
+      "floats": 229392
+    },
+    {
+      "id": "iso_param_fixed_backbone_gsvd_16_1_1",
+      "method": "iso_param_fixed_backbone_gsvd",
+      "k": 16,
+      "width": 1,
+      "keep": 1,
+      "rank": 137,
+      "floats": 245536,
+      "projection_count": 32,
+      "alpha": [
+        1.0,
+        0.9287630073703664,
+        0.9876158867480743,
+        0.982066240803593,
+        0.8802152305075215,
+        1.0,
+        0.9968226369684624,
+        0.8986766728400364,
+        0.8585874967045384,
+        0.8518134270678166,
+        0.9733882768033435,
+        0.8637698414274093,
+        0.9047473208330706,
+        0.8611001226911896,
+        0.7622953204515652,
+        1.0,
+        0.9756826365831182,
+        0.7639140938746829,
+        0.6532739817318398,
+        0.7267417752727372,
+        0.7641443818784945,
+        0.5992590586147055,
+        0.8444614984577691,
+        0.7308937650372275,
+        0.7405985187073623,
+        0.4509105787705228,
+        0.4339060289881429,
+        0.6283480538450544,
+        0.8524209793848018,
+        0.7056834836920861,
+        0.35441901465989095,
+        0.7219297610580864
+      ],
+      "kl": 0.40690345848196624,
+      "accuracy": 0.265625,
+      "by_domain": [
+        0.25,
+        0.3958333333333333,
+        0.2916666666666667,
+        0.125
+      ],
+      "anchor_ppl_ratio": 0.9930149012343978,
       "admissible": true
     },
     {
@@ -876,7 +1071,8 @@
       "rank": 128,
       "projection_count": 16,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 245536
     },
     {
       "id": "random_router_centroids_16_1_1",
@@ -932,7 +1128,8 @@
       "rank": 128,
       "projection_count": 16,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 245536
     },
     {
       "id": "greedy_B1_4_1_1",
@@ -964,7 +1161,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "iso_flop_deeper_greedy_B1_16_1_1",
@@ -1020,7 +1218,8 @@
       "rank": 128,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 245536
     },
     {
       "id": "beam_4_4_1",
@@ -1052,7 +1251,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_4_2",
@@ -1084,7 +1284,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_4_4",
@@ -1116,7 +1317,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_8_1",
@@ -1148,7 +1350,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_8_2",
@@ -1180,7 +1383,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_8_4",
@@ -1212,7 +1416,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_16_1",
@@ -1244,7 +1449,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_16_2",
@@ -1276,7 +1482,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_16_4",
@@ -1308,7 +1515,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_32_1",
@@ -1340,7 +1548,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_32_2",
@@ -1372,7 +1581,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     },
     {
       "id": "beam_4_32_4",
@@ -1404,7 +1614,8 @@
       "rank": 32,
       "projection_count": 512,
       "anchor_ppl_ratio": 1.0,
-      "admissible": true
+      "admissible": true,
+      "floats": 62728
     }
   ],
   "boundary": [
@@ -1729,6 +1940,42 @@
     "fixed_backbone_merged_low_rank_8_1_1",
     "beam_4_32_1",
     "greedy_B1_4_1_1",
-    "iso_flop_deeper_greedy_B1_16_1_1"
-  ]
+    "iso_flop_deeper_greedy_B1_16_1_1",
+    "iso_param_fixed_backbone_gsvd_8_1_1"
+  ],
+  "prose": {
+    "calibration_anchors": {
+      "tokens": 744,
+      "passages": 64,
+      "firing_tokens": 0,
+      "firing_passages": 0,
+      "token_rate": 0.0,
+      "passage_rate": 0.0,
+      "base_nll": 5.581660855200983,
+      "edited_nll": 5.581660855200983,
+      "ppl_ratio": 1.0
+    },
+    "unseen_general_prose": {
+      "tokens": 660,
+      "passages": 32,
+      "firing_tokens": 39,
+      "firing_passages": 29,
+      "token_rate": 0.05909090909090909,
+      "passage_rate": 0.90625,
+      "base_nll": 4.311552140207001,
+      "edited_nll": 4.311547909360943,
+      "ppl_ratio": 0.9999957691628917
+    },
+    "near_domain_prose": {
+      "tokens": 791,
+      "passages": 32,
+      "firing_tokens": 307,
+      "firing_passages": 31,
+      "token_rate": 0.38811630847029077,
+      "passage_rate": 0.96875,
+      "base_nll": 3.385625364204725,
+      "edited_nll": 3.385433597299453,
+      "ppl_ratio": 0.9998082514808254
+    }
+  }
 }

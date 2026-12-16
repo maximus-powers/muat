@@ -14,3 +14,12 @@ A positive 1.25th percentile lower bound supports the respective directional
 contrast. The anchor criterion applies to the routed intervention. Accuracy
 for the beam, deeper greedy results and the second receiver are descriptive.
 The local report includes paired observations. It is never committed automatically.
+
+For each receiver the report includes the same-K exact-budget GSVD head,
+the rank and float counts, and a descriptive paired routed-minus-GSVD
+accuracy contrast. The difference survives matching only if both calibration
+ratios are at most 1.005 and the paired lower bound is positive. This check
+does not alter the two primary decisions. The prose table replays gate counts
+from frozen development states and uses the bound native-head losses for
+the PPL ratios. It has no role in selection. Preflight requires 28.5 GiB
+free to allow for the largest pinned checkpoint and a 25 GiB reserve.

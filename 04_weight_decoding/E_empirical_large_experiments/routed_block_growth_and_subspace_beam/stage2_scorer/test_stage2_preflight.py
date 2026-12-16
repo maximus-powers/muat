@@ -45,3 +45,31 @@ def test_stratification() -> None:
     assert scorer.paired(v) == {"estimate": 1.5, "lower": 1.5}
     with pytest.raises(ValueError):
         scorer.paired(v[:100])
+
+
+def test_matched_contrast_requires_both_caps() -> None:
+    win = torch.ones(256, dtype=torch.double)
+    tie = torch.zeros_like(win)
+    for routed, iso, ratios, expected in (
+        (win, tie, (1.005, 1.005), True),
+        (win, tie, (1.006, 1.0), False),
+        (win, tie, (1.0, 1.006), False),
+        (tie, tie, (1.0, 1.0), False),
+    ):
+        result = scorer.matched_contrast(routed, iso, *ratios)
+        assert result["survives_matching"] is expected
+
+
+def test_disk_reserve_checked_before_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    binding = tmp_path / "binding"
+    binding.write_text("fixture")
+    claim = tmp_path / "claim"
+    monkeypatch.setattr(scorer, "BINDING", binding)
+    monkeypatch.setattr(scorer, "CLAIM", claim)
+    monkeypatch.setattr(scorer, "verify", dict)
+    monkeypatch.setattr(scorer, "disk", lambda: 27.0)
+    with pytest.raises(OSError, match="reserve"):
+        scorer.evaluate(seal.sha(binding))
+    assert not claim.exists()

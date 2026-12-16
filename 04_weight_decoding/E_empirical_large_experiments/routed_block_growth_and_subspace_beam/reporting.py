@@ -7,7 +7,7 @@ import math
 import torch
 from safetensors.torch import load_file
 
-from circuits import BASE, MERGED, PLAIN, RANK, Router, gates, replay
+from circuits import BASE, ISO, MERGED, PLAIN, RANK, Router, float_count, gates, replay
 from collect import RECEIVERS
 from develop import RESULTS
 from evaluate import load, metrics, target
@@ -27,8 +27,8 @@ def table(name: str, y: torch.Tensor) -> list[str]:
         "",
         f"Anchor tokens {data['anchor_tokens']}. Base perplexity {math.exp(data['base_nll']):.4f}. Tap layers {data['layers']}.",
         "",
-        "|Arm|K|B|Keep|Correct / 192|Python|SQL|Math|Logic|Forward KL|Anchor ratio|Mean active|",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "|Arm|K|B|Keep|Rank|Floats|Correct / 192|Python|SQL|Math|Logic|Forward KL|Anchor ratio|Mean active|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in data["rows"]:
         key = row["id"]
@@ -37,10 +37,16 @@ def table(name: str, y: torch.Tensor) -> list[str]:
         edited = h[-1]
         if key != BASE:
             f = load_file(str(STATE / name / (key + ".safetensors")))
-            if f["reads"].shape != (k, h.shape[-1], RANK) or (f["alpha"] < 0).any():
+            if (
+                row["floats"] != float_count(f)
+                or (row["method"] != ISO and f["reads"].shape != (k, h.shape[-1], RANK))
+                or (f["alpha"] < 0).any()
+            ):
                 raise ValueError(key)
             edited = replay(h, f)
-            if row["method"] not in (PLAIN, MERGED):
+            if row["method"] == ISO:
+                active = float(len(f["alpha"]))
+            if row["method"] not in (PLAIN, MERGED, ISO):
                 if (
                     not torch.equal(replay(a, f), a[-1].double())
                     or row["anchor_ppl_ratio"] != 1
@@ -63,7 +69,21 @@ def table(name: str, y: torch.Tensor) -> list[str]:
             arm = f"**{arm}**"
         domain = "|".join(str(int(v)) for v in acc.view(4, -1).sum(1))
         lines.append(
-            f"|{arm}|{k}|{row.get('width', '')}|{row.get('keep', '')}|{int(acc.sum())}|{domain}|{row['kl']:.6f}|{row['anchor_ppl_ratio']:.6f}|{active:.3f}|"
+            f"|{arm}|{k}|{row.get('width', '')}|{row.get('keep', '')}|{row.get('rank', 0)}|{row.get('floats', 0)}|{int(acc.sum())}|{domain}|{row['kl']:.6f}|{row['anchor_ppl_ratio']:.6f}|{active:.3f}|"
+        )
+    lines += [
+        "",
+        "### Selected router on prose",
+        "",
+        f"Router {data['selected'][0]}. A passage fires if any scored token has a positive gate before step scaling.",
+        "",
+        "|Panel|Firing tokens|Token rate|Firing passages|Passage rate|Edited / base PPL|",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for panel, stats in data["prose"].items():
+        lines.append(
+            f"|{panel}|{stats['firing_tokens']}/{stats['tokens']}|{stats['token_rate']:.5%}|"
+            f"{stats['firing_passages']}/{stats['passages']}|{stats['passage_rate']:.5%}|{stats['ppl_ratio']:.10f}|"
         )
     lines += [
         "",
@@ -86,7 +106,7 @@ def render() -> str:
     lines = [
         "# Development validation",
         "",
-        "Bold rows are frozen for later comparison. Domain counts are out of 48. Lower forward KL (nats) is better. Mean active counts nonzero router assignments per validation item before step scaling. The baseline has no edits. Width and keep are inert for the growth controls.",
+        "Bold rows are frozen for later comparison. Domain counts are out of 48. Lower forward KL (nats) is better. Rank counts allocated directions. Floats include router statistics. Mean active counts nonzero router assignments before step scaling or all groups for ungated edits. The baseline has no edits. Width and keep are inert for the growth controls.",
         "",
     ]
     for name in RECEIVERS:
