@@ -1,10 +1,12 @@
 """Local tokenizers and CPU-only probes for the amended extraction."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 import pytest
 import torch
+
 from behavioral_fingerprinting import multichannel_probes as probes
 
 
@@ -13,17 +15,23 @@ class Characters:
     unk_token_id = None
     alphabet = frozenset(map(chr, range(128)))
 
-    def encode(self, text, *, add_special_tokens):
+    def encode(self, text: str, *, add_special_tokens: bool) -> list[int]:
         assert not add_special_tokens
         return [ord(c) for c in text if c in self.alphabet]
 
-    def decode(self, ids, *, skip_special_tokens, clean_up_tokenization_spaces):
+    def decode(
+        self,
+        ids: list[int],
+        *,
+        skip_special_tokens: bool,
+        clean_up_tokenization_spaces: bool,
+    ) -> str:
         assert not skip_special_tokens and not clean_up_tokenization_spaces
         return "".join(map(chr, ids))
 
 
-def test_restricted_alphabet_and_exact_substitution():
-    tok = Characters()
+def test_restricted_alphabet_and_exact_substitution() -> None:
+    tok: Any = Characters()
     tok.alphabet = set("ACDEFGHIKLMNPQRSTVWY")
     meta = probes.preflight(tok, SimpleNamespace(), 128, 128).metadata
     assert meta["prefix_mode"] == "fallback_space_A" and meta["prefix_ids"] == [65]
@@ -40,8 +48,8 @@ def test_restricted_alphabet_and_exact_substitution():
     assert set(meta["reasons"]["target"]) == {"roundtrip_utf8_mismatch"}
 
 
-def test_digits_position_and_unk():
-    tok = Characters()
+def test_digits_position_and_unk() -> None:
+    tok: Any = Characters()
     tok.encode = lambda text, **kwargs: [] if text.isdigit() else list(text.encode())
     meta = probes.preflight(tok, None, 128, 128).metadata
     assert not any(meta["replay_valid"]) and all(meta["greedy_valid"])
@@ -64,8 +72,8 @@ def test_digits_position_and_unk():
 
 
 @pytest.mark.parametrize("kind", ["metaspace", "bytelevel", "wordpiece"])
-def test_fast_tokenizer_roundtrip(kind):
-    from tokenizers import Tokenizer, decoders, models, pre_tokenizers
+def test_fast_tokenizer_roundtrip(kind: str) -> None:
+    from tokenizers import Tokenizer, decoders, models, pre_tokenizers  # type: ignore[import-untyped]
     from transformers import PreTrainedTokenizerFast
 
     backend = Tokenizer(models.WordPiece(unk_token="[UNK]"))
@@ -78,13 +86,14 @@ def test_fast_tokenizer_roundtrip(kind):
     else:
         backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
         backend.decoder = decoders.WordPiece(cleanup=False)
-    from tokenizers.trainers import WordPieceTrainer
+    from tokenizers.trainers import WordPieceTrainer  # type: ignore[import-untyped]
 
     text = "Hello world"
     backend.train_from_iterator(
         [text] * 3, WordPieceTrainer(special_tokens=["[UNK]"], show_progress=False)
     )
-    tok = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]")
+    factory: Any = PreTrainedTokenizerFast
+    tok = factory(tokenizer_object=backend, unk_token="[UNK]")
     ids = tok.encode(text, add_special_tokens=False)
     assert (
         tok.decode(
@@ -100,13 +109,13 @@ class Padded:
     config = SimpleNamespace(model_type="fixture", hidden_size=2)
     bad = False
 
-    def get_input_embeddings(self):
+    def get_input_embeddings(self) -> SimpleNamespace:
         return SimpleNamespace(num_embeddings=128)
 
-    def get_output_embeddings(self):
+    def get_output_embeddings(self) -> SimpleNamespace:
         return SimpleNamespace(out_features=129)
 
-    def __call__(self, input_ids, **kwargs):
+    def __call__(self, input_ids: torch.Tensor, **kwargs: Any) -> SimpleNamespace:
         assert input_ids.max() < 128
         logits = torch.zeros((*input_ids.shape, 129), device="cpu")
         logits[..., 128] = float("nan") if self.bad else 1
@@ -114,9 +123,9 @@ class Padded:
         return SimpleNamespace(logits=logits, hidden_states=[states] * 5)
 
 
-def test_padded_argmax_never_changes_targets():
+def test_padded_argmax_never_changes_targets() -> None:
     model = Padded()
-    meta = {}
+    meta: dict[str, Any] = {}
     data = probes.extract(model, Characters(), metadata=meta)
     assert not data["greedy_valid"].any() and not data["greedy"].any()
     assert set(meta["reasons"]["greedy"]) == {"padded_lm_head_argmax_oob"}

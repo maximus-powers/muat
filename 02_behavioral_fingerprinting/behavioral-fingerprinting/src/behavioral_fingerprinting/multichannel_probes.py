@@ -47,7 +47,9 @@ def replay_bank() -> list[str]:
     ]
 
 
-def relational(states: Sequence[NDArray], hidden_size: int) -> dict[str, NDArray]:
+def relational(
+    states: Sequence[NDArray[Any]], hidden_size: int
+) -> dict[str, NDArray[Any]]:
     """Compute geometry across texts and drift in the shared residual frame.
 
     Subtract the mean vector across texts before row normalization. Subtracting
@@ -117,7 +119,7 @@ def prefix(tokenizer: Any, bound: int, legacy: bool) -> tuple[str, list[int]]:
 class Plan:
     texts: dict[str, list[str]]
     tokens: dict[str, list[list[int]]]
-    metadata: dict
+    metadata: dict[str, Any]
 
 
 def preflight(
@@ -151,8 +153,11 @@ def preflight(
     bound = min(input_rows, output_rows)
     mode, context = prefix(tokenizer, bound, legacy)
     limit = max_positions(config)
-    reasons, retention, fractions, tokens = {}, {}, {}, {}
-    meta = {
+    reasons: dict[str, list[str | None]] = {}
+    retention: dict[str, list[float]] = {}
+    fractions: dict[str, list[float]] = {}
+    tokens: dict[str, list[list[int]]] = {}
+    meta: dict[str, Any] = {
         "prefix_mode": mode,
         "prefix_ids": context,
         "vocab_bound": bound,
@@ -234,7 +239,7 @@ def _statistics(logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
 @torch.inference_mode()
 def open_text(
     model: Any, tokenizer: Any, text: str, capture: bool = False
-) -> tuple[NDArray, dict]:
+) -> tuple[NDArray[Any], dict[str, Any]]:
     bound = min(
         model.get_input_embeddings().num_embeddings,
         model.get_output_embeddings().out_features,
@@ -244,7 +249,9 @@ def open_text(
     return _summary(model, text, context, tokens, capture)
 
 
-def _summary(model, text, context, tokens, capture):
+def _summary(
+    model: Any, text: str, context: list[int], tokens: list[int], capture: bool
+) -> tuple[NDArray[Any], dict[str, Any]]:
     ids = torch.tensor([context + tokens], device=model.device)
     output = model(
         input_ids=ids, output_hidden_states=capture, use_cache=False, return_dict=True
@@ -277,7 +284,7 @@ def _summary(model, text, context, tokens, capture):
 @torch.inference_mode()
 def trajectory(
     model: Any, root: list[int], forced: list[int] | None = None
-) -> tuple[NDArray, NDArray]:
+) -> tuple[NDArray[Any], NDArray[Any]]:
     """Return entropy, top logit gap and conditional log probability at each step."""
     if not root or (forced is not None and len(forced) != STEPS):
         raise ValueError("Expected a nonempty root and sixteen continuation tokens")
@@ -311,8 +318,8 @@ def extract(
     tokenizer: Any,
     probes: Sequence[Text] | None = None,
     *,
-    metadata: dict | None = None,
-) -> dict[str, NDArray]:
+    metadata: dict[str, Any] | None = None,
+) -> dict[str, NDArray[Any]]:
     if model.training:
         raise ValueError("Use evaluation mode")
     plan = preflight(
@@ -329,7 +336,7 @@ def extract(
     }
     pools = []
 
-    def summaries(name):
+    def summaries(name: str) -> NDArray[Any]:
         values = np.zeros((len(plan.texts[name]), 3), dtype=np.float32)
         for i, text in enumerate(plan.texts[name]):
             if not data[name + "_valid"][i]:

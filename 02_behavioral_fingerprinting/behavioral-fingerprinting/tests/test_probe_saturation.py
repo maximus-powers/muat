@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from behavioral_fingerprinting.probe_saturation import (
     contrasts,
     grouped_r2,
@@ -10,7 +11,7 @@ from behavioral_fingerprinting.probe_saturation import (
 )
 
 
-def test_contrast_sign_and_spectral_floor():
+def test_contrast_sign_and_spectral_floor() -> None:
     np.testing.assert_array_equal(
         contrasts(np.array([[3.0, 1.0, 4.0, 2.0]])), [[2.0, -1.0, 1.0]]
     )
@@ -25,7 +26,7 @@ def test_contrast_sign_and_spectral_floor():
     assert s["bounds"]["numerical"]["widths"]["1"]["relative"] == pytest.approx(1.0)
 
 
-def test_priority_and_geometric_mean():
+def test_priority_and_geometric_mean() -> None:
     grid = np.log(np.array([20.0, 40.0, 42.0]))[None, None, None, :] * np.ones(
         (5, 5, 3, 3)
     )
@@ -37,7 +38,7 @@ def test_priority_and_geometric_mean():
     assert verdict(False, 0.9, 0.9, 0.9, 0.1, 0.1, 0.9) == "inconclusive_coverage"
 
 
-def test_grouped_ridge_draws_match_separate_fits_and_keep_lineages():
+def test_grouped_ridge_draws_match_separate_fits_and_keep_lineages() -> None:
     rng = np.random.default_rng(31)
     x = rng.normal(size=(18, 4))
     y = x[:, :2]

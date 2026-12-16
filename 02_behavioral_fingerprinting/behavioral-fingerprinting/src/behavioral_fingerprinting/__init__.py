@@ -1,6 +1,6 @@
 """Behavioral fingerprints from trained model responses."""
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from .dual_channel_tokens import (
     DualChannelAnchorExtractor,
@@ -8,6 +8,7 @@ from .dual_channel_tokens import (
     compute_double_centered_cka_kernel,
     masked_non_silence_pool,
 )
+from .prefix_tree_probes import ProbePyramidSpec, TreeScores, score_tree
 from .probing_strategies import (
     freeze_training_panels,
     max_concept_to_panel_distance,
@@ -16,6 +17,7 @@ from .probing_strategies import (
     select_stratified_anchors,
 )
 from .rosetta_probes import BANK_VERSION, SEED, RosettaProbeBank, nats_per_byte
+from .streaming_accumulator import StreamingProbeAccumulator
 
 if TYPE_CHECKING:
     from .yoneda_encoder import (
@@ -29,7 +31,10 @@ __all__ = [
     "BANK_VERSION",
     "SEED",
     "DualChannelAnchorExtractor",
+    "ProbePyramidSpec",
     "RosettaProbeBank",
+    "StreamingProbeAccumulator",
+    "TreeScores",
     "YonedaEncoder",
     "compute_absolute_health_features",
     "compute_double_centered_cka_kernel",
@@ -40,13 +45,14 @@ __all__ = [
     "max_concept_to_panel_distance",
     "nats_per_byte",
     "save_yoneda_trunk",
+    "score_tree",
     "select_d_optimal_leverage_anchors",
     "select_random_anchors",
     "select_stratified_anchors",
 ]
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     if name in __all__:
         from . import yoneda_encoder
 

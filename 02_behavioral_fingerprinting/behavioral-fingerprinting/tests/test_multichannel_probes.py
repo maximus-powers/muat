@@ -2,6 +2,7 @@
 
 import io
 from dataclasses import replace
+from typing import Any
 
 import numpy as np
 import pytest
@@ -9,13 +10,15 @@ import torch
 
 
 @pytest.fixture(scope="module")
-def tiny():
+def tiny() -> Any:
     from transformers import GPT2Config, GPT2LMHeadModel
 
     torch.set_num_threads(4)
     torch.manual_seed(9)
-    model = GPT2LMHeadModel(
-        GPT2Config(
+    factory: Any = GPT2LMHeadModel
+    config: Any = GPT2Config
+    model = factory(
+        config(
             n_layer=4,
             n_head=2,
             n_embd=16,
@@ -29,17 +32,17 @@ def tiny():
 
 
 class Characters:
-    def decode(self, ids, **kwargs):
+    def decode(self, ids: list[int], **kwargs: Any) -> str:
         return bytes(ids).decode("ascii")
 
     bos_token_id = 1
     unk_token_id = None
 
-    def encode(self, text, add_special_tokens=False):
+    def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
         return list(text.encode("ascii"))
 
 
-def test_texts_and_shared_symbols():
+def test_texts_and_shared_symbols() -> None:
     from behavioral_fingerprinting.multichannel_probes import bank, replay_bank
 
     probes = bank()
@@ -52,7 +55,7 @@ def test_texts_and_shared_symbols():
     assert all(len(row) == 16 for row in replay_bank())
 
 
-def test_orthogonal_invariance_and_missing_frame():
+def test_orthogonal_invariance_and_missing_frame() -> None:
     from behavioral_fingerprinting.multichannel_probes import relational
 
     rng = np.random.default_rng(3)
@@ -79,7 +82,7 @@ def test_orthogonal_invariance_and_missing_frame():
     assert np.all((base["rank"] > 1) & (base["rank"] <= 13))
 
 
-def test_open_loss_and_activation_pooling(tiny):
+def test_open_loss_and_activation_pooling(tiny: Any) -> None:
     from behavioral_fingerprinting.multichannel_probes import open_text
 
     text = "short text"
@@ -92,9 +95,8 @@ def test_open_loss_and_activation_pooling(tiny):
         text
     )
     assert statistics[0] == pytest.approx(oracle.item())
-    assert statistics[1] == pytest.approx(
-        torch.distributions.Categorical(logits=logits).entropy().mean().item()
-    )
+    distribution: Any = torch.distributions.Categorical(logits=logits)
+    assert statistics[1] == pytest.approx(distribution.entropy().mean().item())
     top = logits.topk(2).values
     assert statistics[2] == pytest.approx((top[:, 0] - top[:, 1]).mean().item())
     for i, h in enumerate(output.hidden_states[1:]):
@@ -104,7 +106,7 @@ def test_open_loss_and_activation_pooling(tiny):
         )
 
 
-def test_greedy_and_forced_conditional_logprob(tiny):
+def test_greedy_and_forced_conditional_logprob(tiny: Any) -> None:
     from behavioral_fingerprinting.multichannel_probes import trajectory
 
     root = [1, 5, 8]
@@ -123,7 +125,7 @@ def test_greedy_and_forced_conditional_logprob(tiny):
         trajectory(tiny, root, forced[:-1])
 
 
-def test_targets_never_feed_observations_or_trajectories(tiny):
+def test_targets_never_feed_observations_or_trajectories(tiny: Any) -> None:
     from behavioral_fingerprinting.multichannel_probes import bank, extract
 
     rows = bank()
@@ -144,11 +146,12 @@ def test_targets_never_feed_observations_or_trajectories(tiny):
         np.testing.assert_array_equal(base[key], changed[key])
         assert np.isfinite(base[key]).all()
     archive = io.BytesIO()
-    np.savez_compressed(archive, **base)
+    arrays: dict[str, Any] = dict(base)
+    np.savez_compressed(archive, **arrays)
     assert archive.tell() <= 600_000
 
 
-def test_all_valid_numeric_parity(tiny):
+def test_all_valid_numeric_parity(tiny: Any) -> None:
     from behavioral_fingerprinting import multichannel_probes as probes
 
     tokenizer = Characters()

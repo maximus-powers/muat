@@ -15,12 +15,18 @@ try:
     import torch
     from torch import nn
 except ModuleNotFoundError:
-    nn = None
+    nn = None  # type: ignore[assignment]
 
 MODES = ("dual", "relational_only", "absolute_only")
 
 
-class YonedaEncoder(nn.Module if nn else object):
+if TYPE_CHECKING:
+    ModuleBase = nn.Module
+else:
+    ModuleBase = nn.Module if nn else object
+
+
+class YonedaEncoder(ModuleBase):
     def __init__(self, mode: str = "dual"):
         super().__init__()
         if nn is None:
@@ -80,7 +86,7 @@ def fit_yoneda_trunk_train_only(
     y = anchor_ids.new_tensor([labels.index(name) for name in train_families])
     device = tokens.device
     with torch.random.fork_rng(devices=[]):
-        torch.random.default_generator.manual_seed(seed)
+        torch.default_generator.manual_seed(seed)
         model = YonedaEncoder(mode).to(device)
         predict = nn.Linear(128, 64).to(device)
         lineage = nn.Linear(128, len(labels)).to(device)

@@ -28,7 +28,7 @@ def _item(i: int) -> Probe:
             f"Runner {y} beat {z}, {z} beat {w}, and {x} beat {y}. "
             f"Which runner placed {('first', 'second', 'third', 'last')[j % 4]}?"
         )
-        answers = order[j % 4:] + order[:j % 4]
+        answers = order[j % 4 :] + order[: j % 4]
     else:
         kind = "calibration"
         known = j % 2 == 0

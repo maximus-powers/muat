@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Stream FP64 normal equations, anchor moments and randomized Nystrom spectra.
+- Share causal prefix caches across branches and schedule three probe budgets.
+
 ## 0.4.0
 
 - Added open text, relational activation and matched trajectory probes. The

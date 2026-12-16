@@ -16,7 +16,8 @@ def _center(gram: Tensor) -> Tensor:
 
 
 def _normalize(centered: Tensor) -> Tensor:
-    return centered / (centered.norm(dim=(-2, -1), keepdim=True) + 1e-8)
+    result: Tensor = centered / (centered.norm(dim=(-2, -1), keepdim=True) + 1e-8)
+    return result
 
 
 def compute_double_centered_cka_kernel(hidden: Tensor) -> Tensor:

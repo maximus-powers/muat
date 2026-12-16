@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from behavioral_fingerprinting import (
     DualChannelAnchorExtractor,
@@ -20,7 +21,7 @@ from behavioral_fingerprinting.probing_strategies import COUNTS
 
 
 class BankTests(unittest.TestCase):
-    def test_classes_and_sources(self):
+    def test_classes_and_sources(self) -> None:
         bank = RosettaProbeBank()
         self.assertEqual([a.anchor_id for a in bank.concepts], list(range(128)))
         self.assertEqual(len({a.coarse for a in bank.concepts}), 20)
@@ -34,7 +35,7 @@ class BankTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bank.image_indices(labels, groups, "test")
 
-    def test_targets_disjoint(self):
+    def test_targets_disjoint(self) -> None:
         bank = RosettaProbeBank()
         diag = bank.diagnostics
         self.assertEqual([p.anchor_id for p in diag], list(range(128, 256)))
@@ -49,12 +50,12 @@ class BankTests(unittest.TestCase):
         self.assertEqual(panel_accuracy(scores), 1)
         self.assertEqual(panel_accuracy([[0.0] * 4] * 96), 0.25)
 
-    def test_byte_normalization(self):
+    def test_byte_normalization(self) -> None:
         self.assertEqual(nats_per_byte([1, 2], "é!"), 1)
         self.assertEqual(nats_per_byte([3], "é!"), 1)
         self.assertEqual(nats_per_byte([], ""), 0)
 
-    def test_covering_radius(self):
+    def test_covering_radius(self) -> None:
         from behavioral_fingerprinting import max_concept_to_panel_distance
 
         distances = [[abs(a - b) for a in (0, 3, 7, 8)] for b in (0, 3, 7, 8)]
@@ -64,7 +65,7 @@ class BankTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             max_concept_to_panel_distance(distances, [])
 
-    def test_designs(self):
+    def test_designs(self) -> None:
         for k in COUNTS:
             order = select_stratified_anchors(k)
             self.assertEqual(len(set(order)), k)
@@ -75,13 +76,13 @@ class BankTests(unittest.TestCase):
 
 @unittest.skipUnless(importlib.util.find_spec("torch"), "Requires torch")
 class TensorTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         import torch
 
         self.torch = torch
         torch.manual_seed(12)
 
-    def test_invariance_and_health(self):
+    def test_invariance_and_health(self) -> None:
         torch = self.torch
         x = torch.randn(16, 11, dtype=torch.double)
         q, _ = torch.linalg.qr(torch.randn(11, 11, dtype=torch.double))
@@ -95,11 +96,13 @@ class TensorTests(unittest.TestCase):
         self.assertFalse(tokens[:, 55:].any())
         perm = torch.randperm(16)
         torch.testing.assert_close(
-            tokens[perm], DualChannelAnchorExtractor()(x[perm], ids[perm]),
-            atol=1e-5, rtol=1e-5,
+            tokens[perm],
+            DualChannelAnchorExtractor()(x[perm], ids[perm]),
+            atol=1e-5,
+            rtol=1e-5,
         )
 
-    def test_audio(self):
+    def test_audio(self) -> None:
         torch = self.torch
         h = torch.full((1, 1500, 4), math.nan)
         h[:, :17] = 2
@@ -109,7 +112,7 @@ class TensorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             masked_non_silence_pool(h, mask & False)
 
-    def test_train_only(self):
+    def test_train_only(self) -> None:
         from behavioral_fingerprinting import fit_yoneda_trunk_train_only
 
         torch = self.torch
@@ -123,7 +126,7 @@ class TensorTests(unittest.TestCase):
         )
         self.assertTrue(model(tokens[:2], ids[:2])[0].isfinite().all())
 
-    def test_frozen_designs(self):
+    def test_frozen_designs(self) -> None:
         from behavioral_fingerprinting import freeze_training_panels
 
         x = self.torch.randn(3, 256, 64)
@@ -132,19 +135,17 @@ class TensorTests(unittest.TestCase):
             freeze_training_panels(x, ["a", "b", "c"], "c")
         panels = freeze_training_panels(x[:2], ["a", "b"], "c")
         self.assertEqual(len(panels), 72)
-        self.assertEqual(
-            sum(p.max_concept_to_panel_distance == 0 for p in panels), 12
-        )
+        self.assertEqual(sum(p.max_concept_to_panel_distance == 0 for p in panels), 12)
         x[2] = 1000
         self.assertEqual(panels, freeze_training_panels(x[:2], ["a", "b"], "c"))
 
-    def test_determinant(self):
+    def test_determinant(self) -> None:
         torch = self.torch
         x = torch.eye(256)
         x[:8] *= 10
         chosen = select_d_optimal_leverage_anchors(x, 8)
 
-        def score(ids):
+        def score(ids: list[int]) -> Any:
             return torch.logdet(x[ids] @ x[ids].T + 0.01 * torch.eye(8))
 
         self.assertGreater(score(chosen), score(select_random_anchors(8)))
@@ -152,7 +153,7 @@ class TensorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             select_d_optimal_leverage_anchors(x, 8)
 
-    def test_exact_teacher_forcing(self):
+    def test_exact_teacher_forcing(self) -> None:
         from types import SimpleNamespace
 
         from behavioral_fingerprinting.rosetta_probes import Probe
@@ -163,13 +164,13 @@ class TensorTests(unittest.TestCase):
         class Tokens:
             bos_token_id = None
 
-            def encode(self, text, add_special_tokens):
+            def encode(self, text: str, add_special_tokens: bool) -> list[int]:
                 return [0] * len(text)
 
         class Model:
             device = "cpu"
 
-            def __call__(self, ids, **kwargs):
+            def __call__(self, ids: Any, **kwargs: Any) -> SimpleNamespace:
                 return SimpleNamespace(logits=torch.zeros(*ids.shape, 2))
 
         probe = Probe(128, "math", "ignored", ("é", "abc", "!", "éé"))
@@ -177,7 +178,7 @@ class TensorTests(unittest.TestCase):
         expected = torch.tensor([[0.5, 1, 1, 0.5]]) * math.log(2)
         torch.testing.assert_close(expected, result)
 
-    def test_set_and_checkpoint(self):
+    def test_set_and_checkpoint(self) -> None:
         from behavioral_fingerprinting import (
             YonedaEncoder,
             load_yoneda_trunk,

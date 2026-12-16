@@ -1,0 +1,21 @@
+{
+  "manifest": "a08e9cc414f9ee793aa825e899b0e63e0aed828c1436ec3933f550f6d940f82a",
+  "primary": {
+    "draws": 10000,
+    "interval": 0.95,
+    "left": "shared_utf8_lexicon_clr",
+    "max_ratio": 1.01,
+    "metric": "paired accuracy difference",
+    "rank": 8,
+    "right": "four_choice_byte_nll",
+    "seed": 571,
+    "strata": "domain"
+  },
+  "scorer": {
+    "README.md": "a499dd40909ccd07759c45a0a6eb2f97fb17637c8af6aea475e8ab1558895a32",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evaluate_heldout.py": "ee0af4aab6e866ce4e013b9a9967c30d8a29222b543d9ce48ad27a5884569225",
+    "test_stage2_preflight.py": "cab843b650da243976250a9d73291d83271f6bd113c463b4943d34cfa60ec9c0"
+  },
+  "single_use": true
+}

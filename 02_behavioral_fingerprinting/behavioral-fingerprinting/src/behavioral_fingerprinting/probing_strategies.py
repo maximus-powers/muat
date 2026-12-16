@@ -29,7 +29,7 @@ def select_stratified_anchors(K: int) -> list[int]:
     for probe in RosettaProbeBank.diagnostics:
         groups[probe.stratum].append(probe.anchor_id)
     # Alternate modalities and round-robin within each.
-    order = []
+    order: list[int] = []
     for i in range(128):
         kind = ("math", "code", "reasoning", "safety")[i % 4]
         order.extend((i, groups[kind][i // 4]))
@@ -94,7 +94,9 @@ def freeze_training_panels(
     if held_out_family in training_families:
         raise AssertionError("Selector received a held-out family")
     if not len(training_families) or train_tokens.shape != (
-        len(training_families), 256, 64
+        len(training_families),
+        256,
+        64,
     ):
         raise ValueError("Expected training models by 256 anchors by 64 channels")
     x = train_tokens.detach().cpu().double().permute(1, 0, 2).flatten(1)

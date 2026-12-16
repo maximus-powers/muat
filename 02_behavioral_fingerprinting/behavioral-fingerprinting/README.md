@@ -52,3 +52,32 @@ space. Train a trunk with `fit_yoneda_trunk_train_only`, passing disjoint
 family lists, and persist it with `save_yoneda_trunk`. Mode and bank identity
 travel with the SafeTensors checkpoint. The study protocol is under
 `../E_empirical_large_experiments/yoneda_atlas/`.
+
+## Streaming probes
+
+Use `ProbePyramidSpec().roots` to schedule 8, 128 and 2,048 roots with 32
+branches each. These budgets cover routing, specialist screening and a full
+fit. Call `score_tree` per microbatch on an evaluation-mode causal model
+whose base model returns final hidden states and whose output head maps
+those states directly to logits. Left-pad prefixes and pass the mask.
+Right-pad branches and supply lengths. The result flattens root and branch
+in that order. Discard each result after consuming it.
+
+```python
+from behavioral_fingerprinting import StreamingProbeAccumulator
+
+stats = StreamingProbeAccumulator(128, targets=4, sketch=24, seed=71)
+for inputs, targets in batches:
+    stats.update(inputs, targets)
+weights = stats.ridge(penalty=0.1)
+values, directions = stats.spectrum(rank=8)
+```
+
+Accumulation uses FP64. The ridge intercept is zero. An optional
+`update_anchor` stream supplies an uncentered second moment for the
+`anchor_weight` penalty. The one-pass Nystrom estimate factors
+`Z (Omega.T @ Z)^+ Z.T` with `Z = X.T @ X @ Omega`. It returns at most the
+numerical rank recovered by the sketch. Accuracy depends on spectrum and
+sketch width. Set `exact=False` to omit the feature Gram matrix when only
+the sketch is needed. With fixed feature and target dimensions and a fixed
+microbatch, memory is independent of the number of probes.
