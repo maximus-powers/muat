@@ -19,6 +19,7 @@ from verify_recovery import (
     freeze,
     frozen,
     replay,
+    validate_identity,
     verify,
 )
 
@@ -85,9 +86,14 @@ if modal.is_local():
 def preflight(original: str, recovery: str) -> Record:
     from importlib import import_module
 
-    from recovery_core import mounted, precheck
+    from recovery_core import live, mounted, precheck
 
+    identity = live()
+    validate_identity(identity)
     info = precheck(mounted(READ_ONLY), original, recovery)[1]
+    info["modal_version"] = modal.__version__
+    info["live_identity"] = identity
+    info["live_identity_valid"] = True
     info["gpu"] = import_module("torch").cuda.device_count()
     if info["gpu"]:
         raise RuntimeError("CPU preflight only")

@@ -32,6 +32,13 @@ Zero reserved prompts, prose strings or gold indices were logged, printed,
 serialized, written to /vol, viewed by any agent or human, or used for a
 decision. All 36 fits, frozen files and estimands remain unchanged.
 
+Attempt 2 stopped **before reservation**. Call `fc-01MA09QT55H1S5YMC4BMHVADRS`
+rejected the stream suffix on the Modal 1.7.0 input ID before writing the
+Dict, creating a recovery lock or constructing the panel. Read-only call
+`fc-01MA09S1FDGAM1PJNQHM7GKY9X` confirmed zero recovery claims, recovery
+locks, reserved prompts, held-out outputs and partial outputs. The evidence
+record includes both attempts and the binding used for Attempt 2.
+
 ## Verification
 
 Use Python 3.11 from this directory in a clean checkout. The offline checks
@@ -58,8 +65,13 @@ python run_recovery.py preflight \
   --approved-recovery-binding "$RECOVERY_SHA256"
 ```
 
-The CPU app mounts the volume read-only. It verifies both original claim
-records, rejects any existing recovery record or partial output, hashes
+The CPU app mounts the volume read-only. It checks the live task, call and
+input IDs with the same validator used before reservation and reports the
+IDs and runtime version. Input IDs may include a numeric `:timestamp-sequence`
+suffix. The full ID is retained for claim checks and replay.
+
+The app verifies both original claim records and rejects any existing
+recovery record or partial output. It hashes
 the fitted checkpoints and checks all ten offline configs, tokenizers and
 shard inventories. The reference IDs in [tokenizers.json](tokenizers.json)
 come from read-only CPU call `fc-01MA07ZY57ZVBCBZF3QRK18EFX` using the same

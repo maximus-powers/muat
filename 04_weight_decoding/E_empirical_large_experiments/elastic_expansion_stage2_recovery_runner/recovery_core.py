@@ -52,7 +52,7 @@ class Volume(Protocol):
 
 def live() -> dict[str, str]:
     return {
-        "task": os.environ["MODAL_TASK_ID"],
+        "task": os.environ.get("MODAL_TASK_ID", ""),
         "call": modal.current_function_call_id() or "",
         "input": modal.current_input_id() or "",
     }

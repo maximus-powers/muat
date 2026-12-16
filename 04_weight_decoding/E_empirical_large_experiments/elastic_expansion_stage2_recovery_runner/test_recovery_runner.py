@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, Mock
 
+import modal
 import pytest
 
 import offline
@@ -25,6 +26,8 @@ ORIGINAL = audit.ORIGINAL_SHA
 IDENTITY = {
     k: p + "-" + "A" * 26 for k, p in (("task", "ta"), ("input", "in"), ("call", "fc"))
 }
+BARE_INPUT = "in-01MA09QT5JXFZTB1NJ1AGEEGJ3"
+STREAM_INPUT = BARE_INPUT + ":1797454127572-0"
 TINY = "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T"
 
 
@@ -196,6 +199,68 @@ def test_live_identity(
     monkeypatch.setattr(core, "live", lambda: {**IDENTITY, key: value})
     with pytest.raises(ValueError):
         state.guard(claim, recovery, HUMAN)
+
+
+@pytest.mark.parametrize(
+    "value", [BARE_INPUT, STREAM_INPUT, BARE_INPUT.lower() + ":1-23"]
+)
+def test_input_id(value: str, recovery: str) -> None:
+    claim = audit.claim_record({**IDENTITY, "input": value}, recovery, HUMAN)
+    assert claim["input"] == value
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("input", BARE_INPUT[:-1]),
+        ("input", BARE_INPUT + "A"),
+        ("input", BARE_INPUT + ":1"),
+        ("input", BARE_INPUT + ":-0"),
+        ("input", BARE_INPUT + ":1-"),
+        ("input", BARE_INPUT + ":a-0"),
+        ("input", BARE_INPUT + ":1-a"),
+        ("input", BARE_INPUT + ":1-2-3"),
+        ("input", STREAM_INPUT + "\n"),
+        (
+            "input",
+            json.loads(audit.EVIDENCE.read_bytes())["attempt1"]["input"] + ":1-0",
+        ),
+        ("task", IDENTITY["task"] + ":1-0"),
+        ("call", IDENTITY["call"] + ":1-0"),
+    ],
+)
+def test_invalid_identity_before_reservation(
+    state: core.State,
+    recovery: str,
+    monkeypatch: pytest.MonkeyPatch,
+    key: str,
+    value: str,
+) -> None:
+    monkeypatch.setattr(core, "live", lambda: {**IDENTITY, key: value})
+    with pytest.raises(ValueError, match="Invalid Modal identity"):
+        state.reserve(recovery, HUMAN)
+    assert not state.ledger.contains(audit.KEY) and not state.lock.exists()
+
+
+def test_preflight_identity(monkeypatch: pytest.MonkeyPatch, recovery: str) -> None:
+    monkeypatch.setenv("MODAL_TASK_ID", IDENTITY["task"])
+    monkeypatch.setattr(modal, "current_function_call_id", lambda: IDENTITY["call"])
+    monkeypatch.setattr(modal, "current_input_id", lambda: STREAM_INPUT)
+    monkeypatch.setattr(core, "mounted", Mock())
+    monkeypatch.setattr(core, "precheck", lambda *args: ({}, {}))
+    torch = MagicMock()
+    torch.cuda.device_count.return_value = 0
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    with pytest.warns(UserWarning, match="executing locally"):
+        info = runner.preflight.local(ORIGINAL, recovery)
+    assert info["live_identity_valid"] is True
+    assert info["live_identity"] == {**IDENTITY, "input": STREAM_INPUT}
+    monkeypatch.delenv("MODAL_TASK_ID")
+    with (
+        pytest.warns(UserWarning, match="executing locally"),
+        pytest.raises(ValueError, match="Invalid Modal identity"),
+    ):
+        runner.preflight.local(ORIGINAL, recovery)
 
 
 def test_once(state: core.State, recovery: str) -> None:
@@ -412,6 +477,7 @@ def test_synthetic_export(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr(core, "live", lambda: {**IDENTITY, "input": STREAM_INPUT})
     synthetic_collection(modules, monkeypatch)
     saved = modules.panel.authorized, modules.capture.load, modules.evaluate.load
     expected = core.score(state, ORIGINAL, recovery, HUMAN)

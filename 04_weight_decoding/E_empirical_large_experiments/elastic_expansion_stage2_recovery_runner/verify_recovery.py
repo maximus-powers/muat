@@ -143,6 +143,21 @@ def authorization(value: str) -> None:
     frozen.require_authorization("human:" + value.removeprefix("human:recovery:"))
 
 
+def validate_identity(identity: dict[str, str]) -> None:
+    first = json.loads(EVIDENCE.read_bytes())["attempt1"]
+    for key, pattern in (
+        ("task", r"ta-[0-9A-Z]{26}"),
+        ("call", r"fc-[0-9A-Z]{26}"),
+        ("input", r"in-[0-9A-Za-z]{26}(?::[0-9]+-[0-9]+)?"),
+    ):
+        value = identity.get(key, "")
+        check(
+            bool(re.fullmatch(pattern, value))
+            and value.partition(":")[0].upper() != first[key].upper(),
+            "Invalid Modal identity",
+        )
+
+
 def claim_record(identity: dict[str, str], recovery: str, human: str) -> Record:
     authorization(human)
     check(
@@ -150,13 +165,7 @@ def claim_record(identity: dict[str, str], recovery: str, human: str) -> Record:
         and frozen.digest(frozen.BINDING) == ORIGINAL_SHA,
         "Binding digest changed",
     )
-    first = json.loads(EVIDENCE.read_bytes())["attempt1"]
-    for key, prefix in (("task", "ta"), ("call", "fc"), ("input", "in")):
-        check(
-            bool(re.fullmatch(prefix + r"-[0-9A-Z]{26}", identity[key]))
-            and identity[key] != first[key],
-            "Invalid Modal identity",
-        )
+    validate_identity(identity)
     return {
         "task": identity["task"],
         "call": identity["call"],
