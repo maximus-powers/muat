@@ -1,0 +1,35 @@
+{
+  "question": "Controlled follow-up on reused CIFAR-100: do disjoint unlabeled X_fit queries improve transfer over probe-starved X_fit = P?",
+  "package": "behavioral-refinement==0.1.1",
+  "revision": "dbd8fc8bdf4962d03a5e6887057f2ba44ebbcda5",
+  "dataset": "/vol/datasets/cifar100/cifar-100-python",
+  "download": false,
+  "seeds": {"split": 42655, "tasks": 13418, "stem": 115, "teacher": 321, "decoder": 642, "draws": 421, "bootstrap": 813},
+  "classes_inclusive": {"train": [0,59], "validation": [60,79], "heldout": [80,99]},
+  "tasks": {"train": 24, "validation": 8, "heldout": 8},
+  "allocation": {"specialist": 22976, "candidate": 1024, "fit": 24000, "validation": 2000, "official": 10000},
+  "duplicates": "Reserve train copies matching official or earlier train rows as inactive specialist IDs. Bind within-official repeats in a second hash spec.",
+  "screen_per_class": 30,
+  "competence_floor": 0.55,
+  "stem_epochs": 40,
+  "teacher_steps": 80,
+  "part_a": {
+    "claim_tier": "confirmatory",
+    "probes": [64,256,1024],
+    "fit": [256,4096,24000],
+    "reuse": {"probes":256,"fit":256,"alias_fit_to_probes":true},
+    "primary": "Dual at k=8, paired all-image forward KL in nats at 256 probes: disjoint 256 minus reused 256. Negative favors disjoint.",
+    "secondary": "Other grid contrasts, parallel k=8, dual prefixes 1,2,4,8 and attribution controls are descriptive.",
+    "validation_selection": "Select one disjoint cell and dual depth by lowest macro all-image KL, then smaller depth, panel, fit. Primary stays fixed.",
+    "uncertainty": "Individual paired task differences and descriptive percentile 95% interval from 10000 paired task resamples. Tasks share classes and images. One independent dataset and run. No multiplicity-adjusted secondary claims."
+  },
+  "part_b": {
+    "claim_tier": "exploratory",
+    "probes": [32,64,128,256],
+    "checkpoint": [256,24000,8],
+    "svd_tolerance": "float64 eps * max(A.shape) * sigma_max(A)",
+    "subject_prefix_reads": 1024
+  },
+  "training": {"steps": 120, "episodes_per_step": 1, "query_draws_per_step": 512, "lr": 0.001, "depth": 8},
+  "scoring": "Once after independent approval and verified manifest digest. Write exclusive receipt before fitting held-out specialists or opening test targets. Abort on any competence failure."
+}
