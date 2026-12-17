@@ -223,7 +223,12 @@ def merge(
         config=config,
         output=target,
     )
-    if config.read_bytes() != (study / "mergekit" / size / config.name).read_bytes():
+    # Modal exposes a volume through a symlink. Normalize only that mount.
+    pinned = (study / "mergekit" / size / config.name).read_bytes()
+    resolved = pinned.replace(
+        b'"/cache/', b'"' + str(Path("/cache").resolve()).encode() + b"/"
+    )
+    if config.read_bytes() != resolved:
         raise ValueError("Unbound merge configuration")
     return execute(
         replace(op, cli_argv=(*op.cli_argv, "--cuda")), work / (method + ".log")

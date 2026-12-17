@@ -44,7 +44,10 @@ def merge_worker(
         for filename, digest in specs[name]["weights"].items():
             if sha(root / "sources" / name / filename) != digest:
                 raise ValueError("Checkpoint changed")
-    work = root / "merges" / size / method
+    call = modal.current_function_call_id()
+    if not call:
+        raise RuntimeError("Expected a detached merge worker")
+    work = root / "merges" / size / method / call
     work.mkdir(parents=True)
     receipt = merge(Path("/opt/study"), root, size, method, work)
     target = root / "candidates" / size / method
