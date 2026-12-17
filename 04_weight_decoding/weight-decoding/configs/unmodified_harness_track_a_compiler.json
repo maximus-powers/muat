@@ -1,0 +1,48 @@
+{
+  "sweeps": 4,
+  "steps": [
+    0.12,
+    0.25,
+    0.5,
+    0.8
+  ],
+  "damping": 0.001,
+  "protect": 4,
+  "eos_penalty": 32,
+  "clusters": 4,
+  "mink_fraction": 0.2,
+  "mink_threshold": 2,
+  "seed": 4061,
+  "open_tasks": [
+    "mmlu_elementary_mathematics",
+    "bigbench_code_line_description_multiple_choice",
+    "arc_challenge",
+    "sciq",
+    "bigbench_navigate_multiple_choice"
+  ],
+  "confirmation_tasks": [
+    "hendrycks_math_algebra",
+    "code2text_python",
+    "winogrande",
+    "openbookqa",
+    "ifeval"
+  ],
+  "open_items": 16,
+  "confirmation_items": 64,
+  "ppl_limit": 1.01,
+  "repetition_limit": 0.01,
+  "confirmation_start": 100,
+  "open_content_sha256": {
+    "arc_challenge": "4cff26397cb35eaa673a7369bf384b7e5a457659a1cc4d07769956451cac3017",
+    "bigbench_code_line_description_multiple_choice": "ba158cb6b586c774ac854c62b0764a5419cea3062d9fdb9e0a1f8c827334694c",
+    "bigbench_navigate_multiple_choice": "69662ff6a2b2ba0206d9e625219759a5ad0f3552b112fffe2bc4c1d150a84f10",
+    "mmlu_elementary_mathematics": "dc130b919b3adae860ad40286cde339aa67a0fc3d64794a4935c099653e18a1c",
+    "sciq": "d6e407a1c6b989ad101ab240bdc262975cdeedc613151a3d1d00212131f52cd3"
+  },
+  "open_dataset_revisions": {
+    "cais/mmlu": "c30699e8356da336a370243923dbaf21066bb9fe",
+    "hails/bigbench": "2915f06cecbbad3d7e28c096ad682ab277aee984",
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453",
+    "allenai/sciq": "2c94ad3e1aafab77146f384e23536f97a4849815"
+  }
+}

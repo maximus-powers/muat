@@ -1,0 +1,6 @@
+{
+  "call": "fc-01MA0WV54KY5PE1K3QG3Z2FB1M",
+  "error": "7_reason",
+  "gpu_seconds": 131.69887804199993,
+  "reason": "The streamed partition and scalar dot product differed by a few floating point units near log probability zero. Reject overshoots above 0.001 nats and clamp smaller overshoots to zero."
+}
