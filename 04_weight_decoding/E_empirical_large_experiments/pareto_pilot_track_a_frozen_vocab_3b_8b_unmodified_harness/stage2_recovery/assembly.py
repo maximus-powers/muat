@@ -3,12 +3,9 @@
 from __future__ import annotations
 
 import base64
-import ctypes
 import gzip
 import json
-import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from pilot.custody import canonical, sha
 from pilot.policy import SIZES, matrix
@@ -19,6 +16,7 @@ from reserved_replay import check_heldout
 from reserved_results import add_scores, check_stock, evidence
 from reserved_worker import harness_file, tasks_for
 from stage2_recovery.custody import Store
+from stage2_recovery.publication import write_new
 from stage2_recovery.records import Plan, Record
 
 
@@ -117,15 +115,7 @@ def assemble(plan: Plan, spool: Store, temp: Path) -> Record:
 
 
 def publish(source: Path, target: Path) -> None:
-    """Publish complete bytes with Linux renameat2(RENAME_NOREPLACE)."""
-    with NamedTemporaryFile(dir=target.parent, delete_on_close=False) as stream:
-        stream.write(source.read_bytes())
-        stream.close()
-        # Both paths are absolute. AT_FDCWD = -100, RENAME_NOREPLACE = 1.
-        rename = ctypes.CDLL(None, use_errno=True).renameat2
-        if rename(-100, os.fsencode(stream.name), -100, os.fsencode(target), 1):
-            error = ctypes.get_errno()
-            raise OSError(error, os.strerror(error), target)
+    write_new(target, source.read_bytes())
 
 
 def compare(source: Path, target: Path, *, complete: bool) -> None:
@@ -143,16 +133,19 @@ def compare(source: Path, target: Path, *, complete: bool) -> None:
     elif (
         not source.is_file()
         or not target.is_file()
-        or target.read_bytes() != source.read_bytes()
+        or target.stat().st_size != source.stat().st_size
+        or sha(target) != sha(source)
     ):
         raise ValueError("Artifact conflict")
 
 
 def reconcile(temp: Path, artifacts: Path) -> None:
+    tree = Store(artifacts)
+    tree.path("")
     compare(temp, artifacts, complete=False)
     artifacts.mkdir(exist_ok=True)
     for path in sorted(temp.rglob("*")):
-        dest = artifacts / path.relative_to(temp)
+        dest = tree.path(str(path.relative_to(temp)))
         if not dest.exists():
             if path.is_dir():
                 dest.mkdir()

@@ -6,6 +6,7 @@ import argparse
 import getpass
 import json
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 import modal
@@ -29,9 +30,11 @@ from stage2_recovery.records import (
     BINDING,
     HERE,
     RECOVERY_KEY,
+    SCOPE,
     SPENT_APPROVALS,
     STUDY,
     SUMS,
+    V1_APPROVAL,
     Plan,
     Record,
 )
@@ -43,7 +46,14 @@ VOLUMES = Path("/__modal/volumes")
 def approval_digest(token: str) -> str:
     from reserved_launch import authorization
 
-    value = authorization(token)
+    suffix = ":" + SCOPE
+    directive = token.removesuffix(suffix)
+    value = authorization(directive)
+    if directive != token:
+        # Only the standing directive can be scoped after its bare use.
+        if value in SPENT_APPROVALS and value != V1_APPROVAL:
+            raise PermissionError("Approval is spent")
+        value = sha256(token.encode("ascii")).hexdigest()
     if value in SPENT_APPROVALS:
         raise PermissionError("Approval is spent")
     return value
@@ -87,10 +97,12 @@ def cpu_job(pin: str, approval: str) -> str:
     return finalize(plan, Registry.live(), volume, state.root, spool, approval)
 
 
-def cpu_image(study: Path) -> modal.Image:
+def cpu_image(study: Path, *, synthetic: bool = False) -> modal.Image:
     image = modal.Image.debian_slim(python_version="3.12").env(
         {"PYTHONPATH": str(REMOTE_STUDY), "PYTHONDONTWRITEBYTECODE": "1"}
     )
+    if synthetic:
+        image = image.pip_install("pytest")
     frozen = read(study / "scorer_binding.json")["files"]
     recovery = read(study / "stage2_recovery" / BINDING)["files"]
     sources = [

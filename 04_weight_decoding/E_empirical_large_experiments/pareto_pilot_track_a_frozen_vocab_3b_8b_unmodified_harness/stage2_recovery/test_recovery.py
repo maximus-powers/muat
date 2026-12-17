@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import gzip
 import json
+import os
 import shutil
 import uuid
 from dataclasses import dataclass, replace
@@ -31,6 +32,8 @@ from stage2_recovery.custody import (
     MEASUREMENTS,
     RECEIPT,
     RESULTS,
+    V1_LOCK,
+    V1_RECEIPT,
     Registry,
     Store,
     verify_sources,
@@ -43,8 +46,12 @@ from stage2_recovery.records import (
     REPLAYED,
     RETIRED_APPROVAL,
     RETIRED_BINDING,
+    SCOPE,
     SEALED,
     SUMS,
+    V1_APPROVAL,
+    V1_BINDING,
+    V1_KEY,
     K,
     Plan,
     Record,
@@ -89,6 +96,8 @@ def transfer(handle: Record, auth: str, model: Record) -> bytes:
         }
     else:
         files["logs/upstream.log"] = b"synthetic"
+        if handle["call_id"] == "fc-test0":
+            files["bigcodebench/bigcodebench.jsonl"] = b"{}\n"
         for task in tasks_for(arm, group):
             items = {digest([task, i]): 1 for i in range(HELD_COUNTS[task])}
             rows[task] = {
@@ -127,7 +136,10 @@ class Fixture:
 
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory: pytest.TempPathFactory) -> tuple[Plan, Path]:
-    tmp = tmp_path_factory.mktemp("fixture")
+    return generate(tmp_path_factory.mktemp("fixture"))
+
+
+def generate(tmp: Path) -> tuple[Plan, Path]:
     state, spool = tmp / "state", tmp / "spool"
     (state / "handles").mkdir(parents=True)
     (state / "inputs").mkdir()
@@ -140,6 +152,10 @@ def generated(tmp_path_factory: pytest.TempPathFactory) -> tuple[Plan, Path]:
     claim = ledger["claim"]
     claim.update(owner_id="in-synthetic", call_id="fc-synthetic")
     auth = digest(claim)
+    prior = ledger["recovery_v1"]
+    prior["claim"]["original_claim_sha256"] = auth
+    prior["execution_sha256"] = digest(prior["claim"])
+    (state / V1_LOCK).write_bytes(canonical(prior["claim"]))
     for name in ledger["input_sha256"]:
         path = state / "inputs" / name
         path.write_bytes(canonical(name))
@@ -204,21 +220,35 @@ def case(
     plan, base = generated
     state = shutil.copytree(base / "state", tmp_path / "state")
     spool = Store(shutil.copytree(base / "spool", tmp_path / "spool"))
+    registry, approval = synthetic_registry(plan)
+    monkeypatch.setattr(modal, "current_input_id", lambda: "in-recovery")
+    monkeypatch.setattr(modal, "current_function_call_id", lambda: "fc-recovery")
+    return Fixture(plan, state, spool, registry, Mock(spec=modal.Volume), approval)
+
+
+def synthetic_registry(plan: Plan) -> tuple[Registry, str]:
     original = plan.ledger["claim"]
-    approval = runner.approval_digest("human:" + str(uuid.uuid4()))
+    prior = plan.ledger["recovery_v1"]
+    approval = sha256(uuid.uuid4().bytes).hexdigest()
     registry = Registry(
-        MemoryDict({K: original, (K, "execution"): plan.auth}),
+        MemoryDict(
+            {
+                K: original,
+                (K, "execution"): plan.auth,
+                V1_KEY: prior["claim"],
+                (V1_KEY, "execution"): prior["execution_sha256"],
+            }
+        ),
         MemoryDict(
             {
                 (K, original["binding_sha256"]): ORIGINAL,
                 (RECOVERY_KEY, plan.pin): approval,
-                (RECOVERY_KEY, RETIRED_BINDING): RETIRED_APPROVAL,
+                (V1_KEY, RETIRED_BINDING): RETIRED_APPROVAL,
+                (V1_KEY, V1_BINDING): V1_APPROVAL,
             }
         ),
     )
-    monkeypatch.setattr(modal, "current_input_id", lambda: "in-recovery")
-    monkeypatch.setattr(modal, "current_function_call_id", lambda: "fc-recovery")
-    return Fixture(plan, state, spool, registry, Mock(spec=modal.Volume), approval)
+    return registry, approval
 
 
 @pytest.fixture
@@ -267,7 +297,20 @@ def test_mounted_preflight_and_export(
     assert status["retired_approvals"] == 1
     assert not any(status["recovery"].values())
     assert case.registry.approvals == before
-    assert set(case.registry.claims) == {K, (K, "execution")}
+    assert set(case.registry.claims) == {
+        K,
+        (K, "execution"),
+        V1_KEY,
+        (V1_KEY, "execution"),
+    }
+    assert status["recovery_v1"] == {
+        "approvals": 1,
+        "claims": 1,
+        "execution": 1,
+        "locks": 1,
+        "commitment": 0,
+    }
+    assert status["call_to_transfer_sha256"] == digest(case.plan.calls)
     case.volume.commit.assert_not_called()
     case.registry.approvals[active] = case.approval
     assert runner.preflight_job(plan.pin)["recovery"]["approvals"] == 1
@@ -330,7 +373,7 @@ def test_reject_wrong_mount(mounts: Fixture, tmp_path: Path, target: str) -> Non
         runner.mounted_sources(mounts.volume)
 
 
-@pytest.mark.parametrize("spent", [ORIGINAL, RETIRED_APPROVAL])
+@pytest.mark.parametrize("spent", [ORIGINAL, RETIRED_APPROVAL, V1_APPROVAL])
 def test_spent_approval_digest(spent: str, monkeypatch: pytest.MonkeyPatch) -> None:
     import reserved_launch
 
@@ -339,10 +382,11 @@ def test_spent_approval_digest(spent: str, monkeypatch: pytest.MonkeyPatch) -> N
         runner.approval_digest("human:12345678-1234-4234-8000-000000000000")
 
 
-def test_retired_binding_cannot_be_reapproved(case: Fixture) -> None:
-    case.registry.approvals[(RECOVERY_KEY, RETIRED_BINDING)] = case.approval
+@pytest.mark.parametrize("pin", [RETIRED_BINDING, V1_BINDING])
+def test_retired_binding_cannot_be_reapproved(case: Fixture, pin: str) -> None:
+    case.registry.approvals[(RECOVERY_KEY, pin)] = case.approval
     with pytest.raises(PermissionError):
-        case.registry.authorize(RETIRED_BINDING, case.approval)
+        case.registry.authorize(pin, case.approval)
 
 
 def test_full_assembly_and_export(case: Fixture, tmp_path: Path) -> None:
@@ -453,7 +497,9 @@ def test_each_marker_blocks_reentry(case: Fixture, entry: object) -> None:
     if entry in (RECOVERY_KEY, EXECUTION, COMMITMENT):
         case.registry.claims[entry] = "spent"
     else:
-        (case.state / str(entry)).touch()
+        path = case.state / str(entry)
+        path.parent.mkdir(exist_ok=True)
+        path.touch()
     with pytest.raises(FileExistsError):
         case.run()
     case.volume.commit.assert_not_called()
@@ -543,6 +589,14 @@ def test_binding_and_frozen_scorer(tmp_path: Path) -> None:
     folder = shutil.copytree(HERE, study / "stage2_recovery")
     plan = Plan.load(study, pin)
     assert len(plan.calls) == 104
+    assert (
+        digest(plan.calls)
+        == "fbaa08ed0ca7e7a303e09e2e40638e5124cba1da09df16e3eb7b453cca5bca21"
+    )
+    assert (
+        plan.ledger["recovery_v1"]["execution_sha256"]
+        == "1ee5f3bc83af8451d8d21112637d1249521f713869e4818c07cddc0c16f86afa"
+    )
     with pytest.raises(ValueError, match="inventory"):
         replace(plan, workers=plan.workers[:-1]).validate(digest(plan.calls))
     with pytest.raises(ValueError, match="binding"):
@@ -616,7 +670,20 @@ def test_read_only_preflight(case: Fixture, monkeypatch: pytest.MonkeyPatch) -> 
     assert status["verified_transfers"] == spool.read_file.call_count == 104
     assert status["retired_approvals"] == 1
     assert not any(status["recovery"].values())
-    assert set(case.registry.claims) == {K, (K, "execution")}
+    assert set(case.registry.claims) == {
+        K,
+        (K, "execution"),
+        V1_KEY,
+        (V1_KEY, "execution"),
+    }
+    assert status["recovery_v1"] == {
+        "approvals": 1,
+        "claims": 1,
+        "execution": 1,
+        "locks": 1,
+        "commitment": 0,
+    }
+    assert status["call_to_transfer_sha256"] == digest(case.plan.calls)
     assert not (case.state / LOCK).exists()
     spool.commit.assert_not_called()
 
@@ -628,3 +695,118 @@ def test_no_overwrite_during_publication(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         assembly.publish(source, dest)
     assert dest.read_bytes() == b"original"
+
+
+def test_scope_bound_to_single_recovery(monkeypatch: pytest.MonkeyPatch) -> None:
+    import reserved_launch
+
+    token = "human:" + str(uuid.uuid4())
+    scoped = token + ":" + SCOPE
+    assert runner.approval_digest(token) == sha256(token.encode()).hexdigest()
+    assert runner.approval_digest(scoped) == sha256(scoped.encode()).hexdigest()
+    for invalid in (
+        token + ":",
+        token + ":other",
+        scoped + ":more",
+        scoped + "\n",
+        "junk:" + SCOPE,
+    ):
+        with pytest.raises(PermissionError):
+            runner.approval_digest(invalid)
+    monkeypatch.setattr(reserved_launch, "authorization", lambda token: V1_APPROVAL)
+    assert runner.approval_digest(scoped) == sha256(scoped.encode()).hexdigest()
+    for spent in (ORIGINAL, RETIRED_APPROVAL):
+        monkeypatch.setattr(reserved_launch, "authorization", Mock(return_value=spent))
+        with pytest.raises(PermissionError, match="spent"):
+            runner.approval_digest(scoped)
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "retired",
+        "approval",
+        "claim",
+        "execution",
+        "commitment",
+        "lock",
+        "receipt",
+        "active",
+    ],
+)
+def test_history_required_before_reservation(
+    case: Fixture, entry: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from stage2_recovery.custody import inspect_custody
+
+    if entry == "retired":
+        del case.registry.approvals[V1_KEY, RETIRED_BINDING]
+    elif entry == "approval":
+        case.registry.approvals[V1_KEY, V1_BINDING] = case.approval
+    elif entry == "claim":
+        case.registry.claims[V1_KEY] = dict(
+            case.registry.claims[V1_KEY], call_id="other"
+        )
+    elif entry in ("execution", "commitment"):
+        case.registry.claims[V1_KEY, entry] = "0" * 64
+    elif entry == "lock":
+        (case.state / V1_LOCK).write_bytes(b"{}")
+    elif entry == "receipt":
+        (case.state / V1_RECEIPT).touch()
+    else:
+        case.registry.approvals[RECOVERY_KEY, case.plan.pin] = V1_APPROVAL
+    monkeypatch.setattr(gzip, "decompress", Mock(side_effect=AssertionError))
+    with pytest.raises(PermissionError):
+        inspect_custody(case.plan, case.registry, Store(case.state), case.spool)
+    with pytest.raises(PermissionError):
+        case.run()
+    assert RECOVERY_KEY not in case.registry.claims
+    assert not (case.state / SCOPE).exists()
+
+
+def test_existing_custody_directory_blocks_reservation(case: Fixture) -> None:
+    (case.state / SCOPE).mkdir()
+    with pytest.raises(FileExistsError):
+        case.run()
+    assert RECOVERY_KEY not in case.registry.claims
+
+
+@pytest.mark.parametrize("corrupt", [b"short", b"altered"])
+def test_readback_required(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, corrupt: bytes
+) -> None:
+    from stage2_recovery import publication
+
+    target = tmp_path / "target"
+    close = os.close
+
+    def damage(fd: int) -> None:
+        close(fd)
+        target.write_bytes(corrupt)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "close", damage)
+        with pytest.raises(ValueError, match="verification failed"):
+            publication.write_new(target, b"correct")
+    assert target.read_bytes() == corrupt
+    with pytest.raises(FileExistsError):
+        publication.write_new(target, b"correct")
+
+
+def test_short_writes_and_sync_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from stage2_recovery import publication
+
+    write = os.write
+    monkeypatch.setattr(os, "write", lambda fd, data: write(fd, data[:2]))
+    target = tmp_path / "target"
+    publication.write_new(target, b"short writes")
+    assert target.read_bytes() == b"short writes"
+    failed = tmp_path / "failed"
+    monkeypatch.setattr(os, "fsync", Mock(side_effect=OSError("sync failed")))
+    with pytest.raises(OSError, match="sync failed"):
+        publication.write_new(failed, b"spent")
+    assert failed.read_bytes() == b"spent"
+    with pytest.raises(FileExistsError):
+        publication.write_new(failed, b"new")

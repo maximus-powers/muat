@@ -35,6 +35,45 @@
     }
   },
   "preempted_utc": "2026-12-17T16:37:57Z",
+  "recovery_v1": {
+    "artifacts": {
+      "directories": 309,
+      "empty_directories": [
+        "fc-01MA2BD7E6GHZMTX6ZQ5541MAC/bigcodebench"
+      ],
+      "files": 676,
+      "links": 0,
+      "receipts": 46,
+      "worker_directories": 47
+    },
+    "cause": "The first exclusive rename failed on the mounted Volume after CPU assembly.",
+    "claim": {
+      "authorization_sha256": "5ff6c4287ab364db4c34c7af4a80e0a0aee12b2cf1fd45e36d3d38e4bbb5ed6d",
+      "binding_sha256": "f16a8c190cd19a229df3fcf7c664a4920336a1cb138e0a9fc299d643b4193aab",
+      "call_id": "fc-01MA2T1YZDQJ42AC9VV1SMC7PP",
+      "key": "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness:modern_11suite_v1:stage2:cpu_assembly_recovery",
+      "original_claim_sha256": "6feec46f24aad68c63870cdfb703c9cfc99bc5e5afc88bcc6e35fd674bc4774b",
+      "owner_id": "in-01MA2T1YZG7VGCRNC3RP33DY57:1797538249713-0"
+    },
+    "custody": {
+      "approvals": 1,
+      "claims": 1,
+      "commitment": 0,
+      "execution": 1,
+      "locks": 1
+    },
+    "duration_seconds": 226.92,
+    "error": "OSError: [Errno 22] Invalid argument",
+    "execution_sha256": "1ee5f3bc83af8451d8d21112637d1249521f713869e4818c07cddc0c16f86afa",
+    "gpu_cost_usd": 0,
+    "inspection_calls": [
+      "fc-01MA2TJ6RES07NQR5D2K807TBS",
+      "fc-01MA2TJQVJPR739AVEWSBN6H77"
+    ],
+    "outputs": [],
+    "retries": 0,
+    "staging_directories": []
+  },
   "restart_error": "FileExistsError: Execution already consumed",
   "restart_utc": "2026-12-17T16:38:05Z",
   "state_sha256": {

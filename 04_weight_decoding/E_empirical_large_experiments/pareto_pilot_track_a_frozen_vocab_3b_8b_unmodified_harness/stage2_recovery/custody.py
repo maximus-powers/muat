@@ -1,4 +1,4 @@
-"""Read-only custody checks shared by inspection, finalization and export."""
+"""Verify historical custody and reserve one independent CPU assembly."""
 
 from __future__ import annotations
 
@@ -15,18 +15,27 @@ from modal.types import FileEntryType
 from pilot.custody import RESOURCES, VERSION, A, canonical, entries
 from reserved_coordinator import APPROVALS, SCRATCH
 from reserved_data import digest
+from stage2_recovery.publication import write_new
 from stage2_recovery.records import (
     ORIGINAL,
     RECOVERY_KEY,
+    RETIRED_APPROVAL,
     RETIRED_BINDING,
+    RETIRED_BINDINGS,
+    SCOPE,
     SPENT_APPROVALS,
+    V1_APPROVAL,
+    V1_BINDING,
+    V1_KEY,
     K,
     Plan,
     Record,
 )
 
-LOCK = "recovery_lock.json"
-RECEIPT = "recovery_receipt.json"
+V1_LOCK = "recovery_lock.json"
+V1_RECEIPT = "recovery_receipt.json"
+LOCK = f"{SCOPE}/recovery_lock.json"
+RECEIPT = f"{SCOPE}/recovery_receipt.json"
 ANCHOR = "heldout_commitment.sha256"
 MEASUREMENTS = "measurements.json"
 RESULTS = ("claim.json", "lock.json", MEASUREMENTS)
@@ -51,20 +60,51 @@ class Registry:
             self.approvals.get((K, claim["binding_sha256"])) != ORIGINAL
             or self.claims.get(K) != claim
             or self.claims.get((K, "execution")) != plan.auth
+            or self.claims.contains((K, "commitment"))
         ):
             raise PermissionError("Original custody changed")
 
+    def history(self, plan: Plan, state: Store) -> None:
+        self.original(plan)
+        prior = plan.ledger["recovery_v1"]
+        expected = {
+            (K, plan.ledger["claim"]["binding_sha256"]),
+            (V1_KEY, RETIRED_BINDING),
+            (V1_KEY, V1_BINDING),
+        }
+        active = (RECOVERY_KEY, plan.pin)
+        keys = {
+            k
+            for k in self.approvals.keys()
+            if isinstance(k, tuple) and k and k[0] in (K, V1_KEY, RECOVERY_KEY)
+        }
+        if (
+            keys - {active} != expected
+            or self.approvals.get((V1_KEY, RETIRED_BINDING)) != RETIRED_APPROVAL
+            or self.approvals.get((V1_KEY, V1_BINDING)) != V1_APPROVAL
+            or self.claims.get(V1_KEY) != prior["claim"]
+            or self.claims.get((V1_KEY, "execution")) != prior["execution_sha256"]
+            or self.claims.contains((V1_KEY, "commitment"))
+            or V1_RECEIPT in state.names()
+            or state.read(V1_LOCK) != canonical(prior["claim"])
+        ):
+            raise PermissionError("Historical recovery custody changed")
+        if active in keys:
+            self.authorize(plan.pin, self.approvals.get(active))
+
     def authorize(self, pin: str, approval: str) -> None:
         if (
-            not re.fullmatch("[0-9a-f]{64}", approval)
-            or pin == RETIRED_BINDING
+            not isinstance(approval, str)
+            or not re.fullmatch("[0-9a-f]{64}", approval)
+            or not re.fullmatch("[0-9a-f]{64}", pin)
+            or pin in RETIRED_BINDINGS
             or approval in SPENT_APPROVALS
             or self.approvals.get((RECOVERY_KEY, pin)) != approval
         ):
             raise PermissionError("Fresh independent recovery approval required")
 
     def empty(self, names: set[str]) -> None:
-        if names & {LOCK, RECEIPT, MEASUREMENTS, ANCHOR} or any(
+        if names & {SCOPE, V1_RECEIPT, MEASUREMENTS, ANCHOR} or any(
             self.claims.contains(k) for k in (RECOVERY_KEY, EXECUTION, COMMITMENT)
         ):
             raise FileExistsError("Recovery already spent or prior output present")
@@ -76,11 +116,12 @@ class Registry:
             raise FileExistsError("Recovery already claimed")
         if not self.claims.put(EXECUTION, digest(record), skip_if_exists=True):
             raise FileExistsError("Recovery execution consumed")
-        with (state / LOCK).open("xb") as stream:
-            stream.write(canonical(record))
+        store = Store(state)
+        store.path(SCOPE).mkdir()
+        write_new(store.path(LOCK), canonical(record))
 
     def verify_lock(self, plan: Plan, state: Store, record: Record) -> None:
-        self.original(plan)
+        self.history(plan, state)
         self.authorize(plan.pin, record["authorization_sha256"])
         if (
             record["key"] != RECOVERY_KEY
@@ -181,10 +222,10 @@ def preflight(plan: Plan, registry: Registry) -> Record:
 def inspect_custody(
     plan: Plan, registry: Registry, state: Store, spool: Store
 ) -> Record:
-    registry.original(plan)
+    registry.history(plan, state)
     registry.empty(state.names())
     verify_sources(plan, state, spool)
-    registry.original(plan)
+    registry.history(plan, state)
     names = state.names()
     registry.empty(names)
     claim = plan.ledger["claim"]
@@ -195,17 +236,25 @@ def inspect_custody(
             "execution": int(registry.claims.contains((K, "execution"))),
             "locks": int("lock.json" in names),
         },
+        "recovery_v1": {
+            "approvals": int(registry.approvals.contains((V1_KEY, V1_BINDING))),
+            "claims": int(registry.claims.contains(V1_KEY)),
+            "execution": int(registry.claims.contains((V1_KEY, "execution"))),
+            "locks": int(V1_LOCK in names),
+            "commitment": int(registry.claims.contains((V1_KEY, "commitment"))),
+        },
         "recovery": {
             "approvals": int(registry.approvals.contains((RECOVERY_KEY, plan.pin))),
             "claims": int(registry.claims.contains(RECOVERY_KEY)),
             "execution": int(registry.claims.contains(EXECUTION)),
-            "locks": int(LOCK in names),
+            "locks": int(SCOPE in names),
             "commitment": int(registry.claims.contains(COMMITMENT)),
         },
         "retired_approvals": int(
-            registry.approvals.contains((RECOVERY_KEY, RETIRED_BINDING))
+            registry.approvals.contains((V1_KEY, RETIRED_BINDING))
         ),
         "verified_transfers": len(plan.workers),
+        "call_to_transfer_sha256": digest(plan.calls),
         MEASUREMENTS: MEASUREMENTS in names,
         ANCHOR: ANCHOR in names,
         "binding_sha256": plan.pin,

@@ -16,11 +16,17 @@ from reserved_data import CODE, GROUPS, LIGHT, digest
 
 Record = dict[str, Any]
 K = key(A)
-RECOVERY_KEY = f"{K}:cpu_assembly_recovery"
+V1_KEY = f"{K}:cpu_assembly_recovery"
+SCOPE = "cpu_assembly_recovery_v2"
+RECOVERY_KEY = f"{K}:{SCOPE}"
+V1_CALL = "fc-01MA2T1YZDQJ42AC9VV1SMC7PP"
+V1_BINDING = "f16a8c190cd19a229df3fcf7c664a4920336a1cb138e0a9fc299d643b4193aab"
+V1_APPROVAL = "5ff6c4287ab364db4c34c7af4a80e0a0aee12b2cf1fd45e36d3d38e4bbb5ed6d"
 ORIGINAL = "8fae6cb7fc6be697a8d0d773a864ce4881b2619bf04fbd18f7d8c849729f36c1"
 RETIRED_BINDING = "a2b1803a6536829b0ffe38361ecd0940d49406f894bcfbf08c71f3f1e05a4230"
 RETIRED_APPROVAL = "07dee6e4e5afa631b2c1bec7fb159a7bde90837f56259f8fbe3eb454503bef88"
-SPENT_APPROVALS = frozenset((ORIGINAL, RETIRED_APPROVAL))
+RETIRED_BINDINGS = frozenset((RETIRED_BINDING, V1_BINDING))
+SPENT_APPROVALS = frozenset((ORIGINAL, RETIRED_APPROVAL, V1_APPROVAL))
 FROZEN = {
     "dev_freeze_manifest.json": "97f4ccb5744db8f17fdfcc2ceee58be03d6f89438270c4bc54c4d0d62a976864",
     "scorer_binding.json": "500b9f42222da9ad52dc9d13382ca7835ffc1790da2e49de8b202dbcc05dda2f",
@@ -93,7 +99,8 @@ class Plan:
         folder = study / "stage2_recovery"
         bound = inventory(study)
         if (
-            study.name != A
+            pin in RETIRED_BINDINGS
+            or study.name != A
             or folder.resolve() != folder.absolute()
             or bound["study"] != FROZEN
             or sha(folder / BINDING) != pin
@@ -121,6 +128,8 @@ class Plan:
         ledger = self.ledger
         claim = ledger["claim"]
         attempt = ledger["pre_reservation_attempt"]
+        prior = ledger["recovery_v1"]
+        lock = prior["claim"]
         commitment(
             A,
             claim,
@@ -133,6 +142,13 @@ class Plan:
             or claim["authorization_sha256"] != ORIGINAL
             or attempt["retired_binding_sha256"] != RETIRED_BINDING
             or attempt["retired_authorization_sha256"] != RETIRED_APPROVAL
+            or lock["key"] != V1_KEY
+            or lock["call_id"] != V1_CALL
+            or lock["original_claim_sha256"] != self.auth
+            or lock["binding_sha256"] != V1_BINDING
+            or lock["authorization_sha256"] != V1_APPROVAL
+            or not lock["owner_id"]
+            or digest(lock) != prior["execution_sha256"]
             or set(ledger["input_sha256"]) != {*CODE, *LIGHT}
             or len(self.calls) != 104
             or len({r["input_id"] for r in self.workers}) != 104

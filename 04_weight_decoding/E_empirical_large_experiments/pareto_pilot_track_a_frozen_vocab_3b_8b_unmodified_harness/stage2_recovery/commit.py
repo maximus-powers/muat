@@ -14,6 +14,7 @@ from stage2_recovery.assembly import assemble, compare, reconcile
 from stage2_recovery.custody import (
     ANCHOR,
     COMMITMENT,
+    LOCK,
     MEASUREMENTS,
     RECEIPT,
     RESULTS,
@@ -21,12 +22,8 @@ from stage2_recovery.custody import (
     Store,
     verify_sources,
 )
-from stage2_recovery.records import RECOVERY_KEY, REPLAYED, Plan, Record, offline
-
-
-def write_new(path: Path, body: bytes) -> None:
-    with path.open("xb") as stream:
-        stream.write(body)
+from stage2_recovery.publication import write_new
+from stage2_recovery.records import RECOVERY_KEY, REPLAYED, SCOPE, Plan, Record, offline
 
 
 def receipt(plan: Plan, record: Record, checksum: str) -> Record:
@@ -42,9 +39,11 @@ def verified_output(
     plan: Plan, registry: Registry, state: Store, record: Record, checksum: str
 ) -> dict[str, bytes]:
     registry.verify_lock(plan, state, record)
-    if state.read(RECEIPT) != canonical(receipt(plan, record, checksum)) or state.read(
-        ANCHOR
-    ) != (checksum + "\n").encode("ascii"):
+    if (
+        state.names(SCOPE) != {Path(LOCK).name, Path(RECEIPT).name}
+        or state.read(RECEIPT) != canonical(receipt(plan, record, checksum))
+        or state.read(ANCHOR) != (checksum + "\n").encode("ascii")
+    ):
         raise ValueError("Uncommitted recovery receipt")
     expected = plan.ledger["state_sha256"]
     output = {name: state.read(name) for name in RESULTS}
@@ -83,33 +82,34 @@ def finalize(
         if (
             owner != modal.current_input_id()
             or call != modal.current_function_call_id()
-            or mounted.names() & {MEASUREMENTS, ANCHOR, RECEIPT}
+            or mounted.names() & {MEASUREMENTS, ANCHOR}
+            or mounted.names(SCOPE) != {Path(LOCK).name}
             or registry.claims.contains(COMMITMENT)
         ):
             raise PermissionError("Inactive recovery or prior output")
 
     volume.reload()
-    registry.original(plan)
+    registry.history(plan, mounted)
     registry.authorize(plan.pin, approval)
     registry.empty(mounted.names())
     verify_sources(plan, mounted, spool)
-    registry.original(plan)
+    registry.history(plan, mounted)
     registry.reserve(state, record)
     volume.commit()
     volume.reload()
     check_active()
     verify_sources(plan, mounted, spool)
     check_active()
-    with TemporaryDirectory() as path:
+    with TemporaryDirectory(dir="/tmp") as path:
         temp = Path(path)
         result = assemble(plan, spool, temp)
         check_active()
         reconcile(temp, state / "artifacts")
         check_active()
-        write_new(state / MEASUREMENTS, canonical(result))
+        write_new(mounted.path(MEASUREMENTS), canonical(result))
         checksum = digest({name: sha(state / name) for name in RESULTS})
-        write_new(state / ANCHOR, (checksum + "\n").encode("ascii"))
-        write_new(state / RECEIPT, canonical(receipt(plan, record, checksum)))
+        write_new(mounted.path(ANCHOR), (checksum + "\n").encode("ascii"))
+        write_new(mounted.path(RECEIPT), canonical(receipt(plan, record, checksum)))
         volume.commit()
         volume.reload()
         compare(temp, state / "artifacts", complete=True)
