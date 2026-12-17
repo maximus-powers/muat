@@ -54,7 +54,7 @@ def stock(
     verify_checkpoint(checkpoint, capture["files"])
     spec = read(SOURCES)[task]
     if HfApi().dataset_info(spec["dataset"]).sha != spec["revision"]:
-        raise ValueError("BBH revision drift")
+        raise ValueError("Benchmark revision drift")
     call_id = modal.current_function_call_id()
     if not call_id:
         raise RuntimeError("Detached worker required")

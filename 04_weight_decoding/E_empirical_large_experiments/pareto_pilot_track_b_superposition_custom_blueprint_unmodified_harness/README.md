@@ -24,13 +24,22 @@ All three 1.5B donors passed the canary check. The seven full-model
 mergekit runs produced hashed checkpoints. Their accuracy is unmeasured.
 The previous reservation remains in its original namespace.
 
+## Same-size donor control
+
+Four sweeps using the 1.5B code donor produced a 2,013,229,568-parameter
+checkpoint. Prose perplexity fell from 40.11 to 40.02 and repeated
+four-grams fell from 22.26% to 21.52%. Only 63 of 64 generations ended
+naturally. The 1.56 percentage point drop exceeded the one-point limit,
+so the checkpoint failed calibration. No edited benchmark score was
+collected.
+
 ## Open stock observations
 
-| Qwen2.5 Instruct | BBH correct | MuSR correct | Natural EOS | Repeated four-grams | Prose perplexity |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1.5B | 79/192 | 8/24 | 64/64 | 22.26% | 40.11 |
-| 3B | 90/192 | 7/24 | 64/64 | 19.95% | 32.81 |
-| 7B | 101/192 | 9/24 | 64/64 | 25.14% | 30.15 |
+| Qwen2.5 Instruct | BBH correct | MuSR correct | Strict IFEval | Natural EOS | Repeated four-grams | Prose perplexity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.5B | 79/192 | 8/24 | 2/8 | 64/64 | 22.26% | 40.11 |
+| 3B | 90/192 | 7/24 | 6/8 | 64/64 | 19.95% | 32.81 |
+| 7B | 101/192 | 9/24 | 6/8 | 64/64 | 25.14% | 30.15 |
 
 The studies share the same stock checkpoints. The 1.5B BBH vectors are
 in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).

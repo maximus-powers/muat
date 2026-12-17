@@ -58,7 +58,15 @@ BBH canary occupies position 0 of the five-object tracking task. The
 other two canaries also fall outside these ranges. Keep the upstream
 sample logs, require the exact selected indices and compare arms using
 the document hash. IFEval uses strict prompt accuracy. Its dataset
-requires a reader that supports the Json feature.
+requires a reader that supports the Json feature. The first attempt
+stopped before inference on datasets 3.6.0. The successful run used
+datasets 4.8.5 with the same task, model and item indices.
+
+LightEval 0.13.0 shuffles documents using seed 42. Use the first eight
+documents of the resulting order with a 2,048-token generation budget.
+For AIME the zero-based source indices are 19, 14, 10, 26, 22, 6, 5 and
+12. This excludes the screening canary at position 0. A zero on either
+AIME year fails the nonzero stock requirement.
 
 The same-size champion control excludes donors that exceeded the Min-K
 limit. It selects the highest mean on the 64 selection trajectories and

@@ -25,13 +25,21 @@ The 3B and 7B code donors exceeded the cutoff on IFEval (2.059 and
 and 7B merge requires one of those code donors. The merge comparisons
 therefore remain unavailable.
 
+## Same-size donor control
+
+Four sweeps on the 3B receiver using its eligible reasoning donor
+reduced prose perplexity from 32.81 to 32.76. All 64 generations ended
+naturally, but repeated four-grams increased from 19.95% to 20.31%.
+That increase failed the repetition guard. No edited benchmark score
+was collected.
+
 ## Open stock observations
 
-| Qwen2.5 Instruct | BBH correct | MuSR correct | Natural EOS | Repeated four-grams | Prose perplexity |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1.5B | 79/192 | 8/24 | 64/64 | 22.26% | 40.11 |
-| 3B | 90/192 | 7/24 | 64/64 | 19.95% | 32.81 |
-| 7B | 101/192 | 9/24 | 64/64 | 25.14% | 30.15 |
+| Qwen2.5 Instruct | BBH correct | MuSR correct | Strict IFEval | Natural EOS | Repeated four-grams | Prose perplexity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.5B | 79/192 | 8/24 | 2/8 | 64/64 | 22.26% | 40.11 |
+| 3B | 90/192 | 7/24 | 6/8 | 64/64 | 19.95% | 32.81 |
+| 7B | 101/192 | 9/24 | 6/8 | 64/64 | 25.14% | 30.15 |
 
 The studies share the same stock checkpoints. The 1.5B BBH vectors are
 in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).

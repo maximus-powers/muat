@@ -45,6 +45,19 @@ def verify_runs(study: Path) -> dict[str, Any]:
                 or not 0 <= stats["repetition_rate"] <= 1
             ):
                 raise ValueError("Invalid calibration")
+        if "guard_pass" in row:
+            stats = row["rollouts"]
+            base = runs[name.split("-")[0]]
+            ref = base["rollouts"]
+            passed = (
+                stats["count"] == ref["count"]
+                and 0 < row["ppl"] / base["ppl"] <= 1.005
+                and stats["repetition_rate"] <= ref["repetition_rate"]
+                and ref["eos_rate"] >= 0.5
+                and stats["eos_rate"] >= max(0.5, ref["eos_rate"] - 0.01)
+            )
+            if row["guard_pass"] is not passed:
+                raise ValueError("Inconsistent control guard")
         if "items" in row:
             size = {"leaderboard_bbh": 192, "leaderboard_musr": 24, "ifeval": 8}[
                 row["task"]
