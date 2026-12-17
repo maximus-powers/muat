@@ -123,6 +123,9 @@ def source_hashes(study: Path) -> dict[str, str]:
 def check_measurements(
     study: Path, data: dict[str, Any], report: dict[str, Any]
 ) -> None:
+    exclusions = read(Path(__file__).with_name("quarantine.json"))
+    if {"32B", "72B", "r1-32B"} & exclusions.keys():
+        raise ValueError("The registered frontier contrast requires quarantined donors")
     sizes = ("3B", "7B") if study.name == A else ("1.5B",)
     expected = {"1.5B", "3B", "7B"} | {
         size + "/" + arm for size in sizes for arm in BASELINES

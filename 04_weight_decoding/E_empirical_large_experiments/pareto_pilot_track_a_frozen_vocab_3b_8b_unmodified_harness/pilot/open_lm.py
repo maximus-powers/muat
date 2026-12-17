@@ -90,20 +90,20 @@ def stock(
         if len(matches) != 1 or sorted(row["doc_id"] for row in matches[0]) != ids:
             raise ValueError("Wrong open items for " + task)
     items = sample_items(task, logs)
-    result = dict(
-        arm=arm,
-        task=task,
-        started_utc=start.isoformat(),
-        finished_utc=datetime.now(UTC).isoformat(),
-        score=sum(items.values()) / len(items),
-        items=items,
-        raw_output_sha256=sha(log),
-        logs={p.name: sha(p) for p in paths},
-        call_id=modal.current_function_call_id(),
-        gpu_seconds=time.monotonic() - timer,
-        version=PINS["lm_eval"],
-        checkpoint_sha256=hashlib.sha256(canonical(capture["files"])).hexdigest(),
-    )
+    result = {
+        "arm": arm,
+        "task": task,
+        "started_utc": start.isoformat(),
+        "finished_utc": datetime.now(UTC).isoformat(),
+        "score": sum(items.values()) / len(items),
+        "items": items,
+        "raw_output_sha256": sha(log),
+        "logs": {p.name: sha(p) for p in paths},
+        "call_id": modal.current_function_call_id(),
+        "gpu_seconds": time.monotonic() - timer,
+        "version": PINS["lm_eval"],
+        "checkpoint_sha256": hashlib.sha256(canonical(capture["files"])).hexdigest(),
+    }
     (work / "receipt.json").write_bytes(canonical(result))
     volume.commit()
     return result

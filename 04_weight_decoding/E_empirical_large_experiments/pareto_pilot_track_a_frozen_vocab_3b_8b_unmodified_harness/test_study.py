@@ -291,3 +291,34 @@ def test_bound_synthetic_panel() -> None:
         hashlib.sha256(json.dumps(banks(), sort_keys=True).encode()).hexdigest()
         == BANK_SHA256
     )
+
+
+def test_screened_panel_and_quarantine() -> None:
+    from pilot.replay import check_measurements, read
+
+    report = read(HERE / "results" / "prompt_screen.json")
+    screen_complete(report)
+    assert sum(row["count"] for row in report.values()) == 25471
+    with pytest.raises(ValueError, match="quarantined"):
+        check_measurements(HERE, {}, report)
+    rejected = read(HERE / "results" / "original_prompt_screen.json")
+    assert sum(row["dense_max_sim"] >= 0.5 for row in rejected.values()) == 7
+    with pytest.raises(ValueError):
+        screen_complete(rejected)
+
+
+def test_canary_disjoint_open_indices() -> None:
+    from pilot.canaries import RENAMES, rename
+    from pilot.open_lm import indices
+
+    assert len(indices("leaderboard_bbh")) == 24
+    assert len(indices("leaderboard_musr")) == 3
+    assert RENAMES["ifeval"][0] not in indices("ifeval")["ifeval"]
+    assert (
+        0
+        not in indices("leaderboard_bbh")[
+            "leaderboard_bbh_tracking_shuffled_objects_five_objects"
+        ]
+    )
+    with pytest.raises(ValueError):
+        rename("ifeval", "Camilla and Daniela")

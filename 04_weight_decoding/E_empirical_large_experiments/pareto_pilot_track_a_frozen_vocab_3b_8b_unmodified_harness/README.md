@@ -7,8 +7,36 @@ returned HTTP 403. Big-Bench Hard from Open LLM Leaderboard v2 is the
 eleventh suite. The unmodified `lm_eval` 0.4.13 group `leaderboard_bbh`
 includes 24 subtasks.
 
-There is no current accuracy estimate, parameter-efficiency comparison or
-development freeze. Confirmation remains sealed.
+The [development records](results/development_runs.json) contain stock
+calibration, donor screens and the available upstream results. The
+replacement panel covered 25,471 public prompts with no exact, word,
+token, 50-character or syntax overlaps. The maximum semantic cosine was
+0.474. The [first panel](results/original_prompt_screen.json) failed on
+seven task records.
+
+The fixed Min-K cutoff was two nats. R1-Distill-Qwen-32B exceeded it on
+IFEval (2.478). Qwen2.5-32B-Instruct exceeded it on MATH-500 (3.687)
+and Minerva-Math (2.342). Neither donor qualified. The requested frontier
+contrast cannot be evaluated and no development freeze was produced.
+Confirmation remains sealed.
+
+The 3B and 7B code donors exceeded the cutoff on IFEval (2.059 and
+3.198), as did the 7B reasoning donor (3.656). Every registered 3B
+and 7B merge requires one of those code donors. The merge comparisons
+therefore remain unavailable.
+
+## Open stock observations
+
+| Qwen2.5 Instruct | BBH correct | Natural EOS | Repeated four-grams | Prose perplexity |
+| --- | ---: | ---: | ---: | ---: |
+| 1.5B | 79/192 | 64/64 | 22.26% | 40.11 |
+| 3B | 90/192 | 64/64 | 19.95% | 32.81 |
+| 7B | 101/192 | 64/64 | 25.14% | 30.15 |
+
+The studies share the same stock checkpoints. The 1.5B BBH vectors are
+in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).
+The 3B and 7B vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
+These small open samples do not establish a comparison with edited arms.
 
 ## Design
 
@@ -46,11 +74,10 @@ commands](pilot/harness.py) use 2,048 generated tokens and separate output
 directories. EvalPlus uses its public Hugging Face decoder and code generator
 before its evaluator. Seven [mergekit configurations per size](mergekit)
 describe full-model comparisons. All 21 configurations ran on tiny random
-Qwen2 checkpoints on CPU. No full-size merge or benchmark score has been collected.
+Qwen2 checkpoints on CPU. The 3B and 7B full-size merges remain blocked.
 
-A complete run needs verified per-benchmark isomorphic canary
-pairs, offline task caches, published stock floors and the full comparison
-panel. EvoMerge, FuseLLM, LoReFT and SVF remain outstanding. A missing task
+A complete run needs eligible donors, verified offline task caches,
+published stock floors and the full comparison panel. EvoMerge, FuseLLM, LoReFT and SVF remain outstanding. A missing task
 or zero stock score stops admission. Calibration requires 64 natural-stop
 rollouts, a perplexity ratio at most 1.005, no increase in repeated token
 four-grams and EOS completion of at least 50% and within one percentage

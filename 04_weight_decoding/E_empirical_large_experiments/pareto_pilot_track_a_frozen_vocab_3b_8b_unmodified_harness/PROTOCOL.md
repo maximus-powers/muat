@@ -28,7 +28,7 @@ of overlap. Preserve failed screens.
 The [original screen](results/original_prompt_screen.json) rejected
 seven task records. Even after extending the original two templates to
 2,048 examples, only 174 remained after the first eleven task records,
-before MMLU-Pro. A replacement generator uses ring-buffer and sensor
+before MMLU-Pro. After MMLU-Pro, 31 remained. A replacement generator uses ring-buffer and sensor
 indexing problems. The lexical cosine for sensor example 64 reached
 0.503537 on MATH-500 and Minerva-Math. Replace it with the next unused
 even example, 448, and rescreen all 448 trajectories. No benchmark
@@ -51,6 +51,19 @@ preserve original receipts and per-item scores. Compare matched items
 with 2,000 paired bootstrap draws and a two-sided exact sign test that
 excludes ties. Check 64 natural completions, token four-gram repetition
 and perplexity on separate prose before admitting a candidate.
+
+The open stock check uses zero-based positions 1 through 8 within each
+of the 24 BBH and three MuSR subtasks, and 1 through 8 on IFEval. The
+BBH canary occupies position 0 of the five-object tracking task. The
+other two canaries also fall outside these ranges. Keep the upstream
+sample logs, require the exact selected indices and compare arms using
+the document hash. IFEval uses strict prompt accuracy. Its dataset
+requires a reader that supports the Json feature.
+
+The same-size champion control excludes donors that exceeded the Min-K
+limit. It selects the highest mean on the 64 selection trajectories and
+fits to that donor alone. It has no frontier contrast. The four prose
+passages used for perplexity are separate from the 64 generation prompts.
 
 A freeze requires complete open evidence. Confirmation needs separate
 authorization and an atomic claim. After committing the lock, reload the

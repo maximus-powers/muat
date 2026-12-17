@@ -102,6 +102,8 @@ def build(
     roster = (
         eligible if arm == "same_size_champion" else [*eligible, "r1-32B", "32B", "72B"]
     )
+    if set(roster) & quarantine.keys():
+        raise ValueError("Quarantined frontier donor")
     donors = []
     for name in roster:
         record = read(root / "captures" / (name + ".json"))
