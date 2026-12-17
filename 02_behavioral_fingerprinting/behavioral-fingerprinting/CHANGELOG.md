@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Add [precision](src/behavioral_fingerprinting/precision.py) for token-healed UTF-8 path contrasts, centered base/chat scores, dimensionless probe spectra and strict twin retrieval. See the [precision ablations](configs/precision.json).
+- In the [held-out comparison](../C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md), split discrepancy was 0.0 for fixed completed strings after algebraic centering. Width-256 planted log2-load R^2 was 0.9962 with 0.0 gauge drift. The four L40S medians were below 50 ms warm. Real load remains unvalidated.
+- FP16 and int8 retrieved 4/4 parents (100%) but only 3/4 distances fell below 5%. Pythia-410M reached 6.04% and 5.92%. NF4 had 0/4 below 5%, median 29.40% and 3/4 retrieval (75%).
+
 ## 0.6.0
 
 - Select nested LogDet probe panels from centered fit-teacher responses with
@@ -18,7 +24,7 @@
 - Added open text, relational activation and matched trajectory probes. The
   packaged text bank separates 96 observations from 32 targets.
 - Added fold-local readouts and probe ordering for the
-  [development study](../E_empirical_large_experiments/probe_hillclimb_v2/).
+  [development study](../E_empirical_large_experiments/probe_hillclimb%5Fv2/).
   The four test families remain sealed pending a second development freeze.
 - Added four-choice loss contrasts, spectral diagnostics, grouped ridge
   prediction and lineage-preserving permutation tests for the

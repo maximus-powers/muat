@@ -1,0 +1,22 @@
+{
+  "framing": [
+    "base",
+    "chat"
+  ],
+  "boundary": [
+    "naive",
+    "healed"
+  ],
+  "precision": [
+    "bf16",
+    "fp16",
+    "int8",
+    "nf4"
+  ],
+  "relative_threshold": 0.05,
+  "spectrum": [
+    "effective_rank",
+    "entropy",
+    "participation_ratio"
+  ]
+}

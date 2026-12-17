@@ -98,3 +98,7 @@ Evolutionary search optimizes parameter mixing coefficients or the order of mode
 
 - **Baseline.** Repeat the Japanese math experiment with the published parent models and search budget. Report Japanese MGSM accuracy for parameter and layer search.
 - **MUAT test.** Search over behavioral mixtures at the same evaluation cost. Reserve unseen problems to measure selection bias.
+
+## How the comparison uses prior work
+
+[HNSW](https://arxiv.org/abs/1603.09320) supplies the graph search implemented by [FAISS](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes). [Hubness](https://www.jmlr.org/papers/v11/radovanovic10a.html) concerns how frequently individual points appear as neighbors. The [power-law atlas](../D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) measures that skew and compares raw search with a bundle of centering, deduplication, adaptive expansion and raw cosine reranking. The comparison cannot isolate centering alone.

@@ -287,3 +287,9 @@ A process verifier scores partial solutions so beam search can allocate further 
 
 - **Baseline.** On MATH, compare process-guided beam search with best-of-N at fixed generation and verifier cost. Report accuracy by difficulty.
 - **MUAT test.** Search over layer prefixes using separate synthesis and selection probes. Require a gain over both repeated sweeps and independent rollouts at matched FLOPs.
+
+## How the comparison uses prior work
+
+[Net2WiderNet](https://arxiv.org/abs/1511.05641) duplicates channels while preserving the function. The [SwiGLU adaptation](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) reuses parent preactivations and breaks symmetry in the difference channel. [Orthogonal Procrustes](https://web.stanford.edu/class/cs273/refs/procrustes.pdf) supplies the least-squares rotation in [sequential anchor matching](../D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md). Head and neuron assignments are separate steps.
+
+[RMSNorm](https://arxiv.org/abs/1910.07467) permits a common orthogonal residual frame after folding gains. The [observability comparison](../D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) uses [Iwasawa-QR](https://webhome.auburn.edu/~tamtiny/iwasawaasy2-jlt.pdf) with positive diagonal to fix that frame. The [local proof](../B_theory/WeightDecoding/ProbeSection.lean) assumes the factorization and a covariant square cross-matrix. It cannot certify precision after storage or donor identity after polish.
