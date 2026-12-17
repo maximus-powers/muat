@@ -6,7 +6,7 @@ from pathlib import Path
 
 STUDY = Path(__file__).resolve().parent
 sys.path.insert(
-    0, str(STUDY.parent / "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness")
+    1, str(STUDY.parent / "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness")
 )
 
 

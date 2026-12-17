@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(
-    0,
+    1,
     str(
         Path(__file__).resolve().parent.parent
         / "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness"
@@ -39,6 +39,7 @@ from evidence import (
     floors,
     identifiers,
     partition,
+    source_hashes,
     verify,
 )
 
@@ -109,6 +110,8 @@ def synthetic_panel(data: Record, side: str) -> Record:
                 and "vocab.json" not in data["checkpoints"][arm]
             ):
                 row["native_vocab_sha256"] = data["checkpoints"]["1.5B"]["vocab.json"]
+            if side == "reserved":
+                row["input_subset_sha256"] = digest(sorted(items))
             if task == "minerva_math":
                 row.update(metric="math_verify", exact_match=items)
             if arm not in STOCK:
@@ -121,6 +124,7 @@ def synthetic_freeze(study: Path) -> Record:
     runs = read(study / "results/development_runs.json")["runs"]
     data: Record = {
         "stage": 1,
+        "confirmation_sources": source_hashes(study),
         "donor_captures": read(study / "results/donor_captures.json"),
         "minerva_metric": "math_verify",
         "key": key(B),
@@ -167,7 +171,28 @@ def synthetic_freeze(study: Path) -> Record:
     return data
 
 
+def trace_fixture(files: Record) -> Record:
+    from heldout import EOS, PROMPTS, PROSE
+
+    return {
+        "checkpoint_sha256": digest(files),
+        "call_id": "fc-synthetic",
+        "eos_token_id": EOS,
+        "passages": [
+            {"text": text, "token_ids": [1, 2, 3], "log_probs": [-1.0, -2.0]}
+            for text in PROSE
+        ],
+        "generations": [
+            {"index": i, "token_ids": [1, 1, 1, 1, 1, EOS]} for i in PROMPTS
+        ],
+    }
+
+
 def synthetic_export(study: Path, data: Record) -> None:
+    from execution import marker
+    from heldout import summarize
+
+    traces = {arm: trace_fixture(files) for arm, files in data["checkpoints"].items()}
     claim = {
         "key": key(B),
         "binding_sha256": sha(study / "scorer_binding.json"),
@@ -181,6 +206,9 @@ def synthetic_export(study: Path, data: Record) -> None:
     (folder / "lock.json").write_bytes(
         canonical(dict(**claim, claim_sha256=digest(claim)))
     )
+    (folder / "execution.json").write_bytes(
+        canonical(marker(study, claim, digest(claim)))
+    )
     (folder / "measurements.json").write_bytes(
         canonical(
             {
@@ -190,6 +218,8 @@ def synthetic_export(study: Path, data: Record) -> None:
                 "guards": data["guards"],
                 "eligibility": data["eligibility"],
                 "heldout": synthetic_panel(data, "reserved"),
+                "G_heldout": traces,
+                "retention": summarize(traces, data),
             }
         )
     )
@@ -226,58 +256,107 @@ def test_zero_flag_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
         verify(study)
 
 
-def test_reserved_plan_keeps_failed_controls(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_single_execution_with_verified_checkpoints(tmp_path: Path) -> None:
     import confirmation
+    from execution import COMMITMENT, EXECUTION, authorization, claim_once
+    from reserved import Plan
     from test_custody import Register, Volume
 
     study = fixture_tree(tmp_path)
-    data = synthetic_freeze(study)
-    binding_hash = sha(study / "scorer_binding.json")
-    claim = {
-        "key": key(B),
-        "binding_sha256": binding_hash,
-        "owner_id": "in-test",
-        "call_id": "fc-test",
-        "authorization_sha256": "a" * 64,
-    }
-    authenticated = digest(claim)
     root = tmp_path / "temporary"
-    lock = root / "stage2" / "lock.json"
-    lock.parent.mkdir(parents=True)
-    lock.write_bytes(canonical({**claim, "claim_sha256": authenticated}))
-    register = Register({key(B): claim})
-    approvals = {(key(B), binding_hash): claim["authorization_sha256"]}
+    # Bind actual disposable files, including the cached Stage 1 inventories.
+    runs_path = study / "results/development_runs.json"
+    runs = read(runs_path)
+    files: dict[str, str] = {}
+    for arm in DONORS:
+        path = root / ("sources" if arm in STOCK else "candidates") / arm
+        path.mkdir(parents=True)
+        for name in (
+            "config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "model.safetensors",
+            "vocab.json",
+        ):
+            (path / name).write_bytes(name.encode())
+            files[name] = sha(path / name)
+        previous = runs["runs"].get(arm.replace("/", "-"))
+        if previous and "files" in previous:
+            previous["files"] = files
+    runs_path.write_bytes(canonical(runs))
+    data = synthetic_freeze(study)
+    data["checkpoints"] = dict.fromkeys(DONORS, files)
+    data["open"] = synthetic_panel(data, "open")
+    manifest = study / "dev_freeze_manifest.json"
+    manifest.write_bytes(canonical(data))
+    bound = study / "scorer_binding.json"
+    bound.write_bytes(canonical(binding(study, manifest)))
+    token = "human:12345678-1234-4abc-8abc-123456789abc"
+    approvals = {(key(B), sha(manifest), sha(bound)): authorization(token)}
     volume = Volume()
-    # Replace model bytes only. Keep claim, lock, checkpoint inventory,
-    # stock admission and split checks active.
-    monkeypatch.setattr("pilot.custody.verify_checkpoint", lambda path, files: None)
+    register = Register()
+    claim, authenticated = claim_once(
+        study, root, volume, register, approvals, token, "fc-test", "in-test", files
+    )
     rows = synthetic_panel(data, "reserved")
     seen = []
 
-    def upstream(arm: str, path: Path, plan: dict[str, dict[str, list[int]]]) -> Record:
-        seen.append(arm)
-        assert plan.keys() == rows[arm].keys()
-        for task, subtasks in plan.items():
+    def upstream(
+        arm: str, path: Path, selection: Plan, record: dict[str, str]
+    ) -> tuple[Record, Record]:
+        assert register[EXECUTION] == record == read(root / "stage2/execution.json")
+        assert selection.keys() == rows[arm].keys()
+        assert path.name == arm.split("/")[-1]
+        for task, subtasks in selection.items():
             assert {f"{sub}/{i}" for sub, ids in subtasks.items() for i in ids} == rows[
                 arm
             ][task]["items"].keys()
-        assert path.name == arm.split("/")[-1]
-        result: Record = rows[arm]
-        return result
+        seen.append(arm)
+        return rows[arm], trace_fixture(files)
+
+    def run(registry: dict[tuple[str, str, str], str], call: str = "fc-test") -> Record:
+        return confirmation.score_reserved(
+            study,
+            root,
+            volume,
+            register,
+            registry,
+            claim,
+            authenticated,
+            upstream,
+            token=token,
+            call=call,
+            owner="in-test",
+        )
 
     with pytest.raises(PermissionError, match="Approval"):
-        confirmation.score_reserved(
-            study, root, volume, register, {}, claim, authenticated, upstream
-        )
+        run({})
+    with pytest.raises(PermissionError, match="owner"):
+        run(approvals, "fc-other")
     assert not seen
-    output = confirmation.score_reserved(
-        study, root, volume, register, approvals, claim, authenticated, upstream
-    )
+    output = run(approvals)
     assert seen == [arm for arm in DONORS if arm not in REUSE]
+    with pytest.raises(FileExistsError, match="consumed"):
+        run(approvals)
+    assert len(seen) == 13
+    marker = root / "stage2/execution.json"
+    original = marker.read_bytes()
+    marker.unlink()
+    with pytest.raises(FileExistsError, match="consumed"):
+        run(approvals)
+    assert len(seen) == 13
+    marker.write_bytes(original)
     local = "1.5B/same_size_champion"
     assert not output["guards"][local]["calibration_retention_passed"]
+    assert not output["retention"][local]["retention_passed"]
     assert output["heldout"][local].keys() == OPEN_FLOORS.keys()
     assert "ifeval" not in output["heldout"]["1.5B/r1_only"]
     assert "minerva_math" not in output["heldout"]["1.5B/compiled"]
+    assert sum(map(len, output["heldout"].values())) == 162
+    anchor = confirmation.publish(
+        root / "stage2", volume, register, approvals, claim, output
+    )
+    assert register[COMMITMENT] == anchor
+    shutil.copytree(root / "stage2", study / "results/stage2")
+    (study / "heldout_commitment.sha256").write_text(anchor + "\n")
+    assert verify(study)

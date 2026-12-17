@@ -81,6 +81,13 @@ DIGESTS = {
 def subset(task: str) -> bytes:
     if task == "bigcodebench":
         return bigcode_open.subset()
+    selected = release_subset(task, OPEN[task])
+    if hashlib.sha256(selected).hexdigest() != DIGESTS[task]:
+        raise ValueError("EvalPlus selection drift")
+    return selected
+
+
+def release_subset(task: str, indices: list[int]) -> bytes:
     name, tag, expected = RELEASES[task]
     url = f"https://github.com/evalplus/{name.lower()}_release/releases/download/{tag}/{name}.jsonl.gz"
     with urllib.request.urlopen(url, timeout=90) as stream:
@@ -88,10 +95,7 @@ def subset(task: str) -> bytes:
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError("EvalPlus release drift")
     lines = data.splitlines()
-    selected = b"".join(lines[i] + b"\n" for i in OPEN[task])
-    if hashlib.sha256(selected).hexdigest() != DIGESTS[task]:
-        raise ValueError("EvalPlus selection drift")
-    return selected
+    return b"".join(lines[i] + b"\n" for i in indices)
 
 
 def item_scores(results: dict[str, Any], ids: list[str]) -> dict[str, float]:
@@ -108,6 +112,16 @@ def item_scores(results: dict[str, Any], ids: list[str]) -> dict[str, float]:
     return scores
 
 
+def check_display(log: str, items: dict[str, float]) -> None:
+    """The final printed pass@1 is the rounded Base + Extra Tests value."""
+    import re
+
+    values = re.findall(r"pass@1:\s*([0-9.]+)", re.sub(r"\x1b\[[0-9;]*m", "", log))
+    exact = sum(items.values()) / len(items)
+    if values and float(values[-1]) not in {exact, round(exact, 3)}:
+        raise ValueError("EvalPlus display disagrees with item statuses")
+
+
 def evaluate(
     arm: str,
     task: str,
@@ -115,12 +129,15 @@ def evaluate(
     data: bytes,
     call_id: str,
     checkpoint: Path,
+    *,
+    indices: list[int] | None = None,
+    expected: str | None = None,
 ) -> dict[str, bytes]:
     hard = task == "bigcodebench"
     package = "bigcodebench" if hard else "evalplus"
-    if hashlib.sha256(data).hexdigest() != DIGESTS[task] or version(package) != (
-        "0.2.5" if hard else "0.3.1"
-    ):
+    if hashlib.sha256(data).hexdigest() != (expected or DIGESTS[task]) or version(
+        package
+    ) != ("0.2.5" if hard else "0.3.1"):
         raise ValueError("EvalPlus input or version drift")
     ids = [json.loads(line)["task_id"] for line in data.splitlines()]
     started = datetime.now(UTC)
@@ -168,6 +185,8 @@ def evaluate(
             if hard
             else item_scores(read(artifact), ids)
         )
+        if not hard:
+            check_display((work / "upstream.log").read_text(errors="replace"), items)
         payload = {
             p.name: p.read_bytes()
             for p in work.iterdir()
@@ -177,7 +196,7 @@ def evaluate(
             "arm": arm,
             "task": task,
             "version": version(package),
-            "indices": OPEN[task],
+            "indices": indices if indices is not None else OPEN[task],
             "items": items,
             "score": sum(items.values()) / len(items),
             "call_id": call_id,

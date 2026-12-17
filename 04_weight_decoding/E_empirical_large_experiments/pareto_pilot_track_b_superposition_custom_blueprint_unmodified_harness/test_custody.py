@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from weight_decoding.realistic_harness_contract import MERGE_METHODS
@@ -12,7 +13,7 @@ from weight_decoding.realistic_harness_contract import MERGE_METHODS
 from blueprint import efficiency
 
 sys.path.insert(
-    0,
+    1,
     str(
         Path(__file__).resolve().parent.parent
         / "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness"
@@ -21,11 +22,11 @@ sys.path.insert(
 from pilot.custody import A, B
 
 
-class Register(dict[str, dict[str, str]]):
+class Register(dict[str, Any]):
     def contains(self, k: str) -> bool:
         return k in self
 
-    def put(self, k: str, value: dict[str, str], *, skip_if_exists: bool) -> bool:
+    def put(self, k: str, value: Any, *, skip_if_exists: bool) -> bool:
         assert skip_if_exists
         if k in self:
             return False

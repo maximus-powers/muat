@@ -33,6 +33,14 @@ TASK = "livecodebench"
 
 
 def subset(study: Path) -> bytes:
+    ids = read(study / "split.json")[TASK][TASK]["open"]
+    data = live_subset(ids)
+    if hashlib.sha256(data).hexdigest() != DIGEST:
+        raise ValueError("LCB subset drift")
+    return data
+
+
+def live_subset(ids: list[int]) -> bytes:
     from huggingface_hub import hf_hub_download
 
     spec = read(Path(pilot.__file__).with_name("sources.json"))[TASK]
@@ -46,11 +54,7 @@ def subset(study: Path) -> bytes:
                 row = json.loads(line)
                 if "2025-02-01" <= row["contest_date"][:10] <= "2025-05-31":
                     rows.append(row)
-    ids = read(study / "split.json")[TASK][TASK]["open"]
-    data = canonical([rows[i] for i in ids])
-    if hashlib.sha256(data).hexdigest() != DIGEST:
-        raise ValueError("LCB subset drift")
-    return data
+    return canonical([rows[i] for i in ids])
 
 
 def upstream() -> None:
@@ -64,7 +68,7 @@ def upstream() -> None:
 
     args = get_args()
     model = LanguageModelStore[args.model]
-    data = json.loads(Path("/opt/open.json").read_bytes())
+    data = json.loads(Path(os.environ.get("LCB_SUBSET", "/opt/open.json")).read_bytes())
     problems = sorted(
         [CodeGenerationProblem(**row) for row in data], key=lambda p: p.question_id
     )
@@ -87,13 +91,18 @@ def upstream() -> None:
     )
 
 
-def evaluate(arm: str, files: dict[str, str]) -> str:
+def evaluate(arm: str, files: dict[str, str], data: bytes | None = None) -> str:
+    return spool.emit(live_payload(arm, files, data))
+
+
+def live_payload(
+    arm: str, files: dict[str, str], data: bytes | None
+) -> dict[str, bytes]:
     import time
 
-    if (
-        sha(Path("/opt/open.json")) != DIGEST
-        or Path("/opt/revision").read_text().strip() != COMMIT
-    ):
+    if (data is None and sha(Path("/opt/open.json")) != DIGEST) or Path(
+        "/opt/revision"
+    ).read_text().strip() != COMMIT:
         raise ValueError("LiveCodeBench drift")
     start = datetime.now(UTC)
     timer = time.monotonic()
@@ -106,6 +115,10 @@ def evaluate(arm: str, files: dict[str, str]) -> str:
         (root / "lcb_runner").symlink_to(
             "/opt/lcb/lcb_runner", target_is_directory=True
         )
+        source = Path("/opt/open.json")
+        if data is not None:
+            source = root / "reserved.json"
+            source.write_bytes(data)
         args = [
             sys.executable,
             "-m",
@@ -133,7 +146,12 @@ def evaluate(arm: str, files: dict[str, str]) -> str:
         log = root / "upstream.log"
         with log.open("xb") as out:
             proc = subprocess.run(
-                args, cwd=root, stdout=out, stderr=subprocess.STDOUT, check=False
+                args,
+                cwd=root,
+                env={**os.environ, "LCB_SUBSET": str(source)},
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                check=False,
             )
         if proc.returncode:
             raise RuntimeError(log.read_text(errors="replace")[-3200:])
@@ -162,15 +180,15 @@ def evaluate(arm: str, files: dict[str, str]) -> str:
                 "revision": COMMIT,
                 "raw_output_sha256": sha(log),
                 "checkpoint_sha256": hashlib.sha256(canonical(files)).hexdigest(),
-                "input_subset_sha256": DIGEST,
+                "input_subset_sha256": sha(source),
                 "logs": {n: sha(root / n) for n in payload},
             }
         )
-        return spool.emit({n: gzip.compress(v, mtime=0) for n, v in payload.items()})
+        return {n: gzip.compress(v, mtime=0) for n, v in payload.items()}
 
 
-def runtime(study: Path, source: Path) -> modal.Image:
-    return (
+def runtime(study: Path, source: Path | None) -> modal.Image:
+    image = (
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git", "build-essential")
         .pip_install(
@@ -197,8 +215,8 @@ def runtime(study: Path, source: Path) -> modal.Image:
             ignore=["**/__pycache__/**"],
         )
         .add_local_file(Path(__file__), "/opt/packages/live_open.py")
-        .add_local_file(source, "/opt/open.json")
     )
+    return image if source is None else image.add_local_file(source, "/opt/open.json")
 
 
 def launch(

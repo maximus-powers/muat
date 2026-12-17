@@ -188,6 +188,12 @@ def check_panel(data: Record, rows: Record, side: str) -> None:
                 native = data["checkpoints"]["1.5B"]["vocab.json"]
                 if row.get("native_vocab_sha256") != native:
                     raise ValueError("Wrong private vocabulary")
+            if side == "reserved" and (
+                not re.fullmatch("[a-f0-9]{64}", row["input_subset_sha256"])
+                or row["input_subset_sha256"]
+                != rows["1.5B"][task]["input_subset_sha256"]
+            ):
+                raise ValueError("Reserved input mismatch")
             if row.get("reused_from") != REUSE.get(arm):
                 raise ValueError("Unexpected reuse")
             if arm in REUSE:
@@ -258,7 +264,8 @@ def validate(study: Path, data: Record) -> None:
     screen_complete(report)
     runs = read(study / "results/development_runs.json")["runs"]
     if (
-        data["stage"] != 1
+        data["confirmation_sources"] != source_hashes(study)
+        or data["stage"] != 1
         or data["minerva_metric"] != "math_verify"
         or data["key"] != key(B)
         or data["screen"] != sha(study / "results/prompt_screen.json")
@@ -344,7 +351,10 @@ def verify_export(study: Path, bound: str, data: Record) -> bool:
         and external is None
     ):
         return False
-    files = {"claim.json", "lock.json", "measurements.json"}
+    from execution import EXPORT, marker
+    from heldout import summarize
+
+    files = set(EXPORT)
     if (
         folder.resolve() != folder.absolute()
         or not folder.is_dir()
@@ -367,6 +377,10 @@ def verify_export(study: Path, bound: str, data: Record) -> bool:
         {**claim, "claim_sha256": authenticated}
     ):
         raise PermissionError("Persisted lock mismatch")
+    if (folder / "execution.json").read_bytes() != canonical(
+        marker(study, claim, authenticated)
+    ):
+        raise PermissionError("Execution marker mismatch")
     result = read(folder / "measurements.json")
     if (
         result["stage"] != 2
@@ -376,6 +390,8 @@ def verify_export(study: Path, bound: str, data: Record) -> bool:
         or result.get("eligibility") != data["eligibility"]
     ):
         raise ValueError("Confirmation identity or calibration changed")
+    if result["retention"] != summarize(result["G_heldout"], data):
+        raise ValueError("Held-out retention drift")
     check_panel(data, result["heldout"], "reserved")
     return True
 

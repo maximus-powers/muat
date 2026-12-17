@@ -20,6 +20,13 @@ DIGEST = "367a30e282db54b91c60d0817fb9f446e688293571ef0d3745e4e815908d52a9"
 
 
 def subset() -> bytes:
+    data = hard_subset(list(range(1, 9)))
+    if hashlib.sha256(data).hexdigest() != DIGEST:
+        raise ValueError("Hard split drift")
+    return data
+
+
+def hard_subset(indices: list[int]) -> bytes:
     import pyarrow.parquet as pq
     from huggingface_hub import hf_hub_download
 
@@ -30,11 +37,8 @@ def subset() -> bytes:
         revision=spec["revision"],
         repo_type="dataset",
     )
-    rows = pq.read_table(path).slice(1, 8).to_pylist()
-    data = b"".join(map(canonical, rows))
-    if hashlib.sha256(data).hexdigest() != DIGEST:
-        raise ValueError("Hard split drift")
-    return data
+    rows = pq.read_table(path).take(indices).to_pylist()
+    return b"".join(map(canonical, rows))
 
 
 def image() -> modal.Image:

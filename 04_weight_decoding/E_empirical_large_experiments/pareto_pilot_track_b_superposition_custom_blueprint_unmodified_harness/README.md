@@ -135,6 +135,15 @@ were 0.849811 and 0.772307 respectively, below the 0.85 cutoff. No exact,
 eight-word, eight-token, 50-character or syntax match survived. The
 Minerva pool also excludes every MATH-500 question.
 
+For MBPP+, split screening compares the Hugging Face task descriptions.
+Upstream EvalPlus wraps each description and an example assertion in a
+triple-quoted docstring. The [prompt audit](results/mbpp_screen.json)
+found one shared eight-token prefix between open index 6 and reserved
+index 16 with all three tokenizers. Removing only the delimiter lines
+(the triple quotes and their adjacent newlines) removes the match and
+keeps the assertion. All 378 full release prompts pass the worked-example
+screen. Evaluation uses the unaltered release prompts.
+
 The [item list](split.json) records positions within each upstream task.
 AIME 2025 has just two clean reserved questions for eight open ones.
 For BBH the same counts apply to each side.
@@ -200,6 +209,8 @@ study. Each grouped worker evaluates just the missing eligible tasks.
 The isolated code workers have no network access or write access to
 the checkpoint volume.
 
-The [confirmation coordinator](confirmation.py) requires an independent
-approval, a persisted claim and an authenticated lock. The replay tests
-exercise the export path in disposable copies only.
+The [confirmation coordinator](confirmation.py) consumes an independent
+approval once, before loading any confirmation questions. The
+[protocol](PROTOCOL.md) describes the execution lock, reserved task
+selection, retention measurements and export. The replay tests use
+disposable copies only.

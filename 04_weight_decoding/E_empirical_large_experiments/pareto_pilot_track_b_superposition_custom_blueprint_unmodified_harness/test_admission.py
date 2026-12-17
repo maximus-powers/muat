@@ -77,7 +77,7 @@ def test_comparator_only_strips_registered_frames() -> None:
     import sys
 
     sys.path.insert(
-        0,
+        1,
         str(
             Path(__file__).resolve().parent.parent
             / "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness"

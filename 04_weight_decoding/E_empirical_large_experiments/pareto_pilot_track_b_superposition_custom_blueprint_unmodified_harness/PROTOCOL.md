@@ -129,13 +129,56 @@ four open successes, or for a zero-floor hard task with n at most 16.
 Otherwise use `max(0, min(0.65*p, p - 3.5*sqrt(p*(1-p)/n)))`. No threshold
 guarantees zero false alarms.
 
+### Execution
+
+A human approver issues a lowercase RFC 4122 UUIDv4 prefixed with
+`human:`. In the independent Modal Dict `muat-blueprint-independent-approvals`,
+the approver records the SHA-256 of the exact ASCII token under the tuple
+of the study reservation key, development manifest SHA-256 and scorer
+binding SHA-256. The runner never creates or updates this entry.
+`python stage2_cli.py confirm` prompts for the token without echoing it.
+The detached coordinator binds its Modal input and function call IDs to
+the claim. An atomic insert at the execution key consumes the claim before
+any scoring worker starts. A second exclusive file on the study Volume
+records the execution. Failure after consumption burns the authorization.
+No function retries. No approval token is included in the export.
+
+All workers use read-only checkpoint mounts and rehash the models before
+and after use. Each arm groups the two likelihood tasks on Hugging Face
+and the other three lm_eval tasks on vLLM. LightEval selects by digest
+from the pinned source and checks each shuffled question against its log.
+Code workers have no network access and transfer artifacts through a
+separate Volume. The coordinator preserves raw logs and receipts under
+`confirmation_evidence` by coordinator call, arm and worker call. It
+reconstructs pass@1 from individual outcomes. A rounded display never
+replaces the exact score.
+
+### Held-out retention
+
+Use four new passages in [heldout.py](heldout.py) and 64 separate chat
+prompts from the worked-example generator, indices 449 through 512.
+Index 448 was already used as a replacement during development.
+Compute perplexity from the mean log probability over all predicted
+passage tokens. Generate greedily to the first native EOS or 2,048 tokens.
+Count natural stops and average each continuation's fraction of repeated
+token four-grams before EOS. Preserve the passage token IDs, log
+probabilities and continuation IDs. Reuse the identical champion trace.
+Following the shared retention rule, require a perplexity ratio at most
+1.010, at most a 0.005 increase in repetition, at least half of rollouts
+ending naturally and at most a one percentage point drop in completions.
+A failed calibration still vetoes the combined verdict.
+
+### Export
+
 After authorized confirmation, independently commit the SHA-256 of the
 canonical JSON map from each export filename to its SHA-256 in
 `heldout_commitment.sha256`. The export in `results/stage2` contains
-`claim.json`, `lock.json` and `measurements.json`. The last binds stage 2,
+`claim.json`, `lock.json`, `execution.json` and `measurements.json`.
+`python stage2_cli.py export` checks the independent registry commitment
+before copying the files. The measurements file binds stage 2,
 the claim digest, checkpoint inventory, eligibility, original calibration
-verdicts and held-out measurements under
-`heldout`. Run `python -S score_frozen.py` without flags. Replay checks
+verdicts, held-out measurements under `heldout` and retention evidence
+under `G_heldout`. Run `python -S score_frozen.py` without flags. Replay checks
 the development binding first, then the export, custody fields, item
 alignment, stock chronology, sampling margins and paired statistics.
 Only successful confirmation replay prints `Held-out replay verified.`.

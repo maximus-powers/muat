@@ -37,6 +37,19 @@ def light_items(
     if sha(path) != receipt["details_sha256"] or receipt["version"] != "0.13.0":
         raise ValueError("LightEval detail drift")
     rows = pq.read_table(path).to_pylist()
+    return light_rows(rows, receipt, ids, mapping)
+
+
+def light_rows(
+    rows: list[Record], receipt: Record, ids: list[int], mapping: dict[str, int]
+) -> dict[str, float]:
+    if (
+        not ids
+        or sorted(ids) != sorted(mapping.values())
+        or len(ids) != len(set(ids))
+        or len(rows) != len(ids)
+    ):
+        raise ValueError("Wrong LightEval selection")
     for i, row in zip(ids, rows, strict=True):
         problem = row["doc"]["query"].split("\n\n", 1)[1]
         if receipt["task"] != "math_500":
@@ -45,7 +58,9 @@ def light_items(
             raise ValueError(
                 "LightEval problem identity drift on " + receipt["task"] + "/" + str(i)
             )
-    metrics = [r.get("metric", r.get("metrics")) for r in rows]
+    metrics: list[Record] = [
+        r["metric"] if "metric" in r else r["metrics"] for r in rows
+    ]
     if metrics != receipt["metrics"]:
         raise ValueError("LightEval metric drift")
     values = {}
@@ -58,7 +73,7 @@ def light_items(
 
 
 def lm_items(
-    folder: Path, receipt: Record, selected: Record
+    folder: Path, receipt: Record, selected: Record, side: str = "open"
 ) -> tuple[dict[str, float], dict[str, float]]:
     paths = sorted(folder.rglob("samples_*.jsonl"))
     if {p.name: sha(p) for p in paths} != receipt["logs"] or receipt[
@@ -81,7 +96,11 @@ def lm_items(
             raise ValueError("Invalid Minerva metrics")
     else:
         vector = sample_items(receipt["task"], logs)
-    stored = diagnostics if minerva and receipt["items"] == diagnostics else vector
+    stored = (
+        diagnostics
+        if side == "open" and minerva and receipt["items"] == diagnostics
+        else vector
+    )
     if (
         stored != receipt["items"]
         or sum(stored.values()) / len(stored) != receipt["score"]
@@ -90,7 +109,7 @@ def lm_items(
     values = {}
     exact = {}
     for group, parts in selected.items():
-        ids = parts["open"]
+        ids = parts[side]
         if not ids:
             continue
         (samples,) = [
@@ -98,6 +117,8 @@ def lm_items(
             for name, rows in logs.items()
             if name.startswith("samples_" + group + "_")
         ]
+        if side == "reserved" and sorted(r["doc_id"] for r in samples) != sorted(ids):
+            raise ValueError("Wrong reserved LM selection")
         for row in samples:
             i = row["doc_id"]
             if i in ids:
@@ -423,7 +444,7 @@ def require_stock(data: Record) -> None:
 def freeze(study: Path) -> None:
     from pilot.custody import key
 
-    from evidence import binding, floors, validate, verify
+    from evidence import binding, floors, source_hashes, validate, verify
 
     manifest = study / "dev_freeze_manifest.json"
     bound = study / "scorer_binding.json"
@@ -434,6 +455,7 @@ def freeze(study: Path) -> None:
     split = partition(study)
     data.update(
         stage=1,
+        confirmation_sources=source_hashes(study),
         minerva_metric="math_verify",
         key=key(B),
         split=split,

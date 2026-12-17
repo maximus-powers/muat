@@ -27,6 +27,29 @@ def lm_group(
 def score_group(
     study: str, arm: str, tasks: list[str], files: dict[str, str], backend: str
 ) -> dict[str, float]:
+    from pilot.custody import RESOURCES, VERSION, preflight
+
+    if any(preflight(study).values()):
+        raise PermissionError("Nonempty development custody")
+    volume = modal.Volume.from_name(RESOURCES[study][0])
+    volume.reload()
+    path = Path("/cache") / VERSION
+    ckpt = path / ("candidates" if "/" in arm else "sources") / arm
+    scores = run_lm(
+        arm, ckpt, files, backend, {t: selected(t) for t in tasks}, path / "open" / arm
+    )
+    volume.commit()
+    return scores
+
+
+def run_lm(
+    arm: str,
+    ckpt: Path,
+    files: dict[str, str],
+    backend: str,
+    selection: dict[str, dict[str, list[int]]],
+    output: Path,
+) -> dict[str, float]:
     import hashlib
     import json
     import shutil
@@ -37,16 +60,14 @@ def score_group(
 
     from huggingface_hub import HfApi
     from pilot.custody import (
-        RESOURCES,
-        VERSION,
         canonical,
-        preflight,
         sha,
         verify_checkpoint,
     )
     from pilot.paired import sample_items
     from pilot.replay import read
 
+    tasks = list(selection)
     if (
         not tasks
         or len(tasks) != len(set(tasks))
@@ -54,19 +75,21 @@ def score_group(
         <= {"mmlu_pro", "minerva_math", "leaderboard_bbh", "leaderboard_musr", "ifeval"}
     ):
         raise ValueError("Unknown LM tasks")
-    if version("lm_eval") != PINS["lm_eval"] or any(preflight(study).values()):
-        raise PermissionError("Runner or custody drift")
-    volume = modal.Volume.from_name(RESOURCES[study][0])
-    volume.reload()
-    path = Path("/cache") / VERSION
-    ckpt = path / ("candidates" if "/" in arm else "sources") / arm
+    if (
+        version("lm_eval") != PINS["lm_eval"]
+        or version("datasets") != "4.8.5"
+        or any(
+            ("hf" if t.startswith("leaderboard_") else "vllm") != backend for t in tasks
+        )
+    ):
+        raise ValueError("LM runner drift")
     verify_checkpoint(ckpt, files)
     specs = read(Path(pilot.__file__).with_name("sources.json"))
     ids = {}
     for task in tasks:
         if HfApi().dataset_info(specs[task]["dataset"]).sha != specs[task]["revision"]:
             raise ValueError("Dataset drift")
-        ids.update(selected(task))
+        ids.update(selection[task])
     call = modal.current_function_call_id()
     if not call:
         raise ValueError("Detached call required")
@@ -111,12 +134,12 @@ def score_group(
         if len(paths) != len(ids):
             raise ValueError("Missing sample logs")
         for task in tasks:
-            dest = path / "open" / arm / task / call
+            dest = output / task / call
             dest.mkdir(parents=True, exist_ok=False)
             shutil.copyfile(log, dest / log.name)
             logs = {}
             hashes = {}
-            for sub, indices in selected(task).items():
+            for sub, indices in selection[task].items():
                 (file,) = [
                     f for f in paths if f.name.startswith("samples_" + sub + "_")
                 ]
@@ -143,5 +166,5 @@ def score_group(
                 "command": cmd,
             }
             (dest / "receipt.json").write_bytes(canonical(row))
-        volume.commit()
+    verify_checkpoint(ckpt, files)
     return scores

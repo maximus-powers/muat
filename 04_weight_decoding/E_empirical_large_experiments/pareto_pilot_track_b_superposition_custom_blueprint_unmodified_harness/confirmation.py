@@ -1,4 +1,4 @@
-"""Scoring entry point for an independently authorized, already reserved coordinator."""
+"""Consume once, check every persisted model and commit one complete panel."""
 
 from __future__ import annotations
 
@@ -6,12 +6,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from pilot.custody import B, key, reloaded_worker, sha
+from pilot.custody import canonical, sha, verify_checkpoint
 from pilot.paired import paired
 from pilot.replay import read
 
 from admission import DONORS, REUSE, STOCK, stock_sanity
-from evidence import Record, check_panel, identifiers, verify
+from evidence import Record, check_panel, digest, identifiers, verify
+from execution import COMMITMENT, EXPORT, check_active, consume
+from heldout import summarize
+from reserved import Plan, plan
 
 
 def score_reserved(
@@ -22,50 +25,48 @@ def score_reserved(
     approvals: Any,
     claim: dict[str, str],
     authenticated: str,
-    upstream: Callable[[str, Path, dict[str, dict[str, list[int]]]], Record],
+    upstream: Callable[[str, Path, Plan, dict[str, str]], tuple[Record, Record]],
+    *,
+    token: str,
+    call: str,
+    owner: str,
 ) -> Record:
-    """Pass only the bound reserved indices to a future upstream worker.
-
-    This function cannot issue a claim or publish an export. The coordinator
-    supplies its authenticated claim digest and returns upstream item vectors.
-    """
     if verify(study):
         raise FileExistsError("Confirmation already exported")
-    binding = sha(study / "scorer_binding.json")
+    folder = root / "stage2"
+    record = consume(
+        study,
+        folder,
+        volume,
+        claims,
+        approvals,
+        claim,
+        authenticated,
+        token,
+        call,
+        owner,
+    )
     data = read(study / "dev_freeze_manifest.json")
+    checkpoints = {
+        arm: root / ("sources" if arm in STOCK else "candidates") / arm
+        for arm in DONORS
+    }
+    for arm, path in checkpoints.items():
+        verify_checkpoint(path, data["checkpoints"][arm])
     held: Record = {}
-    for arm in DONORS:
-        checkpoint = root / ("sources" if arm in STOCK else "candidates") / arm
-        if approvals.get((key(B), binding)) != claim["authorization_sha256"]:
-            raise PermissionError("Approval missing or changed")
-        reloaded_worker(
-            B,
-            volume,
-            claims,
-            root / "stage2",
-            claim,
-            binding,
-            authenticated,
-            checkpoint,
-            data["checkpoints"][arm],
-        )
-        selection = {
-            task: {
-                name: list(parts["reserved"])
-                for name, parts in data["split"][task].items()
-                if parts["reserved"]
-            }
-            for task, ok in data["eligibility"][arm].items()
-            if ok
-        }
+    traces: Record = {}
+    for arm, checkpoint in checkpoints.items():
+        check_active(folder, volume, claims, approvals, claim, record)
+        selection = plan(data, arm)
         if arm in REUSE:
             source = REUSE[arm]
             held[arm] = {
                 task: {**held[source][task], "reused_from": source}
                 for task in selection
             }
+            traces[arm] = traces[source]
             continue
-        rows = upstream(arm, checkpoint, selection)
+        rows, traces[arm] = upstream(arm, checkpoint, selection, record)
         if rows.keys() != selection.keys():
             raise ValueError("Unexpected confirmation tasks")
         for task, row in rows.items():
@@ -87,6 +88,9 @@ def score_reserved(
                 {t: r["score"] for t, r in rows.items()}, data["heldout_floors"][arm]
             )
         held[arm] = rows
+    check_active(folder, volume, claims, approvals, claim, record)
+    for arm, path in checkpoints.items():
+        verify_checkpoint(path, data["checkpoints"][arm])
     check_panel(data, held, "reserved")
     return {
         "stage": 2,
@@ -95,4 +99,34 @@ def score_reserved(
         "guards": data["guards"],
         "eligibility": data["eligibility"],
         "heldout": held,
+        "G_heldout": traces,
+        "retention": summarize(traces, data),
     }
+
+
+def publish(
+    folder: Path,
+    volume: Any,
+    claims: Any,
+    approvals: Any,
+    claim: dict[str, str],
+    result: Record,
+) -> str:
+    record = read(folder / "execution.json")
+    check_active(folder, volume, claims, approvals, claim, record)
+    if record["claim_sha256"] != digest(claim) or result["claim_sha256"] != digest(
+        claim
+    ):
+        raise PermissionError("Wrong execution commitment")
+    for name, data in (("claim.json", claim), ("measurements.json", result)):
+        with (folder / name).open("xb") as stream:
+            stream.write(canonical(data))
+    anchor = digest({name: sha(folder / name) for name in EXPORT})
+    volume.commit()
+    volume.reload()
+    approved_files = {name: sha(folder / name) for name in EXPORT}
+    if digest(approved_files) != anchor or not claims.put(
+        COMMITMENT, anchor, skip_if_exists=True
+    ):
+        raise PermissionError("Commitment conflict")
+    return anchor
