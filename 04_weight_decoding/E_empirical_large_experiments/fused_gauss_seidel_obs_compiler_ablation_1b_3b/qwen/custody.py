@@ -234,6 +234,9 @@ def validate(study: Path, results: Row) -> None:
             and "tokenizer.json" in row["files"],
             "Missing export",
         )
+        receiver = results[label.split("/")[0] + "/base"]["files"]
+        for file in ("tokenizer.json", "chat_template.jinja", "generation_config.json"):
+            require(row["files"][file] == receiver[file], "Different native metadata")
         for task, score in row["scores"].items():
             package, version = {
                 "math_500": ("lighteval", "0.13.0"),
@@ -294,6 +297,31 @@ def validate(study: Path, results: Row) -> None:
         arm = label.split("/")[1]
         if arm in COMPILER[-6:]:
             merge = row["compilation"]
+            index = label.split("/")[0]
+            config = study / "mergekit" / (label + ".yaml")
+            spec = read(config)
+            require(
+                digest(config) == merge["yaml_sha256"]
+                and spec["merge_method"] == arm
+                and spec["dtype"] == "bfloat16",
+                "Changed merge recipe",
+            )
+            inputs = [Path(entry["model"]) for entry in spec["models"]]
+            require(
+                [p.name for p in inputs] == ["single", "fused"]
+                and inputs[0].parent == inputs[1].parent
+                and inputs[0].parent.name == index,
+                "Unexpected merge inputs",
+            )
+            if arm != "linear":
+                require(
+                    Path(spec["base_model"]) == inputs[0].parent / "expanded",
+                    "Changed merge base",
+                )
+            require(
+                merge["cli_argv"][3:] == ["--cuda", "--random-seed", "132971"],
+                "Changed merge settings",
+            )
             require(
                 merge["upstream_package"] == "mergekit"
                 and merge["upstream_version"] == "0.1.4"

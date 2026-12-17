@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -43,14 +44,40 @@ class Disk:
             self.lock.write_bytes(b"{}")
 
 
+def sealed_copy(source: Path, destination: Path) -> Path:
+    return shutil.copytree(
+        source,
+        destination,
+        ignore=shutil.ignore_patterns("heldout*", "__pycache__", ".*"),
+    )
+
+
+def test_sealed_copy_excludes_later_receipts(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    (source / "results").mkdir(parents=True)
+    for name in [
+        "heldout_commitment.sha256",
+        "results/heldout.json",
+        "results/heldout_commitment.sha256",
+        "results/heldout_1.json",
+        "results/screen.json",
+    ]:
+        (source / name).write_text("fixture")
+    copy = sealed_copy(source, tmp_path / "copy")
+    assert not list(copy.rglob("heldout*"))
+    assert (copy / "results/screen.json").is_file()
+    assert (source / "results/heldout.json").is_file()
+
+
 @pytest.mark.parametrize("tamper", [False, True])
 def test_reservation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tamper: bool
 ) -> None:
     monkeypatch.setattr(custody, "state", lambda study: tmp_path)
+    study = sealed_copy(HERE, tmp_path / HERE.name)
     store = Registry()
     vol = Disk(tmp_path / "lock.json", tamper)
-    k = key(HERE)
+    k = key(study)
     approved = {
         "binding": "a" * 64,
         "authorization": "human:7609d528-2952-4ff7-900c-12ad9efffa76",
@@ -58,19 +85,19 @@ def test_reservation(
     claim = dict(approved, key=k, call="fc-A", input="in-A", task="ta-A")
     fields(claim)
     with pytest.raises(ValueError):
-        reserve(HERE, store, vol, claim, approved["binding"])
+        reserve(study, store, vol, claim, approved["binding"])
     assert k not in store
     store[k + ":approval"] = {
         k: claim[k] for k in ("key", "binding_sha256", "authorization_sha256")
     }
     if tamper:
         with pytest.raises(ValueError, match="reload"):
-            reserve(HERE, store, vol, claim, approved["binding"])
+            reserve(study, store, vol, claim, approved["binding"])
     else:
-        reserve(HERE, store, vol, claim, approved["binding"])
+        reserve(study, store, vol, claim, approved["binding"])
     assert store[k] == claim
     with pytest.raises(ValueError):
-        reserve(HERE, store, vol, claim, approved["binding"])
+        reserve(study, store, vol, claim, approved["binding"])
 
 
 def test_complete_matrix_and_splits() -> None:

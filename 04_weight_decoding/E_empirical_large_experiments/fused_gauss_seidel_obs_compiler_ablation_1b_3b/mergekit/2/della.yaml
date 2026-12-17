@@ -1,0 +1,21 @@
+{
+  "base_model": "/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream_v1/qwen/exports/2/expanded",
+  "dtype": "bfloat16",
+  "merge_method": "della",
+  "models": [
+    {
+      "model": "/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream_v1/qwen/exports/2/single",
+      "parameters": {
+        "density": 0.5,
+        "weight": 0.5
+      }
+    },
+    {
+      "model": "/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream_v1/qwen/exports/2/fused",
+      "parameters": {
+        "density": 0.5,
+        "weight": 0.5
+      }
+    }
+  ]
+}
