@@ -4,6 +4,12 @@ Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one 
 
 [Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
 
+## [weight-decoding 1.0.0rc1](weight-decoding/src/weight_decoding/guarded_decoder.py)
+
+Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` before generation. Default to exact zero and four sweeps. Polish and calibrate in the QR frame before inverse transport. See the [ablation settings](weight-decoding/configs/guarded_decoder.json).
+
+[Wire decoding](D_reproduced_medium_experiments/wire_conditioned_equivariant_search_decoder/results/heldout_report.md) identified 16/16 per panel, but paired superiority and S2 each passed 0/4. Four sweeps minimized KL across all panels. Teacher forcing beat one sweep. Orthogonal twin drift does not bound general transforms. [Meta-KL](D_reproduced_medium_experiments/functional_meta_kl_cross_species_compiler/results/heldout_report.md) passed 0/3 despite unique assignments. [Streaming edits](D_reproduced_medium_experiments/second_order_obs_streaming_tree_compiler/results/heldout_report.md) passed 0/17 joint gates with 8/17 retention passes. [Flow recovery](D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/stage2_recovery/README.md) awaits separate approval after an abort with zero persisted outputs. Open agreement wins were 1/5.
+
 ## Confirmed mechanisms, falsified hypotheses and exact boundary conditions
 
 | Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |

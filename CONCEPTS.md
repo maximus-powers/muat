@@ -423,6 +423,19 @@ Forecast late answers from early and middle answers. Compare against leaving the
 
 A shared prior supplies common weights. A fingerprint modulates the trunk and disjoint fit probes adjust the readout. [Polish](04_weight_decoding/C_controlled_small_experiments/hypernet_prior_plus_analytic_readout_polish/results/heldout_report.md) improved all 32 controlled teachers. To measure the trunk's contribution, keep the polish target fixed while removing or shuffling modulation.
 
+### What does a successful match establish?
+
+[Six held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)
+separate four questions that can give different answers on the same panel.
+
+- **Is the correspondence unique?** A zero assignment gap leaves equally good permutations. Multimodal recall reached 41.04% despite ties. A positive gap certifies a unique optimum, yet only 1/6 teachers per Meta-KL target strictly preferred their own match.
+- **Does another pass help?** The wire decoder identified 16/16 donors per panel. Four sequential sweeps minimized KL throughout, while paired superiority and tree search each passed 0/4. A tree can improve repetition without changing any choice, as in the 8/32 streaming comparison.
+- **What remains invariant?** For an edit of norm at most `eps_zero`, return the original parameters before fitting. Otherwise polish inside the QR frame before inverse transport. Small drift on orthogonal twins leaves general basis changes untested. Chart calibration fits whitening and quantiles separately on calibration rows. It cannot certify a quantized parent or break a genuine tie.
+- **Which outcome changed?** Two 3B readout comparisons improved reversal of supplied errors, yet no paired or final-answer comparison passed. Min-K% detected planted exposure on this panel. Actual training membership remains unknown, and screened routing stayed at 44/128 from 300 to 1,000 repositories.
+
+The [flow study](04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/stage2_recovery/README.md)
+has open evidence only. One agreement win in five settings supplies no held-out verdict.
+
 ## Order 4. Formal hypotheses, gauge edge cases and implementation mechanics
 
 In the [anchor comparison](04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md), Mode A and polished teacher 0 both matched 64/64 globally despite 21 versus 2 strict row wins. At 512 teachers [procrustes](04_weight_decoding/weight-decoding/src/weight_decoding/procrustes.py) weight regression missed Unpinned KL.

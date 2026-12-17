@@ -19,10 +19,18 @@ import pytest
 from tooling.prescale_readiness._paired_pins import (
     CONFIRMATIONS,
     CONSENSUS,
-    TRUST,
+    OBSERVABILITY,
     PINNING,
     PRECISION,
-    OBSERVABILITY,
+    TRUST,
+)
+from tooling.prescale_readiness.comparisons import (
+    ATLAS,
+    FLOW,
+    HELD_OUT,
+    META,
+    OBS,
+    WIRE,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -192,6 +200,11 @@ def copy_replay_tree(tmp_path: Path) -> None:
     # cannot reuse a module imported by another study in this pytest session.
     for folder in (
         PROBES,
+        ATLAS,
+        WIRE,
+        FLOW,
+        META,
+        OBS,
         PAIRED[0],
         PAIRED[5],
         PRECISION,
@@ -350,7 +363,12 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     names = (
         set(REQUIRED_STUDIES) | {p.name for p, _ in FRONTIER} | {p.name for p in PAIRED}
     )
-    assert len(names) == 30
+    names.update(path.name for path in HELD_OUT)
+    assert len(names) == 36
+    assert FLOW.name not in names
+    flow = result["open_validation"][FLOW.name]
+    assert flow["agreement_wins"] == ["compile/G_val_unseen"]
+    assert not any(flow["passed"].values())
     assert names <= {
         name
         for domain, data in result.items()
@@ -1398,3 +1416,19 @@ def test_release_tree_requires_frozen_metadata(
             pytest.fail("Accepted altered metadata")
     finally:
         file.write_bytes(original)
+
+
+@pytest.mark.parametrize("path", (*HELD_OUT, FLOW), ids=lambda p: p.name)
+def test_comparison_rejects_changed_evidence(tmp_path: Path, path: Path) -> None:
+    from tooling.prescale_readiness.comparisons import authenticate
+
+    shutil.copytree(ROOT / path, tmp_path / path)
+    folder = authenticate(tmp_path, path)
+    evidence = (
+        folder / "stage2_recovery/attempt1_abort_ledger.json"
+        if path == FLOW
+        else next((folder / "results").rglob("*receipt.json"))
+    )
+    evidence.write_bytes(evidence.read_bytes() + b" ")
+    with pytest.raises(ValueError, match=path.name):
+        authenticate(tmp_path, path)

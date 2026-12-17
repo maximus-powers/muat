@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Install `behavioral-algebra[exposure]` for Shi et al. Min-K% with a renamed twin as the primary quarantine rule. Keep order and residual alerts separate. See [configuration](configs/exposure.json).
+- The paired screen caught 237/237 planted exposures without false alarms. The union failed its limit at 5.063%. Only 232/237 probe gates ran below 100 ms. Readout changes improved two reversal comparisons and no final answers at the required confidence. See the [comparison records](../../tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation).
+
 ## 0.5.0
 
 - Add [pareto](src/behavioral_algebra/pareto.py) for unlabeled admission, CLR clone components and labeled out-of-fold simplex selection with vertex fallback. The optional [atlas](src/behavioral_algebra/atlas.py) extra supports centered FAISS HNSW search followed by twin expansion and raw reranking. See [consensus ablations](configs/consensus.json).

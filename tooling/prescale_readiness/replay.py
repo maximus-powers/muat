@@ -1931,6 +1931,7 @@ def bridge_recovery(folder: Path, runner: Path) -> Record:
 
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     from ._frontier_pins import BRIDGE
+    from .comparisons import FLOW, HELD_OUT, held_out, open_flow
     from .frontier import frontier_studies
     from .paired import paired_studies
 
@@ -1945,7 +1946,9 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     optional = fidelity(root, require_fidelity)
     paired = paired_studies(root)
     frontier = frontier_studies(root)
-    check(len(studies) + len(frontier) + len(paired), 30, "required study count")
+    comparisons = {path: held_out(root, path) for path in HELD_OUT}
+    combined = frontier | paired | comparisons
+    check(len(set(studies) | {p.name for p in combined}), 36, "required study count")
     check(frontier[BRIDGE]["count"], 375, "required bridge observations")
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
@@ -1962,7 +1965,8 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         ALGEBRA.name: algebra,
         DECODING.name: {**decoding(root), "editing": editing(root), **studies},
     }
-    for path, findings in (frontier | paired).items():
+    result["open_validation"] = {FLOW.name: open_flow(root)}
+    for path, findings in combined.items():
         result[path.parts[0]][path.name] = findings
     if verify:
         check(result, expected, "replay")

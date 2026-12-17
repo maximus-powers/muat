@@ -1,0 +1,14 @@
+{
+  "fit_split": "calibration",
+  "arms": ["raw", "whiten", "whiten_then_mid_quantiles"],
+  "ridge": 1e-6,
+  "fit_per_chart": true,
+  "parent_surrogate": {
+    "eligible": ["fp16", "int8"],
+    "require_unique_hit": true,
+    "relative_drift_strictly_below": 0.05,
+    "exclude": ["nf4"]
+  },
+  "evidence": "NF4 retrieved 3/4 parents and met the drift limit on 0/4. The original multimodal chart passed 0 of 3 confirmation gates.",
+  "evaluation": "Test the new calibration on fresh pairs. Tied assignments fail uniqueness even when retrieval improves."
+}

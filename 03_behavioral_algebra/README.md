@@ -4,6 +4,12 @@ A fingerprint records a subject's responses on a panel. What should one receiver
 
 Start with the [worked example](human-media/README.md), [prior work](A_related_works/README.md) and [conditional bounds](B_theory/README.md). The [Python package](behavioral-algebra/README.md) builds targets without loading a decoder. [Weight decoding](../04_weight_decoding/README.md) tests how closely executable weights can realize them.
 
+## [behavioral-algebra 0.6.0](behavioral-algebra/src/behavioral_algebra/exposure.py)
+
+Install `behavioral-algebra[exposure]` for Shi et al. Min-K% with a renamed twin as the primary quarantine rule. Keep order and residual alerts separate. See the [ablation settings](behavioral-algebra/configs/exposure.json).
+
+[Planted exposure](E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination/results/heldout_report.md) was detected on 237/237 donors with no false alarms. The union failed with 12/237 false alarms. Actual membership is unknown. Routing plateaued at 44/128 versus 55/128 for the best screened single. [Readout transfer](E_empirical_large_experiments/frontier_scale_deltas_and_cot_trajectory_cones/results/heldout_stage2/summary.json) passed 2/24 comparisons, both on planted errors at 3B. No paired or final-answer comparison passed.
+
 ## Confirmed mechanisms, falsified hypotheses and exact boundary conditions
 
 | Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |

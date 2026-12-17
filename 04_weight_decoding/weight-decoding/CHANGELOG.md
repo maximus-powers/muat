@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0rc1
+
+- Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` before generation. Default to exact zero and four sweeps. Polish and calibrate in the QR frame before inverse transport. See [configuration](configs/guarded_decoder.json).
+- Four sweeps had the lowest KL on 4/4 wire panels, without a tree superiority pass. The unguarded synthetic Meta-KL S1 and S2 zero edits drifted by 0.004798 and 0.012535. Streaming edits tied Base at 8/32 across 17 arms. Flow confirmation remains pending. See the [comparison records](../../tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation).
+
 ## 0.9.0
 
 - Add [repacking](src/weight_decoding/repacking.py) for covariance damping, calibration projection with primal and dual readouts, and symmetry-broken SwiGLU Net2Wider. The [1.7B comparison](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) gained +13.02 pp on choices but failed all three contrasts. Forced 256-token rollouts exposed post-answer repetition. Drift across problem and prose prefixes was +5.79 to +10.11 pp for projected first-order repacking and widening.
