@@ -1,0 +1,239 @@
+{
+  "lighteval": {
+    "aime24": {
+      "21db44a1eb19aba4568c77a3a1c623e7e57485539a76265b43902887364f6ef3": 22,
+      "40de3e36fcb84aa58186509525206fca18fae251bef3cf8621d8adfabbefca89": 0,
+      "4ac3065bc26a845b46441d6ac16384a62e01f9a7c595720272bbc0b316201e6d": 23,
+      "5650d2a0767a53a577e51aab7a9b3cafb4f91562ad2544bb088c6cfc577cf364": 10,
+      "692d35427467a74f07dff2b65afbcc2874995945b5ee044320ff04af46ca3187": 20,
+      "7d2b9ecfeeda92b9e2676414566a0300c9239ff15fac1139ad56d6c35c9d84fc": 26,
+      "89a3d7b0f4c73a63119f6c1a2bec8ed68f39a8f5d4a3e5ebb12d89eb8b47e857": 17,
+      "c0aff28b8c4a645b43550e5d0d3fabf80ff7528b406514fcd898152683edce36": 11,
+      "d7c47fba84b4bcd1b0fac5a069b1924a7827f3b015be620b42ae4c4e729d33b3": 15,
+      "ff87a2102c1306454be6971f889b8bdc3029ec474c559e919e00233bcb4bb41f": 29
+    },
+    "aime25": {
+      "12f6b189436fb26a05fb496fe738000647c1cb210b7c9f446b3338be418ff094": 12,
+      "1d6318c3bffdd04aff2f9503b43f64eb63367f40b8c2117575ac7890f3ed4c8e": 25,
+      "459c0b9eb4ccdcbf64baa1a70cba19869d652a1999966f43284c9c97c0d04b6b": 22,
+      "5456f4190495febfb1f94a7d2d888184560c0d311d09f9ba8df0213172a769b7": 16,
+      "9592e82151960bdda3419ee55f677a8fb7a54bbbc762295146f0c43653c7ae08": 1,
+      "981c7f2ec58bbc629a520abdcc2d49c69ec86d2c6b2bc574b71d50c2d1dcce0e": 3,
+      "a3145c72cb6b4a78a74d3e97d669d29a5eeb277efb9f6492e9873d0d3fbfd0c4": 0,
+      "c9f868cddbefd2798885d302901cb8344676642840c391ed9635224c73376e57": 15,
+      "e93030b1d230e502eae5dddccd7842785712efef67c817d1a3d99f7a66ac2c6a": 5,
+      "f0eb22e114cdf88937bb21794102e0e980cbcf54fb332df22c402b06307f26c2": 29
+    },
+    "math_500": {
+      "21082726712a2d5c809d733eaca80ff27f95176f8f95e1f34727b06b2bfbba5b": 133,
+      "2bf992caa662143d177dcb9aade5131039abfaf56ef05038d9e681f2ddae982c": 436,
+      "30257ce512a9dbe4ce54665865cbef81235971574bf2ddf89c2eecd7980ac380": 383,
+      "3d1f09ed5cfd53dce0cdfa464313ae23908a90c6fb2ce32ec3d3e2ba3f403ac0": 49,
+      "4c1c2d962a0e65a5ea2f0e8cbbb01afb30c151d1fd463da969ffacc758afc600": 155,
+      "4e655a0dca0837bc7bea7bf866c77c1e4b92edfa420fd579faafd04a7e2ce79e": 456,
+      "4eb54cd64aed6e3c254e2a2383561efcff73f045f0e296420929039fd72a56f7": 420,
+      "4ecc75de961c1f8e9e1930094b9f3f89c988bbccd9ed3ab9e44d88dea5e05f65": 180,
+      "4ecfbe0b1cc77e4e10a7381d758ec7e6bae434798dedbf78160dcac07c2603a6": 495,
+      "5932169135a7e725633df2a33a2588e1c795c758ddda4e6851cd782eea2cc778": 201,
+      "5ad83e648db6540bf9e599cf69f22c9ed964ae0bc0e101601dc07cf6416af1a8": 326,
+      "667e1a134a6657d254f2a9be880f3f95fa33830af9acbca8cf14bcada5c58984": 266,
+      "7f218e0dec56d367fe24c53e4636286b021dee4f2eeb3a39327b9a737055ccf9": 46,
+      "94b20144a7e7806243bec4b4e8cf011014e3af0ce9c6625df82dfa083b51e1ff": 409,
+      "98bb9a0e26af7393c8657c1804bfb69ae2421a40166f372442c5eba7541e398b": 491,
+      "a224416f5ecf4319987341af7f12df6fcd64ac8ac4d4734119c50f6a78570bbf": 423,
+      "c3a88f8bb3e6c396b2b5d6a2d742ec9d43cd29909a384f676855fefaaf48c0e6": 281,
+      "dbb138122c014ce8fa6e74fdf8a127cb606a36500777942f84eb2398bf464044": 149,
+      "de4b22ca2630d9ee26a2fb8613f5b9fa84d4fcce5c7bfe674bd60aa6837b85f3": 371,
+      "ded415df31a5e1763ebdbca8ca52e165130c35a021e2a04c07631b0c79fcda9f": 267,
+      "e3263989039dc1917a933ff46eeac25e62100143111b220007ecf0af73608bc9": 284,
+      "ec4a6e5635d208d70ba850484927bc18ac42279da40bfb39b4dee528d04617f1": 416,
+      "f4934771de625720407621bdc7b34e4fa10a1f1b0012ec2b8cf0ceff6d8591f5": 44,
+      "fee18d5e23afe870cacd0d4b6f8955013b25109a7ab42a1b4dbc04ddf39350bc": 484
+    }
+  },
+  "lm_eval": {
+    "ifeval": {
+      "ifeval": [
+        65,
+        72,
+        92,
+        93,
+        100,
+        103,
+        116,
+        119,
+        127,
+        149,
+        193,
+        204,
+        299,
+        303,
+        316,
+        365,
+        400,
+        408,
+        459,
+        468,
+        479,
+        490,
+        508,
+        511
+      ]
+    },
+    "leaderboard_bbh": {
+      "leaderboard_bbh_causal_judgement": [
+        28,
+        38,
+        55,
+        120
+      ],
+      "leaderboard_bbh_disambiguation_qa": [
+        96,
+        165,
+        200,
+        215
+      ],
+      "leaderboard_bbh_movie_recommendation": [
+        29,
+        126,
+        161,
+        201
+      ],
+      "leaderboard_bbh_ruin_names": [
+        71,
+        172,
+        215,
+        239
+      ],
+      "leaderboard_bbh_snarks": [
+        48,
+        51,
+        115,
+        154
+      ],
+      "leaderboard_bbh_sports_understanding": [
+        33,
+        88,
+        152,
+        174
+      ]
+    },
+    "leaderboard_musr": {
+      "leaderboard_musr_murder_mysteries": [
+        4,
+        82,
+        122,
+        153,
+        187,
+        188,
+        225,
+        246
+      ],
+      "leaderboard_musr_object_placements": [
+        67,
+        126,
+        150,
+        161,
+        162,
+        166,
+        179,
+        182
+      ],
+      "leaderboard_musr_team_allocation": [
+        3,
+        6,
+        66,
+        92,
+        113,
+        128,
+        165,
+        245
+      ]
+    },
+    "minerva_math": {
+      "minerva_math_algebra": [
+        83,
+        779,
+        954
+      ],
+      "minerva_math_counting_and_prob": [
+        85,
+        190,
+        434
+      ],
+      "minerva_math_geometry": [
+        161,
+        357,
+        371
+      ],
+      "minerva_math_intermediate_algebra": [
+        237,
+        474,
+        490
+      ],
+      "minerva_math_num_theory": [
+        40,
+        109,
+        445
+      ],
+      "minerva_math_prealgebra": [
+        267,
+        571,
+        776
+      ],
+      "minerva_math_precalc": [
+        280,
+        405,
+        490
+      ]
+    },
+    "mmlu_pro": {
+      "mmlu_pro_business": [
+        568,
+        613
+      ],
+      "mmlu_pro_chemistry": [
+        297,
+        371,
+        795,
+        919,
+        921
+      ],
+      "mmlu_pro_economics": [
+        275,
+        551
+      ],
+      "mmlu_pro_engineering": [
+        59
+      ],
+      "mmlu_pro_health": [
+        364,
+        406
+      ],
+      "mmlu_pro_law": [
+        693,
+        824,
+        892
+      ],
+      "mmlu_pro_math": [
+        187,
+        662,
+        1264
+      ],
+      "mmlu_pro_other": [
+        540
+      ],
+      "mmlu_pro_philosophy": [
+        105
+      ],
+      "mmlu_pro_physics": [
+        315,
+        896,
+        1227
+      ],
+      "mmlu_pro_psychology": [
+        358
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# Architecture shootout with dense and routed edits
+
+[Protocol](PROTOCOL.md) | [Analysis plan](ANALYSIS_PLAN.md) | [Results](RESULTS.md)
+
+This study measures protected edit capacity on three public model families
+and compares 14 output choices at each of two receiver sizes. It separates
+an exploratory open comparison from a sealed confirmation panel.
+
+## Reproduction
+
+The source files in this directory are independent of other experiments.
+Use the workspace packages at the source lock verified by `freeze.py`.
+The study volume is `muat-study45-flagship-shootout-vol`. Its `stage1`
+directory contains download inventories, fit banks, captures, models and
+native evaluation artifacts. The repository contains no model weights.
+
+To reproduce from scratch, use an empty volume with the same layout.
+Stage the three package source trees under `/cache/lib` and this directory
+under `/cache/stage1`. Run the scripts from the latter directory with
+`PYTHONPATH=/cache/lib`. The Modal image specifications in `modal_runs.py`
+separate incompatible upstream dependencies. Use a CPU sandbox for data
+preparation and detached functions for accelerator jobs.
+
+1. Download each non-frontier model in `models.json` with `weights.py KEY`.
+   Prepare the canaries and screening texts with `banks.py` and
+   `instances.py`. Run `semantic.py` on L4, then `screen.py`,
+   `partition.py`, `upstream_ids.py` and `code_inputs.py` on CPU.
+2. Run `donors.py KEY` for every new candidate, then `capture.py` to
+   verify the full roster. Run `capture.py KEY` for the six specialists
+   and both receivers. Run `headroom.py KEY CAP` for 3B, llama and mistral
+   with both caps. Keep the initial and follow-up measurements.
+3. Execute `dense.py SIZE TRACK`, `circuits.py SIZE COUNT WIDTH` and
+   `merge.py SIZE METHOD` for the configurations in the protocol.
+   Use L40S for all 7B work, CLI merges and serving. The 3B dense and
+   circuit builders also fit on L4. Never overwrite an inventory.
+4. Run `python modal_runs.py GROUP ARM ...` with the mounted volume
+   from a Modal client. The open groups are likelihood, generate, math,
+   livecodebench, batch and retention. Validate the stock arms before
+   interpreting any differences. Execute generated code only on
+   disconnected, single-use workers with read-only input.
+5. After a volume reload run `collect.py` inside the study directory
+   in the CPU sandbox. Run the tests and both Ruff versions there.
+   `freeze.py` checks the source lock and rejects incomplete evidence.
+   Verify the portable export with `python -S score_frozen.py`.
+   Run `python modal_runs.py smoke` to exercise synthetic recovery.

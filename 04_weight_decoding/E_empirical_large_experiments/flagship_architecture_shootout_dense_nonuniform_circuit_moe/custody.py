@@ -1,0 +1,255 @@
+"""Single-use publication and call recovery, including a synthetic-only exercise."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from weight_decoding import resilient_stage2_custody as custody
+
+from score_frozen import (
+    DIRECTIVE,
+    GROUPS,
+    SCOPE,
+    STUDY,
+    TASKS,
+    canonical,
+    inspect,
+    plan,
+    replay,
+    sha,
+    verified,
+)
+
+
+def commit(volume: custody.Volume, root: Path, path: str, body: bytes) -> None:
+    try:
+        custody.publish_exclusive(root, Path(path), body)
+    except FileExistsError:
+        if verified(root, path) != body:
+            raise ValueError("Conflicting immutable record") from None
+    volume.commit()
+
+
+def authorize(
+    study: Path, token: str, audit: Path, *, synthetic: bool
+) -> tuple[custody.Authorization, bytes]:
+    manifest, hashes = inspect(study, synthetic=synthetic)
+    if synthetic and not (study / "SYNTHETIC").is_file():
+        raise ValueError("Synthetic exercise requires its fixture")
+    if not synthetic and (
+        manifest.get("status") != "complete"
+        or audit != Path("/referee")
+        or (study / "SYNTHETIC").exists()
+    ):
+        raise PermissionError("Independent audit and complete study required")
+    body = verified(audit, "audit.json")
+    proof = json.loads(body)
+    if proof != {
+        "scope": SCOPE,
+        "status": "independent-pass",
+        "binding": hashes,
+        "synthetic": synthetic,
+    }:
+        raise PermissionError("Audit does not cover this freeze")
+    binding = custody.Binding(SCOPE, **hashes)
+    expected = f"human:{DIRECTIVE}:{SCOPE}"
+    authorization = custody.Authorization(SCOPE, sha(expected.encode()), binding)
+    authorization.validate(token, SCOPE, binding)
+    return authorization, canonical({**proof, "audit_sha256": sha(body)})
+
+
+def from_id(call_id: str) -> Any:
+    import modal
+
+    return modal.FunctionCall.from_id(call_id).hydrate()
+
+
+def coordinate(
+    study: Path,
+    spool: Path,
+    volume: custody.Volume,
+    token: str,
+    audit: Path,
+    spawn: Callable[[str], Any],
+    reattach: Callable[[str], Any],
+    *,
+    synthetic: bool = False,
+) -> str:
+    permission, claim = authorize(study, token, audit, synthetic=synthetic)
+    manifest, _ = inspect(study, synthetic=synthetic)
+    names = plan(manifest["arms"])
+    if (study / "heldout" / "commitment.sha256").exists():
+        return replay(study, synthetic=synthetic)
+    ledger = custody.CoordinatorLedger(spool, volume)
+    identity = sha(claim)
+    results = ledger.coordinate(
+        claim_sha256=identity,
+        execution_id=identity,
+        scope=SCOPE,
+        binding=permission.binding,
+        token=token,
+        approval=permission,
+        workers=names,
+        spawn=spawn,
+        from_id=reattach,
+    )
+    rows = {}
+    for key, result in zip(names, results, strict=True):
+        if result["worker"] != key or result["claim"] != identity:
+            raise ValueError("Wrong worker result")
+        rows[key] = result["scores"]
+    measurements = canonical(rows)
+    for name, data in (
+        ("claim.json", claim),
+        ("scores.json", measurements),
+        ("commitment.sha256", (sha(claim + measurements) + "\n").encode()),
+    ):
+        commit(volume, study, "heldout/" + name, data)
+    volume.reload()
+    return replay(study, synthetic=synthetic)
+
+
+def register(
+    app: Any,
+    func: Any,
+    image: Any,
+    volumes: dict[str, Any],
+    *,
+    worker: bool,
+    synthetic: bool = False,
+) -> Any:
+    return app.function(
+        image=image,
+        volumes=volumes,
+        serialized=True,
+        include_source=False,
+        timeout=7200,
+        gpu="L40S" if worker and not synthetic else None,
+        **custody.worker_options(),
+    )(func)
+
+
+def fixture(study: Path, audit: Path, volume: custody.Volume) -> None:
+    script = Path(__file__).with_name("score_frozen.py").read_bytes()
+    manifest = {
+        "study": STUDY,
+        "synthetic": True,
+        "stage2": "sealed",
+        "arms": ["fixture"],
+        "panels": {t: {"open": [0], "heldout": [1, 2]} for t in TASKS},
+        "files": {"score_frozen.py": sha(script), "SYNTHETIC": sha(b"exercise\n")},
+    }
+    raw = canonical(manifest)
+    binding = canonical(
+        {
+            "study": STUDY,
+            "manifest": sha(raw),
+            "scorer": sha(script),
+            "workers": list(plan(["fixture"])),
+        }
+    )
+    data = {
+        "score_frozen.py": script,
+        "SYNTHETIC": b"exercise\n",
+        "dev_freeze_manifest.json": raw,
+        "scorer_binding.json": binding,
+    }
+    data["SHA256SUMS"] = "".join(
+        f"{sha(data[k])}  {k}\n" for k in sorted(data)
+    ).encode()
+    for key, payload in data.items():
+        commit(volume, study, key, payload)
+    proof = {
+        "scope": SCOPE,
+        "status": "independent-pass",
+        "binding": {
+            "freeze_manifest_sha256": sha(raw),
+            "scorer_binding_sha256": sha(binding),
+        },
+        "synthetic": True,
+    }
+    commit(volume, audit, "audit.json", canonical(proof))
+
+
+def synthetic_result(key: str, identity: str) -> dict[str, Any]:
+    if key not in plan(["fixture"]):
+        raise ValueError("Synthetic workers only")
+    scores = {
+        t: {str(i): i % 2 for i in (range(64) if t == "G_heldout" else (1, 2))}
+        for t in GROUPS[key.split("/")[1]]
+    }
+    return {"worker": key, "claim": identity, "scores": scores}
+
+
+def exercise(
+    root: Path, volume: custody.Volume, worker: Any, reattach: Callable[[str], Any]
+) -> list[str]:
+    study = root / "export"
+    audit = root / "review"
+    study.mkdir(exist_ok=True)
+    audit.mkdir(exist_ok=True)
+    fixture(study, audit, volume)
+    script = [sys.executable, "-S", "score_frozen.py"]
+    before = subprocess.check_output(script, cwd=study, text=True).strip()
+    token = f"human:{DIRECTIVE}:{SCOPE}"
+    _, claim = authorize(study, token, audit, synthetic=True)
+
+    def launch(key: str) -> Any:
+        return worker.spawn(key, sha(claim))
+
+    def reject(key: str) -> Any:
+        raise AssertionError("Unexpected respawn")
+
+    def interrupted(key: str) -> Any:
+        handle = launch(key)
+
+        class Interrupted:
+            object_id = handle.object_id
+
+            def get(self) -> Any:
+                raise InterruptedError("simulated loss after dispatch")
+
+        return Interrupted()
+
+    try:
+        coordinate(
+            study, root, volume, token, audit, interrupted, reattach, synthetic=True
+        )
+    except InterruptedError:
+        pass
+    else:
+        raise AssertionError("Interruption was not exercised")
+    coordinate(study, root, volume, token, audit, reject, reattach, synthetic=True)
+    after = subprocess.check_output(script, cwd=study, text=True).strip()
+    try:
+        custody.publish_exclusive(
+            root, Path("export/heldout/scores.json"), b"replacement"
+        )
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError("Exclusive write failed")
+    import shutil
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as temp:
+        copy = Path(temp) / "replay"
+        shutil.copytree(study, copy)
+        (copy / "heldout" / "scores.json").write_bytes(b"{}")
+        if (
+            subprocess.run(
+                script, check=False, cwd=copy, capture_output=True
+            ).returncode
+            == 0
+        ):
+            raise AssertionError("Tampering accepted")
+    return [
+        before,
+        after,
+        "Reattached all worker IDs. Duplicate publication and tampering rejected.",
+    ]
