@@ -43,7 +43,7 @@ def package_inventory(repo: Path) -> dict[str, str]:
             "03_behavioral_algebra/behavioral-algebra/src",
             "04_weight_decoding/weight-decoding/src",
         )
-        for p in (repo / pkg).glob("*/*.py")
+        for p in (repo / pkg).rglob("*.py")
     }
 
 
@@ -53,26 +53,55 @@ def utc(value: str) -> datetime:
     return stamp
 
 
-def verify_custody(body: Record, key: str, binding: str) -> None:
-    claim = body["claim"]
-    lock = body["lock"]
-    owner = body.get("owner_id")
-    auth = body.get("authorization_sha256")
-    require(isinstance(owner, str) and bool(owner.strip()), "Missing owner")
+def approval_record(study: str, key: str, binding: str, auth: str) -> Record:
+    require(key == f"{study}:upstream_v1:stage2", "Wrong approval key")
     require(
         isinstance(auth, str)
         and bool(re.fullmatch("[0-9a-f]{64}", auth))
         and auth != sha256(b"").hexdigest(),
         "Missing authorization",
     )
-    identity = {
+    message = f"muat-stage2-approval:v1:{study}:{key}:{binding}:{auth}"
+    commitment = sha256(message.encode("utf-8")).hexdigest()
+    require(auth not in (binding, commitment), "Authorization collision")
+    return {
+        "study": study,
         "key": key,
         "binding_sha256": binding,
-        "owner_id": owner,
         "authorization_sha256": auth,
+        "approval_binding_sha256": commitment,
+    }
+
+
+def verify_custody(body: Record, key: str, binding: str, manifest: str = "") -> None:
+    require(bool(re.fullmatch("[0-9a-f]{64}", manifest)), "Missing manifest commitment")
+    claim = body["claim"]
+    lock = body["lock"]
+    owner = body.get("owner_id")
+    auth = body.get("authorization_sha256", "")
+    require(
+        auth not in (manifest, owner, lock.get("claim_sha256")),
+        "Authorization collision",
+    )
+    approval = approval_record(
+        key.removesuffix(":upstream_v1:stage2"), key, binding, auth
+    )
+    require(
+        isinstance(owner, str)
+        and bool(re.fullmatch("[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}", owner)),
+        "Invalid owner",
+    )
+    require(body.get("approval") == approval, "Approval mismatch")
+    identity = {
+        **approval,
+        "owner_id": owner,
+        "manifest_sha256": manifest,
+        "approval_sha256": sha256(canonical(approval)).hexdigest(),
     }
     require(
-        all(claim.get(k) == lock.get(k) == v for k, v in identity.items()),
+        all(
+            body.get(k) == claim.get(k) == lock.get(k) == v for k, v in identity.items()
+        ),
         "Custody mismatch",
     )
     require(
@@ -229,7 +258,7 @@ def verify(root: Path = ROOT) -> Record:
     repo = root.parents[2]
     packages = package_inventory(repo)
     require(
-        len(packages) == 93 and packages == manifest["packages"],
+        len(packages) == 102 and packages == manifest["packages"],
         "Package inventory mismatch",
     )
     shared = (
@@ -318,7 +347,7 @@ def verify(root: Path = ROOT) -> Record:
         record = json.loads(held.read_bytes())
         body = record["body"]
         authenticate(binding["verification_key"], body, record["signature"])
-        verify_custody(body, key, digest(root / BINDING))
+        verify_custody(body, key, digest(root / BINDING), binding["manifest_sha256"])
         require(set(body["outputs"]) == {"stock", "edit"}, "Incomplete release")
         for name, result in body["outputs"].items():
             require(

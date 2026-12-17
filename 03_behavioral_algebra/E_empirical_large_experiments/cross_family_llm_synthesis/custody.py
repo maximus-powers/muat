@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -12,9 +13,12 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
+import modal
+
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
+        approval_record,
         canonical,
         digest,
         paired,
@@ -22,7 +26,15 @@ if TYPE_CHECKING:
         verify,
     )
 else:
-    from score_frozen import BINDING, canonical, digest, paired, require, verify
+    from score_frozen import (
+        BINDING,
+        approval_record,
+        canonical,
+        digest,
+        paired,
+        require,
+        verify,
+    )
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.upstream import evaluate, inventory
 else:
@@ -30,6 +42,7 @@ else:
 
 Record = dict[str, Any]
 VOLUME = "muat-refinement-vol"
+APPROVALS = "muat-stage2-human-approvals"
 LEDGER = "muat-refinement-unseal-claims"
 STATE = Path("/vol/refinement_state")
 OPEN = STATE / "upstream_v1/open"
@@ -38,12 +51,41 @@ OPEN = STATE / "upstream_v1/open"
 def authorization_digest(value: str | None) -> str:
     require(
         isinstance(value, str)
-        and value.startswith("human:")
-        and bool(value[6:].strip()),
+        and bool(
+            re.fullmatch(
+                r"human:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+                value,
+            )
+        ),
         "Explicit human authorization required",
     )
     assert value is not None
-    return sha256(value.encode()).hexdigest()
+    return sha256(value.encode("utf-8")).hexdigest()
+
+
+def read_approval(key: str) -> Record | None:
+    try:
+        record: Record | None = modal.Dict.from_name(
+            APPROVALS, create_if_missing=False
+        ).get(key)
+        return record
+    except modal.exception.NotFoundError:
+        return None
+
+
+def require_approval(expected: Record) -> Record:
+    record = read_approval(expected["key"])
+    if record != expected:
+        raise PermissionError("Missing or mismatched human approval")
+    return record
+
+
+def register_human_approval(expected: Record) -> None:
+    """Called only by the explicit human registration command."""
+    registry = modal.Dict.from_name(APPROVALS, create_if_missing=True)
+    if not registry.put(expected["key"], expected, skip_if_exists=True):
+        raise PermissionError("Approval already registered")
+    require_approval(expected)
 
 
 def reserve(
@@ -54,19 +96,32 @@ def reserve(
     check_weights: Callable[[], None],
 ) -> Record:
     key = claim["key"]
+    approval = approval_record(
+        claim["study"], key, claim["binding_sha256"], claim["authorization_sha256"]
+    )
+    claim_hash = sha256(canonical(claim)).hexdigest()
+    require(
+        claim["authorization_sha256"]
+        not in (claim["manifest_sha256"], claim["owner_id"], claim_hash),
+        "Authorization collision",
+    )
+    require(
+        all(claim[k] == v for k, v in approval.items())
+        and claim["approval_sha256"] == sha256(canonical(approval)).hexdigest(),
+        "Approval commitment mismatch",
+    )
+    require_approval(approval)
     if directory.exists() or claims.contains(key):
         raise PermissionError("Attempt consumed")
     check_weights()
+    require_approval(approval)
     if not claims.put(key, claim, skip_if_exists=True):
         raise PermissionError("Claim race")
     directory.mkdir(parents=True, exist_ok=False)
     lock = directory / "lock.json"
-    locked = {
-        k: claim[k]
-        for k in ("key", "binding_sha256", "owner_id", "authorization_sha256")
-    }
+    locked = {k: v for k, v in claim.items() if k != "claimed_at_utc"}
     locked.update(
-        claim_sha256=sha256(canonical(claim)).hexdigest(),
+        claim_sha256=claim_hash,
         locked_at_utc=datetime.now(UTC).isoformat(),
     )
     with lock.open("xb") as f:
@@ -89,25 +144,28 @@ def confirm(
     binding = json.loads((study / BINDING).read_bytes())
     key = binding["claim_key"]
     directory = STATE / key
-    import re
 
     from weight_decoding.realistic_harness_contract import (  # type: ignore[import-untyped]
         assert_published_stock_sanity_floor,
     )
 
+    approval = require_approval(
+        approval_record(study.name, key, expected, authorization_sha256)
+    )
     require(
-        bool(re.fullmatch("[a-f0-9]{64}", authorization_sha256))
-        and authorization_sha256 != sha256(b"").hexdigest(),
-        "Missing authorization",
+        authorization_sha256 != binding["manifest_sha256"], "Authorization collision"
     )
     assert_published_stock_sanity_floor(
         {"gsm8k": manifest["arms"]["stock"]["score"]}, {"gsm8k": 0.268}
     )
-    claim = {
-        "key": key,
-        "binding_sha256": expected,
+    identity = {
+        **approval,
+        "manifest_sha256": binding["manifest_sha256"],
         "owner_id": uuid4().hex,
-        "authorization_sha256": authorization_sha256,
+        "approval_sha256": sha256(canonical(approval)).hexdigest(),
+    }
+    claim = {
+        **identity,
         "claimed_at_utc": datetime.now(UTC).isoformat(),
     }
     private = OPEN / study.name / "receipt.pem"
@@ -140,8 +198,8 @@ def confirm(
         "paired": paired(stock, edit),
         "claim": claim,
         "lock": locked,
-        "owner_id": claim["owner_id"],
-        "authorization_sha256": authorization_sha256,
+        **identity,
+        "approval": approval,
         "lock_sha256": sha256(canonical(locked)).hexdigest(),
         "stock_evaluated_at_utc": stamp,
         "outputs": {"stock": stock, "edit": edit},

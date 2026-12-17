@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
@@ -10,7 +11,75 @@ from unittest.mock import Mock
 
 import pytest
 
-from .score_frozen import authenticate, canonical, verify_custody
+from .score_frozen import approval_record, authenticate, canonical, verify_custody
+
+TOKEN = "human:abcdef01-2345-4678-9abc-0123456789ab"
+KEY = "example:upstream_v1:stage2"
+MANIFEST = "d" * 64
+
+
+def identity_for(approval: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **approval,
+        "owner_id": "1234567812344234a234123456789abc",
+        "manifest_sha256": MANIFEST,
+        "approval_sha256": sha256(canonical(approval)).hexdigest(),
+    }
+
+
+@pytest.mark.parametrize(
+    "fault", ["invalid", "missing", "study", "binding", "authorization", "commitment"]
+)
+def test_gate(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    root = Path(__file__).parent
+    monkeypatch.syspath_prepend(str(root))
+    runner = import_module("runner")
+    binding = runner.digest(root / runner.BINDING)
+    key = root.name + ":upstream_v1:stage2"
+    record = approval_record(
+        root.name, key, binding, sha256(TOKEN.encode()).hexdigest()
+    )
+    if fault == "study":
+        record = approval_record(
+            "example", KEY, binding, record["authorization_sha256"]
+        )
+    if fault == "binding":
+        record = approval_record(
+            root.name, key, "f" * 64, record["authorization_sha256"]
+        )
+    if fault == "authorization":
+        record = approval_record(root.name, key, binding, "e" * 64)
+    if fault == "commitment":
+        record["approval_binding_sha256"] = "e" * 64
+    ledger = Mock()
+    ledger.contains.return_value = False
+    approvals = Mock()
+    approvals.get.return_value = None if fault == "missing" else record
+
+    def lookup_dict(name: str, **kwargs: Any) -> Mock:
+        return ledger if name == runner.LEDGER else approvals
+
+    lookup = Mock(side_effect=lookup_dict)
+    monkeypatch.setattr(runner.modal.Dict, "from_name", lookup)
+    volume = Mock()
+    volume.listdir.return_value = []
+    monkeypatch.setattr(runner.modal.Volume, "from_name", Mock(return_value=volume))
+    monkeypatch.setenv(
+        "MUAT_HUMAN_AUTHORIZATION", "human:synthetic" if fault == "invalid" else TOKEN
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["stage2_cli.py", "score", "--binding-sha256", binding]
+    )
+    with pytest.raises(ValueError if fault == "invalid" else PermissionError):
+        runner.dispatch(root, held=True)
+    if fault == "invalid":
+        lookup.assert_not_called()
+    else:
+        lookup.assert_called_with(
+            "muat-stage2-human-approvals", create_if_missing=False
+        )
+    ledger.put.assert_not_called()
+    approvals.put.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -24,11 +93,10 @@ def test_closed_after_reservation(
     volume = Mock()
     ledger = Mock()
     directory = tmp_path / "reserved"
+    approval = approval_record("example", KEY, "a" * 64, "b" * 64)
+    monkeypatch.setattr(import_module("custody"), "read_approval", lambda key: approval)
     claim = {
-        "key": "synthetic",
-        "binding_sha256": "a" * 64,
-        "owner_id": "unique",
-        "authorization_sha256": "b" * 64,
+        **identity_for(approval),
         "claimed_at_utc": "2026-01-01T00:00:00+00:00",
     }
     ledger.contains.return_value = False
@@ -60,7 +128,7 @@ def test_closed_after_reservation(
             (PermissionError, FileNotFoundError, ValueError, RuntimeError)
         ):
             reserve(volume, ledger, directory, claim, checked)
-    ledger.put.assert_called_once_with("synthetic", claim, skip_if_exists=True)
+    ledger.put.assert_called_once_with(KEY, claim, skip_if_exists=True)
     ledger.contains.return_value = True
     with pytest.raises(PermissionError):
         reserve(volume, ledger, directory, claim, checked)
@@ -86,22 +154,31 @@ def test_signature_covers_outputs_and_claim(tmp_path: Path) -> None:
             authenticate(public, {**body, key: {}}, signature)
 
 
-@pytest.mark.parametrize("value", [None, "", "human:  ", "automatic"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        None,
+        "",
+        "human:  ",
+        "automatic",
+        "human:synthetic",
+        TOKEN.upper(),
+        TOKEN + "\n",
+        "f" * 64,
+        TOKEN.replace("4678", "1678"),
+    ],
+)
 def test_authorization(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
     authorize = import_module("custody").authorization_digest
     with pytest.raises(ValueError):
         authorize(value)
-    assert authorize("human:example") == sha256(b"human:example").hexdigest()
+    assert authorize(TOKEN) == sha256(TOKEN.encode()).hexdigest()
 
 
 def test_identity_commitments() -> None:
-    identity = {
-        "key": "example",
-        "binding_sha256": "a" * 64,
-        "owner_id": "unique",
-        "authorization_sha256": "b" * 64,
-    }
+    approval = approval_record("example", KEY, "a" * 64, "b" * 64)
+    identity = identity_for(approval)
     stamp = "2026-01-01T00:00:00+00:00"
     claim = {**identity, "claimed_at_utc": stamp}
     lock = {
@@ -111,12 +188,22 @@ def test_identity_commitments() -> None:
     }
     body: dict[str, Any] = {
         **identity,
+        "approval": approval,
         "claim": claim,
         "lock": lock,
         "lock_sha256": sha256(canonical(lock)).hexdigest(),
     }
-    verify_custody(body, "example", "a" * 64)
+    verify_custody(body, KEY, "a" * 64, MANIFEST)
+    with pytest.raises(ValueError, match="Authorization collision"):
+        verify_custody(
+            {**body, "authorization_sha256": "a" * 64}, KEY, "a" * 64, MANIFEST
+        )
     for key, value in [
+        ("approval", {}),
+        ("approval_binding_sha256", "e" * 64),
+        ("approval_sha256", "e" * 64),
+        ("authorization_sha256", MANIFEST),
+        ("authorization_sha256", lock["claim_sha256"]),
         ("owner_id", ""),
         ("owner_id", "another"),
         ("authorization_sha256", ""),
@@ -124,10 +211,10 @@ def test_identity_commitments() -> None:
         ("authorization_sha256", "c" * 64),
     ]:
         with pytest.raises(ValueError):
-            verify_custody({**body, key: value}, "example", "a" * 64)
+            verify_custody({**body, key: value}, KEY, "a" * 64, MANIFEST)
     del body["authorization_sha256"]
     with pytest.raises(ValueError):
-        verify_custody(body, "example", "a" * 64)
+        verify_custody(body, KEY, "a" * 64, MANIFEST)
 
 
 @pytest.mark.parametrize("fault", ["reload", "gsm8k", "arc_challenge"])
@@ -140,7 +227,13 @@ def test_no_edit_after_failed_gate(
     (tmp_path / "results/screen.json").write_text("{}")
     binding = tmp_path / module.BINDING
     binding.parent.mkdir()
-    binding.write_text('{"claim_key":"synthetic"}')
+    key = tmp_path.name + ":upstream_v1:stage2"
+    binding.write_text(json.dumps({"claim_key": key, "manifest_sha256": MANIFEST}))
+    monkeypatch.setattr(
+        module,
+        "read_approval",
+        lambda k: approval_record(tmp_path.name, key, module.digest(binding), "a" * 64),
+    )
     manifest = {
         "arms": {
             "stock": {
@@ -191,7 +284,13 @@ def test_synthetic_signed_release(
     binding = study / module.BINDING
     binding.parent.mkdir()
     binding.write_text(
-        json.dumps({"claim_key": "synthetic", "verification_key": public})
+        json.dumps(
+            {
+                "claim_key": "study:upstream_v1:stage2",
+                "manifest_sha256": MANIFEST,
+                "verification_key": public,
+            }
+        )
     )
     manifest: dict[str, Any] = {
         "arms": {
@@ -208,7 +307,7 @@ def test_synthetic_signed_release(
 
     def evaluate(path: Path, panel: dict[str, Any], held: bool) -> dict[str, Any]:
         assert held and volume.reload.call_count == 1
-        assert (tmp_path / "state/synthetic/lock.json").is_file()
+        assert (tmp_path / "state/study:upstream_v1:stage2/lock.json").is_file()
         calls.append(path.name)
         return {
             "questions": ["a", "b", "c", "d"],
@@ -220,13 +319,20 @@ def test_synthetic_signed_release(
 
     monkeypatch.setattr(module, "evaluate", evaluate)
     expected = module.digest(binding)
+    monkeypatch.setattr(
+        module,
+        "read_approval",
+        lambda key: approval_record(
+            "study", key, expected, module.authorization_digest(TOKEN)
+        ),
+    )
     result = module.confirm(
-        study, expected, volume, ledger, module.authorization_digest("human:synthetic")
+        study, expected, volume, ledger, module.authorization_digest(TOKEN)
     )
     assert calls == ["stock", "edit"]
     assert volume.reload.call_count == volume.commit.call_count == 2
     body = result["body"]
-    verify_custody(body, "synthetic", expected)
+    verify_custody(body, "study:upstream_v1:stage2", expected, MANIFEST)
     authenticate(public, body, result["signature"])
     assert body["paired"] == {"delta": 0, "ci95": [0, 0], "p": 1}
 
@@ -263,3 +369,30 @@ def test_saved_stock_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(RuntimeError, match="stock score"):
         upstream.refresh_open(tmp_path, checkpoints, {})
     evaluate.assert_called_once_with(tmp_path / "b/stock", {}, False)
+
+
+@pytest.mark.parametrize("fault", ["missing", "binding", "study", "manifest", "owner"])
+def test_reservation_checks_approval(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    custody = import_module("custody")
+    auth = custody.authorization_digest(TOKEN)
+    approval = approval_record("example", KEY, "a" * 64, auth)
+    claim = identity_for(approval)
+    records = {
+        "missing": None,
+        "binding": approval_record("example", KEY, "e" * 64, auth),
+        "study": approval_record("other", "other:upstream_v1:stage2", "a" * 64, auth),
+    }
+    if fault in ("manifest", "owner"):
+        claim["owner_id" if fault == "owner" else "manifest_sha256"] = auth
+    monkeypatch.setattr(
+        custody, "read_approval", lambda key: records.get(fault, approval)
+    )
+    ledger = Mock()
+    ledger.contains.return_value = False
+    with pytest.raises((PermissionError, ValueError)):
+        custody.reserve(Mock(), ledger, tmp_path / KEY, claim, Mock())
+    ledger.put.assert_not_called()
+    assert not (tmp_path / KEY).exists()

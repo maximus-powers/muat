@@ -1,6 +1,6 @@
 {
   "claim_key": "cross_family_llm_synthesis:upstream_v1:stage2",
-  "manifest_sha256": "f290568a75ee8ba32827b0f63ac6ce37576d13fb55128f35473ddb4c5e86e129",
+  "manifest_sha256": "a176b8cc76e24b3a3546eefc5518c4a2fbc2c13d53f38298d3409b3370a5b16c",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,

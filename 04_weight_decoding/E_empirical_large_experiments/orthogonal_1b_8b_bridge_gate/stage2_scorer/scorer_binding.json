@@ -1,6 +1,6 @@
 {
   "claim_key": "orthogonal_1b_8b_bridge_gate:upstream_v1:stage2",
-  "manifest_sha256": "1fbd081abf08bf4b132eea390a4b84f1a8d7880c54c5c0e1c46fb8ac7cc1da99",
+  "manifest_sha256": "10db417e9e3b3fbb81351b153359af93c3bb5c67a3bd3022cad59427a9ed0a84",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,
