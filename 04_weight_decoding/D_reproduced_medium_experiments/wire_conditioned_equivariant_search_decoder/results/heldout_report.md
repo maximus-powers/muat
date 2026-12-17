@@ -65,16 +65,13 @@ Peak active GPU allocation was 40,437,760 bytes.
 
 ## Offline replay
 
-The [paired vectors](heldout_paired_vectors.json) preserve the exact
-bytes recorded as `heldout_vectors.json` in the [receipt](heldout_receipt.json).
-The scorer verifies those bytes and recomputes the [summary](heldout_summary.json).
-This report is derived separately. Run the following from the experiment
-directory to restore the receipt filename in a temporary directory.
+The scorer checks the [paired vectors](heldout_vectors.json) against the
+[receipt](heldout_receipt.json) and recomputes the [summary](heldout_summary.json).
+This report is derived separately. Run these commands from the experiment
+directory.
 
 ```sh
-replay=$(mktemp -d)
-cp results/heldout_paired_vectors.json "$replay/heldout_vectors.json"
-cp results/heldout_summary.json results/heldout_receipt.json "$replay/"
 approval=$(python -S -c 'import json; print(json.load(open("results/heldout_receipt.json"))["authorization"])')
-python -S score_frozen.py replay --directory "$replay" --human-authorization "$approval"
+python -S score_frozen.py verify
+python -S score_frozen.py replay --human-authorization "$approval"
 ```
