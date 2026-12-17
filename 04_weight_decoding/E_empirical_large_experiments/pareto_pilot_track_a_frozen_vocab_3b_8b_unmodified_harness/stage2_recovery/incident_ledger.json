@@ -20,6 +20,20 @@
     "math_500": "80ce26f4f2310608fc4f7b834e962d446171eba2164dd2472836e4477f5b5b27",
     "mbpp": "cf6ad88f8ed3c7d5d4d305d4ef91f8765c8872163a09097ff753919ff84a31a8"
   },
+  "pre_reservation_attempt": {
+    "call_id": "fc-01MA2R1SH7EC8ZPB8M247BGWQT",
+    "cause": "The path check rejected the platform mount-root symlinks before reservation.",
+    "error": "ValueError: Linked custody directory",
+    "retired_authorization_sha256": "07dee6e4e5afa631b2c1bec7fb159a7bde90837f56259f8fbe3eb454503bef88",
+    "retired_binding_sha256": "a2b1803a6536829b0ffe38361ecd0940d49406f894bcfbf08c71f3f1e05a4230",
+    "writes": {
+      "claims": 0,
+      "commitment": 0,
+      "execution": 0,
+      "locks": 0,
+      "outputs": 0
+    }
+  },
   "preempted_utc": "2026-12-17T16:37:57Z",
   "restart_error": "FileExistsError: Execution already consumed",
   "restart_utc": "2026-12-17T16:38:05Z",

@@ -16,8 +16,9 @@ from unittest.mock import Mock
 import modal
 import pytest
 
-from pilot.custody import canonical, sha
+from pilot.custody import RESOURCES, VERSION, A, canonical, sha
 from pilot.replay import read
+from reserved_coordinator import SCRATCH
 from reserved_data import GROUPS, HELD_COUNTS, digest
 from reserved_worker import tasks_for
 from stage2_recovery import assembly, commit
@@ -40,6 +41,8 @@ from stage2_recovery.records import (
     ORIGINAL,
     RECOVERY_KEY,
     REPLAYED,
+    RETIRED_APPROVAL,
+    RETIRED_BINDING,
     SEALED,
     SUMS,
     K,
@@ -209,12 +212,137 @@ def case(
             {
                 (K, original["binding_sha256"]): ORIGINAL,
                 (RECOVERY_KEY, plan.pin): approval,
+                (RECOVERY_KEY, RETIRED_BINDING): RETIRED_APPROVAL,
             }
         ),
     )
     monkeypatch.setattr(modal, "current_input_id", lambda: "in-recovery")
     monkeypatch.setattr(modal, "current_function_call_id", lambda: "fc-recovery")
     return Fixture(plan, state, spool, registry, Mock(spec=modal.Volume), approval)
+
+
+@pytest.fixture
+def mounts(case: Fixture, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Fixture:
+    volumes = tmp_path / "__modal/volumes"
+    cache, spool = tmp_path / "cache", tmp_path / "spool"
+    state = volumes / "vo-a" / VERSION / "stage2"
+    state.parent.mkdir(parents=True)
+    case.state.rename(state)
+    spool.rename(volumes / "vo-b")
+    cache.symlink_to(volumes / "vo-a")
+    spool.symlink_to(volumes / "vo-b")
+    case.state = state
+    case.spool = Store(volumes / "vo-b")
+
+    scratch = Mock(spec=modal.Volume)
+    case.volume.hydrate.return_value.object_id = "vo-a"
+    scratch.hydrate.return_value.object_id = "vo-b"
+    by_name = {RESOURCES[A][0]: case.volume, SCRATCH: scratch}
+    monkeypatch.setattr(modal.Volume, "from_name", by_name.__getitem__)
+    monkeypatch.setattr(Registry, "live", Mock(return_value=case.registry))
+    monkeypatch.setattr(runner, "REMOTE_STUDY", case.plan.study)
+    monkeypatch.setattr(runner, "VOLUMES", volumes)
+    monkeypatch.setattr(runner, "MOUNT", cache)
+    monkeypatch.setattr(runner, "STATE", cache / VERSION / "stage2")
+    monkeypatch.setattr(runner, "SPOOL", spool)
+    return case
+
+
+def test_mounted_preflight_and_export(
+    mounts: Fixture, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = mounts
+    study = disposable(tmp_path)
+    shutil.copytree(case.plan.study / "stage2_recovery", study / "stage2_recovery")
+    monkeypatch.setattr(runner, "REMOTE_STUDY", study)
+    plan = Plan.load(study, case.plan.pin)
+    active = (RECOVERY_KEY, plan.pin)
+    del case.registry.approvals[active]
+    before = case.registry.approvals.copy()
+    with monkeypatch.context() as sealed:
+        sealed.setattr(gzip, "decompress", Mock(side_effect=AssertionError))
+        sealed.setattr(base64, "b64decode", Mock(side_effect=AssertionError))
+        status = runner.preflight_job(plan.pin)
+    assert status["verified_transfers"] == 104
+    assert status["retired_approvals"] == 1
+    assert not any(status["recovery"].values())
+    assert case.registry.approvals == before
+    assert set(case.registry.claims) == {K, (K, "execution")}
+    case.volume.commit.assert_not_called()
+    case.registry.approvals[active] = case.approval
+    assert runner.preflight_job(plan.pin)["recovery"]["approvals"] == 1
+    checksum = runner.cpu_job(plan.pin, case.approval)
+    state, _ = runner.mounted_sources(case.volume)
+    assert state.root == case.state
+    assert commit.export(plan, case.registry, state, case.approval) == checksum
+    offline(study, REPLAYED)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "cache/" + VERSION,
+        "cache/" + VERSION + "/stage2",
+        "cache/" + VERSION + "/stage2/inputs",
+        "cache/" + VERSION + "/stage2/handles/fc-test0.json",
+        "spool/fc-test0",
+    ],
+)
+def test_link_below_mount_rejected_before_reservation(
+    mounts: Fixture, tmp_path: Path, relative: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / relative
+    saved = path.rename(tmp_path / "saved")
+    path.symlink_to(saved)
+    monkeypatch.setattr(gzip, "decompress", Mock(side_effect=AssertionError))
+    with pytest.raises(ValueError, match="Linked|Unsafe"):
+        runner.preflight_job(mounts.plan.pin)
+    with pytest.raises(ValueError, match="Linked|Unsafe"):
+        runner.cpu_job(mounts.plan.pin, mounts.approval)
+    assert RECOVERY_KEY not in mounts.registry.claims
+    mounts.volume.commit.assert_not_called()
+
+
+def test_mounted_read_rechecks_parents(mounts: Fixture, tmp_path: Path) -> None:
+    state, spool = runner.mounted_sources(mounts.volume)
+    handles = state.root / "handles"
+    saved = handles.rename(tmp_path / "saved")
+    handles.symlink_to(saved)
+    with pytest.raises(ValueError, match="Linked"):
+        state.read("handles/fc-test0.json")
+    with pytest.raises(ValueError, match="Invalid"):
+        state.read("../stage2/claim.json")
+    with pytest.raises(ValueError, match="Invalid"):
+        spool.read(str(state.root / "claim.json"))
+
+
+@pytest.mark.parametrize("target", ["vo-b", "missing", "indirect", "file"])
+def test_reject_wrong_mount(mounts: Fixture, tmp_path: Path, target: str) -> None:
+    cache = tmp_path / "cache"
+    cache.unlink()
+    if target == "indirect":
+        (runner.VOLUMES / target).symlink_to(runner.VOLUMES / "vo-a")
+    elif target == "file":
+        (runner.VOLUMES / target).touch()
+        mounts.volume.hydrate.return_value.object_id = target
+    cache.symlink_to(runner.VOLUMES / target)
+    with pytest.raises(ValueError, match="Volume"):
+        runner.mounted_sources(mounts.volume)
+
+
+@pytest.mark.parametrize("spent", [ORIGINAL, RETIRED_APPROVAL])
+def test_spent_approval_digest(spent: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    import reserved_launch
+
+    monkeypatch.setattr(reserved_launch, "authorization", lambda token: spent)
+    with pytest.raises(PermissionError, match="spent"):
+        runner.approval_digest("human:12345678-1234-4234-8000-000000000000")
+
+
+def test_retired_binding_cannot_be_reapproved(case: Fixture) -> None:
+    case.registry.approvals[(RECOVERY_KEY, RETIRED_BINDING)] = case.approval
+    with pytest.raises(PermissionError):
+        case.registry.authorize(RETIRED_BINDING, case.approval)
 
 
 def test_full_assembly_and_export(case: Fixture, tmp_path: Path) -> None:
@@ -293,7 +421,7 @@ def test_invalid_token(token: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "reason", ["missing", "reuse", "original", "execution", "wrong"]
+    "reason", ["missing", "reuse", "retired", "original", "execution", "wrong"]
 )
 def test_denied_before_decode(
     case: Fixture, reason: str, monkeypatch: pytest.MonkeyPatch
@@ -304,6 +432,8 @@ def test_denied_before_decode(
         del approvals[key]
     elif reason == "reuse":
         approvals[key] = case.approval = ORIGINAL
+    elif reason == "retired":
+        approvals[key] = case.approval = RETIRED_APPROVAL
     elif reason == "original":
         del approvals[(K, case.plan.ledger["claim"]["binding_sha256"])]
     elif reason == "execution":
@@ -484,6 +614,7 @@ def test_read_only_preflight(case: Fixture, monkeypatch: pytest.MonkeyPatch) -> 
     del case.registry.approvals[(RECOVERY_KEY, case.plan.pin)]
     status = custody.preflight(case.plan, case.registry)
     assert status["verified_transfers"] == spool.read_file.call_count == 104
+    assert status["retired_approvals"] == 1
     assert not any(status["recovery"].values())
     assert set(case.registry.claims) == {K, (K, "execution")}
     assert not (case.state / LOCK).exists()

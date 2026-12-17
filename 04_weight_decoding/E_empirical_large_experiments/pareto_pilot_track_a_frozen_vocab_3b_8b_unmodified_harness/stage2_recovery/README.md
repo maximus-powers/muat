@@ -1,8 +1,8 @@
 # Recovering the interrupted Track A confirmation
 
-**Confirmation remains sealed.** Independent review and a fresh human
-decision are required before assembly. This procedure uses CPU only and
-spends $0.00 on GPUs. It runs no benchmark, model, grader or generation job.
+**Confirmation remains sealed.** Assembly requires independent review and
+a distinct human authorization. It uses CPU only, spends $0.00 on GPUs and
+runs no benchmark, model, grader or generation job.
 
 ## What survived
 
@@ -26,6 +26,11 @@ of the canonical call ID to digest map is
 `fbaa08ed0ca7e7a303e09e2e40638e5124cba1da09df16e3eb7b453cca5bca21`.
 These checks establish transfer identity only. They disclose no scores.
 
+The first recovery attempt stopped before reservation. The path check
+rejected Modal's links at the two Volume roots. The attempt wrote no claim,
+execution marker, lock, output or commitment. Its binding is retired. The
+approval remains in the registry for audit.
+
 ## Read-only review
 
 Run from the parent study with Python 3.12, Modal 1.7.0 and the workspace
@@ -38,16 +43,27 @@ pytest -q
 python stage2_recovery/run_recovery.py preflight
 ```
 
+Preflight runs in a CPU function with `/cache` and `/spool` mounted read-only.
+Each platform link must point directly to the directory for the named
+Volume ID. Both preflight and assembly reject links below either root.
 Preflight checks the frozen scorer, recovery files, original Dict records,
-four state files, five inputs, 104 handles and 104 opaque envelopes. It never
-opens the artifact tree or decodes a transfer. It needs neither a model
-checkpoint nor a still-live function result. Before approval the original
-approval, claim, execution and lock counts must each be one. All recovery
-counts must be zero. Both output files must be absent.
+four state files, five inputs, 104 handles and the raw SHA-256 and length
+of all 104 transfers. It never opens the artifact tree or decodes a transfer.
+
+Before approval the original approval, claim, execution and lock counts
+must each be one. The active binding must have zero approvals. The separate
+`retired_approvals` count must be one. Recovery claims, executions, locks and
+commitments must all be zero. Both output files must be absent.
 
 ## Independent authorization
 
-Review the exact SHA-256 of [recovery_binding.json](recovery_binding.json).
+An independent referee must review and approve the revised
+[recovery_binding.json](recovery_binding.json) by its exact SHA-256.
+Only then may a distinct post-freeze human directive token (`human:<uuidv4>`)
+authorize a single CPU-only assembly. A standing human execution authorization
+issued after the original Stage 2 completion may supply that directive.
+Bind its token digest to the reviewed file before assembly.
+
 The external approval registry is `muat-frozen-vocabulary-track-a-approvals`.
 Its key is a Python tuple of two strings.
 
@@ -58,9 +74,9 @@ approval_key = (RECOVERY_KEY, recovery_binding_sha256)
 
 The value must be the lowercase hexadecimal SHA-256 of the entire ASCII
 token `human:<lowercase-rfc4122-uuidv4>`, without a trailing newline. The
-runner rejects the original approval digest and never provisions approvals.
-The approver must authorize this specific recovery after the interruption.
-Keep the token out of command lines, files and logs.
+runner rejects both the original Stage 2 digest and the retired recovery
+digest. It never provisions approvals. Keep the token out of command lines,
+files and logs.
 
 ## After approval only
 

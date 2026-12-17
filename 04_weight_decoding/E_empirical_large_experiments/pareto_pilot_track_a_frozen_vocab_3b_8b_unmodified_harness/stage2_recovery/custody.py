@@ -15,7 +15,15 @@ from modal.types import FileEntryType
 from pilot.custody import RESOURCES, VERSION, A, canonical, entries
 from reserved_coordinator import APPROVALS, SCRATCH
 from reserved_data import digest
-from stage2_recovery.records import ORIGINAL, RECOVERY_KEY, K, Plan, Record
+from stage2_recovery.records import (
+    ORIGINAL,
+    RECOVERY_KEY,
+    RETIRED_BINDING,
+    SPENT_APPROVALS,
+    K,
+    Plan,
+    Record,
+)
 
 LOCK = "recovery_lock.json"
 RECEIPT = "recovery_receipt.json"
@@ -49,7 +57,8 @@ class Registry:
     def authorize(self, pin: str, approval: str) -> None:
         if (
             not re.fullmatch("[0-9a-f]{64}", approval)
-            or approval == ORIGINAL
+            or pin == RETIRED_BINDING
+            or approval in SPENT_APPROVALS
             or self.approvals.get((RECOVERY_KEY, pin)) != approval
         ):
             raise PermissionError("Fresh independent recovery approval required")
@@ -62,7 +71,7 @@ class Registry:
 
     def reserve(self, state: Path, record: Record) -> None:
         self.authorize(record["binding_sha256"], record["authorization_sha256"])
-        self.empty({p.name for p in state.iterdir()})
+        self.empty(Store(state).names())
         if not self.claims.put(RECOVERY_KEY, record, skip_if_exists=True):
             raise FileExistsError("Recovery already claimed")
         if not self.claims.put(EXECUTION, digest(record), skip_if_exists=True):
@@ -93,11 +102,23 @@ class Store:
     root: Path
     volume: modal.Volume | None = None
 
-    def names(self, folder: str = "") -> set[str]:
-        path = self.root / folder
+    def path(self, name: str) -> Path:
+        relative = Path(name)
+        path = self.root / relative
+        if relative.is_absolute() or ".." in path.parts:
+            raise ValueError("Invalid custody path")
         if self.volume is None:
-            if path.resolve(strict=True) != path.absolute():
-                raise ValueError("Linked custody directory")
+            # Only the authenticated mount itself may be a link. Walk from
+            # the top so a linked parent is rejected before visiting its child.
+            path = path.absolute()
+            for part in (*reversed(path.parents), path):
+                if part.is_symlink():
+                    raise ValueError("Linked custody path")
+        return path
+
+    def names(self, folder: str = "") -> set[str]:
+        path = self.path(folder)
+        if self.volume is None:
             children = list(path.iterdir())
             if any(p.is_symlink() or not (p.is_file() or p.is_dir()) for p in children):
                 raise ValueError("Unsafe custody entry")
@@ -110,10 +131,10 @@ class Store:
         return {Path(e.path).name for e in listing}
 
     def read(self, name: str) -> bytes:
-        path = self.root / name
+        path = self.path(name)
         if self.volume is not None:
             return b"".join(self.volume.read_file(str(path)))
-        if path.resolve(strict=True) != path.absolute() or not path.is_file():
+        if not path.is_file():
             raise ValueError("Unsafe custody file")
         return path.read_bytes()
 
@@ -153,10 +174,16 @@ def verify_sources(plan: Plan, state: Store, spool: Store) -> None:
 
 
 def preflight(plan: Plan, registry: Registry) -> Record:
-    state = remote_state()
+    spool = Store(Path("."), modal.Volume.from_name(SCRATCH))
+    return inspect_custody(plan, registry, remote_state(), spool)
+
+
+def inspect_custody(
+    plan: Plan, registry: Registry, state: Store, spool: Store
+) -> Record:
     registry.original(plan)
     registry.empty(state.names())
-    verify_sources(plan, state, Store(Path("."), modal.Volume.from_name(SCRATCH)))
+    verify_sources(plan, state, spool)
     registry.original(plan)
     names = state.names()
     registry.empty(names)
@@ -175,6 +202,9 @@ def preflight(plan: Plan, registry: Registry) -> Record:
             "locks": int(LOCK in names),
             "commitment": int(registry.claims.contains(COMMITMENT)),
         },
+        "retired_approvals": int(
+            registry.approvals.contains((RECOVERY_KEY, RETIRED_BINDING))
+        ),
         "verified_transfers": len(plan.workers),
         MEASUREMENTS: MEASUREMENTS in names,
         ANCHOR: ANCHOR in names,

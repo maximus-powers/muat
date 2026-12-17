@@ -18,6 +18,9 @@ Record = dict[str, Any]
 K = key(A)
 RECOVERY_KEY = f"{K}:cpu_assembly_recovery"
 ORIGINAL = "8fae6cb7fc6be697a8d0d773a864ce4881b2619bf04fbd18f7d8c849729f36c1"
+RETIRED_BINDING = "a2b1803a6536829b0ffe38361ecd0940d49406f894bcfbf08c71f3f1e05a4230"
+RETIRED_APPROVAL = "07dee6e4e5afa631b2c1bec7fb159a7bde90837f56259f8fbe3eb454503bef88"
+SPENT_APPROVALS = frozenset((ORIGINAL, RETIRED_APPROVAL))
 FROZEN = {
     "dev_freeze_manifest.json": "97f4ccb5744db8f17fdfcc2ceee58be03d6f89438270c4bc54c4d0d62a976864",
     "scorer_binding.json": "500b9f42222da9ad52dc9d13382ca7835ffc1790da2e49de8b202dbcc05dda2f",
@@ -117,6 +120,7 @@ class Plan:
     def validate(self, mapping: str) -> None:
         ledger = self.ledger
         claim = ledger["claim"]
+        attempt = ledger["pre_reservation_attempt"]
         commitment(
             A,
             claim,
@@ -127,6 +131,8 @@ class Plan:
         if (
             ledger["study"] != FROZEN
             or claim["authorization_sha256"] != ORIGINAL
+            or attempt["retired_binding_sha256"] != RETIRED_BINDING
+            or attempt["retired_authorization_sha256"] != RETIRED_APPROVAL
             or set(ledger["input_sha256"]) != {*CODE, *LIGHT}
             or len(self.calls) != 104
             or len({r["input_id"] for r in self.workers}) != 104
