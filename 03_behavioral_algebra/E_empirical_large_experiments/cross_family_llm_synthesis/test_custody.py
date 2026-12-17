@@ -1,6 +1,7 @@
 """Synthetic ledger and signing tests with no remote access."""
 
 import json
+import shutil
 import subprocess
 import sys
 import uuid
@@ -12,7 +13,6 @@ from unittest.mock import Mock
 
 import pytest
 
-from . import score_frozen
 from .score_frozen import approval_record, authenticate, canonical, verify_custody
 
 TOKEN = "human:00000000-0000-4000-8000-000000000001"
@@ -29,15 +29,37 @@ def identity_for(approval: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def mock_pin(monkeypatch: pytest.MonkeyPatch) -> str:
-    pin = sha256(TOKEN.encode()).hexdigest()
-    monkeypatch.setattr(import_module("custody"), "AUTHORIZED_HUMAN_TOKEN_SHA256", pin)
-    monkeypatch.setattr(score_frozen, "AUTHORIZED_HUMAN_TOKEN_SHA256", pin)
-    return pin
+AUTH = sha256(TOKEN.encode()).hexdigest()
 
 
-def test_random_preimage_rejected(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+def registry_fixture(monkeypatch: pytest.MonkeyPatch, approval: dict[str, Any]) -> Mock:
+    custody = import_module("custody")
+    registry = Mock(spec_set=["get"])
+    saved = {k: v for k, v in approval.items() if k != "key"}
+    registry.get.side_effect = {approval["key"]: saved}.get
+
+    def lookup(name: str, *, create_if_missing: bool) -> Mock:
+        assert name == "muat-stage2-human-approvals" and create_if_missing is False
+        return registry
+
+    monkeypatch.setattr(custody.modal.Dict, "from_name", lookup)
+    return registry
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "absent",
+        "empty",
+        "study",
+        "binding_sha256",
+        "authorization_sha256",
+        "approval_binding_sha256",
+        "withdrawn",
+    ],
+)
+def test_external_gate(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
 ) -> None:
     root = Path(__file__).parent
     monkeypatch.syspath_prepend(str(root))
@@ -45,40 +67,35 @@ def test_random_preimage_rejected(
     custody = import_module("custody")
     token = f"human:{uuid.uuid4()}"
     monkeypatch.setenv("MUAT_HUMAN_AUTHORIZATION", token)
-    lookup = Mock()
-    monkeypatch.setattr(runner.modal.Dict, "from_name", lookup)
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "stage2_cli.py",
-            "score",
-            "--binding-sha256",
-            runner.digest(root / runner.BINDING),
-        ],
+    binding = runner.digest(root / runner.BINDING)
+    key = f"{root.name}:upstream_v1:stage2"
+    approval = approval_record(
+        root.name, key, binding, sha256(token.encode()).hexdigest()
     )
-    with pytest.raises(
-        PermissionError, match="Unauthenticated human authorization preimage"
-    ):
-        runner.dispatch(root, held=True)
-    lookup.assert_not_called()
-    ledger = Mock()
-    with pytest.raises(PermissionError):
-        custody.reserve(Mock(), ledger, tmp_path, {}, Mock(), token)
-    ledger.put.assert_not_called()
-    with pytest.raises(PermissionError):
-        custody.confirm(
-            root, runner.digest(root / runner.BINDING), Mock(), ledger, token
+    registry = registry_fixture(monkeypatch, approval)
+    record = registry.get(key)
+    if fault == "absent":
+        registry.get.side_effect = custody.modal.exception.NotFoundError("missing")
+    elif fault == "empty":
+        registry.get.side_effect = {}.get
+    elif fault == "withdrawn":
+        registry.get.side_effect = [record, None]
+    else:
+        record[fault] = "e" * 64
+    if fault != "withdrawn":
+        monkeypatch.setattr(
+            sys, "argv", ["stage2_cli.py", "score", "--binding-sha256", binding]
         )
-
-
-def test_disclosed_pin_cannot_authorize(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.syspath_prepend(str(Path(__file__).parent))
-    custody = import_module("custody")
-    pin = mock_pin(monkeypatch)
-    monkeypatch.setattr(custody, "REVOKED_TOKEN_SHA256", pin)
+        with pytest.raises(PermissionError):
+            runner.dispatch(root, held=True)
+    ledger = Mock()
+    ledger.contains.return_value = False
     with pytest.raises(PermissionError):
-        custody.authorization_digest(TOKEN)
+        custody.reserve(
+            Mock(), ledger, tmp_path / key, identity_for(approval), Mock(), token
+        )
+    ledger.put.assert_not_called()
+    assert not (tmp_path / key).exists()
 
 
 def test_no_registration(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -117,7 +134,8 @@ def test_closed_after_reservation(
     volume = Mock()
     ledger = Mock()
     directory = tmp_path / "reserved"
-    approval = approval_record("example", KEY, "a" * 64, mock_pin(monkeypatch))
+    approval = approval_record("example", KEY, "a" * 64, AUTH)
+    registry_fixture(monkeypatch, approval)
     claim = {
         **identity_for(approval),
         "claimed_at_utc": "2026-01-01T00:00:00+00:00",
@@ -209,13 +227,12 @@ def test_authorization(monkeypatch: pytest.MonkeyPatch, value: str | None) -> No
     authorize = import_module("custody").authorization_digest
     with pytest.raises(ValueError):
         authorize(value)
-    mock_pin(monkeypatch)
     assert authorize(TOKEN) == sha256(TOKEN.encode()).hexdigest()
 
 
 def test_identity_commitments(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
-    approval = approval_record("example", KEY, "a" * 64, mock_pin(monkeypatch))
+    approval = approval_record("example", KEY, "a" * 64, AUTH)
     identity = identity_for(approval)
     stamp = "2026-01-01T00:00:00+00:00"
     claim = {**identity, "claimed_at_utc": stamp}
@@ -232,16 +249,6 @@ def test_identity_commitments(monkeypatch: pytest.MonkeyPatch) -> None:
         "lock_sha256": sha256(canonical(lock)).hexdigest(),
     }
     verify_custody(body, KEY, "a" * 64, MANIFEST)
-    with monkeypatch.context() as patch:
-        patch.setattr(
-            score_frozen, "REVOKED_TOKEN_SHA256", body["authorization_sha256"]
-        )
-        with pytest.raises(ValueError, match="Unauthorized receipt"):
-            verify_custody(body, KEY, "a" * 64, MANIFEST)
-    with monkeypatch.context() as patch:
-        patch.setattr(score_frozen, "AUTHORIZED_HUMAN_TOKEN_SHA256", "c" * 64)
-        with pytest.raises(ValueError, match="Unauthorized receipt"):
-            verify_custody(body, KEY, "a" * 64, MANIFEST)
     with pytest.raises(ValueError, match="Authorization collision"):
         verify_custody(
             {**body, "authorization_sha256": "a" * 64}, KEY, "a" * 64, MANIFEST
@@ -281,7 +288,6 @@ def test_no_edit_after_failed_gate(
             {
                 "claim_key": key,
                 "manifest_sha256": MANIFEST,
-                "authorized_human_token_sha256": mock_pin(monkeypatch),
             }
         )
     )
@@ -317,9 +323,16 @@ def test_synthetic_signed_release(
     """Exercise the real file, ledger and signature path using synthetic inputs."""
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
     module = import_module("custody")
-    study = tmp_path / "study"
-    (study / "results").mkdir(parents=True)
-    (study / "results/screen.json").write_text("{}")
+    root = Path(__file__).resolve().parent
+    repo = root.parents[2]
+    study = tmp_path / root.relative_to(repo)
+    shutil.copytree(root, study, ignore=shutil.ignore_patterns(".*", "__pycache__"))
+    manifest_path = study / "results/dev_freeze_manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in manifest["packages"]:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(repo / name, target)
     exports = tmp_path / "exports"
     (exports / study.name).mkdir(parents=True)
     private = exports / study.name / "receipt.pem"
@@ -333,24 +346,15 @@ def test_synthetic_signed_release(
     monkeypatch.setattr(module, "OPEN", exports)
     monkeypatch.setattr(module, "STATE", tmp_path / "state")
     binding = study / module.BINDING
-    binding.parent.mkdir()
-    binding.write_text(
-        json.dumps(
-            {
-                "claim_key": "study:upstream_v1:stage2",
-                "manifest_sha256": MANIFEST,
-                "verification_key": public,
-                "authorized_human_token_sha256": mock_pin(monkeypatch),
-            }
-        )
-    )
-    manifest: dict[str, Any] = {
-        "arms": {
-            name: {"score": 0.4, "checkpoint": name, "files": {}}
-            for name in ("edit", "stock")
-        }
-    }
-    monkeypatch.setattr(module, "verify", lambda root: manifest)
+    manifest["verification_key"] = public
+    manifest_path.write_bytes(canonical(manifest))
+    policy = json.loads(binding.read_bytes())
+    policy.update(verification_key=public, manifest_sha256=module.digest(manifest_path))
+    binding.write_bytes(canonical(policy))
+    key = policy["claim_key"]
+    arms = manifest["arms"]
+    files = {exports / row["checkpoint"]: row["files"] for row in arms.values()}
+    monkeypatch.setattr(module, "inventory", files.__getitem__)
     volume = Mock()
     ledger = Mock()
     ledger.contains.return_value = False
@@ -359,24 +363,82 @@ def test_synthetic_signed_release(
 
     def evaluate(path: Path, panel: dict[str, Any], held: bool) -> dict[str, Any]:
         assert held and volume.reload.call_count == 1
-        assert (tmp_path / "state/study:upstream_v1:stage2/lock.json").is_file()
-        calls.append(path.name)
+        assert (tmp_path / "state" / key / "lock.json").is_file()
+        name = next(k for k, row in arms.items() if exports / row["checkpoint"] == path)
+        calls.append(name)
+        task = "arc_challenge"
+        ids = sorted(map(int, panel["reserved"]))
+        raw = json.dumps(
+            {
+                "lm_eval_version": "0.4.13",
+                "n-shot": {task: 0},
+                "n-samples": {task: {"effective": len(ids)}},
+                "config": {
+                    "gen_kwargs": {"max_gen_toks": 1536, "until": []},
+                    "fewshot_seed": 1234,
+                    "model_args": {"pretrained": str(path)},
+                },
+                "chat_template_sha": "synthetic",
+                "results": {task: {"acc,none": 0.25}},
+            }
+        )
+        argv = [
+            "lm_eval",
+            "run",
+            "--model",
+            "hf",
+            "--model_args",
+            f"pretrained={path}",
+            "--tasks",
+            task,
+            "--num_fewshot",
+            "0",
+            "--gen_kwargs",
+            "max_gen_toks=1536",
+            "until=[]",
+            "--apply_chat_template",
+            "--batch_size",
+            "32",
+            "--samples",
+            json.dumps({task: ids}),
+            "--log_samples",
+            "--output_path",
+            "/tmp/harness/synthetic",
+        ]
+        stamp = f"2099-01-01T00:00:0{len(calls)}+00:00"
         return {
-            "questions": ["a", "b", "c", "d"],
-            "outcomes": [1, 0, 0, 0],
+            "receipt": {
+                "upstream_package": "lm_eval",
+                "upstream_version": "0.4.13",
+                "cli_argv": argv,
+            },
+            "raw": raw,
+            "json_sha256": sha256(raw.encode()).hexdigest(),
+            "questions": [panel["reserved"][str(i)] for i in ids],
+            "outcomes": [1, 0, 0, 0] * (len(ids) // 4),
+            "metric": "acc,none",
             "score": 0.25,
-            "started_at_utc": f"2030-01-01T00:00:0{len(calls)}+00:00",
-            "evaluated_at_utc": f"2030-01-01T00:00:0{len(calls)}+00:00",
+            "started_at_utc": stamp,
+            "evaluated_at_utc": stamp,
         }
 
     monkeypatch.setattr(module, "evaluate", evaluate)
     expected = module.digest(binding)
+    registry_fixture(
+        monkeypatch,
+        approval_record(study.name, key, expected, AUTH),
+    )
     result = module.confirm(study, expected, volume, ledger, TOKEN)
     assert TOKEN.encode() not in canonical(result)
     assert calls == ["stock", "edit"]
     assert volume.reload.call_count == volume.commit.call_count == 2
     body = result["body"]
-    verify_custody(body, "study:upstream_v1:stage2", expected, MANIFEST)
+    verify_custody(body, key, expected, policy["manifest_sha256"])
+    (study / "results/heldout.json").write_bytes(canonical(result))
+    output = subprocess.check_output(
+        [sys.executable, "-S", "score_frozen.py"], cwd=study, text=True
+    )
+    assert output.strip() == "Held-out replay verified."
     authenticate(public, body, result["signature"])
     assert body["paired"] == {"delta": 0, "ci95": [0, 0], "p": 1}
 
@@ -421,7 +483,7 @@ def test_reservation_checks_approval(
 ) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
     custody = import_module("custody")
-    auth = mock_pin(monkeypatch)
+    auth = AUTH
     claim = identity_for(approval_record("example", KEY, "a" * 64, auth))
     if fault == "missing":
         claim["authorization_sha256"] = "e" * 64

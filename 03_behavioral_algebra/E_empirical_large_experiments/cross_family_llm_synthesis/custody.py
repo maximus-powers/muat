@@ -13,10 +13,11 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
+import modal
+
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
-        REVOKED_TOKEN_SHA256,
         approval_record,
         canonical,
         digest,
@@ -27,7 +28,6 @@ if TYPE_CHECKING:
 else:
     from score_frozen import (
         BINDING,
-        REVOKED_TOKEN_SHA256,
         approval_record,
         canonical,
         digest,
@@ -42,9 +42,7 @@ else:
 
 Record = dict[str, Any]
 VOLUME = "muat-refinement-vol"
-AUTHORIZED_HUMAN_TOKEN_SHA256 = (
-    "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e"
-)
+APPROVALS = "muat-stage2-human-approvals"
 LEDGER = "muat-refinement-unseal-claims"
 STATE = Path("/vol/refinement_state")
 OPEN = STATE / "upstream_v1/open"
@@ -62,13 +60,19 @@ def authorization_digest(value: str | None) -> str:
         "Explicit human authorization required",
     )
     assert value is not None
-    digest_value = sha256(value.encode("utf-8")).hexdigest()
-    if (
-        digest_value != AUTHORIZED_HUMAN_TOKEN_SHA256
-        or digest_value == REVOKED_TOKEN_SHA256
-    ):
-        raise PermissionError("Unauthenticated human authorization preimage")
-    return digest_value
+    return sha256(value.encode("utf-8")).hexdigest()
+
+
+def require_approval(approval: Record) -> None:
+    """The registry key is embedded separately in signed custody records."""
+    key = approval["key"]
+    expected = {k: v for k, v in approval.items() if k != "key"}
+    try:
+        record = modal.Dict.from_name(APPROVALS, create_if_missing=False).get(key)
+    except modal.exception.NotFoundError as exc:
+        raise PermissionError("Missing approval registry") from exc
+    if record != expected:
+        raise PermissionError("Missing or mismatched human approval")
 
 
 def reserve(
@@ -93,9 +97,11 @@ def reserve(
         and claim["approval_sha256"] == sha256(canonical(approval)).hexdigest(),
         "Approval commitment mismatch",
     )
+    require_approval(approval)
     if directory.exists() or claims.contains(key):
         raise PermissionError("Attempt consumed")
     check_weights()
+    require_approval(approval)
     if not claims.put(key, claim, skip_if_exists=True):
         raise PermissionError("Claim race")
     directory.mkdir(parents=True, exist_ok=False)
@@ -131,10 +137,6 @@ def confirm(
         assert_published_stock_sanity_floor,
     )
 
-    require(
-        binding["authorized_human_token_sha256"] == authorization_sha256,
-        "Authorization pin mismatch",
-    )
     approval = approval_record(study.name, key, expected, authorization_sha256)
     require(
         authorization_sha256 != binding["manifest_sha256"], "Authorization collision"

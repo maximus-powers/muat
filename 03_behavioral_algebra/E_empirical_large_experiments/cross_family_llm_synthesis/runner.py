@@ -21,17 +21,20 @@ if TYPE_CHECKING:
         LEDGER,
         VOLUME,
         authorization_digest,
+        require_approval,
     )
 else:
     from custody import (
         LEDGER,
         VOLUME,
         authorization_digest,
+        require_approval,
     )
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
         HELD,
+        approval_record,
         canonical,
         digest,
         require,
@@ -41,6 +44,7 @@ else:
     from score_frozen import (
         BINDING,
         HELD,
+        approval_record,
         canonical,
         digest,
         require,
@@ -93,7 +97,11 @@ def dispatch(study: Path, *, held: bool) -> None:
     secrets = [modal.Secret.from_name("zeno-hf-token")]
     if held and options.action == "score":
         token = os.environ.get("MUAT_HUMAN_AUTHORIZATION")
-        authorization_digest(token)
+        auth = authorization_digest(token)
+        expected = digest(study / BINDING)
+        require(options.binding_sha256 == expected, "Supply the sealed binding digest")
+        key = f"{study.name}:upstream_v1:stage2"
+        require_approval(approval_record(study.name, key, expected, auth))
         assert token is not None
         secrets.append(modal.Secret.from_dict({"MUAT_HUMAN_AUTHORIZATION": token}))
     volume = modal.Volume.from_name(VOLUME)

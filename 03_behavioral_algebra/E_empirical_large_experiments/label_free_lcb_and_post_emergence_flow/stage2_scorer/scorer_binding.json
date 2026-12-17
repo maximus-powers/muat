@@ -1,7 +1,6 @@
 {
-  "authorized_human_token_sha256": "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e",
   "claim_key": "label_free_lcb_and_post_emergence_flow:upstream_v1:stage2",
-  "manifest_sha256": "9893b36f56d42b55fa59e384d700a5fb2ab7df543bc37c999ab3bbb809d1a1d9",
+  "manifest_sha256": "d64599563fd4ab5706f877229a90e20f1f203d57779e4ca08e5cfef78bee4e45",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,

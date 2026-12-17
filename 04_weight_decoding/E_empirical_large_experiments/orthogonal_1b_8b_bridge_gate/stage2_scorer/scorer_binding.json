@@ -1,7 +1,6 @@
 {
-  "authorized_human_token_sha256": "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e",
   "claim_key": "orthogonal_1b_8b_bridge_gate:upstream_v1:stage2",
-  "manifest_sha256": "602d3574c71fff040058e405873376954595559c8091d31423ffb43e33c0e98c",
+  "manifest_sha256": "9193571f70fc24bd85b1a494b2fc70158f1b61aa4de3a59a75d153a34d9a9efa",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,
