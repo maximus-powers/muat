@@ -1,0 +1,127 @@
+\subsection{Reconstruction and editing from the same probes}\label{sec:edit}
+In Figure~\ref{fig:lift} the probes read \(u,v\in I=[0,1]\).
+Reconstruction asks for \(f_{u,v}\). An edit asks for \(f_{q,v}\),
+with \(q\in I\) supplied exactly. We can drop the first probe for the edit. Does the worst
+error fall? Write \(\s(s)=\max(0,s)\).
+
+\paragraph{One input sees one coordinate.}
+On the two coordinate segments \(D=([0,1]\times\{0\})\cup
+(\{0\}\times[0,1])\), take the subject model and output model
+\[
+ F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1),\qquad
+ G_{\alpha,\beta}(x)=\s(\alpha(x_1+\beta x_2)-1).
+\]
+The endpoints read out \(u,v\). For \(q,v>0\), evaluation at the endpoints
+forces \(\alpha=1+q\) and \(\alpha\beta=1+v\) for an exact edit.
+At \(v=0\) any \(\alpha\beta\le1\) suffices on the second ray.
+But continuity over the whole square forces
+\((\alpha,\beta)=(1+q,(1+v)/(1+q))\) even on the boundary, by
+limits from the interior.
+
+\paragraph{One input can see both coordinates.}
+Let \(X\in[-1,1]^{2\times2}\) with indices \(0,1\), and \(|s|\le1\).
+Use the output model
+\[
+ \begin{split}
+  L_w(X)&=X_{00}+w_1 X_{01}+w_2 X_{10}+w_3 X_{11},\\
+  N_w(X,s)&=\tfrac12\{\s(L_w(X)+s)+\s(L_w(X)-s)\},\\
+  B_{u,v}&=N_{(v,u,uv)} .
+ \end{split}
+\]
+Probes \((E_{10},0),(E_{01},0)\) return \(u,v\). The edit must
+recompute a product. It preserves the subject wherever
+\(X_{10}=X_{11}=0\).
+
+With exact readings, setting \(q=u\) recovers the original function.
+With noisy readings, both coordinates remain uncertain. On the rays each input sees
+at most one uncertain coordinate. A matrix input can add the errors in
+\(u,v\) and \(uv\). Editing replaces \(uv\) by \(qv\). We allow all
+three coefficients of \(N_w\) to vary freely.
+
+\begin{prop}[Reconstruction and editing from two probes]\label{prop:copy-edit}
+Let the readings be \(u+\delta_1,v+\delta_2\).
+Take the worst case over all \((\delta_1,\delta_2)\in[-\eta,\eta]^2\)
+for known \(\eta\ge0\). Put \(\dd=\min(\eta,1/2)\). With uniform loss,
+the observation, representation and selection errors coincide in each
+entry of the following table.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Subject & Reconstruction & Edit at fixed \(q\)\\
+\midrule
+Two rays \(F\) & \(\dd\) & \(\dd\)\\
+Bilinear \(B\) & \(4\dd-2\dd^2\) & \((1+q)\dd\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The edit column remains valid with the first probe removed.
+\end{prop}
+
+\begin{proof}
+Given readings, write \([u_-,u_+]\) and \([v_-,v_+]\) for the feasible
+intervals, intersecting each noise interval with \(I\). For an edit
+replace the first interval by \([q,q]\). Their endpoints vary
+continuously and each length is at most \(h=2\dd\).
+
+For the rays, return the exact weights for the interval midpoints.
+At most one coordinate is active on an input, so the error is at most
+\(h/2\). The second endpoint distinguishes two feasible \(v\)'s
+separated by \(h\) at reading \(1/2\), proving sharpness.
+
+For the bilinear model, a midpoint is still optimal. The question
+is \emph{what to average}. Form the coefficient triples at opposite
+corners of the feasible box,
+\[
+ w^-=(v_-,u_-,u_-v_-),\qquad w^+=(v_+,u_+,u_+v_+).
+\]
+All coefficients lie between their respective endpoints since the
+coordinates are nonnegative. Return \(w=(w^++w^-)/2\).
+Rectification is \(1\)-Lipschitz and \(|X_{ij}|\le1\), so the error
+is at most \(\|w^+-w^-\|_1/2\). At the all-ones matrix and \(s=0\),
+the two feasible target behaviors at the corners differ by the entire \(\ell_1\) distance.
+Both are possible at these readings. The bound is therefore exact on
+\emph{each} observation fiber.
+
+For an edit this distance is \((1+q)(v_+-v_-)\). For reconstruction it is
+\((1+u_+)(1+v_+)-(1+u_-)(1+v_-)\). For fixed interval lengths the
+latter increases with the upper endpoints, and at upper endpoints one
+it increases with the lengths. The largest value is
+\(4-(2-h)^2\), attained when both intervals are \([1-h,1]\).
+Halving gives the table.
+\end{proof}
+
+At noise \(\eta=0.1\) and supplied \(q=1/2\), editing leaves the
+optimum at \(0.1\) on the rays but cuts it from \(0.38\) to \(0.15\)
+on \(B\). Fixing \(q\) changes the target. Dropping a probe can never
+improve the optimum for that same edit. Here the first probe becomes
+dispensable. For reconstruction compare \(u=0,1\) at fixed \(v\).
+The retained reading agrees but the omitted one differs by one, so
+both families cost at least \(1/2\) even without noise.
+
+What if we multiply midpoint estimates on \(B\)? For two feasible
+intervals \([0,1]\) this gives \((1/2,1/2,1/4)\) instead of the
+optimal \((1/2,1/2,1/2)\). At \(u=v=1\) on the all-ones matrix with
+\(s=0\), the error is \(7/4\), exceeding the optimum \(3/2\).
+Appendix~\ref{app:weights} still attains the optimum continuously
+under \(w_3=w_1w_2\) by shifting both midpoints. For exact readings
+it also constructs ReLU hypernetworks on a common mesh of step \(1/m\)
+with edit errors at most \(5/(4m^2)\) on \(F\) and \(1/(8m^2)\) on \(B\)
+for all \(q\).
+\paragraph{One rule across architectures.}
+Apply the two corresponding probes to either subject and ask for \(B_{q,v}\)
+on the matrix domain. A single rule \(((u,v),q)\mapsto(v,q,qv)\) works
+without an architecture label. The request fixes the output domain.
+For this profile the distance is
+\(\max_{q\in I}\|B_{q,v}-B_{q,v'}\|_\infty=2|v-v'|\).
+Rectification gives the upper bound \((1+q)|v-v'|\) at fixed \(q\),
+attained on the all-ones matrix with \(s=0\). A whole axis of the
+fingerprint disappears when we compare subjects by their edits.
+
+What if we reconstruct the matrix model and allow its
+interaction coefficient to be \(uv\) or \(-uv\)? At \(u=v=1\) the same
+two readings now require outputs two and zero at \((E_{00}+E_{11},0)\).
+The best worst error is one. Returning zero for the interaction attains
+it by the Lipschitz bound for rectification,
+since the change in either preactivation is at most \(|uvX_{11}|\le1\).
+One more probe at that input reads \(1\pm uv\). Subtracting one recovers
+the interaction and restores exact reconstruction for both matrix models.

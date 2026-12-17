@@ -1,0 +1,191 @@
+\section{The exact cost of mixing squares}\label{sec:orient}
+
+Return to the mixture test of Theorem~\ref{thm:muat}. Every line
+has one-square weights, yet writing them continuously over the circle
+costs one. What price can a finite list of lines detect?
+
+Take unit vectors \(u_1,\ldots,u_m\) in \(\R^n\), \(n\ge2\).
+Set \(b_i(x)=(u_i\cdot x)^2\). We measure absolute error in the
+scalar output, uniformly over \(x\in S^{n-1}\) and \(p\in\Delta_m\).
+The hypernetwork sees the mixture proportions \(p\) and must return
+one vector \(w(p)\). The desired and realized behaviors are
+\[
+       \sum_i p_i(u_i\cdot x)^2
+             \qquad\text{and}\qquad (w(p)\cdot x)^2 .
+\]
+Error below one forces \(w(e_i)\cdot u_i\ne0\) at each vertex.
+Its sign fixes an orientation shared by every incident edge.
+We need no exact choice of weights at the vertices.
+The following formula holds with or without
+the cap \(\|w(p)\|\le1\).
+
+\begin{theorem}[Choosing signs]\label{thm:sign}
+Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
+\[
+   \boxed{\displaystyle \mu(b)=
+      \tfrac14\min_{v_i=\pm u_i}\ \max_{i,j}\|v_i-v_j\|_2^2 .}
+\]
+For optimal signs the linear generator \(w(p)=\sum_i p_i v_i\)
+is optimal among all continuous generators. The same minimum holds
+if we test only mixtures of at most two entries at a time, requiring
+the same continuous generator on the union of the edges.
+\end{theorem}
+
+\begin{proof}
+The variance bound for the quarter-turn in Section~\ref{sec:mixtures}
+applies to any choice of signs. Averaging the \(v_i\) thus costs at
+most a quarter of their squared diameter.
+
+\emph{Why must every generator pay this much?}
+Conversely, suppose a continuous generator on the edges has error
+\(e<1\). At each vertex orient \(v_i\) so that \(w(e_i)\cdot v_i>0\),
+which is possible by testing \(x=u_i\). On the connected spherical cap
+\(v_i\cdot x>\sqrt e\), the response \(w(e_i)\cdot x\) cannot vanish,
+so it stays positive.
+
+If \(\|v_i-v_j\|>2\sqrt e\), test the entire edge at the single input
+\(x=(v_i-v_j)/\|v_i-v_j\|\). Since
+\[
+         v_i\cdot x=-v_j\cdot x=\tfrac12\|v_i-v_j\|>\sqrt e,
+\]
+the generated linear response has opposite signs at the endpoints.
+Somewhere it vanishes, yet the target is constant and greater than
+\(e\) along that edge. This contradiction proves the bound.
+For \(e\ge1\) the bound follows since unit vectors are at most two apart.
+\end{proof}
+
+\paragraph{Computing the signs.}
+Which pairs should decide the signs first? Flipping a nearly
+orthogonal pair changes little. A pair with large absolute dot
+product has much more to lose.
+
+Join every pair with weight \(|u_i\cdot u_j|\). Take a maximum
+spanning tree, orient the root arbitrarily and choose each child so
+its dot product with its parent is nonnegative. If all pairwise dots
+are nonnegative, each distance is minimal. Otherwise let \(-c\) be
+the smallest dot. Every edge on the tree path joining that pair has
+weight at least \(c\), since replacing a lighter one would improve
+the tree.
+Together they form a cycle with negative product of dot products.
+Any change of signs preserves that product. Some edge must therefore
+retain a dot at most \(-c\), proving optimality.
+
+This is the signed-cycle criterion \cite{harary}. Equivalently,
+one minimizes the larger diameter in a bipartition of the antipodal
+set \cite{asano}. Hoppe et al.\ \cite[Sec.~3.3]{hoppe} propagate
+orientations along a tree for surface reconstruction. Here the complete
+graph and the worst-pair objective give an exact guarantee.
+The lower bound in Theorem~\ref{thm:sign} is what makes this geometric
+optimum binding even for a nonlinear generator.
+
+\begin{corollary}[A finite half-turn]\label{cor:halfturn}
+For a single square and every \(m\ge1\), the worst list satisfies
+\[
+          \boxed{\displaystyle
+          \max_{u_1,\ldots,u_m}\mu(b)=\cos^2\!\left(\frac{\pi}{2m}\right).}
+\]
+Equally spaced lines in a plane attain the maximum.
+\end{corollary}
+\begin{proof}
+One entry is exact. For \(m\ge2\) and nonnegative oriented dots the
+error is at most \(1/2\). Otherwise, follow the negative cycle above,
+choosing each successive lift to make the shorter turn. It ends at
+the negative of the starting vector. Each step turns by at most
+\(\arccos c\), and there are at most \(m\) steps. Thus
+\(\pi\le m\arccos c\), giving
+\(\mu(b)=(1+c)/2\le(1+\cos(\pi/m))/2\).
+The upper bound also follows from Jiang and Polyanskii's zone theorem \cite[Cor.~6]{jiang}, which lets us
+orient all vectors into a common cap of radius \(\pi/2-\pi/(2m)\).
+
+For the reverse inequality use lines at angles \(j\pi/m\),
+\(0\le j<m\). Following successive short turns through all \(m\)
+steps reverses the starting direction. Some adjacent pair must
+therefore be oriented at angle at least \(\pi-\pi/m\).
+For \(m=2\) the two lines are orthogonal. Apply Theorem~\ref{thm:sign}.
+\end{proof}
+
+\paragraph{What the obstruction costs.}
+In the notation of Section~\ref{sec:mixtures}, Theorem~\ref{thm:sign}
+says that \(\mu^{[1]}(b)=\mu(b)\) for squares. A single rule on the edges
+already pays the full price.
+Even the worst list allows improvement over zero at every finite
+\(m\). With arbitrary weight choices at each reading the error is
+at most \(1/2\) for every list. Indeed, keep only the largest
+eigenvalue and its direction in \(\sum_i p_i u_i u_i\Tp\).
+The discarded eigenvalues are at most \(1/2\) since the trace is one.
+Two orthogonal lines mixed equally attain that pointwise bound.
+Continuity alone can therefore take the worst error from \(1/2\)
+to arbitrarily close to one.
+
+\paragraph{Three lines are enough to separate all three errors.}
+Take the lines at \(0^\circ,60^\circ,120^\circ\) in a plane \(V\subseteq\R^n\).
+With one edge to serve we can orient its two lines \(60^\circ\)
+apart, giving error \(1/4\). Try to keep all three edges that short.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+  \foreach \dx/\cap in {0/{Choose \(A\)},4.55/{Keep \(B\) close to \(A\)},9.1/{Keep \(C\) close to \(B\)}}{
+    \begin{scope}[shift={(\dx,0)}]
+      \draw[black!22] (0,0) circle (1.06);
+      \foreach \a in {0,60,120} \draw[black!40] (\a:1.18)--(\a:-1.18);
+      \draw[->,very thick] (0,0)--(0:1.06) node[right] {\(A\)};
+      \ifdim\dx pt>0pt
+        \draw[->,very thick] (0,0)--(60:1.06) node[above] {\(B\)};
+        \draw (0:.42) arc (0:60:.42);
+      \fi
+      \ifdim\dx pt>5pt
+        \draw[->,very thick] (0,0)--(120:1.06) node[above] {\(C\)};
+        \draw (60:.42) arc (60:120:.42);
+        \draw[dashed,thick] (120:1.06)--(0:1.06);
+      \fi
+      \fill (0,0) circle (1.3pt);
+      \node at (0,-1.47) {\cap};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Three fixed lines. After two short turns, the remaining
+pair is \(120^\circ\) apart. The dashed chord has squared length
+three. Reversing an arrow moves the long chord to another pair
+or makes all three long.}\label{fig:signs}
+\end{figure}
+
+The readings give the exact mixture, so \(\Eo=0\).
+At the center of the triangle the three projectors average to
+\(\Pi_V/2\). For any proposed weight \(w\), choose a unit input
+\(x\in V\) perpendicular to \(w\). The target is \(1/2\) and the
+square is zero, attaining the pointwise bound above.
+Figure~\ref{fig:signs} and Theorem~\ref{thm:sign} give the cost of
+using one continuous rule on the triangle,
+\[
+                (\Eo,\Er,\Es)=(0,1/2,3/4).
+\]
+Representation adds \(1/2\) to the error and continuity adds a further
+\(1/4\). By \eqref{eq:local}, \(3/4\) is also the sharp worst penalty
+relative to free mixtures of these three behaviors.
+
+\paragraph{The same triangle in the coordinates of page one.}
+For \(u=(\cos\theta,\sin\theta)\) the two readings give
+\(z=(2\alpha-1)+i(2\beta-1)=e^{2i\theta}\). The quarter-turn endpoints map to
+\(1,-1\), the three lines to the cube roots of unity of
+Section~\ref{sec:mixtures}. The same coordinates put each blend at
+a point \(z\) of their triangle, with matrix on \(V\)
+\[
+ M(z)=\tfrac12
+ \begin{pmatrix}1+\operatorname{Re}z&\operatorname{Im}z\\
+                 \operatorname{Im}z&1-\operatorname{Re}z\end{pmatrix}.
+\]
+Identify \(w=(w_1,w_2)\) with \(w_1+iw_2\). The eigenvalues of
+\(M(z)-ww\Tp\) are \((1-|w|^2\pm|z-w^2|)/2\), so the uniform error is
+\[
+            \tfrac12\big|1-|w|^2\big|+\tfrac12|z-w^2|.
+\]
+On \(|z|=1/2\) the half-turn forces \(w^2\) to oppose \(z\) or vanish,
+giving at least \(3/4\). For weights outside \(V\) test their projections
+on \(V\).
+
+What costs the last quarter? Subtract \((1-|z|)I_V/2\) from \(M(z)\)
+and extend by zero off \(V\). This continuous matrix has eigenvalues
+\(0,|z|\) in the plane, hence is realizable by one square and incurs
+error at most \(1/2\). We can choose the behavior continuously at this
+cost. Choosing its weights continuously raises the optimum by a quarter.

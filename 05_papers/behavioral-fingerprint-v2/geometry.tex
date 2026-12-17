@@ -1,0 +1,147 @@
+\section{Converging behaviors and representational geometry}\label{sec:geometry}
+
+The Platonic Representation Hypothesis~\cite{platonic} proposes that
+neural networks trained across architectures and modalities converge
+toward a shared internal geometry. We ask the reverse, conditional
+question: when does converging \emph{behavior} force converging
+representational geometry, what downstream capabilities does that shared
+geometry guarantee, and which internal distinctions still remain hidden?
+
+Compare continuous feature maps \(h\) of possibly different widths on
+matched inputs \(x,x'\in K\) by their Gram kernels
+\[
+                 G_h(x,x')=\langle h(x),h(x')\rangle .
+\]
+This representation ignores orthogonal changes of coordinates while
+recording scale. In the minimum-norm linear setting of Saxe et
+al.~\cite[Eq.~(18)]{saxe2019semantic}, the output Gram matrix is the
+matrix square of the hidden one, so its positive square root recovers
+\(G_h\). On any compact family of models, identification at exact
+agreement automatically confers uniform stability.
+
+\begin{lemma}[Agreement of two profiles]\label{lem:profiles}
+Let \(F,G\) be continuous maps from the compact metric space \(\Theta\)
+into metric spaces, with profile distances \(D_F,D_G\). The following
+are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every sequence of pairs in \(\Theta\),
+\(D_F(\theta_j,\phi_j)\to0\) implies \(D_G(\theta_j,\phi_j)\to0\).
+\item Equal \(F\)-profiles imply equal \(G\)-profiles.
+\item \(G=\Phi\circ F\) for some continuous \(\Phi\) on \(F(\Theta)\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Constant pairs give (ii) from (i). Put
+\(\omega_{G\mid F}(t)=\max_{D_F(\theta,\phi)\le t}D_G(\theta,\phi)\).
+As \(t\downarrow0\), maximizing pairs have a subsequence converging to a
+pair with equal \(F\)-profiles, so (ii) forces \(\omega_{G\mid F}(t)\to0\).
+Hence \(\Phi(F(\theta))=G(\theta)\) is well defined and uniformly
+continuous, giving (iii), which implies (i) by compactness of
+\(F(\Theta)\).
+\end{proof}
+
+When a finite behavioral fingerprint \(F\) is observed with additive
+errors in a closed norm ball of radius \(\eta\), two reading balls meet
+precisely when their centers lie within \(2\eta\), so \eqref{eq:fiber}
+on \(K\times K\) gives exact minimax Gram-prediction error
+\(\omega_{G\mid F}(2\eta)/2\).
+
+Neither direction between behavior and Gram geometry is automatic. On
+\([-1,1]\), hidden features \(x\) and \(|x|\) produce identical squared
+outputs \(x^2\) while their Gram kernels disagree at \((-1,1)\).
+Conversely, feature \(x\) with opposite readout weights \(\pm1\) shares
+one Gram kernel \(xx'\) while realizing opposite behaviors.
+
+\paragraph{Which behaviors does a shared geometry transfer?}
+For an encoder \(h\) bounded by \(M\), let
+\(\mathcal L_h=\{x\mapsto w\Tp h(x):\|w\|_2\le1\}\) be its family of
+bounded linear readouts~\cite[compare][]{harvey2024}.
+
+\begin{lemma}[Transfer of linear readouts]\label{lem:transfer}
+Let \(h,g\) be continuous maps on \(K\) into possibly different
+finite-dimensional Euclidean spaces with \(\|h(x)\|_2,\|g(x)\|_2\le M\),
+and let \(D\) be the Hausdorff distance in uniform norm between
+\(\mathcal L_h\) and \(\mathcal L_g\). Then
+\[
+                    D^2\le\|G_h-G_g\|_\infty\le 4MD.
+\]
+\end{lemma}
+\begin{proof}
+On any finite panel \(x_1,\ldots,x_m\), score vectors form a compact
+convex set with support function \(s_h(a)=\|\sum_i a_i h(x_i)\|_2\).
+Put \(C=\|G_h-G_g\|_\infty\). For \(\|a\|_1\le1\),
+\((s_h(a)-s_g(a))^2\le|s_h(a)^2-s_g(a)^2|\le C\), so separating
+hyperplanes show each finite-panel score vector of \(h\) lies within
+\(\sqrt C\) in maximum norm of the set for \(g\). Compactness of the
+closed unit ball gives the finite intersection property over all panels,
+yielding one matching head on all of \(K\) and \(D^2\le C\).
+Conversely \(|s_h(a)-s_g(a)|\le D\) on \(a_\pm=(1,\pm1)/2\) for any two
+inputs \(x,x'\); polarization \(G_h(x,x')=s_h(a_+)^2-s_h(a_-)^2\)
+with scores bounded by \(M\) gives \(C\le4MD\).
+\end{proof}
+
+For uniformly bounded features, convergence of Gram kernels is thus
+equivalent to vanishing-error transfer of every bounded linear readout,
+and for a fixed encoder pair the transferred head can vary continuously
+with the source head at any positive slack (Proposition~\ref{prop:affine}).
+On the planar circle of page one all four distances coincide:
+\[
+ \|s_u-s_v\|_2=\|f_u-f_v\|_\infty
+ =\|G_{h_u}-G_{h_v}\|_\infty
+ =d_{\rm H}(\mathcal L_{h_u},\mathcal L_{h_v})
+ =\sqrt{1-(u\Tp v)^2}.
+\]
+Even when an anchor block \(A_I=QR\) (\(Q\) orthogonal, \(R\)
+positive-diagonal upper triangular) stays invertible so that
+\(Q\Tp A=(R\Tp)^{-1}C_{I,:}\) extracts canonical coordinates
+continuously from \(C=A\Tp A\), rank drop across inputs reintroduces
+global sign obstructions: on page one \(A=u\Tp\) has constant rank one,
+yet no continuous single-square weight choice from \(P\) beats zero.
+
+\paragraph{What if the linear readout is fitted by ridge regression?}
+Fix \(\lambda>0\) and minimize
+\(m^{-1}\sum_{i=1}^m(w\Tp h(x_i)-y_i)^2+\lambda\|w\|_2^2\) without
+intercept on samples \(S\in(K\times[-1,1])^m\), writing \(p_h(x\mid S)\)
+for the fitted prediction.
+
+\begin{lemma}[One training example at a time]\label{lem:ridge}
+Under Lemma~\ref{lem:transfer} with \(C=\|G_h-G_g\|_\infty\), let \(B\)
+be the supremum of \(|p_h(x\mid S)-p_g(x\mid S)|\) over \(x\in K\) and
+all common samples \(S\) of any size \(m\ge1\), and let \(b\) restrict
+to singletons \((s,1)\). Then
+\[
+       \frac{\lambda C}{(\lambda+M^2)^2}
+       \le b\le B\le(\lambda^{-1}+M^2\lambda^{-2})C .
+\]
+\end{lemma}
+\begin{proof}
+A singleton gives \(p_h(x\mid s)=G_h(x,s)/(G_h(s,s)+\lambda)\), whence
+\((1-p_h(s\mid s))G_h(x,s)=\lambda p_h(x\mid s)\). Subtracting the
+identity for \(g\) and using \(1-p_h(s\mid s)\ge\lambda/(M^2+\lambda)\)
+proves the lower bound. For arbitrary \(m\), the normal equations give
+\(p_h(x\mid S)=z_h\Tp(A_h+\lambda I)^{-1}t\) where
+\(A_h=(G_h(x_i,x_j)/m)\) and \(z_h=(G_h(x,x_i)/\sqrt m)\); here \(\|t\|_2\le1\),
+\(\|z_h-z_g\|_2\le C\), and \(\|A_h-A_g\|_{\op}\le C\), so the resolvent
+identity bounds the prediction gap~\cite[compare][Prop.~1]{cortes2010}.
+\end{proof}
+
+Both hypotheses matter: an unpenalized intercept absorbs singleton
+labels at zero weight, while ridgeless minimum-norm interpolation on
+\((\delta e_1,e_1)\) versus \((\delta e_2,e_1)\) at label \(\delta\)
+predicts \(1\) versus \(0\) on the second point even as \(C=\delta\to0\).
+
+\paragraph{What remains hidden: internal interventions.}
+Return to the opening square. Two output probes recover every ordinary
+output \emph{and} the entire hidden Gram kernel \(x\Tp P x'\). Now ask
+what happens at \(e_1\) if we add one to the hidden activation before
+squaring:
+\[
+             G_u(e_1)=(u_1+1)^2=1+P_{11}+2u_1 .
+\]
+The models \(u=e_1\) and \(u=-e_1\) have identical behaviors and
+identical Gram kernels, yet return \(4\) and \(0\) under the
+intervention. Output and Gram fingerprints leave uniform error \(2\)
+(attained by \(1+P_{11}\)); one signed internal probe \(h_u(e_1)=u_1\)
+reduces the intervention error to zero. Does that same reading also let
+us write continuous weights for one square? Section~\ref{sec:extra}
+answers both questions together.

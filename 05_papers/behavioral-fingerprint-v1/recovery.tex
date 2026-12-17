@@ -1,0 +1,641 @@
+\section{What a fingerprint must distinguish}\label{sec:recovery}
+\subsection{When two tasks settle the question}\label{sec:pairs}
+Three roots of unity defeated a generator that could handle every
+pair. If we only have to \emph{predict}, when can pairs settle the
+whole question? For scalar answers the reason is elementary. At a
+given reading, each task permits an interval of answers. If every
+two intervals meet, a common answer exists. The same argument can
+work at every input and in every output coordinate.
+
+Take a nonempty compact metric input space \(K\), \(d\ge1\), and
+\[
+ \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
+\]
+Write \(\Delta_{jk}=\|T_j-T_k\|_\infty\) and \(s_{jk}=d_Z(Oj,Ok)\).
+The sensitivity bound \(L\) applies to the behavior predicted by \(A\).
+For a network
+\(A=R\circ H\) we have \(\Lip(A)\le\Lip(R)\Lip(H)\) when both
+factors are Lipschitz. A bound on the weights alone does not give \(L\).
+
+\begin{prop}[Recovery from pairs]\label{prop:recovery}
+Under Section~\ref{sec:errors}, prescribe continuous tolerances
+\(a_j\ge0\) on \(J\) and a continuous pseudometric \(\rho\) on \(Y\).
+A predictor can meet every tolerance and satisfy
+\(\|A(y)-A(z)\|_\infty\le\rho(y,z)\) exactly when
+\[
+             \boxed{\Delta_{jk}\le a_j+a_k+\rho(Oj,Ok)\quad(j,k\in J).}
+\]
+Without a prescribed \(\rho\), checking just equal readings suffices
+even for continuous prediction. In particular, the optimum at slope
+\(L\ge0\) and the unrestricted optimum are
+\begin{align}
+ E_L&=\tfrac12\max_{j,k\in J}\{\Delta_{jk}-Ls_{jk}\},\label{eq:L}\\
+ \Eo&=\tfrac12\max_{Oj=Ok}\Delta_{jk}.\label{eq:fiber}
+\end{align}
+Both are attained. In \eqref{eq:fiber} one can even choose \(A\)
+continuous on \(Y\).
+\end{prop}
+\begin{proof}
+The triangle inequality through the two predictions gives the test.
+At equal readings the predictions coincide for any rule. Conversely
+take the McShane--Whitney envelope \cite{mcshane,whitney}
+\[
+  A(y)_i(x)=\max_{j\in J}\{T_j(x)_i-a_j-\rho(y,Oj)\}.
+\]
+Compactness gives continuity in \(x\). Each term varies by at most
+\(\rho(y,z)\) as the reading moves from \(y\) to \(z\), so the same
+holds for the maximum. At \(y=Ok\) the term \(j=k\) gives the lower
+bound \(T_k(x)_i-a_k\). The pair test bounds every term above by
+\(T_k(x)_i+a_k\).
+
+If only equal readings have been checked, put
+\(g_{jk}=(\Delta_{jk}-a_j-a_k)_+\) and take
+\[
+ \rho(y,z)=\sup_{s_{jk}>0} g_{jk}\min\{1,d_Z(y,z)/s_{jk}\}
+ \qquad(\sup\emptyset=0).
+\]
+Each term is a truncated multiple of a distance, so the bounded
+supremum is a pseudometric. Each pair with distinct readings supplies
+its own required gap. For any \(\delta>0\), pairs with
+\(g_{jk}\ge\delta\) form a compact set disjoint from \(s_{jk}=0\).
+Their terms therefore vanish uniformly as \(d_Z(y,z)\to0\). The rest
+are bounded by \(\delta\). This proves continuity at the diagonal,
+hence everywhere by the triangle inequality.
+
+For constant tolerance, taking \(\rho=Ld_Z\) or testing equal readings
+gives the two formulas. Both maxima exist by compactness and include
+the diagonal. The envelope attains both optima, giving an explicit
+alternative to continuous insertion \cite{insertion} in \eqref{eq:fiber}.
+\end{proof}
+
+Formula~\eqref{eq:fiber} gives the radius of information
+\cite[Sec.~2]{traub} when coordinate intervals suffice.
+Suppose \(O\) is fixed before we learn which linear score of a
+continuous vector \(v(j)\in\R^p\) to report. Take \(K\) to be the
+closed unit ball in \(\R^p\) and \(T_j(a)=a\Tp v(j)\). Then
+\(\Delta_{jk}=\|v(j)-v(k)\|_2\), so
+\[
+ \min_{D\in C(Y\times K,\R)}\ \max_{j\in J,\,a\in K}
+ |a\Tp v(j)-D(Oj,a)|=\tfrac12\max_{Oj=Ok}\|v(j)-v(k)\|_2.
+\]
+Even an arbitrary decoder faces the same gap at equal readings.
+But \(D\) need not be linear in \(a\). Three indistinguishable
+vertices of an equilateral triangle of side one permit scalar error
+\(1/2\). Committing to a single vector before the query costs the
+circumradius \(1/\sqrt3\).
+
+\paragraph{What does it cost to match the best prediction?}
+The global mixture bound charged the quarter-turn for an unused chord.
+For one task we can measure the excess exactly. Put \(e=\Eo\) and
+let \(\mathcal A\) be the set of all continuous predictions of loss \(e\).
+By Proposition~\ref{prop:recovery} this set is nonempty.
+
+\begin{lemma}[The cost on one task]\label{lem:task}
+In the coordinate maximum norm above, for every continuous prediction
+\(B:Y\to\BB\) and every prescribed output model \(R\),
+\[
+ \Loss(B)=e+\min_{A\in\mathcal A}\|B-A\|_\infty,\qquad
+ \Es(R)=e+\inf_{A\in\mathcal A}d(A,\{R\}).
+\]
+Here \(d(A,\{R\})\) is the best uniform error in constructing
+\(A\) by a continuous choice of weights for \(R\).
+\end{lemma}
+\begin{proof}
+Take feasible budgets \(a_j\) as in Proposition~\ref{prop:recovery},
+with or without \(\rho\). For the continuous predictors \(\mathcal F\)
+meeting these requirements and continuous \(B\) respecting any
+prescribed \(\rho\),
+\[
+ \min_{A\in\mathcal F}\|B-A\|_\infty
+ =\max_j\bigl(\|B(Oj)-T_j\|_\infty-a_j\bigr)_+=:\delta .
+\]
+The triangle inequality gives the lower bound. For equality add
+one task per reading \(y\), asking for \(B(y)\) within \(\delta\).
+On \(J\sqcup Y\) old pairs pass by feasibility, new by the bound on
+\(B\), mixed by \(\|B(y)-T_j\|_\infty\le\rho(y,Oj)+\delta+a_j\).
+Without \(\rho\) check only equal readings and omit its term.
+Apply the proposition. Take \(a_j=e\), then the infimum over
+continuous \(H\) with \(B=R\circ H\).
+\end{proof}
+
+The original constant-budget identity is classical
+\cites[Cor.~2.3]{yost1979}[Thm.~3.1]{dutta2011}. Continuous functions
+of \(Oj,x,i\) form a closed subalgebra of those of \(j,x,i\).
+For \(\Er\) drop continuity in \(y\) and argue fiberwise.
+For prediction at slope at most \(L\) use \(E_L,\rho=Ld_Z\).
+Section~\ref{sec:finite-tests} bounds motion of the weights.
+
+Why allow every optimal prediction? Suppose the scalar targets at
+one reading are \(-1,1\), and at a second just \(1\).
+The zero model is already optimal with \(e=1\), although it misses
+the second midpoint by one.
+
+With Euclidean loss the identity can fail. For indistinguishable
+targets \(\pm(1,0)\), the unique optimal answer is the origin, of loss
+one. The answer \((0,1)\) is a unit away but has loss \(\sqrt2\).
+
+\paragraph{What does a score against labels keep?}
+Score the opening fingerprint \(s_u=(\alpha,\beta)\) by squared
+Euclidean distance to the labels \(s_{e_1}=(1,1/2)\). The score is
+\(1-\alpha\).
+The lines at \(\pm45^\circ\) tie, yet their functions differ by one
+in uniform norm. From this score alone, predicting the constant
+\(1/2\) is optimal. A second score
+against \(s_d=(1/2,1)\) gives \(1-\beta\). Together they recover the
+function exactly. Continuous one-square generation still costs one.
+
+For any continuous scalar property \(g\) on \(\Theta\), take \(K\) a
+point and \(T=g\) in \eqref{eq:fiber}. Its optimal continuous readout
+error is half its largest spread at a common fingerprint.
+
+\paragraph{Choosing the fingerprint before the question.}
+Suppose we care about a whole profile \(F:\Theta\to C(K,\R^d)\),
+continuous in the subject. It gives a distance, possibly zero between
+distinct subjects,
+\[
+ D_F(\theta,\phi)=\|F(\theta)-F(\phi)\|_\infty .
+\]
+Call a real question \(g\) nonexpanding if
+\(|g(\theta)-g(\phi)|\le D_F(\theta,\phi)\). How much of this geometry
+must a continuous fingerprint \(S:\Theta\to Y\) preserve?
+
+For \(L,\varepsilon\ge0\), every such question admits its own
+\(L\)-Lipschitz readout from \(S\)
+with uniform error at most \(\varepsilon\) if and only if
+\[
+ D_F(\theta,\phi)\le 2\varepsilon+L\,d_Y(S\theta,S\phi)
+                      \qquad(\theta,\phi\in\Theta).
+\]
+Sufficiency follows from \eqref{eq:L}. For necessity take the distance
+to \(F(\theta)\) itself. This question realizes the entire gap to
+\(F(\phi)\). So does evaluation at a maximizing input and coordinate.
+Either set of questions tests the whole class.
+
+\paragraph{What if the question concerns an intervention?}
+Return to the square on page one. The two outputs determine the
+response to every input. Can they also tell us what would happen at
+\(e_1\) if we added one to the hidden activation before squaring?
+In the subject's fixed hidden coordinate the new output~would~be
+\[
+             G_u(e_1)=(u_1+1)^2=1+P_{11}+2u_1 .
+\]
+The subjects \(u=e_1\) and \(u=-e_1\) agree on every ordinary output.
+After the intervention they return four and zero. This question lies
+outside the class above for the ordinary output profile. The best uniform
+error is two, attained by predicting \(1+P_{11}\). One signed reading
+\(h_u(e_1)=u_1\) makes the error zero. Does that same reading also
+suffice to write the weights of a single square? We return to this
+question in Section~\ref{sec:extra}.
+
+\subsection{Choosing probes under uncertainty}
+Fix a request. Row \(i\) asks for a vector \(t_i\) within \(a_i\ge0\)
+and gives a reading anywhere in the closed maximum-norm box of radius
+\(\eta\ge0\) about \(z_i\). The predictor sees the reading alone. Put
+\[
+       \Delta_{ij}=\|t_i-t_j\|_\infty,\qquad
+       g_{ij}=(\|z_i-z_j\|_\infty-2\eta)_+ .
+\]
+Moving each coordinate toward the other box gives closest distance
+\(g_{ij}\). On the disjoint union of these finitely many boxes
+Proposition~\ref{prop:recovery} gives
+\begin{equation}\label{eq:check}
+   \text{meet all budgets at slope at most }L
+   \quad\Longleftrightarrow\quad
+   \Delta_{ij}\le a_i+a_j+L g_{ij}\quad\text{for every pair}.
+\end{equation}
+Without a slope limit check just overlapping pairs. If those pass,
+the least slope is the largest \((\Delta_{ij}-a_i-a_j)_+/g_{ij}\)
+over positive gaps, zero if there are none.
+
+\emph{Which edits preserve the old answers?}
+One answer faces edit checks \(E\) and preservation checks \(C\)
+on the same coordinates. Both sets are nonempty. The check is hidden.
+Fix \(L\) and ceilings \(a_p\) on \(C\). If pairs within \(C\) pass,
+the least attainable common edit error is
+\[
+ \max\left\{\max_{i,j\in E}\frac{\Delta_{ij}-Lg_{ij}}2,\quad
+             \max_{i\in E,\,p\in C}(\Delta_{ip}-Lg_{ip}-a_p)\right\}.
+\]
+These are the remaining pairs in \eqref{eq:check}, including \(i=j\).
+Disjoint coordinates impose no cross constraint on free prediction.
+
+\paragraph{A probe worth adding.}
+Take targets \(0,1\) and allow error \(0.1\) on each. The predictions
+must differ by at least \(0.8\), requiring a reading gap of \(0.10\)
+at slope eight. The first probe gives \(0.01\), a second offers
+\(0.11\). With noise \(0.005\) at each end, exactly \(0.10\) survives.
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Panel & Noise & Closest gap & \(\Eo\) & \(E_8\) & Least \(L\)\\
+\midrule
+First probe & 0 & 0.01 & 0 & 0.46 & 80\\
+First probe & 0.005 & 0 & 0.5 & 0.5 & impossible\\
+Both probes & 0.005 & 0.10 & 0 & 0.10 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+Now preserve \(0\) within \(0.02\). The same two probes allow edit
+error \(1-8(0.10)-0.02=0.18\) and no less. Predict \(0.02\) and
+\(0.82\) on the two boxes and join them linearly in the second reading.
+
+Which probes can we drop? For \(L>0\), each pair with
+\(\Delta_{ij}>a_i+a_j\) needs a probe separating the readings by
+at least \(2\eta+(\Delta_{ij}-a_i-a_j)/L\). Choosing a least-cost
+panel from a finite catalog is set cover. A probe is redundant in
+a feasible panel exactly when every pair it covers remains covered.
+At \(L=0\) only targets and budgets matter. Overlapping covariate
+boxes with response gap \(>2\varepsilon\) preclude uniform regression
+error \(\varepsilon\).
+
+\paragraph{What the test licenses.}
+A violating pair rules out every larger design retaining the same
+constraints and readings. Passing certifies free prediction on the
+tested rows. Under Theorem~\ref{thm:muat}(i), \eqref{eq:fiber} gives
+the weight generation infimum and strict margins transfer by uniform
+approximation. A hard ceiling with no slack requires attainment.
+Transferring \eqref{eq:L} also requires control of the realized slope.
+In the half-turn, prediction from \(P\) has slope one in operator norm,
+yet one square fails at every slope.
+
+\paragraph{How long must the fingerprint be?}
+Two evaluations suffice on page one. If we can process them before
+storage, how many numbers must survive corruption?
+
+Let \(X\) be a nonempty compact family of learned functions in a real
+normed space \(\BB\). Store \(S(f)\in[0,1]^m\) continuously in \(f\in X\).
+Fix \(0<\eta<1/2\) and allow every \(z=S(f)+e\) with
+\(\|e\|_\infty\le\eta\). All numbers are formed before any errors occur.
+Choose \(R\in\RR\) as in Section~\ref{sec:mixtures}. One continuous
+rule \(H\) on the attainable \(z\)'s issues weights in \(W_R\)
+before the evaluation input arrives. Put
+\[
+ D_m(X;\RR)=\inf_{R\in\RR,\,S,H}\ \max_{f,e}
+       \|R(H(S(f)+e))-f\|.
+\]
+For free prediction write \(D_m(X)\), taking the identity model
+on \(\BB\). Only the \(m\) numbers per subject count. Fix \(R,S,H\)
+before seeing the subject, with no bound on size or sensitivity.
+At \(m=0\) every subject gets the same weights.
+
+\emph{How many values survive one noisy number?}
+Put \(q=\lceil1/(2\eta)\rceil\), so \(1/q\le 2\eta<1/(q-1)\).
+Each of the \(q\) equal closed cells of \([0,1]\) has a center
+reachable by noise from every point in that cell. Conversely the
+\(q\) levels \(k/(q-1)\), \(0\le k<q\), have disjoint noise intervals.
+Thus to beat \(\varepsilon>0\) requires \(q^m\ge P_X(2\varepsilon)\),
+where \(P_X(t)\) is the largest number of behaviors pairwise at least
+\(t\) apart \cite{kolmogorovtikhomirov}. For finite \(X\) and fixed
+\(R\) the least length is \(\lceil\log_q N\rceil\), where \(N\) is the
+least number of open \(\varepsilon\)-balls centered in \(R(W_R)\)
+covering \(X\), possibly infinite. Each occupied cell needs one ball.
+Conversely store a ball index at the separated levels and issue its
+weights on the entire noise box.
+
+\emph{Which answers must fit together?}
+If a continuous code moves between levels, the receiver must also
+answer along the way. The following grid test keeps track of
+those crossings. Allow any compact problem with clean profile
+\(p:J\to X\) onto a compact metric space and target \(T_j\).
+Store \(S(p(j))\) and fix \(R\). A continuous sender and a continuous
+weight rule beat \(a>0\) exactly under the following condition.
+
+For each slot \(i\), cover \(X\) by closed sets
+\(C_{i0},\ldots,C_{i,q-1}\), possibly empty, with only consecutive
+sets meeting. At \(x\) these indices specify a vertex or a unit
+interval per slot, hence a face
+\[
+ \Gamma(x)=\prod_{i=1}^m\operatorname{conv}\{k:x\in C_{ik}\}.
+\]
+There must be such covers and \emph{one} continuous map
+\(G:\bigcup_x \Gamma(x)\to W_R\) with
+\(\|R(G(t))-T_j\|<a\) whenever \(t\in \Gamma(p(j))\).
+At \(m=0\) the product is a point.
+
+Indeed pull back the closed cells under \(S_i\). For every
+\(t\in \Gamma(x)\), the vector \(((t_i+1/2)/q)_i\) lies in the noise box
+of \(S(x)\), including at shared boundaries. Apply \(H\) there to get \(G(t)\).
+
+Conversely enlarge each \(C_{ik}\) by distance at most \(h>0\), keeping
+empty sets empty. For small \(h\) each resulting face \(\Gamma_h(p(j))\)
+still lies in the original union and meets the strict tolerance.
+Otherwise along \(h\downarrow0\) take offending tasks tending to \(j\)
+with a fixed membership pattern. Closedness puts that whole fixed
+face inside \(\Gamma(p(j))\). Compactness of the face and continuity keep
+the loss below \(a\) along the sequence, a contradiction.
+
+Store in slot \(i\) the average of \(k/(q-1)\) weighted by
+\((h-\mathrm{dist}(x,C_{ik}))_+\) over nonempty sets. The cover
+makes the sum of weights positive. Decode to index \(k\) throughout
+its closed noise interval and interpolate linearly across the gaps.
+By monotonicity all corruptions decode into \(\Gamma_h(x)\). Applying
+\(G\) works uniformly by compactness. Thus the infimum depends on
+\(\eta\) only through \(q\).
+
+If the weight rule may jump, keep the continuous sender. Each occupied
+vertex needs just one weight valid for all tasks using it. The same proof works
+by rounding within the decoded face. With convex strict feasible sets
+in a normed weight space, vertex choices extend continuously by
+multilinear interpolation on every face. Shared vertices give the
+same interpolation on common subfaces.
+
+\begin{result}[Fingerprint length at fixed noise]\label{thm:length}
+For a prescribed family \(\RR\) and the convex hull \(X\) of a finite
+list \(b\) of affine dimension \(d>0\), constants \(c,C>0\) depending
+only on \(X,q\) give
+\[
+ \max\{\mu(b),c q^{-m/d}\}\le D_m(X;\RR)\le\mu(b)+C q^{-m/d}
+ \qquad(m\ge0).
+\]
+For free prediction on compact \(X\subset C(K,\R^p)\) in maximum norm put
+\(m_X(\varepsilon)=\min\{m:D_m(X)<\varepsilon\}\).
+Suppose every ball of radius \(8r\) in \(X\) contains at most \(D\)
+mutually \(r\)-separated points for all small \(r>0\). Then as
+\(\varepsilon\downarrow0\), writing \(a=\log_q P_X(2\varepsilon)\),
+\[
+             a\le m_X(\varepsilon)\le a+O_{D,q}(\log(2+a)).
+\]
+The same length suffices to issue weights under Theorem~\ref{thm:muat}(i).
+\end{result}
+The two lower bounds need not add, even when both are positive.
+\begin{proof}
+\emph{First a single coefficient.}
+For \(t\in[0,1]\) and \(\ell\ge0\) slots, split the interval into
+\(q^\ell\) equal closed bins. Assign them in order along a grid path
+visiting every vertex once by unit steps. In one dimension walk in
+order, then stack layers in alternating directions. At \(\ell=0\)
+use the sole vertex. Let \(C_{ik}\) be the union of bins whose
+vertex has coordinate \(k\) in slot \(i\). At a bin boundary \(\Gamma(t)\)
+joins the neighboring vertices by one edge. Assign bin midpoints
+at vertices and interpolate on edges. Every answer on \(\Gamma(t)\)
+is within \(1/(2q^\ell)\) of \(t\), so the grid test gives this
+error up to arbitrary slack. Packing \(q^\ell+1\) equally spaced
+points proves it is the infimum.
+
+\emph{When do the costs add?}
+Compare \((t,-t)\) and \((t+1,t-1)\) for \(0\le t\le1\) in maximum
+norm. Packing and scalar coding along either segment give the
+same free cost \(1/(2q^m)\). Issue \(R(w)=(w,w)\), \(0\le w\le1\).
+The errors are \(w+t\) and \(1+|w-t|\), respectively. Both cost one
+with \(t\) known. On the first, \(w=0\) still attains one at every
+length. On the second, the scalar calculation gives infimum
+\(1+1/(2q^m)\).
+
+\emph{Now a finite blend.}
+Rescale \(d\) affine coordinates into \([0,1]^d\). Spend
+\(\lfloor m/d\rfloor\) numbers on each, ignoring spare slots, and
+project the estimates onto the coordinate polytope in Euclidean norm.
+Projection is nonexpanding, so returning to the original norm costs
+at most \(C q^{-m/d}\) in error. On the hull we can issue weights
+within any slack of \(\mu(b)\) by Section~\ref{sec:mixtures}.
+Conversely zero noise gives the generator \(H\circ S\circ M_b\)
+from proportions, forcing \(\mu(b)\). An affine cube inside \(X\)
+contains a grid with \(\lfloor q^{m/d}\rfloor+1\) levels per axis
+and spacing at least \(2c q^{-m/d}\) in the original norm. Two of
+its points share a cell.
+
+\emph{What if the family has no preferred coordinates?}
+Take \(r=\varepsilon/4\) and order a largest \(r\)-separated set of
+\(N\) centers. Its open \(r\)-balls cover \(X\). Using the analogous
+cover at \(8r\) gives \(N\le D P_X(2\varepsilon)\).
+We want to store the index of a nearby center. That index can jump.
+We let different entries of the fingerprint change at different distances.
+
+Assign each center \(m\) independent uniform letters from the \(q\)
+levels, independently across centers. Divide \([r,2r]\) into \(m\)
+equal intervals \([a_i,b_i]\). At \(f\), leave entry \(i\) blank
+if any center distance lies in \((a_i,b_i)\). Otherwise take letter
+\(i\) from the first center within \(a_i\). Only centers within \(2r\) matter,
+at most \(D\), each blanking at most one position. If two filled entries at
+position \(i\) use different centers, the earlier center lies within
+\(a_i\) of one point and at least \(b_i\) from the other. Thus the
+points are at least \(r/m\) apart. Extend each entry continuously across
+its blanks by Lipschitz extension \cite{mcshane} and clipping, using
+zero if everywhere blank.
+
+Choose a reference center within \(r\) of \(f\). Record the chosen
+centers and blanks. At most \(A=(2m+1)^D\) records occur per reference.
+Only centers within \(3r\) of it matter, and each distance falls in
+one of the \(m\) open intervals or the \(m+1\) intervening or exterior
+pieces. Points at least \(2\varepsilon\) apart never use the same
+center at a common filled position, since that would put them within
+\(4r\).
+
+For each pair of records using distinct centers at all common filled
+positions, agreement of their letters at every such position has
+probability at most \(q^{-m+2D}\). Events can share a random letter
+only if two of their references lie within \(6r\). Thus at most
+\(2D A\cdot NA\) events, including itself, can depend on the letters
+in one event. The symmetric Lov\'asz local lemma
+\cite[Thm.~6.1.7]{locallemma} avoids all these agreements if
+\[
+               q^{m-2D}\ge 2\mathrm e DN(2m+1)^{2D}.
+\]
+Taking \(m=\lceil a+2D\log_q(2+a)+C_{D,q}\rceil\) with a sufficiently
+large constant suffices. Each separated pair now differs by more than
+\(2\eta\) in some entry. On the compact tasks \((f,e)\) every
+equal-reading gap is strictly below \(2\varepsilon\). Apply
+\eqref{eq:fiber}, then Theorem~\ref{thm:muat} for weight generation
+under (i).
+\end{proof}
+
+A singleton hull costs \(\mu(b)\) at every length. Thus vanishing
+error on all finite hulls at \emph{one fixed noise level} characterizes
+the mixture criterion. Over all compact \(X\subset\BB\),
+\[
+ \sup_{X,m}\{D_m(X;\RR)-D_m(X)\}=\sup_b\mu(b).
+\]
+Theorem~\ref{thm:muat} gives the upper bound at each fixed \(S\)
+before taking infima. For the reverse take each hull and let \(m\)
+increase.
+\paragraph{Which output model will be requested?}
+If we choose \(R\) ourselves, one good model suffices. Suppose instead
+that after storage we must serve whichever model is requested.
+Take \(p:J\to X\) as in the grid test. Each of finitely many requests
+\(i\) specifies a continuous target \(T_{ij}\), a continuous model
+\(R_i\) with nonempty path-connected weight space \(W_i\), and a
+tolerance \(a_i>0\). One tuple \(w=(w_i)\) of weights works on
+\[
+ U_w=\{x\in X:\|R_i(w_i)-T_{ij}\|<a_i
+                 \text{ for all }i\text{ and all }j\in p^{-1}(x)\}.
+\]
+These sets are open by compactness of \(J\). What fraction of a
+finite menu of tuples can we guarantee will work at any reading?
+Allow unequal probabilities and put
+\[
+             v=\sup_\pi\inf_{x\in X}\Pr_{w\sim\pi}\{x\in U_w\}
+\]
+over finitely supported laws. For finite \(X\) only finitely many
+distinct sets occur, so given those sets this is a linear program.
+
+Store \(b\) arbitrary readings, repeats allowed, to answer one later
+request per subject. Require each worst error strictly below its
+tolerance, including every corruption. Keep \(0<\eta<1/2\) and \(q=\lceil1/(2\eta)\rceil\).
+Before noise,
+a Borel switch may choose among \(O(b)\) continuous senders
+\(X^b\to[0,1]^m\). No index is sent. One continuous decoder on all
+their corrupted readings, even those of unused candidates, gives
+the \(b\) tuples, from which we take the requested weights.
+
+The infimal rate is \(\boxed{-\log_q v}\) numbers per subject,
+infinite at \(v=0\). The product covering argument of McEliece and
+Posner~\cite{mcposner} gives the count. The issue here is realizing
+every larger rate with continuous maps and no transmitted index.
+
+\emph{Counting words.}
+Decode the centers of occupied grid cells. At most \(q^m\) words
+\((w_1,\ldots,w_b)\) cover \(X^b\) by products \(\prod_j U_{w_j}\).
+Keep just their letters. Each \(x\) has one of finitely many patterns,
+the set of letters serving it. Finite minimax against these patterns
+gives a distribution on their representatives under which each
+letter succeeds with probability at most \(v\). With independent
+coordinates each word covers mass at most \(v^b\), forcing
+\(q^m v^b\ge1\) even for arbitrary encoders.
+
+Conversely choose a finite menu of minimum success probability \(s>0\)
+with \(D\) occurring patterns. Draw \(\lceil(1+b\ln D)/s^b\rceil\)
+words of independent letters. The probability of missing any pattern
+word is at most \(D^b\exp(-(1+b\ln D))<1\). Thus a cover exists at
+\(m=-b\log_q s+O(\log(1+b))\). Can we implement it?
+
+\emph{One mark for the whole batch.}
+Assign the covering words distinct strings at the \(q\) separated
+levels. On each closed noise box return its word. In slightly larger
+disjoint neighborhoods follow paths to a common idle word as distance
+from the box increases, staying idle elsewhere.
+
+For each pattern intersect the open sets \(U_w\) of its letters.
+These \(D\) intersections cover \(X\). Lay out their partition
+lengths as in Section~\ref{sec:copies}, once per subject. Across the
+batch at most \(b(D-1)\) interior cuts occur. Of \(b(D-1)+1\) common
+equally spaced interior marks with equal end gaps, one stays at least
+a third of the spacing from every cut. On the closed set where a
+given mark does so, it names one pattern per subject locally
+constantly. Issue the string of a covering word there and extend the
+sender by Tietze. Choose the first clear mark. This is Borel and
+compactness of the finitely many closed regions gives strict slack.
+Each fixed \(s\) needs only linearly many senders. Take \(s\) as
+close to \(v\) as the desired rate requires.
+
+\emph{When do the vertices suffice?}
+Take one request type and compute \(v\) with free answers in \(\BB\).
+Allow one model \(R\in\RR\) chosen before the batch, now with arbitrary
+nonempty weight space. When can we meet every rate above
+\(-\log_q v\) on every compact problem with \(v>0\), using \(O(b)\)
+continuous senders? Exactly when the vertex test of
+Section~\ref{sec:copies} holds with the approximating weights for each
+list in a single path component of one model.
+
+Indeed, take a finite free lottery with minimum success \(s>0\).
+At each reading, answers of total mass at least \(s\) still work
+nearby with some positive slack. A finite subcover makes the slack
+uniform. Approximate the menu within it. Paths to one idle weight
+then give the preceding construction.
+
+Conversely, if a list of \(d\ge2\) points fails this test at tolerance
+\(a>0\) (repeat a singleton), take identity readings on \([0,1]\) and
+a polygonal target curve through the list. A finite cover gives
+\(v>0\). At zero noise each candidate followed by the decoder maps
+the path-connected cube \([0,1]^b\) continuously into weights.
+In each slot its image misses the tolerance at some listed point.
+Thus \(K\) candidates must satisfy \(K(d-1)^b\ge d^b\), impossible
+for \(K=O(b)\) even with unlimited storage.
+
+The choice can be essential. On the opening circle with one square
+and tolerance \(0<a<1\), finitely many constant rows work locally,
+so \(v>0\). With one continuous sender, fix the other subjects and
+set noise to zero. The resulting continuous row still costs at least one
+at some line, however much we store.
+
+\emph{One number or \(n\)?}
+For \(n\ge2\) take \(X=J=\{\pm1\}^n\), \(p=\mathrm{id}\).
+Target the whole vector and let \(R_i(w)=w e_i\), \(|w|\le1\). Take Euclidean
+tolerance \(\sqrt{n-1}<a<\sqrt n\) and \(\eta=1/4\), so \(q=2\).
+Passing requires the sign of \(x_i\), and \(w=x_i\) suffices.
+Knowing \(i\) before storage takes one number per subject.
+If \(i\) comes later, each tuple covers at most one sign vector,
+so \(v=2^{-n}\) by uniform signs. We need \(n\) numbers per
+subject. In both cases a single continuous sender suffices since
+the source is finite.
+\paragraph{How many of the weights matter?}
+On a fixed finite list of inputs, how many responses can change
+independently? Stack them in \(\Phi:B\to\R^N\), with weights in a
+closed bounded box \(B\) with interior. For a fixed ReLU architecture the map is continuous
+and polynomial on finitely many open pieces of dense union.
+Let \(d\) be the largest Jacobian rank on these pieces, the number of
+independent response directions \cite[compare][Def.~4.8]{batchdim}.
+For predicting this list, with \(X=\Phi(B)\) in maximum norm,
+\[
+ m_X(\varepsilon)=d\log_q(1/\varepsilon)
+                 +O\bigl(\log(2+\log(1/\varepsilon))\bigr).
+\]
+For example \(h^{-1}\sum_{i=1}^h a_i(w_i x)_+\) on \([0,1]\) has
+\(2h\) weights in \([0,1]\) yet gives exactly \(cx\), \(0\le c\le1\).
+Take \(a_i=c,w_i=1\). On any list containing \(1\) this entry
+preserves every distance and \(d=1\) for every width.
+
+\emph{Why does a local rank control the whole table family?}
+The argument also covers finite compositions of affine maps, ReLU
+and real analytic operations defined on neighborhoods of their
+compact input ranges, including softmax. Cover each such range by
+finitely many closed boxes inside that neighborhood. On these boxes
+the operations are restricted analytic, so the response map is
+definable in an o-minimal structure \cite[Cor.~3.6.19]{omin}.
+
+Start in the interior of \(B\). Split at the ReLU gates in layer
+order over the list. On each connected open piece the next
+preactivation is analytic. Keep identically zero gates at zero.
+Otherwise the two strict sign regions have dense union there by the
+identity theorem. They have finitely many open definable components
+by cell decomposition \cite[Sec.~2.4]{omin}. This gives finitely
+many open pieces of dense union \(U\), with \(\Phi\) analytic on
+each. Use their largest rank \(d\) as before.
+
+Continuity gives \(X=\overline{\Phi(U)}\). Every projection onto more
+than \(d\) entries has empty interior on \(\Phi(U)\) by Sard's theorem.
+This persists under definable closure \cite[Sec.~2.5]{omin}. Since a
+cell of dimension \(k\) projects onto an open set in some \(k\)
+coordinates, boundary weights cannot raise the dimension above \(d\).
+For \(d=0\) each piece gives one table, hence connected \(X\) is a
+singleton. Otherwise fix all but the weights in an invertible
+\(d\times d\) minor. The inverse function theorem gives a cube in
+the corresponding projection. Lifting a grid of spacing \(t\)
+proves \(P_X(t)\gtrsim t^{-d}\).
+
+Conversely, rescale into \([0,1]^N\). Order-one Pila--Wilkie
+parametrization \cite[p.~2]{yomdin} covers \(X\) by finitely many
+images of maps on \((0,1)^d\) with bounded first derivatives. They are
+Lipschitz by convexity of the domain. Subcubes of side a sufficiently
+small multiple of \(t\) have image diameter below \(t\), giving
+\(P_X(t)\lesssim t^{-d}\). An \(8r\)-ball lies in a cube of side
+\(16r\) partitioned into \(17^N\) cells of diameter below \(r\).
+Theorem~\ref{thm:length} now gives the claimed length.
+
+\emph{What changes on page one?}
+The two readings trace a circle and preserve all function distances.
+Thus \(P_X(t)\) has order \(1/t\) even for the full functions.
+Two squares achieve the same leading length as prediction. Estimate
+the two readings within \(\varepsilon/4\) each and project radially
+to their circle. For small \(\varepsilon\) the projection is defined and
+at most doubles the Euclidean error. Issue the two rows of the resulting \(P\).
+One square still costs one at every length by the half-turn at
+zero noise. No statistic of the function sees the sign.
+
+\emph{When does an edit halve the length?}
+On the maximum-norm cube \([0,1]^d\) with \(m=\ell d\),
+\(\ell\ge1\), the exact infimum is \(1/(2q^\ell)\) by the paths
+and the grid with \(q^\ell+1\) levels per axis. If \(2\eta>1/q\)
+it is unattained. Each distinct grid pair is a limit of pairs at
+distance greater than \(q^{-\ell}\). Attainment would force code
+distance at least \(2\eta\) on the grid by continuity, impossible
+inside the \(q^m\) cells.
+
+On the two rays of Section~\ref{sec:edit}, the endpoint responses
+\(u,v\) give exactly that cube distance. At \(\eta=1/5\), four stored
+numbers give infimum \(1/18\). Tying \(u=v\) or supplying a replacement
+for \(u\) leaves one free coefficient, so two numbers give the same
+infimum. For the edit fix the replacement for necessity and insert it
+for sufficiency. The continuous weights there implement the estimates.
+With raw evaluations even repetitions cost \(1/5\). A gap of
+\(2/5\) can be hidden at every input. Clipping at the endpoints suffices.

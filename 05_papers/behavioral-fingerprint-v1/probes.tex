@@ -1,0 +1,220 @@
+\section{Probe rounds and working memory}\label{app:probes}
+\subsection{How many probes can we submit at once?}\label{sec:rounds}
+
+Herrmann et al.~\cite{herrmann2024probing} let probes depend on
+earlier responses. How much could this save? To elicit six bits, follow
+the answers with six probes. Asking everything at once may require
+all \(1+2+4+8+16+32=63\) prefixes.
+
+Fix the prompt. A subject specifies one next bit at each binary prefix
+of length below \(h\), including prefixes it would never visit. Allow
+every such table. Following its answers from the empty prefix gives a
+word \(y\) of length \(h\). A deterministic protocol may ask for at most
+\(q_i\) next bits in round \(i\). The questions in one round may depend
+on all earlier rounds. One probe reads one prefix, even if a single
+forward pass answers many probes.
+
+\paragraph{Uncertainty after the last round.}\phantomsection\label{prop:prefix}
+Put \(d=\max\{0,h-\sum_i\lfloor\log_2(q_i+1)\rfloor\}\).
+The smallest possible worst-case number of words consistent with the
+transcript is \(2^d\). Consequently the optimal worst-case error in
+predicting the point mass at \(y\) by a probability law \(Q\) is
+\[
+          \inf_{\text{protocol},\,Q}\ \max_{\text{subject}}
+             \bigl(1-Q(y\mid\text{transcript})\bigr)=1-2^{-d}.
+\]
+Here the loss is total variation. With unrestricted real predictions of
+the bits and maximum coordinate loss, \(\Eo\) is zero for \(d=0\)
+and \(1/2\) otherwise, optimizing also over protocols.
+
+\begin{proof}
+We use the path-search adversary of Gerbner and Keszegh
+\cite[Thm.~3]{gerbnerpath}. In round \(i\) ask for the next
+\(k=\lfloor\log_2(q_i+1)\rfloor\) levels below the known prefix,
+stopping at the horizon. These cost at most \(2^k-1\) probes and
+reveal the next \(k\) bits, or all that remain.
+
+Conversely, let \(S_i\) be the prefixes first queried in round \(i\).
+At each of them answer toward a child with fewer members of \(S_i\)
+in its subtree, breaking ties arbitrarily. If a consistent path meets
+\(j_i>0\) members, the subtree at the first contains at least \(2^{j_i}-1\)
+members. By induction the chosen child contains at least \(2^{j_i-1}-1\)
+and the other at least as many. Thus \(2^{j_i}-1\le |S_i|\le q_i\).
+Summing \(j_i\le\lfloor\log_2(q_i+1)\rfloor\) over rounds leaves at
+least \(d\) unanswered positions on every consistent path.
+
+Fill the unanswered entries with independent fair bits. Each possible
+word now has probability at most \(2^{-d}\), so at least \(2^d\) words
+remain. Among \(m\) possible words some word gets mass at most \(1/m\),
+and the uniform law attains this bound. Two distinct words differ by
+one in some coordinate. Predicting \(1/2\) there and on all other
+unresolved bits attains the half-gap bound.
+\end{proof}
+
+For six bits, two rounds of three probes leave four possibilities in
+the worst case. A third round of three resolves them. The equal-budget
+threshold for exact recovery is the classical tree result
+\cite[Cor.~3.1]{gerbnerpath}. Counting the remaining words gives an
+error even below that threshold. The probability constraint matters.
+A coordinatewise midpoint need not be a probability law.
+
+\paragraph{Which histories matter?}
+A causal model can score a prescribed continuation in one pass.
+It still uses the preceding tokens at each position. Generating a
+continuation lets the subject choose which prefixes we visit.
+For stochastic subjects these are different observation protocols.
+Fix a common alphabet, horizon \(h\) and decoding rule. If the conditional
+next-token laws induced by the decoding rule differ by at most \(\epsilon\in[0,1]\) in total variation at
+every common reachable prefix, the laws of the words differ by at most
+\(1-(1-\epsilon)^h\). Indeed, while the prefixes agree, couple the
+next draws to agree with probability at least \(1-\epsilon\).
+A fixed panel by itself gives no such uniform hypothesis.
+
+\subsection{How much memory does a short fingerprint need?}\label{sec:working}
+In exact arithmetic, evaluate the blend of
+Theorem~\ref{thm:parallelcount} one branch at a time. For one reading
+and batch \(x\), stream known survivors \(j\in I\), summing
+\(p_j b_j\) (\(b_j=R(w_j(y))(x)\)) and \(p_j\), then divide by
+\(D=\sum_{j\in I}p_j>0\) for \(f\) (\(D=1\) without erasures).
+Loading each untied block once per fitting-panel sweep uses
+\(O(P+A+M)\) fast words~\cite{zeroinference} for shared state \(P\)
+(fingerprint \(z\), any resident weights and masks, gradients,
+optimizer), largest batch boundary \(A\) (sums, live skips) and peak
+workspace \(M\) (one block, adjoints, encoder and generator tapes).
+All three can grow at fixed fingerprint length, and adaptive rounds
+may add sweeps. Directly applying \(N\) dense linear weights to \(B\)
+vectors takes \(BN\) multiplications and at most \(BN\) additions.
+
+For a differentiable computation with fixed survivors,
+\[
+ df=D^{-1}\sum_{j\in I}\bigl(p_j\,db_j+(b_j-f)\,dp_j\bigr),
+\]
+so keeping \(D,f\) and the output adjoint of a scalar loss
+\(\mathcal L\) after the first sweep lets us replay each branch in turn.
+When \(z,\phi\) enter via reproducible coefficients \(p_j\) and chunks
+\(W_{j\ell c}=D_\phi(z,j,\ell,c)\)
+\cites{oswaldchunks}[Sec.~3.1]{bicameral}, at fixed parameters add
+the coefficient derivatives and
+\(J_{(\phi,z)}D_\phi(z,j,\ell,c)\Tp(\partial\mathcal L/\partial W_{j\ell c})\),
+then backpropagate the total \(z\) derivative once through its
+encoder, adding shared contributions. Beyond the first sweep, saving
+block inputs for one \(L\)-block branch uses \(O(P+M+LA)\) words and
+at most three emissions per chunk (evaluation, replay, differentiation).
+Bisecting instead, recomputing midpoints from saved left boundaries
+\cite{revolve,chenreplay} with one saved midpoint per level and disjoint
+segments within each level, uses \(O(P+M+A\log(1+L))\) words and
+\(O(L\log(1+L))\) block evaluations per branch.
+
+\section{A collision on several moving subspaces}\label{sec:parity}
+
+For each block \(\R^{n_i}\) fix a subspace \(W_i\) of dimension
+\(s_i-1\), \(1\le s_i\le n_i\). Keep it fixed while one more line
+\(\ell_i\) varies through \(W_i^\perp\). Put
+\[
+    P_i=\Pi_{W_i\oplus\ell_i},\qquad P=\bigoplus_iP_i,\qquad
+    M=\{(P,x):Px=x,\ \|x\|_2=1\}.
+\]
+Write \(N=\sum_i n_i\), \(S=\sum_i s_i\). The product of the
+projective spaces of the \(\ell_i\) has dimension \(N-S\). Over
+it \(M\) is a unit sphere bundle with fiber \(S^{S-1}\). Thus \(M\)
+is a compact smooth \((N-1)\)-manifold without boundary, with free
+smooth involution \((P,x)\mapsto(P,-x)\).
+
+\begin{lemma}\label{lem:odd-zero}
+Every continuous \(f:M\to\R^{N-1}\) odd in \(x\) has a zero.
+\end{lemma}
+\begin{proof}
+We give the parity argument. For a piecewise linear version of the
+criterion see \cite[Thm.~2]{musin}. The claim is immediate for \(N=1\).
+Otherwise choose a unit vector \(v=(v_i)_i\) with
+\(\Pi_{W_i^\perp}v_i\ne0\) for every \(i\) and identify
+\(v^\perp\) with \(\R^{N-1}\).
+The map \(\Phi(P,x)=\Pi_{v^\perp}x\) has just one antipodal pair
+of zeros. Indeed \(x=\pm v\) forces
+\(\ell_i=\operatorname{span}(\Pi_{W_i^\perp}v_i)\). Near either
+zero the same formula with \(x_i\) determines \(P\) smoothly from
+\(x\). Hence \(x\) gives local coordinates on the sphere, where
+projection onto \(v^\perp\) has invertible differential at \(\pm v\).
+Both zeros are regular.
+
+Suppose \(f\) has no zero. Approximate it uniformly by a smooth map
+within half its minimum norm, for instance by polynomials in the
+ambient coordinates. Taking the odd part gives a smooth zero-free
+\(f_1\). For a real \((N-1)\)-by-\(N\) matrix \(C\), consider
+\[
+     H(t,P,x,C)=(1-t)\Phi(P,x)+t f_1(P,x)+t(1-t)Cx,
+          \qquad 0\le t\le1 .
+\]
+In the interior the derivative in \(C\) is onto since \(x\ne0\).
+The endpoint maps are already regular at zero. Thus \(H^{-1}(0)\)
+is a smooth manifold with boundary, and projection to the matrix
+parameter is a submersion on that boundary. By Sard's
+theorem~\cite{sard}, choose a regular value \(C\) of this projection.
+The corresponding zero set in \([0,1]\times M\) is a compact smooth
+one-manifold. Its boundary consists of the two zeros at \(t=0\).
+
+The free involution reversing \(x\) preserves this zero set and
+exchanges its endpoints. The quotient is a compact one-manifold with
+one boundary point, which is impossible.
+\end{proof}
+
+\section{Width through changes of rank}\label{app:width}
+In Theorem~\ref{thm:moving}, let \(E(y)\) be the range of the
+positive part \(T(y)=(|B(y)|-\varepsilon I)_+\), let
+\(s=\max_y\dim E(y)>0\) and \(d=\dim Y\).
+We prove the dimension bound for the least row count \(k\).
+The lower bound \(s\le k\) follows by injectivity on a largest space.
+
+\begin{proof}
+If \(n\le s+d\), taking \(A(y)=I_n\) suffices. Assume \(r=s+d<n\) and endow
+\(C(Y,\R^{r\times n})\) with the uniform Frobenius norm.
+
+The singular values \(\sigma_1(T)\ge\dots\ge\sigma_n(T)\ge 0\) vary
+continuously on \(Y\), with \(\sigma_{n+1}\equiv 0\). For \(1\le j\le s\) and
+\(m\ge 1\), each stratum \(Y_{j,m}=\{y\in Y\mid\sigma_j(T(y))\ge 1/m,\
+\sigma_{j+1}(T(y))=0\}\) is compact, and the union over \(j,m\) is \(\{y\in
+Y\mid\dim E(y)\ge 1\}\). Locally on \(Y_{j,m}\), some \(j\) columns of \(T\)
+remain independent and span \(E\), so compactness yields a finite closed cover
+on each nonempty piece \(K\) of which a fixed \(j\)-column submatrix spans
+\(E\). Columnwise Gram--Schmidt produces a continuous orthonormal frame \(F\)
+on \(K\) spanning \(E\), giving countably many compact pieces \(K\subset Y\) of
+covering dimension at most \(d\).
+
+Fix a piece \(K\) of rank \(j\), and set \(\mathcal{U}_K=\{A\in C(Y,\R^{r\times
+n})\mid\operatorname{rank}(AF)=j\text{ on }K\}\). Continuity of
+\(\sigma_j(AF)\) on \(K\) makes \(\mathcal{U}_K\) open. For density, fix \(A\)
+and \(\varepsilon>0\), write \(B=AF\) on \(K\), and set
+\(\eta=\varepsilon/(2\sqrt{rn})\). Refine an open cover of \(K\) on which \(B\)
+varies by less than \(\eta\) in Frobenius norm to a finite cover
+\(\{V_\alpha\}_{\alpha=1}^M\) of nonempty open sets of multiplicity at most
+\(d+1\), pick \(y_\alpha\in V_\alpha\) with \(W_\alpha^0=B(y_\alpha)\), and
+take a subordinate partition of unity \(\{\phi_\alpha\}_{\alpha=1}^M\). For
+each nonempty \(S\subset\{1,\dots,M\}\) of size \(k\le d+1\), with
+\(\mathring{\Delta}_S\) the open \((k-1)\)-simplex, the map
+\((W,t)\mapsto\sum_{\alpha\in S}t_\alpha W_\alpha\) on \((\R^{r\times
+j})^M\times\mathring{\Delta}_S\) is a submersion. Each rank-\(i\) stratum
+\(\Sigma_i\subset\R^{r\times j}\) (\(i<j\)) is a smooth submanifold of
+codimension \((r-i)(j-i)\ge r-j+1\ge d+1\), so its preimage has dimension below
+\(\dim(\R^{r\times j})^M\). By Sard's theorem on the projections to
+\((\R^{r\times j})^M\) across all \(S\) and \(i<j\), perturbing \(W_\alpha^0\)
+within \(\eta\) gives \(W_\alpha\) whose open faces of dimension at most \(d\)
+miss every \(\Sigma_i\). Then \(B_1=\sum_\alpha\phi_\alpha W_\alpha\) has rank
+\(j\) on \(K\), and \(\Delta=B_1-B\) obeys \(\|\Delta\|_F<2\eta\). Setting
+\(D=\Delta F\Tp\) preserves Frobenius norm and gives \((A+D)F=B_1\). Entrywise
+Tietze extension yields \(\widetilde{D}\in C(Y,\R^{r\times n})\) with
+\(\|\widetilde{D}(y)\|_F<2\eta\sqrt{rn}=\varepsilon\), so
+\(A+\widetilde{D}\in\mathcal{U}_K\).
+
+By the Baire category theorem, \(\bigcap_K\mathcal{U}_K\) is nonempty, giving
+\(A\) injective on every \(E(y)\), including rank zero.
+
+For sharpness at \(n=s+d\), take \(Y=\R\mathrm{P}^d\), \(\varepsilon=0\) and
+\(B([u])=T([u])=\operatorname{diag}(I_{s-1},uu\Tp)\) on
+\(\R^{s-1}\oplus\R^{d+1}\), whose range is a fixed \((s-1)\)-plane plus the
+varying line \(\R u\). For any continuous code \(f(y,x)\in\R^{s+d-1}\) on \(x\in
+E(y)\), the continuous odd-in-\(x\) map \(g(y,x)=f(y,x)-f(y,-x)\) on unit
+vectors \(x\in E(y)\) vanishes at some \((y_0,x_0)\) by
+Lemma~\ref{lem:odd-zero}, forcing \(f(y_0,x_0)=f(y_0,-x_0)\) with target
+vectors \(x_0,-x_0\). Thus even arbitrary decoding costs at least one unit of
+error. In particular \(k=s+d\).
+\end{proof}

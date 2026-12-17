@@ -1,0 +1,330 @@
+\section{How many probes and weights?}\label{sec:sizing}
+
+Can one generated weight require ninety-nine probes?
+Take the scalar target \(Bu=(u_1+\cdots+u_{100})/10\) on the unit
+ball. One measurement of the sum suffices. How many individual
+coordinates would we need instead?
+
+We can now design the output map once for the whole family. The
+answer separates three decisions. What should the probes measure?
+How many numbers must the generator write? Which outputs must
+the model reach? Section~\ref{sec:orient} then fixes the output map.
+
+In general let the subject \(u\) range over the closed Euclidean
+unit ball \(J\) of \(\R^p\) and take real matrices \(A,B\) with
+\(p\) columns. The task is
+\[
+        u\ \xrightarrow{\ A\ }\ Au\ \xrightarrow{\ H\ }\
+        \underbrace{w}_{r\ \text{coordinates}}\ \xrightarrow{\ R\ }\
+        R(w)\ \approx\ Bu .
+\]
+On a unit ball the linear model \(x\mapsto\langle R(w),x\rangle\)
+has uniform error \(\|R(w)-Bu\|_2\). For a subject ellipsoid centered
+at zero, compose \(A,B\) with its linear parametrization.
+
+Fix a subspace \(V\) of the target space and \(r\ge0\) real
+coordinates. Write \(\Pi_V\) for orthogonal projection and extend
+singular value lists by zeros. Use Euclidean norms and their induced
+operator norms.
+
+How well can we approximate \(Bu\) uniformly on the closed unit ball
+from \(Au\), with one continuous encoder \(H:A(J)\to\R^r\) and one
+continuous decoder \(R:\R^r\to V\)? The decoder sees only the code.
+Section~\ref{sec:joint} will use this formula when both see a
+changing subspace as well.
+
+\begin{theorem}[Exact sizing on a ball]\label{thm:size}
+Linear \(R,H\) attain the minimum uniform error
+\begin{equation}\label{eq:size}
+ \boxed{\displaystyle
+ \max\left\{
+ \underbrace{\|B|_{\ker A}\|_{\op}}_{\text{unobserved}},
+ \quad\underbrace{\|(I-\Pi_V)B\|_{\op}}_{\text{outside the output span}},
+ \quad\underbrace{\sigma_{r+1}(B)}_{\text{beyond the code dimension}}
+ \right\}.}
+\end{equation}
+\end{theorem}
+Write \(a,b,c\) for the three terms in order. When \(r\ge1\) the
+errors of \eqref{eq:three} satisfy
+\[
+ (\Eo,\inf_R\Er(R),\inf_R\Es(R))=(a,\max\{a,b\},\max\{a,b,c\}).
+\]
+Here we optimize the continuous \(R:\R^r\to V\) separately in each
+infimum. Only a continuous choice of code pays for its dimension.
+
+Even an arbitrary readout \(R\) with a continuous code cannot
+lower the last value. For a prescribed linear output map onto \(V\), take its
+actual weight dimension \(r\ge\dim V\). The last term is then redundant
+and the same minimum holds.
+
+The maximum is the classical two-sided spectral approximation
+value \cite[Prop.~3.1 and Thm.~3.1]{sou}, with related endpoint
+results in \cite{wei}. The construction below uses norm-preserving
+completion \cite{parrott,dkw} twice. The sphere argument from nonlinear
+width theory \cite{nonlinear} shows why nonlinear codes do no better.
+
+\begin{proof}
+\emph{Three ways to force an error.}
+Whenever \(u,-u\) send the same information to the decoder, one
+answer must cover \(Bu,-Bu\), forcing error at least \(\|Bu\|\).
+On \(J\cap\ker A\) the probes force this coincidence, giving the first
+bound. Distance to \(V\) gives the second. For the third, suppose
+\(\sigma_{r+1}>0\). Restrict \(u\mapsto H(Au)\) to the unit sphere
+in the leading \(r+1\) right singular directions of \(B\).
+Borsuk--Ulam \cite{borsuk} gives opposite points with the same code
+(automatic for \(r=0\)). There \(\|Bu\|\ge\sigma_{r+1}\).
+Only the encoder needs to be continuous.
+
+If \(V\) is the whole target space, even a decoder that waits for
+a unit-ball query \(q\) and returns any scalar estimate of \(q\Tp Bu\)
+pays the same price. At either coincidence take \(q=Bu/\|Bu\|\)
+when \(Bu\ne0\). Conversely the vector solution below answers every
+query to the same accuracy. The gap for a fixed reading in
+Section~\ref{sec:pairs} disappears here when we optimize the code.
+
+\emph{Why we pay the largest cost only once.}
+First omit the dimension limit. Suppose \(e\) covers the first two
+bounds and put \(P=\Pi_V\). Part of the squared error is already
+spent outside \(V\). The remaining allowance in direction \(u\) is
+\[
+   \|Cu\|^2=e^2\|u\|^2-\|(I-P)Bu\|^2,\qquad
+   C=(e^2 I-B\Tp(I-P)B)^{1/2}.
+\]
+For \(u\in\ker A\) we have \(\|PBu\|^2\le\|Cu\|^2\), since
+\(\|Bu\|\le e\|u\|\). Thus the rule \(Cu\mapsto PBu\) on \(C(\ker A)\)
+is a well-defined linear contraction. Extend it to a contraction
+\(G\) by zero on the orthogonal complement. The map
+\(M=PB-GC\) takes values in \(V\), vanishes on \(\ker A\) and satisfies
+\[
+        \|Bu-Mu\|^2
+         =\|(I-P)Bu\|^2+\|GCu\|^2\le e^2\|u\|^2.
+\]
+It therefore factors linearly through \(A\). A fixed linear output map
+onto \(V\) can implement this factorization using a linear right inverse.
+
+To respect the dimension limit, use this construction twice. First
+find a good space of outputs, then reach that space from the actual
+probes. Let \(e\) cover all three bounds. With temporary readings
+along the first \(\min(r,p)\) right singular directions, the kernel
+costs at most \(\sigma_{r+1}(B)\). The resulting map has range
+\(S\subset V\) of dimension at most \(r\) and error at most \(e\).
+We can discard the temporary readings and keep just \(S\), since
+\(\|(I-\Pi_S)B\|\le e\).
+Apply the construction again, with the actual readings \(A\) and
+the smaller span \(S\). Express the answer in a basis of \(S\),
+padding with zeros. These coordinates are the generated weights.
+\end{proof}
+
+For the first two entries, apply \(B\) to the known projection of
+\(u\) onto \((\ker A)^\perp\) to attain \(a\). For representation the
+first completion gives \(Mu\in V\) from \(Au\) at cost \(\max\{a,b\}\).
+Trace a polygonal path through a finite \(\delta\)-net of \(M(J)\)
+using one real coordinate. An unrestricted encoder can index a nearest
+point. Let \(\delta\downarrow0\). Both lower bounds still apply.
+At \(r=0\) the last two entries equal \(\|B\|_{\op}\) by symmetry.
+
+\paragraph{Counting measurements.}
+For error at most \(\varepsilon\ge0\), set
+\(k=\#\{i:\sigma_i(B)>\varepsilon\}\).
+Provided the span error is at most \(\varepsilon\), precisely \(k\)
+freely chosen scalar linear probes and \(k\) generated coordinates
+suffice, and neither count can be reduced. Measure the leading right
+singular directions. Fewer probes leave a nonzero vector in their
+span unseen. With a prescribed catalog of linear probes, the least
+count is the smallest row subset \(A\) with
+\(\|B|_{\ker A}\|\le\varepsilon\), or infinity if none works.
+
+Even deterministic adaptive choice from the catalog cannot reduce
+this count. Follow the probes chosen when every reply is zero. All
+subjects in their common kernel give exactly that transcript. This
+argument holds for arbitrary reconstruction. The dimension bound
+continues to require a continuous code as a function of the subject.
+
+\paragraph{One weight, many probes.}
+For \(Bu=(u_1+\cdots+u_p)/\sqrt p\) and \(V=\R\), reading \(m\)
+distinct coordinates leaves \(p-m\) unseen coefficients of size
+\(1/\sqrt p\). Their Euclidean length gives the exact one-weight error
+\(\sqrt{1-m/p}\). At \(p=100\), one omitted coordinate costs \(0.1\)
+and two cost \(\sqrt{0.02}>0.1\). Thus tolerance \(0.1\) requires
+exactly 99 coordinate probes. Repeating one coordinate a hundred
+times still leaves error \(\sqrt{0.99}\).
+
+\subsection{What does one missing coordinate cost?}
+
+Return to the mixtures of Section~\ref{sec:mixtures}. Three
+noncollinear targets form a triangle. Three distinct readings can
+be numbered with one scalar. Can one scalar still encode every
+point \emph{between} them continuously?
+
+Now \(A,B\) are matrices whose \(m\ge2\) columns are readings and
+targets. We ask for \(Bp\) from \(Ap\) for every \(p\in\Delta_m\).
+Allow a continuous code of dimension \(r\) and a freely chosen
+continuous output map into the full target space. Let \(D=\mathbf
+1^\perp\) and \(k=\operatorname{rank}(B|_D)\), the affine dimension
+of the target list. The obstruction comes from mixtures supported on
+disjoint groups of indexed columns. For a triangle with exact proportions,
+reducing the code from two coordinates to one costs half the shortest
+altitude.
+
+\begin{prop}[Disjoint mixtures]\label{prop:mixture-size}
+The minimum requirements for arbitrary accuracy are
+\[
+ \ker(A|_D)\subseteq\ker(B|_D) \qquad\text{and}\qquad r\ge k .
+\]
+Together they allow exact affine reconstruction. Every uniform error
+\(e\), even with an arbitrary readout, satisfies
+\begin{equation}\label{eq:inscribed}
+ e\ge\max\left\{
+ \sup_{\substack{z\in D\cap\ker A\\\|z\|_1=1}}\|Bz\|_2,\quad
+ \sup_{\substack{L\subseteq D\\\dim L=r+1}}\,
+ \min_{\substack{z\in L\\\|z\|_1=1}}\|Bz\|_2
+ \right\}
+\end{equation}
+with empty bounds taken as zero and \(L\) a linear subspace.
+\end{prop}
+\begin{proof}
+Use the disjoint-face argument of the topological Radon theorem
+\cite{radon,guilbault}. For \(z\in D\) of unit \(\ell_1\) norm, its
+positive and negative parts each have mass \(1/2\). The mixtures
+\(p(z)=2z_+\) and \(p(-z)=2z_-\) share no entries and their targets
+differ by \(2Bz\). When \(Az=0\) the readings coincide. On any
+\((r+1)\)-plane in \(D\), the continuous code of \(Ap(z)\) agrees at
+some antipodal pair by Borsuk--Ulam, since radial normalization
+identifies the two unit spheres. This proves both bounds. The second
+is at least \(\sigma_{r+1}(B|_D)/\sqrt m\) by taking leading right
+singular directions and using \(\|z\|_1\le\sqrt m\|z\|_2\).
+
+Conversely, subtract the reading at \(\mathbf 1/m\). Under the kernel
+condition, \(Az\mapsto Bz\) is well defined on \(A(D)\). Encode that
+map in a basis of its range, then restore the target mean.
+\end{proof}
+
+\begin{corollary}[One coordinate short]\label{cor:one-short}
+If \(A|_D\) is injective and \(r=m-2\), the exact minimum error is
+\[
+             \boxed{\displaystyle
+             \min_{z\in D,\ \|z\|_1=1}\|Bz\|_2 .}
+\]
+An affine code and readout attain it.
+\end{corollary}
+\begin{proof}
+Take \(L=D\) in Proposition~\ref{prop:mixture-size}, equation~\eqref{eq:inscribed}. The same direction that forces
+this lower bound tells us which coordinate to discard. For a minimizer
+\(z\), put \(s_i=\operatorname{sign}(z_i)\). Move each target column
+by \(-s_i Bz\). The resulting \(M=B-(Bz)s\Tp\) kills \(z\), since
+\(s\Tp z=1\).
+Thus \(\operatorname{rank}(M|_D)\le m-2\), and the preceding construction
+implements \(Mp\) exactly. Its error is \(\|Bz\|_2|s\Tp p|\le\|Bz\|_2\).
+\end{proof}
+
+Geometrically the answer is half the least distance between convex
+hulls of two nonempty groups of columns with disjoint indices.
+For affinely independent columns the error is therefore \emph{half}
+the width of the simplex in its affine hull. Each partition gives parallel supports
+through the two complementary faces. Conversely a shortest boundary
+vector of the difference body joins two points on opposite supports
+and has length equal to the width (see also \cite[(1.9)]{gritzmannklee}).
+For a triangle, a continuous code with one coordinate identifies some vertex
+with a point on the opposite edge. Projecting onto a line halfway across the narrowest
+strip attains the bound.
+
+For any proposed affine rule \(F\), its exact worst error on mixtures
+is \(\max_i\|F(Ae_i)-Be_i\|\) by convexity. Compare this upper bound
+with the lower bound for a smaller code. On isolated vertices alone,
+one scalar can distinguish any finite set of distinct readings by
+continuous interpolation. The requirement to serve all mixtures is
+essential.
+
+\paragraph{Transferring a bound.}
+Suppose the observations and admissible maps stay fixed, but
+\(\sup_j\|T_j-\widetilde T_j\|\le\delta\). Each optimum in
+\eqref{eq:three} changes by at most \(\delta\), by applying the triangle
+inequality twice. Thus a uniform model of the targets with a proved
+remainder converts an exact calculation into a two-sided interval.
+Fit on finitely many points alone gives no such remainder.
+For instance, on \([0,1]\) with a constant reading, the zero target
+and a continuous tent of height two supported between sample sites
+can agree on every sample. Their observation errors are zero and one.
+
+How many probes can be chosen at once is a separate question.
+Appendix~\ref{app:probes} gives a binary example in which six
+sequential probes replace 63 simultaneous ones.
+
+\subsection{Which directions must fit through the first layer?}
+So far a reading has carried information about a vector. Now let
+it specify the entire matrix to be applied to the next vector.
+A singular direction matters only above the required accuracy.
+The space of these directions can change dimension. For fixed-rank
+factorization and the use of polar maps on their supports,
+see~\cite{qaenthrix,roberttikuisis}.
+
+\begin{result}[Moving matrices]\label{thm:moving}
+Let \(B(y)\in\R^{p\times n}\) be continuous on a nonempty compact metric space
+\(Y\), let \(\varepsilon\ge 0\), and let \(E(y)\subseteq\R^n\) be the right
+singular span of \(B(y)\) strictly above \(\varepsilon\).
+Let \(k\) be the least row count of a continuous \(A(y)\in\R^{k\times n}\)
+injective on every \(E(y)\).
+Then \(k\) is the least inner width \(m\) of continuous \(U(y)\in\R^{p\times
+m}\) and \(V(y)\in\R^{m\times n}\) satisfying
+\(\|U(y)V(y)-B(y)\|_{\op}\le\varepsilon\) on \(Y\), attained with balanced
+factors \(U(y)\Tp U(y)=V(y)V(y)\Tp\) and tied factors \(U(y)=V(y)\Tp\) when
+every \(B(y)\) is symmetric positive semidefinite.
+For \(b\ge 0\), enforcing \(\|U(y)V(y)\|_{\op}\le b\) on \(Y\) is feasible if
+and only if \(\sup_{y\in Y}\|B(y)\|_{\op}\le b+\varepsilon\), again with these
+width-\(k\) factors.
+
+Suppose the only access to \(x\) is through a first affine layer
+\(W(y)x+c(y)\) with continuously chosen weights. Whatever computation
+follows, approximating \(B(y)x\) on the unit ball to uniform Euclidean
+error at most \(\varepsilon\) requires first width at least \(k\).
+
+At \(k=0\) use the zero map. At \(k\ge 1\), a continuous biased ReLU network of
+first width \(k\), any further hidden widths at least \(k\), and an affine
+output layer suffices.
+\end{result}
+
+\begin{proof}
+If the first linear part kills a unit \(v\in E(y)\), the inputs
+\(\pm v\) give identical answers for targets separated by
+\(2\|B(y)v\|_2>2\varepsilon\). Thus both networks and products need width \(k\).
+If \(k=0\), zero suffices.
+
+Write \(X=P_X|X|\), with \(|X|=(X\Tp X)^{1/2}\) and polar factor
+\(P_X\) zero on \(\ker X\). It can jump when the rank changes.
+But for continuous matrices \(X,Z\), the product \(P_XZ\) is continuous
+whenever \(\operatorname{range}Z\subseteq(\ker X)^\perp\).
+Indeed along any converging sequence the polar factors are contractions.
+Each cluster point \(C\) satisfies \(C|X|=X\) at the limit, so agrees
+with \(P_X\) on \(\operatorname{range}|X|=(\ker X)^\perp\).
+All subsequential limits of the products therefore equal \(P_XZ\).
+
+Take a witnessing \(A\) and put
+\[
+ T=(|B|-\varepsilon I)_+,\qquad V=P_{AT}\sqrt T,\qquad U=P_BV\Tp .
+\]
+Continuous spectral calculus gives continuous \(T,\sqrt T\), both with
+range \(E\). Since \(A\) is injective there, \(\ker(AT)=\ker T\).
+Thus \(V\) is continuous by the preceding observation, and
+\(V\Tp V=T\) since \(P_{AT}\) is isometric on \(E\).
+Now \(V\Tp\) has range in \(E\subseteq(\ker B)^\perp\), giving
+continuity of \(U\) and \(U\Tp U=VV\Tp\). For positive semidefinite
+\(B\), \(P_B\) fixes \(E\), giving tied factors.
+The product \(UV=P_B T\) shrinks the singular values by
+\(\varepsilon\) down to zero. Thus \(\|B-UV\|_{\op}\le\varepsilon\)
+and \(\|UV\|_{\op}=(\|B\|_{\op}-\varepsilon)_+\), meeting the cap
+whenever the triangle inequality permits it.
+
+For \(k>0\) take \(R=\max_y\|V(y)\|_{\op}\). On the unit ball
+\(Vx+R\mathbf1_k\) passes unchanged through ReLU and any further
+zero-padded identity layers. Apply \(U\) to the first \(k\)
+coordinates and subtract \(RU\mathbf1_k\) at the output.
+\end{proof}
+
+For a fixed matrix the answer is just the number of singular values above
+tolerance. For a family, let \(s=\max_y\dim E(y)>0\).
+Appendix~\ref{app:width} proves the sharp bounds
+\[
+                 s\le k\le\min(n,s+\dim Y).
+\]
+A fixed retained linear model can be subtracted first if the reading
+determines the desired correction.

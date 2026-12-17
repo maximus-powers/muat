@@ -1,0 +1,296 @@
+\section{Exchange laws between information and architecture}\label{sec:quadratic}
+
+\subsection{Three sharp errors for a factor}
+One square realizes each line. In the plane, writing its weights
+continuously from the fingerprint required two squares. Does a second
+square still suffice for rank-one targets in a hundred dimensions?
+
+Fix \(n\ge2\) and \(r\ge1\). Let \(\PP=\{uu\Tp:u\in S^{n-1}\}\).
+A task \((P,\alpha,t)\in\PP\times[0,1]^2\) with \(|t-\alpha|\le\eta\)
+supplies \(P\) exactly (from \(n(n+1)/2\) basis and pairwise outputs)
+and a noisy reading \(t\) of the gain \(\alpha\):
+\[
+       O(P,\alpha,t)=(P,t),\qquad T_{P,\alpha,t}(x)=\alpha\,x\Tp P x
+       \quad(x\in S^{n-1}).
+\]
+The output model sums \(r\) bias-free squares capped at \(b\ge0\):
+\(W=\{D\in\R^{r\times n}:\|D\|_{\op}^2\le b\}\) and \(R(D)(x)=\|Dx\|_2^2\).
+
+\begin{theorem}[Three sharp errors]\label{thm:three}
+Put \(\dd=\min\{\eta,1/2\}\) and \(c=\max\{\dd,1-b\}\).
+All three infima are attained, with
+\begin{equation}\label{eq:law}
+ \boxed{\quad \Eo=\dd,\qquad \Er=c,\qquad
+ \Es=\begin{cases}1&r<n,\\ c&r\ge n.\end{cases}\quad}
+\end{equation}
+\end{theorem}
+\begin{proof}
+At \(t=1/2\), both gains \(1/2\pm\dd\) are admissible and differ by
+\(2\dd\) at \(x=u\), forcing \(\Eo\ge\dd\); \(\widehat\alpha(t)=t\)
+(for \(\eta\le1/2\), else \(1/2\)) attains \(\dd\) via
+\(\widehat\alpha(t)x\Tp Px\). At \(\alpha=t=1\), the cap forces error at
+least \(1-b\); clipping \(g(t)=\min\{\widehat\alpha(t),b\}\) keeps
+\(|\alpha-g(t)|\le c\), and placing \(\sqrt{g(t)}\,u\Tp\) in the first
+row for either choice of \(u\) attains \(\Er=c\).
+
+For continuous selection with \(r<n\), \(u\mapsto H(uu\Tp,1)u\in\R^r\)
+is continuous and odd, so Borsuk--Ulam~\cite{borsuk} forces a zero on
+\(S^{n-1}\); there \(\alpha=t=1\) and \(x=u\) give error one, attained
+by \(D=0\). For \(r\ge n\), padding \(\sqrt{g(t)}\,P\) with zero rows
+is continuous and achieves \(c\).
+\end{proof}
+
+At unit gain and cap without noise, any finite \(m\)-line list has
+\(\mu_r(\mathbf b)\le\cos^2(\pi/(2m))<1\) by Corollary~\ref{cor:halfturn},
+yet finite \(\delta\)-nets in operator norm force
+\(\mu_r(\mathbf b)\ge1-\delta\) by Theorem~\ref{thm:muat}: the supremum
+over finite lists is one, attained by no finite list. Reaching uniform
+error \(\varepsilon<1\) requires \(\dd\le\varepsilon\),
+\(b\ge1-\varepsilon\) and \(r\ge n\) simultaneously; adding capacity to
+the hypernetwork cannot alter any of the three limits.
+
+\paragraph{Parametrization, base dimension and low-rank adapters.}
+If the hypernetwork returns the rank-\(\le r\) positive semidefinite
+Gram matrix \(M=D\Tp D\) directly for \(x\Tp M x\), both parametrizations
+represent identical function classes, yet \(M(P,t)=g(t)P\) achieves
+\(c\) continuously for \emph{every} \(r\ge1\): translation from \(D\)
+to \(D\Tp D\) costs zero while the reverse costs one below \(n\) rows.
+Adding a scalar output bias under the same cap lowers the \(r<n\)
+selection floor from \(1\) to \(1/2\) (attained by constant \(1/2\)).
+
+\resultparagraph{cl:two}{Two rows in a hundred dimensions.}
+On a compact reading space \(Y\) of covering dimension \(d\), a
+continuous family of rank-one projectors \(P(y)\) needs at most \(d+1\)
+rows in \emph{any} ambient dimension \(n\): refine the open cover
+\(\{P_{jj}>0\}\) to multiplicity at most \(d+1\) with Lipschitz
+partition coefficients \(\lambda_i\), choose distinct Vandermonde vectors
+\(a_i=(1,t_i,\ldots,t_i^d)\Tp\in\R^{d+1}\) so any \(d+1\) are linearly
+independent, and normalize \(D=\sum_i\lambda_i a_i e_{j_i}\Tp P\) by its
+nonvanishing Frobenius norm without ever choosing a global sign.
+
+\begin{corollary}[Generated LoRA factors]\label{cor:adapter}
+For the vector low-rank update target \(\alpha Px\) and output model
+\(UVx\)~\cite{lora} with \(U\in\R^{n\times r}\), \(V\in\R^{r\times n}\)
+and \(\|UV\|_{\op}\le b\), all three sharp values in \eqref{eq:law} hold
+in worst Euclidean norm over unit inputs.
+\end{corollary}
+\begin{proof}
+Testing \(x=u\) gives the gain and cap bounds; \(V=H,U=H\Tp\) gives
+\(UV=g(t)P\) at \(r\ge n\), while for \(r<n\) the odd map
+\(u\mapsto V(uu\Tp,1)u\) vanishes somewhere on \(S^{n-1}\).
+\end{proof}
+
+\subsection{When a probe replaces a neuron, and when extra information buys nothing}\label{sec:extra}
+
+\resultparagraph{cl:saving}{The largest saving over all output models.}
+Suppose a richer fingerprint \(x\in X\) determines a coarser one
+\(y=\pi(x)\) via a continuous surjection \(\pi:X\to Y\) between compact
+metric spaces, and \(y\) already determines the target \(f(y)\). Then
+\(\Eo=0\) and \(\Er\) agree for \(f\) and \(f\circ\pi\), while the two
+sharp substitutions of Theorem~\ref{thm:muat} (metric
+Yoneda~\cite[p.~154]{lawvere}, \(\max_{J,O,T}\{\Es(D)-\Es(A)\}
+=d(A,D)=\max_R\{d(A,R)-d(D,R)\}\)) give the maximum selection saving
+\[
+ \max_R\{e_Y(R)-e_X(R)\}
+   =\inf_{S\in C(Y,X)}\max_{y\in Y}\|f(y)-f(\pi(S(y)))\|.
+\]
+Appending any continuous function \(h(P)\) of existing probes admits
+the section \(S(P)=(P,h(P))\) and therefore saves \emph{nothing} across
+every output model. To lower selection error at fixed architecture, an
+extra probe must separate distinct implementations computing the
+\emph{same} function (Lemma~\ref{lem:profiles}).
+
+\paragraph{The Schwarz genus exchange law.}
+Let \(P(y)\) be a continuous family of rank-one orthogonal projectors in
+\(\R^n\) over nonempty compact metric \(Y\), and let
+\(E=\{(y,u)\in Y\times S^{n-1}:uu\Tp=P(y)\}\) carry both signs.
+Let \(k\le n\) be the \emph{Schwarz genus} of the double cover
+\(E\to Y\)~\cite{schwarz,karasev}: the fewest open charts covering \(Y\)
+with continuous local unit sections \(u\). For a continuous panel
+\(\phi:E\to\R^m\) (\(m\ge0\)), let \(k_\phi\) be the corresponding genus
+over the attainable readings \(Z_\phi=\{(y,\phi(y,u)):(y,u)\in E\}\).
+
+\begin{theorem}[What extra readings buy]\label{thm:readings}
+On unit inputs, the best uniform error of a free continuous prediction
+of the intervened output \((u\Tp x+1)^2\), optimizing over \(m\)-probe
+panels, is \(2\) for \(m<k\) and \(0\) for \(m\ge k\). To reconstruct
+the original \((u\Tp x)^2\) with \(r\ge1\) unit-capped bias-free squares
+from a fixed panel \(\phi\), the minimum uniform error is \(1\) for
+\(r<k_\phi\) and \(0\) for \(r\ge k_\phi\), with
+\[
+ \boxed{\min_\phi k_\phi=\max\{1,k-(m-1)_+\}.}
+\]
+On all lines in \(\R^n\) (\(y=P\)), \(k=n\) and the minimum row count is
+\(r_{\min}(m)=\max\{1,n-(m-1)_+\}\): the first extra scalar reading
+saves no row, and each subsequent reading up to \(n\) replaces one row.
+\end{theorem}
+\begin{proof}
+A partition of unity \(p_i\) on \(k\) local sign charts with sections
+\(u_i\) yields the \(k\)-row factor \(\sqrt{p_i}\,u_i\Tp\); conversely,
+normalizing each row of an exact factor wherever nonzero yields local
+sign charts. Subtracting opposite readings and normalizing shows \(k\)
+is equally the fewest continuous real coordinates separating \((y,u)\)
+from \((y,-u)\) everywhere. Thus fewer than \(k\) probes force a sign
+collision with intervened outputs \(4\) versus \(0\) at \(x=u\) (error
+\(2\), attained by \(1+x\Tp P(y)x\)), while \(k\) separating probes
+invert \((y,u)\) continuously by compactness.
+
+On \(Z_\phi\), error below one forces \(Hu\ne0\), so
+\(v=Hu/\|Hu\|_2\in S^{r-1}\) is continuous on \(E\) and reverses sign
+wherever \(\phi(y,u)=\phi(y,-u)\); normalizing \(HP/\|HP\|_F\) then
+makes reconstruction exact, proving the \(k_\phi\) threshold. For
+\(m\ge1\), storing the last reading in the norm via
+\((\phi_1,\ldots,\phi_{m-1},\exp(\phi_m)v)\in\R^{r+m-1}\) separates
+signs on \(E\): matching tuples have equal last-block lengths, hence
+equal \(\phi\) and opposite \(v\), which is impossible. Thus
+\(r+m-1\ge k\), so \(m=1\) still requires \(r\ge k\).
+
+Conversely, take a \(k\)-row factor \(D\) on \(Y\), split off its first
+\(\ell=\min(m,k)\) rows \(B\) above tail \(C\), read \(a=Bu\), set
+\(z=\|a\|_2^2\), and return the \((1+k-\ell)\)-row division-free matrix
+\[
+ H=\begin{pmatrix}a\Tp B\\[2pt]\sqrt{1+z}\,C\end{pmatrix},
+ \qquad H\Tp H=(z^2+(1+z)(1-z))P=P.
+\]
+On all lines \(D=P\) makes \(H\) smooth in \((P,a)\) and Theorem~\ref{thm:three}
+fixes \(k=n\).
+\end{proof}
+
+\resultparagraph{cl:requests}{One panel for two requests.}
+To both predict the intervened response \(G_u(x)=(u\Tp x+1)^2\) on a
+\(p\)-dimensional subspace \(V\subseteq\R^n\) (\(1\le p\le n\)) and
+reconstruct \(f_u\) on all lines with \(r\) squares, the exact number of
+extra continuous scalar probes is \(m=\max\{p,n-r+1\}\): read the first
+\(m\) signed coordinates in an orthonormal basis starting on \(V\).
+
+\resultparagraph{cl:noisy}{When do noisy activations still save rows?}
+Observe \(P\) on all lines together with \(z=Au+e\), \(\|e\|_2\le\eta\).
+Only singular modes strictly above the noise level count: with
+\(d=\#\{i:\sigma_i(A)>\eta\}\), the minimum uniform reconstruction error
+remains \(0\) or \(1\) at threshold \(r_{\min}(d)\). Indeed, the
+truncation error \(e=(A_d-A)u\) is admissible everywhere for the lower
+bound, while for \(d>0\) inverting the top \(d\) right-singular modes
+gives \(\|\tilde a-a\|_2\le\eta/\sigma_d(A)<1\) so stacking
+\(\tilde a\Tp B\) above the remaining \(n-d\) rows of \(P\) never
+vanishes (even though intervention prediction on the measured subspace
+still suffers uniform error \(2\eta\) from near-zero projections).
+
+\subsection{Parallel branches, switching and ReLU width}\label{sec:relu}
+
+\paragraph{How many parallel models overcome a continuity barrier?}\label{sec:copies}
+Corollary~\ref{cor:parallel} used arbitrarily many parallel models. For
+a fixed reading space \(Y=O(J)\) of covering dimension \(d=\dim Y\), how
+many parallel branches of a \emph{single} model \(R:W\to\BB\) (with
+path-connected \(W\)) always suffice to erase the selection gap
+\(\Es(R)\to\Er(R)\)?
+
+\begin{prop}[Parallel branches]\label{prop:parallelcount}
+Consider \(k\ge1\) parallel branches \(\sum_{j=1}^k p_j(y)R(w_j(y))\)
+with all weights \(w_j:Y\to W\) and proportions \(p:Y\to\Delta_k\)
+continuous on \(Y\). Across all normed spaces \(\BB\), path-connected
+models \(R\), and compact problems with \(O(J)=Y\), the branch infimum is
+at most \(\Er(R)\) if and only if
+\[
+ \boxed{k\ge 1+\dim Y.}
+\]
+\end{prop}
+\begin{proof}
+For \(k\ge d+1\) and \(a>\Er(R)\), refine a finite open cover of local
+feasible weights to multiplicity at most \(d+1\) with Lipschitz
+partition lengths \(\varphi_i\) summing to one, and place interior marks
+\(t_j=j/(k+1)\) along cumulative sums \(s_i=\sum_{b\le i}\varphi_b\)
+with clearance \(q_j=\min_i|t_j-s_i|\) and \(\tau=1/(4(k+1))\)~\cite{ostrand}.
+At most \(d\) interior cuts can lie within \(2\tau\) of a mark where at
+most \(d+1\) sets meet, so at least one mark has \(q_j\ge2\tau\). Let
+branch \(j\) follow a path in \(W\) from a common idle weight (used at
+\(q_j=0\)) to its active interval's constant weight at parameter
+\(\min(1,q_j/\tau)\), and weight branches proportionally to
+\((q_j-\tau)_+\): every positive-weight branch is valid, reducing the
+loss below \(a\). For necessity when \(k\le d\), choose a cover
+\(U_1,\ldots,U_m\) with no refinement of multiplicity \(\le k\), target
+\(T_i(y)=2p_i(y)/\max_l p_l(y)-1\), and let \(R_q(t)=\sum_{l=1}^q(1-|t-2l|)_+v_l\)
+interpolate dense vectors \(v_l\in\R^m\) in general position as in the
+companion topological paper: any \(k\)-branch blend avoiding score ties
+would induce an open refinement of multiplicity at most \(k\).
+\end{proof}
+
+\paragraph{Switching among narrower candidates.}
+If instead a discontinuous switch inspects the observations before \(x\)
+arrives and selects \emph{one} of \(N\ge1\) continuously parameterized
+\(r\)-row square generators, resources trade off according to one sum.
+
+\begin{lemma}[Readings, rows and switching]\label{lem:resource}
+In the setting of Theorem~\ref{thm:readings}, minimizing over \(m\)
+designed continuous readings, \(N\) continuous \(r\)-row contraction
+rules, and an observation-dependent switch achieves zero uniform error
+for \((u\Tp x)^2\) if and only if
+\[
+                  \boxed{Nr+(m-1)_+\ge k,}
+\]
+and otherwise incurs uniform error one.
+\end{lemma}
+\begin{proof}
+Below error one, stacking all \(N\) matrices into \(F\in\R^{Nr\times n}\)
+gives \(Fu\ne0\) everywhere because the selected block cannot annihilate
+\(u\). Applying Theorem~\ref{thm:readings} to the \(Nr\)-row continuous
+stack forces \(Nr\ge k_\phi\ge\max\{1,k-(m-1)_+\}\). Conversely, construct
+the \(\max\{1,k-(m-1)_+\}\)-row exact factor \(H\) of
+Theorem~\ref{thm:readings}, pad to \(Nr\) rows, split into \(N\) blocks
+of \(r\) rows, divide each block by \(\max\{\text{its Frobenius norm},
+1/\sqrt N\}\), and switch to a block of largest pre-division norm (at
+least \(1/\sqrt N\) since squared norms sum to one).
+\end{proof}
+
+\paragraph{Does the obstruction rely on squaring?}
+Keep \(P(y)=uu\Tp\) and request \(\sqrt{x\Tp P(y)x}=|u\Tp x|=(u\Tp x)_++(-u\Tp x)_+\)
+on the closed unit ball. Two ReLU units represent each line individually,
+exchanging slots when \(u\) reverses.
+
+\begin{corollary}[Sharp ReLU width with biases]\label{cor:relu}
+For \(N_y(x)=b(y)+\sum_{i=1}^h c_i(y)\sigma(w_i(y)\Tp x+a_i(y))\) with
+all parameters continuous in \(y\) and any nondecreasing \(\sigma\),
+if \(h\le k\) the minimum uniform error for \(|u\Tp x|\) is \(1/2\).
+For ReLU (\(\sigma(t)=t_+\)), the minimum drops to \(0\) for all
+\(h\ge k+1\).
+\end{corollary}
+\begin{proof}
+Constant \(1/2\) attains \(1/2\). Beating \(1/2\) rules out monotonicity
+along \(-u,0,u\), so \(s=A(y)u\) (where row \(i\) of \(A\) is
+\(c_i w_i\Tp\)) must contain both strict signs. For an isometry
+\(Q:\R^{h-1}\to\mathbf1^\perp\subset\R^h\), \(M(y)=Q\Tp A(y)P(y)=(Q\Tp s)u\Tp\ne0\),
+so \(M/\|M\|_F\) is a continuous \((h-1)\)-row factor of \(P\), forcing
+\(h-1\ge k\). Conversely, at \(h=k+1\), let \(v_i\Tp\) be the zero-sum
+rows of \(QD\) for a \(k\)-row factor \(D\); then
+\(2\sum_i(v_i\Tp x)_+/(\sum_i\|v_i\|_2)=|u\Tp x|\) continuously.
+\end{proof}
+
+\paragraph{Neuron order alone can obstruct continuity.}
+Even without sign ambiguity, discrete neuron-slot permutations create an
+independent barrier. Rotate the vertices \(u_0,u_1,u_2\) of an
+equilateral triangle in \(\R^2\) by \(\theta\) and set
+\(f_\theta(x)=\sum_{i=0}^2(u_i(\theta)\Tp x-1/2)_+\) on the unit disk;
+observing \(f_\theta\) is topologically equivalent to observing
+\(\theta\bmod 2\pi/3\).
+
+\begin{lemma}[Three moving ReLU units]\label{lem:cycle}
+Allow an affine skip and \(h\) ReLU units,
+\(g_\omega(x)=c_0+c\Tp x+\sum_{j=1}^h a_j(w_j\Tp x+b_j)_+\). Width
+three represents every \(f_\theta\) exactly, yet every continuous
+width-three rule on \(\R/(2\pi/3)\mathbb Z\) has uniform error at least
+\(1/128\). Width four admits an exact continuous rule.
+\end{lemma}
+\begin{proof}
+Slice across ridge \(i\) at \(x=(1/2+s)u_i+tJu_i\) (\(|s|\le h_0=1/32\),
+\(|t|\le1/4\), \(J\) a quarter-turn), where \(f_\theta(x)=s_+\). Error
+below \(h_0/4=1/128\) forces non-vanishing second differences in \(s\)
+at every \(t\), hence an interior kink from some unit covering a
+\(t\)-interval of length at most \(2h_0|w_j\Tp u_i|/|w_j\Tp Ju_i|\).
+Covering length \(1/2\) with three units forces a normal line \(\R w_j\)
+within \(\arctan(12h_0)<\pi/6\) of each \(\R u_i\). Those three angular
+neighborhoods are disjoint, assigning one unit continuously to each
+vertex across \([0,2\pi/3]\), contradicting the cyclic shift at
+\(2\pi/3\). At width four, one zero-coefficient spare unit shuttles
+coefficients cyclically via \(3\to4,2\to3,1\to2,4\to1\) across four
+subintervals~\cite{simsek21}. *(General \(G\le S_m\) permutation covers
+requiring \(m+g-1\) units are treated in the companion topological paper.)*
+\end{proof}

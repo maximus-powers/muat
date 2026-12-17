@@ -1,0 +1,346 @@
+\section[The finite mixture criterion]{Approximating the functions behind the behaviors\sectionposition\\from their fingerprints alone}\label{sec:mixtures}
+
+Suppose a network predicts from both fingerprint \(y\) and input \(x\)
+\cite[Thm.~16]{sarangi}. If it starts with \(\sigma(Ay+Bx+b)\), we can
+issue weights before \(x\) arrives. Write \(b+Ay\) as the bias and keep
+\(B\) and all later layers. Every prediction is unchanged. What if the
+required model is a single square?
+
+Fix a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\).
+Take \(\BB=C(K,\R)\) with the uniform norm on a nonempty compact
+metric space \(K\). We seek the following guarantee. For every nonempty
+compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
+\(\varepsilon>0\), there are \(R\in\RR\) and \(H\in C(Y,W_R)\) with
+\[
+ \boxed{\displaystyle
+       \sup_{y\in Y,\,x\in K}\big|F(y,x)-R(H(y))(x)\big|<\varepsilon .}
+\]
+At reading \(y\) the rule must commit before \(x\) arrives. With slack,
+each good answer works nearby. Compactness leaves finitely many.
+On overlaps we can blend their behaviors. Can weights follow the
+proportions?
+
+Now allow any real normed \(\BB\) and nonempty family \(\RR\)
+of continuous \(R:W_R\to\BB\) on nonempty topological spaces.
+Use the compact problems of Section~\ref{sec:errors} and write
+\(\sel=\inf_{R\in\RR}\Es(R)\).
+
+For any list \(b=(b_1,\ldots,b_m)\) of \(m\ge1\) behaviors in \(\BB\),
+including ones the models may fail to realize, put
+\[
+ \Delta_m=\{p\in[0,1]^m:\textstyle\sum_i p_i=1\},\qquad
+ M_b(p)=\sum_i p_i b_i .
+\]
+Give the hypernetwork \(p\) itself. Its best uniform error over all blends is
+\[
+  \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
+             \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
+\]
+Put \(E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p)\). Here we choose
+proportions separately at each reading. In \(\mu(b)\) one continuous
+weight rule must follow them all.
+
+\begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every finite list in \(\BB\) and every \(\varepsilon>0\),
+one architecture \(R\in\RR\) and one continuous map
+\(H:\Delta_m\to W_R\) give \(\|R(H(p))-M_b(p)\|<\varepsilon\)
+for all \(p\in\Delta_m\). Equivalently, every list has \(\mu(b)=0\).
+\item Every compact problem of Section~\ref{sec:errors} has \(\sel=\Eo\).
+\item Every such problem with \(Oj=Ok\Rightarrow T_j=T_k\) has \(\sel=0\).
+\end{enumerate}
+For every problem and every list,
+\[
+                    \Eo\le\sel\le E_b+\mu(b).
+\]
+For each list some problem attains the upper gap. In fact
+\begin{align}
+ \sup_{J,O,T}\bigl(\sel-E_b\bigr)&=\mu(b),\label{eq:local}\\
+ \sup_{J,O,T}\bigl(\sel-\Eo\bigr)&=\sup_{m\ge1,\ b\in\BB^m}\mu(b).
+ \label{eq:excess}
+\end{align}
+Both left sides range over all the compact problems above.
+\end{theorem}
+
+\pagebreak
+\begin{proof}
+\emph{From local answers to one rule.}
+Suppose each reading \(y\in Y=O(J)\) admits a choice \(c_y\) with
+jointly continuous loss \(\phi(j,c_y)<a\) on its entire fiber.
+The bad readings \(O\{j:\phi(j,c_y)\ge a\}\) form a compact set
+missing \(y\), so \(c_y\) works nearby. Strict slack matters.
+For the identity on \([0,1]\) constant zero fits exactly only at zero.
+
+Take a finite such cover \(U_i\) with choices \(c_i\).
+Normalize \(d(y,Y\setminus U_i)\) to sum to one, using one for an
+empty complement. The coefficients \(\lambda_i\) are Lipschitz
+since the denominator has positive minimum. At \(Oj\) all active
+\(c_i\) work for \(j\). If each task's strict feasible set is convex
+in a normed space, the Lipschitz blend \(y\mapsto\sum_i\lambda_i(y)c_i\)
+works too. Continuity and compactness keep its worst loss below \(a\).
+
+Apply this twice. For \(a>E_b\) blend proportions with loss
+\(\|M_b(p)-T_j\|\), giving \(\Es(M_b)=E_b\). For \(a>\Eo\)
+blend behaviors with loss \(\|c-T_j\|\). The choices supply a
+finite list \(b\) with \(\Eo\le E_b<a\), so \(\inf_b E_b=\Eo\).
+
+\emph{What does it cost to use a substitute?}
+To replace \(M_b\), consider any continuous \(A:X\to\BB\) on nonempty
+compact metric \(X\) and nonexpanding \(g:T(J)\cup A(X)\to\BB\). Write \(e_i(O,T;\RR)\) for the infimum
+over \(\RR\) of error \(i\) in \eqref{eq:three},
+abbreviating singletons by their model. For \(i=\mathrm{rep},\mathrm{sel}\)
+put \(d_i(A,\RR)=e_i(\mathrm{id}_X,A;\RR)\) and \(d=d_{\mathrm{sel}}\).
+Then
+\begin{equation}\label{eq:substitute}
+ e_i(O,g\circ T;\RR)\le
+ \underbrace{e_i(O,T;A)}_{\text{reconstruction}}+
+ \underbrace{d_i(g\circ A,\RR)}_{\text{translation}} .
+\end{equation}
+Compose the weight rules \(H:Y\to X\) and \(h:X\to W_R\), both
+continuous for selection. At \(x=H(Oj)\),
+\[
+ \|R(h(x))-g(T_j)\|\le\|R(h(x))-g(A(x))\|+\|A(x)-T_j\|.
+\]
+Take suprema and then infima. Either term can be isolated exactly.
+Fix the original problem and take \(g=\mathrm{id},\ \RR=\{A\}\)
+to make translation free. Fix the translation and take
+\(J=X,\ O=\mathrm{id}_X,\ T=A\) to make reconstruction free.
+Thus for \(g=\mathrm{id}\),
+\(\max_{J,O,T}\{\sel-\Es(A)\}=d(A,\RR)\).
+The maximum is over problems. Neither infimum need be attained.
+
+At \(A=M_b\) this is \eqref{eq:local} since \(d(M_b,\RR)=\mu(b)\),
+with the simplex itself attaining the gap. Now
+\(\sel-\Eo=\sup_b(\sel-E_b)\). Interchanging the two suprema
+proves \eqref{eq:excess}. Thus (i) implies (ii) by \eqref{eq:three}.
+Equal targets on each fiber give \(\Eo=0\), so (ii) implies (iii).
+In (iii) take \(O=\mathrm{id}_{\Delta_m},\ T=M_b\) to get (i).
+\end{proof}
+
+For the boxed guarantee take \(O=\mathrm{id}_Y\) and \(T_y=F(y,\cdot)\)
+in (iii). Uniform continuity makes \(T\) continuous. Conversely take
+\(Y=\Delta_m\) and \(F(p,x)=\sum_i p_i b_i(x)\) to get (i).
+
+\emph{Can one translator serve every probe?}
+Fix \(R\). Assign continuous \(H_Z(p):Z\to W_R\) to each continuous
+probe \(p:Z\to X\) on compact metric \(Z\). Compatibility with
+precomposition forces \(H_Z(p)=H_X(\mathrm{id}_X)\circ p\)
+by applying it to \(\mathrm{id}_X\circ p\) (Figure~\ref{fig:lift}).
+Thus one translator serves every probe. The worst error of a compatible
+translator against \(g\circ A\) occurs at the identity (metric
+Yoneda~\cite[p.~154]{lawvere}). In Section~\ref{sec:storage} the same
+decomposition \eqref{eq:substitute} prices what we lose by replacing a
+subject with its stored fingerprint.
+
+\paragraph{Two limits of the universal test.}
+Suppose there is \emph{one} integer \(0\le q<\dim\BB\) such that every
+\(W_R\) injects continuously into \(\R^q\). Then (iii) fails.
+Take \(O=T\) to be the identity on the unit sphere of a
+\((q+1)\)-plane in \(\BB\). Compose any continuous rule with the
+injection. Borsuk--Ulam forces equal weights at antipodes, hence
+error at least one.
+
+If on each simplex the family of \(R\circ H\) with \(H\) continuous
+is closed under positive rescaling, \(\mu(tb)=t\mu(b)\) for \(t>0\).
+The unrestricted supremum is zero or infinite. For a fixed list
+\eqref{eq:local} stays finite and sharp.
+
+\paragraph{Does the generator need the proportions?}
+No. Given the blend itself, reconstruction on the convex hull of
+\(b\) still costs \(\mu(b)\). Indeed \(E_b=0\) gives the upper
+bound, and any such rule works from \(p\) by first forming \(M_b(p)\).
+Thus (i) is equivalent to reconstructing every nonempty compact
+\(K\subset\BB\) to arbitrary accuracy. When the output family consists
+of all continuous maps from \(\R^r\) to \(\BB\), this reconstruction
+cost on a compact convex \(C\) is the continuous nonlinear \(r\)-width
+of \(C\)~{\renewcommand*{\multicitedelim}{\addsemicolon\space}%
+\cites[Eq.~(1.4)]{nonlinear}[\S1]{stable}}.
+
+\paragraph{From continuous maps to neural networks.}
+Classical approximation enters once a continuous weight rule exists.
+Uniform density in \(C(Y,W_R)\) for a compatible metric preserves the
+infimum by continuity of \(R\) at the compact image \(H(Y)\).
+For compact \(Y\subset\R^m\) and Euclidean weights apply
+\cite[Thm.~1]{leshno} coordinatewise. One hidden layer of unrestricted
+width with biases, linear readout and continuous nonpolynomial
+activation suffices, including ReLU, GELU, SiLU, \(\tanh\) and sigmoid.
+If \(W_R\subset\R^p\) admits a continuous retraction from an open
+neighborhood, approximate \(H\) in \(\R^p\) and retract.
+
+\begin{corollary}[Parallel output models]\label{cor:parallel}
+Suppose that for any finite list of realized models the family can run
+them in parallel and sum their outputs in proportions \(p_i\), with
+weights continuous in \(p\). Then Theorem~\ref{thm:muat}(i) holds if
+and only if individual realizable behaviors are dense in \(\BB\).
+\end{corollary}
+\begin{proof}
+Singleton lists require density. Given density, approximate each \(b_i\)
+within \(\delta\), freeze these models and generate the proportions.
+The blend costs at most the largest individual error.
+\end{proof}
+Kratsios's meta-universal approximation theorem
+\cite[Eq.~(22), Thm.~4.1]{kratsios2021mixturesvone} builds in softmax
+mixtures of probability-valued maps. Theorem~\ref{thm:muat} asks what
+happens even when the prescribed family lacks a mixing operation.
+
+\resultparagraph{cl:neural}{A neural form.}
+Take continuous nonpolynomial activations \(\sigma,\tau\) and nonempty compact
+\(Y\subset\R^m,\ K\subset\R^n\). For every \(F\in C(Y\times K,\R)\)
+and \(\varepsilon>0\), some \(N\), fixed \(w_i\in\R^n,\ b_i\in\R\)
+and shallow \(\tau\)-network \(H:Y\to\R^N\) as above satisfy
+\[
+ \sup_{y\in Y,\,x\in K}
+ \left|F(y,x)-\sum_{i=1}^N H_i(y)\,\sigma(w_i\Tp x+b_i)\right|<\varepsilon .
+\]
+Blend to within \(\varepsilon/3\) as in Theorem~\ref{thm:muat},
+approximate each entry by a shallow \(\sigma\)-network within
+\(\varepsilon/3\), concatenate the units, and let \(H\) approximate the
+scaled final coefficients within \(\varepsilon/3\)~\cite{chen,lu}.
+
+\subsection{Why two at a time is insufficient and the exact cost of mixing squares}\label{sec:orient}
+
+Low-loss paths between checkpoints~\cite{garipov,ainsworth2023gitrebasin}
+test models two at a time. Could every pair pass while a three-way
+mixture fails?
+
+In the complex plane \(\mathbb C\), take \(R(w)=w^2\). Every line
+segment admits a continuous square root: take a continuous argument in
+a half-plane if the segment misses zero, or join roots along the two
+rays at zero. Thus every two-way mixture has zero error. Yet on the
+triangle spanned by the three cube roots of unity, the inscribed circle
+\(|z|=1/2\) winds once around zero while a root direction \(e^{i\theta}\)
+makes half a turn. For any continuous \(w(z)\), the real function
+\(\theta\mapsto\operatorname{Re}(e^{-i\theta}w(e^{2i\theta}/2))\)
+reverses sign and vanishes somewhere, forcing error at least \(1/2\)
+(attained everywhere by \(\sqrt{z+1/2}\)).
+
+Even a single continuous rule across all edges already pays a sharp
+geometric price on the squared projections of page one. Take unit
+vectors \(u_1,\ldots,u_m\) in \(\R^n\), \(n\ge2\), and set
+\(b_i(x)=(u_i\cdot x)^2\) in uniform norm over \(x\in S^{n-1}\).
+The hypernetwork sees \(p\in\Delta_m\) and returns one vector \(w(p)\),
+with or without the cap \(\|w(p)\|_2\le1\).
+
+\begin{theorem}[Choosing signs]\label{thm:sign}
+Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
+\[
+   \boxed{\displaystyle \mu(b)=
+      \tfrac14\min_{v_i=\pm u_i}\ \max_{i,j}\|v_i-v_j\|_2^2 .}
+\]
+For optimal signs the linear generator \(w(p)=\sum_i p_i v_i\)
+is optimal among all continuous generators. The same minimum holds
+if we test only mixtures of at most two entries at a time, requiring
+the same continuous generator on the union of the edges.
+\end{theorem}
+
+\begin{proof}
+Fix \(x\) and put \(a_i=v_i\cdot x\). Using the midrange in place of the
+mean gives
+\[
+   \sum_i p_i a_i^2-\Big(\sum_i p_i a_i\Big)^2
+     =\operatorname{Var}_p(a_i)
+     \le\tfrac14(\max_i a_i-\min_i a_i)^2
+     \le\tfrac14\max_{i,j}\|v_i-v_j\|_2^2 .
+\]
+Conversely, suppose a continuous generator on the edges has error
+\(e<1\). At each vertex orient \(v_i\) so that \(w(e_i)\cdot v_i>0\)
+by testing \(x=u_i\). On the connected spherical cap
+\(v_i\cdot x>\sqrt e\), the response \(w(e_i)\cdot x\) cannot vanish,
+so it stays positive. If \(\|v_i-v_j\|>2\sqrt e\), test the edge at
+\(x=(v_i-v_j)/\|v_i-v_j\|\). Since
+\(v_i\cdot x=-v_j\cdot x=\tfrac12\|v_i-v_j\|>\sqrt e\), the generated
+linear response changes sign and vanishes somewhere along the edge,
+where the target equals \(\tfrac14\|v_i-v_j\|^2>e\), a contradiction.
+\end{proof}
+
+\paragraph{Computing the signs and the finite half-turn.}
+Join every pair with weight \(|u_i\cdot u_j|\), take a maximum spanning
+tree, and orient each child to have nonnegative dot product with its
+parent~\cite{harary,asano,hoppe}. If the smallest oriented dot product
+is \(-c<0\), every tree edge on the path joining that pair has weight at
+least \(c\), forming a signed cycle whose negative product is invariant
+under all sign flips. Hence optimal signs are polynomial-time computable.
+
+\begin{corollary}[A finite half-turn]\label{cor:halfturn}
+For a single square and every \(m\ge1\), equally spaced planar lines attain
+\[
+          \boxed{\displaystyle
+          \max_{u_1,\ldots,u_m}\mu(b)=\cos^2\!\left(\frac{\pi}{2m}\right).}
+\]
+\end{corollary}
+\begin{proof}
+One entry is exact, and nonnegative oriented dots cost at most \(1/2\).
+Otherwise follow the negative cycle above by successive short turns of
+at most \(\arccos c\) to reach the opposite of the start in at most
+\(m\) steps: \(\pi\le m\arccos c\), so
+\(\mu(b)=(1+c)/2\le\cos^2(\pi/(2m))\)~\cite[see also][Cor.~6]{jiang}.
+Planar lines at angles \(j\pi/m\) reverse direction after \(m\) steps,
+forcing some adjacent pair to angle at least \(\pi-\pi/m\).
+\end{proof}
+
+\paragraph{Three lines separate all three errors.}
+Take planar lines at \(0^\circ,60^\circ,120^\circ\) in \(V\subseteq\R^n\).
+Any single edge can be oriented \(60^\circ\) apart for error \(1/4\).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+  \foreach \dx/\cap in {0/{Choose \(A\)},4.55/{Keep \(B\) close to \(A\)},9.1/{Keep \(C\) close to \(B\)}}{
+    \begin{scope}[shift={(\dx,0)}]
+      \draw[black!22] (0,0) circle (1.06);
+      \foreach \a in {0,60,120} \draw[black!40] (\a:1.18)--(\a:-1.18);
+      \draw[->,very thick] (0,0)--(0:1.06) node[right] {\(A\)};
+      \ifdim\dx pt>0pt
+        \draw[->,very thick] (0,0)--(60:1.06) node[above] {\(B\)};
+        \draw (0:.42) arc (0:60:.42);
+      \fi
+      \ifdim\dx pt>5pt
+        \draw[->,very thick] (0,0)--(120:1.06) node[above] {\(C\)};
+        \draw (60:.42) arc (60:120:.42);
+        \draw[dashed,thick] (120:1.06)--(0:1.06);
+      \fi
+      \fill (0,0) circle (1.3pt);
+      \node at (0,-1.47) {\cap};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Three fixed lines. After two short turns, the remaining
+pair is \(120^\circ\) apart. The dashed chord has squared length
+three. Reversing an arrow moves the long chord to another pair
+or makes all three long.}\label{fig:signs}
+\end{figure}
+
+Exact proportions give \(\Eo=0\). Pointwise, keeping the leading
+eigenvector of \(\sum_i p_i u_i u_i\Tp\) discards eigenvalues at most
+\(1/2\) (attained at the centroid \(\Pi_V/2\)), while Figure~\ref{fig:signs}
+and Theorem~\ref{thm:sign} force \(\Es=3/4\):
+\[
+                (\Eo,\Er,\Es)=(0,1/2,3/4).
+\]
+In the coordinates \(z=(2\alpha-1)+i(2\beta-1)=e^{2i\theta}\) of page one,
+these three lines are precisely the cube roots of unity: subtracting
+\((1-|z|)I_V/2\) from the blended projector realizes error \(1/2\) with
+continuously varying \emph{behaviors}, while choosing the \emph{weights}
+continuously costs the last quarter.
+
+\resultparagraph{cl:dim}{How many behaviors must be blended at once?}
+For integers \(d\ge0\), let \(\mu^{[d]}(b)\) be the mixture error for one
+continuous rule on \(\Sigma_d^m=\{p\in\Delta_m:\#\{i:p_i>0\}\le d+1\}\).
+Refining the open cover in Theorem~\ref{thm:muat} to multiplicity at most
+\(d+1\) when \(\dim Y\le d\)~\cite[Def.~1.1]{robinsonDim}, and testing
+\(Y=\Sigma_d^m\) for the converse, gives
+\[
+ \sup_{J,O,T:\,\dim Y\le d}(\sel-\Eo)
+       =\sup_{m\ge1,\ b\in\BB^m}\mu^{[d]}(b).
+\]
+
+\paragraph{What if we only need a quarter-turn?}
+Take \(u=(\cos\theta,\sin\theta)\) for \(0\le\theta\le\pi/2\).
+The nonnegative square roots of the diagonal of \(P=uu\Tp\) give one
+continuous square with \(\Es=0\). Yet \(\inf_b(E_b+\mu(b))=1/2\):
+any list within \(E_b\) of both endpoints includes their midpoint
+\(1/2\) within \(E_b\) in its hull, forcing \(\mu(b)\ge1/2-E_b\), while
+fine arc lists have diameter \(\sqrt2\) and \(\mu(b)=1/2\).
+The universal test charges for an unused chord. How do we measure the
+exact cost on one specified task?

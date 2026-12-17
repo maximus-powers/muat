@@ -1,0 +1,63 @@
+\section{Weights for editing and constrained reconstruction}\label{app:weights}
+For exact probes the same mesh works for both edits in Figure~\ref{fig:lift}.
+Let \(m\ge1\) be an integer and \(h=1/m\). Interpolate the square on
+\([-1,2]\) and the reciprocal on \([1,2]\) by their chords on a grid
+of spacing \(h\). Denote the interpolants by \(S_m\) and \(D_m\).
+A continuous linear spline is its initial affine piece plus one hinge
+\(\s(x-t)\) at each interior knot \(t\), multiplied by the change of
+slope there. This gives a ReLU implementation. Identity wires may use
+\(\s(x)-\s(-x)\).
+
+On a cell \([l,r]\) at \(z\) the chord errors are \((z-l)(r-z)\) and
+\((z-l)(r-z)/(lrz)\), respectively. Both lie in \([0,h^2/4]\).
+Hence for \(x,y\in[0,1]\),
+\[
+ M_m(x,y)=\frac{S_m(x+y)-S_m(x-y)}4
+\]
+has error at most \(h^2/16\) for \(xy\). The two errors are in the
+same interval and are subtracted.
+
+For the rays take \(\alpha=1+q\), \(d=D_m(\alpha)\in[1/2,1]\) and
+\(\beta=d+M_m(v,d)\). The first slope is exact. The second satisfies
+\[
+ |\alpha\beta-(1+v)|
+ \le \alpha(1+v)|d-1/\alpha|+\alpha h^2/16
+ \le 9h^2/8\le 5h^2/4 .
+\]
+For the matrix model return \((v,q,M_m(q,v))\). Only the coefficient
+of \(X_{11}\) changes, by at most \(h^2/16\le h^2/8\). Rectification is
+\(1\)-Lipschitz and the corresponding input coordinates have magnitude
+at most one, proving the uniform bounds.
+
+\subsection*{Minimax reconstruction with two tied factors}
+For the bilinear model in Proposition~\ref{prop:copy-edit}, the original
+two-parameter family also attains the optimal error. Consider
+the feasible rectangle
+\([p-\alpha,p+\alpha]\times[q-\beta,q+\beta]\subset[0,1]^2\).
+Here \(q\) denotes the midpoint of the second coordinate. Set
+\[
+       t=\frac{\sqrt{(2+p+q)^2+4\alpha\beta}-(2+p+q)}2,
+       \qquad U=p+t,\qquad V=q+t .
+\]
+Then \(0\le t\le\alpha\beta/2\le\min(\alpha,\beta)\). The choice is
+continuous in the rectangle endpoints. It equates \((1+U)(1+V)\)
+to the mean of \((1+u)(1+v)\) at the lower and upper corners.
+
+To check optimality, write \(a=(p-\alpha)(q-\beta)\),
+\(b=(p+\alpha)(q+\beta)\), and \(D=\alpha+\beta+(b-a)/2\).
+The two corners evaluated on the all-ones matrix at zero offset force
+error at least \(D\) for any common answer. At every input the error
+of \(B_{U,V}\) is bounded by
+\[
+                    |U-u|+|V-v|+|UV-uv| .
+\]
+This expression is convex in either variable with the other fixed, so
+its maximum is at a corner. At the lower and upper corners it is \(D\)
+by the defining identity for \(t\). At either mixed corner the first two
+terms sum to \(\alpha+\beta\), and \(a\le uv\le b-2t\). Indeed the
+deficit from \(b\) is either \(2\alpha(q+\beta)\) or
+\(2\beta(p+\alpha)\), each at least \(2t\). As
+\(UV=(a+b)/2-2t\), the last term is at most \((b-a)/2\).
+This proves the claim, including degenerate intervals. The loss in the example after
+Proposition~\ref{prop:copy-edit} comes from multiplying the midpoints.
+Tying the factors costs nothing here.

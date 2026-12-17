@@ -1,0 +1,131 @@
+\begin{figure}[H]
+\centering
+% Draw a fully connected three-layer glyph at the current origin.
+% Arguments give input, hidden and output widths, horizontal spacing, and vertical pitch.
+\newcommand{\networkglyph}[5]{%
+  \foreach \hiddenunit in {1,...,#2} {
+    \foreach \inputunit in {1,...,#1} {
+      \draw[edge] (-#4,{(\inputunit-(#1+1)/2)*#5}) -- (0,{(\hiddenunit-(#2+1)/2)*#5});
+    }
+    \foreach \outputunit in {1,...,#3} {
+      \draw[edge] (0,{(\hiddenunit-(#2+1)/2)*#5}) -- (#4,{(\outputunit-(#3+1)/2)*#5});
+    }
+  }
+  \foreach \layer/\layerwidth in {-1/#1,0/#2,1/#3} {
+    \foreach \i in {1,...,\layerwidth} {
+      \filldraw[neuron] ({\layer*#4},{(\i-(\layerwidth+1)/2)*#5}) circle[radius=1.08pt];
+    }
+  }
+}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=.0221cm,y=-.0176cm,>=stealth,
+  every node/.style={inner sep=0pt,outer sep=0pt},
+  card/.style={draw=black,line width=.6pt},
+  column/.style={font=\small\bfseries}, title/.style={font=\footnotesize\bfseries,anchor=west},
+  note/.style={font=\scriptsize,align=center}, labeltext/.style={font=\fontsize{7.4}{8.6}\selectfont},
+  explanation/.style={font=\fontsize{7.2}{8.8}\selectfont,align=center},
+  slot/.style={font=\fontsize{7.2}{8}\selectfont},
+  exact/.style={draw=black,fill=white,semithick},
+  net/.style={draw=black,fill=white,semithick},
+  edge/.style={draw=black,line width=.32pt},
+  neuron/.style={draw=black,fill=white,line width=.4pt},
+  view/.style={draw=black,fill=white,semithick},
+  arrow/.style={->,semithick,shorten <=1pt,shorten >=1pt},
+  probe/.style={arrow,draw=black}]
+\node[column] at (156,12) {1. Functions};
+\node[note] at (156,30) {Turn inputs into outputs};
+\node[column,text=black] at (504,12) {2. Probes};
+\node[note] at (504,30) {Compare the direct route with the route through probes};
+\node[rotate=90,note] at (16,132) {\textcolor{black}{\textbf{Category theory}}\\Exact correspondence};
+\node[rotate=90,note] at (16,338) {\textcolor{black}{\textbf{Neural networks}}\\Approximation};
+
+\draw[card] (46,46) rectangle (266,218);
+\draw[card] (286,46) rectangle (722,218);
+\draw[card] (46,246) rectangle (266,430);
+\draw[card,line width=1.1pt,fill=white] (286,246) rectangle (722,430);
+\foreach \x/\name in {156/Approximate \(f\),504/Finite-probe analogue} {
+  \draw[arrow,black] (\x,219) -- (\x,244);
+  \node[labeltext,anchor=west,text=black] at ({\x+8},232) {\name};
+}
+\node[title,font=\fontsize{8}{9}\selectfont\bfseries] at (57,64) {Function (morphism in \(\mathbf{Set}\))};
+\node[title] at (298,64) {Yoneda lemma (1954)};
+\node[labeltext,anchor=east,text=black] at (712,64)
+  {\(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\)};
+\node[title] at (58,263) {Classical UAT (1989)};
+\node[title,text=black] at (298,261) {Meta UAT};
+\node[labeltext,anchor=east,text=black] at (712,258.5) {Two-probe edit \(\ T_q(f_{u,v})=f_{q,v}\)};
+
+% One arrow from domain to codomain, with its label or glyph on the shaft.
+\foreach \y/\domain/\codomain/\ink in {126/X/Y/black,332/I^d/\mathbb R/black} {
+  \node[circle,draw=black,fill=white,minimum size=6mm] (source) at (82,\y) {\(\domain\)};
+  \node[circle,draw=black,fill=white,minimum size=6mm] (target) at (230,\y) {\(\codomain\)};
+  \draw[arrow,\ink] (source) -- (target);
+}
+\draw[exact] (131,106) rectangle (181,146);
+\node at (156,126) {\(f\)};
+\foreach \x/\name in {82/inputs,156/rule,230/outputs}
+  \node[slot] at (\x,157) {\name};
+\node[explanation] at (156,192) {Each \(x\) has one image \(f(x)\).};
+
+\draw[net] (131,312) rectangle (181,352);
+\begin{scope}[shift={(156,332)}]\networkglyph{2}{3}{1}{14}{12}\end{scope}
+\foreach \x/\name in {82/inputs,156/neural net \(R(\theta)\),230/output}
+  \node[slot] at (\x,366) {\name};
+\node[explanation] at (156,400) {Choose \(\theta\) to approximate \(f\).};
+
+% Both grids use the same four centers, translated vertically for the neural case.
+\foreach \offset in {0,200} {
+  \begin{scope}[shift={(0,\offset)}]
+    \draw[view] (356,155) rectangle (412,183);
+  \end{scope}
+}
+\draw[exact] (362,85) rectangle (406,121);
+\node at (384,103) {\(A\)};
+\draw[exact] (584,85) rectangle (660,121);
+\node at (622,103) {\(F(A)\)};
+\node at (384,169) {\(yA\)};
+\draw[exact] (580,152) rectangle (664,186);
+\node[font=\footnotesize] at (622,169) {\(\mathrm{Nat}(yA,F)\)};
+
+\node[slot,text=black] at (326,82) {all probes};
+\foreach \dy in {-11,0,11} \draw[probe] (304,{103+\dy}) -- (361,{103+\dy/2});
+\node[labeltext] at (326,125) {\(g:P\to A\)};
+\draw[arrow,dashed,black] (406,103) -- node[above=2pt,slot]{\(A\mapsto F(A)\)} (584,103);
+\draw[|->,semithick,black] (384,124) -- node[right=3pt,slot]{probe views} (384,152);
+\draw[|->,semithick] (415,169) -- node[above=2pt,slot]{natural assignments} (578,169);
+\draw[arrow,black] (622,152) -- node[left=2pt]{\(\sim\)} node[right=2pt,labeltext,text=black]{1-to-1 match} (622,121);
+\node[explanation] at (504,202)
+  {Evaluation at the identity gives \(\mathrm{Nat}(yA,F)\cong F(A)\).};
+
+\begin{scope}[shift={(0,200)}]
+  \draw[net,dashed] (360,84) rectangle (408,122);
+  \draw[net] (598,84) rectangle (646,122);
+  \foreach \x/\name in {384/net \(f\),622/target \(T_q(f)\)} {
+    \begin{scope}[shift={(\x,103)}]\networkglyph{2}{3}{1}{14}{11}\end{scope}
+    \node[slot,text=black] at (\x,74.5) {\name};
+  }
+  \node at (384,169) {\(S(f)\)};
+  \draw[net,thick] (589,149) rectangle (655,189);
+  \begin{scope}[shift={(622,169)}]\networkglyph{3}{4}{3}{18}{9}\end{scope}
+  \node[slot,text=black] at (622,199) {hypernetwork \(H\)};
+
+  \node[slot,text=black] at (326,82) {two probes};
+  \foreach \dy in {-9,9} \draw[probe] (304,{103+\dy}) -- (359,{103+\dy/2});
+  \node[labeltext] at (326,125) {\(p_1,p_2\)};
+  \draw[arrow,dashed,black] (408,103) -- node[above=2pt,slot]{requested edit \(T_q\)} (598,103);
+  \draw[probe] (384,122) -- node[right=3pt,slot]{outputs} (384,155);
+  \draw[arrow,black] (412,169) -- node[above=2pt,slot]{fingerprint \((u,v)\)} (589,169);
+  \draw[arrow,black] (691,169) -- node[pos=.12,above=1pt,slot]{request \(q\)} (655,169);
+  \draw[arrow,black] (622,149) -- node[left=2pt]{\(\approx\)} node[right=2pt,font=\fontsize{7}{8}\selectfont,text=black]{\(w\mapsto R(w)\)} (622,122);
+\end{scope}
+\node[explanation] at (504,417)
+  {One continuous rule writes the weights for every \(u,v,q\).};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Let \(I=[0,1]\). At left, one hidden layer of variable width
+with biases, continuous sigmoidal activation and linear readout suffices
+to approximate any continuous \(f:I^d\to\R\). The upper right is schematic.
+At lower right, for each family in \editexamples{} and each \(\varepsilon>0\), one hypernetwork
+returns \(w=H((u,v),q)\) with \(\|R(w)-f_{q,v}\|_\infty<\varepsilon\)
+for all exact readings \(u,v\in I\) and requests \(q\in I\).}\label{fig:lift}
+\end{figure}
