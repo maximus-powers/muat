@@ -1,0 +1,23 @@
+{
+  "binding": "cbb23376017ab0b1ff363c87f2db2ec485232c26b2d4a06f81a440acce347923",
+  "files": {
+    "heldout_paired_vectors.json": "e4ef466bdc3e8484f32ede4625517cd27b198577825b041a347bb9a213ed9e63",
+    "heldout_report.md": "b7377dd8d18f7de6e00830e3b5879da1ddbb49878669d3224fd972cb81be5730",
+    "heldout_summary.json": "a2b3b452f87adcc35e4b304e6811426d1908ffc914c2d5060086e21e9820e7a6"
+  },
+  "function_calls": {
+    "evaluate": "fc-01MA0SGJJT4E0RG9MVQD448FR9",
+    "export_reader": "fc-01MA0T69ABWX7R2TAG3BEP1BCA",
+    "live_preflight": "fc-01MA0SFHNF2NKMD8ERKARJ7750",
+    "preflight": "fc-01MA0SGFG13MFYND7CST3P1JYT"
+  },
+  "provenance": "The scorer emitted a single JSON object. The paired vectors file is its exact copy. The summary, report and this digest manifest were derived after export.",
+  "retries": 0,
+  "source_commit": "1ffe32cef422b3656bd8c05bc2ca84d759bb9c79",
+  "source_receipt": {
+    "authorization": "human:80c6ac8f-ad49-43c4-9bce-db48f683a4e8",
+    "binding": "cbb23376017ab0b1ff363c87f2db2ec485232c26b2d4a06f81a440acce347923",
+    "input": "in-01MA0SGJJYQKADY5MF1SB0NTK4:1797470571103-0"
+  },
+  "volume_output_sha256": "e4ef466bdc3e8484f32ede4625517cd27b198577825b041a347bb9a213ed9e63"
+}
