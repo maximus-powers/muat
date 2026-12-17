@@ -22,9 +22,12 @@ def test_partitions() -> None:
     assert spec["screen"]["max_sim"] < spec["screen"]["tau_decontam"]
     assert not any(v for k, v in spec["screen"].items() if k.endswith("count"))
     used: set[tuple[str, int]] = set()
-    for panel in spec["splits"].values():
+    for phase, panel in spec["splits"].items():
         for task, ids in panel["ids"].items():
-            assert len(set(ids)) == len(ids) >= 64
+            n = frozen.SIZES.get(phase, {"dialogue": 256 if phase == "fit" else 64})[
+                task
+            ]
+            assert len(set(ids)) == len(ids) == n
             keys = {(task, i) for i in ids}
             assert not used.intersection(keys)
             used.update(keys)
@@ -203,7 +206,7 @@ def test_sampling_margin() -> None:
 
     for mean in [0.30, 0.375, 0.41, 0.50]:
         floor = frozen.arc_floor({"arc_easy": mean, "arc_challenge": mean})
-        assert 0 < floor <= min(0.25, mean - 3.5 * math.sqrt(mean * (1 - mean) / 144))
+        assert floor == min(0.25, mean - 3.5 * math.sqrt(mean * (1 - mean) / 48))
     frozen.check_stock(
         "HuggingFaceTB/SmolLM2-135M-Instruct",
         {"scores": {"arc_challenge": 0.32, "arc_easy": 0.36}},

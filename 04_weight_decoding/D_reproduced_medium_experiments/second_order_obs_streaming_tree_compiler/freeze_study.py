@@ -64,6 +64,7 @@ def freeze(counts: dict[str, int]) -> None:
             "model_call": dev["export"]["source_call"],
             "model": spec["model"],
             "revision": spec["revision"],
+            "open_screen": spec["open_screen"],
             "screen": spec["screen"],
             "arc_floor": arc_floor(dev["arms"]["stock"]["scores"]),
         },

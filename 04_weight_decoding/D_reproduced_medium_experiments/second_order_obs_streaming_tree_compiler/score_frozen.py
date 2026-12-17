@@ -19,6 +19,10 @@ RECEIPT = ROOT / "results/heldout_receipt.json"
 COMMITMENT = ROOT / "results/heldout_commitment.sha256"
 SOURCE = ROOT / "source.json"
 PRIOR = ROOT / "splits_v1.json"
+SIZES = {
+    "open": {"arc_challenge": 144, "arc_easy": 288, "dialogue": 64},
+    "reserved": {"arc_challenge": 48, "arc_easy": 192, "dialogue": 64},
+}
 
 
 def require(ok: bool, reason: str) -> None:
@@ -82,7 +86,10 @@ def verify_runtime(expected: dict[str, str]) -> None:
 
 def arc_floor(scores: Row) -> float:
     mean = math.fsum(scores.values()) / 2
-    return min(0.25, mean - 3.5 * math.sqrt(mean * (1 - mean) / 144))
+    return min(
+        0.25,
+        mean - 3.5 * math.sqrt(mean * (1 - mean) / SIZES["reserved"]["arc_challenge"]),
+    )
 
 
 def check_stock(model: str, row: Row) -> None:
@@ -116,8 +123,7 @@ def check_panels(spec: Row) -> None:
         for task, ids in panel["ids"].items()
         for i in ids
     }
-    sizes = {"arc_challenge": 144, "arc_easy": 288, "dialogue": 64}
-    for phase in ("open", "reserved"):
+    for phase, sizes in SIZES.items():
         ids = panels[phase]["ids"]
         require(set(ids) == set(sizes), "Panel tasks")
         exclusions = other["all" if phase == "reserved" else "reserved"]
@@ -339,16 +345,22 @@ def verify() -> Row:
         and len(bytes.fromhex(spec["revision"])) == 20
         and spec["model"] == m["model"]
         and m["model_call"] == dev["export"].get("source_call", dev["fc_id"])
+        and m["open_screen"] == spec["open_screen"]
         and m["screen"] == spec["screen"],
         "Model or split identity",
     )
-    audit = spec["screen"]
-    require(
-        spec["claims"] == spec["token_8gram_overlap"] == 0
-        and all(v == 0 for k, v in audit.items() if k.endswith("count"))
-        and audit["max_sim"] < audit["tau_decontam"],
-        "Split screening",
-    )
+    for prefix in ("open_", ""):
+        audit = spec[prefix + "screen"]
+        require(
+            spec["claims"] == spec[prefix + "token_8gram_overlap"] == 0
+            and audit["exact_overlap_count"]
+            == audit["ngram_overlap_count"]
+            == audit["verbatim50_overlap_count"]
+            == audit["ast_overlap_count"]
+            == 0
+            and audit["max_sim"] < audit["tau_decontam"] == 0.50,
+            "Split screening",
+        )
     require(
         set(dev["arms"])
         == {p.split("/", 1)[0] for p in m["checkpoints"] if p.endswith("/config.json")},

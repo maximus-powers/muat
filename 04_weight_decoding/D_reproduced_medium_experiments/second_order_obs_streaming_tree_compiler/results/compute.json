@@ -25,8 +25,12 @@
     "fc-01MA1JHAM4V7GQKQNTB9WMYQN9": {
       "seconds": 563.3013,
       "status": "completed"
+    },
+    "fc-01MA1MH01KN6DE12EJR1H0FH7B": {
+      "seconds": 568.8846,
+      "status": "completed"
     }
   },
-  "estimated_l4_usd": 0.3601,
+  "estimated_l4_usd": 0.4866,
   "l4_usd_per_hour": 0.8
 }

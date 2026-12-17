@@ -31,25 +31,40 @@ within each task. [Additional exclusions](other_panel_ids.json) record the
 union of the two other ARC studies' indices at the original freeze. The
 reserved draw excludes their entire panels. The open draw excludes their
 reserved indices and can reuse public examples. Candidates are ordered by
-SHA-256 of the study name, version, phase, task and index. Draw the reserved
-panel first, then the open panel. Each includes 144 Challenge questions,
-288 Easy questions and 64 two-turn exchanges.
+SHA-256 of the study name, version, phase, task and index.
 
-Before any claim, screen across panels for normalized exact matches,
-8- and 13-word spans, 8-token spans, 50-character matches, canonical syntax
-trees and projected similarity at or above 0.50. The final blinded check
-compares the reserved panel with fitting, calibration and open text together.
-These checks cannot establish absence of pretraining exposure or all semantic
-duplicates. The selected items need not represent full benchmark performance.
+A question can occur under several indices. For example, ARC-Easy test
+items 317 and 1201 have identical question text. The earlier open panel
+included 317, so neither new panel may include 1201. Reconstruct fitting,
+calibration and both prior panels from their pinned text and verify each
+digest. Check normalized exact matches, 8- and 13-word spans, 8-token
+spans, 50-character matches, canonical syntax trees and projected lexical
+cosine similarity at or above 0.50. The other studies contribute index
+exclusions only.
+
+After these exclusions and the four prior text banks, only 51 Challenge
+and 243 Easy questions were eligible for the reserved draw. Draw 48
+Challenge and 192 Easy questions first, then draw 144 Challenge and 288
+Easy questions for the open comparison. Each panel also contains 64
+two-turn exchanges. Screen the open draw against the reserved draw as
+well as the four prior banks. Independently check open against the four
+prior banks, then reserved against all five, including the new open panel.
+Both checks use only blinded inputs before any claim.
+
+The smaller reserved panel reduces statistical power. One more correct
+Challenge answer changes the reserved mean by 1.04 percentage points,
+compared with 0.35 points on the open panel. Screening can change the mix
+of questions. The results need not represent the full benchmark, and the
+checks cannot rule out pretraining exposure or all semantic duplicates.
 
 ## Stock and retention rules
 
 Let p be the mean of the two open stock accuracies. Require both reserved
 accuracies to be positive and their mean to be at least
-`min(0.25, p - 3.5 * sqrt(p * (1 - p) / 144))`. Using the smaller task size
+`min(0.25, p - 3.5 * sqrt(p * (1 - p) / 48))`. Using the smaller reserved task size
 gives a conservative margin. For independent binomial tasks, the plug-in
 standard error of the mean is
-`sqrt(p_C * (1 - p_C) / 144 + p_E * (1 - p_E) / 288) / 2`.
+`sqrt(p_C * (1 - p_C) / 48 + p_E * (1 - p_E) / 192) / 2`.
 The margin is a diagnostic for collapse. It gives no guarantee against
 sampling fluctuations or distribution shift. A stock failure stops the run
 before the streaming checkpoint is evaluated.
@@ -71,12 +86,14 @@ that 2% is at least 3.5 binomial standard errors below the open rate for
 
 ## Open run history
 
-The first open attempt completed ARC and dialogue evaluation but retained
-GPU memory when the code engine started. The engine stopped before
-generating code. The complete run uses the same inputs and starts the
-dialogue evaluation in its own process so that it releases GPU memory on
-exit. Both attempts returned identical ARC scores for each checkpoint.
-The compute record includes both attempts.
+The earlier open comparison took two attempts. The first stopped before
+code generation because the dialogue process retained GPU memory. The
+second separated those processes. A later question-only audit found
+overlap with the previous panels, including two word-span matches in the
+open draw and an exact match in the reserved draw. Both panels were
+replaced before any claim. The [earlier open measurements](https://github.com/maximus-powers/muat/tree/a660aacfb0541e4487c635d2317a170c1a1c8ad7/04_weight_decoding/D_reproduced_medium_experiments/second_order_obs_streaming_tree_compiler/results)
+remain available for audit. The new open run uses the same process
+isolation and checkpoint files. The compute record includes all attempts.
 
 ## Custody
 
