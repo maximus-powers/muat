@@ -83,6 +83,7 @@
     "stock": {
       "receipts": {
         "gsm8k": {
+          "nonempty": 256,
           "process": {
             "cli_argv": [
               "lm_eval",

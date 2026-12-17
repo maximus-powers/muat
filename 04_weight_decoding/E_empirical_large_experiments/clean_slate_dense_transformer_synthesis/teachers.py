@@ -3,6 +3,7 @@
 import copy
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,8 @@ def setup(scale: int) -> tuple[Any, Any, Tensor]:
     if torch.cuda.get_device_name() != "NVIDIA L40S":
         raise RuntimeError("GPU mismatch")
     torch.set_float32_matmul_precision("high")
-    tk = AutoTokenizer.from_pretrained(MODEL, revision=REV, trust_remote_code=False)
+    tokenizer: Callable[..., Any] = AutoTokenizer.from_pretrained
+    tk = tokenizer(MODEL, revision=REV, trust_remote_code=False)
     if [tk.encode(c, add_special_tokens=False)[0] for c in "01"] != CHOICES:
         raise ValueError("token IDs")
     source = LlamaForCausalLM.from_pretrained(

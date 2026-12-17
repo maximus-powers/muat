@@ -1,6 +1,6 @@
 {
   "key": "trust_region_repacking_and_superposition_net2wider_1b_3b:upstream_v1:stage2",
-  "manifest": "ca9bda5369fd2ba4eeb7d726d24afa7b3b0316e7542600e36061e1f630c11e2a",
+  "manifest": "acaa6f5defb334e4a3223aa78ada8727b68e11201840c7207b624c0617519cf5",
   "max_containers": 1,
   "retries": 0,
   "single_use_containers": true

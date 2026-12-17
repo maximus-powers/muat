@@ -1,6 +1,6 @@
 {
   "key": "elastic_dense_expansion_and_repacking_1b_8b:upstream_v1:stage2",
-  "manifest": "c7f322366d01d05313162a521d3676d3a99d293cf1ebc190c685c4a2e3339d52",
+  "manifest": "cce1de5bef0b087d7f828afbaf2607bf3cb64eeab9d3140baca4adfddc737990",
   "max_containers": 1,
   "retries": 0,
   "single_use_containers": true

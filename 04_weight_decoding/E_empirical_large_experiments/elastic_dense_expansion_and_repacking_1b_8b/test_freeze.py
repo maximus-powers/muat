@@ -7,11 +7,13 @@ import json
 import shutil
 import subprocess
 import sys
+from importlib import import_module
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
 import score_frozen as frozen
+from stage2_cli import configure
 
 
 def test_partitions() -> None:
@@ -50,7 +52,8 @@ def test_authenticated_replay(tmp_path: Path) -> None:
         for task, entry in row["receipts"].items():
             args = entry["process"]["cli_argv"]
             args[args.index("--samples") + 1] = json.dumps({task: ids[task]})
-            row["scores"][task] = 0.25
+            if row is not arms["stock"]:
+                row["scores"][task] = 0.25
     claim = {
         "binding": frozen.sha(frozen.BINDING),
         "call": "fc-example",
@@ -63,7 +66,22 @@ def test_authenticated_replay(tmp_path: Path) -> None:
     path.write_bytes(frozen.canonical(receipt))
     expected = frozen.commit(receipt)
     frozen.replay(path, expected)
-    fixture = tmp_path / frozen.ROOT.name
+    repo = frozen.ROOT.parents[2]
+    fixture = tmp_path / frozen.ROOT.relative_to(repo)
+    for directory in frozen.packages(repo).values():
+        shutil.copytree(
+            directory,
+            tmp_path / directory.relative_to(repo),
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+    if not (frozen.ROOT / "upstream").exists():
+        from stage2_cli import COMMON
+
+        shutil.copytree(
+            COMMON,
+            tmp_path / COMMON.relative_to(repo),
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
     for rel in frozen.verify()["files"]:
         (fixture / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(frozen.ROOT / rel, fixture / rel)
@@ -97,3 +115,51 @@ def test_portability() -> None:
         check=True,
     )
     assert p.stdout == "Development freeze verified. Stage 2 remains sealed.\n"
+
+
+def test_runtime_drift() -> None:
+    expected = frozen.read(frozen.MANIFEST)["runtime"]
+    key = next(k for k in expected if k.endswith("/decoder_bakeoff_contract.py"))
+    expected[key] = "0" * 64
+    with pytest.raises(ValueError, match="Runtime drift"):
+        frozen.verify_runtime(expected)
+
+
+def test_stock_barrier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    configure()
+    worker = import_module("worker")
+    freeze = import_module("freeze")
+    dev = frozen.read(frozen.ROOT / "results/development.json")
+    spec = frozen.read(frozen.ROOT / "splits.json")
+    stock = dev["arms"]["stock"]
+    calls: list[str] = []
+
+    def benchmark(path: Path, *_: object) -> frozen.Row:
+        calls.append(path.name)
+        return dict(stock)
+
+    (tmp_path / "edited").mkdir()
+    monkeypatch.setattr(worker, "benchmark", benchmark)
+    monkeypatch.setattr(worker, "dialogue", lambda *_: [])
+    monkeypatch.setattr(
+        freeze,
+        "read",
+        lambda path: dev if path.name == "development.json" else frozen.read(path),
+    )
+    monkeypatch.setattr(freeze, "verify_transfer", lambda *_: None)
+    cases = [(stock["scores"], k) for k in stock["scores"]]
+    if "gsm8k" in stock["scores"]:
+        cases.append((stock["receipts"]["gsm8k"], "nonempty"))
+    for target, key in cases:
+        original = target[key]
+        target[key] = 0
+        with pytest.raises(ValueError, match="Stock"):
+            freeze.freeze({"claims": 0, "locks": 0, "outputs": 0})
+        for phase in ("open", "reserved"):
+            with pytest.raises(ValueError, match="Stock"):
+                frozen.validate(dev["arms"], phase)
+            calls.clear()
+            with pytest.raises(ValueError, match="Stock"):
+                worker.evaluate(tmp_path, spec, phase, tmp_path)
+            assert calls == ["stock"]
+        target[key] = original

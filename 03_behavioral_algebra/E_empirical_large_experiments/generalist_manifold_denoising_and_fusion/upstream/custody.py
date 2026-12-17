@@ -16,9 +16,11 @@ from score_frozen import (
     ROOT,
     canonical,
     commit,
+    packages,
     read,
     replay,
     require,
+    runtime_hashes,
     sha,
     verify,
 )
@@ -64,14 +66,6 @@ def reload_checkpoints(m: Row) -> Path:
     models = STATE / "development" / str(m["model_call"]) / "models"
     require(inventory(models) == m["checkpoints"], "Mounted checkpoint inventory")
     return models
-
-
-def runtime_hashes(shared: Path, sources: dict[str, Path]) -> dict[str, str]:
-    return {
-        name + "/" + str(path.relative_to(directory)): sha(path)
-        for name, directory in {"upstream": shared, **sources}.items()
-        for path in sorted(directory.rglob("*.py"))
-    }
 
 
 def score(binding: str, approval: str) -> str:
@@ -209,18 +203,6 @@ def launch(action: str, binding: str, approval: str) -> Any:
     )
     print("Detached handle", handle, flush=True)
     return run_detached(app, fn, handle, action, binding, approval)
-
-
-def packages(repo: Path) -> dict[str, Path]:
-    decoding = repo / "04_weight_decoding/weight-decoding/src"
-    return {
-        "weight_decoding": decoding / "weight_decoding",
-        "weight_editing": decoding / "weight_editing",
-        "behavioral_algebra": repo
-        / "03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra",
-        "behavioral_fingerprinting": repo
-        / "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting",
-    }
 
 
 def main() -> None:

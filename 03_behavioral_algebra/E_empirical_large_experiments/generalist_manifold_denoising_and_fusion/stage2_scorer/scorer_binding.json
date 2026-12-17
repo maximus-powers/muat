@@ -1,6 +1,6 @@
 {
   "key": "generalist_manifold_denoising_and_fusion:upstream_v1:stage2",
-  "manifest": "ce3221f696a65f115d41a3f3ade48635ead663071b38e98327e122271e2a05ac",
+  "manifest": "d79b2a888709ef6957dff079a73d16201734b5b3a2b889438fcb3a0a776500ea",
   "max_containers": 1,
   "retries": 0,
   "single_use_containers": true

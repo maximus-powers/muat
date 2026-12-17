@@ -1,6 +1,6 @@
 {
   "key": "clean_slate_dense_transformer_synthesis:upstream_v1:stage2",
-  "manifest": "1f8678dd0e5953e3b527a38b98448effc04f4b30aa241987e96b291a9e0e5cbb",
+  "manifest": "0bab83e52b9933489f4e9c5abf6b9af59487f06da5455754bb27d8b167335294",
   "max_containers": 1,
   "retries": 0,
   "single_use_containers": true

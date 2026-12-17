@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from collections.abc import Callable
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -12,11 +14,18 @@ HUMANEVAL = "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f"
 
 
 def generate(path: Path, folder: Path, instruct: bool) -> None:
-    from evalplus.data.humaneval import _ready_human_eval_plus_path, get_human_eval_plus
-    from evalplus.provider.utility import make_raw_chat_prompt
-    from evalplus.sanitize import sanitize
+    _ready_human_eval_plus_path = import_module(
+        "evalplus.data.humaneval"
+    )._ready_human_eval_plus_path
+    get_human_eval_plus = import_module("evalplus.data.humaneval").get_human_eval_plus
+    make_raw_chat_prompt = import_module(
+        "evalplus.provider.utility"
+    ).make_raw_chat_prompt
+    sanitize = import_module("evalplus.sanitize").sanitize
     from transformers import AutoTokenizer
-    from vllm import LLM, SamplingParams
+
+    LLM = import_module("vllm").LLM
+    SamplingParams = import_module("vllm").SamplingParams
 
     folder.mkdir(exist_ok=False)
     tasks = get_human_eval_plus()
@@ -24,7 +33,8 @@ def generate(path: Path, folder: Path, instruct: bool) -> None:
     if len(tasks) != 164 or hashlib.sha256(data).hexdigest() != HUMANEVAL:
         raise ValueError("HumanEval+ release mismatch")
     (folder / "tasks.jsonl").write_bytes(data)
-    tk = AutoTokenizer.from_pretrained(path, trust_remote_code=False)
+    tokenizer: Callable[..., Any] = AutoTokenizer.from_pretrained
+    tk = tokenizer(path, trust_remote_code=False)
     prompts = [r["prompt"].strip() + "\n" for r in tasks.values()]
     if instruct:
         if not tk.chat_template:

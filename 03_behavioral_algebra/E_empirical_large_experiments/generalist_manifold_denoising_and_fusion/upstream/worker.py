@@ -9,7 +9,9 @@ import math
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import asdict, replace
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -21,13 +23,14 @@ from behavioral_algebra.pareto import (
 )
 from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
 from huggingface_hub import dataset_info, hf_hub_download
+from score_frozen import check_stock
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from weight_decoding.realistic_harness_contract import (
-    assert_published_stock_sanity_floor,
     lm_eval,
 )
 
 Row = dict[str, Any]
+load_model: Callable[..., Any] = AutoModelForCausalLM.from_pretrained
 
 
 def sha(p: Path) -> str:
@@ -45,7 +48,7 @@ def inventory(path: Path) -> dict[str, str]:
 
 
 def dialogue(spec: Row, phase: str) -> list[Any]:
-    import pyarrow.parquet as pq
+    pq = import_module("pyarrow.parquet")
 
     ids = spec["splits"][phase]["ids"].get("dialogue", [])
     if not ids:
@@ -62,7 +65,7 @@ def dialogue(spec: Row, phase: str) -> list[Any]:
 
 def load(path: Path) -> Any:
     return (
-        AutoModelForCausalLM.from_pretrained(
+        load_model(
             path,
             dtype=torch.bfloat16,
             trust_remote_code=False,
@@ -84,10 +87,9 @@ def export(root: Path, source: Path, dest: Path, spec: Row) -> Row:
     rev = spec["revision"]
     if len(rev) != 40 or len(bytes.fromhex(rev)) != 20:
         raise ValueError("Revision")
-    tk = AutoTokenizer.from_pretrained(
-        spec["model"], revision=rev, trust_remote_code=False
-    )
-    model = AutoModelForCausalLM.from_pretrained(
+    tokenizer: Callable[..., Any] = AutoTokenizer.from_pretrained
+    tk = tokenizer(spec["model"], revision=rev, trust_remote_code=False)
+    model = load_model(
         spec["model"],
         revision=rev,
         trust_remote_code=False,
@@ -195,6 +197,12 @@ def benchmark(path: Path, spec: Row, phase: str, out: Path) -> Row:
         metric = "acc_norm,none" if chat else "exact_match,strict-match"
         metrics[task] = record["results"][task][metric]
         receipts[task] = {"process": asdict(receipt), "raw": inventory(folder / "raw")}
+        if task == "gsm8k" and path.name == "stock":
+            receipts[task]["nonempty"] = sum(
+                bool(x["resps"][0][0].strip())
+                for x in entries
+                if x["filter"] == "strict-match"
+            )
     return {"scores": metrics, "receipts": receipts}
 
 
@@ -214,9 +222,8 @@ def evaluate(dest: Path, spec: Row, phase: str, out: Path) -> Row:
         row = benchmark(path, spec, phase, folder)
         print(name, row["scores"], flush=True)
         if rows:
-            tk = AutoTokenizer.from_pretrained(
-                path, trust_remote_code=False, local_files_only=True
-            )
+            tokenizer: Callable[..., Any] = AutoTokenizer.from_pretrained
+            tk = tokenizer(path, trust_remote_code=False, local_files_only=True)
             prompts = [
                 format_probe_for_tokenizer(tk, r[0]["content"]) for r in cal + rows
             ]
@@ -261,14 +268,8 @@ def evaluate(dest: Path, spec: Row, phase: str, out: Path) -> Row:
                     cal_ppl_ratio=row["cal"]["ppl"] / base["cal"]["ppl"],
                     heldout_ppl_ratio=row["panel"]["ppl"] / base["panel"]["ppl"],
                 )
-        if (
-            name == "stock"
-            and spec["model"].endswith("135M-Instruct")
-            and phase == "open"
-        ):
-            assert_published_stock_sanity_floor(
-                {"arc_mean": sum(row["scores"].values()) / 2}, {"arc_mean": 0.373}
-            )
+        if name == "stock":
+            check_stock(spec["model"], row)
         records[name] = row
         (folder / "receipt.json").write_text(json.dumps(row, allow_nan=False))
     return records

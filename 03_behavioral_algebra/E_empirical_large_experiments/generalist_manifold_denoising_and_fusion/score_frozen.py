@@ -42,10 +42,71 @@ def commit(row: Row) -> str:
     return hashlib.sha256(canonical(row)).hexdigest()
 
 
+def packages(repo: Path) -> dict[str, Path]:
+    decoding = repo / "04_weight_decoding/weight-decoding/src"
+    return {
+        "weight_decoding": decoding / "weight_decoding",
+        "weight_editing": decoding / "weight_editing",
+        "behavioral_algebra": repo
+        / "03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra",
+        "behavioral_fingerprinting": repo
+        / "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting",
+    }
+
+
+def runtime_hashes(shared: Path, sources: dict[str, Path]) -> dict[str, str]:
+    return {
+        name + "/" + str(path.relative_to(directory)): sha(path)
+        for name, directory in {"upstream": shared, **sources}.items()
+        for path in sorted(directory.rglob("*.py"))
+    }
+
+
+def verify_runtime(expected: dict[str, str]) -> None:
+    repo = ROOT.parents[2]
+    sources = packages(repo)
+    shared = (
+        repo
+        / "03_behavioral_algebra/E_empirical_large_experiments/generalist_manifold_denoising_and_fusion/upstream"
+    )
+    if repo == Path("/study"):
+        sources = {name: Path("/packages") / name for name in sources}
+        shared = Path("/common")
+    require(runtime_hashes(shared, sources) == expected, "Runtime drift")
+
+
+def check_stock(model: str, row: Row) -> None:
+    scores = row["scores"]
+    for value in scores.values():
+        require(type(value) in (int, float) and 0 <= value <= 1, "Invalid stock score")
+    if model == "HuggingFaceTB/SmolLM2-135M":
+        require(set(scores) == {"gsm8k"} and scores["gsm8k"] >= 1 / 256, "Stock sanity")
+        # lm-eval saves decoded text, without token IDs or finish reasons.
+        count = row["receipts"]["gsm8k"].get("nonempty")
+        require(
+            type(count) is int
+            and 128 <= count <= 256
+            and count >= scores["gsm8k"] * 256,
+            "Stock response collapse",
+        )
+        return
+    require(set(scores) == {"arc_easy", "arc_challenge"}, "Stock tasks")
+    if model == "HuggingFaceTB/SmolLM2-1.7B-Instruct":
+        require(
+            scores["arc_challenge"] >= 0.30 and scores["arc_easy"] >= 0.50,
+            "Stock sanity",
+        )
+    elif model == "HuggingFaceTB/SmolLM2-135M-Instruct":
+        require(math.fsum(scores.values()) / 2 >= 0.373, "Stock sanity")
+    else:
+        raise ValueError("Unknown stock model")
+
+
 def validate(arms: Row, phase: str) -> None:
     spec = read(ROOT / "splits.json")
     tasks = spec["splits"][phase]["ids"]
     require("stock" in arms and len(arms) > 1, "Missing comparison")
+    check_stock(spec["model"], arms["stock"])
     destinations: set[str] = set()
     for arm, row in arms.items():
         require(
@@ -132,6 +193,7 @@ def verify() -> Row:
         "Binding",
     )
     m = read(MANIFEST)
+    verify_runtime(m["runtime"])
     require(
         m["key"] == KEY and m["preflight"] == {"claims": 0, "locks": 0, "outputs": 0},
         "Custody",
@@ -184,8 +246,7 @@ def verify() -> Row:
     )
     if spec["model"].endswith("135M-Instruct"):
         require(
-            dev["export"]["trajectories"] >= 256
-            and math.fsum(dev["arms"]["stock"]["scores"].values()) / 2 >= 0.373,
+            dev["export"]["trajectories"] >= 256,
             "Stock sanity",
         )
     validate(dev["arms"], "open")

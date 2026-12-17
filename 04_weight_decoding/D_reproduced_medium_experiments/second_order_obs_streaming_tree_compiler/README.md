@@ -33,3 +33,7 @@ The [compute record](results/compute.json) includes unsuccessful runs. Run `pyth
 Run `python -S score_frozen.py` and `sha256sum -c SHA256SUMS` here for offline verification. The open measurements use the hashes of reloaded model exports. Earlier validation artifacts and [the previous protocol](https://github.com/maximus-powers/muat/tree/17a6179465d3b91e15715950adb2d8c3308815c8/04_weight_decoding/D_reproduced_medium_experiments/second_order_obs_streaming_tree_compiler) document the history of the fits. They contribute no scores to this comparison.
 
 Stage 2 is sealed. The immutable claim key is `second_order_obs_streaming_tree_compiler:upstream_v1:stage2`. Only a separately approved score invocation can reserve it. The worker commits and reloads the lock, then verifies the checkpoint inventory before processing the reserved panel. The read-only export requires the stored commitment. After an authorized export, run `python -S score_frozen.py --claim-commitment "$COMMITMENT"` with the digest returned by the scoring call.
+
+## Stock checks
+
+For SmolLM2-135M-Instruct, require a stock mean of at least 37.3% across the two normalized ARC accuracies. Apply these checks to both panels before evaluating edited checkpoints and during offline verification.

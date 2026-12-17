@@ -1,6 +1,6 @@
 {
   "key": "second_order_obs_streaming_tree_compiler:upstream_v1:stage2",
-  "manifest": "e604641c50d01d126703cb2444e58684263489ad3301a081ed9be454e9fdc606",
+  "manifest": "705d1e3cd48bcd0042d7209c1eac27e94f96b0672bbc896ba1fe8cb1313a62b4",
   "max_containers": 1,
   "retries": 0,
   "single_use_containers": true

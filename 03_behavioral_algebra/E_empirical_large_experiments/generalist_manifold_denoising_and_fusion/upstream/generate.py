@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import sys
+from importlib import import_module
 from pathlib import Path
 
-from vllm import LLM, SamplingParams
+LLM = import_module("vllm").LLM
+SamplingParams = import_module("vllm").SamplingParams
 
 
 def main(checkpoint: str, request: Path) -> None:

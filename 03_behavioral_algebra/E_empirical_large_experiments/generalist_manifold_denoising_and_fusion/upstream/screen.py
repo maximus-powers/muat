@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import asdict
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +77,8 @@ def screen(cache: Path, roots: list[Path], counts: dict[str, int]) -> None:
             ("135M-Instruct", SMALL),
         ][index]
         model = "HuggingFaceTB/SmolLM2-" + model
-        tk = AutoTokenizer.from_pretrained(model, revision=rev, trust_remote_code=False)
+        tokenizer: Callable[..., Any] = AutoTokenizer.from_pretrained
+        tk = tokenizer(model, revision=rev, trust_remote_code=False)
         plan = (
             {"gsm8k": 256}
             if index < 2
@@ -158,8 +161,8 @@ def screen(cache: Path, roots: list[Path], counts: dict[str, int]) -> None:
 
 def cache_questions(cache: Path) -> None:
     """Fetch the blinded columns from immutable dataset revisions."""
-    import pyarrow.parquet as pq
-    from datasets import load_dataset
+    pq = import_module("pyarrow.parquet")
+    load_dataset = import_module("datasets").load_dataset
     from huggingface_hub import hf_hub_download
 
     cache.mkdir(parents=True, exist_ok=True)

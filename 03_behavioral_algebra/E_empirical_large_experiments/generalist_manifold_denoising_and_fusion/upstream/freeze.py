@@ -7,10 +7,18 @@ from pathlib import Path
 from typing import Any
 
 from behavioral_algebra.pareto import NaturalStopMetrics, natural_stop_dual_veto
-from custody import packages, runtime_hashes
-from score_frozen import BINDING, KEY, MANIFEST, ROOT, read, require, sha, verify
-from weight_decoding.realistic_harness_contract import (
-    assert_published_stock_sanity_floor,
+from score_frozen import (
+    BINDING,
+    KEY,
+    MANIFEST,
+    ROOT,
+    check_stock,
+    packages,
+    read,
+    require,
+    runtime_hashes,
+    sha,
+    verify,
 )
 
 
@@ -78,10 +86,7 @@ def freeze(counts: dict[str, int]) -> None:
     if "linear" not in dev["arms"]:
         verify_transfer(dev, spec)
     base = dev["arms"]["stock"]
-    if spec["model"].endswith("135M-Instruct"):
-        assert_published_stock_sanity_floor(
-            {"arc_mean": sum(base["scores"].values()) / 2}, {"arc_mean": 0.373}
-        )
+    check_stock(spec["model"], base)
     for arm, row in dev["arms"].items():
         if arm == "stock" or "cal" not in row:
             continue
