@@ -14,6 +14,31 @@ from score_frozen import config, emit, read
 Row = dict[str, Any]
 
 
+def measured_donors(records: list[Row], headers: list[Row]) -> list[Row]:
+    """Keep failed attempts for coverage, never as inputs to Min-K."""
+    donors = []
+    for row in records:
+        if ("fingerprint" in row) != ("canaries" in row):
+            raise ValueError(
+                "incomplete donor: fingerprint and canaries required together"
+            )
+        if "fingerprint" in row:
+            donors.append(row)
+    if not donors:
+        failures = records or headers
+        fields = ("reason", "gate", "error", "status")
+        reasons = {
+            next((str(r[k]) for k in fields if r.get(k)), "unknown") for r in failures
+        }
+        cause = (
+            "infrastructure"
+            if any(map(infrastructure, failures))
+            else "no eligible measurements"
+        )
+        raise ValueError(f"no measured donors ({cause}): {', '.join(sorted(reasons))}")
+    return donors
+
+
 def dispositions(headers: list[Row], records: list[Row]) -> list[Row]:
     by_name = {r["repo"]: r for r in records}
     if len(by_name) != len(records) or set(by_name) != {
@@ -85,7 +110,7 @@ def develop(root: Path, folder: Path) -> None:
     if "atlas-templates" in jobs:
         records = reconcile(records, jobs["atlas-templates"])
     records.extend(read(folder / f"giant{n}.json") for n in (32, 72))
-    measured = [r for r in records if "fingerprint" in r]
+    measured = measured_donors(records, headers)
     blocked = set(read(root / "results/screening.json")["excluded"])
     controls = screen(measured)
     rows = dispositions(headers, records)

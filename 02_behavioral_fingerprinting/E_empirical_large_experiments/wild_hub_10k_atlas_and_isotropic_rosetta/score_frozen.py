@@ -10,7 +10,16 @@ from typing import Any
 
 from analyze import analyze, check_panel, paired_charts, verify_assignment
 from barrier import input_id, validate_claim
-from custody import EXPORT_FILES, canonical, digest, emit, make_receipt, read
+from custody import (
+    EXPORT_FILES,
+    VERSION,
+    canonical,
+    claim_key,
+    digest,
+    emit,
+    make_receipt,
+    read,
+)
 
 
 def ingestion_path(root: Path) -> None:
@@ -74,10 +83,7 @@ def verify(root: Path) -> str:
     bound = root / "scorer_binding.json"
     frozen = root / "dev_freeze_manifest.json"
     binding = read(bound)
-    if (
-        binding["key"] != root.name + ":template_aware_v1:stage2"
-        or binding["retries"] != 0
-    ):
+    if binding["key"] != claim_key(root) or binding["retries"] != 0:
         raise ValueError("claim key")
     if digest(frozen) != binding["development_sha256"]:
         raise ValueError("development commitment")
@@ -95,6 +101,7 @@ def verify(root: Path) -> str:
         any(dry[k] != 0 for k in ("claims", "locks", "outputs"))
         or dry["modal"] != "1.7.0"
         or dry["key"] != binding["key"]
+        or dry["state"] != f"/vol/refinement_state/{root.name}/{VERSION}"
     ):
         raise ValueError("seal")
     panel = read(
@@ -166,6 +173,16 @@ def validate_charts(charts: Row | None, cfg: Row) -> Row:
     return {"paired": paired_charts(charts)}
 
 
+def check_reserved(root: Path, rows: list[Row]) -> None:
+    from eligibility import verify_matrix
+
+    check_decisions(
+        rows, read(root / "results/development.json")["controls"]["threshold"]
+    )
+    matrix = {r["repo"]: r["eligibility"] for r in rows if r["status"] == "measured"}
+    verify_matrix(rows, matrix, read(root / "results/screening.json"))
+
+
 def replay(
     root: Path, directory: Path, bound: str, commitment: str | None = None
 ) -> Row:
@@ -179,10 +196,7 @@ def replay(
         read(root / "manifest.json"), payload["rows"], config(root), reserved=True
     )
     if "heldout" in config(root):
-        check_decisions(
-            payload["rows"],
-            read(root / "results/development.json")["controls"]["threshold"],
-        )
+        check_reserved(root, payload["rows"])
     summary.update(validate_charts(payload["charts"], config(root)))
     if summary != read(directory / "heldout_summary.json"):
         raise ValueError("reserved replay")
@@ -203,10 +217,7 @@ def export(
         read(root / "manifest.json"), payload["rows"], config(root), reserved=True
     )
     if "heldout" in config(root):
-        check_decisions(
-            payload["rows"],
-            read(root / "results/development.json")["controls"]["threshold"],
-        )
+        check_reserved(root, payload["rows"])
     summary.update(validate_charts(payload["charts"], config(root)))
     if validate_claim(read(lock), claim["binding"]) != claim:
         raise ValueError("persisted lock")

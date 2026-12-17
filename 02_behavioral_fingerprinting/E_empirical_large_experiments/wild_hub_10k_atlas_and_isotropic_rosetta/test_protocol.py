@@ -272,11 +272,11 @@ def test_interrupted_shard_resumes_and_verifies(
 
 
 def portable(study: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    if "--commitment" not in args and (study / "heldout/heldout_receipt.json").exists():
+    if "--replay" in args and "--commitment" not in args:
         args = (
             *args,
             "--commitment",
-            read(study / "heldout/heldout_receipt.json")["claim_commitment_sha256"],
+            (study / "heldout_commitment.sha256").read_text().strip(),
         )
     return subprocess.run(
         [sys.executable, "-S", "score_frozen.py", *args],
@@ -301,6 +301,10 @@ def mounted_study(tmp_path_factory: pytest.TempPathFactory) -> Path:
     assert dry.returncode == 0, dry.stderr
     assert dry.stdout.strip() == "Development freeze verified. Stage 2 remains sealed."
     synthetic_export(study, study / "heldout")
+    receipt = read(study / "heldout/heldout_receipt.json")
+    (study / "heldout_commitment.sha256").write_text(
+        receipt["claim_commitment_sha256"] + "\n"
+    )
     result = portable(study)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "Held-out replay verified."

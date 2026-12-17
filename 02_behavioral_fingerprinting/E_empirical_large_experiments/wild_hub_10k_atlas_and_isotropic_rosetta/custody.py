@@ -10,6 +10,11 @@ from typing import Any
 from barrier import validate_claim
 
 Row = dict[str, Any]
+VERSION = "template_aware_v2"
+
+
+def claim_key(root: Path) -> str:
+    return f"{root.name}:{VERSION}:stage2"
 
 
 def read(path: Path) -> Any:

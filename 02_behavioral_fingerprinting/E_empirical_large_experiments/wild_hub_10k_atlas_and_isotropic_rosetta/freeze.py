@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from custody import claim_key
 from score_frozen import digest, emit, verify
 
 
@@ -94,11 +95,28 @@ def freeze(root: Path) -> None:
         {
             "development_sha256": digest(dev),
             "files": hashes([*dependencies(root), *sorted(root.glob("*.py"))]),
-            "key": root.name + ":template_aware_v1:stage2",
+            "key": claim_key(root),
             "retries": 0,
         },
     )
-    print(verify(root))
+    bound = verify(root)
+    paths = [
+        *root.glob("*.py"),
+        *root.glob("*.json"),
+        *root.glob("tests/*.py"),
+        *(root / "results").glob("*.json"),
+        root / "README.md",
+        root / "mypy.ini",
+        root / "ruff.toml",
+    ]
+    (root / "SHA256SUMS.txt").write_text(
+        "".join(
+            f"{digest(p)}  {p.relative_to(root)}\n"
+            for p in sorted(paths)
+            if not p.name.startswith("heldout_")
+        )
+    )
+    print(bound)
 
 
 if __name__ == "__main__":
