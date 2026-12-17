@@ -1,5 +1,6 @@
 """Teacher-force open canaries on CPU, without generating answers."""
 
+import math
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -74,7 +75,10 @@ def validate_prompts() -> None:
 def certificate(rows: dict[str, Any], claims: int) -> dict[str, Any]:
     if claims != 0:
         raise ValueError("Spent evaluation")
-    matrix = per_benchmark_mink_eligibility_matrix(rows)
+    # The package uses <=. This study requires a gap strictly below 2.
+    matrix = per_benchmark_mink_eligibility_matrix(
+        rows, gap_threshold=math.nextafter(2.0, 0.0)
+    )
     report = {
         "pairs": rows,
         "matrix": {

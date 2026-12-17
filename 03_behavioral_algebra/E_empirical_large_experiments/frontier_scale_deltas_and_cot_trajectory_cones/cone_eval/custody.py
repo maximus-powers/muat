@@ -7,7 +7,6 @@ import json
 import re
 from pathlib import Path
 from typing import Any
-from uuid import UUID
 
 Row = dict[str, Any]
 HERE = Path(__file__).resolve().parents[1]
@@ -233,14 +232,27 @@ def validate(study: Path, results: Row) -> None:
             )
 
 
-def screening_passed(study: Path) -> bool:
-    from .evidence import mink_passed, semantic_passed
+def screening(study: Path) -> tuple[bool, dict[str, dict[str, str]]]:
+    from .evidence import mink_decisions, semantic_passed
 
     semantic = semantic_passed(
         read(study / "results/semantic.json"), digest(study / "splits.json")
     )
-    mink = mink_passed(read(study / "results/mink.json"), digest(study / "models.json"))
-    return semantic and mink
+    decisions = mink_decisions(
+        read(study / "results/mink.json"), digest(study / "models.json")
+    )
+    tasks = set(read(study / "splits.json")["reserved"]["indices"])
+    require(
+        set(decisions) == set(layout(study))
+        and all(set(row) == tasks for row in decisions.values()),
+        "Incomplete decision matrix",
+    )
+    has_contrast = any(
+        "eligible" in row.values()
+        for label, row in decisions.items()
+        if label.endswith("/cone")
+    )
+    return semantic and has_contrast, decisions
 
 
 def manifest(study: Path) -> Row:
@@ -254,6 +266,7 @@ def manifest(study: Path) -> Row:
         for label in layout(study)
     }
     validate(study, rows)
+    eligible, decisions = screening(study)
     for i in range(2, 14):
         record = read(study / "results" / f"capture_{i}.json")
         require(
@@ -276,7 +289,8 @@ def manifest(study: Path) -> Row:
             f"{i}.pt": read(study / "results" / f"capture_{i}.json")["sha256"]
             for i in range(2, 14)
         },
-        "stage2_eligible": screening_passed(study),
+        "stage2_eligible": eligible,
+        "decisions": decisions,
         "files": {label: r["files"] for label, r in rows.items()},
         "evidence": evidence,
         "sources": sources(study),
@@ -312,9 +326,13 @@ def verify_claim(study: Path, claim: Row, binding: str) -> None:
         )
     auth = claim["authorization"]
     require(
-        auth.startswith("human:")
-        and str(UUID(auth[6:])) == auth[6:]
-        and UUID(auth[6:]).int != 0,
+        isinstance(auth, str)
+        and re.fullmatch(
+            r"human:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+            auth,
+        )
+        is not None
+        and hashlib.sha256(auth.encode()).hexdigest() != binding,
         "Invalid authorization",
     )
 
@@ -383,3 +401,10 @@ def replay(study: Path, authority: str | None) -> None:
         "Missing or incorrect independent registry commitment",
     )
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
+    require(export["decisions"] == frozen["decisions"], "Changed eligibility")
+    for label, row in frozen["decisions"].items():
+        require(
+            set(export["scores"][label])
+            == {t for t, status in row.items() if status == "eligible"},
+            "Unexpected reserved coverage",
+        )

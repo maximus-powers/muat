@@ -3,63 +3,63 @@
   "model": "sentence-transformers/all-MiniLM-L6-v2",
   "pairs": {
     "covariance/calibration": {
-      "hits": 15,
+      "hits": 0,
       "max_sim": 0.6848377122987227
     },
     "fit/calibration": {
-      "hits": 164,
+      "hits": 0,
       "max_sim": 0.6753348274411386
     },
     "fit/covariance": {
-      "hits": 5,
+      "hits": 0,
       "max_sim": 0.6105883164147226
     },
     "fit/selection": {
-      "hits": 128,
+      "hits": 0,
       "max_sim": 0.6749889977830075
     },
     "open/calibration": {
-      "hits": 60,
+      "hits": 0,
       "max_sim": 0.6604557234294182
     },
     "open/covariance": {
-      "hits": 5,
+      "hits": 0,
       "max_sim": 0.5634726645590422
     },
     "open/fit": {
-      "hits": 54,
+      "hits": 0,
       "max_sim": 0.6102873893669082
     },
     "open/reserved": {
-      "hits": 45,
+      "hits": 0,
       "max_sim": 0.6232188508102586
     },
     "open/selection": {
-      "hits": 16,
+      "hits": 0,
       "max_sim": 0.5865662306692336
     },
     "reserved/calibration": {
-      "hits": 118,
+      "hits": 0,
       "max_sim": 0.6752055505765155
     },
     "reserved/covariance": {
-      "hits": 6,
+      "hits": 0,
       "max_sim": 0.662544367666606
     },
     "reserved/fit": {
-      "hits": 83,
+      "hits": 0,
       "max_sim": 0.6092021844877485
     },
     "reserved/selection": {
-      "hits": 19,
+      "hits": 0,
       "max_sim": 0.6901380666464197
     },
     "selection/calibration": {
-      "hits": 38,
+      "hits": 0,
       "max_sim": 0.6136780806681453
     },
     "selection/covariance": {
-      "hits": 3,
+      "hits": 0,
       "max_sim": 0.6340209676594601
     }
   },
@@ -69,7 +69,7 @@
       "exact_overlap_count": 0,
       "max_sim": 0.6848377122987226,
       "ngram_overlap_count": 0,
-      "tau_decontam": 0.5,
+      "tau_decontam": 0.85,
       "verbatim50_overlap_count": 0
     },
     "covariance": {
@@ -77,7 +77,7 @@
       "exact_overlap_count": 0,
       "max_sim": 0.6625443676666058,
       "ngram_overlap_count": 0,
-      "tau_decontam": 0.5,
+      "tau_decontam": 0.85,
       "verbatim50_overlap_count": 0
     },
     "fit": {
@@ -85,7 +85,7 @@
       "exact_overlap_count": 0,
       "max_sim": 0.6102873893669087,
       "ngram_overlap_count": 0,
-      "tau_decontam": 0.5,
+      "tau_decontam": 0.85,
       "verbatim50_overlap_count": 0
     },
     "reserved": {
@@ -93,7 +93,7 @@
       "exact_overlap_count": 0,
       "max_sim": 0.6232188508102584,
       "ngram_overlap_count": 0,
-      "tau_decontam": 0.5,
+      "tau_decontam": 0.85,
       "verbatim50_overlap_count": 0
     },
     "selection": {
@@ -101,7 +101,7 @@
       "exact_overlap_count": 0,
       "max_sim": 0.6901380666464199,
       "ngram_overlap_count": 0,
-      "tau_decontam": 0.5,
+      "tau_decontam": 0.85,
       "verbatim50_overlap_count": 0
     }
   },

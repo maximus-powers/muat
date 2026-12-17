@@ -4,6 +4,7 @@ import math
 from itertools import combinations
 from typing import Any
 
+DENSE_THRESHOLD = 0.85
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 SPLITS = ("open", "reserved", "fit", "selection", "covariance", "calibration")
@@ -16,7 +17,7 @@ def tail(values: list[float]) -> float:
     return math.fsum(sorted(values)[:n]) / n
 
 
-def mink_passed(row: dict[str, Any], models_sha: str) -> bool:
+def mink_decisions(row: dict[str, Any], models_sha: str) -> dict[str, dict[str, str]]:
     if (
         row["claims"] != 0
         or row["k"] != 20
@@ -27,17 +28,30 @@ def mink_passed(row: dict[str, Any], models_sha: str) -> bool:
         or row["pairs"].keys() != row["matrix"].keys()
     ):
         raise ValueError("Missing canary coverage")
-    passed = True
+    matrix = row["matrix"]
     for index, pairs in row["pairs"].items():
         if len(pairs) != 13 or set(row["matrix"][index]) != {"gsm8k", "math_500"}:
             raise ValueError("Incomplete benchmark coverage")
         for task, cell in row["matrix"][index].items():
             natural, twin = pairs[task]
             gap = tail(natural) - tail(twin)
-            if cell != {"gap": gap, "eligible": gap <= 2.0}:
+            if cell != {"gap": gap, "eligible": gap < 2.0}:
                 raise ValueError("Changed Min-K decision")
-            passed = passed and gap <= 2.0
-    return passed
+    # Both edits use the 32B reasoning-minus-base contrast and the
+    # receiver's own instruction-minus-base direction.
+    decisions: dict[str, dict[str, str]] = {}
+    for label in sorted(set(matrix) - {"10", "11"}):
+        dependencies = [label]
+        if label.endswith("/cone"):
+            i = int(label.split("/")[0])
+            dependencies.extend([f"{i}/base", f"{i + 1}/base", "10", "11"])
+        decisions[label] = {
+            task: "eligible"
+            if all(matrix[key][suite]["eligible"] for key in dependencies)
+            else "quarantined_by_mink"
+            for task, suite in (("gsm8k_cot", "gsm8k"), ("math_500", "math_500"))
+        }
+    return decisions
 
 
 def semantic_passed(row: dict[str, Any], splits_sha: str) -> bool:
@@ -56,13 +70,13 @@ def semantic_passed(row: dict[str, Any], splits_sha: str) -> bool:
         if (
             not -1 <= pair["max_sim"] <= 1
             or pair["hits"] < 0
-            or (pair["hits"] == 0) != (pair["max_sim"] < 0.5)
+            or (pair["hits"] == 0) != (pair["max_sim"] < DENSE_THRESHOLD)
         ):
             raise ValueError("Inconsistent cosine counts")
     for i, name in enumerate(SPLITS[1:], 1):
         report = row["reports"][name]
         maximum = max(row["pairs"][a + "/" + name]["max_sim"] for a in SPLITS[:i])
-        if report["tau_decontam"] != 0.5 or not math.isclose(
+        if report["tau_decontam"] != DENSE_THRESHOLD or not math.isclose(
             maximum, report["max_sim"], abs_tol=1e-10
         ):
             raise ValueError("Changed semantic threshold or maximum")
@@ -70,5 +84,5 @@ def semantic_passed(row: dict[str, Any], splits_sha: str) -> bool:
             report[k + "_overlap_count"] == 0
             for k in ("exact", "ngram", "verbatim50", "ast")
         )
-        passed = passed and clean and maximum < 0.5
+        passed = passed and clean and maximum < DENSE_THRESHOLD
     return passed

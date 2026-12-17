@@ -53,6 +53,23 @@ def verify_checkpoints(study: Path, m: Row) -> None:
         require(inventory(path) == m["files"][label], "Changed checkpoint " + label)
 
 
+def eligible_scores(
+    study: Path, root: Path, out: Path, indices: dict[str, list[int]], decisions: Row
+) -> Row:
+    results = {}
+    for label, chat in sorted(
+        layout(study).items(), key=lambda item: item[0].endswith("/cone")
+    ):
+        results[label] = {
+            task: evaluate(
+                root / "exports" / label, task, {task: indices[task]}, chat, out / label
+            )
+            for task in indices
+            if decisions[label][task] == "eligible"
+        }
+    return results
+
+
 def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> Row:
     m = verify(study)
     require(digest(study / "scorer_binding.json") == binding, "Wrong mounted code")
@@ -73,13 +90,8 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     out = root / "heldout"
     out.mkdir(exist_ok=False)
     indices = read(study / "splits.json")["reserved"]["indices"]
-    results = {}
-    for label, chat in layout(study).items():
-        results[label] = {
-            task: evaluate(root / "exports" / label, task, indices, chat, out / label)
-            for task in indices
-        }
-    result = {"claim": claim, "scores": results}
+    results = eligible_scores(study, root, out, indices, m["decisions"])
+    result = {"claim": claim, "scores": results, "decisions": m["decisions"]}
     (out / "heldout.json").write_bytes(encode(result))
     vol.commit()
     vol.reload()
@@ -170,6 +182,9 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
         from .screen import screen
 
         return screen(study, sealed["claims"])
+    if action == "freeze":
+        verify_checkpoints(study, manifest(study))
+        return sealed
     if action == "preflight":
         if (study / "scorer_binding.json").exists():
             verify_checkpoints(study, verify(study))
@@ -248,7 +263,7 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
             "/muat/" + directory,
             ignore=["**/__pycache__/**", "**/.*", "**/.*/**"],
         )
-    preflight = action in {"preflight", "screen"}
+    preflight = action in {"preflight", "screen", "freeze"}
     fn = app.function(
         image=image,
         gpu=None if preflight else "L4",
@@ -273,7 +288,7 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
 
 def freeze(study: Path) -> None:
     m = manifest(study)
-    require(dispatch(study, "preflight") == SEALED, "Not sealed")
+    require(dispatch(study, "freeze") == SEALED, "Not sealed")
     write_freeze(study, m)
 
 

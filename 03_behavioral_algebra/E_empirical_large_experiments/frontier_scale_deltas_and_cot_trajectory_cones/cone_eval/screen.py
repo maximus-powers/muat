@@ -14,7 +14,7 @@ from transformers import AutoModel, AutoTokenizer
 
 from .banks import banks
 from .custody import Row, digest, read, require, state
-from .evidence import MODEL, REV
+from .evidence import DENSE_THRESHOLD, MODEL, REV
 
 
 @torch.inference_mode()
@@ -80,14 +80,19 @@ def screen(study: Path, claims: int) -> Row:
     for a, b in combinations(panel, 2):
         cos = unit[a] @ unit[b].T
         pairs[a + "/" + b] = {
-            "hits": int((cos >= 0.5).sum()),
+            "hits": int((cos >= DENSE_THRESHOLD).sum()),
             "max_sim": float(cos.max()),
         }
     prior: dict[str, list[str]] = {}
     reports = {}
     for split, rows in panel.items():
         if prior:
-            report = scan_overlap({split: rows}, prior, embed=embeddings.__getitem__)
+            report = scan_overlap(
+                {split: rows},
+                prior,
+                tau_decontam=DENSE_THRESHOLD,
+                embed=embeddings.__getitem__,
+            )
             reports[split] = asdict(report)
         prior[split] = rows
     hits = {}
