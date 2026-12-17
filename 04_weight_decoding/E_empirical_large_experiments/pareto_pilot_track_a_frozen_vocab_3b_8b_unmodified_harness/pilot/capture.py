@@ -111,16 +111,44 @@ def gaps(
 @torch.inference_mode()
 def calibration(model: Any, tok: Any) -> tuple[float, NaturalStopMetrics]:
     pairs = [trajectory(i) for i in range(384, 448)]
-    values = torch.tensor([v for seq in trace(model, tok, pairs) for v in seq])
+    prose = (
+        "The ferry left the quay before sunrise. A deckhand folded the last coil of rope and pulled a wool cap over her ears. From the upper deck the houses along the bay looked like small lamps behind a curtain of mist.",
+        "When the library reopened in October, the children found the old wooden map on a lower shelf. Their teacher had marked the route of the vanished railway with blue thread. Every station still had a tiny brass pin.",
+        "For most of the winter the garden lay under a thick blanket of leaves. By the time the first crocuses appeared, the soil beneath the apple tree had turned dark and loose. A thrush was already digging there.",
+        "A potter can hear a crack before it becomes visible. She holds the bowl by the rim and taps it gently with a knuckle. A clear note lingers in the room while a damaged bowl makes a short dull sound.",
+    )
+    traces = []
+    for passage in prose:
+        tokens = torch.tensor(
+            [tok.encode(passage, add_special_tokens=False)], device=model.device
+        )
+        lp, _ = likelihood(
+            model, tokens, torch.ones_like(tokens[:, 1:], dtype=torch.bool)
+        )
+        traces.append(lp.cpu())
+    values = torch.cat(traces)
     rolls = []
-    for prompt, _ in pairs:
-        ids = tok(chat(tok, prompt), return_tensors="pt", add_special_tokens=False).to(
-            model.device
-        )
+    tok.padding_side = "left"
+    for offset in range(0, len(pairs), 8):
+        ids = tok(
+            [chat(tok, prompt) for prompt, _ in pairs[offset : offset + 8]],
+            padding=True,
+            return_tensors="pt",
+            add_special_tokens=False,
+        ).to(model.device)
         output = model.generate(
-            **ids, do_sample=False, max_new_tokens=2048, eos_token_id=tok.eos_token_id
+            **ids,
+            do_sample=False,
+            max_new_tokens=2048,
+            eos_token_id=tok.eos_token_id,
+            pad_token_id=tok.pad_token_id,
         )
-        rolls.append(output[0, ids.input_ids.size(1) :].tolist())
+        for row in output[:, ids.input_ids.size(1) :].tolist():
+            rolls.append(
+                row[: row.index(tok.eos_token_id) + 1]
+                if tok.eos_token_id in row
+                else row
+            )
     return float((-values.mean()).exp()), evaluate_natural_stop_rollouts(
         rolls, eos_token_id=tok.eos_token_id
     )
