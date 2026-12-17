@@ -1,0 +1,9 @@
+{
+  "damping": 0.001,
+  "eps_zero": 1e-12,
+  "num_sweeps": 4,
+  "max_block_vram_bytes": 2000000000,
+  "selection_rollouts": 4,
+  "ablate_sweeps": [1, 4],
+  "ablate_covariance_damping": [0.0001, 0.001, 0.01]
+}

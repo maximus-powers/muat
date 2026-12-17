@@ -1,0 +1,8 @@
+{
+  "fit_split": "bridge",
+  "remove_top_k": 1,
+  "eps": 0.000001,
+  "ablate_remove_top_k": [0, 1],
+  "parent_surrogates": ["BF16", "FP16", "FP8", "INT8"],
+  "quantized_leaves": ["NF4", "FP4", "AWQ-4bit"]
+}
