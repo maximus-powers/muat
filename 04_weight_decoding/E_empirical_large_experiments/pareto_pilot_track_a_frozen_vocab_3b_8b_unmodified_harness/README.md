@@ -1,66 +1,117 @@
 # Can compiled specialists improve an Instruct model without changing its vocabulary?
 
-**Development stopped at stock admission.** The [question screen](results/prompt_screen.json)
-covers 11 public suites. The [protocol](PROTOCOL.md) replaces GPQA
-Diamond because `Idavidrein/gpqa` requires click-through access and
-returned HTTP 403. Big-Bench Hard from Open LLM Leaderboard v2 is the
-eleventh suite. The unmodified `lm_eval` 0.4.13 group `leaderboard_bbh`
-includes 24 subtasks.
+Development is in progress. Confirmation remains sealed.
 
-The [development records](results/development_runs.json) contain stock
-calibration, donor screens and the available upstream results. The
-replacement panel covered 25,471 public prompts with no exact, word,
-token, 50-character or syntax overlaps. The maximum semantic cosine was
-0.474. The [first panel](results/original_prompt_screen.json) failed on
-seven task records.
+Each receiver has a stock control, seven upstream mergekit-yaml baselines
+(linear, slerp, task_arithmetic, ties, dare_ties, della and model_stock)
+and five MUAT variants (same_size_champion, champion, global_convex,
+compiled and r1_only). Both receiver sizes use the same
+[protocol](PROTOCOL.md) and [question split](pilot/split.json).
+AIME counts as one of 11 suites with two annual results.
 
-The fixed Min-K cutoff was two nats. R1-Distill-Qwen-32B exceeded it on
-IFEval (2.478). Qwen2.5-32B-Instruct exceeded it on MATH-500 (3.687)
-and Minerva-Math (2.342). Qwen2.5-72B-Instruct also exceeded it on
-Minerva-Math (3.212). None qualified. The frontier
-contrast cannot be evaluated and no development freeze was produced.
-Confirmation remains sealed.
+## Question overlap and sample sizes
 
-The 3B and 7B code donors exceeded the cutoff on IFEval (2.059 and
-3.198), as did the 7B reasoning donor (3.656). Every registered 3B
-and 7B merge requires one of those code donors. The merge comparisons
-therefore remain unavailable.
+The [worked-example screen](results/prompt_screen.json) covers 448
+examples and 25,471 public prompts. The maximum MiniLM cosine was
+0.474, below the 0.50 limit. The original generator
+[failed seven checks](results/original_prompt_screen.json).
+The [independent audit](results/split_audit.json) compared 336 open
+with 330 reserved items across suites, then all 666 with 584 historical
+questions from both pilots. Exact, eight-word, eight-token, 50-character
+and normalized syntax overlaps were zero in both comparisons. Maximum
+MiniLM cosines were 0.849811 and 0.772306 respectively, below 0.85.
+The audit strips fixed templates only from the comparison text.
+All 500 MATH-500 problems are excluded from the Minerva sampling pool.
 
-## Same-size donor control
+| Task | Open | Reserved |
+| --- | --- | --- |
+| BBH | 80 | 80 |
+| MuSR | 24 | 24 |
+| IFEval | 8 | 8 |
+| MMLU-Pro | 112 | 112 |
+| Minerva | 56 | 56 |
+| MATH-500 | 8 | 8 |
+| AIME 24 | 8 | 8 |
+| AIME 25 | 8 | 2 |
+| HumanEval+ | 8 | 8 |
+| MBPP+ | 8 | 8 |
+| LiveCodeBench | 8 | 8 |
+| BigCodeBench-Hard | 8 | 8 |
 
-Four sweeps on the 3B receiver using its eligible reasoning donor
-reduced prose perplexity from 32.81 to 32.76. All 64 generations ended
-naturally, but repeated four-grams increased from 19.95% to 20.31%.
-That increase failed the repetition guard.
+Of 30 AIME 2025 questions, eight went to development and one was the
+screening canary. Of the remaining 21, 17 shared token sequences and
+two more shared normalized expressions. One token match also shared a
+50-character span. No closing phrases were removed. The two remaining
+items give very limited precision in confirmation.
 
-The 7B control passed calibration. Prose perplexity rose from 30.15 to
-30.26, within the 1.005 ratio limit. Repeated four-grams fell from
-25.14% to 23.61% and all 64 generations ended naturally. No edited
-benchmark score was collected.
+BBH uses the largest clean paired subset under the fixed order and
+eight-item quota. A zero excludes the subtask on both sides. In particular
+this subset cannot be interpreted as the full leaderboard score.
 
-## Open stock observations
+| BBH subtask | Open | Reserved |
+| --- | --- | --- |
+| boolean_expressions | 8 | 8 |
+| causal_judgement | 0 | 0 |
+| date_understanding | 0 | 0 |
+| disambiguation_qa | 8 | 8 |
+| formal_fallacies | 0 | 0 |
+| geometric_shapes | 0 | 0 |
+| hyperbaton | 8 | 8 |
+| logical_deduction_five_objects | 0 | 0 |
+| logical_deduction_seven_objects | 0 | 0 |
+| logical_deduction_three_objects | 2 | 2 |
+| movie_recommendation | 8 | 8 |
+| navigate | 0 | 0 |
+| object_counting | 8 | 8 |
+| penguins_in_a_table | 6 | 6 |
+| reasoning_about_colored_objects | 0 | 0 |
+| ruin_names | 8 | 8 |
+| salient_translation_error_detection | 0 | 0 |
+| snarks | 8 | 8 |
+| sports_understanding | 8 | 8 |
+| temporal_sequences | 0 | 0 |
+| tracking_shuffled_objects_five_objects | 0 | 0 |
+| tracking_shuffled_objects_seven_objects | 0 | 0 |
+| tracking_shuffled_objects_three_objects | 0 | 0 |
+| web_of_lies | 8 | 8 |
 
-| Qwen2.5 Instruct | BBH correct | MuSR correct | Strict IFEval | Natural EOS | Repeated four-grams | Prose perplexity |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1.5B | 79/192 | 8/24 | 2/8 | 64/64 | 22.26% | 40.11 |
-| 3B | 90/192 | 7/24 | 6/8 | 64/64 | 19.95% | 32.81 |
-| 7B | 101/192 | 9/24 | 6/8 | 64/64 | 25.14% | 30.15 |
+## Donor eligibility
 
-LightEval scored the 1.5B stock model at 1/8 on AIME 2024, 0/8 on
-AIME 2025 and 3/8 on MATH-500. The two AIME metrics agree on every
-item. The zero on AIME 2025 fails the open stock requirement. Eight
-items are too few to diagnose a harness failure from accuracy alone.
-The confirmation sampling margin does not change the open criterion.
+A Min-K gap of 2.0 nats or more quarantines that task for every arm
+using the donor. The selection pool counts as input. The table reports
+the union of excluded suites at each size. The full [gap table](pilot/gaps.json)
+and [rosters](pilot/policy.py) determine every cell.
+The [frontier receipts](results/frontier_sources.json) bind source
+shards and captures verified after read-only volume reload.
 
-Stock evaluation stopped before the other sizes ran these math tasks
-and before any size ran LiveCodeBench, HumanEval+, MBPP+, BigCodeBench-Hard,
-Minerva-Math or MMLU-Pro. No published-floor comparison or edited-arm
-evaluation was possible with the incomplete panel.
+| Arm at both sizes | Eligible suites | Quarantined |
+| --- | --- | --- |
+| same_size_champion | 11 | None |
+| champion | 10 | IFEval |
+| global_convex | 10 | IFEval |
+| compiled | 8 | MATH-500, IFEval, Minerva |
+| r1_only | 10 | IFEval |
+| linear | 10 | IFEval |
+| slerp | 10 | IFEval |
+| ties | 10 | IFEval |
+| dare_ties | 10 | IFEval |
+| della | 10 | IFEval |
+| task_arithmetic | 10 | IFEval |
+| model_stock | 10 | IFEval |
 
-The studies share the same stock checkpoints. The 1.5B BBH and LightEval vectors are
-in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).
-The remaining stock vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
-These small open samples do not establish a comparison with edited arms.
+## Open measurements
+
+The historical stock BBH vectors (90/192 and 101/192) were filtered
+to the registered subset using upstream document IDs. The MuSR results
+were reused unchanged. Earlier IFEval indices 1 to 8 overlap historical
+questions, so the clean run uses 5 to 12. The
+[historical receipts](results/development_runs.json) remain available
+for provenance only. After the 3B stock format check and before scoring
+any edits, the primary Minerva metric changed to upstream math_verify
+for both stages. It graded 29/56 correct where exact_match found 0/56.
+The latter expects the phrase “Final Answer: The final answer is”.
+Both metrics are preserved. The two hard contest years can score zero
+without failing the stock gate.
 
 ## Design
 
@@ -89,43 +140,17 @@ The local inverse uses a damped covariance, a protected subspace and EOS
 shrinkage. Averaging response-token readout rows approximates the local
 direction. Every saved model must reopen without remote code.
 
-## Evidence needed before freezing
+## Reproduction
 
-The [task inventory](pilot/sources.json) groups AIME 2024 and 2025 into
-one suite. MuSR supplies procedural deduction. The post-cutoff
-LiveCodeBench window runs from February through May 2025. The [upstream
-commands](pilot/harness.py) use 2,048 generated tokens and separate output
-directories. EvalPlus uses its public Hugging Face decoder and code generator
-before its evaluator. Seven [mergekit configurations per size](mergekit)
-describe full-model comparisons. All 21 configurations ran on tiny random
-Qwen2 checkpoints on CPU. The 3B and 7B full-size merges remain blocked.
+Run `python -S score_frozen.py` from this directory to verify the
+offline inventory and recompute scores and paired statistics. Offline
+replay uses the package source files in the repository, with no Git
+history, Modal access or external credentials. Only a complete authorized
+confirmation export and its committed checksum can change the replay
+mode. Inspect live custody separately with `python stage2_cli.py preflight`.
 
-A complete run needs eligible donors, verified offline task caches,
-published stock floors and the full comparison panel. EvoMerge, FuseLLM, LoReFT and SVF remain outstanding. A missing task
-or zero stock score stops admission. Calibration requires 64 natural-stop
-rollouts, a perplexity ratio at most 1.005, no increase in repeated token
-four-grams and EOS completion of at least 50% and within one percentage
-point of stock on the lower side.
-
-From this directory, with editable domain packages and Modal configured,
-run the following checks. The development command launches the detached CPU
-screen. The last command fails until open results are complete.
-
-```sh
-python stage2_cli.py preflight
-python -m pilot.templates
-python develop.py
-python -S score_frozen.py
-```
-
-The reservation namespace is
-`pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness:modern_11suite_v1:stage2`.
-Only read-only inspection is exposed. The [previous measurements](results/previous)
-belong to an earlier protocol. Its candidate scored 50/80 versus 51/80 at
-3B and 55/80 versus 57/80 at 7B. Replay those files with their original
-layout and code at commit `17a6179465d3b91e15715950adb2d8c3308815c8`.
-
-For a standard-library check of both sets of partial observations, keep
-the two studies side by side and run `python -S -m pilot.observations`
-from this directory. It checks the prompt hashes, donor decisions, item
-alignment, reported means and stock calibration agreement.
+Use `python -m pilot.audit_split` to repeat the question-only screen with
+the pinned public datasets and encoder. Development operations in
+[develop.py](develop.py) require the existing read-only frontier volume,
+the Track A cache and empty confirmation custody. Use `python -m pytest -q`,
+`mypy --strict .` and `ruff check .` for the study tests and static checks.

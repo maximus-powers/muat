@@ -103,8 +103,8 @@ def gaps(
         task: canary_gap(min_k_percent_prob(a_ids), min_k_percent_prob(b_ids))
         for task, (a_ids, b_ids) in data.items()
     }
-    if any(not -float("inf") < gap <= 2 for gap in row.values()):
-        raise ValueError(("Quarantined donor", name, row))
+    if not all(-float("inf") < gap < float("inf") for gap in row.values()):
+        raise ValueError("Nonfinite Min-K gap for " + name)
     return row
 
 

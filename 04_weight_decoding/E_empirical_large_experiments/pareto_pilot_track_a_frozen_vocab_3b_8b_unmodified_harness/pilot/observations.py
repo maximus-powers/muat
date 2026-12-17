@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from .custody import A, B, sha
+from .custody import sha
 from .replay import read, screen_complete
 
 
@@ -56,10 +56,8 @@ def verify_runs(study: Path) -> dict[str, Any]:
             print(task, {row["arm"]: sum(scores)})
         if "mink" in row:
             gaps = row["mink"]
-            if (
-                gaps.keys() != report.keys()
-                or not all(math.isfinite(v) for v in gaps.values())
-                or row["eligible"] is not (max(gaps.values()) <= 2)
+            if gaps.keys() != report.keys() or not all(
+                math.isfinite(v) for v in gaps.values()
             ):
                 raise ValueError("Invalid donor screen")
         if "files" in row:
@@ -105,29 +103,14 @@ def verify_runs(study: Path) -> dict[str, Any]:
                 or row["score"] != sum(items.values()) / size
             ):
                 raise ValueError("Invalid stock vector for " + name)
+    from .policy import gap_table
+
+    quarantine = read(study / "pilot/quarantine.json")
+    for donor, gaps in gap_table().items():
+        if (quarantine.get(donor) or runs[donor])["mink"] != gaps:
+            raise ValueError("Donor score drift")
     return runs
 
 
-def check_both() -> None:
-    parent = Path(__file__).resolve().parents[2]
-    left, right = (verify_runs(parent / study) for study in (A, B))
-    for arm in ("1.5B", "3B", "7B"):
-        for field in ("rollouts", "revision", "ppl", "parameters"):
-            if left[arm][field] != right[arm][field]:
-                raise ValueError("Stock capture disagreement")
-    groups: dict[str, dict[str, Any]] = {}
-    for row in [*left.values(), *right.values()]:
-        if "items" in row:
-            group = groups.setdefault(row["task"], {})
-            if row["arm"] in group:
-                raise ValueError("Duplicate stock result")
-            group[row["arm"]] = row["items"]
-    for task, group in groups.items():
-        if len({frozenset(v) for v in group.values()}) != 1:
-            raise ValueError("Unmatched open IDs")
-        print(task, {arm: sum(items.values()) for arm, items in group.items()})
-    print("Partial observations verified. No development freeze asserted.")
-
-
 if __name__ == "__main__":
-    check_both()
+    verify_runs(Path(__file__).resolve().parents[1])

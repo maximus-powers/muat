@@ -46,7 +46,7 @@ def sample_items(task: str, logs: dict[str, Any]) -> dict[str, float]:
         "leaderboard_bbh": "acc_norm",
         "leaderboard_musr": "acc_norm",
         "mmlu_pro": "exact_match",
-        "minerva_math": "exact_match",
+        "minerva_math": "math_verify",
         "ifeval": "prompt_level_strict_acc",
     }[task]
     items: dict[str, float] = {}

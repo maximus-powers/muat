@@ -18,11 +18,23 @@ if __name__ == "__main__":
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--merges", action="store_true")
     options.add_argument("--freeze", action="store_true")
+    options.add_argument("--calibrate-merges", action="store_true")
+    options.add_argument("--verify-frontier", action="store_true")
     options.add_argument("--evaluate", nargs=2, metavar=("ARM", "TASK"))
     options.add_argument(
         "--canaries", type=Path, help="Start model work after a successful screen"
     )
     args = parser.parse_args()
+    if args.calibrate_merges:
+        from pilot.schedule import calibrate_missing
+
+        calibrate_missing(STUDY)
+        sys.exit(0)
+    if args.verify_frontier:
+        from pilot.schedule import check_sources
+
+        check_sources(STUDY)
+        sys.exit(0)
     if args.freeze:
         from pilot.freeze import freeze
 

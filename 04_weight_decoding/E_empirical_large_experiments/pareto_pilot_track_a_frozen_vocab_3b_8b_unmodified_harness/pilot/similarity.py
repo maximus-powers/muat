@@ -54,11 +54,11 @@ def vectors(texts: list[str]) -> torch.Tensor:
 
 
 def windows(tok: Any, texts: list[str]) -> set[tuple[int, ...]]:
-    # Every shared 11-13 token span also contains a shared 10-token span.
+    # Each longer shared span contains an eight-token span.
     return {
-        tuple(ids[i : i + 10])
+        tuple(ids[i : i + 8])
         for ids in tok(texts, add_special_tokens=False)["input_ids"]
-        for i in range(len(ids) - 9)
+        for i in range(len(ids) - 7)
     }
 
 

@@ -9,29 +9,31 @@ from pathlib import Path
 from typing import Any
 
 from .custody import canonical, commitment, sha
+from .policy import SIZES as STOCK
 
-STOCK = ("1.5B", "3B", "7B")
 
-
-def margin_floor(score: float, count: int) -> float:
+def margin_floor(score: float, count: int, n_heldout: int | None = None) -> float:
+    n = count if n_heldout is None else n_heldout
     if (
-        type(count) is not int
+        type(n) is not int
+        or n <= 0
+        or type(count) is not int
         or count <= 0
         or type(score) not in (int, float)
-        or not 0 < score <= 1
+        or not 0 <= score <= 1
     ):
         raise ValueError("Invalid open stock observation")
-    if count <= 24:
+    if score * count <= 4 or n <= 16:
         return 0.0
-    return max(
-        0.0, min(0.65 * score, score - 3.5 * math.sqrt(score * (1 - score) / count))
-    )
+    return max(0.0, min(0.65 * score, score - 3.5 * math.sqrt(score * (1 - score) / n)))
 
 
-def floors(panel: dict[str, Any]) -> dict[str, dict[str, float]]:
+def floors(
+    panel: dict[str, Any], counts: dict[str, int]
+) -> dict[str, dict[str, float]]:
     return {
         arm: {
-            task: margin_floor(row["score"], len(row["items"]))
+            task: margin_floor(row["score"], len(row["items"]), counts[task])
             for task, row in panel[arm].items()
         }
         for arm in STOCK
@@ -90,13 +92,19 @@ def verify_export(
         if rows.keys() != opened[arm].keys():
             raise ValueError("Incomplete confirmation tasks")
         for task, row in rows.items():
+            if opened[arm][task] == {"status": "quarantined_mink"}:
+                if row != opened[arm][task]:
+                    raise ValueError("Scored quarantined cell")
+                continue
             ids = row["items"].keys()
             if (
                 not ids
-                or ids != held["1.5B"][task]["items"].keys()
-                or len(ids) != len(opened[arm][task]["items"])
+                or ids != held[STOCK[0]][task]["items"].keys()
+                or len(ids) != data["heldout_counts"][task]
                 or any(
-                    ids & by_task[task]["items"].keys() for by_task in opened.values()
+                    ids & observed.get("items", {}).keys()
+                    for by_task in opened.values()
+                    for observed in by_task.values()
                 )
             ):
                 raise ValueError("Unmatched or reused confirmation items")

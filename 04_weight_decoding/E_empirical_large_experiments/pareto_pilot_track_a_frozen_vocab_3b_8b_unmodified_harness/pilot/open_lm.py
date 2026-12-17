@@ -18,21 +18,9 @@ from .replay import read, screen_complete
 
 
 def indices(task: str) -> dict[str, list[int]]:
-    spec = read(SOURCES)[task]
-    if task == "leaderboard_musr":
-        return {
-            "leaderboard_musr_" + split: list(range(1, 9))
-            for split in ("murder_mysteries", "object_placements", "team_allocation")
-        }
-    if task == "ifeval":
-        return {"ifeval": list(range(1, 9))}
-    if task != "leaderboard_bbh":
-        raise ValueError("No open sample plan")
-    # The BBH canary is local index 0 of tracking_shuffled_objects_five_objects.
-    return {
-        "leaderboard_bbh_" + path.split("/")[0]: list(range(1, 9))
-        for path in spec["files"]
-    }
+    from .batch import selected
+
+    return selected(task)
 
 
 def stock(
@@ -71,17 +59,21 @@ def stock(
         checkpoint = local
     op = plan(checkpoint, task, work / "output")
     if task in ("math_500", "aime24", "aime25"):
-        # LightEval 0.13 shuffles with random.Random(42) before taking a prefix.
         import random
 
-        from .canaries import RENAMES
-
-        ids = list(range(report[task]["count"]))
+        ids = sorted(indices(task)[task])
         random.Random(42).shuffle(ids)
-        if RENAMES[task][0] in ids[:8]:
-            raise ValueError("Canary in open prefix")
-        selected = {task: ids[:8]}
-        op = replace(op, cli_argv=(*op.cli_argv, "--max-samples", "8"))
+        selected = {task: ids}
+        op = replace(
+            op,
+            cli_argv=(
+                *op.cli_argv[:3],
+                task + "_open|0",
+                *op.cli_argv[4:],
+                "--custom-tasks",
+                str(Path(__file__).with_name("light_slice.py")),
+            ),
+        )
     else:
         selected = indices(task)
         op = replace(

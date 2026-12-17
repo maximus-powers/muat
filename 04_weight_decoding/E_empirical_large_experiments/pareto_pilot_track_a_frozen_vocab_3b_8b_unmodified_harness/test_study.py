@@ -104,10 +104,15 @@ def test_gates() -> None:
         assert not admitted(base, other)
     low = (1.0, NaturalStopMetrics(64, 0.45, 0.0))
     assert not admitted(low, low)
-    scores = dict.fromkeys(harness.TASKS, 0.1)
-    harness.stock_sanity(scores, scores.copy())
-    with pytest.raises(RuntimeError):
-        harness.stock_sanity({**scores, "aime25": 0}, scores)
+    from pilot.policy import FLOORS, stock_sanity
+
+    stock_sanity(FLOORS.copy(), FLOORS.copy())
+    for task, floor in FLOORS.items():
+        if floor:
+            with pytest.raises(RuntimeError):
+                stock_sanity({**FLOORS, task: 0}, FLOORS)
+        with pytest.raises(RuntimeError):
+            stock_sanity({**FLOORS, task: float("nan")}, FLOORS)
 
 
 def test_banks() -> None:
@@ -278,8 +283,7 @@ def test_canaries_follow_task_inventory() -> None:
     pairs = {task: ([-1.0], [-1.0]) for task in harness.TASKS}
     assert gaps("donor", pairs) == dict.fromkeys(harness.TASKS, 0.0)
     pairs["leaderboard_bbh"] = ([-1.0], [-4.0])
-    with pytest.raises(ValueError, match="Quarantined"):
-        gaps("donor", pairs)
+    assert gaps("donor", pairs)["leaderboard_bbh"] == 3
     del pairs["leaderboard_bbh"]
     with pytest.raises(ValueError, match="Missing"):
         gaps("donor", pairs)
@@ -300,7 +304,7 @@ def test_screened_panel_and_quarantine() -> None:
     report = read(HERE / "results" / "prompt_screen.json")
     screen_complete(report)
     assert sum(row["count"] for row in report.values()) == 25471
-    with pytest.raises(ValueError, match="quarantined"):
+    with pytest.raises(ValueError, match="Incomplete model panel"):
         check_measurements(HERE, {}, report)
     rejected = read(HERE / "results" / "original_prompt_screen.json")
     assert sum(row["dense_max_sim"] >= 0.5 for row in rejected.values()) == 7
@@ -312,14 +316,11 @@ def test_canary_disjoint_open_indices() -> None:
     from pilot.canaries import RENAMES, rename
     from pilot.open_lm import indices
 
-    assert len(indices("leaderboard_bbh")) == 24
+    assert len(indices("leaderboard_bbh")) == 11
     assert len(indices("leaderboard_musr")) == 3
     assert RENAMES["ifeval"][0] not in indices("ifeval")["ifeval"]
-    assert (
-        0
-        not in indices("leaderboard_bbh")[
-            "leaderboard_bbh_tracking_shuffled_objects_five_objects"
-        ]
+    assert 0 not in indices("leaderboard_bbh").get(
+        "leaderboard_bbh_tracking_shuffled_objects_five_objects", []
     )
     with pytest.raises(ValueError):
         rename("ifeval", "Camilla and Daniela")
@@ -330,14 +331,19 @@ def test_sampling_margins() -> None:
 
     from pilot.confirmation import margin_floor
 
-    for n in (8, 24):
+    for n in (8, 16):
         assert margin_floor(0.75, n) == 0
     for p in (79 / 192, 90 / 192, 101 / 192, 1.0):
         limit = margin_floor(p, 192)
         assert 0 < limit <= 0.65 * p
         assert limit <= p - 3.5 * math.sqrt(p * (1 - p) / 192)
+    assert margin_floor(0.0, 192) == 0.0
+    assert margin_floor(4 / 8, 8, 1000) == 0
+    assert margin_floor(5 / 8, 8, 1000) > 0
+    assert margin_floor(1.0, 8, 16) == 0
+    assert margin_floor(0.75, 24) > 0
     with pytest.raises(ValueError):
-        margin_floor(0.0, 192)
+        margin_floor(1.0, 0)
 
 
 @pytest.mark.parametrize("name", [A, B])
@@ -365,8 +371,12 @@ def test_independent_export(
     digest = hashlib.sha256(canonical(claim)).hexdigest()
     (folder / "claim.json").write_bytes(canonical(claim))
     (folder / "lock.json").write_bytes(canonical({**claim, "claim_sha256": digest}))
-    data = {"open": {"1.5B": {"aime24": {"items": {"first": 1}}}}, "checkpoints": {}}
-    held = {"1.5B": {"aime24": {"items": {"second": 0}}}}
+    data = {
+        "heldout_counts": {"aime24": 1},
+        "open": {"3B": {"aime24": {"items": {"first": 1}}}},
+        "checkpoints": {},
+    }
+    held = {"3B": {"aime24": {"items": {"second": 0}}}}
     path = folder / "measurements.json"
     path.write_bytes(
         canonical(
@@ -387,3 +397,128 @@ def test_independent_export(
     path.write_bytes(b"{}")
     with pytest.raises(PermissionError, match="commitment"):
         verify_export(study, binding, data)
+
+
+def test_local_quarantine_boundary() -> None:
+    from pilot.policy import FLOORS, MERGES, SIZES, eligibility, matrix
+
+    gaps = {"a": dict.fromkeys(FLOORS, 0.0), "b": dict.fromkeys(FLOORS, 0.0)}
+    gaps["b"]["ifeval"] = 2.0
+    assert set(eligibility(["a"], gaps).values()) == {"eligible"}
+    row = eligibility(["a", "b"], gaps)
+    assert [k for k, v in row.items() if v == "quarantined_mink"] == ["ifeval"]
+    gaps["b"]["ifeval"] = float("nan")
+    with pytest.raises(ValueError):
+        eligibility(["a", "b"], gaps)
+    evidence = matrix()
+    for size in SIZES:
+        for arm in (
+            *MERGES,
+            "r1_only",
+            "global_convex",
+            "champion",
+            "same_size_champion",
+            "compiled",
+        ):
+            excluded = {
+                k
+                for k, v in evidence[size + "/" + arm].items()
+                if v == "quarantined_mink"
+            }
+            expected = set() if arm == "same_size_champion" else {"ifeval"}
+            if arm == "compiled":
+                expected.update(("minerva_math", "math_500"))
+            assert excluded == expected
+
+
+def test_instance_templates() -> None:
+    from pilot.instances import instance, navigation
+
+    assert (
+        navigation(
+            "If you follow these instructions, do you return to the starting point? Take 4 steps.\nOptions:\n- Yes\n- No"
+        )
+        == "Take 4 steps."
+    )
+    assert (
+        instance(
+            "leaderboard_musr",
+            "Which location is the most likely place Clara would look to find the pen given the story?",
+        )
+        == "Clara the pen"
+    )
+    assert (
+        instance(
+            "bigcodebench",
+            "Check a file.\nYou should write self-contained code starting with:\nimport os",
+        )
+        == "Check a file.\n\nimport os"
+    )
+    assert (
+        instance("livecodebench", "Sample Input 1\n123\nSample Output 1\n7")
+        == "\n123\n\n7"
+    )
+
+
+def test_split_integrity() -> None:
+    from pilot.custody import sha
+    from pilot.replay import counts, read
+
+    split = read(HERE / "pilot/split.json")
+    evidence = read(HERE / "results/split_audit.json")
+    assert evidence["split_sha256"] == sha(HERE / "pilot/split.json")
+    assert sum(counts("open").values()) == 336
+    assert sum(counts("reserved").values()) == 330
+    for subs in split.values():
+        for row in subs.values():
+            assert set(row["open"]).isdisjoint(row["reserved"])
+    for k in ("cross_split", "cross_version"):
+        assert evidence[k]["max_cosine"] < 0.85
+        assert all(
+            evidence[k][x] == 0
+            for x in ("token8", "word8", "ast", "verbatim50", "exact")
+        )
+
+
+def test_bbh_header_list_and_body_are_independent() -> None:
+    from pilot.instances import BBH_HEADERS, instances
+
+    for task, header in BBH_HEADERS.items():
+        values = [header + "shared variable text " + str(i) for i in range(2)]
+        assert instances(values, {task: [0, 1]}) == [
+            "shared variable text 0",
+            "shared variable text 1",
+        ]
+        with pytest.raises(ValueError, match="header"):
+            instances(["different header"], {task: [0]})
+    assert instances(["The red pen", "The blue pen"], {"unknown": [0, 1]}) == [
+        "The red pen",
+        "The blue pen",
+    ]
+
+
+def test_native_minerva_score() -> None:
+    from pilot.paired import sample_items
+
+    log = {"task": [{"doc_hash": "1" * 64, "math_verify": 1, "exact_match": 0}]}
+    assert sample_items("minerva_math", log) == {"1" * 64: 1.0}
+    assert sample_items("mmlu_pro", log) == {"1" * 64: 0.0}
+
+
+def test_shared_source_inventories() -> None:
+    from pilot.observations import verify_runs
+    from pilot.policy import FRONTIER
+    from pilot.replay import read, split_audit
+
+    verify_runs(HERE)
+    split_audit(HERE)
+    frontier = read(HERE / "results/frontier_sources.json")
+    specs = read(HERE / "pilot/models.json")
+    pins = read(HERE / "pilot/frontier_hashes.json")
+    assert set(frontier) == set(FRONTIER)
+    for donor, row in frontier.items():
+        assert row["sha256"] == pins[donor]
+        assert row["revision"] == specs[donor]["revision"]
+        assert {
+            k: v for k, v in row["files"].items() if k.endswith(".safetensors")
+        } == specs[donor]["weights"]

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import sys
 from contextlib import chdir
 from dataclasses import replace
@@ -235,11 +234,3 @@ def merge(
     return execute(
         replace(op, cli_argv=(*op.cli_argv, "--cuda")), work / (method + ".log")
     )
-
-
-def stock_sanity(scores: dict[str, float], published_floors: dict[str, float]) -> None:
-    if scores.keys() != TASKS or not all(
-        math.isfinite(x) and 0 < x <= 1 for x in scores.values()
-    ):
-        raise RuntimeError("Missing or collapsed stock task")
-    upstream.assert_published_stock_sanity_floor(scores, published_floors)

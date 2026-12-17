@@ -10,19 +10,19 @@ from typing import Any
 
 import modal
 import torch
-from weight_decoding.detached_modal_runner import run_detached
 
 from .capture import calibration, eligibility
 from .compiler import export, fit, means, target
 from .custody import RESOURCES, VERSION, A, B, preflight, sha
-from .dispatch import image
 from .frontier import giant
 from .panel import trajectory
+from .policy import FRONTIER, MUAT, gap_table, inputs
+from .policy import eligibility as matrix_row
 from .replay import read, screen_complete
 from .templates import TEMPLATES, audit
 
 MODELS = Path(__file__).with_name("models.json")
-ARMS = ("compiled", "champion", "global_convex")
+ARMS = MUAT
 
 
 def sources(size: str) -> list[str]:
@@ -86,53 +86,61 @@ def load(path: Path) -> tuple[Any, Any]:
 def build(
     study: str, root: Path, size: str, arm: str, screen_sha: str
 ) -> dict[str, Any]:
-    if arm not in (*ARMS, "same_size_champion"):
+    if arm not in ARMS or study != A:
         raise ValueError(arm)
-    from .harness import TASKS
-
-    quarantine = read(Path(__file__).with_name("quarantine.json"))
-    for excluded in quarantine.values():
-        if set(excluded["mink"]) != TASKS or not any(
-            value > 2 for value in excluded["mink"].values()
-        ):
-            raise ValueError("Unverified quarantine")
-    eligible = [name for name in sources(size) if name not in quarantine]
-    if not eligible:
-        raise ValueError("No eligible donor")
-    roster = (
-        eligible if arm == "same_size_champion" else [*eligible, "r1-32B", "32B", "72B"]
-    )
-    if set(roster) & quarantine.keys():
-        raise ValueError("Quarantined frontier donor")
+    roster = inputs(size, arm)
+    gaps = gap_table()
+    status = matrix_row(roster, gaps)
+    details: dict[str, Any] = {"roster": roster, "eligibility": status, "captures": {}}
     donors = []
+    specs = read(MODELS)
+    shared = read(MODELS.with_name("frontier_hashes.json"))
+    from .custody import verify_checkpoint
+
     for name in roster:
-        record = read(root / "captures" / (name + ".json"))
+        path = (
+            (Path("/giants") / VERSION if name in FRONTIER else root)
+            / "captures"
+            / (name + ".json")
+        )
+        digest = sha(path)
+        if name in FRONTIER and digest != shared[name]:
+            raise ValueError("Shared frontier capture drift")
+        record = read(path)
         if (
-            set(record["mink"]) != TASKS
-            or any(not -float("inf") < gap <= 2 for gap in record["mink"].values())
+            record["revision"] != specs[name]["revision"]
             or record["screen"] != screen_sha
-            or record["revision"] != read(MODELS)[name]["revision"]
+            or record["mink"] != gaps[name]
+            or {n: v for n, v in record["files"].items() if n.endswith(".safetensors")}
+            != specs[name]["weights"]
         ):
             raise ValueError("Capture identity mismatch")
+        details["captures"][name] = digest
         donors.append(torch.tensor(record["likelihood"]))
-    if arm == "same_size_champion":
-        traces = torch.stack(donors)
-        if traces.shape != (len(eligible), 320) or not traces.isfinite().all():
-            raise ValueError("Incomplete local donor traces")
-        best = int(traces[:, 256:].mean(1).argmax())
-        wanted = traces[best, :256]
+    traces = torch.stack(donors)
+    if (
+        traces.shape != (len(roster), 320)
+        or not traces.isfinite().all()
+        or (traces > 0).any()
+    ):
+        raise ValueError("Invalid likelihoods")
+    if arm in ("same_size_champion", "r1_only"):
+        details["champion"] = roster[0]
+        wanted = traces[0, :256]
     else:
-        wanted = target(torch.stack(donors[:-2]), donors[-2], donors[-1], arm)
+        pool = traces[:-2] if arm == "compiled" else traces
+        if arm != "global_convex":
+            details["champion"] = roster[int(pool[:, 256:].mean(1).argmax())]
+        if arm == "compiled":
+            wanted = target(pool, traces[-2], traces[-1], arm)
+        elif arm == "global_convex":
+            wanted = pool[:, :256].mean(0)
+        else:
+            wanted = pool[pool[:, 256:].mean(1).argmax(), :256]
+    base = read(root / "captures" / (size + ".json"))
+    verify_checkpoint(root / "sources" / size, base["files"])
     model, tok = load(root / "sources" / size)
-    details: dict[str, Any] = {"roster": roster}
-    if arm == "same_size_champion":
-        details["champion"] = eligible[best]
-    if study == B:
-        from blueprint import grow
-
-        model, details["loads"] = grow(model, tok)
-        details["active_intermediate_sizes"] = model.config.active_intermediate_sizes
-    candidate = fit(model, tok, wanted, blueprint=study == B)
+    candidate = fit(model, tok, wanted, blueprint=False)
     dest = root / "candidates" / size / arm
     details["parameters"] = export(candidate, tok, dest)
     details["files"] = {f.name: sha(f) for f in dest.iterdir()}
@@ -141,7 +149,6 @@ def build(
 
     from .capture import admitted
 
-    base = read(root / "captures" / (size + ".json"))
     details["guard_pass"] = admitted(
         (base["ppl"], NaturalStopMetrics(**base["rollouts"])), (ppl, metrics)
     )
@@ -214,62 +221,86 @@ def worker(
     return data
 
 
-def launch_models(study: Path, canaries: Path) -> None:
-    from .harness import TASKS
+def compile_worker(size: str, arm: str, report: dict[str, Any]) -> dict[str, Any]:
+    import hashlib
 
-    report = read(study / "results" / "prompt_screen.json")
+    from .custody import canonical
+
     screen_complete(report)
+    if any(preflight(A).values()):
+        raise PermissionError("Custody changed")
+    vol = modal.Volume.from_name(RESOURCES[A][0])
+    vol.reload()
+    modal.Volume.from_name(RESOURCES[B][0]).reload()
+    root = Path("/cache") / VERSION
+    out = root / "builds" / f"{size}-{arm}.json"
+    if out.exists():
+        raise FileExistsError(out)
+    torch.manual_seed(41017)
+    started = time.monotonic()
+    fingerprint = hashlib.sha256(canonical(report)).hexdigest()
+    data = build(A, root, size, arm, fingerprint)
+    data.update(
+        screen=fingerprint,
+        revision=read(MODELS)[size]["revision"],
+        call_id=modal.current_function_call_id(),
+        gpu_seconds=time.monotonic() - started,
+    )
+    with out.open("xb") as f:
+        f.write(canonical(data))
+    vol.commit()
+    return data
+
+
+def recover_trace(name: str, report: dict[str, Any]) -> dict[str, Any]:
+    """Complete a screened source whose previous capture stopped before fitting."""
+    import hashlib
+
+    from .custody import canonical
+
+    screen_complete(report)
+    if name not in {"code-3B", "code-7B", "reason-7B"} or any(preflight(A).values()):
+        raise PermissionError("Expected a screened local donor and empty custody")
+    volume = modal.Volume.from_name(RESOURCES[A][0])
+    volume.reload()
+    root = Path("/cache") / VERSION
+    path = root / "sources" / name
+    out = root / "captures" / (name + ".json")
+    if out.exists():
+        raise FileExistsError(out)
+    spec = read(MODELS)[name]
+    files = {p.name: sha(p) for p in path.iterdir()}
+    if {k: v for k, v in files.items() if k.endswith(".safetensors")} != spec[
+        "weights"
+    ]:
+        raise ValueError("Weights changed")
+    model, tok = load(path)
+    if audit(path, tok, spec["revision"]) != read(TEMPLATES)[name]:
+        raise ValueError("Source identity drift")
+    record = read(MODELS.with_name("quarantine.json"))[name]
+    result = {
+        "files": files,
+        "revision": spec["revision"],
+        "screen": hashlib.sha256(canonical(report)).hexdigest(),
+        "mink": record["mink"],
+        "screen_call_id": record["call_id"],
+        "call_id": modal.current_function_call_id(),
+        "likelihood": means(model, tok, [trajectory(i) for i in range(320)]).tolist(),
+    }
+    with out.open("xb") as f:
+        f.write(canonical(result))
+    volume.commit()
+    return result
+
+
+def launch_models(study: Path, canaries: Path) -> None:
     from .canaries import verify
 
-    twins = read(canaries)
-    verify(twins)
-    if set(twins) != TASKS or any(
-        not isinstance(pair, list)
-        or len(pair) != 2
-        or any(not isinstance(s, str) or not s.strip() for s in pair)
-        or pair[0] == pair[1]
-        for pair in twins.values()
-    ):
-        raise ValueError("Incomplete Min-K canaries")
-    if any(preflight(study.name).values()):
-        raise PermissionError("Non-empty custody namespace")
-    sizes = ("3B", "7B") if study.name == A else ("1.5B",)
-    app = modal.App("pareto-development")
-    vol = modal.Volume.from_name(RESOURCES[study.name][0], create_if_missing=False)
-    im = image(study)
-    if study.name == B:
-        im = im.add_local_file(study / "blueprint.py", "/opt/packages/blueprint.py")
-    fn = app.function(
-        image=im,
-        cpu=4,
-        memory=65536,
-        gpu="L4",
-        volumes={"/cache": vol},
-        secrets=[modal.Secret.from_name("zeno-hf-token")],
-        timeout=86400,
-        retries=0,
-        max_containers=1,
-        single_use_containers=True,
-        serialized=True,
-        include_source=False,
-    )(worker)
-    names = [
-        "1.5B",
-        "3B",
-        "7B",
-        *(n for size in sizes for n in sources(size)),
-        "32B",
-        "72B",
-        "r1-32B",
-    ]
-    handles = study.parents[2] / ".local_agent_state" / study.name / VERSION
-    for name, arm in [(n, "") for n in names] + [
-        (size, a) for size in sizes for a in ARMS
-    ]:
-        handle = handles / (name + "_" + arm + ".json")
-        if handle.exists():
-            raise FileExistsError("Resolve the existing detached call before dispatch")
-        result: dict[str, Any] = run_detached(
-            app, fn, handle, study.name, name, arm, report, twins
-        )
-        print(json.dumps(result, sort_keys=True, allow_nan=False), flush=True)
+    report = read(study / "results/prompt_screen.json")
+    screen_complete(report)
+    verify(read(canaries))
+    if study.name != A or any(preflight(A).values()):
+        raise PermissionError("Invalid custody")
+    from .schedule import compile_missing
+
+    compile_missing(study)

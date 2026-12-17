@@ -47,6 +47,19 @@ def inventory(study: str, claims: Any, folder: Path) -> dict[str, int]:
 
 
 def preflight(study: str) -> dict[str, int]:
+    import time
+
+    from modal.exception import ResourceExhaustedError
+
+    for delay in (2, 4, 8, 16, 32):
+        try:
+            return _preflight(study)
+        except ResourceExhaustedError:
+            time.sleep(delay)
+    return _preflight(study)
+
+
+def _preflight(study: str) -> dict[str, int]:
     import modal
 
     volume, register = RESOURCES[study]
@@ -56,10 +69,10 @@ def preflight(study: str) -> dict[str, int]:
     # Listing the parent first distinguishes absent state from unavailable storage.
     names = {entry.path.strip("/") for entry in vol.listdir("/")}
     contents = (
-        {e.path.strip("/") for e in vol.listdir(VERSION, recursive=True)}
-        if VERSION in names
-        else set()
+        {e.path.strip("/") for e in vol.listdir(VERSION)} if VERSION in names else set()
     )
+    if prefix in contents:
+        contents = {e.path.strip("/") for e in vol.listdir(prefix, recursive=True)}
     files = {
         p.removeprefix(prefix + "/") for p in contents if p.startswith(prefix + "/")
     }
