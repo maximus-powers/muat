@@ -1,0 +1,81 @@
+{
+  "models": {
+    "1.5B": "8faed761d45a263340a0528343f099c05c9a4323",
+    "3B": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+    "7B": "d149729398750b98c0af14eb82c78cfe92750796",
+    "Coder-1.5B": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+    "Math-1.5B": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2"
+  },
+  "tasks": {
+    "gsm8k": [
+      "openai/gsm8k",
+      "main",
+      "test",
+      "gsm8k/gsm8k.yaml",
+      "exact_match,strict-match"
+    ],
+    "hendrycks_math500": [
+      "HuggingFaceH4/MATH-500",
+      "default",
+      "test",
+      "hendrycks_math/hendrycks_math500.yaml",
+      "exact_match,none"
+    ],
+    "arc_challenge": [
+      "allenai/ai2_arc",
+      "ARC-Challenge",
+      "validation",
+      "arc/arc_challenge.yaml",
+      "acc_norm,none"
+    ],
+    "mmlu_pro": [
+      "TIGER-Lab/MMLU-Pro",
+      "default",
+      "test",
+      "mmlu_pro/_default_template_yaml",
+      "exact_match,custom-extract"
+    ],
+    "ifeval": [
+      "google/IFEval",
+      "default",
+      "train",
+      "ifeval/ifeval.yaml",
+      "prompt_level_strict_acc,none"
+    ],
+    "mbpp": [
+      "google-research-datasets/mbpp",
+      "full",
+      "test",
+      "mbpp/mbpp.yaml",
+      "pass_at_1,none"
+    ]
+  },
+  "open_count": 4,
+  "confirmation_start": 100,
+  "confirmation_count": 32,
+  "extra_channels": 2304,
+  "extra_layers": 3,
+  "rates": [
+    0.01,
+    0.03,
+    0.06,
+    0.1
+  ],
+  "seed": 41017,
+  "generation_limit": 128,
+  "arms": [
+    "1.5B",
+    "3B",
+    "7B",
+    "uniform",
+    "cold",
+    "uncompensated",
+    "depth",
+    "convex",
+    "ties",
+    "dare",
+    "stock",
+    "compiled",
+    "sequence"
+  ]
+}

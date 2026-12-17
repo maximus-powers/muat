@@ -1,0 +1,678 @@
+{
+  "1.5B": {
+    "arm": "1.5B",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 1543714304,
+    "ppl": 27.093303768170774,
+    "repeated": [
+      187,
+      31,
+      58,
+      122
+    ],
+    "rollout_digest": "75fd06ea55c43781c2260dc892ced452a0d461ad6567e9966bfa18deecf43303",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "seconds": 99.89783924599999
+  },
+  "3B": {
+    "arm": "3B",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 3085938688,
+    "ppl": 32.603466940948266,
+    "repeated": [
+      185,
+      126,
+      37,
+      212
+    ],
+    "rollout_digest": "2bc2a96829ad20ebaa62e9a578854b4b9b71b8ddf3c8c20c80e9dabca2cae9dd",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 111.514033084
+  },
+  "7B": {
+    "arm": "7B",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 7615616512,
+    "ppl": 26.500421659140063,
+    "repeated": [
+      106,
+      107,
+      16,
+      203
+    ],
+    "rollout_digest": "5435b3154e5b2af1f6fb5a7e926960d62ed8add09a979b36337ebff18a35c42f",
+    "scores": {
+      "arc_challenge": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "seconds": 134.370779234
+  },
+  "cold": {
+    "arm": "cold",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 2013229568,
+    "ppl": 175.90604343834326,
+    "repeated": [
+      159,
+      231,
+      182,
+      206
+    ],
+    "rollout_digest": "7bb1ef65a26c26eac36dcff1786f9df4c942c4b881803f7fafc819c7ae9fb59c",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 74.18536385
+  },
+  "compiled": {
+    "arm": "compiled",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 2013229568,
+    "ppl": 27.188775743413405,
+    "repeated": [
+      170,
+      35,
+      83,
+      90
+    ],
+    "rollout_digest": "07a239aff5fcc76827391e826c88847109e4473bfbdd9e3c1a235b963398ff58",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "seconds": 106.024043492
+  },
+  "convex": {
+    "arm": "convex",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 1543714304,
+    "ppl": 149.31436633945316,
+    "repeated": [
+      243,
+      216,
+      231,
+      218
+    ],
+    "rollout_digest": "a525bdca59e7ae5eadcc5d5a3a1d34c6fef7561a377c6ecbd2d142875686ccd9",
+    "scores": {
+      "arc_challenge": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 66.076856849
+  },
+  "dare": {
+    "arm": "dare",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 1543714304,
+    "ppl": 37510597.404165424,
+    "repeated": [
+      252,
+      240,
+      209,
+      244
+    ],
+    "rollout_digest": "aae7c7ae9f91315d8ebb98ea1d64ab90c5a3e80846c1f8020670cdc90bc70213",
+    "scores": {
+      "arc_challenge": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 61.335950423
+  },
+  "depth": {
+    "arm": "depth",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 1684107776,
+    "ppl": 27.093303768170774,
+    "repeated": [
+      187,
+      31,
+      58,
+      122
+    ],
+    "rollout_digest": "75fd06ea55c43781c2260dc892ced452a0d461ad6567e9966bfa18deecf43303",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "seconds": 71.04190187600001
+  },
+  "sequence": {
+    "arm": "sequence",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 2013229568,
+    "ppl": 26.95120594224342,
+    "repeated": [
+      170,
+      35,
+      131,
+      90
+    ],
+    "rollout_digest": "bf98a51dde63846895eade07f8f66e902b0b6e8a91132784998e81578867807e",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "seconds": 101.610635015
+  },
+  "stock": {
+    "arm": "stock",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 1543714304,
+    "ppl": 4489.498614595212,
+    "repeated": [
+      250,
+      249,
+      250,
+      251
+    ],
+    "rollout_digest": "99f5574fd7a310373cc7508b65b0d540e31c7c978bfaf191c9467311b84cd320",
+    "scores": {
+      "arc_challenge": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 91.94482955
+  },
+  "ties": {
+    "arm": "ties",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 1543714304,
+    "ppl": 4114328.481459002,
+    "repeated": [
+      36,
+      18,
+      76,
+      0
+    ],
+    "rollout_digest": "d523a38b1819838c31e18a803702a824c518326205adc09a719506234faaefba",
+    "scores": {
+      "arc_challenge": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 102.61189018500001
+  },
+  "uncompensated": {
+    "arm": "uncompensated",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 2013229568,
+    "ppl": 27.13228931804459,
+    "repeated": [
+      152,
+      38,
+      172,
+      66
+    ],
+    "rollout_digest": "5d2432f98d071b63515f9d7a9012ce18f134b1b44d42bd18701d6bce2c2b19e0",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "seconds": 107.47835979099999
+  },
+  "uniform": {
+    "arm": "uniform",
+    "panel": "ff4fae728bc252b86149cefcbf6bcf0d9055e4bb5e93846413b9830deed91cf9",
+    "params": 2013229568,
+    "ppl": 27.355882530599224,
+    "repeated": [
+      187,
+      37,
+      110,
+      54
+    ],
+    "rollout_digest": "03e224f3bb68aa5bf30bc0ee0279dd7fde74ed82853d275360e4346e966e6318",
+    "scores": {
+      "arc_challenge": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "gsm8k": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hendrycks_math500": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ifeval": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "mbpp": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mmlu_pro": [
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "seconds": 106.984171987
+  }
+}
