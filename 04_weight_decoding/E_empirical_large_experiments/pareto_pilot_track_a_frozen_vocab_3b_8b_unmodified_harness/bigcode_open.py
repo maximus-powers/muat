@@ -77,6 +77,7 @@ def image() -> modal.Image:
             "wordcloud",
             "psutil",
         )
+        .pip_install("evalplus==0.3.1", extra_options="--no-deps")
         .env(
             {
                 "PYTHONPATH": "/opt/packages",
@@ -148,10 +149,10 @@ def check(data: bytes) -> str:
         result = subprocess.run(
             [sys.executable, "-m", *commands("")[1][1], "--check_gt_only"],
             cwd=tmp,
-            check=False,
             env={**os.environ, "BIGCODEBENCH_OVERRIDE_PATH": str(path)},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
+            check=False,
         )
         return result.stdout.decode(errors="replace")[-1800:]
 

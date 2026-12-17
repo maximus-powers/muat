@@ -93,3 +93,8 @@ def stock_sanity(scores: dict[str, float], floors: dict[str, float]) -> None:
     for task, score in scores.items():
         if type(score) not in (int, float) or not FLOORS[task] <= score <= 1:
             raise RuntimeError(f"{task} failed stock admission")
+
+
+def per_benchmark_mink_eligibility_matrix() -> dict[str, dict[str, str]]:
+    gaps = gap_table()
+    return {name: eligibility([name], gaps) for name in gaps}

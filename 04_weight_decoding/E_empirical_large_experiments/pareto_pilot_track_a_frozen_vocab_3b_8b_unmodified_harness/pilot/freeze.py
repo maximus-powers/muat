@@ -10,18 +10,20 @@ from typing import Any
 import modal
 
 from .confirmation import floors
-from .custody import RESOURCES, VERSION, A, canonical, key, preflight, sha
+from .custody import RESOURCES, VERSION, A, canonical, entries, key, preflight, sha
 from .evidence import digest, extract
 from .observations import verify_runs
 from .paired import paired
 from .policy import (
     FLOORS,
     FRONTIER,
+    GAP_THRESHOLD,
     MERGES,
     SIZES,
     gap_table,
     inputs,
     matrix,
+    per_benchmark_mink_eligibility_matrix,
     stock_sanity,
 )
 from .replay import (
@@ -63,20 +65,20 @@ def snapshot(study: Path) -> Path:
     for name in ("captures", "builds", "open", "merges"):
         files = [
             e
-            for e in volume.listdir(VERSION + "/" + name, recursive=True)
+            for e in entries(volume, VERSION + "/" + name, recursive=True)
             if e.path.endswith((".json", ".jsonl", ".parquet", ".log"))
         ]
         complete = {
             Path(e.path).parent for e in files if e.path.endswith("/receipt.json")
         }
-        entries = [
+        complete_files = [
             p
             for p in files
             if name in ("captures", "builds")
             or complete.intersection(Path(p.path).parents)
         ]
         with ThreadPoolExecutor(6) as pool:
-            list(pool.map(fetch, entries))
+            list(pool.map(fetch, complete_files))
     return cache
 
 
@@ -202,6 +204,8 @@ def assemble(study: Path, cache: Path) -> dict[str, Any]:
         "eligibility": eligibility,
         "donors": {a: inputs(*a.split("/", 1)) for a in eligibility},
         "mink_gap": gap_table(),
+        "gap_threshold": GAP_THRESHOLD,
+        "per_benchmark_mink_eligibility_matrix": per_benchmark_mink_eligibility_matrix(),
         "frontier": read(study / "results/frontier_sources.json"),
         "captures": captures,
         "checkpoints": files,

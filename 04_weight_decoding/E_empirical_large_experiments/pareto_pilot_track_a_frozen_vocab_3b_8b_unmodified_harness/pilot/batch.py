@@ -79,6 +79,14 @@ def lm_group(
         <= {"mmlu_pro", "minerva_math", "leaderboard_bbh", "leaderboard_musr", "ifeval"}
     ):
         raise ValueError("Unknown LM tasks")
+    # Avoid materializing the full vocabulary for every prompt token in vLLM.
+    likelihood = [t for t in tasks if t in ("leaderboard_bbh", "leaderboard_musr")]
+    generation = [t for t in tasks if t not in likelihood]
+    if likelihood and generation:
+        return {
+            **lm_group(study, arm, likelihood, files),
+            **lm_group(study, arm, generation, files),
+        }
     if version("lm_eval") != PINS["lm_eval"] or any(preflight(study).values()):
         raise PermissionError("Runner or custody drift")
     volume = modal.Volume.from_name(RESOURCES[study][0])
@@ -104,9 +112,11 @@ def lm_group(
             "lm_eval",
             "run",
             "--model",
-            "vllm",
+            "hf" if likelihood else "vllm",
             "--model_args",
-            f"pretrained={ckpt.resolve()},dtype=bfloat16,max_model_len=8192,enforce_eager=True,gpu_memory_utilization=0.92",
+            f"pretrained={ckpt.resolve()}"
+            if likelihood
+            else f"pretrained={ckpt.resolve()},dtype=bfloat16,max_model_len=8192,enforce_eager=True,gpu_memory_utilization=0.8,max_num_seqs=32",
             "--tasks",
             ",".join(sorted(ids)),
             "--apply_chat_template",
@@ -114,7 +124,7 @@ def lm_group(
             "max_gen_toks=2048",
             "until=[]",
             "--batch_size",
-            "auto",
+            "4" if likelihood else "auto",
             "--samples",
             json.dumps(ids),
             "--log_samples",

@@ -136,3 +136,16 @@ claim, lock and measurement files under results/stage2 plus a committed
 heldout_commitment.sha256 covering their hashes. Offline replay needs
 neither Git nor an environment variable. An optional external claim
 digest must agree. A partial export fails verification.
+
+## Execution environments
+
+The stock checks use Hugging Face for lm_eval and LightEval accelerate
+with batch size one. Grouped evaluation uses the same task definitions
+and item IDs, Hugging Face for BBH and MuSR likelihoods, and vLLM for
+generation. This backend change can affect near-tied token choices.
+Use L40S for grouped development calls and reserve the same grouped
+settings for confirmation. The native LiveCodeBench 7B context exceeded
+the L4 cache, so the successful 7B stock call also used L40S. Preserve
+both the unsuccessful attempts and the successful receipts in the
+development volume when available. The seven upstream merge methods
+use the pinned YAML with CUDA. The 7B TIES sort required L40S memory.

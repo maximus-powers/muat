@@ -109,7 +109,11 @@ def launch_panel(
         or len(tasks) != len(set(tasks))
     ):
         raise ValueError("Invalid panel")
-    (runner,) = {package(task) for task in tasks}
+    runners = {package(task) for task in tasks}
+    if runners <= {"evalplus", "bigcodebench"}:
+        runner = "code"
+    else:
+        (runner,) = runners
     cache = snapshot(study)
     history = verify_runs(study)
     eligible = matrix()
@@ -148,7 +152,7 @@ def launch_panel(
     if runner == "livecodebench":
         live_open.launch(study, active, files, limit)
         return
-    if runner in ("evalplus", "bigcodebench"):
+    if runner == "code":
         evalplus_open.launch(study, active, tasks, files, limit)
         return
     app = modal.App("track-a-" + runner)
@@ -157,7 +161,7 @@ def launch_panel(
         image=grouped(study, runner),
         cpu=4,
         memory=49152,
-        gpu="L40S" if all(arm.startswith("7B") for arm in active) else "L4",
+        gpu="L40S",
         volumes={"/cache": volume},
         single_use_containers=True,
         max_containers=limit,

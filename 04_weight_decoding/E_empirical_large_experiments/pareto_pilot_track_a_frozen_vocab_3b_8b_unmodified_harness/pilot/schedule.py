@@ -15,6 +15,7 @@ from .custody import (
     A,
     B,
     canonical,
+    entries,
     preflight,
     sha,
     verify_checkpoint,
@@ -75,7 +76,7 @@ def dispatch(
                     out.flush()
                     os.fsync(out.fileno())
             calls[label] = call
-            print(label, call.object_id, flush=True)
+            print(label, read(handle)["fc_id"], flush=True)
         result = {}
         for label, call in calls.items():
             result[label] = call.get()
@@ -119,7 +120,7 @@ def compile_missing(study: Path, limit: int = 2) -> None:
         image=image(study),
         cpu=4,
         memory=65536,
-        gpu="L4",
+        gpu="L40S",
         volumes={
             "/cache": volume,
             "/giants": modal.Volume.from_name(RESOURCES[B][0]).read_only(),
@@ -131,7 +132,7 @@ def compile_missing(study: Path, limit: int = 2) -> None:
         serialized=True,
         include_source=False,
     )(compile_worker)
-    existing = {Path(p.path).stem for p in volume.listdir(VERSION + "/builds")}
+    existing = {Path(p.path).stem for p in entries(volume, VERSION + "/builds")}
     jobs = {
         size + "-" + arm: (size, arm, report)
         for arm in (
@@ -225,10 +226,10 @@ def calibrate_missing(study: Path, limit: int = 2) -> None:
     vol = modal.Volume.from_name(RESOURCES[A][0])
     paths = [
         Path(e.path)
-        for e in vol.listdir(VERSION + "/merges", recursive=True)
+        for e in entries(vol, VERSION + "/merges", recursive=True)
         if e.path.endswith("/receipt.json")
     ]
-    existing = {Path(p.path).stem for p in vol.listdir(VERSION + "/builds")}
+    existing = {Path(p.path).stem for p in entries(vol, VERSION + "/builds")}
     jobs = {}
     for method in MERGES:
         for size in SIZES:
@@ -246,7 +247,7 @@ def calibrate_missing(study: Path, limit: int = 2) -> None:
             image=image(study),
             cpu=4,
             memory=65536,
-            gpu="L4",
+            gpu="L40S",
             volumes={"/cache": vol},
             max_containers=limit,
             single_use_containers=True,

@@ -10,7 +10,7 @@ from typing import Any
 import modal
 from weight_decoding.realistic_harness_contract import MERGE_METHODS
 
-from .custody import RESOURCES, VERSION, A, canonical, preflight, sha
+from .custody import RESOURCES, VERSION, A, canonical, entries, preflight, sha
 from .harness import PINS, merge
 from .replay import read, screen_complete
 
@@ -153,7 +153,7 @@ def launch_merges(study: Path) -> None:
         image=im,
         cpu=4,
         memory=65536,
-        gpu="L4",
+        gpu="L40S",
         volumes={"/cache": volume},
         timeout=7200,
         retries=0,
@@ -165,7 +165,7 @@ def launch_merges(study: Path) -> None:
     try:
         complete = {
             Path(e.path).parts[-4:-2]
-            for e in volume.listdir(VERSION + "/merges", recursive=True)
+            for e in entries(volume, VERSION + "/merges", recursive=True)
             if e.path.endswith("/receipt.json")
         }
     except FileNotFoundError:

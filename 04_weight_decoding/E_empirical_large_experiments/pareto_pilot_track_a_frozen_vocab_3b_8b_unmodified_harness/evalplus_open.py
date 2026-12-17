@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -25,8 +26,8 @@ from pilot.custody import (
     RESOURCES,
     VERSION,
     A,
-    B,
     canonical,
+    entries,
     preflight,
     sha,
     verify_checkpoint,
@@ -84,7 +85,9 @@ def item_scores(results: dict[str, Any], ids: list[str]) -> dict[str, float]:
     return scores
 
 
-def evaluate(arm: str, task: str, files: dict[str, str], data: bytes) -> str:
+def evaluate(
+    arm: str, task: str, files: dict[str, str], data: bytes, call_id: str
+) -> dict[str, bytes]:
     hard = task == "bigcodebench"
     package = "bigcodebench" if hard else "evalplus"
     if hashlib.sha256(data).hexdigest() != DIGESTS[task] or version(package) != (
@@ -94,7 +97,6 @@ def evaluate(arm: str, task: str, files: dict[str, str], data: bytes) -> str:
     ids = [json.loads(line)["task_id"] for line in data.splitlines()]
     root = Path("/cache") / VERSION
     checkpoint = root / ("sources" if "/" not in arm else "candidates") / arm
-    verify_checkpoint(checkpoint, files)
     started = datetime.now(UTC)
     timer = time.monotonic()
     with TemporaryDirectory() as tmp:
@@ -152,7 +154,7 @@ def evaluate(arm: str, task: str, files: dict[str, str], data: bytes) -> str:
             "indices": OPEN[task],
             "items": items,
             "score": sum(items.values()) / len(items),
-            "call_id": modal.current_function_call_id(),
+            "call_id": call_id,
             "started_utc": started.isoformat(),
             "finished_utc": datetime.now(UTC).isoformat(),
             "gpu_seconds": time.monotonic() - timer,
@@ -162,9 +164,35 @@ def evaluate(arm: str, task: str, files: dict[str, str], data: bytes) -> str:
             "logs": {n: sha(work / n) for n in payload},
         }
         payload["receipt.json"] = canonical(receipt)
-        return spool.emit(
-            {name: gzip.compress(blob, mtime=0) for name, blob in payload.items()}
-        )
+        return {name: gzip.compress(blob, mtime=0) for name, blob in payload.items()}
+
+
+def evaluate_group(arm: str, files: dict[str, str], subsets: dict[str, bytes]) -> str:
+    root = Path("/cache") / VERSION
+    checkpoint = root / ("candidates" if "/" in arm else "sources") / arm
+    verify_checkpoint(checkpoint, files)
+    call_id = modal.current_function_call_id()
+    if not call_id:
+        raise RuntimeError("Detached call required")
+    payload = {}
+    with ThreadPoolExecutor(max_workers=2 if arm.startswith("7B") else 3) as pool:
+        pending = {
+            pool.submit(evaluate, arm, task, files, data, call_id): task
+            for task, data in subsets.items()
+        }
+        for job in as_completed(pending):
+            task = pending[job]
+            try:
+                payload.update({task + "/" + k: v for k, v in job.result().items()})
+            except (
+                RuntimeError,
+                ValueError,
+                KeyError,
+                OSError,
+                modal.exception.Error,
+            ) as exc:
+                payload[task + "/error"] = gzip.compress(str(exc).encode(), mtime=0)
+    return spool.emit(payload)
 
 
 def launch(
@@ -172,96 +200,121 @@ def launch(
     arms: list[str],
     tasks: list[str],
     checkpoints: dict[str, dict[str, str]] | None = None,
-    limit: int = 1,
+    limit: int = 2,
 ) -> None:
-    from pilot.open_run import runtime
-
     screen_complete(read(study / "results/prompt_screen.json"))
-    if any(preflight(study.name).values()) or study.name not in (A, B):
-        raise PermissionError("Expected empty custody")
-    volume = modal.Volume.from_name(RESOURCES[study.name][0])
+    if any(preflight(study.name).values()) or study.name != A or not 1 <= limit <= 8:
+        raise PermissionError("Invalid study, custody or worker count")
+    volume = modal.Volume.from_name(RESOURCES[A][0])
     cache = {task: subset(task) for task in tasks}
-    if "bigcodebench" in tasks and len(tasks) != 1:
-        raise ValueError("Separate BigCodeBench image required")
-    base = (
-        bigcode_open.image()
-        if tasks == ["bigcodebench"]
-        else runtime(study, "humaneval").add_local_file(
-            Path(__file__).with_name("bigcode_open.py"), "/opt/packages/bigcode_open.py"
-        )
+    image = bigcode_open.image().add_local_file(
+        Path(__file__), "/opt/packages/evalplus_open.py"
     )
-    image = base.add_local_file(Path(__file__), "/opt/packages/evalplus_open.py")
-    app = modal.App("pareto-evalplus-open")
+    app = modal.App("track-a-code")
     with modal.Volume.ephemeral() as scratch:
         fn = app.function(
             image=image.add_local_file(Path(spool.__file__), "/opt/packages/spool.py"),
             volumes={"/cache": volume.read_only(), "/spool": scratch},
-            gpu="L4",
+            gpu="L40S",
             block_network=True,
             restrict_modal_access=True,
             retries=0,
             single_use_containers=True,
             max_containers=limit,
-            cpu=4,
-            memory=32768,
-            timeout=7200,
+            cpu=8,
+            memory=49152,
+            timeout=10800,
             serialized=True,
             include_source=False,
-        )(evaluate)
-        state = (
-            study.parents[2] / ".local_agent_state" / study.name / VERSION / "evalplus"
-        )
+        )(evaluate_group)
+        state = study.parents[2] / ".local_agent_state" / A / VERSION / "evalplus"
         state.mkdir(parents=True, exist_ok=True)
         completed = {
-            e.path
-            for e in volume.listdir(VERSION + "/open", recursive=True)
+            e.path.strip("/")
+            for e in entries(volume, VERSION + "/open", recursive=True)
             if e.path.endswith("/receipt.json")
         }
         with app.run(detach=True):
             calls = {}
             for arm in arms:
                 if checkpoints is None:
-                    if arm not in ("1.5B", "3B", "7B"):
-                        raise ValueError("Expected stock")
+                    if arm not in ("3B", "7B"):
+                        raise ValueError("Expected local stock")
                     files = json.loads(
                         b"".join(volume.read_file(f"{VERSION}/captures/{arm}.json"))
                     )["files"]
                 else:
                     files = checkpoints[arm]
-                for task in tasks:
-                    prefix = f"{VERSION}/open/{arm}/{task}/"
-                    if any(path.startswith(prefix) for path in completed):
-                        continue
-                    handle = state / (
-                        arm.replace("/", "-")
-                        + "-"
-                        + task
-                        + "-"
-                        + DIGESTS[task][:12]
-                        + ".json"
+                inputs = {
+                    k: v
+                    for k, v in cache.items()
+                    if not any(
+                        f.startswith(f"{VERSION}/open/{arm}/{k}/") for f in completed
                     )
-                    with handle.open("xb") as out:
-                        call = fn.spawn(arm, task, files, cache[task])
-                        out.write(canonical({"fc_id": call.object_id}))
-                        out.flush()
-                        os.fsync(out.fileno())
-                        print(arm, task, call.object_id, flush=True)
-                        calls[call.object_id] = (prefix, call)
-            for call_id, (prefix, call) in calls.items():
-                data = {
-                    name: gzip.decompress(blob)
-                    for name, blob in spool.retrieve(
-                        scratch, call.object_id, call.get()
-                    ).items()
                 }
-                receipt = json.loads(data["receipt.json"])
-                if receipt["call_id"] != call_id or any(preflight(study.name).values()):
-                    raise PermissionError("Call or custody mismatch")
-                with volume.batch_upload() as batch:
-                    for filename, content in data.items():
-                        if Path(filename).name != filename:
-                            raise ValueError("Bad artifact path")
-                        batch.put_file(
-                            io.BytesIO(content), "/" + prefix + call_id + "/" + filename
+                if not inputs:
+                    continue
+                handle = state / (
+                    arm.replace("/", "-") + "-" + "-".join(sorted(inputs)) + ".json"
+                )
+                with handle.open("xb") as out:
+                    call = fn.spawn(arm, files, inputs)
+                    out.write(
+                        canonical(
+                            {
+                                "fc_id": call.object_id,
+                                "tasks": sorted(inputs),
+                                "spool": scratch.object_id,
+                            }
                         )
-                print(receipt["arm"], receipt["task"], receipt["score"], flush=True)
+                    )
+                    out.flush()
+                    os.fsync(out.fileno())
+                    print(arm, sorted(inputs), call.object_id, flush=True)
+                    calls[call] = (arm, sorted(inputs))
+            failures: list[Exception] = []
+            for call, (arm, selected) in calls.items():
+                try:
+                    data = spool.retrieve(scratch, call.object_id, call.get())
+                    for task in selected:
+                        artifacts = {
+                            name.split("/", 1)[1]: gzip.decompress(blob)
+                            for name, blob in data.items()
+                            if name.startswith(task + "/")
+                        }
+                        if "error" in artifacts:
+                            failures.append(
+                                RuntimeError(
+                                    arm + " " + task + " " + artifacts["error"].decode()
+                                )
+                            )
+                            print(failures[-1], flush=True)
+                            continue
+                        receipt = json.loads(artifacts["receipt.json"])
+                        if (
+                            receipt["call_id"] != call.object_id
+                            or receipt["arm"] != arm
+                            or receipt["task"] != task
+                            or any(preflight(A).values())
+                        ):
+                            raise PermissionError("Call or custody mismatch")
+                        with volume.batch_upload() as batch:
+                            for filename, content in artifacts.items():
+                                if Path(filename).name != filename:
+                                    raise ValueError("Bad artifact path")
+                                batch.put_file(
+                                    io.BytesIO(content),
+                                    f"/{VERSION}/open/{arm}/{task}/{call.object_id}/{filename}",
+                                )
+                        print(arm, task, receipt["score"], flush=True)
+                except (
+                    RuntimeError,
+                    ValueError,
+                    KeyError,
+                    OSError,
+                    modal.exception.Error,
+                ) as exc:
+                    failures.append(exc)
+                    print(arm, exc, flush=True)
+            if failures:
+                raise ExceptionGroup("Code evaluations failed", failures)

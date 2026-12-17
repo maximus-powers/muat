@@ -174,9 +174,18 @@ def extract(
             "call_id",
             "version",
             "checkpoint_sha256",
-            "gpu_seconds",
         )
     }
+    for field in (
+        "gpu_seconds",
+        "command",
+        "logs",
+        "details_sha256",
+        "input_subset_sha256",
+        "indices",
+    ):
+        if field in r:
+            out[field] = r[field]
     out.update(
         receipt_sha256=sha(path),
         input_sha256=report[task]["input_sha256"],

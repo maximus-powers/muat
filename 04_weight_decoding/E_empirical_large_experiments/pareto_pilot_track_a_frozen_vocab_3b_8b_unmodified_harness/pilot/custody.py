@@ -182,3 +182,17 @@ def reserve(
     if approvals.get((key(study), binding)) != approval:
         raise PermissionError("Approval changed")
     return authenticated
+
+
+def entries(volume: Any, path: str, *, recursive: bool = False) -> list[Any]:
+    """Back off when multiple development workers list the shared volume."""
+    import time
+
+    from modal.exception import ResourceExhaustedError
+
+    for delay in (3, 8, 16, 32, 64):
+        try:
+            return list(volume.listdir(path, recursive=recursive))
+        except ResourceExhaustedError:
+            time.sleep(delay)
+    return list(volume.listdir(path, recursive=recursive))

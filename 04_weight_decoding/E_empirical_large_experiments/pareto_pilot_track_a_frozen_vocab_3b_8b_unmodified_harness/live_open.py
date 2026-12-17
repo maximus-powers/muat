@@ -223,7 +223,7 @@ def launch(
             image=runtime(study, source).add_local_file(
                 Path(spool.__file__), "/opt/packages/spool.py"
             ),
-            gpu="L40S" if all(arm.startswith("7B") for arm in arms) else "L4",
+            gpu="L40S",
             memory=32768,
             cpu=4,
             max_containers=limit,
@@ -249,7 +249,9 @@ def launch(
                     files = checkpoints[arm]
                 with (state / (arm.replace("/", "-") + ".json")).open("xb") as f:
                     call = fn.spawn(arm, files)
-                    f.write(canonical({"fc_id": call.object_id}))
+                    f.write(
+                        canonical({"fc_id": call.object_id, "spool": scratch.object_id})
+                    )
                     f.flush()
                     os.fsync(f.fileno())
                     print(arm, call.object_id, flush=True)

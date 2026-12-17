@@ -12,7 +12,15 @@ from typing import Any
 from .confirmation import floors, verify_export
 from .custody import A, key, sha
 from .paired import paired
-from .policy import FLOORS, SIZES, gap_table, inputs, matrix
+from .policy import (
+    FLOORS,
+    GAP_THRESHOLD,
+    SIZES,
+    gap_table,
+    inputs,
+    matrix,
+    per_benchmark_mink_eligibility_matrix,
+)
 
 BANK_SHA256 = "8e2a68cf4f5efab45c4e9926e6a6b94727d401577023f3569e47b9eec58c0354"
 
@@ -95,6 +103,9 @@ def verify(study: Path) -> bool:
     if (
         data["audit"] != split_audit(study)
         or data["mink_gap"] != gap_table()
+        or data["gap_threshold"] != GAP_THRESHOLD
+        or data["per_benchmark_mink_eligibility_matrix"]
+        != per_benchmark_mink_eligibility_matrix()
         or data["minerva_metric"] != "math_verify"
         or data["minerva_diagnostic"] != "exact_match"
     ):
