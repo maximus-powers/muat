@@ -1,0 +1,13 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-360M",
+  "revision": "f8027fd0eaeea54caa13c31d31b9fdc459c38b49",
+  "seed": 34881,
+  "depth": 2,
+  "channels": 192,
+  "damping": [0.25, 1.0, 4.0, 16.0],
+  "strength": 0.025,
+  "width": [8, 16],
+  "protect": 4,
+  "penalty": 32,
+  "arms": ["ridge_cold", "curvature", "null_space", "teacher_forced", "one_shot", "causal_error_stream", "process_verified_tree", "matched_flop_multi_sweep_s1", "matched_flop_best_of_b_s1"]
+}
