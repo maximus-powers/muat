@@ -225,7 +225,9 @@ def merge(
     )
     if config.read_bytes() != (study / "mergekit" / size / config.name).read_bytes():
         raise ValueError("Unbound merge configuration")
-    return execute(op, work / (method + ".log"))
+    return execute(
+        replace(op, cli_argv=(*op.cli_argv, "--cuda")), work / (method + ".log")
+    )
 
 
 def stock_sanity(scores: dict[str, float], published_floors: dict[str, float]) -> None:
