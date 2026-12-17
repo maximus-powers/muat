@@ -2,6 +2,53 @@
 
 A large post-trained model can differ from its base because it knows different facts, has learned a new response style, or solves a problem differently. This experiment asks a narrower question. Can a small, fixed change to a receiver's answer readout transfer a preference for correcting an arithmetic mistake? The experiment measures choices on supplied reasoning traces. It cannot establish how a model arrived at them.
 
+## Open validation
+
+The projected update changed the 3B receiver's choices on planted errors. It reversed 9 of 32 errors versus zero for both native and unprojected transfer. Each lower bound was 2 of 32. Only one reversal also preserved the clean choice, tying the filler arm. Shuffling the teacher trajectories yielded three such pairs. No final-answer comparison cleared its bound. At 1.5B all methods had identical aggregate counts on these outcomes. The results support a change in answer preference at 3B and leave reliable self-correction unestablished.
+
+Each count has denominator 32. Paired credit requires rejecting the error and accepting its clean counterpart. The final column is the ratio of edited to original prose perplexity. Receiver 2 in the machine-readable results denotes 1.5B and receiver 4 denotes 3B.
+
+| Receiver | Readout | Reversal | Clean and error | Final answer | PPL ratio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1.5B | unchanged | 14 | 0 | 16 | 1.000000 |
+| 1.5B | native | 14 | 0 | 16 | 1.000906 |
+| 1.5B | fuse | 14 | 0 | 16 | 1.008458 |
+| 1.5B | dynamic | 14 | 0 | 16 | 0.999225 |
+| 1.5B | terminal | 14 | 0 | 16 | 1.001964 |
+| 1.5B | filler | 14 | 0 | 16 | 0.998721 |
+| 1.5B | no_cone | 14 | 0 | 16 | 1.002908 |
+| 1.5B | no_quotient | 14 | 0 | 16 | 0.999185 |
+| 1.5B | shuffled | 14 | 0 | 16 | 0.999776 |
+| 1.5B | smaller_teacher | 14 | 0 | 16 | 0.997895 |
+| 1.5B | raw | 14 | 0 | 16 | 1.003243 |
+| 1.5B | fuse_chat | 14 | 0 | 16 | 1.009158 |
+| 1.5B | loreft | 14 | 0 | 16 | 1.003017 |
+| 1.5B | svf | 14 | 0 | 16 | 0.996464 |
+| 1.5B | arithmetic | 14 | 0 | 16 | 1.003561 |
+| 1.5B | ties | 14 | 0 | 16 | 1.003650 |
+| 1.5B | dare | 14 | 0 | 16 | 1.001050 |
+| 1.5B | stock | 14 | 0 | 16 | 1.003561 |
+| 3B | unchanged | 0 | 0 | 15 | 1.000000 |
+| 3B | native | 0 | 0 | 16 | 1.000681 |
+| 3B | fuse | 0 | 0 | 14 | 1.000061 |
+| 3B | dynamic | 9 | 1 | 16 | 0.996166 |
+| 3B | terminal | 14 | 0 | 15 | 0.999453 |
+| 3B | filler | 8 | 1 | 16 | 1.001176 |
+| 3B | no_cone | 3 | 2 | 16 | 0.995057 |
+| 3B | no_quotient | 8 | 0 | 16 | 0.996240 |
+| 3B | shuffled | 5 | 3 | 16 | 0.997335 |
+| 3B | smaller_teacher | 6 | 1 | 16 | 0.997502 |
+| 3B | raw | 3 | 2 | 15 | 0.995192 |
+| 3B | fuse_chat | 1 | 1 | 15 | 0.999331 |
+| 3B | loreft | 3 | 2 | 16 | 0.995301 |
+| 3B | svf | 0 | 0 | 15 | 0.996174 |
+| 3B | arithmetic | 0 | 0 | 14 | 1.004945 |
+| 3B | ties | 0 | 0 | 15 | 1.007521 |
+| 3B | dare | 0 | 0 | 12 | 0.999720 |
+| 3B | stock | 0 | 0 | 15 | 1.001891 |
+
+On these eight open forms, 2 of 24 comparisons cleared both the prose gate and simultaneous lower bound. The four frontier captures peaked at 1,068,693,504 active allocator bytes or less. [Family measurements and paired differences](results/development.json) | [Compute receipt](results/compute_cost_receipt.json) | [Durability check](results/durability.json)
+
 ## Open design
 
 Each form supplies four arithmetic problems. For each problem the probes ask for the first operation, the product, whether to reverse a planted error of one unit, and the final answer after rechecking. The labels 0%, 25%, 50% and 85% mark logical checkpoints, not fractions of a generated token sequence. The two options are randomly ordered. For example, after the trace gives an incorrect product the receiver chooses between recomputing it and accepting it. We repeat that decision with the correct product in the same position. Always choosing to recompute can score perfectly on the erroneous prefix and zero on the pair.
