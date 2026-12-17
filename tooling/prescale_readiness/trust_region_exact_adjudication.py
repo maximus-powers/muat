@@ -8,17 +8,25 @@ import argparse
 import json
 import random
 from dataclasses import asdict, dataclass
-from importlib import import_module
+from functools import reduce
+from operator import add
 from pathlib import Path
+from runpy import run_path
 from typing import TypedDict
 
 STUDY = (
     "04_weight_decoding.E_empirical_large_experiments."
     "trust_region_repacking_and_superposition_net2wider_1b_3b"
 )
-plan = import_module(f"{STUDY}.analysis_plan")
 RESULTS = Path(__file__).resolve().parents[2].joinpath(*STUDY.split("."), "results")
-ARMS: tuple[str, ...] = plan.ARMS
+# The original Python 3.11 bootstrap sums left to right. Python 3.12
+# compensates floating sums, changing frozen quantiles by a few ulps.
+# Isolate the original reduction in a private module namespace.
+plan = run_path(
+    str(RESULTS.parent / "analysis_plan.py"),
+    init_globals={"sum": lambda values: reduce(add, values, 0)},
+)
+ARMS: tuple[str, ...] = plan["ARMS"]
 GROUPS = {"A": ("A",), "B": ("B.cold", "B.low"), "C": ("C.solve", "C.final")}
 
 
@@ -73,7 +81,7 @@ def adjudicate(data: dict[str, Arm], *, heldout: bool) -> dict[str, Comparison]:
         ]
         if selected not in ARMS[2:]:
             raise ValueError("Invalid frozen selection")
-    frozen = plan.summary(data, selected)
+    frozen = plan["summary"](data, selected)
     chosen = frozen["selected"]
     results = {}
     for label, candidate, comparator, denominator in (

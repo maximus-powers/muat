@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Add [repacking](src/weight_decoding/repacking.py) for covariance damping, calibration projection with primal and dual readouts, and symmetry-broken SwiGLU Net2Wider. The [1.7B comparison](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) gained +13.02 pp on choices but failed all three contrasts. Forced 256-token rollouts exposed post-answer repetition. Drift across problem and prose prefixes was +5.79 to +10.11 pp for projected first-order repacking and widening.
+- Add sequential [procrustes](src/weight_decoding/procrustes.py) alignment (3.69e-14 FP64 twin drift). [At 512 teachers](../D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md), conditional KL reached 1.0801 versus 4.0348 for polished Prior. Anchor pinning failed to beat Unpinned KL even though Mode B solved 1,020/1,024.
+- Add the [observability](src/weight_decoding/observability.py) Iwasawa-QR section and inverse witness, plus the [shape decoder](src/weight_decoding/shape_decoder.py) for Any-to-Any generation and transported editing. The section had 5.28e-14 FP64 drift on open validation. The [held-out panel](../D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) passed 0/4 gates. True-target polish erased the detectable scarce conditioning gain. Neither unseen intervention established one. Native-coordinate damped polish after restoration admitted 0.0464 drift on nonzero edits. Apply polish before inverse transport. See [gauge transport ablations](configs/gauge_transport.json) and [repacking ablations](configs/repacking.json).
+
 ## 0.8.0
 
 - Generate chunks from a learned shared prior and graph-conditioned low-rank
@@ -23,13 +29,13 @@ Unify one-shot decoding, multi-resolution residual streams and base-anchored edi
 
 - Added two-sided training subspaces, a zero-initialized conditional core,
   linearized probe-logit ridge and an explicit abstention check.
-- Compared these methods on [disjoint domains and mixtures of eight skills](../C_controlled_small_experiments/transformer_lora_hillclimb_v2/).
+- Compared these methods on [disjoint domains and mixtures of eight skills](../C_controlled_small_experiments/transformer_lora_hillclimb%5Fv2/).
 
 ## 0.5.0
 
 - Added slot-equivariant image decoders, a differentiable probe ridge head,
   residual gate controls and a direct conditional emulator. See the
-  [paired CIFAR-100 study](../E_empirical_large_experiments/from_scratch_hillclimb_v2/).
+  [paired CIFAR-100 study](../E_empirical_large_experiments/from_scratch_hillclimb%5Fv2/).
 - Added scaled LoRA operators, raw factor regression, a gauge witness and
   a [Pythia synthesis study](../C_controlled_small_experiments/transformer_lora_synthesis/).
 

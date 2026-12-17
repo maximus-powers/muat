@@ -55,6 +55,7 @@ flowchart TD
 
     O4J["Assignment and polish controls"]
     O4K["Matched families and two-hop scoring"]
+    O4L["Probe-observability gauge section"]
 
     O1B --> O2A
     O1C --> O2A
@@ -118,6 +119,8 @@ flowchart TD
     O3M --> O4J
     O3J --> O4K
     O3L --> O4K
+    O3M --> O4L
+    O3I --> O4L
 ```
 
 ## Order 1. Entry anchors
@@ -161,6 +164,8 @@ Fine-tuning changes a model. A LoRA adapter represents a change with low-rank fa
 Fix the panel `P`, output coordinates and preprocessing. The reading `y = S_P(theta)` determines only the responses measured by that protocol. Two functions can agree on the entire panel and diverge elsewhere.
 
 **Links** [Finite panels](01_foundations/B_theory/ClassicalGeometry/FinitePanel.lean), [probe strategies](02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/probing_strategies.py)
+
+A question can keep the same completed text while moving a shared prefix across the answer boundary. Compare that measurement change separately from replacing the checkpoint with a rounded twin.
 
 ### O2B. Functional quotient (Theta / ~)
 
@@ -220,6 +225,8 @@ For `Y^N -> Y*`, align inputs and output labels first. An analogy moves C by the
 
 **Links** [Target operators](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/targets.py), [mixtures](05_papers/paper1_muat/mixtures.tex)
 
+A safe routing rule can return the strongest individual donor. Test whether any apparent gain survives removal of interior mixtures and whether the route depends on labels at inference.
+
 ### O2F. Decoding and editing ((Y*, W_0) to W)
 
 **Parents** O1E, O1F
@@ -235,6 +242,8 @@ In `(Y*, W_0) -> W`, use `W_0 = 0` for from-scratch synthesis and `W_0 = theta_b
 **Links** [From-scratch heads](04_weight_decoding/weight-decoding/src/weight_decoding/from_scratch_heads.py), [editing solver](04_weight_decoding/weight-decoding/src/weight_editing/context_damped_multiblock.py)
 
 ## Order 3. Project mechanisms, error laws and algorithms
+
+A coordinate change can preserve a readout exactly. Generating a new model and preserving a nonzero edit through a second readout fit are separate tests.
 
 ### O3A. Four error terms
 
@@ -368,6 +377,8 @@ At a fixed boundary, intersect exact decoded UTF-8 strings. Subtract the mean lo
 
 **Links** [Lexical coordinates](04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate/observables.py), [rank-eight comparison](02_behavioral_fingerprinting/E_empirical_large_experiments/cross_tokenizer_dense_observables/results/heldout.md)
 
+The [fixed-string comparison](02_behavioral_fingerprinting/C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) reached zero split discrepancy because centering removes the common denominator. FP16 and int8 retrieved every parent but exceeded the 5% distance threshold on Pythia-410M. See [precision](02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/precision.py) and [precision ablations](02_behavioral_fingerprinting/behavioral-fingerprinting/configs/precision.json).
+
 ### O3J. Inference-Time Prompt-Cluster LCB Routing
 
 **Parents** O2A, O2E
@@ -384,6 +395,8 @@ In the [five-domain bridge](04_weight_decoding/E_empirical_large_experiments/ort
 
 **Links** [Router](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/lcb_routing.py), [paired decisions](03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow/results/heldout.md)
 
+In the [pollution experiment](03_behavioral_algebra/D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md), label-free quarantine and clone grouping preceded a labeled five-fold fit. Every prompt-only route fell back to a vertex. Specialist selection gained 35.972 pp without an interior mixture. See [pareto](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/pareto.py), [atlas](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/atlas.py) and [consensus ablations](03_behavioral_algebra/behavioral-algebra/configs/consensus.json).
+
 ### O3K. Observable load
 
 **Parents** O2A, O2B
@@ -391,6 +404,8 @@ In the [five-domain bridge](04_weight_decoding/E_empirical_large_experiments/ort
 **Bridge** If two networks answer identically, which kinds of crowding can their answers reveal?
 
 Estimate log2(M/d) for M planted features in width d. Pair each teacher with an output-preserving twin and measure prediction drift separately from error. The [combined estimate](02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter/results/heldout_summary.json) won 30/40 error comparisons, yet the Jacobian alone had lower mean error at every load. An output-only meter cannot detect redundant units that leave every answer unchanged.
+
+Normalize the effective rank of the probe Jacobian by min(|P|, |C|). A width-256 planted fit reached R^2 = 0.9962 with zero twin drift. Real load remains unobserved.
 
 ### O3L. Trajectory transfer
 
@@ -409,6 +424,8 @@ Forecast late answers from early and middle answers. Compare against leaving the
 A shared prior supplies common weights. A fingerprint modulates the trunk and disjoint fit probes adjust the readout. [Polish](04_weight_decoding/C_controlled_small_experiments/hypernet_prior_plus_analytic_readout_polish/results/heldout_report.md) improved all 32 controlled teachers. To measure the trunk's contribution, keep the polish target fixed while removing or shuffling modulation.
 
 ## Order 4. Formal hypotheses, gauge edge cases and implementation mechanics
+
+In the [anchor comparison](04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md), Mode A and polished teacher 0 both matched 64/64 globally despite 21 versus 2 strict row wins. At 512 teachers [procrustes](04_weight_decoding/weight-decoding/src/weight_decoding/procrustes.py) weight regression missed Unpinned KL.
 
 ### O4A. Compact fibers and gauges
 
@@ -544,6 +561,8 @@ Compare a routed update with a fixed update at equal nominal rank and again at e
 
 **Links** [Circuit implementation](04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/circuits.py), [matched controls](04_weight_decoding/E_empirical_large_experiments/routed_block_growth_and_subspace_beam/results/heldout.md), [coupled solve](04_weight_decoding/weight-decoding/src/weight_decoding/coupled_varpro.py)
 
+The [projected 1.7B update](04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) moved from 408 to 533 correct choices out of 960. Forced problem repetition rose from 48.33% to 60.17%. All three contrasts failed. See [repacking](04_weight_decoding/weight-decoding/src/weight_decoding/repacking.py) and [repacking ablations](04_weight_decoding/weight-decoding/configs/repacking.json).
+
 ### O4J. Assignment and polish controls
 
 **Parents** O3D, O3M
@@ -560,4 +579,27 @@ Form a teacher-by-student KL matrix on held-out inputs. Compare each row's minim
 
 For a composite, use the predicted branch to select the next question and the template to select the donor. Count final hits and joint hits separately. Resample families sharing first-hop primitives together and reselect the strongest comparator per draw. In the [expansion panel](04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b/results/heldout_report.md), handoff got 266 final and 238 joint hits out of 600. Shuffling got 267 and 236. Neither matched-family test supported an advantage for widening or routing.
 
-[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 0.6.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 0.4.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 0.8.0](04_weight_decoding/weight-decoding/CHANGELOG.md).
+### O4L. Probe-observability gauge section
+
+**Parents** O3I, O3M
+
+**Canonical name** Probe-observability gauge section
+
+**Avoid** universal architecture identification
+
+**Bridge** Fix the same probe bank and express the whole residual stream in one frame before comparing two sets of weights.
+
+The [35 public Lean theorems on gauge and block geometry](04_weight_decoding/B_theory) use exact arithmetic. For the [probe section](04_weight_decoding/B_theory/WeightDecoding/ProbeSection.lean), supply a positive-diagonal QR of the **square**, covariant probe cross-matrix. A one-dimensional identity embedding, unit probe and unit observation give cross-matrix 1 at depth zero, so the hypotheses have an instance. This establishes neither rank for a particular panel nor numerical stability. The global orthogonal frame leaves the readout unchanged. Rounding and tying the readout to the embedding require separate checks.
+
+The [observability](04_weight_decoding/weight-decoding/src/weight_decoding/observability.py) module computes the positive-diagonal Iwasawa-QR section `pi_P(w)`. Its witness `U(w)` transports a differential back to the native frame. The [shape decoder](04_weight_decoding/weight-decoding/src/weight_decoding/shape_decoder.py) conditions on shape and byte responses. See the [gauge transport ablations](04_weight_decoding/weight-decoding/configs/gauge_transport.json).
+
+**0/4 frozen gates passed** in the [probe observability test](04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md). The 32 users and 32 foreign donors faced shared prompts with recurring rules. Transfer covered one unseen synthetic Transformer structure (7 layers, width 144, feed-forward width 400, 6 query heads, 3 KV heads, vocabulary 576). This gives no universal architecture guarantee.
+
+1. **Precision.** FP32 execution met the broader 1e-6 goal in 0/64 models, the original 1e-5 limit in 45/64 and the revised 5e-5 limit in 64/64 (maximum 4.196e-5). All 64 models met both frozen FP64 thresholds for execution (`< 1e-12`, maximum 1.279e-13) and round-trip inverse error (`< 1e-12`, maximum 1.117e-13). Gate 1 failed because only 61/64 met the separate 2e-6 storage limit for FP32-rounded weights executed in FP64 (maximum 3.860604e-6).
+2. **Scarce output.** Pooled KL was 1.004892 versus 0.723357 native. None of four paired upper bounds cleared zero. The raw control also changes the matching loss.
+3. **Unseen output.** Pooled and the Mean shape prior produced the same complete permutation, including every error (20/32 each, paired p = 1.0). Strict row wins were 4 versus 3. Unique assignment gaps were 0.002092 versus 0.001255 total KL. Every transfer arm used true-target readout polish, so the matches cannot be attributed to fingerprint conditioning. The frozen fixed-point null permutes across rules. The descriptive within-rule tail was 18,048/110,075,314,176 (p = 1.640e-7). Paired correctness tests assume exchangeability despite one-to-one coupling. Pooled rollouts passed 0/32 times. Fifteen distinct sequences from one prefix and a printability/diversity screen establish no fluency.
+4. **Editing.** Alignment improved donor KL from 1.873678 to 1.838370 and accuracy from 32.62% to 33.89% against the unedited user. Upper bounds failed for donor KL versus raw editing (+0.007006), original-rule NLL retention (+8.268% against 2%) and prose versus replacement (+0.560275). Zero edits bypass computation. For nonzero edits, damped ridge polish after restoring native coordinates admits 0.0464 gauge drift. The package applies optional polish in canonical coordinates before undoing the frame.
+
+**Exploratory evidence.** Matched versus shuffled conditioning improved scarce KL before polish (upper bound -0.040101), but the advantage disappeared after polish (+0.003651). Neither unseen intervention cleared zero (+0.125237 before and +0.031003 after). Refinement changes compute, capacity and objectives together. The frozen bounds use 10,000 paired draws at one-sided alpha 0.0025.
+
+[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 0.7.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 0.5.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 0.9.0](04_weight_decoding/weight-decoding/CHANGELOG.md).

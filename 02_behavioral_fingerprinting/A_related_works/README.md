@@ -84,3 +84,9 @@ Average the lowest fraction of conditional token log probabilities. A higher low
 
 - **Baseline.** Use the WikiMIA time split and report AUROC by length with k fixed at 20 percent, alongside mean log likelihood.
 - **MUAT test.** Pair verbatim items with renamed code twins. Calibrate both the tail score and likelihood gap on independent clean controls.
+
+## How the comparison uses prior work
+
+[Token healing](https://guidance.readthedocs.io/en/latest/example_notebooks/tutorials/token_healing.html) motivates backing up across a boundary. The [split test](../C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) subtracts two canonical path scores. Centering cancels the shared denominator. Only the finite pilot enumerates segmentations.
+
+[LLM.int8()](https://arxiv.org/abs/2208.07339) separates outlier computation. The study uses rowwise rounding instead. Its block codebook draws on [QLoRA's NF4](https://arxiv.org/abs/2305.14314). Both twins run after dequantization. The [participation ratio](https://ganguli-gang.stanford.edu/pdf/17.theory.measurement.pdf) measures spectral concentration. [Sparse autoencoders](https://arxiv.org/abs/2309.08600) learn a dictionary. Neither yields ground-truth feature counts on these checkpoints.

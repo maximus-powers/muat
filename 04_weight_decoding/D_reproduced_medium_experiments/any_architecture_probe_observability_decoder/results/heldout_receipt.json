@@ -1,0 +1,10 @@
+{
+  "authorization": "Authorize single-use confirmation of any_architecture_probe_observability_decoder at 239b344d5e9e06da734e023d1d7cd382b009c5df6abbbecda344ddcb0a895005",
+  "binding": "239b344d5e9e06da734e023d1d7cd382b009c5df6abbbecda344ddcb0a895005",
+  "claim": "any_architecture_probe_observability_decoder",
+  "files": {
+    "heldout_paired_vectors.json": "0c224233417d3ce82a70995e4a62b18e463d416a6e7b8a6cfb6162372985729f",
+    "heldout_summary.json": "e9aadafabe01727eb40e737745ec5935be3bdd1f5c8e866bf485f6974a46808e"
+  },
+  "input": "in-01MA0NG4C0NAZA6J2M0QGRX3PK:1797466362241-0"
+}
