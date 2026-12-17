@@ -1,6 +1,6 @@
 # Can compiled specialists improve an Instruct model without changing its vocabulary?
 
-**Development is incomplete.** The [question screen](results/prompt_screen.json)
+**Development stopped at stock admission.** The [question screen](results/prompt_screen.json)
 covers 11 public suites. The [protocol](PROTOCOL.md) replaces GPQA
 Diamond because `Idavidrein/gpqa` requires click-through access and
 returned HTTP 403. Big-Bench Hard from Open LLM Leaderboard v2 is the
@@ -46,8 +46,16 @@ benchmark score was collected.
 | 3B | 90/192 | 7/24 | 6/8 | 64/64 | 19.95% | 32.81 |
 | 7B | 101/192 | 9/24 | 6/8 | 64/64 | 25.14% | 30.15 |
 
-On AIME 2024, the 1.5B stock model scored 1/8. LightEval reported
-0.125 for both pass@1 and average accuracy on one generation per item.
+LightEval scored the 1.5B stock model at 1/8 on AIME 2024, 0/8 on
+AIME 2025 and 3/8 on MATH-500. The two AIME metrics agree on every
+item. The zero on AIME 2025 fails the open stock requirement. Eight
+items are too few to diagnose a harness failure from accuracy alone.
+The confirmation sampling margin does not change the open criterion.
+
+Stock evaluation stopped before the other sizes ran these math tasks
+and before any size ran LiveCodeBench, HumanEval+, MBPP+, BigCodeBench-Hard,
+Minerva-Math or MMLU-Pro. No published-floor comparison or edited-arm
+evaluation was possible with the incomplete panel.
 
 The studies share the same stock checkpoints. The 1.5B BBH and LightEval vectors are
 in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).

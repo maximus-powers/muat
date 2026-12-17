@@ -70,6 +70,62 @@
       "task": "aime24",
       "version": "0.13.0"
     },
+    "1.5B-aime25": {
+      "arm": "1.5B",
+      "call_id": "fc-01MA1KBKF2GVJMR3E9GHH46F73",
+      "checkpoint_sha256": "f4dd67fd08ec001e8ab0b71b4746725d7dcb6f814fc1e8265683c43726eb3f54",
+      "details_sha256": "74e00c6ce56f30286b51baadd787aa4dbda4f563237915faf531bc236f455e11",
+      "finished_utc": "2026-12-17T09:05:29.999644+00:00",
+      "gpu_seconds": 263.82567107200003,
+      "indices": [
+        19,
+        14,
+        10,
+        26,
+        22,
+        6,
+        5,
+        12
+      ],
+      "metrics": [
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "avg@n:n=1": 0.0,
+          "pass@k:k=1&n=1": 0.0
+        }
+      ],
+      "raw_output_sha256": "f720d46bb70f688049f33cdc953594c7086604818ea7cbdd98109f8914263171",
+      "started_utc": "2026-12-17T09:01:06.175171+00:00",
+      "task": "aime25",
+      "version": "0.13.0"
+    },
     "1.5B-bbh": {
       "arm": "1.5B",
       "call_id": "fc-01MA1D527AJVCDHYT54C8B9GZE",
@@ -385,6 +441,54 @@
         "upstream_version": "0.1.5",
         "yaml_sha256": "23031329228b02398a2499ab9e948e055e26559c83a6f20823c481a7bf5a9877"
       }
+    },
+    "1.5B-math_500": {
+      "arm": "1.5B",
+      "call_id": "fc-01MA1KBM3GVNPGXB4EW9XAJR63",
+      "checkpoint_sha256": "f4dd67fd08ec001e8ab0b71b4746725d7dcb6f814fc1e8265683c43726eb3f54",
+      "details_sha256": "65c132cabec2f1fa62b6d2a0d2f0602c001e746c7b48b85de702aa95e4692a5b",
+      "finished_utc": "2026-12-17T09:05:33.722511+00:00",
+      "gpu_seconds": 209.864530556,
+      "indices": [
+        164,
+        383,
+        45,
+        156,
+        53,
+        72,
+        315,
+        209
+      ],
+      "metrics": [
+        {
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "pass@k:k=1&n=1": 1.0
+        },
+        {
+          "pass@k:k=1&n=1": 1.0
+        },
+        {
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "pass@k:k=1&n=1": 1.0
+        },
+        {
+          "pass@k:k=1&n=1": 0.0
+        },
+        {
+          "pass@k:k=1&n=1": 0.0
+        }
+      ],
+      "raw_output_sha256": "c27a0fbf3ee35da44d5c0d4c893e91eb435391e8aaab0cd44dd2a21f55207c10",
+      "started_utc": "2026-12-17T09:02:03.858960+00:00",
+      "task": "math_500",
+      "version": "0.13.0"
     },
     "1.5B-model_stock": {
       "call_id": "fc-01MA1D8ZV0E87KRJM2XK9T88M1",
