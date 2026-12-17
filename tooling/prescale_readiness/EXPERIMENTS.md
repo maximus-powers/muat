@@ -13,9 +13,9 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers 36 required held-out studies and 269 historical entries.
-[Six comparisons and one open study](#comparisons-and-open-validation)
-extend the earlier catalog. The open study is outside the held-out count. See the
+Replay covers 37 required held-out studies and 269 historical entries.
+[Seven held-out comparisons](#comparisons-and-open-validation)
+extend the earlier catalog. See the
 [six paired studies](#paired-studies-of-probes-growth-and-generation),
 [four tests of load, transfer and synthesis](#load-transfer-and-dense-synthesis) and
 [five held-out confirmations](#held-out-stage-2-results).
@@ -26,10 +26,10 @@ trees using current sources and [archived fixtures](fixtures/).
 ## Linux x86_64 replay verification
 
 Both commands below exited 0 in a Git-free tree with CPython 3.12.16,
-NumPy 2.4.6, SciPy 1.18.1 and PyTorch 2.16.0+cpu. They verified 36/36
-held-out studies, 269 historical entries and the open flow freeze. The
+NumPy 2.4.6, SciPy 1.18.1 and PyTorch 2.16.0+cpu. With no domain packages installed,
+they verified 37/37 held-out studies and 269 historical entries. The
 stdout SHA-256 for both commands was
-`91ec25955fa2f210cb34901b3685e11aa90aa3744146fed9cc717ecef64e51f9`.
+`64ef26dcd571eb29738b69c009b5e4429543155ec9abe8d05fde8592534b6541`.
 
 The [historical package reconstruction](releases.py) restores pinned project
 metadata and removes known later modules in a temporary copy. The [comparison
@@ -38,17 +38,19 @@ the offline verifiers. They check the package sources and configurations
 bound at freeze time. A receipt records an authorization reference. Replay
 cannot establish who granted it.
 
-Use `numpy>=2.2,<2.5` for historical replay. For the baseline run, set the NumPy SIMD mask before starting Python.
-Keep it for pytest to reproduce historical confidence bounds that require
-exact equality. With `-S`, supply the installed packages explicitly.
+Use `numpy>=2.2,<2.5` for historical replay. These commands leave NumPy
+CPU dispatch at its default.
 
 ```sh
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-export NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR
-export PYTHONPATH="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+export NPY_DISABLE_CPU_FEATURES=""
 python -m tooling.prescale_readiness replay --verify
-python -S -m tooling.prescale_readiness replay --verify
+python -m tooling.prescale_readiness.replay --verify
 ```
+
+For the historical pytest suite, set
+`NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR` before starting
+Python. Those tests require exact equality for historical confidence bounds.
 
 ### Earlier 30-study reference
 
@@ -102,9 +104,23 @@ The study measured 118/120 eligible reserved donors with 0 infrastructure failur
 
 Shi et al. Min-K% paired with a renamed twin detected 237/237 planted exposures with 0 false alarms. The three-signal union failed with 12/237 false alarms (5.063%). Planted exposure does not establish pretraining membership. On this fixed roster, screened routing plateaued at 44/128 from 300 through 1,000 repositories. The best screened single scored 55/128, a paired difference of -11 with a 95% interval of [-24, 3].
 
-### [Behavioral flow and tree transport](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/stage2_recovery/README.md)
+### [Behavioral flow and tree transport](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/heldout_audit_supplement.md)
 
-**Stage 2 is pending separate human approval for recovery.** Open validation cost about $0.042. The tree beat both controls on agreement in 1/5 settings and passed no full gate. Attempt 1 (`fc-01MA0SCRARYA8BMDKB009R23X9`) aborted before persistence when `block_gaps` was a tuple and the checker expected a list. Read-only export found 0 outputs. The original reservation remains spent. The reviewed `stage2_recovery/` binding at `e92746cf` awaits recovery-specific authorization for an estimated $0.006 run. Replay verifies the 21 frozen files and six recovery files without running recovery or reporting a held-out score.
+**0/5 settings passed the joint confirmation gate.** Only attention compilation gave the closed tree more agreements than both controls. Its 242 agreements still fell short of the open tree's 245. All five paired lower bounds were nonpositive. Every closed tree exceeded the 1.010 retention limit and failed strict assignment identity.
+
+Agreement counts are out of 256. The paired lower bound compares closed minus open tree counts. Max retention is the largest closed-tree perplexity ratio across the eight subjects.
+
+| Setting | Open tree | Closed tree | 4x S1 | Best of four | Lower bound | Max retention | Strict identity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Edit attention | 178 | 178 | 186 | 178 | 0 | 1.012790 | Fail |
+| Edit SSM | 131 | 138 | 138 | 141 | -36 | 1.030929 | Fail |
+| Compile attention | 245 | 242 | 229 | 230 | -12 | 1.018317 | Fail |
+| Compile SSM | 160 | 151 | 143 | 160 | -50 | 1.023709 | Fail |
+| Compile hybrid | 199 | 199 | 199 | 199 | 0 | 1.051689 | Fail |
+
+Strict identity requires exact permutation recovery with positive global and within-pair assignment gaps. Separate FP32 and FP64 checks returned the original receiver at `Delta_z == 0` with zero decoder calls. The results give no reason to replace four causal S1 sweeps with tree search. The decoder polishes in the canonical Iwasawa-QR frame before inverse transport.
+
+Attempt 1 stopped before persistence because the assignment checker compared a tuple of block gaps with a list. The original reservation remains spent and the abort record is unchanged. Separate human authorization permitted one `stage2_recovery` evaluation on an L4 ($0.0048, `retries=0`). Replay checks the [original freeze](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/dev_freeze_manifest.json), [recovery ledger](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/stage2_recovery/attempt1_abort_ledger.json), four exports and both audit files. It recomputes the decisions from [paired vectors](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/heldout_paired_vectors.json).
 
 ## Study index
 

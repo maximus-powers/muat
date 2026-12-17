@@ -26,12 +26,12 @@ OBS = Path(
 WIRE = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/wire_conditioned_equivariant_search_decoder"
 )
-HELD_OUT = (WIRE, META, OBS, ATLAS, CONES, HUB)
+HELD_OUT = (WIRE, META, OBS, ATLAS, CONES, HUB, FLOW)
 INVENTORIES = {
     ATLAS: "791ed3b9621bb52c7e4427f0f8617f9c96b219e2093fbe0f17a32c7dcaf34645",
     CONES: "ffa35ba23c4f00621a532f6fb6269701773084185a18f90185f29d26ead9c779",
     HUB: "bcc926db24dcf8e3351553bfac73b272a9d2e6e5451f13bbe6340613fddaf79e",
-    FLOW: "b61fa6827d47959a12eb266e8b01074df33aca52f77aa45f1c1992103b62429f",
+    FLOW: "577e90101864925871486a296dc9b1a5f066f6412ced92328fcc83fcd070d8dc",
     META: "5ed908845466d342f73001e0b657f8935e993218ae1a55d4a6751894376dc551",
     OBS: "5caf48630056e96e764b9bc3a7222ca0fc2dc06e8f6d3821a52f38c9075a4ea8",
     WIRE: "2425dda9001082a64babaadac103c3cd489717cc9af7dab896f4d071a64dee4f",
@@ -58,8 +58,8 @@ def authenticate(root: Path, path: Path) -> Path:
     return folder
 
 
-def open_flow(root: Path) -> Record:
-    folder = authenticate(root, FLOW)
+def verify_flow(folder: Path, record: Record) -> str:
+    """Connect the saved export to the original freeze and separate recovery."""
     recovery = folder / "stage2_recovery"
     for pin, name in entries(recovery / "SHA256SUMS_RECOVERY"):
         check(digest(folder / name), pin, name)
@@ -68,17 +68,25 @@ def open_flow(root: Path) -> Record:
     check(
         ledger["recovery"]["fresh_human_approval_required"], True, "recovery approval"
     )
-    with study_imports(folder):
-        scorer = import_module("score_frozen")
-        scorer.verify(ledger["scorer_binding_sha256"])
-    summary = read(folder / "results/summary.json")
-    return {
-        "inventory": INVENTORIES[FLOW],
-        "stage": "open validation only",
-        "recovery": "pending separate human approval",
-        "passed": {k: v["passed"] for k, v in summary.items()},
-        "agreement_wins": [k for k, v in summary.items() if v["tree_wins_counts"]],
-    }
+    check(ledger["recovery"]["retries"], 0, "recovery retries")
+    results = folder / "results"
+    check(
+        digest(results / "dev_freeze_manifest.json"),
+        ledger["dev_freeze_manifest_sha256"],
+        "flow freeze",
+    )
+    claim = record["recovery"]
+    check(
+        claim["binding"], digest(recovery / "recovery_binding.json"), "recovery binding"
+    )
+    check(
+        claim["attempt1_record_sha256"],
+        ledger["attempt1"]["claim_and_lock_sha256"],
+        "original claim",
+    )
+    check(claim["input"], record["input"], "recovery input")
+    check(record["report_sha256"], digest(results / "heldout_report.md"), "flow report")
+    return str(ledger["scorer_binding_sha256"])
 
 
 def held_out(root: Path, path: Path) -> Record:
@@ -104,6 +112,10 @@ def held_out(root: Path, path: Path) -> Record:
             )
         elif path == WIRE:
             scorer.replay(results, receipt["authorization"])
+        elif path == FLOW:
+            pin = verify_flow(folder, receipt["record"])
+            scorer.verify(pin)
+            scorer.replay(results, pin)
         elif path == META:
             scorer.verify(receipt["binding"])
             scorer.replay(results, receipt["binding"], receipt["authorization"])
@@ -129,4 +141,10 @@ def held_out(root: Path, path: Path) -> Record:
                 check(data[key], summary[key], f"donor {key}")
         else:
             raise ValueError(f"Unknown comparison {path}")
-    return {"inventory": INVENTORIES[path], "summary": summary}
+    result: Record = {"inventory": INVENTORIES[path], "summary": summary}
+    if path == FLOW:
+        result["audit_sha256"] = {
+            name: digest(results / name)
+            for name in ("heldout_audit_supplement.json", "heldout_audit_supplement.md")
+        }
+    return result

@@ -425,7 +425,7 @@ A shared prior supplies common weights. A fingerprint modulates the trunk and di
 
 ### What does a successful match establish?
 
-[Six held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)
+[Seven held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)
 separate four questions that can give different answers on the same panel.
 
 - **Is the correspondence unique?** A zero assignment gap leaves equally good permutations. Multimodal recall reached 41.04% despite ties. A positive gap certifies a unique optimum, yet only 1/6 teachers per Meta-KL target strictly preferred their own match.
@@ -433,8 +433,7 @@ separate four questions that can give different answers on the same panel.
 - **What remains invariant?** For an edit of norm at most `eps_zero`, return the original parameters before fitting. Otherwise polish inside the QR frame before inverse transport. Small drift on orthogonal twins leaves general basis changes untested. Chart calibration fits whitening and quantiles separately on calibration rows. It cannot certify a quantized parent or break a genuine tie.
 - **Which outcome changed?** Two 3B readout comparisons improved reversal of supplied errors, yet no paired or final-answer comparison passed. Min-K% detected planted exposure on this panel. Actual training membership remains unknown, and screened routing stayed at 44/128 from 300 to 1,000 repositories.
 
-The [flow study](04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/stage2_recovery/README.md)
-has open evidence only. One agreement win in five settings supplies no held-out verdict.
+The [flow study](04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/heldout_audit_supplement.md) shows why agreement alone can mislead. On attention compilation the closed tree matched 242/256 choices, ahead of four S1 sweeps (229) and best of four (230), but behind the open tree (245). The paired lower bound was -12. Across all five settings the closed tree failed retention and exact assignment recovery, so 0/5 joint gates passed. Returning the original weights at `Delta_z == 0` is a separate property, checked directly in FP32 and FP64.
 
 ## Order 4. Formal hypotheses, gauge edge cases and implementation mechanics
 

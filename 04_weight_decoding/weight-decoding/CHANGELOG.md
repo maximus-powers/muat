@@ -3,7 +3,8 @@
 ## 1.0.0rc1
 
 - Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` before generation. Default to exact zero and four sweeps. Polish and calibrate in the QR frame before inverse transport. See [configuration](configs/guarded_decoder.json).
-- Four sweeps had the lowest KL on 4/4 wire panels, without a tree superiority pass. The unguarded synthetic Meta-KL S1 and S2 zero edits drifted by 0.004798 and 0.012535. Streaming edits tied Base at 8/32 across 17 arms. Flow confirmation remains pending. See the [comparison records](../../tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation).
+- Four sweeps had the lowest KL on 4/4 wire panels, without a tree superiority pass. The unguarded synthetic Meta-KL S1 and S2 zero edits drifted by 0.004798 and 0.012535. Streaming edits tied Base at 8/32 across 17 arms. See the [comparison records](../../tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation).
+- [Held-out tree transport](../D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/heldout_audit_supplement.md) passed 0/5 joint gates after a separately authorized recovery. The closed tree beat both controls on agreement in 1/5 settings and failed retention and strict assignment identity in all five. Separate zero-edit checks passed in FP32 and FP64 with zero decoder calls.
 
 ## 0.9.0
 

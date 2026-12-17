@@ -364,11 +364,21 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
         set(REQUIRED_STUDIES) | {p.name for p, _ in FRONTIER} | {p.name for p in PAIRED}
     )
     names.update(path.name for path in HELD_OUT)
-    assert len(names) == 36
-    assert FLOW.name not in names
-    flow = result["open_validation"][FLOW.name]
-    assert flow["agreement_wins"] == ["compile/G_val_unseen"]
-    assert not any(flow["passed"].values())
+    assert len(names) == 37
+    assert FLOW.name in names
+    assert "open_validation" not in result
+    flow = result[FLOW.parts[0]][FLOW.name]["summary"]
+    assert {key: row["bounds"]["S2"] for key, row in flow.items()} == {
+        "edit/Attention+SwiGLU": 0,
+        "edit/SSM": -36,
+        "compile/Attention+SwiGLU": -12,
+        "compile/SSM": -50,
+        "compile/G_heldout_unseen": 0,
+    }
+    assert [k for k, v in flow.items() if v["tree_wins_counts"]] == [
+        "compile/Attention+SwiGLU"
+    ]
+    assert not any(row["passed"] for row in flow.values())
     assert names <= {
         name
         for domain, data in result.items()
@@ -1418,17 +1428,35 @@ def test_release_tree_requires_frozen_metadata(
         file.write_bytes(original)
 
 
-@pytest.mark.parametrize("path", (*HELD_OUT, FLOW), ids=lambda p: p.name)
+@pytest.mark.parametrize("path", HELD_OUT, ids=lambda p: p.name)
 def test_comparison_rejects_changed_evidence(tmp_path: Path, path: Path) -> None:
     from tooling.prescale_readiness.comparisons import authenticate
 
     shutil.copytree(ROOT / path, tmp_path / path)
     folder = authenticate(tmp_path, path)
-    evidence = (
-        folder / "stage2_recovery/attempt1_abort_ledger.json"
-        if path == FLOW
-        else next((folder / "results").rglob("*receipt.json"))
-    )
+    evidence = next((folder / "results").rglob("*receipt.json"))
     evidence.write_bytes(evidence.read_bytes() + b" ")
     with pytest.raises(ValueError, match=path.name):
         authenticate(tmp_path, path)
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "results/dev_freeze_manifest.json",
+        "stage2_recovery/attempt1_abort_ledger.json",
+        "results/heldout_paired_vectors.json",
+        "results/heldout_report.md",
+        "results/heldout_audit_supplement.json",
+        "results/heldout_audit_supplement.md",
+    ],
+)
+def test_flow_requires_frozen_and_recovered_evidence(
+    tmp_path: Path, filename: str
+) -> None:
+    from tooling.prescale_readiness.comparisons import held_out
+
+    shutil.copytree(ROOT / FLOW, tmp_path / FLOW)
+    (tmp_path / FLOW / filename).unlink()
+    with pytest.raises(ValueError, match=FLOW.name):
+        held_out(tmp_path, FLOW)
