@@ -24,6 +24,7 @@ from score_frozen import (
     check_input,
     digest,
     encode,
+    read,
     receipt,
     replay,
     verify,
@@ -81,12 +82,24 @@ def claim(pin: str, human_authorization: str) -> Record:
         "input": checked["input"],
         "binding": pin,
         "authorization": human_authorization,
+        "authorization_sha256": sha256(human_authorization.encode()).hexdigest(),
     }
     if not CLAIMS.put(CLAIM, record, skip_if_exists=True):
         raise FileExistsError(CLAIM)
     with LOCK.open("x") as stream:
         stream.write(encode(record))
     VOL.commit()
+    VOL.reload()
+    persisted = read(LOCK)
+    if (
+        persisted != record
+        or CLAIMS.get(CLAIM) != record
+        or persisted["binding"] != digest(BINDING)
+        or persisted["authorization_sha256"]
+        != sha256(human_authorization.encode()).hexdigest()
+        or persisted["input"] != modal.current_input_id()
+    ):
+        raise PermissionError("Confirmation lock mismatch")
     return record
 
 

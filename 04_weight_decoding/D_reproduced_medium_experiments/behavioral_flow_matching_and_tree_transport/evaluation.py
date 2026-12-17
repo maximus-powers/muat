@@ -211,7 +211,7 @@ def compare(
     torch.manual_seed(seed)
     for j, (name, graph) in enumerate(graphs):
         source = graphs[j % 2][1]
-        with torch.enable_grad():
+        with torch.set_grad_enabled(True):
             donors = subjects(n, seed + 10 * j, source, device)
             users = subjects(n, seed + 10 * j + 1, source, device)
         teacher = states(donors, x, source)[0]

@@ -45,7 +45,7 @@ def mix(x: Tensor, kind: int) -> Tensor:
     if kind != 1:
         raise ValueError("Unknown mixer")
     # Unrolled linear state h[t] = .65 h[t-1] + .35 x[t].
-    kernel = (0.35 * 0.65 ** lag.clamp_min(0)).tril().to(x)
+    kernel: Tensor = (0.35 * 0.65 ** lag.clamp_min(0)).tril().to(x)
     return (kernel @ x).tanh()
 
 

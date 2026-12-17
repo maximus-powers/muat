@@ -66,44 +66,140 @@ def test_synthetic_replay(tmp_path: Path) -> None:
         replay(tmp_path, pin)
 
 
+@pytest.mark.filterwarnings(
+    "ignore:The .* function is executing locally and will not have access to the mounted Volume data:UserWarning"
+)
+@pytest.mark.parametrize(
+    "drift",
+    [
+        None,
+        "duplicate",
+        "claim",
+        "input",
+        "binding",
+        "authorization",
+        "authorization_sha256",
+        "cas",
+        "owner",
+    ],
+)
 def test_claim_order_and_duplicate(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, drift: str | None
 ) -> None:
-    """Exercise the actual referee with only in-memory stores and a temporary lock."""
+    """Run the referee locally with an isolated claim, checkpoint and scorer."""
+    from hashlib import sha256
     from importlib import import_module
+    from types import ModuleType, SimpleNamespace
 
     referee = import_module("stage2_scorer.evaluate_heldout")
-
     events: list[str] = []
     lock = tmp_path / "test.lock"
+    dest = tmp_path / "results"
+    pin = digest(BINDING)
+    token = "human:12345678-1234-4567-89ab-123456789abc"
+    owner = "in-fixture"
+    checkpoint = sha256(b"fixture").hexdigest()
+    (tmp_path / "development").mkdir()
+    (tmp_path / "development" / f"{checkpoint}.safetensors").write_bytes(b"fixture")
+    stored: dict[str, object] = {}
 
     class Claims:
+        def contains(self, key: str) -> bool:
+            assert key == CLAIM
+            return False
+
         def put(
             self, key: str, value: dict[str, object], *, skip_if_exists: bool
         ) -> bool:
             assert key == CLAIM and skip_if_exists
             events.append("claim")
-            return len(events) == 1
+            if drift == "duplicate":
+                return False
+            stored.update(value)
+            return True
+
+        def get(self, key: str) -> dict[str, object]:
+            assert key == CLAIM
+            return stored
 
     class Volume:
-        def commit(self) -> None:
-            assert read(lock)["input"] == "in-fixture"
-            events.append("commit")
+        def commit(self) -> SimpleNamespace:
+            if dest.exists():
+                assert all((dest / name).is_file() for name in FILES)
+                events.append("commit-output")
+            else:
+                assert read(lock) == stored
+                assert (
+                    stored["authorization_sha256"] == sha256(token.encode()).hexdigest()
+                )
+                events.append("commit-lock")
+            return SimpleNamespace(skip_reload=True)
 
+        def reload(self) -> None:
+            nonlocal owner
+            after_lock = bool(events) and events[-1] == "commit-lock"
+            events.append("reload")
+            if not after_lock:
+                return
+            if drift == "cas":
+                stored["input"] = "in-other"
+            elif drift == "owner":
+                owner = "in-other"
+            elif drift is not None:
+                lock.write_text(encode({**stored, drift: "changed"}))
+
+    def read_lock(path: Path) -> dict[str, object]:
+        assert path == lock
+        events.append("verify-lock")
+        return read(path)
+
+    def score(*args: object) -> dict[str, object]:
+        events.append("mock-score")
+        return {}
+
+    confirmation = ModuleType("confirmation")
+    monkeypatch.setattr(confirmation, "score", score, raising=False)
+    monkeypatch.setitem(sys.modules, "confirmation", confirmation)
     monkeypatch.setattr(referee, "CLAIMS", Claims())
     monkeypatch.setattr(referee, "LOCK", lock)
+    monkeypatch.setattr(referee, "STATE", tmp_path)
+    monkeypatch.setattr(referee, "DEST", dest)
     monkeypatch.setattr(referee, "VOL", Volume())
-    monkeypatch.setattr(referee, "inspect_state", lambda pin: {"input": "in-fixture"})
-    pin = digest(BINDING)
+    monkeypatch.setattr(referee.modal, "current_input_id", lambda: owner)
+    monkeypatch.setattr(referee, "read", read_lock)
+    monkeypatch.setattr(
+        referee, "verify", lambda pin: {"checkpoint": checkpoint, "torch": "fixture"}
+    )
+    monkeypatch.setattr(referee, "summarize", lambda paired, heldout: {})
     with pytest.raises(ValueError):
         referee.claim(pin, "")
     assert not events
-    token = "human:12345678-1234-4567-89ab-123456789abc"
-    assert referee.claim(pin, token) == read(lock)
-    assert events == ["claim", "commit"]
-    with pytest.raises(FileExistsError):
-        referee.claim(pin, token)
-    assert events == ["claim", "commit", "claim"]
+    if drift == "duplicate":
+        with pytest.raises(FileExistsError):
+            referee.claim(pin, token)
+        assert events == ["reload", "claim"]
+        assert not lock.exists()
+    elif drift is not None:
+        with pytest.raises(PermissionError, match="lock"):
+            referee.evaluate.local(pin, token)
+        assert events == ["reload", "claim", "commit-lock", "reload", "verify-lock"]
+        assert not dest.exists()
+    else:
+        hashes = referee.evaluate.local(pin, token)
+        exported = referee.export_reader.local()
+        assert hashes == {
+            k: sha256(v.encode()).hexdigest() for k, v in exported.items()
+        }
+        assert events == [
+            "reload",
+            "claim",
+            "commit-lock",
+            "reload",
+            "verify-lock",
+            "mock-score",
+            "commit-output",
+            "reload",
+        ]
 
 
 def test_replay_rejects_budget_drift_and_failed_retention() -> None:
