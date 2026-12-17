@@ -136,7 +136,15 @@ def _structural_hashes(text: str) -> frozenset[str]:
     expressions.extend(re.findall(r"\\\((.+?)\\\)", text))
     expressions.extend(re.findall(r"\\\[(.+?)\\\]", text, re.DOTALL))
     if "\n" not in text.strip():
-        expressions.append(text)
+        # Rewriting "=" as mathematical equality would turn keyword calls
+        # into comparisons and discard the API's keyword labels.
+        try:
+            parsed = ast.parse(text.strip())
+        except SyntaxError:
+            expressions.append(text)
+        else:
+            if not any(isinstance(node, ast.keyword) for node in ast.walk(parsed)):
+                expressions.append(text)
     for expr in expressions:
         expr = expr.replace("^", "**").replace(r"\times", "*").replace(r"\cdot", "*")
         expr = re.sub(r"\*\*\{([^{}]+)\}", r"**(\1)", expr)
@@ -168,6 +176,20 @@ def _structural_hashes(text: str) -> frozenset[str]:
             for node in ast.walk(tree)
         ):
             continue
+        # Bind keyword labels before rewriting names. External APIs retain
+        # their keywords even when a local parameter has the same spelling.
+        parameters = {
+            node.name: {arg.arg for arg in (*node.args.args, *node.args.kwonlyargs)}
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        bound_keywords = [
+            keyword
+            for call in ast.walk(tree)
+            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+            for keyword in call.keywords
+            if keyword.arg in parameters.get(call.func.id, set())
+        ]
         names: dict[str, str] = {}
         for node in ast.walk(tree):
             if isinstance(node, ast.Name):
@@ -176,6 +198,9 @@ def _structural_hashes(text: str) -> frozenset[str]:
                 node.arg = names.setdefault(node.arg, str(len(names)))
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 node.name = names.setdefault(node.name, str(len(names)))
+        for keyword in bound_keywords:
+            if keyword.arg is not None:
+                keyword.arg = names[keyword.arg]
         hashes.add(_digest(ast.dump(tree)))
     return frozenset(hashes)
 

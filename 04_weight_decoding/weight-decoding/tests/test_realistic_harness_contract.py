@@ -198,6 +198,7 @@ def test_isolated_outputs(
     for run in ("runA", "runB"):
         (tmp_path / run).mkdir()
         model = checkpoint(tmp_path / run / "checkpoint")
+        (model / "model.safetensors").write_bytes(run.encode())
         plans.append(_code_plan(name, model, root))
     key = "--custom_output_path" if name == "livecodebench" else "--root"
     assert _option(plans[0], key) != _option(plans[1], key)
@@ -325,7 +326,7 @@ def main():
         assert receipt.artifact_path == (
             plan.output_root
             / "output"
-            / sha256(str(model).encode()).hexdigest()
+            / _option(plan, "--model_repr")
             / "run_eval.json"
         )
 
@@ -397,3 +398,55 @@ def test_stock_floor() -> None:
     ):
         with pytest.raises(RuntimeError):
             guard(scores, {"math": 0.25})
+
+
+@pytest.mark.parametrize("task", ["leaderboard_musr", "musr"])
+def test_base_musr(tmp_path: Path, task: str) -> None:
+    model = checkpoint(tmp_path / "model")
+    for shots in (3, 5):
+        plan = contract.lm_eval(
+            model, task, is_chat_or_instruct=False, num_fewshot=shots, max_gen_toks=1024
+        )
+        assert _option(plan, "--num_fewshot") == str(shots)
+    with pytest.raises(ValueError):
+        contract.lm_eval(
+            model, task, is_chat_or_instruct=False, num_fewshot=2, max_gen_toks=1024
+        )
+
+
+def test_livecodebench_provenance(tmp_path: Path) -> None:
+    def identity(
+        path: Path, digest: str | None = None, revision: str | None = None
+    ) -> str:
+        plan = contract.livecodebench(
+            path,
+            model_name="org/model",
+            release_version="release_v5",
+            output_root=tmp_path / "results",
+            is_chat_or_instruct=False,
+            max_new_tokens=1024,
+            checkpoint_sha256=digest,
+            revision=revision,
+        )
+        return _option(plan, "--model_repr")
+
+    model = checkpoint(tmp_path / "model")
+    before = identity(model)
+    (model / "log.txt").write_text("ignored")
+    assert identity(model) == before
+    (model / "model.safetensors").write_bytes(b"replacement")
+    assert identity(model) != before
+    with pytest.raises(ValueError, match="mismatch"):
+        identity(model, "0" * 64)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(ValueError, match="checkpoint"):
+        identity(empty)
+
+    remote = Path("org/model")
+    for digest, revision in [(None, None), ("z" * 64, None), (None, "main")]:
+        with pytest.raises(ValueError):
+            identity(remote, digest, revision)
+    assert identity(remote, "a" * 64) != identity(remote, "b" * 64)
+    assert identity(remote, revision="a" * 40) != identity(remote, revision="b" * 40)
+    assert identity(remote, revision="a" * 64) == identity(remote, "a" * 64)

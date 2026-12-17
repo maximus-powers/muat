@@ -232,3 +232,22 @@ def test_distinct_variable_reuse_is_preserved() -> None:
     a = SplitRecord.from_text("source", "x*x + 1")
     b = SplitRecord.from_text("target", "a*b + 1")
     replace(_manifest(), P_fit=(a,), G_heldout=(b,))
+
+
+def test_keyword_parameter_renaming() -> None:
+    a = SplitRecord.from_text("source", "def f(x): return x\nf(x=1)")
+    b = SplitRecord.from_text("target", "def g(y): return y\ng(y=1)")
+    assert a.structural_hashes and a.structural_hashes == b.structural_hashes
+    with pytest.raises(ValueError, match="overlap"):
+        replace(_manifest(), P_fit=(a,), X_heldout=(b,))
+
+    a = SplitRecord.from_text("source", "def f(x): return x + 1\nf(x=1)")
+    b = SplitRecord.from_text("target", "def g(y): return y * 2\ng(y=1)")
+    assert a.structural_hashes.isdisjoint(b.structural_hashes)
+    replace(_manifest(), P_fit=(a,), X_heldout=(b,))
+
+
+def test_external_keywords_preserve_meaning() -> None:
+    a = SplitRecord.from_text("source", "def f(end): print(1, end=end)")
+    b = SplitRecord.from_text("target", "def g(sep): print(1, sep=sep)")
+    assert a.structural_hashes.isdisjoint(b.structural_hashes)

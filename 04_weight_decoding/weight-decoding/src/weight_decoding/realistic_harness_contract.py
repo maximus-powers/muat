@@ -17,8 +17,15 @@ from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 
-# Published counts from the upstream task YAML files.
-BASE_FEWSHOT = {"gsm8k": 5, "gsm8k_cot": 8, "minerva_math": 4, "mmlu_pro": 5}
+# Base shot counts are fixed except for MuSR, where three is the minimum.
+BASE_FEWSHOT = {
+    "gsm8k": 5,
+    "gsm8k_cot": 8,
+    "minerva_math": 4,
+    "mmlu_pro": 5,
+    "leaderboard_musr": 3,
+    "musr": 3,
+}
 LIGHTEVAL_TASKS = {"math_500", "aime24", "aime25", "gpqa:diamond", "zebralogic"}
 MERGE_METHODS = {
     "ties",
@@ -139,11 +146,10 @@ def lm_eval(
     stop_strings: Sequence[str] = (),
     scoring: str = "upstream",
 ) -> Invocation:
-    """Use the task's published few-shot count for base checkpoints."""
+    """Enforce task-specific few-shot counts for base checkpoints."""
     if task not in {
         *BASE_FEWSHOT,
         "gsm8k_cot_zeroshot",
-        "leaderboard_musr",
         "ifeval",
         "arc_challenge",
         "gpqa_diamond_cot_zeroshot",
@@ -157,7 +163,15 @@ def lm_eval(
         raise ValueError("Chat template must match checkpoint type")
     if type(num_fewshot) is not int or num_fewshot < int(not is_chat_or_instruct):
         raise ValueError("Base evaluation requires positive few-shot context")
-    if not is_chat_or_instruct and BASE_FEWSHOT.get(task) != num_fewshot:
+    required = BASE_FEWSHOT.get(task)
+    if not is_chat_or_instruct and (
+        required is None
+        or (
+            num_fewshot < required
+            if task in {"musr", "leaderboard_musr"}
+            else num_fewshot != required
+        )
+    ):
         raise ValueError("Base task requires its positive upstream few-shot default")
     _budget(is_chat_or_instruct, max_gen_toks)
     if stop_strings:
@@ -265,22 +279,80 @@ def evalplus(
     )
 
 
+def _checkpoint_digest(directory: Path) -> str:
+    """Hash sorted relative filenames and fixed-width binary file digests."""
+    files = sorted(
+        path
+        for path in directory.rglob("*")
+        if (
+            path.suffix in {".safetensors", ".bin", ".pt", ".json"}
+            or path.name.startswith("tokenizer")
+        )
+        and path.is_file()
+    )
+    if not files:
+        raise ValueError("No checkpoint or configuration files found")
+    digest = sha256()
+    for path in files:
+        content = sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                content.update(chunk)
+        digest.update(path.relative_to(directory).as_posix().encode() + b"\0")
+        digest.update(content.digest())
+    return digest.hexdigest()
+
+
 def livecodebench(
-    checkpoint: Path,
+    checkpoint: Path | str,
     *,
     model_name: str,
     release_version: str,
     output_root: Path,
     is_chat_or_instruct: bool,
     max_new_tokens: int,
+    checkpoint_sha256: str | None = None,
+    revision: str | None = None,
 ) -> Invocation:
-    """Keep the registered prompt style and isolate each local checkpoint."""
+    """Keep the registered prompt style and bind output to checkpoint contents."""
     _budget(is_chat_or_instruct, max_new_tokens)
     if not model_name.strip() or not re.fullmatch(r"release_v[0-9]+", release_version):
         raise ValueError(
             "Expected a registered model name and pinned benchmark release"
         )
-    model, root = _code_paths(checkpoint, output_root)
+    _empty_root(output_root)
+    if checkpoint_sha256 is not None and not re.fullmatch(
+        "[a-fA-F0-9]{64}", checkpoint_sha256
+    ):
+        raise ValueError("Expected a checkpoint SHA-256 digest")
+    digest = checkpoint_sha256.lower() if checkpoint_sha256 else None
+    if revision is not None:
+        if not re.fullmatch("[a-fA-F0-9]{40}|[a-fA-F0-9]{64}", revision):
+            raise ValueError("Expected a commit SHA or content SHA-256 revision")
+        revision = revision.lower()
+        if len(revision) == 64:
+            if digest and digest != revision:
+                raise ValueError("Checkpoint SHA-256 mismatch")
+            digest, revision = revision, None
+    path = Path(checkpoint)
+    if path.is_dir():
+        model = str(path.resolve())
+        computed = _checkpoint_digest(path)
+        if digest and digest != computed:
+            raise ValueError("Checkpoint SHA-256 mismatch")
+        digest = computed
+    elif (
+        path.exists()
+        or not re.fullmatch(r"[\w.-]+/[\w.-]+", str(checkpoint))
+        or not (revision or digest)
+    ):
+        raise ValueError(
+            "Expected a local checkpoint directory or pinned remote org/repo"
+        )
+    else:
+        model = str(checkpoint)
+    identity = json.dumps([model, digest, revision]).encode()
+    root = output_root.resolve() / sha256(identity).hexdigest()
     return Invocation(
         "livecodebench",
         (
@@ -290,6 +362,8 @@ def livecodebench(
             model_name,
             "--local_model_path",
             model,
+            *(("--checkpoint_sha256", digest) if digest else ()),
+            *(("--revision", revision) if revision else ()),
             "--scenario",
             "codegeneration",
             "--release_version",
@@ -316,6 +390,9 @@ def _run_adapter() -> None:
     live.add_argument("--custom_output_path", required=True)
     live.add_argument("--model_repr", required=True)
     live.add_argument("--model", required=True)
+    live.add_argument("--local_model_path", required=True)
+    live.add_argument("--checkpoint_sha256")
+    live.add_argument("--revision")
     args, remaining = parser.parse_known_args()
     if args.harness == "evalplus":
         # EvalPlus 0.3.1 exposes this setting on the decoder only.
@@ -327,7 +404,25 @@ def _run_adapter() -> None:
         import_module("evalplus.evaluate").main()
     else:
         # LiveCodeBench writes relative to cwd using the registered model_repr.
-        sys.argv[1:] = ["--model", args.model, *remaining]
+        path = Path(args.local_model_path)
+        if not path.is_absolute():
+            path = Path(
+                import_module("huggingface_hub").snapshot_download(
+                    repo_id=args.local_model_path, revision=args.revision
+                )
+            )
+        if (
+            args.checkpoint_sha256
+            and _checkpoint_digest(path) != args.checkpoint_sha256
+        ):
+            raise ValueError("Checkpoint SHA-256 mismatch")
+        sys.argv[1:] = [
+            "--model",
+            args.model,
+            "--local_model_path",
+            str(path),
+            *remaining,
+        ]
         store = import_module("lcb_runner.lm_styles").LanguageModelStore
         store[args.model].model_repr = args.model_repr
         os.chdir(args.custom_output_path)
