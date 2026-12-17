@@ -1,0 +1,20 @@
+{
+  "paradigm": "functional_meta_kl_oracle",
+  "schedules": ["one_shot", "causal_error_stream", "process_verified_tree"],
+  "teachers": ["selective_ssm", "sparse_moe"],
+  "targets": {"edit": 2, "compile": 2, "G_val_unseen": 1},
+  "train_seeds": [41, 42, 43, 44],
+  "validation_seeds": [61, 62, 63],
+  "fit_epochs": 8,
+  "weight_loss": 0,
+  "gram_weight": 0.35,
+  "cov_weight": 2.0,
+  "quantiles": [0.25, 0.5, 0.75, 1.0],
+  "beam": 4,
+  "candidates_per_layer": 8,
+  "search_ppl_cap": 1.007,
+  "retention_ppl_cap": 1.010,
+  "controls": ["terminal", "projection", "prior", "shuffled"],
+  "primary": "causal_error_stream",
+  "metric": "teacher top-1 agreement count on last two continuation positions"
+}

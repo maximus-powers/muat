@@ -1,0 +1,17 @@
+{
+  "binding": "3612e55e23c83fe0fbf43a674b0d8d9c63ea1d1ca6040f9ec27db58a6e3c4fd9",
+  "call": "fc-01MA0QBT3YTY106VH4KX3956K1",
+  "checkpoint": "4c57a66b4f483d24ea7a1f0f26d14f9f8566fe1a8bb501427cd0e924f35ef676",
+  "claims": 0,
+  "cpu_seconds": 3.13,
+  "elapsed_seconds": 3.3994663430000003,
+  "input": "in-01MA0QBT468678F20WDW1D8SM9:1797468317849-0",
+  "locks": 0,
+  "outputs": 0,
+  "packages": [
+    "behavioral_algebra",
+    "behavioral_fingerprinting",
+    "weight_decoding",
+    "weight_editing"
+  ]
+}
