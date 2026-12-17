@@ -12,7 +12,7 @@ sys.path.insert(
 
 def main() -> None:
     from admission import DONORS, OPEN_FLOORS, REUSE
-    from collect import collect, freeze, require_stock
+    from collect import collect, freeze, inventory, require_stock
     from evidence import partition
 
     parser = argparse.ArgumentParser(allow_abbrev=False)
@@ -67,7 +67,7 @@ def main() -> None:
         else:
             groups.launch(STUDY, args.group, arms, args.limit, data)
     elif args.inventory:
-        collect(STUDY)
+        inventory(STUDY)
     elif args.freeze:
         freeze(STUDY)
     elif args.frontier:

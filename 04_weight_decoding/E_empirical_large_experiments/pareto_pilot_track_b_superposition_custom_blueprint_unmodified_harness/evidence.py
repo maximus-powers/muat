@@ -93,7 +93,6 @@ def source_hashes(study: Path) -> dict[str, str]:
         "canary_hashes.json",
     ):
         files["pilot/" + name] = shared / name
-    files["reserved_panel.py"] = shared.parent / "reserved_panel.py"
     if any(p.resolve() != p.absolute() for p in files.values()):
         raise ValueError("Linked input")
     return {name: sha(path) for name, path in files.items()}
@@ -101,6 +100,7 @@ def source_hashes(study: Path) -> dict[str, str]:
 
 def partition(study: Path) -> Record:
     import pilot
+
     from reserved_panel import verify_panel
 
     shared = Path(pilot.__file__).parent

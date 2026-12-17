@@ -391,12 +391,32 @@ def mappings(study: Path) -> Record:
     return result
 
 
+def inventory(study: Path) -> None:
+    """Inspect development logs while the current confirmation remains sealed."""
+    import modal
+
+    import execution
+
+    approval_keys = modal.Dict.from_name(execution.APPROVALS).keys()
+    if any(execution.preflight().values()) or any(
+        isinstance(k, tuple) and k[0] == execution.KEY for k in approval_keys
+    ):
+        raise PermissionError("Nonempty custody")
+    _readback(study)
+
+
 def collect(study: Path) -> Record:
+    if any(preflight(B).values()):
+        raise PermissionError("Nonempty custody")
+    state = study.parents[2] / ".local_agent_state" / B / VERSION
+    state.mkdir(parents=True, exist_ok=True)
+    return _readback(study, state=state)
+
+
+def _readback(study: Path, *, state: Path | None = None) -> Record:
     import modal
     from pilot.dispatch import image
 
-    if any(preflight(B).values()):
-        raise PermissionError("Nonempty custody")
     im = image(study)
     for name in ("admission.py", "evidence.py", "collect.py", "bigcode_open.py"):
         im = im.add_local_file(study / name, "/opt/packages/" + name)
@@ -419,13 +439,12 @@ def collect(study: Path) -> Record:
     split = partition(study)
     runs = read(study / "results/development_runs.json")["runs"]
     ids = mappings(study)
-    state = study.parents[2] / ".local_agent_state" / B / VERSION
-    state.mkdir(parents=True, exist_ok=True)
     with app.run(detach=True):
         call = fn.spawn(split, runs, ids, read(study / "results/donor_captures.json"))
-        (state / (call.object_id + ".json")).write_bytes(
-            canonical({"fc_id": call.object_id})
-        )
+        if state is not None:
+            (state / (call.object_id + ".json")).write_bytes(
+                canonical({"fc_id": call.object_id})
+            )
         print(call.object_id, flush=True)
         result: Record = call.get()
     for arm, tasks in result["open"].items():

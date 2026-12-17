@@ -235,12 +235,19 @@ command needs Git or network access. Run `pytest -q` for the study tests.
 After an independently authorized export, the same scorer verifies the
 committed `heldout_commitment.sha256` with no extra flags.
 
-Keep the [shared pilot](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/pilot)
-beside this study. `python stage2_cli.py preflight` checks custody
-without reserving anything. `python develop.py --inventory` verifies
-upstream logs from the development volumes. These commands require
-Modal access. The 3B receipts come from a read-only mount of the sibling
-study. Each grouped worker evaluates just the missing eligible tasks.
+For offline replay, preserve the repository paths of this study, the
+[shared pilot](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/pilot)
+and the `src/` trees of `behavioral-fingerprinting`, `behavioral-algebra`
+and `weight-decoding`. The [panel verifier](reserved_panel.py) is local
+to this study.
+
+With Modal access, `python stage2_cli.py preflight` checks custody without
+reserving anything. While the active panel has no approval or reservation,
+`python develop.py --inventory` verifies upstream logs on read-only mounts
+of both development volumes. The 3B receipts come from the sibling study.
+The spent reservation stays intact and still blocks new development runs.
+
+Each grouped worker evaluates just the missing eligible tasks.
 The isolated code workers have no network access or write access to
 the checkpoint volume.
 

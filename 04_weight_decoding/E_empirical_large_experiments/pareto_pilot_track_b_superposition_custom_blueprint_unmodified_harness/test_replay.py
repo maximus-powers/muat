@@ -17,7 +17,7 @@ sys.path.insert(
     ),
 )
 
-from pilot.custody import A, B, canonical, sha
+from pilot.custody import A, canonical, sha
 from pilot.paired import paired
 from pilot.replay import read
 
@@ -48,33 +48,22 @@ HERE = Path(__file__).resolve().parent
 
 
 def fixture_tree(tmp_path: Path) -> Path:
-    study = tmp_path / "domain" / "experiments" / B
-    study.mkdir(parents=True)
-    for pattern in (
-        "*.py",
-        "PROTOCOL.md",
-        "split.json",
-        "light_ids.json",
-        "mergekit/*/*.yaml",
-        "results/*.json",
-    ):
-        for src in HERE.glob(pattern):
-            target = study / src.relative_to(HERE)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, target)
-    shutil.copytree(
+    root = HERE.parents[2]
+    for src in (
+        HERE,
         HERE.parent / A / "pilot",
-        study.parent / A / "pilot",
-        ignore=shutil.ignore_patterns("__pycache__"),
-    )
-    shutil.copyfile(
-        HERE.parent / A / "reserved_panel.py", study.parent / A / "reserved_panel.py"
-    )
-    for path in HERE.parents[2].glob("0[234]_*/*/src/**/*.py"):
-        dest = tmp_path / path.relative_to(HERE.parents[2])
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, dest)
-    return study
+        root / "02_behavioral_fingerprinting/behavioral-fingerprinting/src",
+        root / "03_behavioral_algebra/behavioral-algebra/src",
+        root / "04_weight_decoding/weight-decoding/src",
+    ):
+        shutil.copytree(
+            src,
+            tmp_path / src.relative_to(root),
+            ignore=shutil.ignore_patterns(
+                ".*", "__pycache__", "stage2", "heldout_commitment.sha256"
+            ),
+        )
+    return tmp_path / HERE.relative_to(root)
 
 
 def synthetic_panel(data: Record, side: str) -> Record:
@@ -235,8 +224,9 @@ def synthetic_export(study: Path, data: Record) -> None:
 
 def test_zero_flag_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MUAT_CLAIM_COMMITMENT_SHA256", raising=False)
+    monkeypatch.delenv("PYTHONPATH", raising=False)
     study = fixture_tree(tmp_path)
-    data = synthetic_freeze(study)
+    data = read(study / "dev_freeze_manifest.json")
     cmd = [sys.executable, "-S", "score_frozen.py"]
     assert (
         subprocess.check_output(cmd, cwd=study, text=True)
@@ -252,6 +242,11 @@ def test_zero_flag_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     altered = read(path)
     altered["guards"]["1.5B/same_size_champion"]["calibration_retention_passed"] = True
     path.write_bytes(canonical(altered))
+    rejected = subprocess.run(
+        cmd, cwd=study, capture_output=True, text=True, check=False
+    )
+    assert rejected.returncode == 1
+    assert "Wrong export commitment" in rejected.stderr
     with pytest.raises(PermissionError, match="commitment"):
         verify(study)
     (study / "heldout_commitment.sha256").write_text(

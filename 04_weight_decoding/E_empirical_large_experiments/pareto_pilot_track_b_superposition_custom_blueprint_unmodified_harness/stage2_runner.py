@@ -119,12 +119,6 @@ def coordinate(
 
 
 def mounted(image: modal.Image, study: Path) -> modal.Image:
-    import pilot
-
-    image = image.add_local_file(
-        Path(pilot.__file__).parents[1] / "reserved_panel.py",
-        "/opt/packages/reserved_panel.py",
-    )
     return image.add_local_dir(
         study, str(STUDY), ignore=["**/__pycache__/**", "**/.*", "**/.*/**"]
     ).add_local_file(study / "stage2_runner.py", "/opt/packages/stage2_runner.py")

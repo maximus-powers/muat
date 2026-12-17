@@ -169,3 +169,50 @@ def test_native_blueprint(tmp_path: Path) -> None:
     ids = torch.arange(16)[None]
     with torch.inference_mode():
         torch.testing.assert_close(loaded(ids).logits, candidate(ids).logits)
+
+
+def test_inventory_ignores_only_retired_custody(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import modal
+    from pilot.custody import RESOURCES, VERSION, key
+
+    import collect
+    import develop
+    from execution import APPROVALS, KEY
+
+    retired = key(B)
+    approvals = {(retired, "manifest", "binding"): "approved"}
+    claims = Register({retired: {}, retired + ":execution": {}})
+    registers = {APPROVALS: approvals, RESOURCES[B][1]: claims}
+    monkeypatch.setattr(modal.Dict, "from_name", lambda name, **_: registers[name])
+    folder = f"{VERSION}/stage2"
+    volume = Mock()
+    volume.listdir.side_effect = lambda path, **_: [
+        SimpleNamespace(path=name)
+        for name in {
+            "/": [VERSION],
+            VERSION: [folder],
+            folder: [f"{folder}/lock.json", f"{folder}/execution.json"],
+        }[path]
+    ]
+    monkeypatch.setattr(modal.Volume, "from_name", Mock(return_value=volume))
+    readback = Mock()
+    monkeypatch.setattr(collect, "_readback", readback)
+    monkeypatch.setattr(sys, "argv", ["develop.py", "--inventory"])
+
+    develop.main()
+    readback.assert_called_once_with(develop.STUDY)
+    with pytest.raises(PermissionError, match="Nonempty custody"):
+        collect.collect(develop.STUDY)
+    approvals[KEY, "manifest", "binding"] = "approved"
+    with pytest.raises(PermissionError, match="Nonempty custody"):
+        develop.main()
+    del approvals[KEY, "manifest", "binding"]
+    claims[KEY] = {}
+    with pytest.raises(PermissionError, match="Nonempty custody"):
+        develop.main()
+    readback.assert_called_once()
