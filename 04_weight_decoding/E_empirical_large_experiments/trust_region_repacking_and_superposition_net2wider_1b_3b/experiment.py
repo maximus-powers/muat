@@ -5,11 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 import torch
-
 from adapt import Edited, covariance, rank, train
 from algebra import allocation
 from analysis_plan import ARMS
-from measure import evaluate, ppl
+from measure import ppl
 from panel import pairs, project
 from storage import BASE, ROOT, load
 
@@ -68,8 +67,7 @@ def development() -> dict[str, Any]:
             if error > 1e-5:
                 raise ValueError("Initial drift")
             reset(model)
-    output = {ARMS[0]: evaluate(model, tok, "validation")}
-    base: float = output[ARMS[0]]["general"]
+    base = ppl(model, tok, "cal")
     print("Base", base, flush=True)
     ledger = {}
     for name in ARMS[1:]:
@@ -106,13 +104,11 @@ def development() -> dict[str, Any]:
         }
         reset(model)
         restore(model, name)
-        output[name] = evaluate(model, tok, "validation")
-        if abs(output[name]["general"] / base - ratio) > 1.0e-6:
+        if abs(ppl(model, tok, "cal") / base - ratio) > 1.0e-6:
             raise ValueError("Reload mismatch")
         print(name, alpha, ratio, tokens, flush=True)
         reset(model)
     return {
-        "validation_paired_vectors": output,
         "training": {
             "ledger": ledger,
             "load": scores,

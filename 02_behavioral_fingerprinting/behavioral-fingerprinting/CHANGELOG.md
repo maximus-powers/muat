@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Screen word shingles, verbatim windows, syntax and dense projections before claiming a split. Evaluate paired canaries per benchmark. Fit low-rank Ridge-CCA on bridge probes and format prompts with the tokenizer template.
+
 ## 0.9.0
 
 - [Isotropic Rosetta whitening](src/behavioral_fingerprinting/isotropic_rosetta_whitening.py). Fit ZCA whitening on bridge rows, remove dominant directions and check whether the best chart assignment is unique. Add [atlas search and sizing](src/behavioral_fingerprinting/wild_10k_atlas_cartographer.py).

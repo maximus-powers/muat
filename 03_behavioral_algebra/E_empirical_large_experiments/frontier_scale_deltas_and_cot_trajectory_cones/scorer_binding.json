@@ -1,5 +1,5 @@
 {
-  "development": "45024bff32dc65b6c167ea573eb90b9869927f50dd0ccc9c4f92697ef1b6021b",
-  "key": "frontier_scale_deltas_and_cot_trajectory_cones:stage2_v1",
-  "scorer": "d5cd21b4bfb6787b6ed667e0053e9ad409fced1282a76ae203524411af5a90b8"
+  "claim_registry": "muat-refinement-unseal-claims",
+  "key": "frontier_scale_deltas_and_cot_trajectory_cones:upstream_v2:stage2",
+  "manifest_sha256": "ebbc0c39e954757627cbfabe9a03117251ee269a6e3e3a9e27cc305f98178851"
 }

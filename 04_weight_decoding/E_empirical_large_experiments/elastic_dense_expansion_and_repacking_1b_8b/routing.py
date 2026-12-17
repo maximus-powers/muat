@@ -9,11 +9,10 @@ import re
 import torch
 from behavioral_algebra.fusion import cluster_lcb, orbit_consensus, two_hop_handoff
 from behavioral_fingerprinting.active import logdet_panel
-from torch import Tensor
-from torch.nn import functional as F
-
 from capture import NAMES, ROOT
 from panel import Question, generate
+from torch import Tensor
+from torch.nn import functional as F
 
 
 def embeddings(rows: list[Question]) -> Tensor:

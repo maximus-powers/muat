@@ -1,0 +1,21 @@
+{
+  "bytes": 29002069967,
+  "call": "fc-01MA1GZT928T70WXBDPZNZK8JB",
+  "count": 78,
+  "upstream_v1": {
+    "approval_suffix": true,
+    "approvals": false,
+    "claims": true,
+    "commitment": false,
+    "locks": 1,
+    "outputs": true
+  },
+  "upstream_v2": {
+    "approval_suffix": false,
+    "approvals": false,
+    "claims": false,
+    "commitment": false,
+    "locks": 0,
+    "outputs": false
+  }
+}

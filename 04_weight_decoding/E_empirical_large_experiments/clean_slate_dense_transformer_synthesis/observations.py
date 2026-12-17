@@ -11,11 +11,10 @@ from behavioral_algebra.fusion import (
     two_hop_handoff,
 )
 from behavioral_fingerprinting.active import logdet_panel
-from safetensors.torch import save_file
-from torch import Tensor
-
 from benchmark import Query, tasks, tokens
+from safetensors.torch import save_file
 from teachers import STATE, forward, make, observe, restore, sha
+from torch import Tensor
 
 
 def answers(rows: list[Query]) -> Tensor:

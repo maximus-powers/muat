@@ -1,0 +1,128 @@
+{
+  "1.5B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "32B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "3B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "72B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "495f39366efef23836d0cfae4fbe635880d2be31",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "7B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "code-1.5B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "code-3B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "code-7B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "math-1.5B": {
+    "chat_sha256": "c564d12c9977b8942423753b0c409a11f50142508ced170e9fe1c2f5b803cf70",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "6680627f229a528fbe41becc2338a79202d55499e0c250551e9074a8448eba1b",
+    "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "math-7B": {
+    "chat_sha256": "c564d12c9977b8942423753b0c409a11f50142508ced170e9fe1c2f5b803cf70",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "6680627f229a528fbe41becc2338a79202d55499e0c250551e9074a8448eba1b",
+    "revision": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "trajectories": 448
+  },
+  "r1-32B": {
+    "chat_sha256": "56a1447ad31926fdc21fb07e56e5642bd9c850c4f52d8c8af7bbe5f079a84f5f",
+    "eos_token_id": 151643,
+    "min_response_tokens": 29,
+    "panel_sha256": "d927f2efdb6f4067fe118de513104b36e9bd19f148aded633db3f1757f447aaf",
+    "revision": "711ad2ea6aa40cfca18895e8aca02ab92df1a746",
+    "tokenizer_sha256": "88145e3c3249adc2546ede277e9819d6e405e19072456e4b521cbc724bd60773",
+    "trajectories": 448
+  },
+  "reason-1.5B": {
+    "chat_sha256": "56a1447ad31926fdc21fb07e56e5642bd9c850c4f52d8c8af7bbe5f079a84f5f",
+    "eos_token_id": 151643,
+    "min_response_tokens": 29,
+    "panel_sha256": "d927f2efdb6f4067fe118de513104b36e9bd19f148aded633db3f1757f447aaf",
+    "revision": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+    "tokenizer_sha256": "88145e3c3249adc2546ede277e9819d6e405e19072456e4b521cbc724bd60773",
+    "trajectories": 448
+  },
+  "reason-3B": {
+    "chat_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "eos_token_id": 151645,
+    "min_response_tokens": 29,
+    "panel_sha256": "48b4134cd0ed3c5c40e87cb3503d202855df6d5f9e4f94a608770a5a20335b71",
+    "revision": "15e39bb5f34dd487ab379e0f076972e2c1325ed0",
+    "tokenizer_sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+    "trajectories": 448
+  },
+  "reason-7B": {
+    "chat_sha256": "56a1447ad31926fdc21fb07e56e5642bd9c850c4f52d8c8af7bbe5f079a84f5f",
+    "eos_token_id": 151643,
+    "min_response_tokens": 29,
+    "panel_sha256": "d927f2efdb6f4067fe118de513104b36e9bd19f148aded633db3f1757f447aaf",
+    "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+    "tokenizer_sha256": "88145e3c3249adc2546ede277e9819d6e405e19072456e4b521cbc724bd60773",
+    "trajectories": 448
+  }
+}

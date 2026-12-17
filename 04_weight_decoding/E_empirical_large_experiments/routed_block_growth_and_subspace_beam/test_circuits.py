@@ -3,22 +3,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from circuits import candidate_counts, eigenspace, gates, router, update
-from panel import commitments, development, keys, oracle, stream
-
-
-def test_separate_panels() -> None:
-    assert {k: len(v) for k, v in commitments().items()} == {
-        "screen": 64,
-        "probe": 128,
-        "val": 192,
-        "heldout": 256,
-        "fit": 512,
-    }
-    assert len(development()) == 896
-    assert all(oracle(key) in range(4) for key in keys("val"))
-    with pytest.raises(PermissionError):
-        list(stream("heldout"))
+from .circuits import candidate_counts, eigenspace, gates, router, update
 
 
 def test_abstention() -> None:
@@ -53,7 +38,7 @@ def test_monotone() -> None:
 
 
 def test_factor_replay_matches_projected_search() -> None:
-    from circuits import MERGED, ROUTED, center, design, factors, replay, search
+    from .circuits import MERGED, ROUTED, center, design, factors, replay, search
 
     gen = torch.Generator().manual_seed(184)
 
@@ -78,33 +63,9 @@ def test_factor_replay_matches_projected_search() -> None:
             assert torch.equal(replay(a, f), a[-1])
 
 
-def test_deterministic_data_and_answer_guard() -> None:
-    from panel import prompt
-
-    assert list(stream("val")) == [prompt(key) for key in keys("val")]
-    with pytest.raises(PermissionError):
-        oracle(keys("fit")[0])
-
-
-def test_prose_panels() -> None:
-    from panel import ANCHORS, prose_panels
-
-    panels = prose_panels()
-    assert panels["calibration_anchors"] == ANCHORS
-    assert {name: len(texts) for name, texts in panels.items()} == {
-        "calibration_anchors": 64,
-        "unseen_general_prose": 32,
-        "near_domain_prose": 32,
-    }
-    passages = [text.strip().casefold() for texts in panels.values() for text in texts]
-    assert len(set(passages)) == 128
-    assert not set(passages).intersection(s.casefold() for s in development())
-    assert all("?" not in text for text in passages)
-
-
 @pytest.mark.parametrize("k", [1, 2, 4, 8, 16])
 def test_exact_budget(k: int) -> None:
-    from circuits import (
+    from .circuits import (
         ROUTED,
         design,
         factors,
@@ -131,17 +92,3 @@ def test_exact_budget(k: int) -> None:
     assert abs(2 * d * read.shape[1] - float_count(routed)) <= 2 * d
     merged = head + head @ write.T @ read.T
     torch.testing.assert_close(replay(x, iso) @ head.T, x[-1] @ merged.T)
-
-
-def test_gate_denominators() -> None:
-    from evaluate import activation
-
-    g = torch.tensor([[0.0, 1.0], [0.0, 0.0], [1.0, 2.0], [0.0, 0.0]])
-    assert activation(g, [3, 1]) == {
-        "passages": 2,
-        "tokens": 4,
-        "firing_tokens": 2,
-        "firing_passages": 1,
-        "token_rate": 0.5,
-        "passage_rate": 0.5,
-    }

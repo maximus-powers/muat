@@ -1,1 +1,11 @@
-{"cpu_seconds": 948.6300000000001, "gpu": "NVIDIA L4", "gpu_seconds": 537.9282071740001, "index": 11, "peak_active_bytes": 1064023040, "sha256": "e73481bb8ead15d938e2af79241975d45bf638617a5c8d5201f0b80bbfc92a67"}
+{
+  "call": "fc-01MA18GHFKZFZMQ2A2J6AH6X0X",
+  "device": "NVIDIA L4",
+  "exit": 0,
+  "index": 11,
+  "peak_active_bytes": 1026983424,
+  "revision": "711ad2ea6aa40cfca18895e8aca02ab92df1a746",
+  "seconds": 550.87565926,
+  "sha256": "e4dcfafa283171b2ec01c6ebc2b5c2ba81b5e7431b41b9c0d4b19b61ba8a1db7",
+  "worker_seconds": 557.589130383
+}

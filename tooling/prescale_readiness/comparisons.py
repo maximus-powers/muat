@@ -1,18 +1,15 @@
 """Replay saved comparison exports. Never import scoring workers or recovery code."""
 
+import json
+from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 
+from ._export_pins import EXPORTS
 from .replay import Record, canonical, check, digest, entries, read, study_imports
 
 ATLAS = Path(
     "02_behavioral_fingerprinting/D_reproduced_medium_experiments/multimodal_rosetta_stone_and_relational_atlas"
-)
-CONES = Path(
-    "03_behavioral_algebra/E_empirical_large_experiments/frontier_scale_deltas_and_cot_trajectory_cones"
-)
-HUB = Path(
-    "03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination"
 )
 FLOW = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport"
@@ -20,37 +17,15 @@ FLOW = Path(
 META = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/functional_meta_kl_cross_species_compiler"
 )
-OBS = Path(
-    "04_weight_decoding/D_reproduced_medium_experiments/second_order_obs_streaming_tree_compiler"
-)
 WIRE = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/wire_conditioned_equivariant_search_decoder"
 )
-HELD_OUT = (WIRE, META, OBS, ATLAS, CONES, HUB, FLOW)
-WILD_ATLAS = Path(
-    "02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta"
-)
-FUSED = Path(
-    "04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b"
-)
-VOCABULARY = Path(
-    "04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness"
-)
-BLUEPRINT = Path(
-    "04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness"
-)
-PILOTS = (WILD_ATLAS, FUSED, VOCABULARY, BLUEPRINT)
+HELD_OUT = (WIRE, META, ATLAS, FLOW)
 INVENTORIES = {
-    WILD_ATLAS: "000fd33e5681c84bd345eceb8af7254f2237d7a21b02bc130cf552d24652e966",
-    FUSED: "a561c5fd460b85a3124a7a3b87da66940c0f0e871a99970d50505d040f05617f",
-    VOCABULARY: "50b8f90a956f4f0d770e8a68cdf39402424d95064c7fde39e050addaae818c51",
-    BLUEPRINT: "ae0c50effcf63f36ded664f38328f9a0af1a321747e7ffb9c0e807955e0cf7bb",
+    **{path: pin.inventory for path, pin in EXPORTS.items()},
     ATLAS: "791ed3b9621bb52c7e4427f0f8617f9c96b219e2093fbe0f17a32c7dcaf34645",
-    CONES: "ffa35ba23c4f00621a532f6fb6269701773084185a18f90185f29d26ead9c779",
-    HUB: "bcc926db24dcf8e3351553bfac73b272a9d2e6e5451f13bbe6340613fddaf79e",
     FLOW: "577e90101864925871486a296dc9b1a5f066f6412ced92328fcc83fcd070d8dc",
     META: "5ed908845466d342f73001e0b657f8935e993218ae1a55d4a6751894376dc551",
-    OBS: "5caf48630056e96e764b9bc3a7222ca0fc2dc06e8f6d3821a52f38c9075a4ea8",
     WIRE: "2425dda9001082a64babaadac103c3cd489717cc9af7dab896f4d071a64dee4f",
 }
 
@@ -109,19 +84,11 @@ def verify_flow(folder: Path, record: Record) -> str:
 def held_out(root: Path, path: Path) -> Record:
     folder = authenticate(root, path)
     results = folder / "results"
-    if path == CONES:
-        results /= "heldout_stage2"
-    receipt = read(
-        results / ("receipt.json" if path == CONES else "heldout_receipt.json")
-    )
-    summary = read(
-        results / ("summary.json" if path == CONES else "heldout_summary.json")
-    )
+    receipt = read(results / "heldout_receipt.json")
+    summary = read(results / "heldout_summary.json")
     with study_imports(folder):
         scorer = import_module("score_frozen")
-        if path == CONES:
-            scorer.replay(results, receipt["authorization"], scorer.verify())
-        elif path == ATLAS:
+        if path == ATLAS:
             scorer.verify()
             scorer.replay(
                 {name: (results / name).read_bytes() for name in scorer.FILES},
@@ -136,26 +103,6 @@ def held_out(root: Path, path: Path) -> Record:
         elif path == META:
             scorer.verify(receipt["binding"])
             scorer.replay(results, receipt["binding"], receipt["authorization"])
-        elif path == OBS:
-            scorer.verify()
-            vectors = results / "heldout_paired_vectors.json"
-            reservation = receipt["reservation"]
-            check(
-                scorer.replay(vectors, reservation["human"]), reservation, "reservation"
-            )
-            check(read(vectors)["summary"], summary, "streaming decisions")
-        elif path == HUB:
-            data = read(results / "heldout_paired_vectors.json")
-            scorer.replay(data, scorer.verify())
-            for key in (
-                "binding",
-                "report",
-                "screen",
-                "donors",
-                "n_reserved_measured",
-                "n_infra_failures",
-            ):
-                check(data[key], summary[key], f"donor {key}")
         else:
             raise ValueError(f"Unknown comparison {path}")
     result: Record = {"inventory": INVENTORIES[path], "summary": summary}
@@ -165,3 +112,77 @@ def held_out(root: Path, path: Path) -> Record:
             for name in ("heldout_audit_supplement.json", "heldout_audit_supplement.md")
         }
     return result
+
+
+def _commitment(value: Record) -> str:
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return sha256((raw + "\n").encode()).hexdigest()
+
+
+def verify_vocabulary_recovery(folder: Path, measurements: Record) -> Record:
+    """Link the recovered measurements to the original reservation and worker calls."""
+    recovery = folder / "stage2_recovery"
+    for pin, name in entries(recovery / "SHA256SUMS_RECOVERY"):
+        check(digest(folder / name), pin, name)
+    binding = recovery / "recovery_binding.json"
+    bound = read(binding)
+    ledger = read(recovery / "incident_ledger.json")
+    study = {
+        name: digest(folder / name)
+        for name in ("dev_freeze_manifest.json", "scorer_binding.json")
+    }
+    check(bound["study"], study, "recovery freeze")
+    check(ledger["study"], study, "incident freeze")
+    for name, pin in bound["files"].items():
+        check(digest(recovery / name), pin, name)
+
+    results = folder / "results/stage2"
+    claim = read(results / "claim.json")
+    check(claim, ledger["claim"], "original claim")
+    check(claim["binding_sha256"], study["scorer_binding.json"], "original binding")
+    for name in ("claim.json", "lock.json"):
+        check(digest(results / name), ledger["state_sha256"][name], name)
+    claim_pin = digest(results / "claim.json")
+    check(measurements["claim_sha256"], claim_pin, "measurement claim")
+    prior = ledger["recovery_v1"]
+    check(prior["claim"]["original_claim_sha256"], claim_pin, "prior claim")
+    check(prior["outputs"], [], "prior outputs")
+    check(prior["retries"], 0, "prior retries")
+
+    manifest = read(recovery / "worker_transfer_manifest.json")
+    workers = manifest["workers"]
+    calls = measurements["calls"]
+    expected = {
+        (arm, group): call
+        for arm, groups in calls.items()
+        for group, call in groups.items()
+    }
+    check(len(workers), 104, "worker count")
+    check(ledger["workers_succeeded"], len(workers), "successful workers")
+    check(ledger["workers_failed"], 0, "failed workers")
+    transfers = {}
+    tickets: Record = {}
+    for row in workers:
+        arm, group = row["arm"], row["group"]
+        check(row["call_id"], expected.pop((arm, group)), "worker call")
+        check(row["status"], "SUCCESS", "worker status")
+        check(row["configured_retries"], 0, "worker retries")
+        check(row["return_sha256"], row["spool_sha256"], "worker transfer")
+        transfers[row["call_id"]] = row["return_sha256"]
+        tickets.setdefault(arm, {})[group] = row["ticket_sha256"]
+    check(expected, {}, "missing calls")
+    check(len(transfers), len(workers), "unique calls")
+    check(_commitment(transfers), manifest["call_to_transfer_sha256"], "transfer map")
+    execution = {
+        "claim_sha256": claim_pin,
+        "checkpoints": measurements["checkpoints"],
+        "inputs": ledger["input_sha256"],
+        "tickets": tickets,
+    }
+    check(_commitment(execution), ledger["state_sha256"]["execution.json"], "execution")
+    return {
+        "binding_sha256": digest(binding),
+        "claim_sha256": claim_pin,
+        "worker_transfers": len(transfers),
+        "call_to_transfer_sha256": manifest["call_to_transfer_sha256"],
+    }

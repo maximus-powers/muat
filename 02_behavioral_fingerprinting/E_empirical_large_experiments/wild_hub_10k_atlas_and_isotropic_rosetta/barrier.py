@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Callable
@@ -15,12 +16,24 @@ def input_id(value: str | None) -> str:
     return value
 
 
-def authorization(auth: str) -> str:
+AUTHORIZED_HUMAN_TOKEN_SHA256 = (
+    "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e"
+)
+
+
+def validate_token_format(value: str) -> None:
     if not re.fullmatch(
-        r"human:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", auth
-    ) or not auth.removeprefix("human:").replace("-", "").strip("0"):
-        raise ValueError("authorization")
-    return auth
+        r"^human:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        value,
+    ):
+        raise ValueError("human authorization required")
+
+
+def authorization(value: str) -> str:
+    validate_token_format(value)
+    if hashlib.sha256(value.encode()).hexdigest() != AUTHORIZED_HUMAN_TOKEN_SHA256:
+        raise ValueError("human authorization required")
+    return value
 
 
 def validate_claim(claim: dict[str, str], bound: str) -> dict[str, str]:
@@ -31,7 +44,7 @@ def validate_claim(claim: dict[str, str], bound: str) -> dict[str, str]:
     ):
         raise ValueError("claim binding")
     input_id(claim["owner"])
-    authorization(claim["authorization"])
+    validate_token_format(claim["authorization"])
     if not re.fullmatch(r"fc-[A-Za-z0-9]+", claim["call_id"]):
         raise ValueError("call ID")
     return claim
@@ -54,6 +67,7 @@ def reserve(
 
     if verify() != bound or not re.fullmatch("[a-f0-9]{64}", bound):
         raise ValueError("binding")
+    authorization(auth)
     claim = validate_claim(
         {"binding": bound, "authorization": auth, "owner": owner, "call_id": call_id},
         bound,

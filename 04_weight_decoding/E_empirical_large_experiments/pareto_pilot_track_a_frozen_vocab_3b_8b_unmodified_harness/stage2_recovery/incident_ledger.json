@@ -1,0 +1,91 @@
+{
+  "app_id": "ap-Sz3W6P7j1ToPfvm5deWnC4",
+  "claim": {
+    "authorization_sha256": "8fae6cb7fc6be697a8d0d773a864ce4881b2619bf04fbd18f7d8c849729f36c1",
+    "binding_sha256": "500b9f42222da9ad52dc9d13382ca7835ffc1790da2e49de8b202dbcc05dda2f",
+    "call_id": "fc-01MA2B3590EQV3VJCGF381KS8K",
+    "key": "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness:modern_11suite_v1:stage2",
+    "owner_id": "in-01MA2B35986M9C0D5WC4CY8YVA:1797522560316-0"
+  },
+  "collected_before_preemption": {
+    "candidate": 38,
+    "stock": 8
+  },
+  "coordinator_status": "FAILURE",
+  "frozen_commit": "3d696a74f2fc254663698bd34b6fbbccbf71137d",
+  "input_sha256": {
+    "aime24": "17a7aaabbb7d8e075fef3e0593e35a9c3e5aa72b99c9b8cf6534abceb92b7a27",
+    "bigcodebench": "c8bdfdf33934f150478e6568c49b70693ade37b351776934a24eadb2441b2bc9",
+    "humaneval": "71ae34788879c827e17595827b2e79c7f8d9fd53585fac94284337d1803007e7",
+    "math_500": "80ce26f4f2310608fc4f7b834e962d446171eba2164dd2472836e4477f5b5b27",
+    "mbpp": "cf6ad88f8ed3c7d5d4d305d4ef91f8765c8872163a09097ff753919ff84a31a8"
+  },
+  "pre_reservation_attempt": {
+    "call_id": "fc-01MA2R1SH7EC8ZPB8M247BGWQT",
+    "cause": "The path check rejected the platform mount-root symlinks before reservation.",
+    "error": "ValueError: Linked custody directory",
+    "retired_authorization_sha256": "07dee6e4e5afa631b2c1bec7fb159a7bde90837f56259f8fbe3eb454503bef88",
+    "retired_binding_sha256": "a2b1803a6536829b0ffe38361ecd0940d49406f894bcfbf08c71f3f1e05a4230",
+    "writes": {
+      "claims": 0,
+      "commitment": 0,
+      "execution": 0,
+      "locks": 0,
+      "outputs": 0
+    }
+  },
+  "preempted_utc": "2026-12-17T16:37:57Z",
+  "recovery_v1": {
+    "artifacts": {
+      "directories": 309,
+      "empty_directories": [
+        "fc-01MA2BD7E6GHZMTX6ZQ5541MAC/bigcodebench"
+      ],
+      "files": 676,
+      "links": 0,
+      "receipts": 46,
+      "worker_directories": 47
+    },
+    "cause": "The first exclusive rename failed on the mounted Volume after CPU assembly.",
+    "claim": {
+      "authorization_sha256": "5ff6c4287ab364db4c34c7af4a80e0a0aee12b2cf1fd45e36d3d38e4bbb5ed6d",
+      "binding_sha256": "f16a8c190cd19a229df3fcf7c664a4920336a1cb138e0a9fc299d643b4193aab",
+      "call_id": "fc-01MA2T1YZDQJ42AC9VV1SMC7PP",
+      "key": "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness:modern_11suite_v1:stage2:cpu_assembly_recovery",
+      "original_claim_sha256": "6feec46f24aad68c63870cdfb703c9cfc99bc5e5afc88bcc6e35fd674bc4774b",
+      "owner_id": "in-01MA2T1YZG7VGCRNC3RP33DY57:1797538249713-0"
+    },
+    "custody": {
+      "approvals": 1,
+      "claims": 1,
+      "commitment": 0,
+      "execution": 1,
+      "locks": 1
+    },
+    "duration_seconds": 226.92,
+    "error": "OSError: [Errno 22] Invalid argument",
+    "execution_sha256": "1ee5f3bc83af8451d8d21112637d1249521f713869e4818c07cddc0c16f86afa",
+    "gpu_cost_usd": 0,
+    "inspection_calls": [
+      "fc-01MA2TJ6RES07NQR5D2K807TBS",
+      "fc-01MA2TJQVJPR739AVEWSBN6H77"
+    ],
+    "outputs": [],
+    "retries": 0,
+    "staging_directories": []
+  },
+  "restart_error": "FileExistsError: Execution already consumed",
+  "restart_utc": "2026-12-17T16:38:05Z",
+  "state_sha256": {
+    "claim.json": "6feec46f24aad68c63870cdfb703c9cfc99bc5e5afc88bcc6e35fd674bc4774b",
+    "consumed.json": "5ac424b6d6e08a24864b09ed681d75a76e020257ca49496691b75e8d6968768e",
+    "execution.json": "17f02dddaa869360f244ef2c080b43fbac8630137b8617eb4c148183df4e7f1a",
+    "lock.json": "dd70e8ef42d5a536a0676c6164ed6a519751db7113e14d82d4c87b7e3b37b1ae"
+  },
+  "study": {
+    "dev_freeze_manifest.json": "97f4ccb5744db8f17fdfcc2ceee58be03d6f89438270c4bc54c4d0d62a976864",
+    "scorer_binding.json": "500b9f42222da9ad52dc9d13382ca7835ffc1790da2e49de8b202dbcc05dda2f"
+  },
+  "workers_failed": 0,
+  "workers_succeeded": 104
+}

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import ast
 import math
 import random
+import re
+import textwrap
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -123,25 +126,227 @@ def _digest(text: str) -> str:
     return sha256(text.encode()).hexdigest()
 
 
+_Scope = dict[str, dict[str, ast.arg]]
+
+
+class _KeywordBindings(ast.NodeVisitor):
+    """Track direct calls without guessing signatures for attribute lookups."""
+
+    def __init__(self) -> None:
+        self.local: _Scope = {}
+        self.scopes = [self.local]
+        self.calls: list[tuple[ast.Call, str | None, Sequence[_Scope]]] = []
+
+    def normalize(self) -> None:
+        # Closure variables can refer to siblings defined later. Resolve them
+        # after traversal, when the parameter nodes have their canonical names.
+        for call, name, scopes in self.calls:
+            if name is None:
+                assert isinstance(call.func, ast.Lambda)
+                params = self._parameters(call.func.args)
+            else:
+                params = next((scope[name] for scope in scopes if name in scope), {})
+            for keyword in call.keywords:
+                if keyword.arg is not None and keyword.arg in params:
+                    keyword.arg = params[keyword.arg].arg
+
+    @staticmethod
+    def _parameters(args: ast.arguments) -> dict[str, ast.arg]:
+        return {arg.arg: arg for arg in (*args.args, *args.kwonlyargs)}
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        self.visit(node.value)
+        for target in node.targets:
+            self.visit(target)
+            if isinstance(target, ast.Name) and isinstance(node.value, ast.Lambda):
+                self.local[target.id] = self._parameters(node.value.args)
+
+    def visit_Call(self, node: ast.Call) -> None:
+        if isinstance(node.func, ast.Name) and node.keywords:
+            name = node.func.id
+            # Freeze the current binding for defaults and decorators, which
+            # can run just before a definition rebinds the same name.
+            current = {name: self.local[name]} if name in self.local else {}
+            self.calls.append((node, name, [current, *reversed(self.scopes[:-1])]))
+        elif isinstance(node.func, ast.Lambda):
+            self.calls.append((node, None, ()))
+        self.generic_visit(node)
+
+    def visit_Name(self, node: ast.Name) -> None:
+        if isinstance(node.ctx, ast.Store):
+            self.local[node.id] = {}
+
+    def _body(
+        self, nodes: Sequence[ast.AST], scope: _Scope, *, is_class: bool = False
+    ) -> None:
+        previous, self.local = self.local, scope
+        # Class attributes are visible in the class body, never as closure variables.
+        self.scopes.append({} if is_class else scope)
+        for child in nodes:
+            self.visit(child)
+        self.scopes.pop()
+        self.local = previous
+
+    def visit_FunctionDef(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
+    ) -> None:
+        args = node.args
+        # Defaults, annotations and decorators run before the new name is bound.
+        self.visit(args)
+        if isinstance(node, ast.Lambda):
+            body: Sequence[ast.AST] = [node.body]
+        else:
+            for decorator in node.decorator_list:
+                self.visit(decorator)
+            if node.returns:
+                self.visit(node.returns)
+            self.local[node.name] = self._parameters(args)
+            body = node.body
+        local: _Scope = {
+            arg.arg: {}
+            for arg in (
+                *args.posonlyargs,
+                *args.args,
+                *args.kwonlyargs,
+                args.vararg,
+                args.kwarg,
+            )
+            if arg is not None
+        }
+        self._body(body, local)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+    visit_Lambda = visit_FunctionDef
+
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        for expr in (*node.decorator_list, *node.bases, *node.keywords):
+            self.visit(expr)
+        self._body(node.body, {}, is_class=True)
+        self.local[node.name] = {}
+
+    def visit_comprehension(self, node: ast.comprehension) -> None:
+        self.visit(node.iter)
+        self.visit(node.target)
+        for condition in node.ifs:
+            self.visit(condition)
+
+    def visit_ListComp(
+        self, node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp
+    ) -> None:
+        first, *rest = node.generators
+        self.visit(first.iter)
+        values = (
+            [node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt]
+        )
+        self._body([first.target, *first.ifs, *rest, *values], {})
+
+    visit_SetComp = visit_ListComp
+    visit_DictComp = visit_ListComp
+    visit_GeneratorExp = visit_ListComp
+
+
+def _structural_hashes(text: str) -> frozenset[str]:
+    """Parse code and simple symbolic notation without executing either."""
+    snippets = [
+        text,
+        *re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.IGNORECASE | re.DOTALL),
+    ]
+    expressions = re.findall(r"\$([^$\n]+)\$", text)
+    expressions.extend(re.findall(r"\\\((.+?)\\\)", text))
+    expressions.extend(re.findall(r"\\\[(.+?)\\\]", text, re.DOTALL))
+    if "\n" not in text.strip():
+        # Rewriting "=" as mathematical equality would turn keyword calls
+        # into comparisons and discard the API's keyword labels.
+        try:
+            parsed = ast.parse(text.strip())
+        except SyntaxError:
+            expressions.append(text)
+        else:
+            if not any(isinstance(node, ast.keyword) for node in ast.walk(parsed)):
+                expressions.append(text)
+    for expr in expressions:
+        expr = expr.replace("^", "**").replace(r"\times", "*").replace(r"\cdot", "*")
+        expr = re.sub(r"\*\*\{([^{}]+)\}", r"**(\1)", expr)
+        expr = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1)/(\2))", expr)
+        snippets.append(re.sub(r"(?<![<>=!])=(?!=)", "==", expr))
+
+    hashes: set[str] = set()
+    for snippet in set(snippets):
+        try:
+            tree = ast.parse(
+                textwrap.dedent(unicodedata.normalize("NFKC", snippet)).strip()
+            )
+        except (SyntaxError, ValueError):
+            continue
+        # Avoid treating unrelated single-word prompts as equivalent identifiers.
+        if not any(
+            isinstance(
+                node,
+                (
+                    ast.FunctionDef,
+                    ast.AsyncFunctionDef,
+                    ast.Lambda,
+                    ast.Assign,
+                    ast.BinOp,
+                    ast.Call,
+                    ast.Compare,
+                ),
+            )
+            for node in ast.walk(tree)
+        ):
+            continue
+        bindings = _KeywordBindings()
+        bindings.visit(tree)
+        names: dict[str, str] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name):
+                node.id = names.setdefault(node.id, str(len(names)))
+            elif isinstance(node, ast.arg):
+                node.arg = names.setdefault(node.arg, str(len(names)))
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                node.name = names.setdefault(node.name, str(len(names)))
+        bindings.normalize()
+        hashes.add(_digest(ast.dump(tree)))
+    return frozenset(hashes)
+
+
 @dataclass(frozen=True)
 class SplitRecord:
     """Produce these fingerprints before sealing. Keep held-out text private."""
 
     item_id: str
     sha256: str
-    ngrams: frozenset[str]
+    normalized_sha256: str
+    ngram8_hashes: frozenset[str]
+    ngram13_hashes: frozenset[str]
+    verbatim50_hashes: frozenset[str]
+    structural_hashes: frozenset[str]
 
     @classmethod
     def from_text(cls, item_id: str, text: str) -> SplitRecord:
         normalized = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
         if not normalized:
             raise ValueError("Empty split text")
-        grams = frozenset(
-            _digest(normalized[i : i + n])
-            for n in (8, 13)
-            for i in range(max(1, len(normalized) - n + 1))
+        tokens = re.findall(r"[a-z0-9_]+", normalized)
+
+        def shingles(size: int) -> frozenset[str]:
+            return frozenset(
+                _digest(" ".join(tokens[i : i + size]))
+                for i in range(len(tokens) - size + 1)
+            )
+
+        windows = frozenset(
+            _digest(normalized[i : i + 50]) for i in range(len(normalized) - 49)
         )
-        return cls(item_id, _digest(text), grams)
+        return cls(
+            item_id,
+            _digest(text),
+            _digest(normalized),
+            shingles(8),
+            shingles(13),
+            windows,
+            _structural_hashes(text),
+        )
 
 
 @dataclass(frozen=True)
@@ -171,21 +376,29 @@ class BakeoffSplitManifest:
                 raise ValueError("Expected seven frozen, nonempty splits")
             current: set[str] = set()
             for record in bank:
-                if (
-                    not record.item_id
-                    or not isinstance(record.ngrams, frozenset)
-                    or not record.ngrams
+                channels = (
+                    record.ngram8_hashes,
+                    record.ngram13_hashes,
+                    record.verbatim50_hashes,
+                    record.structural_hashes,
+                )
+                if not record.item_id or not all(
+                    isinstance(c, frozenset) for c in channels
                 ):
-                    raise ValueError("Missing ID or n-gram fingerprints")
+                    raise ValueError("Missing ID or split fingerprints")
                 current.add("id:" + record.item_id)
-                for digest in (record.sha256, *record.ngrams):
+                for digest in (
+                    record.sha256,
+                    record.normalized_sha256,
+                    *(value for channel in channels for value in channel),
+                ):
                     if len(digest) != 64 or any(
                         c not in "0123456789abcdef" for c in digest
                     ):
                         raise ValueError("Invalid SHA-256")
                     current.add(digest)
             if not seen.isdisjoint(current):
-                raise ValueError("Cross-split ID, SHA-256 or normalized n-gram overlap")
+                raise ValueError("Cross-split ID, text or structural overlap")
             seen.update(current)
 
     @classmethod

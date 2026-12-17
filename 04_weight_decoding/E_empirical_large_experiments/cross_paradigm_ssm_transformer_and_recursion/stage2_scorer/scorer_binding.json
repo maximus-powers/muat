@@ -1,5 +1,11 @@
 {
-  "claim": "/Users/max/muat/.local_agent_state/refinement_state/unseal_claims/cross_paradigm_ssm_transformer_and_recursion.lock",
-  "manifest": "5aaa809141900b9765cbe93a0325fa5e3958a4df38c6744abed8b1942e972e6c",
-  "scorer": "a7ca448bb40dc9aab889acbe47f06e57c77e00cb788dd0943deb0633f0a0c3aa"
+  "claim_key": "cross_paradigm_ssm_transformer_and_recursion:upstream_v1:stage2",
+  "manifest_sha256": "69ce24f4d7a83f6c393256acd2674026c32dd30fd953e9016d4b5003371a9b01",
+  "max_containers": 1,
+  "metric": "acc,none",
+  "retries": 0,
+  "single_use_containers": true,
+  "stock_floor": 0.25,
+  "task": "arc_challenge",
+  "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA3vgJ93zC4qEYDISbY2gwxEjTIYDRTOJlXTUox/nMyjo=\n-----END PUBLIC KEY-----\n"
 }

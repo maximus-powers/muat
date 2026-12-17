@@ -4,183 +4,158 @@ import hashlib
 import json
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-import modal
-from runtime import APP, MOUNT, ROOT, VOL, mounted
+import torch
+from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
 
-if TYPE_CHECKING:
-    from runtime import TokenizerLoader
+from cone_eval.banks import records
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path("/vol/refinement_state") / HERE.name
+STATE = ROOT / "upstream_v1"
 
 
 def metadata(i: int) -> tuple[Any, Any, dict[str, Any], dict[str, str], Path]:
     from transformers import AutoConfig, AutoTokenizer
 
-    model = json.loads(Path("/study/models.json").read_text())[i]
-    info = json.loads(Path("/study/metadata.json").read_text())[i]
+    model = json.loads((HERE / "models.json").read_text())[i]
+    info = json.loads((HERE / "metadata.json").read_text())[i]
     rev = model["revision"]
     folder = ROOT / "metadata" / rev
-    assert info["revision"] == rev and len(rev) == 40
+    if (
+        info["revision"] != rev
+        or len(rev) != 40
+        or not all(c in "0123456789abcdef" for c in rev)
+    ):
+        raise ValueError("Unpinned")
     for filename, digest in info["metadata"].items():
         if hashlib.sha256((folder / filename).read_bytes()).hexdigest() != digest:
             raise ValueError("cache mismatch")
-    load_tokenizer: TokenizerLoader = AutoTokenizer.from_pretrained
+    load_tokenizer = AutoTokenizer.from_pretrained
     tok = load_tokenizer(folder, local_files_only=True, trust_remote_code=False)
     cfg = AutoConfig.from_pretrained(
         folder, local_files_only=True, trust_remote_code=False
     )
-    for text, label in zip((" A", " B"), info["labels"], strict=True):
-        assert (
-            len(label) == 1
-            and tok.encode(text, add_special_tokens=False) == label
-            and tok.decode(label) == text
-        )
+
     return tok, cfg, info, model, folder
 
 
-def observe(
-    i: int, probes: list[Any], passages: list[str], control: bool
-) -> dict[str, Any]:
-    import requests
-    import torch
-    from behavioral_algebra.frontier_scale_cones import (
-        SingleLayerSafetensorsShardStreamer,
-    )
-    from panel import encode
-
-    tok, cfg, info, model, folder = metadata(i)
-
-    def fetch(name: str, path: Path) -> None:
-        url = f"https://huggingface.co/{model['model']}/resolve/{model['revision']}/{name}"
-        from concurrent.futures import ThreadPoolExecutor
-
-        with requests.get(
-            url, headers={"Range": "bytes=0-0"}, stream=True, timeout=60
-        ) as head:
-            head.raise_for_status()
-            size = int(head.headers["Content-Range"].split("/")[-1])
-        step = 128 << 20
-        with path.open("wb") as output:
-            output.truncate(size)
-
-        def segment(start: int) -> None:
-            end = min(size, start + step) - 1
-            for attempt in range(4):
-                try:
-                    with requests.get(
-                        url,
-                        headers={"Range": f"bytes={start}-{end}"},
-                        stream=True,
-                        timeout=(20, 60),
-                    ) as response:
-                        response.raise_for_status()
-                        if (
-                            response.headers.get("Content-Range")
-                            != f"bytes {start}-{end}/{size}"
-                        ):
-                            raise ValueError("wrong shard range")
-                        with path.open("r+b") as output:
-                            output.seek(start)
-                            for chunk in response.iter_content(4 << 20):
-                                output.write(chunk)
-                            if output.tell() != end + 1:
-                                raise OSError("truncated range")
-                    return
-                except (OSError, requests.RequestException):
-                    if attempt == 3:
-                        raise
-                    time.sleep(2**attempt)
-
-        with ThreadPoolExecutor(12) as pool:
-            list(pool.map(segment, range(0, size, step)))
-        print("Fetched", name, size, flush=True)
-
-    stream = SingleLayerSafetensorsShardStreamer(cfg, folder, info["weights"], fetch)
-    inputs = encode(tok, probes)
-    if control:
-        filler = encode(tok, probes, True)
-        assert list(map(len, filler)) == list(map(len, inputs))
-        inputs += filler
-    labels = torch.tensor(info["labels"]).flatten()
-    positions = [(j, len(p) - 1) for j, p in enumerate(inputs)]
-    truth = [int(labels[p.correct]) for p in probes] * (1 + int(control))
-    n = len(truth)
-    for passage in passages:
-        tokens = tok.encode(passage, add_special_tokens=False)
-        positions.extend((len(inputs), j) for j in range(len(tokens) - 1))
-        inputs.append(tokens)
-        truth.extend(tokens[1:])
-    ids = torch.nn.utils.rnn.pad_sequence(
-        [torch.tensor(p) for p in inputs], batch_first=True
-    )
-    result = stream.run(ids, torch.tensor(positions), labels, torch.tensor(truth))
-    record = {"logp": result.label_logp[:n], "rows": result.label_rows}
-    if passages or i in (2, 4):
-        record.update(
-            hidden=result.hidden,
-            prose=result.label_logp[n:],
-            truth=result.truth_logp[n:],
-            indices=torch.tensor(truth[n:]),
-            labels=labels,
-        )
-    return record
+def trajectory(tok: Any, name: str, row: dict[str, Any]) -> tuple[list[int], list[int]]:
+    prompt = row["question"]
+    if "Instruct" in name or "R1-Distill" in name:
+        if not tok.chat_template:
+            raise ValueError("Missing native chat template")
+        prompt = format_probe_for_tokenizer(tok, prompt)
+    ids = tok.encode(prompt, add_special_tokens=False)
+    steps = row["answer"].splitlines()
+    positions = [len(ids) - 1]
+    for j, step in enumerate(steps):
+        ids += tok.encode(("\n" if j else "") + step, add_special_tokens=False)
+        if j in (0, 1, len(steps) - 1):
+            positions.append(len(ids) - 1)
+    if len(ids) > 256 or len(positions) != 4:
+        raise ValueError("Invalid trajectory")
+    return ids, positions
 
 
 def collect(i: int) -> dict[str, Any]:
-    import torch
-    from panel import forms, prose
-
-    VOL.reload()
-    start = time.monotonic()
-    cpu = time.process_time()
-    torch.cuda.reset_peak_memory_stats()
-    receiver = i in (2, 4)
-    panel = forms(0, 16)
-    if receiver:
-        panel += forms(16, 8)
-    data = observe(
-        i,
-        panel,
-        prose("fit") + prose("validation") if receiver else [],
-        i in (8, 9, 10, 11),
+    from behavioral_algebra.frontier_scale_cones import (
+        SingleLayerSafetensorsShardStreamer,
     )
-    torch.cuda.synchronize()
-    receipt = {
+
+    start = time.monotonic()
+    tok, cfg, info, model, folder = metadata(i)
+    panel = json.loads((HERE / "splits.json").read_bytes())
+    rows = [records("train")[j] for j in panel["fit"]["indices"]["train"]]
+    paths = [trajectory(tok, model["model"], row) for row in rows]
+    ids = torch.nn.utils.rnn.pad_sequence(
+        [torch.tensor(v) for v, _ in paths], batch_first=True
+    )
+    positions = torch.tensor(
+        [(j, t) for j, (_, steps) in enumerate(paths) for t in steps]
+    )
+    labels = torch.tensor(
+        [tok.encode(t, add_special_tokens=False) for t in ("\n", ".")]
+    ).flatten()
+    if labels.shape != (2,):
+        raise ValueError("Incompatible readout")
+    torch.cuda.reset_peak_memory_stats()
+
+    def fetch(name: str, path: Path) -> None:
+        fetch_shard(model, name, path)
+
+    stream = SingleLayerSafetensorsShardStreamer(
+        cfg, folder, info["weights"], fetch, microbatch=1
+    )
+    obs = stream.run(ids, positions, labels, labels[0].expand(len(positions)))
+    peak = torch.cuda.memory_stats()["active_bytes.all.peak"]
+    if peak >= 1_100_000_000:
+        raise RuntimeError(f"Peak memory {peak}")
+    target = HERE / ".local_agent_state" / "captures" / f"{i}.pt"
+    target.parent.mkdir(exist_ok=True, parents=True)
+    torch.save(
+        {
+            "hidden": obs.hidden,
+            "logp": obs.label_logp,
+            "labels": labels,
+            "positions": positions,
+        },
+        target,
+    )
+    return {
         "index": i,
-        "gpu": torch.cuda.get_device_name(),
-        "peak_active_bytes": torch.cuda.memory_stats()["active_bytes.all.peak"],
-        "gpu_seconds": time.monotonic() - start,
-        "cpu_seconds": time.process_time() - cpu,
+        "revision": model["revision"],
+        "peak_active_bytes": peak,
+        "seconds": time.monotonic() - start,
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        "device": torch.cuda.get_device_name(),
     }
-    target = ROOT / "open" / f"{i}.pt"
-    target.parent.mkdir(exist_ok=True)
-    torch.save(data, target)
-    receipt["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
-    VOL.commit()
-    return receipt
 
 
-if __name__ == "__main__":
-    import sys
+def fetch_shard(model: dict[str, str], name: str, path: Path) -> None:
+    import requests
 
-    VOL.hydrate()
-    worker = APP.function(
-        image=mounted(),
-        volumes=MOUNT,
-        gpu="L4",
-        memory=32768,
-        cpu=4,
-        timeout=3000,
-        retries=0,
-        serialized=True,
-    )(collect)
-    with modal.enable_output(), APP.run():
-        for value in sys.argv[1:]:
-            index = int(value)
-            row = worker.remote(index)
-            print(row, flush=True)
-            Path(f"results/capture_{index}.json").write_text(
-                json.dumps(row, sort_keys=True) + "\n"
-            )
-            if row["peak_active_bytes"] >= 4000000000:
-                raise RuntimeError("active memory limit exceeded")
+    url = f"https://huggingface.co/{model['model']}/resolve/{model['revision']}/{name}"
+    from concurrent.futures import ThreadPoolExecutor
+
+    with requests.get(
+        url, headers={"Range": "bytes=0-0"}, stream=True, timeout=60
+    ) as head:
+        head.raise_for_status()
+        size = int(head.headers["Content-Range"].split("/")[-1])
+    step = 128 << 20
+    with path.open("wb") as output:
+        output.truncate(size)
+
+    def segment(start: int) -> None:
+        end = min(size, start + step) - 1
+        for attempt in range(4):
+            try:
+                with requests.get(
+                    url,
+                    headers={"Range": f"bytes={start}-{end}"},
+                    stream=True,
+                    timeout=(20, 60),
+                ) as response:
+                    response.raise_for_status()
+                    if (
+                        response.headers.get("Content-Range")
+                        != f"bytes {start}-{end}/{size}"
+                    ):
+                        raise ValueError("wrong shard range")
+                    with path.open("r+b") as output:
+                        output.seek(start)
+                        for chunk in response.iter_content(4 << 20):
+                            output.write(chunk)
+                        if output.tell() != end + 1:
+                            raise OSError("truncated range")
+                return
+            except (OSError, requests.RequestException):
+                if attempt == 3:
+                    raise
+                time.sleep(2**attempt)
+
+    with ThreadPoolExecutor(12) as pool:
+        list(pool.map(segment, range(0, size, step)))
+    print("Fetched", name, size, flush=True)

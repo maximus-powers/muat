@@ -44,87 +44,103 @@ def fetch(path: str = "", **params: Any) -> Any:
     return response.json()
 
 
+def add_candidate(
+    group: str, item: Row, used: set[str], groups: dict[str, list[Row]]
+) -> None:
+    name = item["id"]
+    if (
+        name.lower() in used
+        or any(item.get(k) for k in ("private", "disabled", "gated"))
+        or not re.fullmatch("[0-9a-f]{40}", item.get("sha", ""))
+        or not re.fullmatch(r"[\w.-]+/[\w.-]+", name, re.ASCII)
+        or ".." in name
+        or re.search("_v[2]", name, re.IGNORECASE)
+    ):
+        return
+    files = {f["rfilename"] for f in item["siblings"]}
+    file = next(
+        (
+            f
+            for f in (
+                "adapter_model.safetensors",
+                "model.safetensors",
+                "model.safetensors.index.json",
+            )
+            if f in files
+        ),
+        None,
+    )
+    if group == "adapter" and (
+        file != "adapter_model.safetensors" or "adapter_config.json" not in files
+    ):
+        return
+    if group in ("merge", "causal", "chat", "encoder") and (
+        not file or file.startswith("adapter")
+    ):
+        return
+    if group == "gguf" and (file or not any(f.endswith(".gguf") for f in files)):
+        return
+    if group == "missing" and (
+        file or any(f.endswith((".gguf", ".safetensors")) for f in files)
+    ):
+        return
+    if group == "chat" and not re.search("chat|instruct", name, re.IGNORECASE):
+        return
+    tags = item.get("tags", [])
+    family = next(
+        (
+            t
+            for t in tags
+            if t
+            in (
+                "llama",
+                "qwen2",
+                "gpt_neox",
+                "bert",
+                "vit",
+                "whisper",
+                "mistral",
+                "gemma",
+                "qwen3",
+                "gpt2",
+            )
+        ),
+        "other",
+    )
+    precision = (
+        ("NF4" if "nf4" in name.lower() else "4BIT_TAG")
+        if re.search(
+            "nf4|4bit|4-bit|int4|q4_", name + " " + " ".join(tags), re.IGNORECASE
+        )
+        else "unknown"
+    )
+    used.add(name.lower())
+    groups[group].append(
+        {
+            "repo": name,
+            "revision": item["sha"],
+            "file": file,
+            "stratum": group,
+            "tokenizer": "tokenizer.json" in files,
+            "family": family,
+            "precision": precision,
+            "trust_remote_code": False,
+        }
+    )
+
+
 def discover() -> list[Row]:
-    used = set()
+    used: set[str] = set()
     groups: dict[str, list[Row]] = defaultdict(list)
 
     def add(group: str, item: Row) -> None:
-        name = item["id"]
-        if (
-            name.lower() in used
-            or any(item.get(k) for k in ("private", "disabled", "gated"))
-            or not re.fullmatch("[0-9a-f]{40}", item.get("sha", ""))
-            or not re.fullmatch(r"[\w.-]+/[\w.-]+", name, re.ASCII)
-            or ".." in name
-            or re.search("_v[2]", name, re.IGNORECASE)
-        ):
-            return
-        files = {f["rfilename"] for f in item["siblings"]}
-        file = next(
-            (
-                f
-                for f in (
-                    "adapter_model.safetensors",
-                    "model.safetensors",
-                    "model.safetensors.index.json",
-                )
-                if f in files
-            ),
-            None,
-        )
-        if group == "adapter" and (
-            file != "adapter_model.safetensors" or "adapter_config.json" not in files
-        ):
-            return
-        if group in ("merge", "causal") and (not file or file.startswith("adapter")):
-            return
-        tags = item.get("tags", [])
-        family = next(
-            (
-                t
-                for t in tags
-                if t
-                in (
-                    "llama",
-                    "qwen2",
-                    "gpt_neox",
-                    "bert",
-                    "vit",
-                    "whisper",
-                    "mistral",
-                    "gemma",
-                    "qwen3",
-                    "gpt2",
-                )
-            ),
-            "other",
-        )
-        precision = (
-            ("NF4" if "nf4" in name.lower() else "4BIT_TAG")
-            if re.search(
-                "nf4|4bit|4-bit|int4|q4_", name + " " + " ".join(tags), re.IGNORECASE
-            )
-            else "unknown"
-        )
-        used.add(name.lower())
-        groups[group].append(
-            {
-                "repo": name,
-                "revision": item["sha"],
-                "file": file,
-                "stratum": group,
-                "tokenizer": "tokenizer.json" in files,
-                "family": family,
-                "precision": precision,
-                "trust_remote_code": False,
-            }
-        )
+        add_candidate(group, item, used, groups)
 
     for name in BASES + GIANTS:
         add("reference" if name in BASES else "giant", fetch("/" + name))
     if len(used) != 10:
         raise ValueError("Missing open references")
-    rng = random.Random(38071)
+    rng = random.Random(771343)
     result = [dict(r, stage=1) for g in ("reference", "giant") for r in groups[g]]
     queries: dict[str, list[tuple[str, str]]] = {
         "adapter": [("filter", "base_model:adapter:" + b) for b in BASES]

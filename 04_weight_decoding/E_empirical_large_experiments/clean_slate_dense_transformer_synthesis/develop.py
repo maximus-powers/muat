@@ -1,4 +1,4 @@
-"""Stage 1 entry point. Only the three declared development seeds are accepted."""
+"""Original teacher fitting and development diagnostics for the generator."""
 
 import sys
 
@@ -23,10 +23,6 @@ def main(job: str) -> None:
         from sensitivity import sensitivity
 
         sensitivity(*setup(scale), float(key))
-    elif mode == "control" and scale == 135 and key in ("graph", "A", "B", "C"):
-        from controls import controls
-
-        controls(*setup(scale), key)
     else:
         raise ValueError(job)
 

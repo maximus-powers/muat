@@ -1,0 +1,19 @@
+{
+  "base_model": "/cache/modern_11suite_v1/sources/1.5B",
+  "dtype": "bfloat16",
+  "merge_method": "task_arithmetic",
+  "models": [
+    {
+      "model": "/cache/modern_11suite_v1/sources/code-1.5B",
+      "parameters": {
+        "weight": 0.5
+      }
+    },
+    {
+      "model": "/cache/modern_11suite_v1/sources/math-1.5B",
+      "parameters": {
+        "weight": 0.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "dtype": "bfloat16",
+  "merge_method": "linear",
+  "models": [
+    {
+      "model": "/cache/modern_11suite_v1/sources/code-3B",
+      "parameters": {
+        "weight": 0.5
+      }
+    },
+    {
+      "model": "/cache/modern_11suite_v1/sources/reason-3B",
+      "parameters": {
+        "weight": 0.5
+      }
+    }
+  ]
+}

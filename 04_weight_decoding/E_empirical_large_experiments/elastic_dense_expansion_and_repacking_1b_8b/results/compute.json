@@ -1,0 +1,75 @@
+{
+  "basis": "Worker durations through evaluation, including failed calls. Cancelled export calls use 305 seconds each. Excludes container startup, CPU grading and storage. Identical stock transfer runs are counted once.",
+  "calls": {
+    "fc-01MA18E3NMP897WGXFHW5WYWX6": {
+      "seconds": 10.0366,
+      "status": "error"
+    },
+    "fc-01MA18F8SQF1BE0Q6EPZP478DK": {
+      "seconds": 305,
+      "status": "cancelled after checkpoint export, estimated from elapsed time"
+    },
+    "fc-01MA19108QSEXY960Y0073N7VM": {
+      "seconds": 610.5864,
+      "status": "completed"
+    },
+    "fc-01MA1ACRQ38CWHED7BTMX8YEGE": {
+      "seconds": 129.3438,
+      "status": "error"
+    },
+    "fc-01MA1AJJJYXHHGSSQTQ1059701": {
+      "seconds": 131.3762,
+      "status": "completed"
+    },
+    "fc-01MA1AJKC82KDBP95HBCNKWYCQ": {
+      "seconds": 153.0159,
+      "status": "completed"
+    },
+    "fc-01MA1AJM4M1SGK5CB29NNBG29A": {
+      "seconds": 102.673,
+      "status": "completed"
+    },
+    "fc-01MA1AMX0737FVJFTFQSST3NYQ": {
+      "seconds": 127.3224,
+      "status": "error"
+    },
+    "fc-01MA1AMXZN8NT60B8DGXZN10RK": {
+      "seconds": 138.3551,
+      "status": "error"
+    },
+    "fc-01MA1AMYPFVBWVEYK81TDBCKTR": {
+      "seconds": 135.4052,
+      "status": "error"
+    },
+    "fc-01MA1B2TF82VGPH8TQMS7Z1KP5": {
+      "seconds": 55.5765,
+      "status": "error"
+    },
+    "fc-01MA1BASN8YEX91Z2RJE9J3HZZ": {
+      "seconds": 167.471,
+      "status": "error"
+    },
+    "fc-01MA1BFQFSEFT54PC177GZ0NTH": {
+      "seconds": 173.5084,
+      "status": "error"
+    },
+    "fc-01MA1BFRJBQHF7BFP447612WF4": {
+      "seconds": 170.7931,
+      "status": "error"
+    },
+    "fc-01MA1BJ22T980BF2A5Q1AQWNCY": {
+      "seconds": 155.8853,
+      "status": "completed"
+    },
+    "fc-01MA1BNQQT6TAYC34PWNYEYVCY": {
+      "seconds": 163.6639,
+      "status": "completed"
+    },
+    "fc-01MA1BNRRY8XMAMYXXRAY76VAE": {
+      "seconds": 169.5902,
+      "status": "completed"
+    }
+  },
+  "estimated_l4_usd": 0.644356,
+  "l4_usd_per_hour": 0.8
+}

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 DOMAINS = ("Python", "SQL", "Math", "Clinical", "Logic")
 PIPES = ((4, 0), (1, 2), (0, 2), (3, 4), (2, 1))
 OPEN = {"probe": 2, "fit": 6, "validation": 6}
-SIZE = dict(OPEN, heldout=15)
+SIZE = OPEN
 STEMS = (
     "Compute this example",
     "Solve this case",
@@ -130,19 +130,8 @@ class Question:
     domain: int
 
 
-def authorized() -> bool:
-    import os
-    from pathlib import Path
-
-    task = os.environ.get("MODAL_TASK_ID")
-    lock = Path(
-        "/vol/refinement_state/unseal_claims/elastic_dense_expansion_and_repacking_1b_8b.lock"
-    )
-    return bool(task and lock.is_file() and lock.read_text() == task)
-
-
-def generate(split: str, *, claimed: bool = False) -> list[Question]:
-    if split not in OPEN and not (claimed and split == "heldout" and authorized()):
+def generate(split: str) -> list[Question]:
+    if split not in OPEN:
         raise PermissionError("Sealed split")
     s = list(SIZE).index(split)
     rows = []
@@ -219,8 +208,8 @@ def generate(split: str, *, claimed: bool = False) -> list[Question]:
     return rows
 
 
-def prose(split: str, technical: bool, *, claimed: bool = False) -> list[str]:
-    if split not in OPEN and not (claimed and split == "heldout" and authorized()):
+def prose(split: str, technical: bool) -> list[str]:
+    if split not in OPEN:
         raise PermissionError
     s = list(SIZE).index(split)
     locations = [

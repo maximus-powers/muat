@@ -22,9 +22,6 @@ EXPERTS = Path(
 NONLINEAR = Path(
     "04_weight_decoding/C_controlled_small_experiments/nonlinear_superposition_vs_linear_nullspace"
 )
-FUSION = Path(
-    "03_behavioral_algebra/E_empirical_large_experiments/generalist_manifold_denoising_and_fusion"
-)
 BAKEOFF = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/unstarved_chunked_hypernetwork_bakeoff"
 )
@@ -35,16 +32,6 @@ LOAD = Path(
 TRANSFER = Path(
     "03_behavioral_algebra/E_empirical_large_experiments/cross_architecture_manifold_transfer"
 )
-SYNTHESIS = Path(
-    "04_weight_decoding/E_empirical_large_experiments/clean_slate_dense_transformer_synthesis"
-)
-EXPANSION = Path(
-    "04_weight_decoding/E_empirical_large_experiments/elastic_dense_expansion_and_repacking_1b_8b"
-)
-RECOVERY = Path(
-    "04_weight_decoding/E_empirical_large_experiments/elastic_expansion_stage2_recovery_runner"
-)
-
 # The bakeoff receipt only names the two JSON outputs.
 BAKEOFF_REPORT = "01d807216bf2dec4b2671d84f1dd9c14bc348ac56b84e727271478c62c3e8628"
 
@@ -69,25 +56,10 @@ PINS = {
         (5, "c7a75ec6fe4977dd7e5ee1777c524ffb0f446da10229ee260af3eb38cd097775"),
         "d4e85d5c34e6509004b529d26448beeb21c947ab19cacfe46ef2994bb9169836",
     ),
-    FUSION: Pins(
-        (21, "31ec6930777d0ca1d890f5ea548b63a80d5e3abb2ade89655f480e67cfb8e3ca"),
-        (4, "aae850d076db7a3e8f08656353cf566592a98b462dee3e401371f7e423345259"),
-        "950ad36903764c1988313ce7efd3d33e26960156d63463ba121cf8ffdef7e335",
-    ),
     BAKEOFF: Pins(
         (25, "bab7accac40d0e11368771a03cd32974d432416f1d71c2e6760a8710b20f5c87"),
         (3, "a57a8be8958130c0c1bbb00cbc391b81d9b3b9e5a95654385bf8e2cfecfb8d28"),
         "713b2ea179bb8d08e0437286587b3719c4a39ad1513e68fd7f314932cf74fafc",
-    ),
-    SYNTHESIS: Pins(
-        (28, "8c84d39ea9503b0c32c84a75a319d9cb6c1e33c4d70535ba262170d35fbea54e"),
-        (3, "afb5fdc9c7996df236e2517058d564c08e6372fdd159bc326bbcb8c35ff92536"),
-        "189aa186d16f5aa11dac4b0e0a3ee3d19baa7ee3d454c8a59b1977fb24008ed8",
-    ),
-    EXPANSION: Pins(
-        (24, "190f602e107753e04058c308871d28ecb2f012a02ce61d5374540fa5343364f8"),
-        (4, "2a6ebf8637ef812d3170bcf1574f09439bab213b9770d8f755f8a0c5472730b7"),
-        "b5b8e439a921a77a660419e8c672b3a86e436633d453d02c421250c71b699799",
     ),
 }
 
@@ -114,22 +86,12 @@ MANIFEST_PINS = {
         "5a73c4af99a16ef73b2206f76fcfac4d0cf32f4e49b2eedf0e5bcac0475ea62b",
     ),
 }
-RECOVERY_PIN = (11, "90906386eb676955ecbffc62be2ba211c5e8733cd114c3e87f5a9cd02700a66d")
-RECOVERY_RECEIPT = "64e6607fd136a1ae737ab378dc576d63ecb8ee6a4f8696ce713cca7b55d659f6"
-ORIGINAL_BINDING = "73116c096c3fbd2a29409df7706c830694a8154003fad422fb4eba1305e79fb5"
-RECOVERY_BINDING = "6b93fc2a913ecf8a05543665f1a0886f6dcc067d0294b42b18d9b0543d896adc"
-RECOVERY_REFERENCE = "human:recovery:ba448c22-72a2-4165-921b-ec8b99913400"
-
 PRECISION = Path(
     "02_behavioral_fingerprinting/C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter"
 )
 
 CONSENSUS = Path(
     "03_behavioral_algebra/D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution"
-)
-
-TRUST = Path(
-    "04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b"
 )
 
 PINNING = Path(
@@ -159,16 +121,6 @@ CONFIRMATIONS = {
             "heldout_receipt.json": "af2dd0b4c90c20ca9a0992d5d3b830640e105f637ff9e0f8c956e5785f2190a6",
             "heldout_report.md": "0cf2f0f084158ff5cdbd8ed9df2c8fcea4cf864f7bdaf79da576572f131aac51",
             "heldout_summary.json": "d26e5801ad5732d01fa5dd01b5048293a6549c3950db645f49f0ff36be88eb1d",
-        },
-    ),
-    TRUST: (
-        (26, "ed7225df5203c4b74f5f869a0975b47aef785a80889c45219fda899e13135e3e"),
-        (4, "4ed15ee909b506ad68a3c89812b290d298ed6df47e31c4fc867e09bf9ecf9f12"),
-        {
-            "heldout_paired_vectors.json": "ef6d78efaef05cd6c48648a9c8e17bfd0c546b9c18cbdebdb15d772867532a43",
-            "heldout_receipt.json": "bf17b3202698bfb95323296352fc853d9b2035f54144eb6d0e1b13dd684b0255",
-            "heldout_report.md": "5289ec76007b2fffd299ecfec466dc7835f041fbd1a9131f37b70727a72d76ec",
-            "heldout_summary.json": "b6545632bb8b07976a29a9f8935a52d09303b3316a6994e893ca90b31761260e",
         },
     ),
     PINNING: (

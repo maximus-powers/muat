@@ -1,9 +1,11 @@
 {
-  "manifest": "426407ae32b3f74fb5bb075d35791dbab8faeec02bd2f0948c96c36e10a2b9c1",
-  "development": "9cbc74f2ff652cf083e77203544da9b26363c285a4eaf9f5d509c21042c9299f",
-  "scorer": "2656145d632a0a5739c9d92d46381805ff6f140b57edd500ae11d722bbe6ec62",
+  "claim_key": "orthogonal_1b_8b_bridge_gate:upstream_v1:stage2",
+  "manifest_sha256": "9193571f70fc24bd85b1a494b2fc70158f1b61aa4de3a59a75d153a34d9a9efa",
+  "max_containers": 1,
+  "metric": "acc,none",
   "retries": 0,
-  "claim": "/vol/refinement_state/unseal_claims/orthogonal_1b_8b_bridge_gate.lock",
-  "draws": 10000,
-  "tail": 0.008333333333333333
+  "single_use_containers": true,
+  "stock_floor": 0.25,
+  "task": "arc_challenge",
+  "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAC9DrhLwuR2pmwWWHKrcUnoDVwSJ3Cs3ObGMapJfMlyA=\n-----END PUBLIC KEY-----\n"
 }

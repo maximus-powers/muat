@@ -1,1 +1,1 @@
-{"claims":0,"locks":0,"outputs":0,"input":"in-01MA0X4F9R4Q7H8HZBYDM7PXHH:1797474368825-0","modal":"1.7.0","key":"wild_hub_10k_atlas_and_isotropic_rosetta:stage2","app":"ap-AAg3NsR502GgwugDd22j9K"}
+{"claims": 0, "input": "in-01MA1JFXXYJHME36M9371920AR:1797496764351-0", "key": "wild_hub_10k_atlas_and_isotropic_rosetta:template_aware_v2:stage2", "locks": 0, "modal": "1.7.0", "outputs": 0, "state": "/vol/refinement_state/wild_hub_10k_atlas_and_isotropic_rosetta/template_aware_v2"}

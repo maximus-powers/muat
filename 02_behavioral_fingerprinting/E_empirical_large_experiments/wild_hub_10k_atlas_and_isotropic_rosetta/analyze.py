@@ -58,8 +58,8 @@ def paired_charts(results: Row) -> Row:
 
 # Keep transport evidence even when an upstream worker labels a row excluded.
 _TRANSPORT = re.compile(
-    r"metadata_error|timeout|connection|chunkedencoding|sslerror|short_read|"
-    r"network|transport|proxyerror|requestexception|protocolerror|httperror|"
+    r"inconsistent_range|http_(?!(?:401|403|404|410|451)\b)|metadata_error_|timeout|connection|chunkedencoding|sslerror|short_read|"
+    r"bad_digest|network|transport|proxyerror|requestexception|protocolerror|httperror|"
     r"contentdecoding|toomanyredirects|incompleteread|brokenpipe|"
     r"gaierror|dns|oserror|unavailable|retryerror|urlerror|socket|"
     r"remote(disconnected|protocol)|readerror|writeerror|connecterror|nameresolution|"

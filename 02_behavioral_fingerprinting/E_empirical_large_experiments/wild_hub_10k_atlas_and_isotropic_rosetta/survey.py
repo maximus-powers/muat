@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from analyze import infrastructure
 from behavioral_algebra.wild_hub_ingestor import fetch, scan
 from behavioral_fingerprinting.isotropic_rosetta_whitening import (
     is_parent_surrogate_precision_eligible,
@@ -56,7 +57,7 @@ def inspect_candidate(row: Row) -> Row:
                     "bfloat16": "BF16",
                     "float32": "FP32",
                 }.get(dtype, "unknown")
-        if item["stratum"] == "giant":
+        if item["stratum"] == "giant" and not infrastructure(item):
             response = requests.get(
                 "https://huggingface.co/api/models/"
                 + row["repo"]
@@ -77,8 +78,15 @@ def inspect_candidate(row: Row) -> Row:
             if not item["shards"]:
                 raise ValueError("no shards")
             item["status"] = "stream"
-    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
-        item["status"] = "metadata_error_" + type(exc).__name__
+    except (OSError, requests.RequestException, ValueError, KeyError, TypeError) as exc:
+        if isinstance(exc, requests.HTTPError) and exc.response is not None:
+            item["status"] = f"http_{exc.response.status_code}"
+        elif isinstance(exc, ValueError) and re.fullmatch(
+            r"(?:range_)?http_\d+", str(exc)
+        ):
+            item["status"] = str(exc)
+        else:
+            item["status"] = "metadata_error_" + type(exc).__name__
     item["parent_eligible"] = is_parent_surrogate_precision_eligible(item["precision"])
     return item
 

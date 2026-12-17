@@ -17,9 +17,29 @@ from hashlib import sha256
 from importlib.resources import files
 from typing import Literal
 
+import numpy as np
+from numpy.typing import NDArray
+
 from .rosetta_probes import RosettaProbeBank
 
 GRAM_SIZES = (8, 13)
+BENCHMARKS = (
+    "livecodebench",
+    "humaneval_plus",
+    "mbpp_plus",
+    "bigcodebench_hard",
+    "math_500",
+    "aime_2024_2025",
+    "minerva_math",
+    "gpqa_diamond",
+    "mmlu_pro",
+    "musr_zebralogic",
+    "ifeval",
+    "gsm8k",
+    "arc_challenge",
+)
+Vector = NDArray[np.float64]
+Embedding = Callable[[str], Sequence[float] | Vector]
 TAU_DECONTAM = 0.50
 Bank = Mapping[str, Sequence[str]]
 
@@ -80,41 +100,86 @@ def _normalize(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
-def _grams(items: Sequence[str]) -> set[tuple[str, ...]]:
+def _grams(normalized: str) -> set[tuple[str, ...]]:
+    tokens = re.findall(r"[a-z0-9_]+", normalized)
     return {
-        tuple(items[i : i + n]) for n in GRAM_SIZES for i in range(len(items) - n + 1)
+        tuple(tokens[i : i + n]) for n in GRAM_SIZES for i in range(len(tokens) - n + 1)
     }
 
 
-def _syntax(text: str) -> set[tuple[str, ...]]:
-    """Discard local names, preserving node order, operators and literal values."""
+def _windows(normalized: str) -> set[str]:
+    return {normalized[i : i + 50] for i in range(len(normalized) - 49)}
+
+
+def _tree_hash(tree: ast.Module) -> str:
+    names: dict[str, str] = {}
+
+    def rename(name: str) -> str:
+        return names.setdefault(name, f"v{len(names)}")
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            node.id = rename(node.id)
+        elif isinstance(node, ast.arg):
+            node.arg = rename(node.arg)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            node.name = rename(node.name)
+    return sha256(ast.dump(tree).encode()).hexdigest()
+
+
+def _symbolic_expression(text: str) -> str:
+    """Translate simple mathematical notation to parseable expressions, never evaluate."""
+    text = text.replace("^", "**").replace(r"\cdot", "*").replace(r"\times", "*")
+    text = re.sub(r"\*\*\{([^{}]+)\}", r"**(\1)", text)
+    text = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1)/(\2))", text)
+    return re.sub(r"(?<![<>=!])=(?!=)", "==", text)
+
+
+def _syntax(text: str) -> set[str]:
+    """Hash Python trees and symbolic expressions with consistent renaming."""
     snippets = [
         text,
         *re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.DOTALL | re.IGNORECASE),
     ]
     snippets.extend(re.findall(r"^Python: (.+?)(?:\. |$)", text, re.MULTILINE))
-    result: set[tuple[str, ...]] = set()
-    for snippet in snippets:
+    math_spans = re.findall(r"\$([^$\n]+)\$", text)
+    math_spans.extend(re.findall(r"\\\((.+?)\\\)", text))
+    math_spans.extend(re.findall(r"\\\[(.+?)\\\]", text))
+    if "\n" not in text:
+        math_spans.append(text)
+    snippets.extend(map(_symbolic_expression, math_spans))
+    hashes: set[str] = set()
+    for snippet in set(snippets):
+        code = unicodedata.normalize("NFKC", textwrap.dedent(snippet).strip())
         try:
-            tree = ast.parse(textwrap.dedent(snippet).strip())
+            tree = ast.parse(code)
         except (SyntaxError, ValueError):
             continue
-        nodes = [
-            type(node).__name__
-            + (repr(node.value) if isinstance(node, ast.Constant) else "")
-            for node in ast.walk(tree)
-        ]
-        if len(nodes) >= 8:
-            result.update(_grams(nodes))
-        elif len(nodes) >= 4:
-            result.add(tuple(nodes))
-    return result
+        if not any(
+            isinstance(
+                n,
+                (
+                    ast.BinOp,
+                    ast.Compare,
+                    ast.Call,
+                    ast.Assign,
+                    ast.FunctionDef,
+                    ast.AsyncFunctionDef,
+                    ast.Lambda,
+                ),
+            )
+            for n in ast.walk(tree)
+        ):
+            continue
+        hashes.add(_tree_hash(tree))
+    return hashes
 
 
 @dataclass(frozen=True)
 class OverlapReport:
     exact_overlap_count: int
     ngram_overlap_count: int
+    verbatim50_overlap_count: int
     ast_overlap_count: int
     max_sim: float
     tau_decontam: float
@@ -124,6 +189,7 @@ class OverlapReport:
         return (
             self.exact_overlap_count
             == self.ngram_overlap_count
+            == self.verbatim50_overlap_count
             == self.ast_overlap_count
             == 0
             and self.max_sim < self.tau_decontam
@@ -139,24 +205,52 @@ def _documents(bank: Bank) -> list[str]:
     return docs
 
 
-def _tfidf(docs: Sequence[str]) -> list[dict[str, float]]:
-    counts = [Counter(re.findall(r"\w+|[^\w\s]", _normalize(s))) for s in docs]
-    freq = Counter(token for doc in counts for token in doc)
-    result = []
-    for doc in counts:
-        weights = {
-            t: n * (1 + math.log((1 + len(docs)) / (1 + freq[t])))
-            for t, n in doc.items()
-        }
-        norm = math.sqrt(math.fsum(x * x for x in weights.values()))
-        result.append({t: x / norm for t, x in weights.items()})
-    return result
+def _unit(vector: Vector) -> Vector:
+    if vector.ndim != 1:
+        raise ValueError("Expected an embedding vector")
+    norm = float(np.linalg.norm(vector))
+    if not 0 < norm < math.inf:
+        raise ValueError("Expected a finite nonzero embedding")
+    return vector / norm
+
+
+def hashed_lexical_projection(text: str) -> Vector:
+    """Offline JL sign projection of words and character trigrams for lexical cosine.
+
+    SHA-256 supplies deterministic signs. Semantic screening requires a separate
+    dense encoder supplied to scan_overlap via embed.
+    """
+    text = _normalize(text)
+    features = Counter("w:" + word for word in re.findall(r"\w+|[^\w\s]", text))
+    features.update("c:" + text[i : i + 3] for i in range(len(text) - 2))
+    vector = np.zeros(256, dtype=np.float64)
+    for feature, count in sorted(features.items()):
+        bits = np.unpackbits(
+            np.frombuffer(sha256(feature.encode()).digest(), dtype=np.uint8)
+        )
+        weight = 2 if feature.startswith("w:") else 1
+        vector += weight * math.sqrt(count) * (2.0 * bits - 1.0)
+    return _unit(vector)
+
+
+# Keep the original public name for callers replaying frozen certificates.
+dense_projection = hashed_lexical_projection
 
 
 def scan_overlap(
-    banks: Bank, signatures: Bank, tau_decontam: float = TAU_DECONTAM
+    banks: Bank,
+    signatures: Bank,
+    tau_decontam: float = TAU_DECONTAM,
+    *,
+    embed: Embedding | None = None,
 ) -> OverlapReport:
-    """Count cross-bank document pairs once per channel, even for multiple hits."""
+    """Count hits per pair. Cosine defaults to the hashed lexical JL projection.
+
+    For semantic cosine pass a dense encoder of normalized text. Its vectors
+    must be finite, nonzero, one-dimensional and of constant width.
+    """
+    if embed is not None and not callable(embed):
+        raise ValueError("Expected a callable embedding encoder")
     if not 0 < tau_decontam <= 1:
         raise ValueError("Invalid cosine threshold")
     left, right = _documents(banks), _documents(signatures)
@@ -164,38 +258,65 @@ def scan_overlap(
     normalized = [_normalize(s) for s in docs]
     grams = [_grams(s) for s in normalized]
     syntax = [_syntax(s) for s in docs]
-    vectors = _tfidf(docs)
-    exact = ngram = ast_hits = 0
-    maximum = 0.0
+    windows = [_windows(s) for s in normalized]
+    vectors = [
+        hashed_lexical_projection(s)
+        if embed is None
+        else _unit(np.asarray(embed(s), dtype=np.float64))
+        for s in normalized
+    ]
+    if any(v.shape != vectors[0].shape for v in vectors):
+        raise ValueError("Expected a consistent embedding dimension")
+    exact = ngram = verbatim = ast_hits = 0
+    maximum = -1.0
     for i in range(len(left)):
         for j in range(len(left), len(docs)):
             exact += normalized[i] == normalized[j]
             ngram += not grams[i].isdisjoint(grams[j])
             ast_hits += not syntax[i].isdisjoint(syntax[j])
-            cosine = math.fsum(
-                v * vectors[j].get(t, 0.0) for t, v in vectors[i].items()
-            )
+            verbatim += not windows[i].isdisjoint(windows[j])
+            cosine = float(np.dot(vectors[i], vectors[j]))
             maximum = min(1.0, max(maximum, cosine))
-    return OverlapReport(exact, ngram, ast_hits, maximum, tau_decontam)
+    return OverlapReport(exact, ngram, verbatim, ast_hits, maximum, tau_decontam)
+
+
+def blinded_preclaim_cpu_decontamination_check(
+    banks: Bank,
+    signatures: Bank,
+    *,
+    claims: int,
+    tau_decontam: float = TAU_DECONTAM,
+    embed: Embedding | None = None,
+) -> OverlapReport:
+    """Check blinded inputs before the caller can reserve a single-use evaluation."""
+    if type(claims) is not int or claims != 0:
+        raise RuntimeError("Expected zero claims before screening")
+    report = scan_overlap(banks, signatures, tau_decontam, embed=embed)
+    if not report.passed:
+        raise RuntimeError(f"Blinded screening failed: {report}")
+    return report
 
 
 def canonical_banks() -> dict[str, tuple[str, ...]]:
-    """Quarantine shared character windows before freezing any template.
-
-    Benchmark formats take precedence, then probes, then calibration banks in
-    source order. Keep within-bank repetition. All other checks run on the
-    resulting fixed corpus, so an AST or cosine failure blocks certification.
-    """
-    blocked: set[tuple[str, ...]] = set().union(
-        *(_grams(_normalize(s)) for s in _documents(BENCHMARK_FORMATS))
-    )
+    """Prioritize benchmark formats and remove shared shingles before certification."""
+    blocked: set[tuple[str, ...]] = set()
+    windows: set[str] = set()
     clean: dict[str, tuple[str, ...]] = {}
-    for name, group in _source_banks().items():
-        clean[name] = tuple(
-            s for s in group if blocked.isdisjoint(_grams(_normalize(s)))
+    for name, group in [
+        ("formats", _documents(BENCHMARK_FORMATS)),
+        *_source_banks().items(),
+    ]:
+        kept = tuple(
+            s
+            for s in group
+            if blocked.isdisjoint(_grams(_normalize(s)))
+            and windows.isdisjoint(_windows(_normalize(s)))
         )
-        for text in clean[name]:
+        for text in kept:
             blocked.update(_grams(_normalize(text)))
+            windows.update(_windows(_normalize(text)))
+        if name != "formats":
+            clean[name] = kept
     return clean
 
 
@@ -232,6 +353,9 @@ def certificate_json() -> str:
         "bank_sizes": {k: len(v) for k, v in banks.items()},
         "format_sha256": _hashes(BENCHMARK_FORMATS),
         "gram_sizes": GRAM_SIZES,
+        "gram_units": "alphanumeric word tokens with underscores",
+        "verbatim_characters": 50,
+        "embedding": "SHA-256 sign projection of words and character trigrams, 256 dimensions",
         "passed": report.passed,
         **asdict(report),
         "max_sim": round(report.max_sim, 12),
@@ -296,6 +420,35 @@ def min_k_percent_prob(token_log_probs: Sequence[float], k: float = 20.0) -> flo
 
 def canary_gap(verbatim: float, variable_renamed_twin: float) -> float:
     return _logp(verbatim) - _logp(variable_renamed_twin)
+
+
+@dataclass(frozen=True)
+class BenchmarkEligibility:
+    gap: float
+    eligible: bool
+
+
+def per_benchmark_mink_eligibility_matrix(
+    canaries: Mapping[str, Mapping[str, tuple[Sequence[float], Sequence[float]]]],
+    *,
+    k: float = 20.0,
+    gap_threshold: float = 2.0,
+) -> dict[str, dict[str, BenchmarkEligibility]]:
+    """Map donor and suite to the Min-K% gap against its isomorphic twin."""
+    if not canaries or not 0 <= gap_threshold < math.inf:
+        raise ValueError("Expected donors and a finite nonnegative cutoff")
+    matrix: dict[str, dict[str, BenchmarkEligibility]] = {}
+    for donor, pairs in canaries.items():
+        if not donor or set(pairs) != set(BENCHMARKS):
+            raise ValueError("Each donor requires a canary pair for every benchmark")
+        matrix[donor] = {}
+        for suite in BENCHMARKS:
+            original, twin = pairs[suite]
+            gap = canary_gap(
+                min_k_percent_prob(original, k), min_k_percent_prob(twin, k)
+            )
+            matrix[donor][suite] = BenchmarkEligibility(gap, gap <= gap_threshold)
+    return matrix
 
 
 def manifold_residual(

@@ -1,39 +1,26 @@
-# Orthogonal bridge study, 1B to 8B
+# Orthogonal bridge at compact scale
 
-[Validation tables](results/validation.md) | [Earlier letter audit](results/open_split_competence_audit.md) | [Confirmation protocol](stage2_scorer/README.md)
+The edit tied stock on the open GSM8K slice using the upstream flexible extraction filter. These 64 questions are shared development data. Differences are descriptive. Stage 2 remains sealed.
 
-The largest tested specialist is nominally 7B. The 0.5B checkpoint anchors the lower scale rung. All eleven open checkpoints enter the routing comparison. A separate base 7B endpoint is reserved. This is an empirical test of these algorithms on a generated panel.
+| Export | Flexible | Strict | Natural EOS | Repeated token four-grams |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 26/64 | 8/64 | 63/64 | 7.701% |
+| Edited | 26/64 | 8/64 | 63/64 | 6.866% |
 
-## Development
+## Intervention
 
-Use Python 3.12 and the versions in [the manifest](results/dev_freeze_manifest.json) with the three editable domain packages. Work from the study parent with the authoritative volume mounted at `/vol`. Set `HF_HOME` to the study's `hf` directory under `/vol/refinement_state`. The capture command resumes completed files. Use a clean study cache for a new experiment. Do not rerun development on the frozen state.
+Fit an orthogonal map from the 1.5B instruct donor into the 0.5B receiver on the joint supported span. Use aligned responses only if their squared error on the selection probes beats direct copying. The gate accepted the aligned responses. This compact comparison does not measure transfer to an 8B endpoint.
 
-```sh
-python -m orthogonal_1b_8b_bridge_gate.content
-python -m orthogonal_1b_8b_bridge_gate.development
-python -m orthogonal_1b_8b_bridge_gate.freeze
-```
+The receiver is Qwen2.5-0.5B-Instruct at the revision in the [manifest](results/dev_freeze_manifest.json). A common alphabet of 2,048 decoded strings supports the fit. The rank-eight regularized canonical chart is fit on 32 probes. Its cosine diagnostic uses 32 distinct selection prompts. Sixteen other passages form the covariance bank. The [screen](results/screen.json) covers all 15 bank pairs, including the 320 demonstration slots and 64 open questions as a single benchmark bank. It checks word and receiver-token shingles, 50-character windows, syntax and MiniLM cosine below 0.50. The blinded screen reads reserved question text only. It cannot rule out pretraining contamination.
 
-The panel assigns complete families to splits. Development renders only screen, probe, fit and validation. Fit labels are absent. The earlier audit remains an eight-model letter readout. For content scoring we replace its last instruction and score one ASCII space followed by the complete answer. The null prefix is `Answer:`. Conditional and null log probabilities use full native vocabularies and the same continuation byte count. Select the best of 0, 0.5 and 1 times the null score by screen plus probe accuracy, breaking ties toward the lower coefficient. Center over the four options. The alphabet is shared by content, even when token counts differ. Transformer paths share a causal root with reset positions and masked siblings. The recurrent model uses independent trajectories.
+## Measurement and custody
 
-The 4,096 strings in the common lexicon come from the intersection of the eleven decoded vocabularies, ordered by worst token ID then text. Each response subtracts its mean logit across those strings. No tag enters the primary predictor. Training the competence weights uses labeled screen and probe examples. Label-free refers to inference only.
+Both exports use the stock tokenizer's native template. Unmodified lm_eval 0.4.13 scores the first 64 GSM8K test rows with five upstream demonstrations per question, greedy generation, 1,536 tokens and no paragraph stop. We require at least 26.8% flexible exact match on open stock before evaluating any edit. This is a protocol threshold for the Qwen receiver. This slice need not reproduce a full benchmark average. See [stock JSON](results/stock.json) and [edit JSON](results/edit.json). Repetition is the mean duplicate token four-gram fraction before the first EOS on 64 separate calibration prompts. Require at least 50% completion and at most one percentage point below stock.
 
-## A. Routing
+Use Python 3.11 with the three editable packages and Modal 1.7.0. From this directory, `python develop.py stock` and `python develop.py edit` launch fresh open measurements. The shared runner lives in the cross-family synthesis directory. `python -S score_frozen.py` checks a plain archive. `python stage2_cli.py preflight` reads the claim, lock and output state. The [binding](stage2_scorer/scorer_binding.json) reserves 128 screened ARC-Challenge questions for one separately authorized comparison of upstream zero-shot accuracy. A committed lock and both checkpoint inventories must survive reload before the harness opens those items. Offline verification of a released receipt uses OpenSSL 3.
 
-Center the average prompt CLR over training prompts, normalize and run spherical clustering with farthest-point seeds. The fallback is the strongest open donor on those 450 examples. Within cluster, bound each paired gain by its mean minus z standard errors. Require two discordant items and a positive bound. Route to the best challenger or pool qualifying centered logits with smoothed inverse log-odds variance weights. Validation selects K, z and pooling. The tag control uses domain membership with the same development labels. The shuffle permutes cluster assignments across validation. Uniform averages all donors.
+The [manifest](results/dev_freeze_manifest.json) pairs each arm's binary `outcomes` with question hashes in the original open split order. The `paired` entry reports edited minus stock accuracy, a percentile interval from 10,000 paired bootstrap draws (seed 1729), and a two-sided exact sign test on discordant answers. The checkpoint and calibration records retain their original call IDs. The open evaluation has a separate call ID and UTC times.
 
-## B. Compilation
+Replay from a repository archive that includes the package sources and shared scorer. A future confirmation requires the binding digest and a lowercase `human:<UUIDv4>` token in `MUAT_HUMAN_AUTHORIZATION`. A human must separately approve the exact study, binding and token digest in the external Modal Dict `muat-stage2-human-approvals`. The study only reads this registry. A public UUID is a reference and confers no authority by itself. With that environment variable set and BINDING set to the reviewed binding file digest, run `python stage2_cli.py score --binding-sha256 "$BINDING"` once. The signed receipt records the token digest and its study-specific commitment. After the claim and lock survive reload, stock must reach 25% on ARC-Challenge before the edited run can start.
 
-For each of 300 unlabeled prompts, include its root and all four completed paths. Each parent fans out to 40 different shared strings sampled without replacement. Pool teacher CLRs using A's fixed prompt weights. For each prefix solve a regularized local inverse through the receiver's RMS normalization and readout. Approximate late residual transport by the identity. Weight input second moments by each branch's categorical Fisher trace contribution, accumulated in bounded batches with StreamingProbeAccumulator. Only calibration prose supplies anchor moments.
-
-Use 384 fixed input columns of each of the last three MLP output projections. Whiten by regularized anchor covariance, retain 320 generalized directions, eliminate linear outputs by ridge variable projection at each candidate rank, then jointly solve the concatenated design with cross-layer terms. One common dyadic step for all layers must satisfy both 1.0100 perplexity caps. Select by validation accuracy then smaller rank. Report technical prose separately. The initial calibration-only run is preserved. General prose became an acceptance panel after that failure.
-
-The cyclic comparison uses two rank-8 partial-residual passes. Other controls permute targets or randomize input subspaces. Linear and TIES merge five native SmolLM2 task vectors trained on the separate contiguous fit domains with shared bases. TIES keeps the largest fifth of each vector by magnitude and averages sign-agreeing entries. Inference reloads only the merged native checkpoint. Absolute perplexity is computed from pooled next-token loss over each panel, excluding first tokens.
-
-## C. Scale forecast
-
-Use the 0.5B prompt CLR to define eight clusters. For the open backtest, fit 0.5B and 1.5B temperatures using screen and probe NLL. Require nonincreasing cluster NLL ending below log(4). Minimize forward KL to open 3B on screen and probe over damping and power. Evaluate the untouched validation families with 1.5B controls. For the final frozen rule, calibrate three temperatures on validation and use the three-rung training gate. Extrapolate the latest log-size velocity only on sign agreement, capped by the previous speed, with horizon factor (1 - exp(-power * horizon)) / power. The endpoint uses the 3B prior coefficient. Zero damping is a valid null. No scale claim follows from fitting this rule.
-
-## Verification
-
-Run `python score_frozen.py` from this directory. The standard-library checker verifies local code and tables, and verifies volume artifacts when the study volume is present. The manifest commits reservation identifiers only for the sealed split. The single-use scorer requires separate authorization.
+The earlier synthetic experiment and its records remain available in [repository history](https://github.com/maximus-powers/muat/tree/17a6179465d3b91e15715950adb2d8c3308815c8/04_weight_decoding/E_empirical_large_experiments/orthogonal_1b_8b_bridge_gate). Its prior claims remain spent.

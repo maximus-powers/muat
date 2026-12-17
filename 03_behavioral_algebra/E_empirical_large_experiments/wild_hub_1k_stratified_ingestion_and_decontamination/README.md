@@ -1,158 +1,31 @@
-# Does screening wild donors prevent dilution?
+# Which uploads support comparable behavioral fingerprints?
 
-On a fixed set of 128 open arithmetic questions, the routed pool got 36, 43
-and 51 answers right as the roster grew. **Removing flagged donors changed
-none of those answers.** One screened model tripped the order test. It was
-never selected by the unscreened router. The gain with pool size gives no
-evidence that screening caused it.
+The pinned catalog contains 1,000 uploads. The new split assigns 500 to development and leaves 500 sealed. Of 136 eligible open candidates, 112 completed all 256 probes. Two other open uploads were suppressed as identical weight objects. The remaining 362 did not pass the header and dependency checks. The full denominator and the status of every attempt are in [headers](results/headers.json) and [measurements](results/open.json).
 
-| Open repositories | Measured donors | All / order only / Min-K only / combined LCB | Best screened single | Combined change, paired 95% interval in items |
-| ---: | ---: | ---: | ---: | ---: |
-| 100 | 29 | 36 | 35 | - |
-| 300 | 80 | 43 | 50 | +7 [3, 12] |
-| 500 | 119 | 51 | 41 | +8 [4, 13] |
+Of the 112 measured profiles, 92 used the tokenizer's chat template and 20 used raw continuations. Nineteen attempts failed the template or answer boundary check, three had incompatible adapter shapes or targets, and two returned other format errors. Native templates take precedence over model names. A base with a declared chat template uses that template. No remote model code runs.
 
-The best screened single won at 300. At 500 the paired difference favored
-routing by 10 items [2, 18]. Intervals resample items within each operation,
-holding donors and selection fixed. They do not account for shared ancestry,
-multiple contrasts or task sampling. This is an open diagnostic on one
-roster order. The cumulative 1,000-repository contrast remains sealed.
+The pinned MiniLM WordPiece tokenizer found no shared sequences of 10, 11, 12 or 13 token IDs between the open prompts and the benchmark formats or paired canaries. Each string is encoded independently without special tokens. Word shingles of lengths 8 through 13 also had zero matches. The [certificate](results/screening.json) covers all open prompts before masking.
 
-## From repositories to donors
+The effective tokenizer determines the rendering for every measured row. A declared template, including one inherited from an adapter's base, sets `chat_template` to true and `chat_template_status` to `native_chat_template`. Without a template, raw continuation sets them to false and `missing_chat_template_raw_fallback`. A declared template that fails rendering or answer checks is excluded. Raw rows count toward coverage but cannot become instruction champions. The same provenance checks apply during replay.
 
-The snapshot pins 1,000 public Hub revisions. Search ranked candidates by
-downloads, then sampled within upload type with seed 43491. Each half has
-120 adapters, 100 encoder candidates, 100 GGUF uploads, 35 causal checkpoints,
-35 chat candidates and 14 merge candidates. Twelve shared references are
-open. The remaining 84 open and 96 reserved uploads lack safetensors.
-Tags and names describe retrieval strata, not verified model properties.
-The sample overrepresents small popular backbones.
+The pinned tokenizer configurations for `msangueza/pythia-410m-instruction-t3` and `concedo/Pythia-70M-ChatSalad` lacked a chat template. Neither revision supplied a separate Jinja template. Both used raw continuation. All 112 profiles contribute to diagnostics. The 92 with native templates enter winner selection before the arm-specific screens.
 
-Use the saved roster for replay. The live discovery script would draw a new
-sample. JSON metadata uses bytes 0-65535. Tensor files use bytes 0-7 then
-exactly the declared header within that same 64 KiB window. A fixed full
-window could fetch weights. Reject inconsistent responses, oversized headers,
-packed parameters, unsupported architectures and sharded models. The study
-budget caps full files at 1.1 GB and adapters at 160 MB. A layout hash groups
-structural peers. Only matching LFS SHA-256 identities suppress a download.
-Check the digest again while streaming the selected file.
+HTTP 401, 403, 404, 410 and 451 indicate missing or restricted entries. All other failed range reads, including malformed 200 and 206 responses, count against reserved coverage. Transport failures and unknown metadata read errors count as infrastructure failures.
 
-The final scan admitted 29 full checkpoints and 95 adapters in the open half.
-One tokenizer exceeded its model vocabulary and four adapters failed target,
-rank or tensor-pair checks. Six backbones served 91 successful swaps with
-no base reload within a group. Temporary files lived in shared memory.
-Median swap time was 35.5 ms and maximum time was 129.3 ms. After warmup
-the median gate took 62.6 ms. One of 119 exceeded 100 ms at 101.0 ms.
-The near-clone diagnostic matched once and that donor completed all probes.
-No gate used general loss or perplexity.
+## What the measurements mean
 
-The first run stopped after a ten-token vocabulary produced an invalid
-index. The rerun validated token bounds before loading weights. A packed
-checkpoint without a quantization declaration triggered missing-parameter
-warnings. Its invalid measurements were excluded, and a second CPU survey
-checked all headers for packed keys. The open receipt preserves this exclusion
-and the changed header categories. The loader now rejects missing, unexpected
-or mismatched weights. Cost estimates include the interrupted dispatch.
+The first 16 responses test finite values and pathological collapse. Similarity and arithmetic proficiency never exclude a specialist. The median gate took 50.45 ms. Four of 112 timed gates missed 80 ms, with a maximum of 91.70 ms. All 81 recorded adapter swaps took under 500 ms after prefetch, with a median of 24.41 ms and maximum of 88.09 ms. The [receipt](results/compute_cost_receipt.json) covers completed L4 execution at $0.80 per hour.
 
-## Controls and scoring
+A separate 320-item diagnostic uses 64 calibration items, 128 selection items and 128 validation items. The CPU [overlap screen](results/screening.json) flagged 40 of the 576 prompt strings against blinded formats and canary twins. Retain the raw diagnostic rows and exclude flagged items from winner selection. Both the hashed lexical projection and pinned MiniLM sentence embeddings clear the 0.50 cutoff on the retained strings. Each screen also checks the word shingles of lengths 8 through 13, 50-character windows, exact matches and syntax trees.
 
-The 16 gate prompts are the first of 256 probes. Move the trailing space
-to the answer and verify the shared token prefix for each of four choices.
-Center the four logits per item to form the centered log-ratio coordinates.
-Another 64 items assess score prediction, 128 select donors and 128 measure
-accuracy. The four operations are addition, subtraction, maximum and minimum.
-All comparisons use identical prompts. For each operation, replace the
-incumbent only on a positive paired lower bound (mean gain minus 1.96
-standard errors) on selection items. The first incumbent maximizes overall
-selection accuracy. Ties use roster order. The single baseline reselects
-one screened donor by overall selection accuracy at every prefix.
+The [eligibility matrix](results/eligibility.json) compares the least likely 20% of tokens on a fixed open canary and a renamed twin for each of 13 task families. A gap above two nats excludes that donor only for the corresponding family. The GSM8K diagnostic flagged 28 donors. Seven passed all 11 modern canaries. This is a sensitivity screen with one pair per family. Shared ancestors and tokenization can influence gaps. Passing a screen cannot certify absence of training exposure.
 
-`panel.py` checks uniqueness of full prompts, including answer choices.
-Five arithmetic stems recur between the open probe/calibration items and
-open selection, each with different choices. No validation stem repeats
-within validation or appears in the earlier items. Maximum cosine similarity
-to the external benchmark format signatures was 0.1778 < 0.50. This check
-covers those signatures only.
+The separate planted-output control gave 100% recall and a 1.79% false positive rate for the combined diagnostics. These are artificial exposures. All results concern fingerprinting, retrieval and donor screening. The choice coordinates do not establish generative question-answering performance.
 
-Each donor has a matched positive control. Fit a minimum-norm output
-perturbation to the canonical sequence of five assignments using the hidden
-states and a logit increment of 30. The audit vault consists of immutable
-tuples. Its renamed twin preserves values and order. Neither text is a
-selection or evaluation question. The perturbation changes only the audit
-token columns, so these decoys test detection and cannot improve task
-answers. Unmodified donors are negatives for this **planted** exposure.
-Their actual training membership is unknown.
+## Reproduction and custody
 
-| Control on 119 pairs | Detected / 119 | False alarms / 119 |
-| --- | ---: | ---: |
-| Exact canonical order | 119 | 1 |
-| Min-K plus twin gap | 119 | 0 |
-| Positive residual above three standard deviations | 0 | 0 |
-| Union | 119 | 1 |
+Use the editable packages from the workspace instructions. The two studies share a metadata exclusion step. All 5,500 reserved repository names are distinct and absent from both open sets and both historical catalogs. The catalog and open probe seed is 771341. Use the committed roster to reproduce the snapshot. A fresh Hub query changes the population. The survey checks pinned revisions and bounded HTTP ranges, then uses LFS object digests for deduplication. Four-bit uploads cannot stand in for a parent. See [the probe implementation](probes.py) for the diagnostic strings and formatting checks.
 
-The union met the 95% recall and 5% false-alarm targets on this strong
-intervention. It added one false alarm over the twin test. A sorted or
-linguistically predictable sequence can break exchangeability. The residual
-had no sensitivity to an edit that preserved choice accuracy.
+Run `python -S score_frozen.py` for an offline check. Run `python -m pytest -q` for the protocol tests. The open runner uses a detached L4 call. Keep its handle in local state. To reproduce in a separate working copy, run `python survey.py`, `python develop.py`, `python blind.py . 771341 576`, `python analyze.py`, `python eligibility.py .` and `python receipt.py`. Use the live read-only preflight for the versioned key before screening.
 
-These comparisons implement the papers' methods on this panel. They do
-not reproduce published dataset scores.
-
-- [Oren et al.](https://arxiv.org/abs/2310.17623) rank canonical joint log
-  likelihood among all 120 permutations with fixed newlines. Include ties
-  and flag at p <= 0.01. We condition on the first token.
-- [Shi et al.](https://arxiv.org/abs/2310.16789) average the lowest 20%
-  of token log probabilities. Here the score must exceed -2 nats and beat
-  the renamed sequence by more than 2 nats. This is a paired adaptation,
-  without a WikiMIA membership claim.
-- [Maia Polo et al.](https://proceedings.mlr.press/v235/maia-polo24a.html)
-  motivate low-budget prediction. A one-parameter logistic model uses
-  16 balanced anchors to estimate the 64-item score. Mean absolute error
-  was 8.15 percentage points. Separately, the manifold predictor smooths
-  measured scores by inverse squared fingerprint distance with offset 0.1.
-  Both calibrate on donors in the first 100 repositories, excluding self.
-  Use leave-one-out calibration residuals with a 1/64 scale floor.
-
-## Reproduction and reservation
-
-Install both behavioral packages in editable mode and use Python 3.12,
-Modal 1.7.0 and the dependencies in the runtime definition. Use fresh
-copies for regeneration. The following checks require no Hub access.
-
-```sh
-python -S score_frozen.py
-sha256sum -c SHA256SUMS
-(cd stage2_scorer && sha256sum -c SHA256SUMS_STAGE2)
-python -m pytest -q
-```
-
-To regenerate the open analysis from measured rows, run
-`python analyze.py` in a disposable copy. A fresh collection runs
-`python survey.py`, `python develop.py --pilot` and `python develop.py`.
-Header availability and GPU timings can change. The cost receipt uses
-the original interrupted-run allowance and the driver CPU counter.
-
-`python -m stage2_scorer.evaluate_heldout preflight` checks the mounted
-freeze, claim dictionary and volume on CPU. It makes no reservation.
-The offline verifier checks recorded state only. With explicit human
-approval the scorer accepts `--human-authorization human:<uuid>`.
-The identifier records approval and does not authenticate the operator.
-An atomic claim and committed exclusive lock precede all reserved work.
-A failure after either barrier consumes the attempt. The reserved run
-uses fresh prompts on both cohorts, with the same fixed rules. The export
-reader reloads the volume and verifies provenance.
-
-The 500 to 1,000 contrast requires at least 50 measured reserved donors
-and at most 10% infrastructure failures among the 120 eligible reserved
-candidates (at most 12 failures). Count timeouts, network and I/O failures,
-server errors and adapters lost to a backbone outage. Header exclusions
-such as mirrors and packed weights (including AWQ) never enter the
-denominator. HTTP 401/404, incompatible formats and nonfinite or collapsed
-gate results do not count as outages. A failed threshold invalidates the
-evaluation before any scaling claim. Offline replay checks the open and
-reserved donor counts and infrastructure failures against the measurement
-rows and frozen headers, then checks both unscreened pool sizes.
-
-Replay recomputes the paired integer contrasts at order statistics 250
-and 9750 of 10,000 draws. Synthetic tests use fabricated fingerprints
-and answer vectors.
+Stage 2 uses seed 928741. Only after separate human approval, supply the independently recorded binding digest and authorization UUID to `python score_frozen.py --binding "$BINDING" --human-authorization "human:$UUID"`. It commits and reloads the lock, verifies all artifacts, and only then requests reserved headers and constructs the new panel. Save the printed commitment separately. Use `python -S score_frozen.py --replay results/heldout.json --commitment "$COMMITMENT"` for authenticated replay.

@@ -1,0 +1,16 @@
+{
+  "base_model": "/cache/modern_11suite_v1/sources/code-7B",
+  "dtype": "bfloat16",
+  "merge_method": "slerp",
+  "models": [
+    {
+      "model": "/cache/modern_11suite_v1/sources/code-7B"
+    },
+    {
+      "model": "/cache/modern_11suite_v1/sources/math-7B"
+    }
+  ],
+  "parameters": {
+    "t": 0.5
+  }
+}

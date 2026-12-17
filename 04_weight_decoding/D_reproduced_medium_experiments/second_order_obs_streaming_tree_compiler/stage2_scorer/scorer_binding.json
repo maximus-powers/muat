@@ -1,7 +1,7 @@
 {
-  "key": "second_order_obs_streaming_tree_compiler:stage2_v1",
-  "manifest": "745bc61337d689a17a4c4308c2229476aac65478de642a09dd7a0258109d5712",
-  "scorer": {
-    "evaluate_heldout.py": "d524d88ea382a5fe1b1ff8d30e32a1cdba962519867e9e08d7700ee1170a9cb9"
-  }
+  "key": "second_order_obs_streaming_tree_compiler:upstream_v2:stage2",
+  "manifest": "039b61f75cef096a3d4762e42e744e73724fe649dec82f80fbd2265c2345471d",
+  "max_containers": 1,
+  "retries": 0,
+  "single_use_containers": true
 }

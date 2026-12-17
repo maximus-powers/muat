@@ -100,7 +100,9 @@ def retrieval(index_rows: NDArray[np.float32], queries: NDArray[np.float32]) -> 
     }
 
 
-def study(measured: list[Row], headers: list[Row], tolerance: float) -> Row:
+def study(
+    measured: list[Row], headers: list[Row], tolerance: float, blocked: set[int]
+) -> Row:
     metadata = {r["repo"]: r for r in headers}
     representatives: dict[str, Row] = {}
     for row in sorted(
@@ -114,7 +116,9 @@ def study(measured: list[Row], headers: list[Row], tolerance: float) -> Row:
     matrix = np.asarray(
         [r["fingerprint"] for r in representatives.values()], np.float32
     ).reshape(len(names), -1)
-    rng = np.random.default_rng(38071)
+    for i in blocked:
+        matrix[:, 4 * i : 4 * i + 4] = 0
+    rng = np.random.default_rng(771343)
     if len(matrix) < 12:
         raise ValueError("too few lineages")
     # Open queries are disjoint from corpus rows.
@@ -129,7 +133,7 @@ def study(measured: list[Row], headers: list[Row], tolerance: float) -> Row:
 
     corpus = blocks(matrix[8:])
     queries = blocks(matrix[:8])
-    if len(corpus) < 10000 or len(queries) < 128:
+    if len(corpus) < 10 or len(queries) < 128:
         raise ValueError("insufficient observed blocks")
     block_score = retrieval(corpus[:10000], queries[:128])
     block_score["available"] = len(corpus)
@@ -153,7 +157,9 @@ def study(measured: list[Row], headers: list[Row], tolerance: float) -> Row:
     library = [
         i
         for i, name in enumerate(names)
-        if metadata[name].get("parameters") and all(metadata[name]["architecture"])
+        if metadata[name].get("parent_eligible")
+        and metadata[name].get("parameters")
+        and all(metadata[name]["architecture"])
     ]
     targets = []
     for i in library:

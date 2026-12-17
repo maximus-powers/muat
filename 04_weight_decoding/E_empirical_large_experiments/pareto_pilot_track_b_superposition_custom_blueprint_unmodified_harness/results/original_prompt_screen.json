@@ -1,0 +1,218 @@
+{
+  "aime24": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 30,
+    "dense_max_sim": 0.4364868402481079,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "5a2112b6df5dadcfb143f09bd8ea86246c32f92ed7e7d1f943d833ee870e24ba",
+    "max_sim": 0.3547390309704704,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "aime25": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 30,
+    "dense_max_sim": 0.4459615647792816,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "54f4189365ef937968dd610fa9d63e291af652d48e5e726fa0b96226a6ef6f63",
+    "max_sim": 0.37142953933626655,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "bigcodebench": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 148,
+    "dense_max_sim": 0.3640419840812683,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "635d8ec882238db732663105efdb0f3beeb20ca77b684d19524f01805ae27d3c",
+    "max_sim": 0.39511517405411956,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "humaneval": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 164,
+    "dense_max_sim": 0.5584833025932312,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "62939ede0d06f5789728ad0927665ea4f32659063756689fb81afbdbbe7e2d30",
+    "max_sim": 0.38475044005534653,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "ifeval": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 541,
+    "dense_max_sim": 0.504419207572937,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "7bc5fb398f5c8f8288522372019970a2154371a44052a58ab6d3016936fddc20",
+    "max_sim": 0.42809444449767153,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "leaderboard_bbh": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 5761,
+    "dense_max_sim": 0.5233099460601807,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "02ad5d27bbf9a000de8baf4bdd2b47b2aa9d20918dbfb2f1b57ddbf799aac430",
+    "max_sim": 0.440120996066355,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "leaderboard_musr": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 756,
+    "dense_max_sim": 0.3493543267250061,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "36f3dc38718755550b6d9eded11a27e43bcdf35c74b64e3794fac52882a2ca79",
+    "max_sim": 0.4270976007518771,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "livecodebench": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 131,
+    "dense_max_sim": 0.4961208999156952,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "fd6b046274d01e5a7cce31008fdd2f9d2bca3c04458d3b39acc1758df7a02537",
+    "max_sim": 0.3959339078554782,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "math_500": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 500,
+    "dense_max_sim": 0.578126847743988,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "f2be42c84a8b68816d3c6334bcbfdab51ea24c325d3549250481fe8d0ec5b9d8",
+    "max_sim": 0.4178738298477363,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "mbpp": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 378,
+    "dense_max_sim": 0.5729079246520996,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "81ea763fc9cd9a91f9f9ce0962ff3c9629cdd1ee2db3aa842a169039207e3039",
+    "max_sim": 0.4055427715194309,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "minerva_math": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 5000,
+    "dense_max_sim": 0.6253482103347778,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "7cd7f6e1cd26a3e2730afae4e1baab103792233653eb7e9cd92f680ba3621e16",
+    "max_sim": 0.47155358042314865,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "mmlu_pro": {
+    "bank_sha256": "52c7fdcf91eddb4bfd862bf3a1ee1d8d2d48c471c3462aa4fb0c6c4bfb2e5b51",
+    "claims": 0,
+    "count": 12032,
+    "dense_max_sim": 0.6376686096191406,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "input_sha256": "9a883168b9ffaf5111efe942ffe17f6c8eacdd46c4f8e6d2c8a9b20dc8be3d66",
+    "max_sim": 0.45640702006963824,
+    "overlaps": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "ngram_overlap_count": 0,
+      "verbatim50_overlap_count": 0
+    },
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  }
+}

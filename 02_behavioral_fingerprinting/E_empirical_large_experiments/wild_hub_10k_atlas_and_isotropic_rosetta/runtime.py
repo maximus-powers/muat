@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import modal
+from custody import VERSION, claim_key
 from freeze import dependencies
 from score_frozen import read
 
@@ -30,6 +31,8 @@ def mounted(root: Path) -> modal.Image:
     study = source + str(root.relative_to(root.parents[2]))
     search = [
         study,
+        source
+        + "02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta",
         source + "02_behavioral_fingerprinting/behavioral-fingerprinting/src",
         source + "03_behavioral_algebra/behavioral-algebra/src",
         source + "04_weight_decoding/weight-decoding/src",
@@ -67,7 +70,8 @@ def mounted(root: Path) -> modal.Image:
 
 
 def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
-    app = modal.App("muat-isotropic-rosetta")
+    location = "/opt/repo/" + str(root.relative_to(root.parents[2]))
+    app = modal.App("muat-" + root.name[:46].replace("_", "-"))
     image = mounted(root)
     volume = modal.Volume.from_name("muat-refinement-vol", create_if_missing=False)
 
@@ -85,16 +89,14 @@ def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
 
         from score_frozen import verify
 
-        directory = Path(
-            "/opt/repo/02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta"
-        )
+        directory = Path(location)
         claims = modal.Dict.from_name(
             "muat-refinement-unseal-claims", create_if_missing=False
         )
-        state = Path("/vol/refinement_state") / directory.name
+        state = Path("/vol/refinement_state") / directory.name / VERSION
         if (
             verify(directory) != bound
-            or directory.name + ":stage2" in claims
+            or claim_key(directory) in claims
             or state.exists()
         ):
             raise ValueError("preflight")
@@ -111,6 +113,7 @@ def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
         image=image,
         volumes={"/vol": volume},
         gpu="L4",
+        secrets=[modal.Secret.from_name("zeno-hf-token")],
         memory=16384,
         timeout=7200,
         max_containers=1,
@@ -123,27 +126,27 @@ def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
         from pathlib import Path
 
         from barrier import input_id
+        from hub_transport import hub_requests
         from reserved import evaluate_after_authorization
 
-        directory = Path(
-            "/opt/repo/02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta"
-        )
+        directory = Path(location)
         claims = modal.Dict.from_name(
             "muat-refinement-unseal-claims", create_if_missing=False
         )
         call_id = modal.current_function_call_id()
         if call_id is None:
             raise ValueError("call ID")
-        return evaluate_after_authorization(
-            directory,
-            Path("/vol/refinement_state") / directory.name,
-            claims,
-            volume,
-            input_id(modal.current_input_id()),
-            auth,
-            bound,
-            call_id,
-        )
+        with hub_requests():
+            return evaluate_after_authorization(
+                directory,
+                Path("/vol/refinement_state") / directory.name / VERSION,
+                claims,
+                volume,
+                input_id(modal.current_input_id()),
+                auth,
+                bound,
+                call_id,
+            )
 
     @app.function(
         image=image,
@@ -159,10 +162,8 @@ def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
 
         from score_frozen import EXPORT_FILES, read, replay, verify
 
-        directory = Path(
-            "/opt/repo/02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta"
-        )
-        state = Path("/vol/refinement_state") / directory.name
+        directory = Path(location)
+        state = Path("/vol/refinement_state") / directory.name / VERSION
         outputs = state / "outputs"
         claims = modal.Dict.from_name(
             "muat-refinement-unseal-claims", create_if_missing=False
@@ -170,7 +171,7 @@ def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
         lock = state / "lock.json"
         if (
             verify(directory) != bound
-            or claims[directory.name + ":stage2"] != read(lock)
+            or claims[claim_key(directory)] != read(lock)
             or lock.read_bytes() != (outputs / "heldout_lock.json").read_bytes()
         ):
             raise ValueError("persisted custody")

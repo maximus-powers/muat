@@ -1,173 +1,201 @@
-"""SmolLM2 residual stream and folded symmetric SwiGLU split reads."""
+"""Teacher-forced reasoning trajectories and symmetric SwiGLU read expansion."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import torch
-from panel import opened, questions
-from runtime import CONFIG, Record, digits, load, read
-from torch import Tensor
+from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
+from torch import Tensor, nn
 from torch.nn import functional as F
 from weight_decoding.fused_gauss_seidel_obs_compiler import Trace, split_reads
 
+from qwen.banks import Row, records
+
+HERE = Path(__file__).resolve().parent
+WIDTH = 32
+
+
+def rows(split: str) -> list[Row]:
+    if split not in {"fit", "calibration", "covariance", "selection"}:
+        raise ValueError("Expected a development split")
+    ids = json.loads((HERE / "splits.json").read_bytes())[split]["indices"]["train"]
+    return [records("train")[i] for i in ids]
+
+
+def anchors(tok: Any) -> list[int]:
+    result = []
+    for symbol in ("\n", ".", "=", "+", "-", " "):
+        values = tok.encode(symbol, add_special_tokens=False)
+        if len(values) != 1:
+            raise ValueError("Ambiguous common anchor")
+        result.append(values[0])
+    return result + [int(tok.eos_token_id)]
+
+
+def sequence(tok: Any, row: Row, chat: bool) -> tuple[list[int], list[int]]:
+    text = row["question"]
+    if chat:
+        if not tok.chat_template:
+            raise ValueError("Instruct template required")
+        text = format_probe_for_tokenizer(tok, text)
+    tokens = tok.encode(text, add_special_tokens=False)
+    positions = []
+    for i, step in enumerate(row["answer"].splitlines()):
+        tokens.extend(tok.encode(("\n" if i else "") + step, add_special_tokens=False))
+        if i < 2:
+            positions.append(len(tokens) - 1)
+    if len(positions) != 2 or positions[-1] == len(tokens) - 1:
+        raise ValueError("Incomplete reasoning trace")
+    return tokens, positions + [len(tokens) - 1]
+
+
+def batches(
+    tok: Any, items: list[Row], chat: bool = True
+) -> list[tuple[Tensor, Tensor, Tensor]]:
+    data = [sequence(tok, item, chat) for item in items]
+    result = []
+    for start in range(0, len(data), 8):
+        group = data[start : start + 8]
+        x = nn.utils.rnn.pad_sequence(
+            [torch.tensor(v) for v, _ in group],
+            batch_first=True,
+            padding_value=tok.eos_token_id,
+        )
+        p = torch.tensor([ix for _, ix in group])
+        b = torch.arange(len(p))[:, None].expand_as(p)
+        result.append((x.cuda(), b.cuda(), p.cuda()))
+    return result
+
+
+def observations(model: Any, tok: Any, items: list[Row], chat: bool) -> Tensor:
+    head = model.lm_head.weight[anchors(tok)].float()
+    outputs = []
+    for x, b, p in batches(tok, items, chat):
+        hidden = model.base_model(input_ids=x, use_cache=False).last_hidden_state[b, p]
+        outputs.append(hidden.float() @ head.T)
+    return torch.cat(outputs)
+
+
+def expand(mlp: Any, indices: Tensor, positive: Tensor, update: Tensor) -> None:
+    """Append the negative twin and put the learned delta on the positive twin."""
+    up, gate, down = (
+        getattr(mlp, k + "_proj").weight.detach().clone()
+        for k in ("up", "gate", "down")
+    )
+    minus = 2 * up[indices] - positive
+    up[indices] = positive
+    half = down[:, indices] * 0.5
+    down[:, indices] = half + update.T.to(down)
+    for layer, weight in [
+        (mlp.up_proj, torch.cat((up, minus))),
+        (mlp.gate_proj, torch.cat((gate, gate[indices]))),
+        (mlp.down_proj, torch.cat((down, half), dim=1)),
+    ]:
+        layer.weight = nn.Parameter(weight, requires_grad=False)
+        layer.out_features, layer.in_features = weight.shape
+
 
 class Receiver:
-    def __init__(self) -> None:
-        self.model, self.tok = load("receiver")
-        self.model.cuda()
-        self.layers = self.model.model.layers
-        self.ids = digits(self.tok) + [self.tok.eos_token_id]
-        self.head = self.model.lm_head.weight[self.ids].float()
-        self.width = read(CONFIG)["width"]
-        self.fit, self.gold = questions(0, 24)
-        self.select, labels = questions(30, 16)
-        self.labels = torch.tensor(labels, device="cuda")
-        self.cov = opened()["G_cov"]
-        self.prompts = (
-            self.fit
-            + [p + str(d) for p, d in zip(self.fit, self.gold, strict=True)]
-            + self.cov
-            + self.select
-        )
-        self.batch = self.tokens(self.prompts)
-        self.record = False
-        self.hooks: list[Any] = []
+    def __init__(self, model: Any, tok: Any, cold: bool):
+        self.model = model.cuda()
+        self.layers = model.model.layers
+        self.head = model.lm_head.weight[anchors(tok)].float()
+        self.fit = rows("fit")
+        self.select = rows("selection")
+        if not 256 <= len(self.fit) <= 512:
+            raise ValueError("Wrong trajectory count")
+        self.data = batches(tok, self.fit + rows("covariance") + self.select)
         self.empty = torch.zeros(
-            (len(self.layers), self.width, self.head.size(1)), device="cuda"
+            len(self.layers), WIDTH, self.head.shape[-1], device="cuda"
         )
         self.state = self.empty
-        self.peak = 0
-        self.resident = torch.cuda.memory_allocated()
-        self.block_bytes = max(
-            sum(p.numel() * p.element_size() for p in layer.parameters())
-            for layer in self.layers
-        )
-        self.calls = 0
-
-    def tokens(self, text: list[str]) -> Any:
-        return self.tok(
-            text, padding=True, add_special_tokens=False, return_tensors="pt"
-        ).to("cuda")
-
-    def choose(self) -> Tensor:
-        indices = []
-
-        def capture(module: Any, args: tuple[Tensor, ...]) -> None:
-            x = args[0][: len(self.fit), -1].float()
-            # Load from coactivation with other channels, excluding self.
-            energy = x.square().sum(0)
-            load = ((x.T @ (x @ x.T)) * x.T).sum(1) - energy.square()
-            indices.append(load.topk(self.width).indices)
-
-        hooks = [
-            layer.mlp.down_proj.register_forward_pre_hook(capture)
+        self.indices: list[Tensor] = []
+        self.positive: list[Tensor] = []
+        self.features: list[list[Tensor]] = []
+        self.hooks: list[Any] = []
+        self.current: tuple[Tensor, Tensor]
+        energy = [
+            torch.zeros(layer.mlp.down_proj.in_features, device="cuda")
             for layer in self.layers
         ]
-        self.model.model(**self.batch, use_cache=False)
-        for h in hooks:
-            h.remove()
-        return torch.stack(indices)
 
-    def attach(self, indices: Tensor, cold: bool = False) -> None:
-        self.detach()
-        self.features: list[Tensor] = []
-        self.state = self.empty
+        def collect(i: int) -> Any:
+            def capture(module: Any, args: tuple[Tensor, ...]) -> None:
+                x = args[0][self.current].flatten(0, 1).float()
+                energy[i].add_(
+                    ((x.T @ (x @ x.T)) * x.T).sum(1) - x.square().sum(0).square()
+                )
+
+            return capture
+
+        handles = [
+            layer.mlp.down_proj.register_forward_pre_hook(collect(i))
+            for i, layer in enumerate(self.layers)
+        ]
+        for x, b, p in self.data[: len(self.fit) // 8]:
+            self.current = (b, p)
+            model.model(input_ids=x, use_cache=False)
+        for handle in handles:
+            handle.remove()
         for i, layer in enumerate(self.layers):
             mlp = layer.mlp
-            ix = indices[i]
-            gate, up = mlp.gate_proj.weight[ix], mlp.up_proj.weight[ix]
-            neighbor = mlp.up_proj.weight[(ix + 1) % mlp.up_proj.weight.size(0)]
-            plus, _ = split_reads(up, neighbor)
+            ix = energy[i].topk(WIDTH).indices
+            up = mlp.up_proj.weight
+            plus, _ = split_reads(up[ix], up[(ix + 1) % len(up)])
             if cold:
-                rng = torch.Generator(device="cuda").manual_seed(843 + i)
+                rng = torch.Generator(device="cuda").manual_seed(39179 + i)
                 plus = (
-                    up
-                    + torch.randn(up.shape, generator=rng, device="cuda").to(up)
+                    up[ix]
+                    + torch.randn(plus.shape, generator=rng, device="cuda").to(up)
                     * 0.02
                     * up.std()
                 )
+            self.indices.append(ix)
+            self.positive.append(plus)
             self.hooks.append(
-                mlp.register_forward_hook(self.hook(i, torch.cat([gate, plus])))
+                mlp.register_forward_hook(
+                    self.hook(i, torch.cat([mlp.gate_proj.weight[ix], plus]))
+                )
             )
-
-    def detach(self) -> None:
-        for h in self.hooks:
-            h.remove()
-        self.hooks = []
 
     def hook(self, i: int, reads: Tensor) -> Any:
         def apply(module: Any, args: tuple[Tensor, ...], out: Tensor) -> Tensor:
             gate, up = F.linear(args[0], reads).chunk(2, dim=-1)
-            x = (F.silu(gate) * up).float()
-            if self.record:
-                self.features.append(x[: -len(self.select), -1].clone())
-            # With half the old output on each symmetric read, the sum
-            # recovers the original down projection. Only the new term remains.
-            return out + (x @ self.state[i]).to(out)
+            value = (F.silu(gate) * up).float()
+            self.features[i].append(value[self.current].flatten(0, 1))
+            return out + (value @ self.state[i]).to(out)
 
         return apply
 
     def trace(self, state: Tensor) -> Trace:
-        self.calls += 1
         self.state = state
-        self.features = []
-        self.record = True
-        hidden = (
-            self.model.model(**self.batch, use_cache=False)
-            .last_hidden_state[:, -1]
-            .float()
+        self.features = [[] for _ in self.layers]
+        predictions = []
+        losses = []
+        for x, b, p in self.data:
+            self.current = (b, p)
+            h = (
+                self.model.model(input_ids=x, use_cache=False)
+                .last_hidden_state[b, p]
+                .flatten(0, 1)
+            )
+            predictions.append(h.float() @ self.head.T)
+            if len(predictions) > len(self.data) - len(self.select) // 8:
+                target = x[b[:, :2], p[:, :2] + 1].flatten()
+                logits = self.model.lm_head(h.view(len(x), 3, -1)[:, :2]).float()
+                losses.append(F.cross_entropy(logits.flatten(0, 1), target))
+        n = 3 * len(self.fit)
+        wires = torch.stack([torch.cat(parts)[: n + 24] for parts in self.features])
+        return Trace(
+            torch.cat(predictions)[:n], wires, -float(torch.stack(losses).mean())
         )
-        self.record = False
-        z = hidden @ self.head.T
-        score = -float(F.cross_entropy(z[-len(self.select) :, :10], self.labels))
-        self.peak = max(
-            self.peak,
-            torch.cuda.max_memory_allocated() - self.resident + self.block_bytes,
-        )
-        if self.peak >= 2_000_000_000:
-            raise ValueError("Active block allocation")
-        return Trace(z[: 2 * len(self.fit)], torch.stack(self.features), score)
 
-    def measure(
-        self, questions: list[str], answers: list[int], general: list[str]
-    ) -> Record:
-        text = self.tokens(questions)
-        hidden = (
-            self.model.model(**text, use_cache=False).last_hidden_state[:, -1].float()
-        )
-        logits = hidden @ self.head[:10].T
-        prose = self.tokens(general)
-        labels = prose.input_ids.clone()
-        labels[prose.attention_mask == 0] = -100
-        labels[prose.attention_mask.cumsum(1) == 1] = -100
-        loss = float(self.model(**prose, labels=labels, use_cache=False).loss)
-        starts = self.tokens(questions[::4])
-        stop: list[Tensor] = []
-        eos = self.model.generation_config.eos_token_id
-        ids = [eos] if isinstance(eos, int) else list(eos)
-
-        def suppress(input_ids: Tensor, scores: Tensor) -> Tensor:
-            stop.append(torch.isin(scores.argmax(1), torch.tensor(ids, device="cuda")))
-            scores[:, ids] = -torch.inf
-            return scores
-
-        output = self.model.generate(
-            **starts,
-            do_sample=False,
-            max_new_tokens=256,
-            pad_token_id=self.tok.pad_token_id,
-            logits_processor=[suppress],
-        )
-        generated = output[:, starts.input_ids.size(1) :].tolist()
-        natural = [
-            next((i for i, v in enumerate(row) if v), 256)
-            for row in torch.stack(stop, 1).tolist()
-        ]
-        return {
-            "predictions": logits.argmax(1).tolist(),
-            "answers": answers,
-            "nll": loss,
-            "forced": generated,
-            "natural_lengths": natural,
-        }
+    def materialize(self, state: Tensor) -> None:
+        for handle in self.hooks:
+            handle.remove()
+        for i, layer in enumerate(self.layers):
+            expand(layer.mlp, self.indices[i], self.positive[i], state[i])
+        self.model.config.intermediate_size += WIDTH

@@ -1,7 +1,7 @@
 """Standard-library paired estimates. No fitting, ML toolkit or execution engines."""
 
 from collections import defaultdict
-from math import isfinite, fsum
+from math import fsum, isfinite
 from random import Random
 from typing import Any
 
@@ -48,15 +48,15 @@ def metrics(rows: list[Row]) -> Row:
         accuracy = {k: mean([r["correct"][k] for r in group]) for k in METHODS}
         accuracy[BEST] = max(donors)
         accuracy["Same donor both hops"] = max(same)
-        by[name] = dict(
-            items=len(group),
-            families=len({r["family"] for r in group}),
-            accuracy=accuracy,
-            donors=donors,
-            same=same,
-            best_index=donors.index(max(donors)),
-            kl={k: mean([r["kl"][k] for r in group]) for k in (AE, LINE, MID)},
-        )
+        by[name] = {
+            "items": len(group),
+            "families": len({r["family"] for r in group}),
+            "accuracy": accuracy,
+            "donors": donors,
+            "same": same,
+            "best_index": donors.index(max(donors)),
+            "kl": {k: mean([r["kl"][k] for r in group]) for k in (AE, LINE, MID)},
+        }
     return by
 
 
@@ -90,13 +90,13 @@ def interval(rows: list[Row], which: str, choice: str, draws: int = DRAWS) -> Ro
     )
     lower = boots[int(draws * ALPHA / 2)]
     upper = boots[-1 - int(draws * ALPHA / 2)]
-    return dict(
-        estimate=contrast(columns(groups), which),
-        families=len(groups),
-        lower=lower,
-        upper=upper,
-        passes=lower > 0,
-    )
+    return {
+        "estimate": contrast(columns(groups), which),
+        "families": len(groups),
+        "lower": lower,
+        "upper": upper,
+        "passes": lower > 0,
+    }
 
 
 def summarize(rows: list[Row], choice: str) -> Row:
@@ -115,13 +115,13 @@ def summarize(rows: list[Row], choice: str) -> Row:
             raise ValueError("accuracy")
         if not all(isfinite(x) and x >= 0 for x in r["kl"].values()):
             raise ValueError("KL")
-    return dict(
-        choice=choice,
-        draws=DRAWS,
-        alpha=ALPHA,
-        metrics=metrics(rows),
-        contrasts={k: interval(rows, k, choice) for k in "ABC"},
-    )
+    return {
+        "choice": choice,
+        "draws": DRAWS,
+        "alpha": ALPHA,
+        "metrics": metrics(rows),
+        "contrasts": {k: interval(rows, k, choice) for k in "ABC"},
+    }
 
 
 def report(summary: Row, title: str) -> str:

@@ -1,0 +1,24 @@
+{
+  "call": "fc-01MA1AF04KH854DQ6QSD5VTJST",
+  "seconds": 9.588718947,
+  "projections": [
+    {
+      "index": 2,
+      "ids": [
+        198,
+        13
+      ],
+      "norm": 0.025074760049284946,
+      "edit_sha256": "bd189be2a90fa45c8c525ff5925be5d969ae0852ebaf9ce3529c0f08574c2e0d"
+    },
+    {
+      "index": 4,
+      "ids": [
+        198,
+        13
+      ],
+      "norm": 0.026827025286872218,
+      "edit_sha256": "a603a7bb50cf1df353c92ccaee4954b3568461889fc9c51b88322b94dd3ce448"
+    }
+  ]
+}

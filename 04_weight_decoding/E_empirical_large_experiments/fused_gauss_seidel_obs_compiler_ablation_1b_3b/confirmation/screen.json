@@ -1,0 +1,14 @@
+{
+  "archive_prose_sha256": "53b568f55967815159932b29eb88ac82b87f85e48627a196d33a24f98aed8916",
+  "archive_sha256": "7a4671b40ad4c53d3375153a84a532c9e30db8d94dc390abb325e5ccffe1155c",
+  "claims": 0,
+  "development_sha256": "5fda58d665bca36640e068c6526aab5d81e8fa035be4581c0939eeaf674f42f6",
+  "development_token_min": 10,
+  "device": "cpu",
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "prior_prose_sha256": "6c06acf5929cca638faed56d4400222de2db0f103bc0793f6a22ca3aa26a247f",
+  "prior_splits_sha256": "364deb032be9fa6927fef64918d99e87469fd2dad51283516f1fc696a5a2515c",
+  "prose_sha256": "21597b000e15d893c1adcf5c92d3c1a02a3467d1b4daa4cf011d07405f434a3a",
+  "splits_sha256": "711a0b71eda0e3981d4dac6e4ec0985b4d98f778b3b1a69260dc51bcc5cd67d3",
+  "token_min": 8
+}

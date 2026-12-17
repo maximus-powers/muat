@@ -34,7 +34,7 @@ def check(row: Row) -> Row:
         raise ValueError("open control")
     with tempfile.TemporaryDirectory() as folder:
         path = prefetch(row, Path(folder))
-        model = Battery(path, 43491)
+        model = Battery(path, 771343)
         cfg = json.loads((path / "config.json").read_bytes())
         source = SingleFile(path / row["file"])
         ids = model.ids[:32]

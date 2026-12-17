@@ -1,0 +1,3294 @@
+{
+  "humaneval": {
+    "repack": {
+      "generation": {
+        "arm": "repack",
+        "checkpoints": {
+          "chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+          "config.json": "0a37324b142465a5d312c508dc7ff5787bcaadecd88b031dc176e00e4bda7339",
+          "generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+          "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+          "model.safetensors": "27dcd032537f84d739a5ba1666299a820b77d518b59a7e0da9f47a9a2c283942",
+          "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+          "tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+          "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+          "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+        },
+        "fc_id": "fc-01MA1AJM4M1SGK5CB29NNBG29A",
+        "record": {
+          "files": {
+            "raw.jsonl": "fb83da6fa9e502547f1405ce551767c8f140d6b83ed2d5c427d8af4f411bbcfd",
+            "samples.jsonl": "e0ef765c77ad2b8ca3ca10454c9971a0774444a3a74532e2a1d62499d66ecfc2",
+            "tasks.jsonl": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f"
+          },
+          "max_new_tokens": 1536,
+          "style": "instruct"
+        },
+        "seconds": 102.673037403,
+        "source_call": "fc-01MA18F8SQF1BE0Q6EPZP478DK",
+        "study": "elastic_dense_expansion_and_repacking_1b_8b"
+      },
+      "grade": {
+        "argv": [
+          "/usr/local/bin/python",
+          "-m",
+          "evalplus.evaluate",
+          "--dataset",
+          "humaneval",
+          "--samples",
+          "/tmp/humaneval/samples.jsonl",
+          "--parallel",
+          "3",
+          "--i_just_wanna_run"
+        ],
+        "fc_id": "fc-01MA1B5S35MY2RE921T5G8EGEY",
+        "output": [
+          "humaneval (base tests)",
+          "pass@1:\t0.360",
+          "humaneval+ (base + extra tests)",
+          "pass@1:\t0.299"
+        ],
+        "samples": "e0ef765c77ad2b8ca3ca10454c9971a0774444a3a74532e2a1d62499d66ecfc2",
+        "sha256": "dd4a2d73a305f9211000b6db5880d28391b1dd5db0af64abb3ad7521d0dcb3c4",
+        "statuses": {
+          "HumanEval/0": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/1": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/10": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/100": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/101": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/102": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/103": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/104": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/105": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/106": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/107": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/108": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/109": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/11": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/110": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/111": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/112": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/113": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/114": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/115": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/116": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/117": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/118": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/119": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/12": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/120": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/121": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/122": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/123": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/124": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/125": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/126": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/127": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/128": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/129": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/13": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/130": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/131": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/132": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/133": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/134": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/135": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/136": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/137": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/138": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/139": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/14": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/140": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/141": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/142": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/143": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/144": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/145": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/146": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/147": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/148": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/149": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/15": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/150": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/151": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/152": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/153": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/154": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/155": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/156": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/157": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/158": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/159": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/16": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/160": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/161": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/162": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/163": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/17": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/18": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/19": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/2": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/20": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/21": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/22": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/23": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/24": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/25": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/26": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/27": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/28": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/29": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/3": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/30": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/31": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/32": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/33": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/34": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/35": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/36": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/37": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/38": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/39": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/4": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/40": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/41": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/42": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/43": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/44": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/45": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/46": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/47": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/48": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/49": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/5": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/50": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/51": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/52": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/53": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/54": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/55": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/56": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/57": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/58": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/59": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/6": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/60": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/61": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/62": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/63": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/64": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/65": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/66": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/67": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/68": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/69": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/7": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/70": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/71": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/72": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/73": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/74": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/75": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/76": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/77": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/78": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/79": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/8": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/80": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/81": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/82": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/83": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/84": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/85": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/86": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/87": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/88": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/89": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/9": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/90": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/91": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/92": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/93": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/94": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/95": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/96": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/97": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/98": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/99": [
+            [
+              "fail",
+              "fail"
+            ]
+          ]
+        },
+        "version": "0.3.1"
+      }
+    },
+    "stock": {
+      "generation": {
+        "arm": "stock",
+        "checkpoints": {
+          "chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+          "config.json": "0a37324b142465a5d312c508dc7ff5787bcaadecd88b031dc176e00e4bda7339",
+          "generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+          "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+          "model.safetensors": "f55217be716b6a997b97b9d8d7eb6fad02e00858f5010ec24f64603c3a98a0e8",
+          "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+          "tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+          "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+          "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+        },
+        "fc_id": "fc-01MA1AJJJYXHHGSSQTQ1059701",
+        "record": {
+          "files": {
+            "raw.jsonl": "207fbac3bf8c91b6e358cbdf6fe8425e8a105de416a8fa9d52fc17a30fe383c1",
+            "samples.jsonl": "e9feb0add9cc3f9bbb1e9eccc1e8c21c37ab6fc21356c4a276fbbc6d6468c3ad",
+            "tasks.jsonl": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f"
+          },
+          "max_new_tokens": 1536,
+          "style": "instruct"
+        },
+        "seconds": 131.376226329,
+        "source_call": "fc-01MA18F8SQF1BE0Q6EPZP478DK",
+        "study": "elastic_dense_expansion_and_repacking_1b_8b"
+      },
+      "grade": {
+        "argv": [
+          "/usr/local/bin/python",
+          "-m",
+          "evalplus.evaluate",
+          "--dataset",
+          "humaneval",
+          "--samples",
+          "/tmp/humaneval/samples.jsonl",
+          "--parallel",
+          "3",
+          "--i_just_wanna_run"
+        ],
+        "fc_id": "fc-01MA1B1KKB9EVMZFPTB6566TA6",
+        "output": [
+          "humaneval (base tests)",
+          "pass@1:\t0.354",
+          "humaneval+ (base + extra tests)",
+          "pass@1:\t0.293"
+        ],
+        "samples": "e9feb0add9cc3f9bbb1e9eccc1e8c21c37ab6fc21356c4a276fbbc6d6468c3ad",
+        "sha256": "ef527c1159e0896114a70fd1a13f7e9c29b9b65647cb496d377c4055c1e47b6c",
+        "statuses": {
+          "HumanEval/0": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/1": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/10": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/100": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/101": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/102": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/103": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/104": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/105": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/106": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/107": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/108": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/109": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/11": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/110": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/111": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/112": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/113": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/114": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/115": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/116": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/117": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/118": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/119": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/12": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/120": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/121": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/122": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/123": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/124": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/125": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/126": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/127": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/128": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/129": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/13": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/130": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/131": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/132": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/133": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/134": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/135": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/136": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/137": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/138": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/139": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/14": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/140": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/141": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/142": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/143": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/144": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/145": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/146": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/147": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/148": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/149": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/15": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/150": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/151": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/152": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/153": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/154": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/155": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/156": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/157": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/158": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/159": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/16": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/160": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/161": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/162": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/163": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/17": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/18": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/19": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/2": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/20": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/21": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/22": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/23": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/24": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/25": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/26": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/27": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/28": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/29": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/3": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/30": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/31": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/32": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/33": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/34": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/35": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/36": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/37": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/38": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/39": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/4": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/40": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/41": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/42": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/43": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/44": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/45": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/46": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/47": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/48": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/49": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/5": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/50": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/51": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/52": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/53": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/54": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/55": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/56": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/57": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/58": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/59": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/6": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/60": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/61": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/62": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/63": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/64": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/65": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/66": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/67": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/68": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/69": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/7": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/70": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/71": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/72": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/73": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/74": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/75": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/76": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/77": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/78": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/79": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/8": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/80": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/81": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/82": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/83": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/84": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/85": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/86": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/87": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/88": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/89": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/9": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/90": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/91": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/92": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/93": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/94": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/95": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/96": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/97": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/98": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/99": [
+            [
+              "fail",
+              "fail"
+            ]
+          ]
+        },
+        "version": "0.3.1"
+      }
+    },
+    "wide": {
+      "generation": {
+        "arm": "wide",
+        "checkpoints": {
+          "chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+          "config.json": "e7b296280e3e2225176c8b1aa1c435624f217e15b7ec69bd01408a6c1bc120e8",
+          "generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+          "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+          "model.safetensors": "72723f662567d7c9bbe58cec6eb572011f9efc25b9c330442d5db271778443b5",
+          "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+          "tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+          "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+          "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+        },
+        "fc_id": "fc-01MA1AJKC82KDBP95HBCNKWYCQ",
+        "record": {
+          "files": {
+            "raw.jsonl": "80f68119578a5497e105c082c572cfcff1e99270addf09eb8356f9a9d06b1c9f",
+            "samples.jsonl": "289e70cf20286d4d04b282400b8de4cb905ef78a4532d9b4c08ef279c2cf7129",
+            "tasks.jsonl": "42526ec0e7d5f3ee0b06d6ced98f8c8bae3d76519151bfb3d36f79010645bd7f"
+          },
+          "max_new_tokens": 1536,
+          "style": "instruct"
+        },
+        "seconds": 153.015862783,
+        "source_call": "fc-01MA18F8SQF1BE0Q6EPZP478DK",
+        "study": "elastic_dense_expansion_and_repacking_1b_8b"
+      },
+      "grade": {
+        "argv": [
+          "/usr/local/bin/python",
+          "-m",
+          "evalplus.evaluate",
+          "--dataset",
+          "humaneval",
+          "--samples",
+          "/tmp/humaneval/samples.jsonl",
+          "--parallel",
+          "3",
+          "--i_just_wanna_run"
+        ],
+        "fc_id": "fc-01MA1B1M8J963HN0QGWYV0E4E7",
+        "output": [
+          "humaneval (base tests)",
+          "pass@1:\t0.335",
+          "humaneval+ (base + extra tests)",
+          "pass@1:\t0.274"
+        ],
+        "samples": "289e70cf20286d4d04b282400b8de4cb905ef78a4532d9b4c08ef279c2cf7129",
+        "sha256": "214daf25dd14be1d5b3ca792bda0404d2a6d77bb435b23a0709afc0500f235e2",
+        "statuses": {
+          "HumanEval/0": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/1": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/10": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/100": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/101": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/102": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/103": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/104": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/105": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/106": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/107": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/108": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/109": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/11": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/110": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/111": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/112": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/113": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/114": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/115": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/116": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/117": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/118": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/119": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/12": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/120": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/121": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/122": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/123": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/124": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/125": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/126": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/127": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/128": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/129": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/13": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/130": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/131": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/132": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/133": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/134": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/135": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/136": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/137": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/138": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/139": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/14": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/140": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/141": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/142": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/143": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/144": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/145": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/146": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/147": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/148": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/149": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/15": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/150": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/151": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/152": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/153": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/154": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/155": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/156": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/157": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/158": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/159": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/16": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/160": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/161": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/162": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/163": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/17": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/18": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/19": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/2": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/20": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/21": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/22": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/23": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/24": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/25": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/26": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/27": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/28": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/29": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/3": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/30": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/31": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/32": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/33": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/34": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/35": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/36": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/37": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/38": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/39": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/4": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/40": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/41": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/42": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/43": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/44": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/45": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/46": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/47": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/48": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/49": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/5": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/50": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/51": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/52": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/53": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/54": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/55": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/56": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/57": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/58": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/59": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/6": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/60": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/61": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/62": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/63": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/64": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/65": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/66": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/67": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/68": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/69": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/7": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/70": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/71": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/72": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/73": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/74": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/75": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/76": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/77": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/78": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/79": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/8": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/80": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/81": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/82": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/83": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/84": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/85": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/86": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/87": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/88": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/89": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/9": [
+            [
+              "pass",
+              "pass"
+            ]
+          ],
+          "HumanEval/90": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/91": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/92": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/93": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/94": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/95": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/96": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/97": [
+            [
+              "pass",
+              "fail"
+            ]
+          ],
+          "HumanEval/98": [
+            [
+              "fail",
+              "fail"
+            ]
+          ],
+          "HumanEval/99": [
+            [
+              "fail",
+              "fail"
+            ]
+          ]
+        },
+        "version": "0.3.1"
+      }
+    }
+  },
+  "math_500": {
+    "repack": {
+      "arm": "repack",
+      "checkpoints": {
+        "chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+        "config.json": "0a37324b142465a5d312c508dc7ff5787bcaadecd88b031dc176e00e4bda7339",
+        "generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+        "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+        "model.safetensors": "27dcd032537f84d739a5ba1666299a820b77d518b59a7e0da9f47a9a2c283942",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+        "tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+        "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+        "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+      },
+      "details": {
+        "count": 64,
+        "queries_sha256": "2b072e58ace630ecf06f9f38c15350b330d4e052e1d2bfed967d5df241816b9b",
+        "sha256": "6ab7fa09747b026642f529f51e44ee1babf9abba83caa3a96eaca0fd529d5c7a"
+      },
+      "fc_id": "fc-01MA1BNRRY8XMAMYXXRAY76VAE",
+      "record": {
+        "process": {
+          "artifact_path": null,
+          "artifact_sha256": null,
+          "cli_argv": [
+            "lighteval",
+            "vllm",
+            "model_name=/tmp/exports/repack,override_chat_template=True,generation_parameters={max_new_tokens:1536},max_model_length=4096,trust_remote_code=False",
+            "math_500|0",
+            "--output-dir",
+            "/vol/refinement_state/elastic_dense_expansion_and_repacking_1b_8b/upstream_v1/development/fc-01MA1BNRRY8XMAMYXXRAY76VAE/math_500/raw",
+            "--save-details",
+            "--max-samples",
+            "64"
+          ],
+          "raw_output_sha256": "0dccb112709edb0df2b630410e8bf8cc5cf36aa8518415c482681e5f6373b920",
+          "upstream_package": "lighteval",
+          "upstream_version": "0.13.0",
+          "yaml_sha256": null
+        },
+        "result_sha256": "2934351068e7e78991948509ca1abecd2c3f577b412a7962837937547212032c",
+        "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+        "scores": {
+          "all": {
+            "pass@k:k=1&n=1": 0.140625,
+            "pass@k:k=1&n=1_stderr": 0.043797805514170944
+          },
+          "math_500|0": {
+            "pass@k:k=1&n=1": 0.140625,
+            "pass@k:k=1&n=1_stderr": 0.043797805514170944
+          }
+        },
+        "task": "lighteval|math_500|0|0"
+      },
+      "seconds": 169.590203639,
+      "source_call": "fc-01MA18F8SQF1BE0Q6EPZP478DK",
+      "study": "elastic_dense_expansion_and_repacking_1b_8b"
+    },
+    "stock": {
+      "arm": "stock",
+      "checkpoints": {
+        "chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+        "config.json": "0a37324b142465a5d312c508dc7ff5787bcaadecd88b031dc176e00e4bda7339",
+        "generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+        "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+        "model.safetensors": "f55217be716b6a997b97b9d8d7eb6fad02e00858f5010ec24f64603c3a98a0e8",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+        "tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+        "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+        "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+      },
+      "details": {
+        "count": 64,
+        "queries_sha256": "2b072e58ace630ecf06f9f38c15350b330d4e052e1d2bfed967d5df241816b9b",
+        "sha256": "0d62398b39c98eca7d0390cc40a1dc4d1f52eaaeef5ecff2bdd0ef831b4c4a66"
+      },
+      "fc_id": "fc-01MA1BJ22T980BF2A5Q1AQWNCY",
+      "record": {
+        "process": {
+          "artifact_path": null,
+          "artifact_sha256": null,
+          "cli_argv": [
+            "lighteval",
+            "vllm",
+            "model_name=/tmp/exports/stock,override_chat_template=True,generation_parameters={max_new_tokens:1536},max_model_length=4096,trust_remote_code=False",
+            "math_500|0",
+            "--output-dir",
+            "/vol/refinement_state/elastic_dense_expansion_and_repacking_1b_8b/upstream_v1/development/fc-01MA1BJ22T980BF2A5Q1AQWNCY/math_500/raw",
+            "--save-details",
+            "--max-samples",
+            "64"
+          ],
+          "raw_output_sha256": "098ace8fbb0f0bb48daad74aa25ea478966ec10a6c2a9e38e85ef7f59fa40d5b",
+          "upstream_package": "lighteval",
+          "upstream_version": "0.13.0",
+          "yaml_sha256": null
+        },
+        "result_sha256": "cd97aa122cb07562e16400f4a780cb53d6a06a3c53100258057386d41c7a71d4",
+        "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+        "scores": {
+          "all": {
+            "pass@k:k=1&n=1": 0.15625,
+            "pass@k:k=1&n=1_stderr": 0.045745315919462494
+          },
+          "math_500|0": {
+            "pass@k:k=1&n=1": 0.15625,
+            "pass@k:k=1&n=1_stderr": 0.045745315919462494
+          }
+        },
+        "task": "lighteval|math_500|0|0"
+      },
+      "seconds": 155.885266626,
+      "source_call": "fc-01MA18F8SQF1BE0Q6EPZP478DK",
+      "study": "elastic_dense_expansion_and_repacking_1b_8b"
+    },
+    "wide": {
+      "arm": "wide",
+      "checkpoints": {
+        "chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+        "config.json": "e7b296280e3e2225176c8b1aa1c435624f217e15b7ec69bd01408a6c1bc120e8",
+        "generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+        "merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+        "model.safetensors": "72723f662567d7c9bbe58cec6eb572011f9efc25b9c330442d5db271778443b5",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+        "tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+        "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+        "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+      },
+      "details": {
+        "count": 64,
+        "queries_sha256": "2b072e58ace630ecf06f9f38c15350b330d4e052e1d2bfed967d5df241816b9b",
+        "sha256": "87475a3c2eba96bbf84577eadbec3c2ec0477a30a51960582a3b927088d5911b"
+      },
+      "fc_id": "fc-01MA1BNQQT6TAYC34PWNYEYVCY",
+      "record": {
+        "process": {
+          "artifact_path": null,
+          "artifact_sha256": null,
+          "cli_argv": [
+            "lighteval",
+            "vllm",
+            "model_name=/tmp/exports/wide,override_chat_template=True,generation_parameters={max_new_tokens:1536},max_model_length=4096,trust_remote_code=False",
+            "math_500|0",
+            "--output-dir",
+            "/vol/refinement_state/elastic_dense_expansion_and_repacking_1b_8b/upstream_v1/development/fc-01MA1BNQQT6TAYC34PWNYEYVCY/math_500/raw",
+            "--save-details",
+            "--max-samples",
+            "64"
+          ],
+          "raw_output_sha256": "a7287639689ce4ba8237f195044c636057a32118695c5221ea22b8ab70b23ff8",
+          "upstream_package": "lighteval",
+          "upstream_version": "0.13.0",
+          "yaml_sha256": null
+        },
+        "result_sha256": "75e9be21962201856de6b59b736aaf336e6d8b853d747aad0f04324d43909cdc",
+        "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+        "scores": {
+          "all": {
+            "pass@k:k=1&n=1": 0.109375,
+            "pass@k:k=1&n=1_stderr": 0.039322054350368486
+          },
+          "math_500|0": {
+            "pass@k:k=1&n=1": 0.109375,
+            "pass@k:k=1&n=1_stderr": 0.039322054350368486
+          }
+        },
+        "task": "lighteval|math_500|0|0"
+      },
+      "seconds": 163.663918708,
+      "source_call": "fc-01MA18F8SQF1BE0Q6EPZP478DK",
+      "study": "elastic_dense_expansion_and_repacking_1b_8b"
+    }
+  }
+}

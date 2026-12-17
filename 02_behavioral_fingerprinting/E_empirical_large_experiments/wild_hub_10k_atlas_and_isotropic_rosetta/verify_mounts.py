@@ -31,23 +31,33 @@ def synthetic_export(study: Path, directory: Path) -> None:
     repo = study.parents[2]
     # All fixture identities and measurements are fabricated. No Hub calls.
     roster = read(study / "manifest.json")
-    rows = []
+    import numpy as np
+    from behavioral_fingerprinting.decontamination import BENCHMARKS
+    from reserved import score
+
+    rng = np.random.default_rng(152)
+    headers: list[Row] = []
+    records: list[Row] = []
     for i, r in enumerate(r for r in roster if r["stage"] == 2):
         r.update(repo=f"fixture/donor{i}", revision=f"{i:040x}")
-        item: Row = {
-            "repo": r["repo"],
-            "revision": r["revision"],
-            "status": "excluded",
-        }
+        headers.append(dict(r, status="eligible" if i <= 100 else "incompatible"))
         if i < 100:
-            item.update(
-                status="measured",
-                fingerprint=[(1, 0, 0, -1)] * 256,
-                quarantine=False,
-                clean={"verbatim": [-1.0] * 5, "twin": [-1.0] * 5},
-                forensics={"gap": 0.0},
+            records.append(
+                {
+                    "repo": r["repo"],
+                    "chat_template": i != 0,
+                    "fingerprint": rng.normal(size=(256, 4)).tolist(),
+                    "clean": {"verbatim": [-1.0] * 5, "twin": [-1.0] * 5, "oren": 1.0},
+                    "canaries": {
+                        name: [[-1.0] * 5, [-float(3 + j % 2)] * 5]
+                        for j, name in enumerate(BENCHMARKS)
+                    },
+                }
             )
-        rows.append(item)
+        elif i == 100:
+            records.append(
+                {"repo": r["repo"], "error": "infrastructure", "reason": "http_429"}
+            )
     manifest = study / "manifest.json"
     manifest.write_text(json.dumps(roster))
     freeze = study / "dev_freeze_manifest.json"
@@ -60,21 +70,23 @@ def synthetic_export(study: Path, directory: Path) -> None:
         "binding": digest(scorer),
         "owner": "in-abc:123-0",
         "call_id": "fc-synthetic",
-        "authorization": "human:12345678-1234-1234-1234-123456789abc",
+        "authorization": "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     }
-    charts = read(study / "results/development.json")["charts"]
-    n = 96
-    for chart in charts.values():
-        chart["recall"] = 1.0
-        for pair in chart["pairs"].values():
-            pair.update(
-                grid=[[10**12 * int(i == j) for i in range(n)] for j in range(n)],
-                assignment=list(range(n)),
-                hits=[[1] * n] * 2,
-                unique=True,
-                min_gap=2.0,
-                correct=n,
-            )
+
+    def views(controls: list[Row], *, continuation: bool) -> Row:
+        assert continuation and controls
+        return {
+            "panel": read(study / "results/charts.json")["panel"],
+            "views": {
+                name: {
+                    key: rng.normal(size=(128 + 96, 128))
+                    for key in ("contrast", "relative", "difference")
+                }
+                for name in ("text", "audio", "image")
+            },
+        }
+
+    rows, charts = score(study, headers, records, views)
     lock = directory.parent / "lock.json"
     emit(lock, claim)
     export(study, directory, claim, rows, charts, lock=lock)
@@ -111,7 +123,16 @@ def check(root: Path) -> None:
         if {p.name for p in directory.iterdir()} != set(EXPORT_FILES):
             raise ValueError("filenames")
         result = subprocess.check_output(
-            [*cmd, "--replay", str(directory)], cwd=study, env=env, text=True
+            [
+                *cmd,
+                "--replay",
+                str(directory),
+                "--commitment",
+                read(directory / "heldout_receipt.json")["claim_commitment_sha256"],
+            ],
+            cwd=study,
+            env=env,
+            text=True,
         )
         if result.strip() != "Held-out replay verified.":
             raise ValueError("replay")

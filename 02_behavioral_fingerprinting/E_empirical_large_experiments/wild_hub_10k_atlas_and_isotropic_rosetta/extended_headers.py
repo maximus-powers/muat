@@ -33,8 +33,31 @@ def extend(rows: list[Row]) -> list[Row]:
             )
         return result
 
+    original = hub.fetch
+
+    def bounded(
+        row: Row, file: str, start: int, end: int, *, json_file: bool = False
+    ) -> tuple[bytes, int, str]:
+        if json_file:
+            return original(row, file, start, min(end, 65535), json_file=True)
+        parts = []
+        identity = None
+        for offset in range(start, end + 1, 65536):
+            data, size, oid = original(row, file, offset, min(end, offset + 65535))
+            if identity is not None and identity != (size, oid):
+                raise ValueError("transport_identity")
+            identity = (size, oid)
+            parts.append(data)
+        if identity is None:
+            raise ValueError("empty range")
+        return b"".join(parts), *identity
+
     # The shared reader checks both Content-Range endpoints before reading bytes.
-    with patch.object(hub, "LIMIT", 4_194_304), ThreadPoolExecutor(8) as pool:
+    with (
+        patch.object(hub, "fetch", bounded),
+        patch.object(hub, "LIMIT", 4_194_304),
+        ThreadPoolExecutor(8) as pool,
+    ):
         result = list(pool.map(inspect, rows))
     group(sorted(result, key=lambda x: (x["stage"], "initial_status" in x)))
     return result
@@ -45,7 +68,19 @@ if __name__ == "__main__":
     rows = json.loads(path.read_bytes())
     if len(rows) != 5000 or any(r["stage"] != 1 for r in rows):
         raise ValueError("open only")
-    extended = extend(rows)
+    import requests
+    from huggingface_hub.utils._headers import build_hf_headers
+
+    get = requests.get
+
+    def authorized(url: str, **kw: Any) -> requests.Response:
+        if not url.startswith("https://huggingface.co/"):
+            raise ValueError("origin")
+        kw["headers"] = {**build_hf_headers(), **kw.get("headers", {})}
+        return get(url, **kw)
+
+    with patch.object(requests, "get", authorized):
+        extended = extend(rows)
     from collections import Counter
 
     print(Counter(r["status"] for r in extended if "initial_status" in r))

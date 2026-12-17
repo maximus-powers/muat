@@ -1,1 +1,7 @@
-{"files":{"results/dev_freeze_manifest.json":"5de0234d73e0ad9b56e06c76c0628a4e56df89e09054b0fb8fdca57464b040e3","stage2_scorer/evaluate_heldout.py":"a26f180b05809da1bb4bd71f68a62a19a2f7b9a7fad0c0abc7ae1197eb241fa0"},"heldout":{"composite_families":32,"items_per_family":12,"single_families":40},"key":"generalist_manifold_denoising_and_fusion:stage2_v1"}
+{
+  "key": "generalist_manifold_denoising_and_fusion:upstream_v1:stage2",
+  "manifest": "d79b2a888709ef6957dff079a73d16201734b5b3a2b889438fcb3a0a776500ea",
+  "max_containers": 1,
+  "retries": 0,
+  "single_use_containers": true
+}

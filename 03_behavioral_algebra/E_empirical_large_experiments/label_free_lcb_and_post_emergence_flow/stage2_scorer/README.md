@@ -1,9 +1,0 @@
-# Reserved evaluation
-
-Keep this stage sealed pending separate explicit approval. Record the digest of scorer_binding.json externally before opening. It commits the development manifest, checksums, this protocol, the evaluator and the synthetic preflight. From the study root use the module stage2_scorer.evaluate_heldout with the recorded --binding-sha256 and explicit --authorize-single-use flag only after approval. Verify the freeze before creating the exclusive claim in the shared unseal_claims directory. Use one authorized process on the mounted volume. Never delete a claim or retry automatically after failure.
-
-Generate the 250 reserved items in fixed domain order and verify unique raw prompts across all splits. Use only the frozen centroids, switches, competence mask, multiplier and temperature. Compute predictions before loading the reserved checkpoint. Store the native observed_7b and predicted forecast_7b as distinct tensors in paired_results.safetensors, together with every control, ordered IDs, answers, per-item components and the summary.
-
-Contrast A takes mean executable correctness of label_free_lcb_super_target minus best_single_specialist. Contrast B takes the smaller of the two mean forward KL losses to unchanged 3B and temperature-scaled 3B, minus mean forward KL to the damped forecast. Observed 7B is always the reference. A positive B requires improvement over both controls in aggregate. Recompute the minimum after averaging in each draw.
-
-Draw 10,000 paired bootstrap replicates with seed 571. Resample within each domain and keep each pair of clinical phrasings together. Both contrasts use the same indices. Report equal-tailed 95% intervals and Bonferroni-adjusted 97.5% intervals for the two primary tests. A contrast passes only when the adjusted lower endpoint exceeds zero. All other comparisons are exploratory. Repeated templates limit interpretation beyond this panel.

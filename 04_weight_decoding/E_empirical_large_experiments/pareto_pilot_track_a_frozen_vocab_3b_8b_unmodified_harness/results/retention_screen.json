@@ -1,0 +1,132 @@
+{
+  "aime24": {
+    "count": 30,
+    "dense_max_sim": 0.23693667352199554,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.34055193367665626,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "aime25": {
+    "count": 30,
+    "dense_max_sim": 0.3075590133666992,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.37687509190373375,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "bigcodebench": {
+    "count": 148,
+    "dense_max_sim": 0.3512585461139679,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.3451861852594442,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "humaneval": {
+    "count": 164,
+    "dense_max_sim": 0.3518940210342407,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.31479994745017736,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "ifeval": {
+    "count": 541,
+    "dense_max_sim": 0.41785869002342224,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.44054719789039654,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "leaderboard_bbh": {
+    "count": 5761,
+    "dense_max_sim": 0.3861062526702881,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.4523614869763589,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "leaderboard_musr": {
+    "count": 756,
+    "dense_max_sim": 0.44489872455596924,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.42816301807829976,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "livecodebench": {
+    "count": 131,
+    "dense_max_sim": 0.43521589040756226,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.3657863790362964,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "math_500": {
+    "count": 500,
+    "dense_max_sim": 0.4052017331123352,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.387756436979454,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "mbpp": {
+    "count": 378,
+    "dense_max_sim": 0.29351532459259033,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.399500487380418,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "mbpp_release": {
+    "count": 378,
+    "dense_max_sim": 0.3037703037261963,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.3829625111465368,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "minerva_math": {
+    "count": 5000,
+    "dense_max_sim": 0.4101121723651886,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.4225286041940012,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  },
+  "mmlu_pro": {
+    "count": 12032,
+    "dense_max_sim": 0.462483674287796,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+    "lexical": 0.44918924649353964,
+    "overlap": 0,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "token_overlap_count": 0,
+    "tokenizers": 3
+  }
+}

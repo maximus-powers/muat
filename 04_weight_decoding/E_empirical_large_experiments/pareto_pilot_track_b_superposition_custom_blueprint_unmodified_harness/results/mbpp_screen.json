@@ -1,0 +1,51 @@
+{
+  "count": 378,
+  "dense_max_sim": 0.2560804486274719,
+  "description_sha256": "81ea763fc9cd9a91f9f9ce0962ff3c9629cdd1ee2db3aa842a169039207e3039",
+  "descriptions": [
+    [],
+    [],
+    []
+  ],
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "lexical": {
+    "ast_overlap_count": 0,
+    "exact_overlap_count": 0,
+    "max_sim": 0.3435743210522276,
+    "ngram_overlap_count": 0,
+    "tau_decontam": 0.5,
+    "verbatim50_overlap_count": 0
+  },
+  "release": [
+    [
+      [
+        6,
+        16,
+        1
+      ]
+    ],
+    [
+      [
+        6,
+        16,
+        1
+      ]
+    ],
+    [
+      [
+        6,
+        16,
+        1
+      ]
+    ]
+  ],
+  "release_sha256": "b54e762755248ca411b523c917fa9f93c07b5ff2966bf60b3917b853926a3dad",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "token_overlap_count": 0,
+  "tokenizers": 3,
+  "unwrapped": [
+    [],
+    [],
+    []
+  ]
+}

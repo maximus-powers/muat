@@ -11,6 +11,7 @@ import modal
 from analyze import check_panel
 from freeze import dependencies
 from score_frozen import emit, read
+from weight_decoding.detached_modal_runner import run_detached
 
 
 def launch(root: Path, job: str, out: Path) -> None:
@@ -42,14 +43,24 @@ def launch(root: Path, job: str, out: Path) -> None:
     for p in dependencies(root):
         if p.parent.name in ("behavioral_algebra", "behavioral_fingerprinting"):
             folder = p.parent.name
-        elif p.name in ("measure.py", "panel.py"):
+        elif p.name in ("measure.py", "panel.py", "probes.py"):
             folder = "ingestion"
+        elif p.name == "compare.py":
+            folder = "study"
         elif p.name in ("scenes.py", "panel.json"):
             folder = "rosetta"
         else:
             continue
         image = image.add_local_file(p, "/opt/study/" + folder + "/" + p.name)
-    for name in ("worker.py", "parity.py", "charts.py", "stream.py", "headers.json"):
+    for name in (
+        "controls.json",
+        "analyze.py",
+        "worker.py",
+        "parity.py",
+        "charts.py",
+        "stream.py",
+        "headers.json",
+    ):
         image = image.add_local_file(root / name, "/opt/study/study/" + name)
 
     @app.function(
@@ -62,6 +73,7 @@ def launch(root: Path, job: str, out: Path) -> None:
         serialized=True,
         include_source=False,
         retries=0,
+        max_containers=1,
         single_use_containers=True,
     )
     def run_open(name: str) -> dict[str, Any]:
@@ -71,14 +83,14 @@ def launch(root: Path, job: str, out: Path) -> None:
         from worker import run
 
         result = run(name)
+        result["fc_id"] = modal.current_function_call_id()
         result["worker_seconds"] = time.monotonic() - start
         return result
 
-    with app.run():
-        start = time.monotonic()
-        result = run_open.remote(job)
-        result["dispatch_seconds"] = time.monotonic() - start
-        emit(out, result)
+    start = time.monotonic()
+    result: dict[str, Any] = run_detached(app, run_open, out.with_suffix(".call"), job)
+    result["dispatch_seconds"] = time.monotonic() - start
+    emit(out, result)
 
 
 if __name__ == "__main__":

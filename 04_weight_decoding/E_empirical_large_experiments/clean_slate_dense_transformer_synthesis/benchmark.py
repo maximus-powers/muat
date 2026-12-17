@@ -211,18 +211,4 @@ def audit(
 
 
 def require_claim() -> dict[str, str]:
-    import json
-    import os
-    from pathlib import Path
-
-    path = Path(
-        "/vol/refinement_state/unseal_claims/clean_slate_dense_transformer_synthesis.lock"
-    )
-    if not os.getenv("CONFIRM_ACTION") or not path.is_file():
-        raise PermissionError("sealed")
-    info: dict[str, str] = json.loads(path.read_text())
-    if info["attempt"] != os.environ["CONFIRM_ACTION"] or info[
-        "container"
-    ] != os.environ.get("MODAL_TASK_ID"):
-        raise PermissionError("wrong worker")
-    return info
+    raise PermissionError("The synthetic confirmation protocol is retired")

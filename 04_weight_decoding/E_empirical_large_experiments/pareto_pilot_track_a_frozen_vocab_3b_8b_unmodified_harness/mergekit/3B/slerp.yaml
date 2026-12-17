@@ -1,0 +1,16 @@
+{
+  "base_model": "/cache/modern_11suite_v1/sources/code-3B",
+  "dtype": "bfloat16",
+  "merge_method": "slerp",
+  "models": [
+    {
+      "model": "/cache/modern_11suite_v1/sources/code-3B"
+    },
+    {
+      "model": "/cache/modern_11suite_v1/sources/reason-3B"
+    }
+  ],
+  "parameters": {
+    "t": 0.5
+  }
+}

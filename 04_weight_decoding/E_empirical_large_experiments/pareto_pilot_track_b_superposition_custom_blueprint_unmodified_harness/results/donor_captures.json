@@ -1,0 +1,56 @@
+{
+  "32B": {
+    "call_id": "fc-01MA1MP0XNFN47FAYFHCC41996",
+    "capture_sha256": "162b98a87c64907bdf5aabecd88928d0c75586099f18847cd1cd356ddc7d7136",
+    "count": 320,
+    "files_sha256": "fe8c6bf1339275d37b67cf8cf475303263c9a9d617fa8d8b976779456a419453",
+    "likelihood_sha256": "3a4330bcd94caed96e9dac2d5f563a2825be10038d1b6a4924b560d1699b4c04",
+    "mink_call_id": "fc-01MA1CRB9Q1WNSYV6KJCR2AJWZ",
+    "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"
+  },
+  "72B": {
+    "call_id": "fc-01MA1MP110W3T33BXWMPE3Y4TJ",
+    "capture_sha256": "5a96156d213e911394a76825a17d73c7dfb04c9c4aa55dce8bb3b78e37455fac",
+    "count": 320,
+    "files_sha256": "9ececd5514d97d9e0dc7ce6e0b2b30c17e75da27869498c6e06a7c9f421a2c3c",
+    "likelihood_sha256": "b267a0036dd791adafdd027cdcc6fe7b2efdba055d06d835da2e4568d9dcdcb0",
+    "mink_call_id": "fc-01MA1CRBJQD1ZHHF0ZR7PY3SD1",
+    "revision": "495f39366efef23836d0cfae4fbe635880d2be31"
+  },
+  "code-1.5B": {
+    "call_id": "fc-01MA1CNDP418REAA8TQ8ETHAT5",
+    "capture_sha256": "05b3fb53a6477699a6551fc37870028832b4f738b20c5f3f44260432ccf04cb5",
+    "count": 320,
+    "files_sha256": "5828de026e4703e2fcf44002f71301301287837a47b71b4e7d176489e6d264d6",
+    "likelihood_sha256": "7ed4b5933d9249159af292622a44a3843bd3b04b6b9310a800222d12d7f58725",
+    "mink_call_id": "fc-01MA1CNDP418REAA8TQ8ETHAT5",
+    "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a"
+  },
+  "math-1.5B": {
+    "call_id": "fc-01MA1CRACD1Z5VFYVD554KRC7Q",
+    "capture_sha256": "824294666f2dcfd615a95c96f19a636d557cd9a346ad0c1cdead6089b3c00238",
+    "count": 320,
+    "files_sha256": "0a0b4e8c32d6ea352e32a3717bc6bbf97b9fc0136638f2d63f937ce3fa34e340",
+    "likelihood_sha256": "51ab8e5046a4d58cbe0f9876dde570e41d3e7efeca8d5bc79d7360f80f376509",
+    "mink_call_id": "fc-01MA1CRACD1Z5VFYVD554KRC7Q",
+    "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35"
+  },
+  "r1-32B": {
+    "call_id": "fc-01MA1MP0SJRP4VBK50F93N92F7",
+    "capture_sha256": "ed6aa43a39044b449c261b8697828e37e35c8758cce6fca6b33ab1675be044b4",
+    "count": 320,
+    "files_sha256": "c35c3126770bc8d338665c6ae051f76612efda9231d2f8adeed098ac5b0b1564",
+    "likelihood_sha256": "b924180e71d461da9e1168eec35dec3350e9f3adf498c67f56ffc0ff9cd20dd9",
+    "mink_call_id": "fc-01MA1CRB10FN31YJRW399DD1RJ",
+    "revision": "711ad2ea6aa40cfca18895e8aca02ab92df1a746"
+  },
+  "reason-1.5B": {
+    "call_id": "fc-01MA1CNEM2FTG0JDSVHCGV7MV8",
+    "capture_sha256": "7d9121354dcbedfd47ffc46cd45754716d9f5350a2ceca7c8dfd8965b617acc3",
+    "count": 320,
+    "files_sha256": "e72bc5bd4c13d5369d5cda4b104e125eb224bb41887fc7033de3ac6478db5e0d",
+    "likelihood_sha256": "bea6a09915c899751ddaa77c2721771de5d7d574bf994eb218507f991c429c8b",
+    "mink_call_id": "fc-01MA1CNEM2FTG0JDSVHCGV7MV8",
+    "revision": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562"
+  }
+}

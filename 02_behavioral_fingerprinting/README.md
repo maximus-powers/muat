@@ -2,15 +2,17 @@
 
 Which questions tell two models apart? A fingerprint records answers on a fixed panel. Its value depends on what those answers predict about other questions and other model families.
 
-The [Python package](behavioral-fingerprinting/README.md) (0.9.0) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
+The [Python package](behavioral-fingerprinting/README.md) (0.9.1) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
 
-## [behavioral-fingerprinting 0.9.0](behavioral-fingerprinting/src/behavioral_fingerprinting/isotropic_rosetta_whitening.py)
+## [behavioral-fingerprinting 0.9.1](behavioral-fingerprinting/src/behavioral_fingerprinting/tikhonov_rosetta.py)
 
 Fit ZCA whitening on bridge rows, remove dominant directions and check whether the best chart assignment is unique. Add [atlas search and sizing](behavioral-fingerprinting/src/behavioral_fingerprinting/wild_10k_atlas_cartographer.py).
 
-The [10,000-entry atlas](E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/results/heldout_report.md) used 5,000 open and 5,000 reserved entries. On the open panel, active probes retrieved 209/384 directed matches in the top five, versus 148/384 for uniform ZCA. The client disconnected after the single-use claim. No held-out outputs were saved, so the retrieval advantage remains unconfirmed.
+Of 5,000 reserved uploads in the [10,000-entry atlas](E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json), 559 yielded fingerprints. The screen caught all 559 planted exposures. Across 13 benchmarks, 6,516/7,267 donor-benchmark pairs passed Min-K% (89.67%). Active Rosetta retrieved 244/576 directed matches in the top five (42.36%). These are separate tests of exposure and retrieval.
 
-See the [41-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the evaluation rules and the status of each run.
+On [96 new interventions](D_reproduced_medium_experiments/tikhonov_shrinkage_rosetta_and_per_benchmark_harvester/heldout/heldout_summary.json), Tikhonov shrinkage retrieved 213/576 matches (36.98%). Isotropic whitening found 174 (30.21%) and active differences found 257 (44.62%). Shrinkage recovered 39 more matches than whitening and 44 fewer than active differences.
+
+See the [42-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the two panels and their limitations.
 
 ## [behavioral-fingerprinting 0.8.0](behavioral-fingerprinting/src/behavioral_fingerprinting/chart_calibration.py)
 

@@ -1,0 +1,18 @@
+{
+  "dtype": "bfloat16",
+  "merge_method": "linear",
+  "models": [
+    {
+      "model": "/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream_v1/qwen/exports/1/single",
+      "parameters": {
+        "weight": 0.5
+      }
+    },
+    {
+      "model": "/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream_v1/qwen/exports/1/fused",
+      "parameters": {
+        "weight": 0.5
+      }
+    }
+  ]
+}

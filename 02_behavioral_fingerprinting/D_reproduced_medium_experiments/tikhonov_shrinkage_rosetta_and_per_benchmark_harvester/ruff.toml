@@ -1,0 +1,6 @@
+src = ["../../.."]
+[lint]
+extend-select = ["I"]
+
+[lint.isort]
+known-first-party = ["analyze","barrier","compare","custody","launch","score_frozen","eligibility","panel","harvest"]

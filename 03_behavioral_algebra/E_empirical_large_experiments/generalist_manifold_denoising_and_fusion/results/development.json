@@ -1,0 +1,319 @@
+{
+  "arms": {
+    "fraction": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/fraction,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [3, 10, 11, 16, 18, 26, 32, 47, 51, 60, 61, 64, 67, 74, 77, 82, 85, 87, 88, 89, 99, 103, 105, 109, 122, 125, 127, 128, 134, 141, 146, 151, 154, 179, 180, 185, 186, 187, 200, 203, 204, 206, 207, 209, 210, 214, 224, 233, 234, 245, 249, 250, 253, 257, 264, 277, 278, 282, 283, 292, 295, 297, 299, 311, 335, 343, 346, 350, 355, 356, 361, 363, 364, 367, 377, 383, 385, 387, 397, 407, 412, 413, 416, 420, 422, 425, 426, 427, 441, 445, 447, 452, 454, 455, 468, 472, 476, 478, 482, 487, 489, 493, 511, 515, 517, 524, 532, 536, 538, 551, 554, 562, 564, 575, 580, 581, 585, 587, 592, 597, 601, 604, 605, 606, 609, 611, 616, 621, 623, 625, 628, 630, 631, 632, 635, 638, 662, 663, 664, 665, 669, 671, 676, 685, 688, 697, 704, 708, 713, 718, 719, 724, 728, 742, 746, 749, 751, 759, 765, 767, 770, 788, 799, 801, 819, 821, 833, 841, 843, 845, 852, 853, 859, 860, 861, 865, 870, 871, 878, 880, 886, 893, 901, 906, 913, 918, 920, 933, 939, 943, 950, 956, 962, 963, 967, 969, 974, 977, 979, 982, 994, 998, 999, 1003, 1007, 1008, 1014, 1022, 1039, 1040, 1042, 1043, 1044, 1045, 1050, 1063, 1070, 1071, 1072, 1079, 1081, 1086, 1097, 1111, 1122, 1125, 1132, 1133, 1138, 1141, 1152, 1153, 1157, 1160, 1165, 1171, 1178, 1193, 1202, 1203, 1205, 1212, 1217, 1224, 1235, 1253, 1256, 1261, 1283, 1289, 1290, 1299, 1300, 1301, 1304, 1312]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/generalist_manifold_denoising_and_fusion/upstream_v1/development/fc-01MA1A8PXV0Y2JR5JWPNZZEC0J/logs/fraction/gsm8k/raw"
+            ],
+            "raw_output_sha256": "0920fcc9139bb664cd752d649cc0f3835cc0db763dc1ab524b4f7ef999e441b9",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__fraction/results_2026-12-17T06-18-35.465845.json": "7dad8f67d5e697cdd3a13bfd87cd16d12a332df0e7fdbb9ae08ad0b3031b6ef0",
+            "__tmp__exports__fraction/samples_gsm8k_2026-12-17T06-18-35.465845.jsonl": "b6e06c4a9fb598483984a85cd35c382b3117c93e499a7d9f1be9f7fd68fdac22"
+          }
+        }
+      },
+      "scores": {
+        "gsm8k": 0.00390625
+      }
+    },
+    "linear": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/linear,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [3, 10, 11, 16, 18, 26, 32, 47, 51, 60, 61, 64, 67, 74, 77, 82, 85, 87, 88, 89, 99, 103, 105, 109, 122, 125, 127, 128, 134, 141, 146, 151, 154, 179, 180, 185, 186, 187, 200, 203, 204, 206, 207, 209, 210, 214, 224, 233, 234, 245, 249, 250, 253, 257, 264, 277, 278, 282, 283, 292, 295, 297, 299, 311, 335, 343, 346, 350, 355, 356, 361, 363, 364, 367, 377, 383, 385, 387, 397, 407, 412, 413, 416, 420, 422, 425, 426, 427, 441, 445, 447, 452, 454, 455, 468, 472, 476, 478, 482, 487, 489, 493, 511, 515, 517, 524, 532, 536, 538, 551, 554, 562, 564, 575, 580, 581, 585, 587, 592, 597, 601, 604, 605, 606, 609, 611, 616, 621, 623, 625, 628, 630, 631, 632, 635, 638, 662, 663, 664, 665, 669, 671, 676, 685, 688, 697, 704, 708, 713, 718, 719, 724, 728, 742, 746, 749, 751, 759, 765, 767, 770, 788, 799, 801, 819, 821, 833, 841, 843, 845, 852, 853, 859, 860, 861, 865, 870, 871, 878, 880, 886, 893, 901, 906, 913, 918, 920, 933, 939, 943, 950, 956, 962, 963, 967, 969, 974, 977, 979, 982, 994, 998, 999, 1003, 1007, 1008, 1014, 1022, 1039, 1040, 1042, 1043, 1044, 1045, 1050, 1063, 1070, 1071, 1072, 1079, 1081, 1086, 1097, 1111, 1122, 1125, 1132, 1133, 1138, 1141, 1152, 1153, 1157, 1160, 1165, 1171, 1178, 1193, 1202, 1203, 1205, 1212, 1217, 1224, 1235, 1253, 1256, 1261, 1283, 1289, 1290, 1299, 1300, 1301, 1304, 1312]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/generalist_manifold_denoising_and_fusion/upstream_v1/development/fc-01MA1A8R9H7PCMNF1NVQXY8SQN/logs/linear/gsm8k/raw"
+            ],
+            "raw_output_sha256": "e04d12dc45d3c4d519836a15543adc6f49c01e8babe3b7a1ed586b47a180cd7d",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__linear/results_2026-12-17T06-18-12.023537.json": "1b840cbcabfdb53580922d1d7d0335acca40278df999c6653683cad83fb984e9",
+            "__tmp__exports__linear/samples_gsm8k_2026-12-17T06-18-12.023537.jsonl": "f52371097e3279b25023d66a401e845194795cab2ef18f0c379e925cff78e864"
+          }
+        }
+      },
+      "scores": {
+        "gsm8k": 0.01953125
+      }
+    },
+    "python": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/python,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [3, 10, 11, 16, 18, 26, 32, 47, 51, 60, 61, 64, 67, 74, 77, 82, 85, 87, 88, 89, 99, 103, 105, 109, 122, 125, 127, 128, 134, 141, 146, 151, 154, 179, 180, 185, 186, 187, 200, 203, 204, 206, 207, 209, 210, 214, 224, 233, 234, 245, 249, 250, 253, 257, 264, 277, 278, 282, 283, 292, 295, 297, 299, 311, 335, 343, 346, 350, 355, 356, 361, 363, 364, 367, 377, 383, 385, 387, 397, 407, 412, 413, 416, 420, 422, 425, 426, 427, 441, 445, 447, 452, 454, 455, 468, 472, 476, 478, 482, 487, 489, 493, 511, 515, 517, 524, 532, 536, 538, 551, 554, 562, 564, 575, 580, 581, 585, 587, 592, 597, 601, 604, 605, 606, 609, 611, 616, 621, 623, 625, 628, 630, 631, 632, 635, 638, 662, 663, 664, 665, 669, 671, 676, 685, 688, 697, 704, 708, 713, 718, 719, 724, 728, 742, 746, 749, 751, 759, 765, 767, 770, 788, 799, 801, 819, 821, 833, 841, 843, 845, 852, 853, 859, 860, 861, 865, 870, 871, 878, 880, 886, 893, 901, 906, 913, 918, 920, 933, 939, 943, 950, 956, 962, 963, 967, 969, 974, 977, 979, 982, 994, 998, 999, 1003, 1007, 1008, 1014, 1022, 1039, 1040, 1042, 1043, 1044, 1045, 1050, 1063, 1070, 1071, 1072, 1079, 1081, 1086, 1097, 1111, 1122, 1125, 1132, 1133, 1138, 1141, 1152, 1153, 1157, 1160, 1165, 1171, 1178, 1193, 1202, 1203, 1205, 1212, 1217, 1224, 1235, 1253, 1256, 1261, 1283, 1289, 1290, 1299, 1300, 1301, 1304, 1312]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/generalist_manifold_denoising_and_fusion/upstream_v1/development/fc-01MA1A8STZ53CMK0J8DK8NDKSH/logs/python/gsm8k/raw"
+            ],
+            "raw_output_sha256": "e1884f05c4682e07f7cb01d19ea0034be267cbeeb0fe5d5fbe0d21a690b6f24b",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__python/results_2026-12-17T06-20-41.250183.json": "a8a55fbd57c39c552f080bcdca0f96cd01e3b168fd1631e37710037a0f08d6db",
+            "__tmp__exports__python/samples_gsm8k_2026-12-17T06-20-41.250183.jsonl": "0fe6ead6306bb92b2eafd37b28c051e3ef87f25ad3ae0164ec7f5017e2e5d881"
+          }
+        }
+      },
+      "scores": {
+        "gsm8k": 0.01953125
+      }
+    },
+    "slerp": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/slerp,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [3, 10, 11, 16, 18, 26, 32, 47, 51, 60, 61, 64, 67, 74, 77, 82, 85, 87, 88, 89, 99, 103, 105, 109, 122, 125, 127, 128, 134, 141, 146, 151, 154, 179, 180, 185, 186, 187, 200, 203, 204, 206, 207, 209, 210, 214, 224, 233, 234, 245, 249, 250, 253, 257, 264, 277, 278, 282, 283, 292, 295, 297, 299, 311, 335, 343, 346, 350, 355, 356, 361, 363, 364, 367, 377, 383, 385, 387, 397, 407, 412, 413, 416, 420, 422, 425, 426, 427, 441, 445, 447, 452, 454, 455, 468, 472, 476, 478, 482, 487, 489, 493, 511, 515, 517, 524, 532, 536, 538, 551, 554, 562, 564, 575, 580, 581, 585, 587, 592, 597, 601, 604, 605, 606, 609, 611, 616, 621, 623, 625, 628, 630, 631, 632, 635, 638, 662, 663, 664, 665, 669, 671, 676, 685, 688, 697, 704, 708, 713, 718, 719, 724, 728, 742, 746, 749, 751, 759, 765, 767, 770, 788, 799, 801, 819, 821, 833, 841, 843, 845, 852, 853, 859, 860, 861, 865, 870, 871, 878, 880, 886, 893, 901, 906, 913, 918, 920, 933, 939, 943, 950, 956, 962, 963, 967, 969, 974, 977, 979, 982, 994, 998, 999, 1003, 1007, 1008, 1014, 1022, 1039, 1040, 1042, 1043, 1044, 1045, 1050, 1063, 1070, 1071, 1072, 1079, 1081, 1086, 1097, 1111, 1122, 1125, 1132, 1133, 1138, 1141, 1152, 1153, 1157, 1160, 1165, 1171, 1178, 1193, 1202, 1203, 1205, 1212, 1217, 1224, 1235, 1253, 1256, 1261, 1283, 1289, 1290, 1299, 1300, 1301, 1304, 1312]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/generalist_manifold_denoising_and_fusion/upstream_v1/development/fc-01MA1A8TQBS70NEGYXSM68BAV6/logs/slerp/gsm8k/raw"
+            ],
+            "raw_output_sha256": "221dfc479ed28c2274ba623efa96c19bc3f37124e86aa9c7956b1fda15d82622",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__slerp/results_2026-12-17T06-21-10.948601.json": "191a92dcda423f74c8922c3ba1c17a40835d954c5291d5e3cce20dd554491fa6",
+            "__tmp__exports__slerp/samples_gsm8k_2026-12-17T06-21-10.948601.jsonl": "f52371097e3279b25023d66a401e845194795cab2ef18f0c379e925cff78e864"
+          }
+        }
+      },
+      "scores": {
+        "gsm8k": 0.01953125
+      }
+    },
+    "stock": {
+      "receipts": {
+        "gsm8k": {
+          "nonempty": 256,
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/stock,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [3, 10, 11, 16, 18, 26, 32, 47, 51, 60, 61, 64, 67, 74, 77, 82, 85, 87, 88, 89, 99, 103, 105, 109, 122, 125, 127, 128, 134, 141, 146, 151, 154, 179, 180, 185, 186, 187, 200, 203, 204, 206, 207, 209, 210, 214, 224, 233, 234, 245, 249, 250, 253, 257, 264, 277, 278, 282, 283, 292, 295, 297, 299, 311, 335, 343, 346, 350, 355, 356, 361, 363, 364, 367, 377, 383, 385, 387, 397, 407, 412, 413, 416, 420, 422, 425, 426, 427, 441, 445, 447, 452, 454, 455, 468, 472, 476, 478, 482, 487, 489, 493, 511, 515, 517, 524, 532, 536, 538, 551, 554, 562, 564, 575, 580, 581, 585, 587, 592, 597, 601, 604, 605, 606, 609, 611, 616, 621, 623, 625, 628, 630, 631, 632, 635, 638, 662, 663, 664, 665, 669, 671, 676, 685, 688, 697, 704, 708, 713, 718, 719, 724, 728, 742, 746, 749, 751, 759, 765, 767, 770, 788, 799, 801, 819, 821, 833, 841, 843, 845, 852, 853, 859, 860, 861, 865, 870, 871, 878, 880, 886, 893, 901, 906, 913, 918, 920, 933, 939, 943, 950, 956, 962, 963, 967, 969, 974, 977, 979, 982, 994, 998, 999, 1003, 1007, 1008, 1014, 1022, 1039, 1040, 1042, 1043, 1044, 1045, 1050, 1063, 1070, 1071, 1072, 1079, 1081, 1086, 1097, 1111, 1122, 1125, 1132, 1133, 1138, 1141, 1152, 1153, 1157, 1160, 1165, 1171, 1178, 1193, 1202, 1203, 1205, 1212, 1217, 1224, 1235, 1253, 1256, 1261, 1283, 1289, 1290, 1299, 1300, 1301, 1304, 1312]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/generalist_manifold_denoising_and_fusion/upstream_v1/development/fc-01MA190ZHX0CCQ1D76Q6PX6KVR/logs/stock/gsm8k/raw"
+            ],
+            "raw_output_sha256": "ca875cc677badd7650b90bacad9cfb81cc055b7ec421b7a4966b094731d371a1",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__stock/results_2026-12-17T06-01-24.693395.json": "31ff534ab6c488bd5b3b98b184377b276aae37615dfdad99a1d26083e4d9a67d",
+            "__tmp__exports__stock/samples_gsm8k_2026-12-17T06-01-24.693395.jsonl": "b58b37066693b5710c929fc44b2c13e266561f130893867bb2c514f8c6fbb83c"
+          },
+          "recovered_from_completed_log": true
+        }
+      },
+      "scores": {
+        "gsm8k": 0.0234375
+      }
+    }
+  },
+  "calls": {
+    "fraction": "fc-01MA1A8PXV0Y2JR5JWPNZZEC0J",
+    "linear": "fc-01MA1A8R9H7PCMNF1NVQXY8SQN",
+    "python": "fc-01MA1A8STZ53CMK0J8DK8NDKSH",
+    "slerp": "fc-01MA1A8TQBS70NEGYXSM68BAV6",
+    "stock": "fc-01MA190ZHX0CCQ1D76Q6PX6KVR"
+  },
+  "checkpoints": {
+    "fraction/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "fraction/generation_config.json": "43d1f83d871a388f486b86713426772920fbe4bd59e2d16013b65ebc91760b4c",
+    "fraction/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "fraction/model.safetensors": "90d0819d8f87e8d90e0fd8ebe7bb8ac12808e02f18a279e4d94002f8a14ad867",
+    "fraction/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "fraction/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "fraction/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "fraction/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "linear.log": "fdad9bbd2ce668783354d66529876b46df214e6f5fb09f779c034e8b44c61329",
+    "linear.yaml": "f6e8cd1cc80ee79e8a80c515e73788c98c64553c37750dfa719f369266d382eb",
+    "linear/README.md": "ab1930e60de3a4dddf45ea3fc9512db1efba7cdf381628948459591eb9bd2962",
+    "linear/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "linear/mergekit_config.yml": "f6e8cd1cc80ee79e8a80c515e73788c98c64553c37750dfa719f369266d382eb",
+    "linear/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "linear/model.safetensors": "10aaee7cc07119343eac3aef95f9793a503379b1947eda7d56479327436532d4",
+    "linear/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "linear/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "linear/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "linear/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "python/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "python/generation_config.json": "43d1f83d871a388f486b86713426772920fbe4bd59e2d16013b65ebc91760b4c",
+    "python/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "python/model.safetensors": "3bde525e3b88efae3fee6f76ef991b6e917e0896fab1e3dd83eaad45230016ce",
+    "python/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "python/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "python/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "python/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "slerp.log": "4ffa24bff0fc288539537d2044f31fcd3a426a7fb79252e7c6674d0091c5dfde",
+    "slerp.yaml": "6c49d9f0a468442d1bab25afced4b0da7c0b9927469d1093fec49f5285ecf30e",
+    "slerp/README.md": "c460f094afd55b9311516b41cf798dc6826626b21023781832154ae8b8c8a543",
+    "slerp/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "slerp/mergekit_config.yml": "6c49d9f0a468442d1bab25afced4b0da7c0b9927469d1093fec49f5285ecf30e",
+    "slerp/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "slerp/model.safetensors": "10aaee7cc07119343eac3aef95f9793a503379b1947eda7d56479327436532d4",
+    "slerp/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "slerp/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "slerp/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "slerp/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "stock/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "stock/generation_config.json": "43d1f83d871a388f486b86713426772920fbe4bd59e2d16013b65ebc91760b4c",
+    "stock/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "stock/model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+    "stock/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "stock/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "stock/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "stock/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+  },
+  "export": {
+    "linear": {
+      "config": {
+        "dtype": "bfloat16",
+        "merge_method": "linear",
+        "models": [
+          {
+            "model": "/tmp/exports/python",
+            "parameters": {
+              "weight": 0.5
+            }
+          },
+          {
+            "model": "/tmp/exports/fraction",
+            "parameters": {
+              "weight": 0.5
+            }
+          }
+        ]
+      },
+      "log_sha256": "fdad9bbd2ce668783354d66529876b46df214e6f5fb09f779c034e8b44c61329",
+      "reconstructed_argv": [
+        "mergekit-yaml",
+        "/tmp/exports/linear.yaml",
+        "/tmp/exports/linear"
+      ],
+      "version": "0.1.4"
+    },
+    "slerp": {
+      "config": {
+        "base_model": "/tmp/exports/python",
+        "dtype": "bfloat16",
+        "merge_method": "slerp",
+        "models": [
+          {
+            "model": "/tmp/exports/python"
+          },
+          {
+            "model": "/tmp/exports/fraction"
+          }
+        ],
+        "parameters": {
+          "t": 0.5
+        }
+      },
+      "log_sha256": "4ffa24bff0fc288539537d2044f31fcd3a426a7fb79252e7c6674d0091c5dfde",
+      "reconstructed_argv": [
+        "mergekit-yaml",
+        "/tmp/exports/slerp.yaml",
+        "/tmp/exports/slerp"
+      ],
+      "version": "0.1.4"
+    },
+    "source_call": "fc-01MA18F7A1BM66902T3NM014Z0"
+  },
+  "fc_id": "fc-01MA190ZHX0CCQ1D76Q6PX6KVR",
+  "seconds": 757.3836939999999,
+  "study": "generalist_manifold_denoising_and_fusion"
+}

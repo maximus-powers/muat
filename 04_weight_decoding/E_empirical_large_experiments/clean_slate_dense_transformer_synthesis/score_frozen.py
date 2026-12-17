@@ -1,356 +1,299 @@
-"""Dependency-free whole-family inference and byte-for-byte receipt replay."""
+"""Verify an immutable open record or authenticate a separately exported result."""
 
+from __future__ import annotations
+
+import argparse
 import hashlib
-import itertools
 import json
 import math
-import random
-import re
-import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent
-RESULTS = ROOT / "results"
-MANIFEST = RESULTS / "dev_freeze_manifest.json"
-SCORER = ROOT / "stage2_scorer"
-BINDING = SCORER / "scorer_binding.json"
-N = 10000
+MANIFEST = ROOT / "results/dev_freeze_manifest.json"
+BINDING = ROOT / "stage2_scorer/scorer_binding.json"
+KEY = ROOT.name + ":upstream_v1:stage2"
 Row = dict[str, Any]
 
 
-def digest(p: Path) -> str:
-    with p.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+def require(ok: bool, reason: str) -> None:
+    if not ok:
+        raise ValueError(reason)
 
 
-def encode(d: Any) -> str:
-    return json.dumps(d, sort_keys=True, indent=2, allow_nan=False) + "\n"
+def sha(path: Path) -> str:
+    require(path.is_file() and not path.is_symlink(), "Missing or indirect artifact")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def checks(files: list[Path]) -> str:
-    return "".join(f"{digest(p)}  {p.relative_to(ROOT)}\n" for p in sorted(files))
+def read(path: Path) -> Row:
+    obj = json.loads(path.read_bytes())
+    require(isinstance(obj, dict), "Expected object")
+    return dict(obj)
 
 
-def sources() -> list[Path]:
-    return [
-        *ROOT.glob("*.py"),
-        ROOT / "README.md",
-        *[
-            p
-            for p in RESULTS.glob("*")
-            if p != MANIFEST and not p.name.startswith("heldout_")
-        ],
-    ]
+def canonical(row: Row) -> bytes:
+    return (
+        json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    ).encode()
 
 
-def binding() -> Row:
+def commit(row: Row) -> str:
+    return hashlib.sha256(canonical(row)).hexdigest()
+
+
+def packages(repo: Path) -> dict[str, Path]:
+    decoding = repo / "04_weight_decoding/weight-decoding/src"
     return {
-        "manifest": digest(MANIFEST),
-        "scorer": digest(SCORER / "evaluate_heldout.py"),
-        "replay": digest(ROOT / "score_frozen.py"),
-        "retries": 0,
-        "claim": "clean_slate_dense_transformer_synthesis:stage2_v1",
+        "weight_decoding": decoding / "weight_decoding",
+        "weight_editing": decoding / "weight_editing",
+        "behavioral_algebra": repo
+        / "03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra",
+        "behavioral_fingerprinting": repo
+        / "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting",
     }
+
+
+def runtime_hashes(shared: Path, sources: dict[str, Path]) -> dict[str, str]:
+    return {
+        name + "/" + str(path.relative_to(directory)): sha(path)
+        for name, directory in {"upstream": shared, **sources}.items()
+        for path in sorted(directory.rglob("*.py"))
+    }
+
+
+def verify_runtime(expected: dict[str, str]) -> None:
+    repo = ROOT.parents[2]
+    sources = packages(repo)
+    shared = (
+        repo
+        / "03_behavioral_algebra/E_empirical_large_experiments/generalist_manifold_denoising_and_fusion/upstream"
+    )
+    if repo == Path("/study"):
+        sources = {name: Path("/packages") / name for name in sources}
+        shared = Path("/common")
+    require(runtime_hashes(shared, sources) == expected, "Runtime drift")
+
+
+def check_stock(model: str, row: Row) -> None:
+    scores = row["scores"]
+    for value in scores.values():
+        require(type(value) in (int, float) and 0 <= value <= 1, "Invalid stock score")
+    if model == "HuggingFaceTB/SmolLM2-135M":
+        require(set(scores) == {"gsm8k"} and scores["gsm8k"] >= 1 / 256, "Stock sanity")
+        # lm-eval saves decoded text, without token IDs or finish reasons.
+        count = row["receipts"]["gsm8k"].get("nonempty")
+        require(
+            type(count) is int
+            and 128 <= count <= 256
+            and count >= scores["gsm8k"] * 256,
+            "Stock response collapse",
+        )
+        return
+    require(set(scores) == {"arc_easy", "arc_challenge"}, "Stock tasks")
+    if model == "HuggingFaceTB/SmolLM2-1.7B-Instruct":
+        require(
+            scores["arc_challenge"] >= 0.30 and scores["arc_easy"] >= 0.50,
+            "Stock sanity",
+        )
+    elif model == "HuggingFaceTB/SmolLM2-135M-Instruct":
+        require(math.fsum(scores.values()) / 2 >= 0.373, "Stock sanity")
+    else:
+        raise ValueError("Unknown stock model")
+
+
+def validate(arms: Row, phase: str) -> None:
+    spec = read(ROOT / "splits.json")
+    tasks = spec["splits"][phase]["ids"]
+    require("stock" in arms and len(arms) > 1, "Missing comparison")
+    check_stock(spec["model"], arms["stock"])
+    destinations: set[str] = set()
+    for arm, row in arms.items():
+        require(
+            set(row["scores"]) == set(tasks) - {"dialogue"} == set(row["receipts"]),
+            "Task coverage",
+        )
+        for task, value in row["scores"].items():
+            require(type(value) in (float, int) and 0 <= value <= 1, "Invalid score")
+            receipt = row["receipts"][task]["process"]
+            args = receipt["cli_argv"]
+            dest = args[args.index("--output_path") + 1]
+            require(
+                dest not in destinations and Path(dest).parent.name == task,
+                "Overlapping output",
+            )
+            destinations.add(dest)
+            require(
+                args[args.index("--model_args") + 1].split(",")[0]
+                == "pretrained=/tmp/exports/" + arm,
+                "Checkpoint substitution",
+            )
+            require(
+                receipt["upstream_package"] == "lm_eval"
+                and receipt["upstream_version"] == "0.4.13",
+                "Harness",
+            )
+            require(
+                args[args.index("--tasks") + 1] == task
+                and json.loads(args[args.index("--samples") + 1])
+                == {task: tasks[task]},
+                "Sample selection",
+            )
+            require(
+                "max_gen_toks=1536" in args
+                and ("--apply_chat_template" in args) == ("Instruct" in spec["model"]),
+                "Generation policy",
+            )
+            require(
+                args[args.index("--num_fewshot") + 1]
+                == ("0" if "dialogue" in tasks else "5"),
+                "Shots",
+            )
+            require(
+                bool(row["receipts"][task]["raw"])
+                and len(receipt["raw_output_sha256"]) == 64,
+                "Missing evidence",
+            )
+        if "dialogue" in tasks:
+            for bank in ("cal", "panel"):
+                metrics = row[bank]["metrics"]
+                require(
+                    metrics["count"] >= 64
+                    and all(
+                        0 <= metrics[k] <= 1 for k in ("eos_rate", "repetition_rate")
+                    ),
+                    "Retention",
+                )
+                require(
+                    math.isfinite(row[bank]["ppl"]) and row[bank]["ppl"] > 0,
+                    "Perplexity",
+                )
+            if arm != "stock":
+                require(type(row["veto"]) is bool, "Missing veto")
+                for bank in ("cal", "panel"):
+                    eos = row[bank]["metrics"]["eos_rate"]
+                    base = arms["stock"][bank]["metrics"]["eos_rate"]
+                    require(
+                        row["veto"] or (base >= 0.50 and eos >= max(0.50, base - 0.01)),
+                        "Invalid EOS admission",
+                    )
 
 
 def verify() -> Row:
-    m: Row = json.loads(MANIFEST.read_text())
-    if (
-        m["sources"] != {str(p.relative_to(ROOT)): digest(p) for p in sources()}
-        or m["stage"] != "development"
-    ):
-        raise ValueError("source mismatch")
-    if BINDING.read_text() != encode(binding()):
-        raise ValueError("binding mismatch")
-    local = [BINDING, *SCORER.glob("*.py")]
-    sums = SCORER / "SHA256SUMS_STAGE2"
-    if sums.read_text() != checks(local) or (ROOT / "SHA256SUMS").read_text() != checks(
-        sources() + [MANIFEST, sums, *local]
-    ):
-        raise ValueError("checksum mismatch")
+    binding = read(BINDING)
+    require(
+        binding
+        == {
+            "key": KEY,
+            "manifest": sha(MANIFEST),
+            "retries": 0,
+            "max_containers": 1,
+            "single_use_containers": True,
+        },
+        "Binding",
+    )
+    m = read(MANIFEST)
+    verify_runtime(m["runtime"])
+    require(
+        m["key"] == KEY and m["preflight"] == {"claims": 0, "locks": 0, "outputs": 0},
+        "Custody",
+    )
+    require(
+        {
+            "score_frozen.py",
+            "stage2_cli.py",
+            "export_model.py",
+            "inputs.json",
+            "splits.json",
+            "results/development.json",
+            "results/compute.json",
+            "stage1.py",
+        }
+        <= m["files"].keys(),
+        "Incomplete manifest",
+    )
+    for name, value in m["files"].items():
+        require((ROOT / name).resolve().is_relative_to(ROOT), "Outside study")
+        require(sha(ROOT / name) == value, "Changed " + name)
+    dev = read(ROOT / "results/development.json")
+    require(
+        dev["study"] == ROOT.name
+        and dev["fc_id"].startswith("fc-")
+        and dev["checkpoints"] == m["checkpoints"]
+        and bool(dev["checkpoints"]),
+        "Checkpoint identity",
+    )
+    spec = read(ROOT / "splits.json")
+    require(
+        spec["revision"] == m["revision"]
+        and len(bytes.fromhex(spec["revision"])) == 20
+        and spec["model"] == m["model"]
+        and m["model_call"] == dev["export"].get("source_call", dev["fc_id"])
+        and m["screen"] == spec["screen"],
+        "Model or split identity",
+    )
+    audit = spec["screen"]
+    require(
+        spec["claims"] == spec["token_8gram_overlap"] == 0
+        and all(v == 0 for k, v in audit.items() if k.endswith("count"))
+        and audit["max_sim"] < audit["tau_decontam"],
+        "Split screening",
+    )
+    require(
+        set(dev["arms"])
+        == {p.split("/", 1)[0] for p in m["checkpoints"] if p.endswith("/config.json")},
+        "Missing checkpoint arm",
+    )
+    if spec["model"].endswith("135M-Instruct"):
+        require(
+            dev["export"]["trajectories"] >= 256,
+            "Stock sanity",
+        )
+    validate(dev["arms"], "open")
     return m
 
 
-def avg(a: list[float]) -> float:
-    return math.fsum(a) / len(a)
-
-
-def families(a: list[float]) -> list[float]:
-    if len(a) != 576 or not all(map(math.isfinite, a)):
-        raise ValueError("invalid paired vector")
-    return [avg(a[i : i + 8]) for i in range(0, len(a), 8)]
-
-
-def sub(a: list[float], b: list[float]) -> list[float]:
-    return [x - y for x, y in zip(a, b, strict=True)]
-
-
-def assignment(cost: list[list[float]]) -> Row:
-    perms = list(itertools.permutations(range(5)))
-    losses = [math.fsum(cost[i][j] for i, j in enumerate(p)) for p in perms]
-    if losses.count(min(losses)) != 1:
-        return {"accuracy": None, "p": 1.0}
-    hits = [sum(i == j for i, j in enumerate(p)) for p in perms]
-    best = hits[losses.index(min(losses))]
-    return {"accuracy": best / 5, "p": sum(h >= best for h in hits) / 120}
-
-
-def law(row: Row) -> list[float]:
-    return [1.0, math.log(row["phi"]), math.log(row["theta"]), math.log(row["budget"])]
-
-
-def summarize(
-    rows: list[Row], coefficients: list[float], adjusted: Row | None = None
-) -> Row:
-    grid = {(r["index"], r["budget"], r["method"]): r for r in rows}
-    expected = set(itertools.product(range(3), (8, 24, 48), ("active", "random")))
-    if len(rows) != 18 or set(grid) != expected or any(r["scale"] != 135 for r in rows):
-        raise ValueError("grid mismatch")
-    active = [grid[i, b, "active"] for i, b in itertools.product(range(3), (8, 24, 48))]
-    primary = active[-1] | (adjusted or {})
-    forecast = [
-        math.exp(math.fsum(x * y for x, y in zip(law(r), coefficients, strict=True)))
-        for r in active
-    ]
-    observed = [avg(r["paired"]) for r in active]
-    sst = math.fsum((x - avg(observed)) ** 2 for x in observed)
-    r2 = 1 - math.fsum(d * d for d in sub(observed, forecast)) / sst if sst else 0.0
-    pairs = [
-        sub(r["paired"], grid[r["index"], r["budget"], "random"]["paired"])
-        for r in active
-    ]
-    delta = [math.fsum(col) / len(active) for col in zip(*pairs, strict=True)]
-    generated = primary["super"]
-    contrasts = (
-        [sub(primary["paired"], primary[k]) for k in ("mean", "shuffle")]
-        + [delta]
-        + [sub(primary[k], generated) for k in ("linear", "editor")]
+def replay(path: Path, expected: str) -> None:
+    row = read(path)
+    require(
+        path.read_bytes() == canonical(row) and commit(row) == expected,
+        "Claim commitment",
     )
-    specialists = primary["teachers"]
-    if len(specialists) not in (15, 20):
-        raise ValueError("incomplete zoo")
-    columns = list(map(families, contrasts + [sub(z, generated) for z in specialists]))
-    rng = random.Random(87251)
-    samples: list[list[float]] = [[] for _ in range(6)]
-    for _ in range(N):
-        draw = rng.choices(range(72), k=72)
-        means = [math.fsum(map(c.__getitem__, draw)) / 72 for c in columns]
-        for s, v in zip(samples, [*means[:5], max(means[5:])], strict=True):
-            s.append(v)
-    ci: Row = {}
-    for name, dist, point in zip(
-        ("mean", "shuffle", "active", "linear", "editor", "max_teacher"),
-        samples,
-        [*map(avg, contrasts), max(map(avg, columns[5:]))],
-        strict=True,
-    ):
-        dist.sort()
-        ci[name] = {
-            "difference": round(point, 12),
-            "lower": round(dist[249], 12),
-            "upper": round(dist[9749], 12),
-            "adjusted_upper": round(dist[9874], 12),
-        }
-    ratio = max(*primary["ratios"], primary["super_ratio"])
+    claim = row["claim"]
+    from uuid import UUID
 
-    def wins(k: str) -> bool:
-        return bool(ci[k]["adjusted_upper"] < 0)
-
-    gates = [
-        ratio <= 1.01 and wins("mean") and wins("shuffle"),
-        r2 > 0.50 and wins("active"),
-        wins("linear") and wins("editor"),
-        wins("max_teacher"),
-    ]
-    return {
-        "gates": gates,
-        "penalty": primary.get("penalty", 10.0),
-        "accuracy_by_domain": {
-            group: round(avg(generated[lo:hi]), 12)
-            for group, lo, hi in [
-                (name, i * 64, (i + 1) * 64)
-                for i, name in enumerate(
-                    ("Python", "SQL", "Math", "Clinical", "Logic", "Regex")
-                )
-            ]
-            + [("two_hop", 384, 576)]
-        },
-        "contrasts": ci,
-        "assignment": assignment(primary["cost"]),
-        "ppl_ratio": round(ratio, 12),
-        "super_ratio": round(primary["super_ratio"], 12),
-        "r_squared": round(r2, 12),
-        "accuracy": {
-            k: round(avg(primary[k]), 12) for k in ("super", "linear", "editor")
-        }
-        | {"strongest": round(max(map(avg, specialists)), 12)},
-        "curve": primary["curve"],
-        "forecast": [round(z, 12) for z in forecast],
-        "observed": [round(z, 12) for z in observed],
-        "kl": round(avg(primary["paired"]), 12),
-        "draws": N,
-        "families": 72,
-        "items": 576,
-    }
-
-
-def diagnostics(control: Row, confirmed: bool) -> Row:
-    ladder = control["ladder"]
-    transfer = control["foreign"]
-    roll = control["rollouts"]
-    expected = {"full", "pure", "prior"} | {
-        s + str(d) for s in ("ABCD" if confirmed else "ABC") for d in range(5)
-    }
-    if set(roll) != expected or len(set(control["hashes"])) != 40:
-        raise ValueError("incomplete diagnostic panel")
-    contrasts = {}
-    for arm, base in (
-        ("full", "prior_true"),
-        ("full", "shuffled_true"),
-        ("pure", "pure_mean"),
-        ("pure", "pure_shuffle"),
-        ("foreign_pure", "mean_pure"),
-        ("foreign_polished", "mean_polished"),
-        ("foreign_polished", "mean_true_polish"),
-    ):
-        source = ladder if arm in ladder else transfer
-        f = families(sub(source[arm], source[base]))
-        rng = random.Random(87251)
-        draws = sorted(math.fsum(rng.choices(f, k=72)) / 72 for _ in range(N))
-        contrasts[arm + "_minus_" + base] = [
-            round(avg(f), 12),
-            round(draws[249], 12),
-            round(draws[9749], 12),
-        ]
-    scores: Row = {}
-    for name, r in sorted(roll.items()):
-        if (
-            len(r["exact"]) != 24
-            or not set(r["exact"]) <= {0, 1}
-            or len(r["generated_tokens"]) != 32
-            or any(len(t) != 24 for t in r["generated_tokens"])
-            or len(r["prose_nll"]) != 8
-            or len(r["distinct_trigrams"]) != 8
-        ):
-            raise ValueError("bad rollout")
-        scores[name] = {
-            "solved": sum(r["exact"]),
-            "prose_nll": round(avg(r["prose_nll"]), 10),
-            "distinct_trigrams": round(avg(r["distinct_trigrams"]), 10),
-            "by_domain": {
-                d: sum(r["exact"][i * 8 : i * 8 + 8])
-                for i, d in enumerate(("Python", "Math", "SQL"))
-            },
-        }
-    return {
-        "kl": {name: round(avg(v), 12) for name, v in (ladder | transfer).items()},
-        "paired_kl": contrasts,
-        "rollouts": scores,
-    }
-
-
-def diagnostic_report(s: Row) -> str:
-    d = s["controls"]
-    lines = [
-        "",
-        "## Neural trunk and foreign teacher controls",
-        "",
-        "Forward KL uses identical binary continuations. The exploratory intervals resample whole families.",
-        "",
-        "| Arm | Mean KL |",
-        "| --- | --- |",
-    ]
-    lines.extend(f"| {k} | {v:.8f} |" for k, v in sorted(d["kl"].items()))
-    lines += [
-        "",
-        "| Paired difference | Mean | 95% lower | 95% upper |",
-        "| --- | --- | --- | --- |",
-    ]
-    lines.extend(
-        f"| {k} | {v[0]:.8f} | {v[1]:.8f} | {v[2]:.8f} |"
-        for k, v in sorted(d["paired_kl"].items())
+    uid = UUID(claim["approval"].removeprefix("human:"))
+    require(uid.version == 4 and claim["approval"] == "human:" + str(uid), "Approval")
+    require(
+        claim["binding"] == sha(BINDING)
+        and claim["key"] == KEY
+        and claim["call"].startswith("fc-")
+        and claim["input"].startswith("in-"),
+        "Claim identity",
     )
-    lines += [
-        "",
-        "## Greedy continuation",
-        "",
-        "Every model produces 24 tokens per prefix. Distinct trigrams measure repetition only. NLL uses the real continuation text.",
-        "",
-        "| Model | Solved of 24 | Prose NLL | Distinct trigrams |",
-        "| --- | --- | --- | --- |",
-    ]
-    lines.extend(
-        f"| {k} | {v['solved']} | {v['prose_nll']:.5f} | {v['distinct_trigrams']:.4f} |"
-        for k, v in sorted(d["rollouts"].items())
+    require(
+        set(row["arms"]) == set(read(ROOT / "results/development.json")["arms"]),
+        "Arm roster",
     )
-    return "\n".join(lines) + "\n"
-
-
-def report(s: Row, stage: str) -> str:
-    return f"""# {stage} evaluation
-
-The 72 family clusters contain 576 binary tasks. Each draw keeps all eight observations together. Negative differences favor the generator. Upper bounds use one-sided Bonferroni control across four conjunctive gates.
-
-| Gate | Pass | Estimate | Adjusted upper bounds |
-| --- | --- | --- | --- |
-| Assignment | {s["gates"][0]} | KL {s["kl"]:.6f}, max PPL ratio {s["ppl_ratio"]:.6f} | mean {s["contrasts"]["mean"]["adjusted_upper"]:.6f}, shuffle {s["contrasts"]["shuffle"]["adjusted_upper"]:.6f} |
-| Scaling | {s["gates"][1]} | R squared {s["r_squared"]:.6f} | active minus random {s["contrasts"]["active"]["adjusted_upper"]:.6f} |
-| Comparators | {s["gates"][2]} | accuracy {s["accuracy"]["super"]:.6f} | linear {s["contrasts"]["linear"]["adjusted_upper"]:.6f}, editor {s["contrasts"]["editor"]["adjusted_upper"]:.6f} |
-| Zoo | {s["gates"][3]} | strongest {s["accuracy"]["strongest"]:.6f} | max minus generated {s["contrasts"]["max_teacher"]["adjusted_upper"]:.6f} |
-
-Exact assignment accuracy is {s["assignment"]["accuracy"]} with permutation p = {s["assignment"]["p"]}. The validation scaling fit uses the same development observations as its diagnostic. Only a separately authorized confirmation can assess out-of-sample forecasting.
-""" + diagnostic_report(s)
-
-
-def outputs(vectors: Row, manifest: Row) -> dict[str, str]:
-    rows = vectors["grid"]
-    if (
-        vectors["binding"] != digest(BINDING)
-        or not re.fullmatch(
-            r"^human:[A-Za-z0-9][A-Za-z0-9._:/-]{2,127}$",
-            vectors["human_authorization"],
-        )
-        or len(next(r for r in rows if "teachers" in r)["teachers"]) != 20
-    ):
-        raise ValueError("receipt mismatch")
-    if vectors["adjusted"]["penalty"] != manifest["penalty"]:
-        raise ValueError("penalty drift")
-    summary = summarize(rows, manifest["coefficients"], vectors["adjusted"])
-    summary["controls"] = diagnostics(vectors["controls"], True)
-    out = {
-        "heldout_paired_vectors.json": encode(vectors),
-        "heldout_summary.json": encode(summary),
-        "heldout_report.md": report(summary, "Held-out"),
-    }
-    out["heldout_receipt.json"] = encode(
-        {
-            "binding": digest(BINDING),
-            "human_authorization": vectors["human_authorization"],
-            "sha256": {
-                k: hashlib.sha256(v.encode()).hexdigest() for k, v in out.items()
-            },
-        }
-    )
-    return out
+    validate(row["arms"], "reserved")
 
 
 def main() -> None:
-    m = verify()
-    found = {p.name for p in RESULTS.glob("heldout_*")}
-    if sys.argv[1:] == ["replay", "--verify"]:
-        out = outputs(
-            json.loads((RESULTS / "heldout_paired_vectors.json").read_text()), m
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--claim-commitment")
+    args = parser.parse_args()
+    verify()
+    files = list((ROOT / "results").glob("heldout*"))
+    if files or args.claim_commitment:
+        path = ROOT / "results/heldout_receipt.json"
+        require(
+            files == [path] and bool(args.claim_commitment),
+            "Expected one authenticated export",
         )
-        if found != set(out) or any(
-            (RESULTS / k).read_bytes() != v.encode() for k, v in out.items()
-        ):
-            raise ValueError("replay mismatch")
+        replay(path, args.claim_commitment)
         print("Held-out replay verified.")
-    elif len(sys.argv) == 1 and not found:
-        print("Development freeze verified. Stage 2 remains sealed.")
     else:
-        raise ValueError("invalid state or arguments")
+        print("Development freeze verified. Stage 2 remains sealed.")
 
 
 if __name__ == "__main__":

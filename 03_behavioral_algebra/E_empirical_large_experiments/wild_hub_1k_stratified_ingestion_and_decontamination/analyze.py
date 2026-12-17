@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from pathlib import Path
 from statistics import mean, stdev
 from typing import Any
 
+from eligibility import verify_template
 from statistics_panel import ARMS, report
 
 ROOT = Path(__file__).parent
@@ -26,8 +28,17 @@ def cohort_counts(
         raise ValueError("incomplete or cross-cohort inference")
     if not sealed:
         return {}
+
     measured = {1: 0, 2: 0}
-    failures = 0
+
+    transport = re.compile(
+        r"timeout|connection|ssl|chunked|short_read|inconsistent_range|bad_digest|"
+        r"metadata_error_|transport|protocolerror|oserror|unavailable|http_(?!(?:401|403|404|410|451)\b)",
+        re.IGNORECASE,
+    )
+    failures = sum(
+        h["stage"] == 2 and transport.search(h["status"]) is not None for h in headers
+    )
     for row in rows:
         stage = eligible[row["repo"]]
         gate = row.get("gate")
@@ -49,10 +60,13 @@ def cohort_counts(
                 or any(type(x) is not int or x not in (0, 1) for x in correct)
             ):
                 raise ValueError("invalid measured donor")
+            verify_template(row)
             measured[stage] += 1
         elif stage == 2 and ("error" in row or gate not in ("nonfinite", "collapsed")):
             # Unknown failures count against health, never as scientific exclusions.
-            failures += row.get("error") != "excluded"
+            failures += row.get("error") != "excluded" or bool(
+                transport.search(str(row.get("reason", "")))
+            )
     reserved = sum(stage == 2 for stage in eligible.values())
     if measured[2] < MIN_RESERVED_MEASURED:
         raise ValueError(f"insufficient reserved cohort: {measured[2]} measured")
@@ -73,7 +87,7 @@ def irt(reference: list[Row], row: Row) -> float:
     ]
     difficulties = [math.log((1 - p) / p) for p in rates]
     idx = [i for i in range(64) if i % 16 < 4]
-    observed = sum(row["correct"][i] for i in idx)
+    observed: int = sum(row["correct"][i] for i in idx)
     lo, hi = -8.0, 8.0
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -92,7 +106,7 @@ def irt(reference: list[Row], row: Row) -> float:
 
 
 def atlas(reference: list[Row], row: Row) -> float:
-    distances = [
+    distances: list[float] = [
         sum(
             (x - y) ** 2
             for a, b in zip(row["fingerprint"], r["fingerprint"])
@@ -102,9 +116,9 @@ def atlas(reference: list[Row], row: Row) -> float:
         for r in reference
     ]
     weights = [1 / (0.1 + d) for d in distances]
-    return sum(w * mean(r["correct"][:64]) for w, r in zip(weights, reference)) / sum(
-        weights
-    )
+    return sum(
+        w * float(mean(r["correct"][:64])) for w, r in zip(weights, reference)
+    ) / sum(weights)
 
 
 def diagnose(reference: list[Row], rows: list[Row]) -> list[Row]:
@@ -148,7 +162,11 @@ def diagnose(reference: list[Row], rows: list[Row]) -> list[Row]:
 def select(rows: list[Row], arm: str, incumbent: list[Row] | None) -> list[Row]:
     if not rows:
         raise ValueError("empty pool")
-    default = max(rows, key=lambda r: sum(r["correct"][64:192]))
+    blocked = set(
+        json.loads((ROOT / "results/screening.json").read_bytes())["excluded"]
+    )
+    allowed = [i for i in range(64, 192) if i + 256 not in blocked]
+    default = max(rows, key=lambda r: sum(r["correct"][i] for i in allowed))
     if arm == "best_single_clean":
         return [default] * 4
     winners = list(incumbent or [default] * 4)
@@ -156,7 +174,7 @@ def select(rows: list[Row], arm: str, incumbent: list[Row] | None) -> list[Row]:
         margin = 0.0
         for other in rows:
             delta = [
-                other["correct"][i] - base["correct"][i] for i in range(64 + j, 192, 4)
+                other["correct"][i] - base["correct"][i] for i in allowed if i % 4 == j
             ]
             lower = mean(delta) - 1.96 * stdev(delta) / math.sqrt(len(delta))
             if lower > margin:
@@ -175,6 +193,10 @@ def analyze(headers: list[Row], data: Row, sealed: bool = False) -> Row:
         [r for r in data["rows"] if r.get("gate") == "pass"],
         key=lambda r: positions[r["repo"]],
     )
+
+    if not sealed:
+        for donor in donors:
+            verify_template(donor)
     reference = [r for r in donors if positions[r["repo"]] <= 100]
     diagnostics = diagnose(reference, donors)
     curve: dict[str, dict[str, list[int]]] = {}
@@ -188,7 +210,8 @@ def analyze(headers: list[Row], data: Row, sealed: bool = False) -> Row:
             pool = [
                 r
                 for r, d in zip(donors, diagnostics)
-                if positions[r["repo"]] <= n
+                if r["chat_template"]
+                and positions[r["repo"]] <= n
                 and (arm == "unquarantined" or not d["evidence"][flag])
             ]
             last[arm] = select(pool, arm, last.get(arm))

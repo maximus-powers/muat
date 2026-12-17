@@ -1,0 +1,146 @@
+{
+  "estimated_l4_usd": 1.8721763154708895,
+  "jobs": [
+    {
+      "call": "fc-01MA18E5AE16S5V8QJ1JB7ZYER",
+      "exit": 0,
+      "worker_seconds": 45.299153782
+    },
+    {
+      "call": "fc-01MA18GH1YXRB5HG7YSESQTPJJ",
+      "exit": 0,
+      "worker_seconds": 640.020134191
+    },
+    {
+      "call": "fc-01MA18GHFKZFZMQ2A2J6AH6X0X",
+      "exit": 0,
+      "worker_seconds": 557.589130383
+    },
+    {
+      "call": "fc-01MA18GJ3X80QXVTNCA1Y6J1HR",
+      "exit": 0,
+      "worker_seconds": 45.16271939
+    },
+    {
+      "call": "fc-01MA18N8HVQACH0YBX963RZ3KJ",
+      "exit": 0,
+      "worker_seconds": 200.684241122
+    },
+    {
+      "call": "fc-01MA18TPMMMHBNMKQ2H9VPPXD0",
+      "exit": 0,
+      "worker_seconds": 73.121151524
+    },
+    {
+      "call": "fc-01MA18XZ0333ZBH42EJJMDKQNH",
+      "exit": 0,
+      "worker_seconds": 66.561392337
+    },
+    {
+      "call": "fc-01MA18ZRRDG51V5ZR5RGQSNXS7",
+      "exit": 0,
+      "worker_seconds": 159.058745161
+    },
+    {
+      "call": "fc-01MA190K1NB4BT1NHFQ744REWF",
+      "exit": 1,
+      "worker_seconds": 59.22122053
+    },
+    {
+      "call": "fc-01MA1927D8KG561HXVMQ5FDY6Z",
+      "exit": 0,
+      "worker_seconds": 265.615999901
+    },
+    {
+      "call": "fc-01MA193ECT3SBCDBDD3N4PBKBA",
+      "exit": 0,
+      "worker_seconds": 139.84066305800002
+    },
+    {
+      "call": "fc-01MA194NK0CNX9YJ7WCN2D7D3X",
+      "exit": 0,
+      "worker_seconds": 254.653786981
+    },
+    {
+      "call": "fc-01MA1A93FYFGS56XH6XK3PA44X",
+      "exit": 0,
+      "worker_seconds": 148.521595216
+    },
+    {
+      "call": "fc-01MA1A946ZE4P69SW1FFP06R72",
+      "exit": 0,
+      "worker_seconds": 43.324415200000004
+    },
+    {
+      "call": "fc-01MA1A94BP8FZQ0MCYEM2WG0MC",
+      "exit": 0,
+      "worker_seconds": 71.25168146099999
+    },
+    {
+      "call": "fc-01MA1A9SYQKSGZTZG37G4QSBRX",
+      "exit": 0,
+      "worker_seconds": 319.59397613100003
+    },
+    {
+      "call": "fc-01MA1AAH84TGPCP3TYCZ4XHTP1",
+      "exit": 0,
+      "worker_seconds": 295.93568108600005
+    },
+    {
+      "call": "fc-01MA1AAH9Q88WZ0M2JXFZCE2AJ",
+      "exit": 0,
+      "worker_seconds": 238.66321579799998
+    },
+    {
+      "call": "fc-01MA1AMGY4NSJC4K61NP3J5G2Z",
+      "exit": 0,
+      "worker_seconds": 281.520868904
+    },
+    {
+      "call": "fc-01MA1AMH3WW7B0SRFXANG6EXKY",
+      "exit": 0,
+      "worker_seconds": 516.761152766
+    },
+    {
+      "call": "fc-01MA1AMHBFRGM2YW2NT6P4AJ40",
+      "exit": 0,
+      "worker_seconds": 489.44471741899997
+    },
+    {
+      "call": "fc-01MA1AMHCBJ04A8R6ER3Q1KZV3",
+      "exit": 0,
+      "worker_seconds": 427.979557852
+    },
+    {
+      "call": "fc-01MA1AMHE94YBQ3EQ1AB7DCTP5",
+      "exit": 0,
+      "worker_seconds": 892.194232308
+    },
+    {
+      "call": "fc-01MA1ASVP4NXACDT6R93M9D8WT",
+      "exit": 1,
+      "worker_seconds": 27.681357239
+    },
+    {
+      "call": "fc-01MA1AW4RF5E7VG1TKG3WHYSN1",
+      "exit": 0,
+      "worker_seconds": 429.152244576
+    },
+    {
+      "call": "fc-01MA1AW57VG6ES5HN8S3EQAE61",
+      "exit": 0,
+      "worker_seconds": 747.9449639950001
+    },
+    {
+      "call": "fc-01MA1AXYHQS00JCXBM0BYP7XM1",
+      "exit": 0,
+      "worker_seconds": 420.428251872
+    },
+    {
+      "call": "fc-01MA1AXYHWT7RMQMWY79BYTS6J",
+      "exit": 0,
+      "worker_seconds": 567.5671694360001
+    }
+  ],
+  "worker_seconds": 8424.793419619002
+}

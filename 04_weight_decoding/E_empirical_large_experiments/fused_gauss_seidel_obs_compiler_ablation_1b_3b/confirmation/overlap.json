@@ -1,0 +1,175 @@
+{
+  "calibration": {
+    "ast_overlap_count": 0,
+    "count": 64,
+    "exact_overlap_count": 0,
+    "max_sim": 0.49987327202905557,
+    "ngram_overlap_count": 0,
+    "tau_decontam": 0.5,
+    "token_overlap_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verbatim50_overlap_count": 0
+  },
+  "covariance": {
+    "ast_overlap_count": 0,
+    "count": 8,
+    "exact_overlap_count": 0,
+    "max_sim": 0.4993336411980305,
+    "ngram_overlap_count": 0,
+    "tau_decontam": 0.5,
+    "token_overlap_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verbatim50_overlap_count": 0
+  },
+  "fit": {
+    "ast_overlap_count": 0,
+    "count": 256,
+    "exact_overlap_count": 0,
+    "max_sim": 0.49996606879354666,
+    "ngram_overlap_count": 0,
+    "tau_decontam": 0.5,
+    "token_overlap_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verbatim50_overlap_count": 0
+  },
+  "prose": {
+    "ast_overlap_count": 0,
+    "count": 7,
+    "exact_overlap_count": 0,
+    "max_sim": 0.4605563000212588,
+    "ngram_overlap_count": 0,
+    "tau_decontam": 0.5,
+    "token_overlap_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verbatim50_overlap_count": 0
+  },
+  "reserved": {
+    "ast_overlap_count": 0,
+    "banks": {
+      "active/calibration": 64,
+      "active/covariance": 8,
+      "active/fit": 256,
+      "active/fit_questions": 256,
+      "active/open": 72,
+      "active/prose": 7,
+      "active/reserved": 144,
+      "active/selection": 16,
+      "active/selection_questions": 16,
+      "archive/calibration": 64,
+      "archive/covariance": 8,
+      "archive/fit": 256,
+      "archive/fit_questions": 256,
+      "archive/open": 82,
+      "archive/prose": 8,
+      "archive/reserved": 164,
+      "archive/selection": 16,
+      "archive/selection_questions": 16,
+      "prior/prose": 7,
+      "prior/reserved": 65,
+      "prior/rollouts": 64
+    },
+    "count": 136,
+    "exact_overlap_count": 0,
+    "id_overlap_count": 0,
+    "max_dense_benchmark": 0.5615084367753829,
+    "max_dense_development": 0.49890347280424724,
+    "max_lexical": 0.4982442778342231,
+    "max_normalized_development": 0.49890347280424724,
+    "max_prose_benchmark": 0.4103850677173674,
+    "max_sim": 0.5615084367753825,
+    "max_word_pairs": 0.32444284226152503,
+    "ngram_overlap_count": 0,
+    "pool_sizes": {
+      "arc_challenge": 1172,
+      "gsm8k_cot": 1319,
+      "ifeval": 541,
+      "math_500": 500,
+      "mbpp": 378,
+      "train": 8678
+    },
+    "selection": {
+      "arc_challenge": {
+        "benchmark_threshold": 0.5,
+        "eligible": 16,
+        "examined": 46,
+        "max_benchmark": 0.4864924128289698,
+        "strict": 16
+      },
+      "gsm8k_cot": {
+        "benchmark_threshold": 0.51,
+        "eligible": 18,
+        "examined": 1319,
+        "max_benchmark": 0.5063293125357096,
+        "strict": 15
+      },
+      "ifeval": {
+        "benchmark_threshold": 0.5,
+        "eligible": 16,
+        "examined": 101,
+        "max_benchmark": 0.4887580186706616,
+        "strict": 16
+      },
+      "math_500": {
+        "benchmark_threshold": 0.5,
+        "eligible": 16,
+        "examined": 353,
+        "max_benchmark": 0.4973727973857209,
+        "strict": 16
+      },
+      "mbpp": {
+        "benchmark_threshold": 0.85,
+        "eligible": 1,
+        "examined": 378,
+        "max_benchmark": 0.5615084367753824,
+        "strict": 0
+      },
+      "train": {
+        "benchmark_threshold": 0.5,
+        "eligible": 64,
+        "examined": 7847,
+        "max_benchmark": 0.4956828624167512,
+        "strict": 64
+      }
+    },
+    "tau_decontam": 0.85,
+    "token_min": 8,
+    "token_overlap_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verbatim50_overlap_count": 0
+  },
+  "selection": {
+    "ast_overlap_count": 0,
+    "count": 16,
+    "exact_overlap_count": 0,
+    "max_sim": 0.48149615127409584,
+    "ngram_overlap_count": 0,
+    "tau_decontam": 0.5,
+    "token_overlap_counts": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "verbatim50_overlap_count": 0
+  }
+}
