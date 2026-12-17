@@ -21,6 +21,39 @@ The public report uses descriptive selection and joint-readout keys for five his
 The legacy workspace reconstructs 81 files across three historical package
 trees using current sources and [archived fixtures](fixtures/).
 
+## Linux x86_64 replay verification
+
+Use `numpy>=2.2,<2.5` for historical replay. The Git-free checks below used
+CPython 3.12.16, SciPy 1.16.3, PyTorch 2.8.0+cpu and the SkylakeX OpenBLAS
+kernel. For the baseline run, set the NumPy SIMD mask before starting Python.
+Keep it for pytest to reproduce historical confidence bounds that require
+exact equality. With `-S`, supply the installed packages explicitly.
+
+```sh
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR
+export PYTHONPATH="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+python -m tooling.prescale_readiness replay --verify
+python -S -m tooling.prescale_readiness replay --verify
+```
+
+Both commands exited 0 with 30/30 studies and 269 verified historical entries.
+For the default AVX-512 comparison, unset `NPY_DISABLE_CPU_FEATURES`.
+
+| NumPy | SIMD dispatch | Stdout SHA-256 |
+| --- | --- | --- |
+| 2.4.6 | Baseline | `a2e8ef25c65b406311cf7972ca9f8dba6c7c05320cffa5bd96ae13e95a3d85f0` |
+| 2.4.6 | Default AVX-512 (ICL) | `de8092bfe653e950e4a82aa7bcb65de56b297b5750f4bec847bf611d70ffb173` |
+| 2.2.6 | Baseline | `0cc06093146c3cd7153624c0b13870745d3a153584034e035250b7290c419f29` |
+
+All five new studies matched the saved report exactly. The largest historical
+difference from that report was 2.01e-12, within the 1e-10 tolerance. An earlier
+Linux x86_64 replay with PyTorch 2.8.0+cpu and 2.14.0+cpu recorded
+`8f5413db5f53f6a8e59797bfa096cf639de36329fe70ba62e9d485082e002e68`.
+Its NumPy and BLAS dispatch settings were unrecorded. The stdout digest can
+vary with those settings. NumPy 2.5.x can change BLAS rounding enough to fail
+the frozen design hash at [frozen_fit.py line 68](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/frozen_fit.py#L68).
+
 ## Study index
 
 Each row links to the study under its pillar. C denotes a controlled test, D a reproduction and E a larger evaluation. Numbers in the version column refer to the original distribution or, where marked, the study protocol. Historical refinement and editing packages now ship with weight decoding. The [concept tree](../../CONCEPTS.md) defines the node IDs. Accuracy differences are proportions unless marked pp (percentage points). KL is forward KL in nats. PPL ratios compare against the unchanged receiver.
@@ -891,7 +924,7 @@ The hierarchical bootstrap resamples eight domains then teachers 10,000 times. T
 
 **0/4 frozen gates passed** in the [probe observability test](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md). The 32 users and 32 foreign donors faced shared prompts with recurring rules. Transfer covered one unseen synthetic Transformer structure (7 layers, width 144, feed-forward width 400, 6 query heads, 3 KV heads, vocabulary 576). This gives no universal architecture guarantee.
 
-1. **Precision.** Of 64 models, 0 met the broader 1e-6 goal and 45 met the original 1e-5 FP32 execution limit. All 64 met the revised 5e-5 limit (maximum 4.196e-5). Only 61/64 met the separate 2e-6 storage limit for rounded weights executed in FP64. Three exceeded it (maximum 3.860604e-6). FP64 execution and inverse errors peaked at 1.279e-13 and 1.117e-13.
+1. **Precision.** FP32 execution met the broader 1e-6 goal in 0/64 models, the original 1e-5 limit in 45/64 and the revised 5e-5 limit in 64/64 (maximum 4.196e-5). All 64 models met both frozen FP64 thresholds for execution (`< 1e-12`, maximum 1.279e-13) and round-trip inverse error (`< 1e-12`, maximum 1.117e-13). Gate 1 failed because only 61/64 met the separate 2e-6 storage limit for FP32-rounded weights executed in FP64 (maximum 3.860604e-6).
 2. **Scarce output.** Pooled KL was 1.004892 versus 0.723357 native. None of four paired upper bounds cleared zero. The raw control also changes the matching loss.
 3. **Unseen output.** Pooled and the Mean shape prior produced the same complete permutation, including every error (20/32 each, paired p = 1.0). Strict row wins were 4 versus 3. Unique assignment gaps were 0.002092 versus 0.001255 total KL. Every transfer arm used true-target readout polish, so the matches cannot be attributed to fingerprint conditioning. The frozen fixed-point null permutes across rules. The descriptive within-rule tail was 18,048/110,075,314,176 (p = 1.640e-7). Paired correctness tests assume exchangeability despite one-to-one coupling. Pooled rollouts passed 0/32 times. Fifteen distinct sequences from one prefix and a printability/diversity screen establish no fluency.
 4. **Editing.** Alignment improved donor KL from 1.873678 to 1.838370 and accuracy from 32.62% to 33.89% against the unedited user. Upper bounds failed for donor KL versus raw editing (+0.007006), original-rule NLL retention (+8.268% against 2%) and prose versus replacement (+0.560275). Zero edits bypass computation. For nonzero edits, damped ridge polish after restoring native coordinates admits 0.0464 gauge drift. The package applies optional polish in canonical coordinates before undoing the frame.
