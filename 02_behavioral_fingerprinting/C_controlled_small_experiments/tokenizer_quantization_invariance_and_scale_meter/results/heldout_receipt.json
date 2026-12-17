@@ -1,0 +1,11 @@
+{
+  "binding": "6041c39abe2f8c61c22def521aca8160ab77cb7542859df45e3f1ef35f41b194",
+  "human_authorization": "human:e1c86d2c-bcd8-4499-97e5-21d41764a034",
+  "key": "tokenizer_quantization_invariance_and_scale_meter:stage2_v1",
+  "retries": 0,
+  "sha256": {
+    "heldout_paired_vectors.json": "2e90b6ff5fc3b233b2228232d13601a15764cfd06493d2e0083e364dc261f2be",
+    "heldout_report.md": "837d9213d9bd2f36498e612333cdef4291bde3a106ffaea0dc19c0eb84756c58",
+    "heldout_summary.json": "76b1e8e9d50d1dd3e5eff30fe09e24da5d4d5f7a4612928258979456ed37dd51"
+  }
+}
