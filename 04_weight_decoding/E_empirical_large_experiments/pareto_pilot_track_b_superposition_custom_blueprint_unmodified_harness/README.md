@@ -1,7 +1,12 @@
 # Can targeted block growth improve accuracy per parameter and per FLOP?
 
 **Development is incomplete.** The [question screen](results/prompt_screen.json)
-covered 19,710 prompts across ten suites. GPQA Diamond denied dataset access.
+covers 11 public suites. The [protocol](PROTOCOL.md) replaces GPQA
+Diamond because `Idavidrein/gpqa` requires click-through access and
+returned HTTP 403. Big-Bench Hard from Open LLM Leaderboard v2 is the
+eleventh suite. The unmodified `lm_eval` 0.4.13 group `leaderboard_bbh`
+includes 24 subtasks.
+
 There are no modern model scores or development freeze. Confirmation remains
 sealed. The previous experiment stopped after reservation. Its lock remains
 in the original namespace.
@@ -36,8 +41,8 @@ one percentage point of stock on the lower side over 64 rollouts.
 
 Keep the two sibling study directories together. With the domain packages
 installed, these commands inspect the modern register, launch the detached
-CPU screen and check development evidence. The last command fails while
-GPQA access is missing.
+CPU screen and check development evidence. The last command fails until
+complete open results are available.
 
 ```sh
 python stage2_cli.py preflight

@@ -6,11 +6,14 @@ import json
 import math
 import os
 import re
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from .custody import A, commitment, key, sha
+from .paired import paired
 
+BANK_SHA256 = "8e2a68cf4f5efab45c4e9926e6a6b94727d401577023f3569e47b9eec58c0354"
 BASELINES = {
     "ties",
     "dare_ties",
@@ -52,12 +55,19 @@ def screen_complete(report: dict[str, Any]) -> None:
     for task, row in report.items():
         if "error" in row:
             raise ValueError(f"{task} screening failed ({row['error']})")
+    for task, row in report.items():
         if (
             type(row["count"]) is not int
             or row["count"] <= 0
+            or row.get("bank_sha256") != BANK_SHA256
             or type(row["claims"]) is not int
             or row["claims"] != 0
             or not -1 <= row["max_sim"] < 0.5
+            or not -1 <= row.get("dense_max_sim", 1) < 0.5
+            or row.get("token_overlap_count") != 0
+            or row.get("tokenizers") != 3
+            or row.get("encoder") != "sentence-transformers/all-MiniLM-L6-v2"
+            or row.get("revision") != "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
             or not re.fullmatch("[a-f0-9]{64}", row["input_sha256"])
             or row["overlaps"]
             != {
@@ -83,6 +93,8 @@ def verify(study: Path) -> None:
         or data["stage"] != 1
     ):
         raise ValueError("Mismatched development identity")
+    if binding["packages"] != package_hashes(study.parents[2]):
+        raise ValueError("Package drift")
     if binding["files"] != source_hashes(study):
         raise ValueError("Scorer drift")
     check_measurements(study, data, report)
@@ -117,6 +129,11 @@ def check_measurements(
     }
     if set(data["open"]) != expected or set(data["checkpoints"]) != expected:
         raise ValueError("Incomplete model panel")
+    stock_end = max(
+        datetime.fromisoformat(row["finished_utc"])
+        for size in ("1.5B", "3B", "7B")
+        for row in data["open"][size].values()
+    )
     for arm, rows in data["open"].items():
         if rows.keys() != report.keys():
             raise ValueError("Incomplete task coverage")
@@ -131,6 +148,31 @@ def check_measurements(
         ):
             raise ValueError("Incomplete checkpoint hashes")
         for task, row in rows.items():
+            start = datetime.fromisoformat(row["started_utc"])
+            end = datetime.fromisoformat(row["finished_utc"])
+            if (
+                start.utcoffset() != timedelta()
+                or end.utcoffset() != timedelta()
+                or end < start
+                or ("/" in arm and start <= stock_end)
+            ):
+                raise ValueError("Invalid stock-first chronology")
+            values = row["items"]
+            if (
+                not values
+                or any(
+                    type(v) not in (int, float) or not 0 <= v <= 1
+                    for v in values.values()
+                )
+                or not math.isclose(
+                    math.fsum(values.values()) / len(values), row["score"], abs_tol=1e-9
+                )
+            ):
+                raise ValueError("Item scores do not reproduce the mean")
+            if "/" in arm:
+                stock = data["open"][arm.split("/")[0]][task]
+                if row["paired"] != paired(stock["items"], row["items"]):
+                    raise ValueError("Paired inference drift")
             if (
                 type(row["score"]) not in (int, float)
                 or not 0 <= row["score"] <= 1
@@ -164,3 +206,19 @@ def check_measurements(
             )
             if guard["guard_pass"] is not passed:
                 raise ValueError("Inconsistent calibration decision")
+
+
+def package_hashes(root: Path) -> dict[str, str]:
+    modules = {}
+    for domain, dist in [
+        ("02_behavioral_fingerprinting", "behavioral-fingerprinting"),
+        ("03_behavioral_algebra", "behavioral-algebra"),
+        ("04_weight_decoding", "weight-decoding"),
+    ]:
+        for path in (root / domain / dist / "src").rglob("*.py"):
+            if path.is_symlink() or path.resolve() != path.absolute():
+                raise ValueError("Linked package source")
+            modules[str(path.relative_to(root))] = sha(path)
+    if not modules:
+        raise ValueError("Empty package inventory")
+    return modules

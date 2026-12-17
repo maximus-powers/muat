@@ -88,11 +88,15 @@ def build(
 ) -> dict[str, Any]:
     if arm not in ARMS:
         raise ValueError(arm)
+    from .harness import TASKS
+
     donors = []
-    for name in [*sources(size), "32B", "72B"]:
+    for name in [*sources(size), "r1-32B", "32B", "72B"]:
         record = read(root / "captures" / (name + ".json"))
         if (
-            record["screen"] != screen_sha
+            set(record["mink"]) != TASKS
+            or any(not -float("inf") < gap <= 2 for gap in record["mink"].values())
+            or record["screen"] != screen_sha
             or record["revision"] != read(MODELS)[name]["revision"]
         ):
             raise ValueError("Capture identity mismatch")
@@ -153,8 +157,8 @@ def worker(
         data = build(study, root, name, arm, fingerprint)
     else:
         path = download(root, name)
-        if name in ("32B", "72B"):
-            logp, data["peak_bytes"] = giant(path, name)
+        if name in ("32B", "72B", "r1-32B"):
+            logp, data["peak_bytes"], data["mink"] = giant(path, name, twins)
             data["likelihood"] = logp.tolist()
         else:
             data["files"] = {f.name: sha(f) for f in path.iterdir()}
@@ -185,12 +189,12 @@ def worker(
 
 
 def launch_models(study: Path, canaries: Path) -> None:
-    from behavioral_fingerprinting.decontamination import BENCHMARKS
+    from .harness import TASKS
 
     report = read(study / "results" / "prompt_screen.json")
     screen_complete(report)
     twins = read(canaries)
-    if set(twins) != set(BENCHMARKS) or any(
+    if set(twins) != TASKS or any(
         not isinstance(pair, list)
         or len(pair) != 2
         or any(not isinstance(s, str) or not s.strip() for s in pair)
@@ -210,7 +214,7 @@ def launch_models(study: Path, canaries: Path) -> None:
         image=im,
         cpu=4,
         memory=65536,
-        gpu="L40S",
+        gpu="L4",
         volumes={"/cache": vol},
         secrets=[modal.Secret.from_name("zeno-hf-token")],
         timeout=86400,
@@ -227,6 +231,7 @@ def launch_models(study: Path, canaries: Path) -> None:
         *(n for size in sizes for n in sources(size)),
         "32B",
         "72B",
+        "r1-32B",
     ]
     handles = study.parents[2] / ".local_agent_state" / study.name / VERSION
     for name, arm in [(n, "") for n in names] + [

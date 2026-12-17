@@ -48,7 +48,7 @@ class Volume:
 def test_single_use(study: str, tmp_path: Path) -> None:
     from pilot.custody import inventory, key, reloaded_worker, reserve, sha
 
-    claims = Register(confirmation={"owner": "previous"})
+    claims = Register(confirmation={"owner_id": "previous"})
     folder = tmp_path / "stage2"
     checkpoint = tmp_path / "weights"
     checkpoint.mkdir()
@@ -61,8 +61,8 @@ def test_single_use(study: str, tmp_path: Path) -> None:
     assert k == study + ":modern_11suite_v1:stage2"
     record = {
         "key": k,
-        "binding": binding,
-        "owner": "in-123",
+        "binding_sha256": binding,
+        "owner_id": "in-123",
         "call_id": "fc-123",
         "authorization_sha256": "c" * 64,
     }
@@ -75,6 +75,37 @@ def test_single_use(study: str, tmp_path: Path) -> None:
         study, vol, claims, approval, folder, record, binding, checkpoint, files
     )
     assert vol.log == ["commit", "reload"]
+    lock = folder / "lock.json"
+    persisted = lock.read_bytes()
+    assert json.loads(persisted) == {**record, "claim_sha256": commitment}
+    for field in (
+        "key",
+        "owner_id",
+        "authorization_sha256",
+        "binding_sha256",
+        "claim_sha256",
+    ):
+        lock.write_text(
+            json.dumps(
+                {**json.loads(persisted), field: "altered"},
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            + "\n"
+        )
+        with pytest.raises(PermissionError):
+            reloaded_worker(
+                study,
+                vol,
+                claims,
+                folder,
+                record,
+                binding,
+                commitment,
+                checkpoint,
+                files,
+            )
+        lock.write_bytes(persisted)
     with pytest.raises(FileExistsError):
         reserve(
             study, vol, claims, approval, folder, record, binding, checkpoint, files
@@ -88,7 +119,7 @@ def test_single_use(study: str, tmp_path: Path) -> None:
         reloaded_worker(
             study, vol, claims, folder, record, binding, commitment, checkpoint, files
         )
-    (folder / "exclusive.lock").write_text("{}")
+    (folder / "lock.json").write_text("{}")
     with pytest.raises(PermissionError):
         reloaded_worker(
             study, vol, claims, folder, record, binding, commitment, checkpoint, files

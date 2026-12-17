@@ -25,27 +25,68 @@ PINS = {
 }
 LCB_COMMIT = "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24"
 TASKS = frozenset(json.loads(SOURCES.read_text()))
-SHOTS = {"mmlu_pro": 5, "minerva_math": 4, "leaderboard_musr": 0, "ifeval": 0}
+SHOTS = {
+    "leaderboard_bbh": 3,
+    "mmlu_pro": 5,
+    "minerva_math": 4,
+    "leaderboard_musr": 0,
+    "ifeval": 0,
+}
 
 
 def plan(model: Path, task: str, output: Path) -> upstream.Invocation:
     if task not in TASKS:
         raise ValueError("Unregistered evaluation")
     if task in SHOTS:
-        return upstream.lm_eval(
+        if task == "leaderboard_bbh":
+            if (
+                not (model / "config.json").is_file()
+                or not any(model.glob("*.safetensors"))
+                or any(c in str(model.resolve()) for c in ",=\n")
+            ):
+                raise ValueError("Invalid BBH checkpoint")
+            return upstream.Invocation(
+                "lm_eval",
+                (
+                    "lm_eval",
+                    "run",
+                    "--model",
+                    "hf",
+                    "--model_args",
+                    f"pretrained={model.resolve()}",
+                    "--tasks",
+                    task,
+                    "--num_fewshot",
+                    "3",
+                    "--gen_kwargs",
+                    "max_gen_toks=2048",
+                    "until=[]",
+                    "--apply_chat_template",
+                    "--log_samples",
+                    "--output_path",
+                    str(output),
+                ),
+            )
+        op = upstream.lm_eval(
             model,
             task,
             is_chat_or_instruct=True,
             num_fewshot=SHOTS[task],
             max_gen_toks=2048,
         )
+        return replace(
+            op, cli_argv=(*op.cli_argv, "--log_samples", "--output_path", str(output))
+        )
     if task in upstream.LIGHTEVAL_TASKS:
-        return upstream.lighteval(
+        op = upstream.lighteval(
             model,
             f"lighteval|{task}|0|0",
             backend="accelerate",
             is_chat_or_instruct=True,
             max_new_tokens=2048,
+        )
+        return replace(
+            op, cli_argv=(*op.cli_argv, "--output-dir", str(output), "--save-details")
         )
     if task in ("humaneval", "mbpp"):
         op = upstream.evalplus(
@@ -129,6 +170,23 @@ def evaluate(model: Path, task: str, raw: Path) -> upstream.Receipt:
             )
             execute(generate, raw.with_suffix(".generation.log"))
         result = execute(op, raw)
+        if op.upstream_package == "lm_eval":
+            logs = sorted((work / "output").rglob("samples_*.jsonl"))
+            if not logs or (task == "leaderboard_bbh" and len(logs) != 24):
+                raise ValueError("Missing upstream samples")
+            payload = {
+                p.name: [json.loads(line) for line in p.read_bytes().splitlines()]
+                for p in logs
+            }
+            if len(payload) != len(logs) or not all(payload.values()):
+                raise ValueError("Empty or duplicate upstream samples")
+            artifact = work / "samples.json"
+            artifact.write_text(json.dumps(payload, allow_nan=False))
+            result = replace(
+                result,
+                artifact_path=artifact,
+                artifact_sha256=hashlib.sha256(artifact.read_bytes()).hexdigest(),
+            )
         if op.upstream_package == "evalplus":
             path = work / (task + "_eval_results.json")
             if (

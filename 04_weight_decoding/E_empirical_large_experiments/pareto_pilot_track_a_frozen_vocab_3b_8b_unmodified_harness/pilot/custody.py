@@ -41,8 +41,8 @@ def inventory(study: str, claims: Any, folder: Path) -> dict[str, int]:
     names = {p.name for p in folder.iterdir()} if folder.exists() else set()
     return {
         "claims": int(claims.contains(key(study))),
-        "locks": int("exclusive.lock" in names),
-        "outputs": len(names - {"exclusive.lock"}),
+        "locks": int("lock.json" in names),
+        "outputs": len(names - {"lock.json"}),
     }
 
 
@@ -65,8 +65,8 @@ def preflight(study: str) -> dict[str, int]:
     }
     return {
         "claims": int(claims.contains(key(study))),
-        "locks": int("exclusive.lock" in files),
-        "outputs": len(files - {"exclusive.lock"}),
+        "locks": int("lock.json" in files),
+        "outputs": len(files - {"lock.json"}),
     }
 
 
@@ -74,12 +74,13 @@ def commitment(
     study: str, record: dict[str, str], binding: str, authenticated: str
 ) -> None:
     if (
-        set(record) != {"key", "binding", "owner", "call_id", "authorization_sha256"}
+        set(record)
+        != {"key", "binding_sha256", "owner_id", "call_id", "authorization_sha256"}
         or record["key"] != key(study)
-        or record["binding"] != binding
+        or record["binding_sha256"] != binding
         or not re.fullmatch("[a-f0-9]{64}", binding)
         or not re.fullmatch("[a-f0-9]{64}", record["authorization_sha256"])
-        or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", record["owner"])
+        or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", record["owner_id"])
         or not re.fullmatch("fc-[A-Za-z0-9]+", record["call_id"])
         or not hmac.compare_digest(
             hashlib.sha256(canonical(record)).hexdigest(), authenticated
@@ -118,10 +119,10 @@ def reloaded_worker(
 ) -> None:
     volume.reload()
     commitment(study, record, binding, authenticated)
-    lock = folder / "exclusive.lock"
+    lock = folder / "lock.json"
     if (
         lock.is_symlink()
-        or lock.read_bytes() != canonical(record)
+        or lock.read_bytes() != canonical({**record, "claim_sha256": authenticated})
         or claims.get(key(study)) != record
         or inventory(study, claims, folder) != {"claims": 1, "locks": 1, "outputs": 0}
     ):
@@ -151,8 +152,8 @@ def reserve(
     ):
         raise FileExistsError("Confirmation already reserved")
     folder.mkdir(parents=True, exist_ok=True)
-    with (folder / "exclusive.lock").open("xb") as stream:
-        stream.write(canonical(record))
+    with (folder / "lock.json").open("xb") as stream:
+        stream.write(canonical({**record, "claim_sha256": authenticated}))
     volume.commit()
     reloaded_worker(
         study,

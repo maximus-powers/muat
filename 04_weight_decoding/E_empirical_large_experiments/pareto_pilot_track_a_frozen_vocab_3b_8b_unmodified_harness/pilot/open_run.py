@@ -6,6 +6,7 @@ import hashlib
 import json
 import time
 from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -14,7 +15,8 @@ import modal
 from weight_decoding.detached_modal_runner import run_detached
 
 from .custody import RESOURCES, VERSION, preflight, verify_checkpoint
-from .harness import LCB_COMMIT, PINS, SHOTS, TASKS, evaluate
+from .harness import LCB_COMMIT, PINS, SHOTS, TASKS, evaluate, stock_sanity
+from .paired import sample_items
 from .replay import read, screen_complete
 
 
@@ -91,6 +93,7 @@ def score(
     root = Path("/cache") / VERSION
     folder = root / ("sources" if "/" not in arm else "candidates") / arm
     verify_checkpoint(folder, files)
+    started = datetime.now(UTC).isoformat()
     start = time.monotonic()
     with TemporaryDirectory() as tmp:
         log = Path(tmp) / "upstream.log"
@@ -102,6 +105,9 @@ def score(
             upstream["artifact_path"] = receipt.artifact_path.name
         return (
             {
+                "files": files,
+                "started_utc": started,
+                "finished_utc": datetime.now(UTC).isoformat(),
                 "arm": arm,
                 "task": task,
                 "upstream": upstream,
@@ -114,6 +120,30 @@ def score(
 
 def job_id(arm: str, task: str) -> str:
     return hashlib.sha256(json.dumps([arm, task]).encode()).hexdigest()
+
+
+def require_stock(study: Path, staged: dict[str, Any]) -> None:
+    """Admit edits only after every stock receipt and published floor agree."""
+    scores = read(study / "results" / "stock.json")
+    state = study.parents[2] / ".local_agent_state" / study.name / VERSION / "open"
+    for size in ("1.5B", "3B", "7B"):
+        rows = scores[size]
+        stock_sanity(
+            {k: v["score"] for k, v in rows.items()}, staged["stock_floors"][size]
+        )
+        for task, row in rows.items():
+            folder = state / job_id(size, task)
+            receipt = read(folder / "receipt.json")
+            if (
+                receipt["task"] != task
+                or receipt["arm"] != size
+                or receipt["upstream"]["raw_output_sha256"] != row["raw_output_sha256"]
+                or hashlib.sha256((folder / "upstream.log").read_bytes()).hexdigest()
+                != row["raw_output_sha256"]
+                or receipt["files"] != staged["checkpoints"][size]
+                or datetime.fromisoformat(receipt["finished_utc"]) >= datetime.now(UTC)
+            ):
+                raise ValueError("Invalid stock evidence")
 
 
 def launch_score(study: Path, arm: str, task: str) -> None:
@@ -135,13 +165,15 @@ def launch_score(study: Path, arm: str, task: str) -> None:
         or any(p in ("", ".", "..") for p in arm.split("/"))
     ):
         raise ValueError("Unbound model")
+    if arm not in ("1.5B", "3B", "7B"):
+        require_stock(study, staged)
     files = staged["checkpoints"][arm]
     vol = modal.Volume.from_name(RESOURCES[study.name][0], create_if_missing=False)
     app = modal.App("pareto-open-evaluation")
     fn = app.function(
         image=runtime(study, task),
         volumes={"/cache": vol.read_only()},
-        gpu="L40S",
+        gpu="L4",
         block_network=True,
         restrict_modal_access=True,
         retries=0,
@@ -169,6 +201,8 @@ def launch_score(study: Path, arm: str, task: str) -> None:
         ):
             raise ValueError("Upstream artifact drift")
         (state / "upstream.json").write_bytes(artifact)
+    if package(task) == "lm_eval":
+        record["items"] = sample_items(task, read(state / "upstream.json"))
     if hashlib.sha256(raw).hexdigest() != record["upstream"]["raw_output_sha256"]:
         raise ValueError("Missing original upstream output")
     (state / "upstream.log").write_bytes(raw)

@@ -20,7 +20,7 @@ from .replay import read, screen_complete
 def merge_worker(
     study: str, size: str, method: str, report: dict[str, Any]
 ) -> dict[str, Any]:
-    from behavioral_fingerprinting.decontamination import BENCHMARKS
+    from .harness import TASKS
 
     screen_complete(report)
     if any(preflight(study).values()):
@@ -37,7 +37,7 @@ def merge_worker(
         ):
             raise ValueError("Unbound model")
         if name != size and (
-            set(capture["mink"]) != set(BENCHMARKS)
+            set(capture["mink"]) != TASKS
             or any(not -float("inf") < v <= 2 for v in capture["mink"].values())
         ):
             raise ValueError("Missing clean donor")
@@ -93,7 +93,7 @@ def launch_merges(study: Path) -> None:
         image=im,
         cpu=4,
         memory=65536,
-        gpu=None,
+        gpu="L4",
         volumes={"/cache": volume},
         timeout=7200,
         retries=0,

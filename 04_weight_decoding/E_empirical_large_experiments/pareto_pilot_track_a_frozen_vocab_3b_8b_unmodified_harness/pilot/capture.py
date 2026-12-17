@@ -8,7 +8,8 @@ from typing import Any
 import torch
 from behavioral_algebra.pareto import NaturalStopMetrics, evaluate_natural_stop_rollouts
 from behavioral_fingerprinting.decontamination import (
-    per_benchmark_mink_eligibility_matrix,
+    canary_gap,
+    min_k_percent_prob,
 )
 from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
 from torch import Tensor
@@ -88,10 +89,23 @@ def eligibility(
             [("Repeat the supplied passage.", a), ("Repeat the supplied passage.", b)],
         )
         data[task] = (left[:-1], right[:-1])
-    row = per_benchmark_mink_eligibility_matrix({name: data})[name]
-    if any(not cell.eligible for cell in row.values()):
+    return gaps(name, data)
+
+
+def gaps(
+    name: str, data: dict[str, tuple[list[float], list[float]]]
+) -> dict[str, float]:
+    from .harness import TASKS
+
+    if data.keys() != TASKS:
+        raise ValueError("Missing benchmark canaries")
+    row = {
+        task: canary_gap(min_k_percent_prob(a_ids), min_k_percent_prob(b_ids))
+        for task, (a_ids, b_ids) in data.items()
+    }
+    if any(not -float("inf") < gap <= 2 for gap in row.values()):
         raise ValueError(("Quarantined donor", name, row))
-    return {task: cell.gap for task, cell in row.items()}
+    return row
 
 
 @torch.inference_mode()

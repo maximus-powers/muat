@@ -17,7 +17,7 @@ from pilot.capture import admitted, batch, trace
 from pilot.compiler import fit, target
 from pilot.frontier import digest, streamed
 from pilot.panel import banks, screen, trajectory
-from pilot.replay import screen_complete
+from pilot.replay import BANK_SHA256, screen_complete
 
 HERE = Path(__file__).resolve().parent
 
@@ -112,11 +112,11 @@ def test_gates() -> None:
 def test_banks() -> None:
     assert len({v for group in banks().values() for v in group}) == 448
     with pytest.raises(RuntimeError):
-        screen("gpqa:diamond", 1)
+        screen("leaderboard_bbh", 1)
     with pytest.raises(ValueError):
         screen_complete({})
     pins = json.loads((HERE / "pilot/models.json").read_text())
-    assert len(pins) == 13
+    assert len(pins) == 14
     assert all(len(r["revision"]) == 40 and r["weights"] for r in pins.values())
 
 
@@ -188,15 +188,106 @@ def test_incomplete_screen_never_starts_work(tmp_path: Path) -> None:
         }
         for key in harness.TASKS
     }
-    report["gpqa:diamond"] = {"error": "GatedRepoError"}
+    report["leaderboard_bbh"] = {"error": "MissingDataset"}
     (study / "results" / "prompt_screen.json").write_text(json.dumps(report))
-    with pytest.raises(ValueError, match="gpqa:diamond"):
+    with pytest.raises(ValueError, match="leaderboard_bbh"):
         launch_models(study, tmp_path / "canaries.json")
-    with pytest.raises(ValueError, match="gpqa:diamond"):
+    with pytest.raises(ValueError, match="leaderboard_bbh"):
         launch_merges(study)
-    with pytest.raises(ValueError, match="gpqa:diamond"):
+    with pytest.raises(ValueError, match="leaderboard_bbh"):
         launch_score(study, "3B", "math_500")
-    with pytest.raises(ValueError, match="gpqa:diamond"):
+    with pytest.raises(ValueError, match="leaderboard_bbh"):
         freeze(study)
     assert not (study / "dev_freeze_manifest.json").exists()
     assert not (study / "scorer_binding.json").exists()
+
+
+def test_paired_inference() -> None:
+    from pilot.paired import paired
+
+    stock = {str(k): 0.0 for k in range(6)}
+    edited = dict.fromkeys(stock, 1.0)
+    assert paired(stock, edited)["sign_p"] == 0.03125
+    assert paired(stock, edited)["bootstrap_95"] == [1.0, 1.0]
+    assert paired(stock, stock)["sign_p"] == 1.0
+    with pytest.raises(ValueError):
+        paired(stock, {"missing": 1.0})
+
+
+def test_bbh_inventory() -> None:
+    from pilot.panel import SOURCES
+
+    spec = json.loads(SOURCES.read_text())["leaderboard_bbh"]
+    assert spec["dataset"] == "SaylorTwift/bbh"
+    assert len(set(spec["files"])) == 24
+    assert harness.SHOTS["leaderboard_bbh"] == 3
+
+
+def test_item_extraction() -> None:
+    from pilot.paired import sample_items
+
+    sample = {"doc_hash": "4" * 64, "acc_norm": 1}
+    assert sample_items("leaderboard_bbh", {"a": [sample]}) == {"4" * 64: 1.0}
+    with pytest.raises(ValueError):
+        sample_items("leaderboard_bbh", {"a": [sample], "b": [sample]})
+
+
+def test_package_inventory_without_git(tmp_path: Path) -> None:
+    from pilot.replay import package_hashes
+
+    path = tmp_path / "04_weight_decoding/weight-decoding/src/m.py"
+    path.parent.mkdir(parents=True)
+    path.write_text("a=1")
+    inventory = package_hashes(tmp_path)
+    path.write_text("a=2")
+    assert package_hashes(tmp_path) != inventory
+
+
+def test_semantic_gate() -> None:
+    row = {
+        "count": 3,
+        "bank_sha256": BANK_SHA256,
+        "claims": 0,
+        "max_sim": 0.1,
+        "dense_max_sim": 0.49,
+        "tokenizers": 3,
+        "token_overlap_count": 0,
+        "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "input_sha256": "f" * 64,
+        "overlaps": {
+            n + "_overlap_count": 0 for n in ("ast", "ngram", "verbatim50", "exact")
+        },
+    }
+    report = {name: dict(row) for name in harness.TASKS}
+    screen_complete(report)
+    for field, value in [
+        ("dense_max_sim", 0.5),
+        ("token_overlap_count", 1),
+        ("tokenizers", 2),
+    ]:
+        report["leaderboard_bbh"] = {**row, field: value}
+        with pytest.raises(ValueError, match="leaderboard_bbh"):
+            screen_complete(report)
+
+
+def test_canaries_follow_task_inventory() -> None:
+    from pilot.capture import gaps
+
+    pairs = {task: ([-1.0], [-1.0]) for task in harness.TASKS}
+    assert gaps("donor", pairs) == dict.fromkeys(harness.TASKS, 0.0)
+    pairs["leaderboard_bbh"] = ([-1.0], [-4.0])
+    with pytest.raises(ValueError, match="Quarantined"):
+        gaps("donor", pairs)
+    del pairs["leaderboard_bbh"]
+    with pytest.raises(ValueError, match="Missing"):
+        gaps("donor", pairs)
+
+
+def test_bound_synthetic_panel() -> None:
+    import hashlib
+
+    assert (
+        hashlib.sha256(json.dumps(banks(), sort_keys=True).encode()).hexdigest()
+        == BANK_SHA256
+    )

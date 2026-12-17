@@ -1,7 +1,12 @@
 # Can compiled specialists improve an Instruct model without changing its vocabulary?
 
 **Development is incomplete.** The [question screen](results/prompt_screen.json)
-covered 19,710 prompts in ten suites. GPQA Diamond denied dataset access.
+covers 11 public suites. The [protocol](PROTOCOL.md) replaces GPQA
+Diamond because `Idavidrein/gpqa` requires click-through access and
+returned HTTP 403. Big-Bench Hard from Open LLM Leaderboard v2 is the
+eleventh suite. The unmodified `lm_eval` 0.4.13 group `leaderboard_bbh`
+includes 24 subtasks.
+
 There is no current accuracy estimate, parameter-efficiency comparison or
 development freeze. Confirmation remains sealed.
 
@@ -10,17 +15,18 @@ development freeze. Confirmation remains sealed.
 The 3B and 7B Qwen2.5 Instruct receivers keep their embeddings, readout and
 tokenizer. The [model inventory](pilot/models.json) pins Hub revisions and
 weight hashes. The [template audit](pilot/tokenizers.json) covers all 448
-worked examples on 13 native tokenizers. Each response has at least 22 tokens
+worked examples on 14 pinned checkpoints. Each response has at least 29 tokens
 including EOS. Transformers warned about the 3B reasoning donor's tokenizer
 regex. Its token IDs and response masks matched the stock 3B panel. This
 agreement says nothing about other text.
 
 The [panel](pilot/panel.py) assigns 256 worked examples to fitting and 64
 each to donor selection, covariance estimation and calibration. The two
-templates cover inventory arithmetic and short Python traces. They provide
+templates cover sensor indexing and ring-buffer updates. They provide
 limited evidence about other reasoning skills. The teacher statistic is
 mean log probability over the worked response and EOS. Select the donor
-with the highest selection mean. Compare its fit vector with the uniform
+with the highest selection mean, including R1-Distill-Qwen-32B in the
+competition. Compare its fit vector with the uniform
 donor mean and with the champion plus the 72B minus 32B contrast. The
 [streamer](pilot/frontier.py) checks pinned shards and moves output rows in
 chunks. Real-model peak memory has yet to be measured.
@@ -42,7 +48,7 @@ before its evaluator. Seven [mergekit configurations per size](mergekit)
 describe full-model comparisons. All 21 configurations ran on tiny random
 Qwen2 checkpoints on CPU. No full-size merge or benchmark score has been collected.
 
-A complete run needs GPQA access, verified per-benchmark isomorphic canary
+A complete run needs verified per-benchmark isomorphic canary
 pairs, offline task caches, published stock floors and the full comparison
 panel. EvoMerge, FuseLLM, LoReFT and SVF remain outstanding. A missing task
 or zero stock score stops admission. Calibration requires 64 natural-stop
@@ -52,7 +58,7 @@ point of stock on the lower side.
 
 From this directory, with editable domain packages and Modal configured,
 run the following checks. The development command launches the detached CPU
-screen. The last command fails while the screen is incomplete.
+screen. The last command fails until open results are complete.
 
 ```sh
 python stage2_cli.py preflight

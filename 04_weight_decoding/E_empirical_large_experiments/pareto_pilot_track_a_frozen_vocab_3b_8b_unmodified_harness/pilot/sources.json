@@ -20,13 +20,6 @@
     ],
     "revision": "298d2cc7b96612e15e47313c3603ee124cee0c1f"
   },
-  "gpqa:diamond": {
-    "dataset": "Idavidrein/gpqa",
-    "files": [
-      "gpqa_diamond.csv"
-    ],
-    "revision": "83022cefff930aea54f654c0b282e74b9eeda5c6"
-  },
   "humaneval": {
     "dataset": "evalplus/humanevalplus",
     "files": [
@@ -40,6 +33,36 @@
       "ifeval_input_data.jsonl"
     ],
     "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84"
+  },
+  "leaderboard_bbh": {
+    "dataset": "SaylorTwift/bbh",
+    "files": [
+      "boolean_expressions/test-00000-of-00001.parquet",
+      "causal_judgement/test-00000-of-00001.parquet",
+      "date_understanding/test-00000-of-00001.parquet",
+      "disambiguation_qa/test-00000-of-00001.parquet",
+      "formal_fallacies/test-00000-of-00001.parquet",
+      "geometric_shapes/test-00000-of-00001.parquet",
+      "hyperbaton/test-00000-of-00001.parquet",
+      "logical_deduction_five_objects/test-00000-of-00001.parquet",
+      "logical_deduction_seven_objects/test-00000-of-00001.parquet",
+      "logical_deduction_three_objects/test-00000-of-00001.parquet",
+      "movie_recommendation/test-00000-of-00001.parquet",
+      "navigate/test-00000-of-00001.parquet",
+      "object_counting/test-00000-of-00001.parquet",
+      "penguins_in_a_table/test-00000-of-00001.parquet",
+      "reasoning_about_colored_objects/test-00000-of-00001.parquet",
+      "ruin_names/test-00000-of-00001.parquet",
+      "salient_translation_error_detection/test-00000-of-00001.parquet",
+      "snarks/test-00000-of-00001.parquet",
+      "sports_understanding/test-00000-of-00001.parquet",
+      "temporal_sequences/test-00000-of-00001.parquet",
+      "tracking_shuffled_objects_five_objects/test-00000-of-00001.parquet",
+      "tracking_shuffled_objects_seven_objects/test-00000-of-00001.parquet",
+      "tracking_shuffled_objects_three_objects/test-00000-of-00001.parquet",
+      "web_of_lies/test-00000-of-00001.parquet"
+    ],
+    "revision": "b5306be6f827cfafbb545ff5a51f96916029b0fd"
   },
   "leaderboard_musr": {
     "dataset": "TAUR-Lab/MuSR",

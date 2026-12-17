@@ -12,7 +12,7 @@ from safetensors import safe_open
 from torch import Tensor
 from torch.nn import functional as F
 
-from .capture import batch
+from .capture import batch, gaps
 from .panel import trajectory
 
 LIMIT = 1_100_000_000
@@ -49,6 +49,8 @@ def streamed(
     ids: Tensor,
     mask: Tensor,
     device: str = "cuda",
+    *,
+    token_traces: list[list[float]] | None = None,
 ) -> Tensor:
     from transformers.models.qwen2.modeling_qwen2 import (
         Qwen2DecoderLayer,
@@ -125,13 +127,18 @@ def streamed(
     lp = (h.float() * head[truth].float()).sum(1) - z.cpu()
     if not torch.isfinite(lp).all() or float(lp.max()) > 0.001:
         raise ValueError("Invalid streamed log probability")
-    return torch.stack([v.mean() for v in lp.clamp_max(0).split(mask.sum(1).tolist())])
+    parts = lp.clamp_max(0).split(mask.sum(1).tolist())
+    if token_traces is not None:
+        token_traces.extend(v[:-1].tolist() for v in parts)
+    return torch.stack([v.mean() for v in parts])
 
 
-def giant(folder: Path, name: str) -> tuple[Tensor, int]:
+def giant(
+    folder: Path, name: str, twins: dict[str, tuple[str, str]]
+) -> tuple[Tensor, int, dict[str, float]]:
     from transformers import AutoConfig, AutoTokenizer
 
-    if name not in ("32B", "72B"):
+    if name not in ("32B", "72B", "r1-32B"):
         raise ValueError(name)
     spec = json.loads(Path(__file__).with_name("models.json").read_text())[name]
     cfg = AutoConfig.from_pretrained(
@@ -140,10 +147,25 @@ def giant(folder: Path, name: str) -> tuple[Tensor, int]:
     tok = AutoTokenizer.from_pretrained(
         folder, trust_remote_code=False, local_files_only=True
     )
+    pairs = [
+        ("Repeat the supplied passage.", text)
+        for task in sorted(twins)
+        for text in twins[task]
+    ]
+    ids, mask = batch(tok, pairs)
+    traces: list[list[float]] = []
+    streamed(folder, spec["weights"], cfg, ids, mask, token_traces=traces)
+    mink = gaps(
+        name,
+        {
+            task: (traces[2 * i], traces[2 * i + 1])
+            for i, task in enumerate(sorted(twins))
+        },
+    )
     ids, mask = batch(tok, [trajectory(i) for i in range(320)])
     torch.cuda.reset_peak_memory_stats()
     values = streamed(folder, spec["weights"], cfg, ids, mask)
     peak = torch.cuda.memory_stats()["active_bytes.all.peak"]
     if peak >= LIMIT:
         raise MemoryError(peak)
-    return values, peak
+    return values, peak, mink

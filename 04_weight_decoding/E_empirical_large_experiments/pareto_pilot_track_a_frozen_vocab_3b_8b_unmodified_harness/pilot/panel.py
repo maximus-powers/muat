@@ -17,7 +17,7 @@ from behavioral_fingerprinting.decontamination import (
 SOURCES = Path(__file__).with_name("sources.json")
 START, END = "2025-02-01", "2025-05-31"
 FIELDS = {
-    "gpqa:diamond": ("Question",),
+    "leaderboard_bbh": ("input",),
     "leaderboard_musr": ("narrative", "question", "choices"),
     "mmlu_pro": ("question", "options"),
     "ifeval": ("prompt",),
@@ -28,7 +28,7 @@ FIELDS = {
 }
 
 
-def trajectory(i: int) -> tuple[str, str]:
+def original_example(i: int) -> tuple[str, str]:
     a, b, c = 217 + i * 13, 19 + i % 27, 6 + (i * 7) % 29
     if i % 2:
         return (
@@ -39,6 +39,11 @@ def trajectory(i: int) -> tuple[str, str]:
         f"A depot receives {b} trays of {c} samples, already holds {a}, and ships {c}. Show the remaining count.",
         f"The delivery adds {b * c}. The subtotal is {a + b * c}. Removing {c} leaves {a + b * c - c}.",
     )
+
+
+def trajectory(i: int) -> tuple[str, str]:
+    # The first unused even example replaces the rejected sensor trace.
+    return routing_example(448 if i == 64 else i)
 
 
 def banks() -> dict[str, list[str]]:
@@ -101,7 +106,13 @@ def screen(task: str, claims: int) -> dict[str, Any]:
                 )
             )
         )
+    from .similarity import audit
+
     return {
+        "bank_sha256": hashlib.sha256(
+            json.dumps(banks(), sort_keys=True).encode()
+        ).hexdigest(),
+        **audit([text for group in banks().values() for text in group], prompts),
         "count": len(prompts),
         "input_sha256": hashlib.sha256(json.dumps(prompts).encode()).hexdigest(),
         "max_sim": max(r["max_sim"] for r in reports),
@@ -110,3 +121,17 @@ def screen(task: str, claims: int) -> dict[str, Any]:
             k: sum(r[k] for r in reports) for k in reports[0] if k.endswith("_count")
         },
     }
+
+
+def routing_example(i: int) -> tuple[str, str]:
+    """Work through a ring buffer or a batch of interleaved sensor readings."""
+    a, b, c = 5003 + 17 * i, 37 + i % 31, 3 + i % 11
+    if i % 2:
+        return (
+            f"Trace the telemetry ring buffer. cursor = {a}; stride = {c}; capacity = {b}; slot = (cursor + stride) % capacity. Which slot receives the next packet?",
+            f"The cursor advances to {a + c}. It crosses {(a + c) // b} complete buffer lengths. The next packet lands in slot {(a + c) % b}.",
+        )
+    return (
+        f"A logger interleaves {b} channels in each frame. Frame numbering and channel numbering start at zero. Locate channel {c} of frame {a} in the raw stream.",
+        f"The preceding frames occupy {a * b} readings. The channel offset adds {c} readings. The stream index is {a * b + c}.",
+    )

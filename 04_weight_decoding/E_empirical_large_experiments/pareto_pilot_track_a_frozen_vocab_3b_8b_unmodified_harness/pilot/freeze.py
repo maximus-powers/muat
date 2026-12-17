@@ -8,7 +8,8 @@ from pathlib import Path
 
 from .custody import canonical, key, preflight, sha
 from .harness import PINS, stock_sanity
-from .open_run import job_id, package
+from .open_run import job_id, package, require_stock
+from .paired import sample_items
 from .replay import check_measurements, read, screen_complete, source_hashes, verify
 
 
@@ -25,6 +26,17 @@ def freeze(study: Path) -> None:
         or data["stage"] != 1
     ):
         raise ValueError("Wrong study or prompt screen")
+    staged = read(study / "results" / "staged.json")
+    require_stock(study, staged)
+    if (
+        staged["stock_floors"] != data["stock_floors"]
+        or staged["checkpoints"] != data["checkpoints"]
+    ):
+        raise ValueError("Staging drift")
+    if read(study / "results" / "stock.json") != {
+        k: data["open"][k] for k in ("1.5B", "3B", "7B")
+    }:
+        raise ValueError("Stock score drift")
     check_measurements(study, data, report)
     for size in ("1.5B", "3B", "7B"):
         stock_sanity(
@@ -40,13 +52,22 @@ def freeze(study: Path) -> None:
             upstream = receipt["upstream"]
             expected = package(task)
             if (
-                expected in ("bigcodebench", "livecodebench", "evalplus")
+                expected in ("bigcodebench", "livecodebench", "evalplus", "lm_eval")
                 and sha(folder / "upstream.json") != upstream["artifact_sha256"]
             ):
                 raise ValueError("Missing code evaluation artifact")
             if (
+                expected == "lm_eval"
+                and sample_items(task, read(folder / "upstream.json"))
+                != measurement["items"]
+            ):
+                raise ValueError("Upstream sample drift")
+            if (
                 receipt["arm"] != arm
                 or receipt["task"] != task
+                or receipt["files"] != data["checkpoints"][arm]
+                or receipt["started_utc"] != measurement["started_utc"]
+                or receipt["finished_utc"] != measurement["finished_utc"]
                 or upstream["upstream_package"] != expected
                 or upstream["upstream_version"] != PINS[expected]
                 or not re.fullmatch(
@@ -56,14 +77,9 @@ def freeze(study: Path) -> None:
                 or sha(folder / "upstream.log") != upstream["raw_output_sha256"]
             ):
                 raise ValueError("Missing original upstream result")
-    modules = {}
-    for domain, dist in [
-        ("02_behavioral_fingerprinting", "behavioral-fingerprinting"),
-        ("03_behavioral_algebra", "behavioral-algebra"),
-        ("04_weight_decoding", "weight-decoding"),
-    ]:
-        for path in (root / domain / dist / "src").rglob("*.py"):
-            modules[str(path.relative_to(root))] = sha(path)
+    from .replay import package_hashes
+
+    modules = package_hashes(root)
     manifest = canonical(data)
     binding = canonical(
         {

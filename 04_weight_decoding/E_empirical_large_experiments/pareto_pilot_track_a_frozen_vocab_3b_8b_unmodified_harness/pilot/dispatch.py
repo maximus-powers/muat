@@ -96,5 +96,6 @@ def launch(study: Path) -> None:
     result: dict[str, Any] = run_detached(app, fn, handle, study.name)
     path = study / "results" / "prompt_screen.json"
     path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    if any("error" in row for row in result.values()):
-        raise SystemExit("Incomplete benchmark access. Stage 1 cannot freeze.")
+    from .replay import screen_complete
+
+    screen_complete(result)
