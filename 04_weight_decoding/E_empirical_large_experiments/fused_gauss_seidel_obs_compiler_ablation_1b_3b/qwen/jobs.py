@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 from uuid import uuid4
 
@@ -23,6 +25,7 @@ from .custody import (
     PACKAGES,
     SEALED,
     Row,
+    check_reserved_stock,
     commitment,
     counts,
     digest,
@@ -76,23 +79,30 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     out = root / "heldout"
     out.mkdir(exist_ok=False)
     indices = read(study / "splits.json")["reserved"]["indices"]
-    results = {}
+    results: Row = {}
     for label, chat in layout(study).items():
-        results[label] = {
-            task: evaluate(
-                arm_root(study, label) / "exports" / label,
-                task,
-                indices,
-                chat,
-                out / label,
+        # Give LightEval a fresh path without any cached development generations.
+        with TemporaryDirectory() as tmp:
+            source = arm_root(study, label) / "exports" / label
+            local = Path(tmp) / label
+            local.mkdir(parents=True)
+            for name in m["files"][label]:
+                shutil.copyfile(source / name, local / name)
+            require(
+                inventory(local) == m["files"][label], "Reserved checkpoint changed"
             )
-            for task in indices
-        }
+            results[label] = {
+                task: evaluate(local, task, indices, chat, out / label)
+                for task in indices
+            }
         if label.endswith("/base"):
-            assert_published_stock_sanity_floor(
-                {t: v["score"] for t, v in results[label].items()},
-                floors(list(indices)),
-            )
+            limits = m["reserved_stock_floors"][label]
+            check_reserved_stock(results[label], limits)
+            positive = {t: f for t, f in limits.items() if f > 0}
+            if positive:
+                assert_published_stock_sanity_floor(
+                    {t: results[label][t]["score"] for t in positive}, positive
+                )
     result = {"claim": claim, "lock": read(root / "lock.json"), "scores": results}
     (out / "heldout.json").write_bytes(encode(result))
     vol.commit()
@@ -107,6 +117,10 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
             key(study) + ":commitment", commitment(result), skip_if_exists=True
         ),
         "Duplicate commitment",
+    )
+    require(
+        registry.get(key(study) + ":commitment") == commitment(result),
+        "Mismatched registry commitment",
     )
     return result
 

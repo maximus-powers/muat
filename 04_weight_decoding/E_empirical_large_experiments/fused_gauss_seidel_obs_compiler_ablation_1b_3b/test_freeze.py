@@ -125,9 +125,16 @@ def test_export_preserves_split_read() -> None:
 
 
 def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(custody, "verify", lambda study: {})
+    monkeypatch.setattr(
+        custody,
+        "verify",
+        lambda study: {"reserved_stock_floors": {"0/base": {"task": 0.25}}},
+    )
     monkeypatch.setattr(custody, "layout", lambda study: {"0/base": True})
     (tmp_path / "results").mkdir()
+    (tmp_path / "splits.json").write_bytes(
+        custody.encode({"reserved": {"indices": {"task": [5]}}})
+    )
     binding = tmp_path / "scorer_binding.json"
     binding.write_text("{}")
     claim = {
@@ -142,7 +149,7 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     data = {
         "claim": claim,
         "lock": dict(claim, claim_sha256=custody.commitment(claim)),
-        "scores": {"0/base": {}},
+        "scores": {"0/base": {"task": {"items": {"5": 1}, "score": 1.0}}},
     }
     path = tmp_path / "results/heldout.json"
     path.write_bytes(custody.encode(data))
@@ -150,6 +157,10 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     custody.replay(tmp_path, authority)
     with pytest.raises(ValueError, match="commitment"):
         custody.replay(tmp_path, None)
+    (tmp_path / "results/heldout_commitment.sha256").write_text(authority + "\n")
+    custody.replay(tmp_path, None)
+    with pytest.raises(ValueError, match="Conflicting"):
+        custody.replay(tmp_path, "0" * 64)
     claim["call"] = "fc-XYZ"
     path.write_bytes(custody.encode(data))
     with pytest.raises(ValueError, match="commitment"):
@@ -279,3 +290,16 @@ def test_direct_solve_preserves_protected_span() -> None:
     result = DirectReadout().polish(x, g, error, head)
     assert float((g @ result).abs().max()) < 1e-8
     assert (error - x @ result @ head.T).norm() < error.norm()
+
+
+@pytest.mark.parametrize("index", [1, 2])
+def test_reserved_sampling_margin(index: int) -> None:
+    stock = custody.read(HERE / "results" / f"{index}_base.json")
+    limits = custody.reserved_floors(HERE, stock)
+    for t, v in stock["scores"].items():
+        assert 0 <= limits[t] <= 0.65 * v["score"]
+        if sum(v["items"].values()) <= 2:
+            assert limits[t] == 0
+    custody.check_reserved_stock({t: {"score": f} for t, f in limits.items()}, limits)
+    with pytest.raises(ValueError, match="collapsed"):
+        custody.check_reserved_stock({t: {"score": 0} for t in limits}, limits)

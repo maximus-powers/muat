@@ -16,5 +16,5 @@ if __name__ == "__main__":
     from qwen.custody import replay
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--registry-commitment")
+    parser.add_argument("--registry-commitment", "--claim-commitment")
     replay(HERE, parser.parse_args().registry_commitment)

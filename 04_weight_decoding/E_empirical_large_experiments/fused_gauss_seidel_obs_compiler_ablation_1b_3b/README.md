@@ -45,3 +45,9 @@ python -S score_frozen.py
 The freeze requires all 36 exports and their item-level results. For each comparison with the matching stock, resample question pairs 10,000 times with a fixed seed and report the one-sided 99% lower bound and exact two-sided sign probability. These comparisons are exploratory.
 
 Reserved evaluation requires separate approval bound to the scorer, an atomic claim, an exclusive durable lock and a complete checkpoint rehash after volume reload. A failed reservation stays spent. Offline replay of reserved results requires an independent registry commitment.
+
+## Reserved stock checks
+
+Freeze a separate floor for each receiver and task from its open accuracy p and reserved sample count n. Set the floor to zero if at most two open items were correct. Otherwise subtract 3.5 binomial standard errors, using sqrt(p(1-p)/n), then bound the floor below by one reserved item and above by 0.65p. A completely zero stock panel still fails. These checks allow sampling variation and do not guarantee a particular false alarm rate.
+
+Verify the mounted checkpoint inventory again after lock reload. Each reserved evaluation uses a temporary copy of the bound checkpoint files so no development generation cache is reused. The independent registry records a commitment to the complete export. Commit its verified digest in `results/heldout_commitment.sha256` alongside the authorized result for default offline replay. Either `--registry-commitment` or `--claim-commitment` supplies the same digest independently. A conflict with the saved digest fails verification.

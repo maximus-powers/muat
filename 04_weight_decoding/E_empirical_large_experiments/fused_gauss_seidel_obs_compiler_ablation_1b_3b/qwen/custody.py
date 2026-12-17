@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -107,6 +108,34 @@ def floors(tasks: list[str]) -> dict[str, float]:
         "mbpp": 0.125,
     }
     return {task: limits[task] for task in tasks}
+
+
+def reserved_floors(study: Path, row: Row) -> dict[str, float]:
+    counts = read(study / "splits.json")["reserved"]["indices"]
+    limits = {}
+    for task, ids in counts.items():
+        score = row["scores"][task]
+        p = score["score"]
+        n = len(ids)
+        se = math.sqrt(p * (1 - p) / n)
+        # A zero on a very sparse panel is compatible with the stock model.
+        limits[task] = (
+            0.0
+            if sum(score["items"].values()) <= 2
+            else min(0.65 * p, max(1 / n, p - 3.5 * se))
+        )
+    return limits
+
+
+def check_reserved_stock(scores: Row, limits: dict[str, float]) -> None:
+    require(
+        set(scores) == set(limits) and any(s["score"] > 0 for s in scores.values()),
+        "Stock panel collapsed",
+    )
+    require(
+        all(limits[t] <= s["score"] <= 1 for t, s in scores.items()),
+        "Reserved stock floor failed",
+    )
 
 
 def failed_stock(study: Path) -> dict[str, list[str]]:
@@ -346,6 +375,9 @@ def manifest(study: Path) -> Row:
         "stock_evaluated_at_utc": max(
             rows[f"{i}/base"]["evaluated_at_utc"] for i in (1, 2)
         ),
+        "reserved_stock_floors": {
+            k: reserved_floors(study, v) for k, v in rows.items() if k.endswith("/base")
+        },
         "packages": package_inventory(study),
         "nested_modules": package_inventory(study, nested=True),
         "paired": comparisons(rows),
@@ -425,8 +457,23 @@ def reserve(study: Path, registry: Any, vol: Any, claim: Row, binding: str) -> N
 
 
 def replay(study: Path, authority: str | None) -> None:
-    verify(study)
-    exports = list((study / "results").glob("heldout*"))
+    m = verify(study)
+    sidecars = [
+        p
+        for p in (
+            study / "heldout_commitment.sha256",
+            study / "results/heldout_commitment.sha256",
+        )
+        if p.exists()
+    ]
+    exports = [p for p in (study / "results").glob("heldout*") if p not in sidecars]
+    if sidecars:
+        require(len(sidecars) == 1 and bool(exports), "Ambiguous or orphan commitment")
+        saved = sidecars[0].read_text(encoding="ascii").strip()
+        require(
+            authority is None or saved == authority, "Conflicting registry commitment"
+        )
+        authority = saved
     if not exports:
         print("Development freeze verified. Stage 2 remains sealed.")
         return
@@ -443,6 +490,20 @@ def replay(study: Path, authority: str | None) -> None:
         "Incorrect lock",
     )
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
+    indices = read(study / "splits.json")["reserved"]["indices"]
+    for label, scores in export["scores"].items():
+        require(set(scores) == set(indices), "Missing reserved task")
+        for task, score in scores.items():
+            items = score["items"]
+            require(
+                set(items) == set(map(str, indices[task]))
+                and all(type(v) is int and v in (0, 1) for v in items.values())
+                and abs(sum(items.values()) / len(items) - score["score"]) < 1e-6,
+                "Bad reserved item vector",
+            )
+        if label.endswith("/base"):
+            check_reserved_stock(scores, m["reserved_stock_floors"][label])
+    print("Held-out replay verified.")
 
 
 def package_inventory(study: Path, *, nested: bool = False) -> dict[str, str]:

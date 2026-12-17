@@ -13,7 +13,7 @@ if __name__ == "__main__":
             / "04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b"
         ),
     )
-    from qwen.custody import encode
+    from qwen.custody import commitment, encode
     from qwen.jobs import dispatch
 
     parser = argparse.ArgumentParser()
@@ -28,5 +28,9 @@ if __name__ == "__main__":
     if args.action == "score":
         with (HERE / "results/heldout.json").open("xb") as f:
             f.write(encode(result))
+        with (HERE / "results/heldout_commitment.sha256").open(
+            "x", encoding="ascii"
+        ) as f:
+            f.write(commitment(result) + "\n")
     else:
         print(result)
