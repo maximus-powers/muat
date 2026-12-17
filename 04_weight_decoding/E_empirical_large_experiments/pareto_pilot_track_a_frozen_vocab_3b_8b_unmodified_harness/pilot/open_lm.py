@@ -61,11 +61,32 @@ def stock(
     work = root / "open" / arm / task / call_id
     work.mkdir(parents=True, exist_ok=False)
     op = plan(checkpoint, task, work / "output")
-    selected = indices(task)
-    op = replace(
-        op,
-        cli_argv=(*op.cli_argv, "--samples", json.dumps(selected), "--batch_size", "4"),
-    )
+    if task in ("math_500", "aime24", "aime25"):
+        # LightEval 0.13 shuffles with random.Random(42) before taking a prefix.
+        import random
+
+        from .canaries import RENAMES
+
+        ids = list(range(report[task]["count"]))
+        random.Random(42).shuffle(ids)
+        if RENAMES[task][0] in ids[:8]:
+            raise ValueError("Canary in open prefix")
+        selected = {task: ids[:8]}
+        argv = list(op.cli_argv)
+        argv[2] = "batch_size=4," + argv[2]
+        op = replace(op, cli_argv=(*argv, "--max-samples", "8"))
+    else:
+        selected = indices(task)
+        op = replace(
+            op,
+            cli_argv=(
+                *op.cli_argv,
+                "--samples",
+                json.dumps(selected),
+                "--batch_size",
+                "4",
+            ),
+        )
     start = datetime.now(UTC)
     timer = time.monotonic()
     log = work / "upstream.log"
@@ -74,6 +95,35 @@ def stock(
     except Exception:
         print(log.read_text()[-1600:])
         raise
+    if op.upstream_package == "lighteval":
+        import pyarrow.parquet as pq
+
+        paths = sorted((work / "output").rglob("details_*.parquet"))
+        if len(paths) != 1:
+            raise ValueError("Expected one LightEval details file")
+        detail = pq.read_table(paths[0]).to_pylist()
+        if len(detail) != 8:
+            raise ValueError("Unexpected LightEval count")
+        metrics = [r.get("metric", r.get("metrics")) for r in detail]
+        receipt = {
+            "arm": arm,
+            "task": task,
+            "metrics": metrics,
+            "indices": selected[task],
+            "started_utc": start.isoformat(),
+            "finished_utc": datetime.now(UTC).isoformat(),
+            "call_id": call_id,
+            "raw_output_sha256": sha(log),
+            "details_sha256": sha(paths[0]),
+            "gpu_seconds": time.monotonic() - timer,
+            "version": PINS["lighteval"],
+            "checkpoint_sha256": hashlib.sha256(
+                canonical(capture["files"])
+            ).hexdigest(),
+        }
+        (work / "receipt.json").write_bytes(canonical(receipt))
+        volume.commit()
+        return receipt
     paths = sorted((work / "output").rglob("samples_*.jsonl"))
     if len(paths) != len(selected):
         raise ValueError("Missing sample logs")
