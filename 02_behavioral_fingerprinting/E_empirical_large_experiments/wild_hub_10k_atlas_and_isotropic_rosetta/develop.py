@@ -24,6 +24,8 @@ def dispositions(headers: list[Row], records: list[Row]) -> list[Row]:
     for h in headers:
         name = h["repo"]
         entry = by_name.get(name, {})
+        if entry.get("reason") == "NotImplementedError":
+            entry = dict(entry, error="excluded")
         if infrastructure(h) or infrastructure(entry):
             status = "infrastructure"
             entry = dict(entry, header_status=h["status"])
@@ -41,7 +43,7 @@ def dispositions(headers: list[Row], records: list[Row]) -> list[Row]:
                 repo=name,
                 revision=h["revision"],
                 status=status,
-                attempted=bool(entry),
+                attempted=name in by_name,
             )
         )
     return rows
@@ -57,8 +59,29 @@ def develop(root: Path, folder: Path) -> None:
         records.extend(
             dict(r, extended=True) for r in read(folder / "extended.json")["rows"]
         )
+    import sys
+
+    sys.path.append(
+        str(
+            root.parents[2]
+            / "03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination"
+        )
+    )
+    from eligibility import eligibility
+    from receipt import receipt, reconcile
+
+    jobs = {
+        p.stem: read(p)
+        for p in folder.glob("*.json")
+        if p.stem.startswith(
+            ("batch", "giant", "atlas-templates", "charts", "parity", "extended")
+        )
+    }
+    if "atlas-templates" in jobs:
+        records = reconcile(records, jobs["atlas-templates"])
     records.extend(read(folder / f"giant{n}.json") for n in (32, 72))
     measured = [r for r in records if "fingerprint" in r]
+    blocked = set(read(root / "results/screening.json")["excluded"])
     controls = screen(measured)
     rows = dispositions(headers, records)
     coverage = analyze(roster, rows, cfg, reserved=False)
@@ -75,8 +98,10 @@ def develop(root: Path, folder: Path) -> None:
             "max_ms": 1000 * max(swaps),
             "over_limit": sum(s >= 0.5 for s in swaps),
         },
-        "atlas": study(measured, headers, cfg["cosine_distance"]),
+        "atlas": study(measured, headers, cfg["cosine_distance"], blocked),
     }
+    emit(root / "results/eligibility.json", eligibility(measured))
+    emit(root / "results/compute_cost_receipt.json", receipt(jobs, records))
     emit(root / "results/open.json", {"rows": rows})
     emit(root / "results/development.json", summary)
     print(coverage, controls, summary["swap"])

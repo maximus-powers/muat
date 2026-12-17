@@ -20,7 +20,9 @@ from behavioral_algebra.wild_hub_ingestor import (
     micro_gate,
     url,
 )
+from jinja2.exceptions import TemplateError
 from panel import panel, vault
+from probes import answer_paths, canaries, paired
 from safetensors.torch import load_file
 from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast
 
@@ -35,17 +37,26 @@ def prefetch(row: Row, root: Path) -> Path:
         if "base" in row
         else ["config.json", "tokenizer.json", row["file"]]
     )
+    if row.get("trust_remote_code") is not False:
+        raise ValueError("remote_code")
+    files.extend(["tokenizer_config.json", "chat_template.jinja"])
     for f in files:
         limit = (
             row["size"]
             if f == row["file"]
-            else (32_000_000 if f == "tokenizer.json" else 65536)
+            else (32_000_000 if f.startswith("tokenizer") else 65536)
         )
         sha = hashlib.sha256()
         with (
             requests.get(url(row, f), stream=True, timeout=45) as response,
             (path / f).open("wb") as out,
         ):
+            if response.status_code == 404 and f in (
+                "tokenizer_config.json",
+                "chat_template.jinja",
+            ):
+                (path / f).unlink()
+                continue
             response.raise_for_status()
             for block in response.iter_content(2**20):
                 if out.tell() + len(block) > limit:
@@ -65,7 +76,35 @@ def batch(ids: list[list[int]]) -> tuple[torch.Tensor, torch.Tensor]:
     ), lengths
 
 
+def template(path: Path) -> Any:
+    jinja = path / "chat_template.jinja"
+    cfg = path / "tokenizer_config.json"
+    if jinja.exists():
+        return jinja.read_text()
+    if cfg.exists():
+        value = json.loads(cfg.read_bytes()).get("chat_template")
+        if isinstance(value, list):
+            return {entry["name"]: entry["template"] for entry in value}
+        return value
+    return None
+
+
+def special_tokens(path: Path) -> dict[str, str | None]:
+    cfg = path / "tokenizer_config.json"
+    raw = json.loads(cfg.read_bytes()) if cfg.exists() else {}
+    result = {}
+    for k in ("bos_token", "eos_token", "unk_token", "pad_token"):
+        if k in raw:
+            value = raw[k]
+            result[k] = value.get("content") if isinstance(value, dict) else value
+    return result
+
+
 class Battery:
+    choices: torch.Tensor
+    ids: torch.Tensor
+    lengths: torch.Tensor
+
     def __init__(self, path: Path, seed: int):
         config = json.loads((path / "config.json").read_text())
         if (
@@ -75,37 +114,32 @@ class Battery:
             or config.get("auto_map")
         ):
             raise ValueError("bounds")
-        tok = PreTrainedTokenizerFast(tokenizer_file=str(path / "tokenizer.json"))  # type: ignore[no-untyped-call]
-        prompts, answers = panel(seed)
+        self.tokenizer = PreTrainedTokenizerFast(
+            tokenizer_file=str(path / "tokenizer.json")
+        )  # type: ignore[no-untyped-call]
+        tok = self.tokenizer
+        self.vocab_size = config["vocab_size"]
+        self.defaults = special_tokens(path)
+        self.active_tokens: dict[str, str | None] = {}
+        self.default_template = template(path)
+        self.prompts, answers = panel(seed)
+        self.prepare(path)
         self.truth = torch.tensor(answers, device="cuda")
-        # Move dangling space into the answer, verify identical token prefix on every path.
-        paths = tok([p + c for p in prompts for c in "ABCD"], add_special_tokens=False)[
-            "input_ids"
-        ]
-        inputs = []
-        choices = []
-        for i, p in enumerate(prompts):
-            group = paths[i * 4 : i * 4 + 4]
-            if (
-                any(x[:-1] != group[0][:-1] for x in group)
-                or tok.decode(group[0][:-1]) != p.rstrip()
-            ):
-                raise ValueError("boundary")
-            inputs.append(group[0][:-1])
-            choices.append([x[-1] for x in group])
         self.items, twin = vault(seed)
         self.orders = list(itertools.permutations(self.items))
         audit_ids = tok(
             ["\n".join(x) for x in [*self.orders, twin]], add_special_tokens=False
         )["input_ids"]
-        for sequence in paths + audit_ids:
+        extra = tok(canaries(), add_special_tokens=False)["input_ids"]
+        self.canary_ids, self.canary_lengths = batch(extra)
+        for sequence in audit_ids + extra:
             if (
                 not sequence
                 or min(sequence) < 0
                 or max(sequence) >= config["vocab_size"]
             ):
                 raise ValueError("token_range")
-        if set(audit_ids[0]) & set(choices[0]):
+        if set(audit_ids[0]) & set(self.choices[0].tolist()):
             raise ValueError("answer_overlap")
         self.model: Any
         loaded: Any = AutoModelForCausalLM.from_pretrained(
@@ -128,10 +162,58 @@ class Battery:
         ):
             raise ValueError("incomplete_load")
         self.model.eval().cuda()
-        self.ids, self.lengths = batch(inputs)
-        self.choices = torch.tensor(choices, device="cuda")
         self.audit, self.sizes = batch(audit_ids)
         self.swapper = CachedBaseLoRAHotSwapper(self.model)
+
+    def prepare(self, path: Path) -> None:
+        value = template(path) or self.default_template
+        tokens = self.defaults | special_tokens(path)
+        if (
+            hasattr(self, "ids")
+            and self.tokenizer.chat_template == value
+            and tokens == self.active_tokens
+        ):
+            return
+        for key in self.active_tokens.keys() | tokens.keys():
+            setattr(self.tokenizer, key, tokens.get(key))
+        self.active_tokens = tokens
+        self.tokenizer.chat_template = value
+        try:
+            paths = answer_paths(self.tokenizer, self.prompts)
+        except (TemplateError, ValueError) as exc:
+            self.tokenizer.chat_template = None
+            if hasattr(self, "ids"):
+                del self.ids
+            raise ValueError("broken_chat") from exc
+        if any(not seq or min(seq) < 0 or max(seq) >= self.vocab_size for seq in paths):
+            if hasattr(self, "ids"):
+                del self.ids
+            raise ValueError("token_range")
+        self.ids, self.lengths = batch([v[:-1] for v in paths[::4]])
+        self.choices = torch.tensor([v[-1] for v in paths], device="cuda").reshape(
+            -1, 4
+        )
+
+    def screen_tokens(self) -> Row:
+        ids = self.canary_ids
+        h = self.model.base_model(input_ids=ids, use_cache=False).last_hidden_state[
+            :, :-1
+        ]
+        scores = []
+        for i in range(0, len(ids), 4):
+            logits = self.model.get_output_embeddings()(h[i : i + 4]).float()
+            scores.extend(
+                logits.log_softmax(-1)
+                .gather(-1, ids[i : i + 4, 1:, None])
+                .squeeze(-1)
+                .tolist()
+            )
+        return paired(
+            [
+                r[: n - 1]
+                for r, n in zip(scores, self.canary_lengths.tolist(), strict=True)
+            ]
+        )
 
     def logits(self, start: int, end: int) -> torch.Tensor:
         x = self.ids[start:end]
@@ -198,6 +280,8 @@ class Battery:
         prior.append(coarse)
         clr = torch.cat([coarse, remaining.cpu()])
         return result | {
+            "chat_template": bool(self.tokenizer.chat_template),
+            "canaries": self.screen_tokens(),
             "fingerprint": clr[:256].tolist(),
             "correct": (clr[256:].argmax(1) == self.truth[256:].cpu()).int().tolist(),
             "evidence": self.audit_scores(False),
@@ -213,7 +297,7 @@ def measurement_error(exc: Exception) -> Row:
         reason = f"http_{status}"
     else:
         excluded = (
-            isinstance(exc, (ValueError, KeyError, TypeError))
+            isinstance(exc, (ValueError, KeyError, TypeError, NotImplementedError))
             and not isinstance(exc, requests.RequestException)
             and str(exc) != "bad_digest"
         )
@@ -227,7 +311,7 @@ def measurement_error(exc: Exception) -> Row:
 
 @torch.inference_mode()
 def collect(rows: list[Row], seed: int, pilot: bool = False) -> Row:
-    if any(r["stage"] != 1 for r in rows) or seed != 43491:
+    if any(r["stage"] != 1 for r in rows) or seed != 771341:
         import modal
         from runtime import CLAIMS, KEY, STATE
         from score_frozen import verify
@@ -277,6 +361,7 @@ def collect(rows: list[Row], seed: int, pilot: bool = False) -> Row:
                     else:
                         if model is None:
                             raise ValueError("no_backbone")
+                        model.prepare(path)
                         start = time.perf_counter()
                         model.swapper.swap(
                             load_file(str(path / row["file"])),

@@ -9,8 +9,8 @@ REPO = ROOT.parents[2]
 APP = modal.App("muat-wild-hub-ingestion")
 VOL = modal.Volume.from_name("muat-refinement-vol", create_if_missing=False)
 CLAIMS = modal.Dict.from_name("muat-refinement-unseal-claims", create_if_missing=False)
-STATE = Path("/vol/refinement_state") / ROOT.name
-KEY = ROOT.name + ":stage2_v1"
+STATE = Path("/vol/refinement_state") / ROOT.name / "template_aware_v1"
+KEY = ROOT.name + ":template_aware_v1:stage2"
 BASE = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
@@ -21,12 +21,13 @@ BASE = (
         "scipy==1.16.3",
         "requests==2.32.5",
         "modal==1.7.0",
+        "scikit-learn",
     )
     .env(
         {
             "HF_HOME": "/dev/shm/hub",
             "HF_HUB_OFFLINE": "1",
-            "PYTHONPATH": "/code:/code/03_behavioral_algebra/behavioral-algebra/src:/code/02_behavioral_fingerprinting/behavioral-fingerprinting/src:/code/"
+            "PYTHONPATH": "/code/04_weight_decoding/weight-decoding/src:/code:/code/03_behavioral_algebra/behavioral-algebra/src:/code/02_behavioral_fingerprinting/behavioral-fingerprinting/src:/code/"
             + str(ROOT.relative_to(REPO)),
         }
     )
@@ -34,7 +35,8 @@ BASE = (
 
 
 def mounted() -> modal.Image:
-    image = BASE
+    runner = "04_weight_decoding/weight-decoding/src/weight_decoding/detached_modal_runner.py"
+    image = BASE.add_local_file(REPO / runner, remote_path="/code/" + runner)
     for folder in [
         ROOT,
         REPO / "03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra",

@@ -1,10 +1,10 @@
 {
-  "claim_key": "wild_hub_1k_stratified_ingestion_and_decontamination:stage2_v1",
-  "development_manifest": "831cc6ed493c19284a1c8a9b42974c17a0cb869980203f73382cc50c76d676e1",
-  "development_sums": "69d92c2c8ca0e609884906a18ed0d8b9becc25b6b881a748295977b71362e4a8",
+  "claim_key": "wild_hub_1k_stratified_ingestion_and_decontamination:template_aware_v1:stage2",
+  "development_manifest": "cb264d78f067cf5d831aa8bae80c79ad04d19ef4a220d28a5ffae16da50ae97e",
+  "development_sums": "6da058c67cf087b4b8a6b1c73068e8de4f0a475e573abca49c0a9e05bf840805",
   "retries": 0,
   "scorer": {
     "__init__.py": "57f390258fa717f110081335fce4d7ebe7bf5ff15a78bb8ea020b015eddcbdeb",
-    "evaluate_heldout.py": "1eca8778c43cb7234f16f85a48bf52d9e4d925936e42860c835eb243bb058464"
+    "evaluate_heldout.py": "6cd558504037ea33242bcfe338366d24c379c6fa74b77bcf26d46d07f30a85e4"
   }
 }

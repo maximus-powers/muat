@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import hashlib
 import random
 
 
 def panel(seed: int) -> tuple[list[str], list[int]]:
     rng = random.Random(seed)
-    prompts = []
+    prompts: list[str] = []
     answers = []
-    for i in range(576):
+    partition = {928741: 0, 928743: 1}.get(seed)
+    used: set[str] = set()
+    if partition is not None:
+        for prior in (43491, 771341, 771343):
+            used.update(p.split("?")[0] for p in panel(prior)[0])
+    while len(prompts) < 576:
+        i = len(prompts)
         a, b = rng.sample(range(10, 99), 2)
         q, answer = [
             (f"{a} + {b}", a + b),
@@ -17,6 +24,10 @@ def panel(seed: int) -> tuple[list[str], list[int]]:
             (f"larger of {a} and {b}", max(a, b)),
             (f"smaller of {a} and {b}", min(a, b)),
         ][i % 4]
+        if partition is not None:
+            if q in used or hashlib.sha256(q.encode()).digest()[0] % 2 != partition:
+                continue
+            used.add(q)
         choices = [answer] + rng.sample(
             [v for v in range(answer - 9, answer + 10) if v != answer], 3
         )

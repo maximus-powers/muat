@@ -76,6 +76,7 @@ def snapshot() -> list[Row]:
         pools.setdefault(group, []).append(
             {
                 "repo": name,
+                "trust_remote_code": False,
                 "revision": item["sha"],
                 "file": kind,
                 "stratum": group,
@@ -123,7 +124,7 @@ def snapshot() -> list[Row]:
         for x in fetch(search="gpt2", limit=1000):
             add("missing", x)
     print({k: len(v) for k, v in pools.items()})
-    rng = random.Random(43491)
+    rng = random.Random(771341)
     result = []
     for group, count in {
         "reference": 6,

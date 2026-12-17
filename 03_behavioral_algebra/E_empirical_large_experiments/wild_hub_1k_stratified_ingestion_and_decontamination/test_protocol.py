@@ -18,8 +18,8 @@ from statistics_panel import paired
 
 
 def test_panel() -> None:
-    prompts, answers = panel(43491)
-    original, twin = vault(43491)
+    prompts, answers = panel(771341)
+    original, twin = vault(771341)
     assert len(set(prompts)) == len(answers) == 576
     assert set(prompts).isdisjoint(original + twin)
     assert set(original).isdisjoint(twin)
@@ -72,6 +72,7 @@ def test_barriers(tmp_path: Path) -> None:
         "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         "in-ABC123:1-2",
         "f" * 64,
+        "fc-abc",
     )
     record = reserve(*args)
     assert (
@@ -92,8 +93,21 @@ def test_order_statistics() -> None:
         paired([True] * 128, [0] * 128)
 
 
+def fixture_headers() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = json.loads(
+        (ROOT / "results/headers.json").read_bytes()
+    )["rows"]
+    # Synthetic statuses only. No reserved requests or prompts.
+    pins = json.loads((ROOT / "roster.json").read_bytes())
+    rows.extend(
+        dict(row, status="eligible" if i < 120 else "excluded")
+        for i, row in enumerate(r for r in pins if r["stage"] == 2)
+    )
+    return rows
+
+
 def measurements(reserved: int, failures: int) -> dict[str, Any]:
-    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    headers = fixture_headers()
     rows: list[dict[str, Any]] = []
     remaining = {1: 5, 2: reserved}
     for header in headers:
@@ -120,10 +134,21 @@ def measurements(reserved: int, failures: int) -> dict[str, Any]:
 
 
 def synthetic() -> dict[str, Any]:
-    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    headers = fixture_headers()
     data = measurements(50, 12)
     results = analyze(headers, data, sealed=True)
-    return {"measurements": data, "binding": verify(), **results}
+    return {
+        "measurements": data,
+        "headers": headers,
+        "receipt": {
+            "binding": verify(),
+            "input": "in-test",
+            "call_id": "fc-test",
+            "authorization": "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        },
+        "binding": verify(),
+        **results,
+    }
 
 
 def test_synthetic_replay() -> None:
@@ -147,7 +172,7 @@ def test_synthetic_replay() -> None:
 
 
 def test_all_reserved_downloads_failed(tmp_path: Path) -> None:
-    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    headers = fixture_headers()
     failed = measurements(0, 120)
     assert sum(r.get("gate") == "pass" for r in failed["rows"]) == 5
     assert sum(r.get("error") == "infrastructure" for r in failed["rows"]) == 120
@@ -159,6 +184,8 @@ def test_all_reserved_downloads_failed(tmp_path: Path) -> None:
     assert forged["monotone"] and forged["report"]["1000"]["increment"]["delta"] == 0
     artifact = tmp_path / "synthetic.json"
     artifact.write_text(json.dumps(forged))
+    from score_frozen import commitment
+
     result = subprocess.run(
         [
             sys.executable,
@@ -166,6 +193,8 @@ def test_all_reserved_downloads_failed(tmp_path: Path) -> None:
             str(ROOT / "score_frozen.py"),
             "--replay",
             str(artifact),
+            "--commitment",
+            commitment(forged),
         ],
         check=False,
         capture_output=True,
@@ -179,16 +208,16 @@ def test_all_reserved_downloads_failed(tmp_path: Path) -> None:
     [(49, 0, "insufficient reserved"), (50, 13, "infrastructure failures")],
 )
 def test_reserved_thresholds(reserved: int, failures: int, reason: str) -> None:
-    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    headers = fixture_headers()
     data = measurements(reserved, failures)
     with pytest.raises(ValueError, match=reason):
         analyze(headers, data, sealed=True)
     with pytest.raises(ValueError, match=reason):
-        replay({"measurements": data}, "unused")
+        replay({"measurements": data, "headers": headers}, "unused")
 
 
 def test_pass_requires_a_fingerprint() -> None:
-    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    headers = fixture_headers()
     rows = measurements(50, 0)["rows"]
     del next(r for r in rows if r.get("gate") == "pass")["fingerprint"]
     with pytest.raises(ValueError, match="invalid measured donor"):
@@ -245,6 +274,7 @@ def test_failed_commit_cannot_be_retried(tmp_path: Path) -> None:
         "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         "in-ABC123",
         "a" * 64,
+        "fc-abc",
     )
     with pytest.raises(OSError):
         reserve(*args)
@@ -270,3 +300,66 @@ def test_clean_selection_does_not_require_a_gain() -> None:
         select([incumbent, challenger], "pareto_lcb", [incumbent] * 4)
         == [incumbent] * 4
     )
+
+
+def test_native_template_and_raw_fallback() -> None:
+    from probes import rendered
+
+    class Chat:
+        chat_template = "defined"
+
+        def apply_chat_template(
+            self,
+            conversation: list[dict[str, str]],
+            *,
+            tokenize: bool,
+            add_generation_prompt: bool,
+        ) -> str:
+            assert not tokenize and add_generation_prompt
+            assert conversation == [{"role": "user", "content": "hello"}]
+            return "user: hello\nassistant:"
+
+    assert rendered(object(), ["hello"]) == ["hello"]
+    assert rendered(Chat(), ["hello"]) == ["user: hello\nassistant:"]
+
+
+def test_lock_reloaded_from_storage(tmp_path: Path) -> None:
+    class Lost(Volume):
+        def reload(self) -> None:
+            if self.committed:
+                (tmp_path / "lock.json").write_text("{}")
+
+    with pytest.raises(RuntimeError, match="durability"):
+        reserve(
+            tmp_path,
+            Claims(),
+            Lost(),
+            "fixture",
+            "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "in-abc",
+            "f" * 64,
+            "fc-test",
+        )
+
+
+def test_per_suite_replay() -> None:
+    from eligibility import eligibility
+
+    rows = json.loads((ROOT / "results/open.json").read_bytes())["rows"]
+    assert eligibility(rows) == json.loads(
+        (ROOT / "results/eligibility.json").read_bytes()
+    )
+
+
+def test_range_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    import range_check
+
+    row = {
+        "status": "inconsistent_range",
+        "read": 0,
+        "file": "model.safetensors.index.json",
+    }
+    monkeypatch.setattr(range_check, "fetch", lambda *args: (b"{", 65536, ""))
+    assert range_check.resolve(row) == row
+    monkeypatch.setattr(range_check, "fetch", lambda *args: (b"{", 65537, ""))
+    assert range_check.resolve(row)["status"] == "oversized_json"

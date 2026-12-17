@@ -269,6 +269,12 @@ def test_interrupted_shard_resumes_and_verifies(
 
 
 def portable(study: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    if "--commitment" not in args and (study / "heldout/heldout_receipt.json").exists():
+        args = (
+            *args,
+            "--commitment",
+            read(study / "heldout/heldout_receipt.json")["claim_commitment_sha256"],
+        )
     return subprocess.run(
         [sys.executable, "-S", "score_frozen.py", *args],
         cwd=study,
@@ -327,7 +333,13 @@ def test_transport_limit(mounted_study: Path, tmp_path: Path, failure: str) -> N
     emit(tmp_path / "heldout_summary.json", read(source / "heldout_summary.json"))
     bound = digest(mounted_study / "scorer_binding.json")
     emit(tmp_path / "heldout_receipt.json", make_receipt(tmp_path, bound))
-    result = portable(mounted_study, "--replay", str(tmp_path))
+    result = portable(
+        mounted_study,
+        "--replay",
+        str(tmp_path),
+        "--commitment",
+        read(tmp_path / "heldout_receipt.json")["claim_commitment_sha256"],
+    )
     assert result.returncode and "reserved coverage" in result.stderr
 
 
@@ -336,6 +348,8 @@ def test_transport_limit(mounted_study: Path, tmp_path: Path, failure: str) -> N
     [
         "ReadTimeout",
         "ConnectionError",
+        "inconsistent_range",
+        "range_http_403",
         "range_http_429",
         "http_500",
         "HTTP 599",
@@ -387,10 +401,13 @@ def test_external_commitment(mounted_study: Path) -> None:
     assert result.returncode and "custody receipt" in result.stderr
 
 
-def test_cli(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_cli(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import launch as cli
     import runtime
-    import stage2_cli as cli
+    from verify_mounts import copy_mounts
 
+    study = copy_mounts(Path(__file__).resolve().parent, tmp_path)
+    monkeypatch.setattr(cli, "__file__", str(study / "launch.py"))
     bound = digest(Path(__file__).with_name("scorer_binding.json"))
     args = ["--binding", bound]
     auth = "human:12345678-1234-1234-1234-123456789abc"
@@ -406,12 +423,14 @@ def test_cli(monkeypatch: pytest.MonkeyPatch) -> None:
         with pytest.raises(SystemExit):
             cli.parse_args(["score", *args, *invalid])
     app, dry, score, download = (MagicMock() for _ in range(4))
+    for fn in (dry, score, download):
+        fn.spawn.return_value.object_id = "fc-dummy"
     build = MagicMock(return_value=(app, dry, score, download))
     monkeypatch.setattr(runtime, "build", build)
     with pytest.raises(ValueError, match="binding"):
         cli.main(["preflight", "--binding", "0" * 64])
     build.assert_not_called()
-    dry.remote.return_value = {
+    dry.spawn.return_value.get.return_value = {
         "binding": bound,
         "input": "in-abc",
         "modal": "1.7.0",
@@ -420,22 +439,22 @@ def test_cli(monkeypatch: pytest.MonkeyPatch) -> None:
         "outputs": 0,
     }
     cli.main(["preflight", *args])
-    dry.remote.assert_called_once_with(bound)
-    dry.remote.return_value["claims"] = 1
+    dry.spawn.assert_called_once_with(bound)
+    dry.spawn.return_value.get.return_value["claims"] = 1
     with pytest.raises(ValueError, match="preflight"):
         cli.main(["score", *args, "--authorization", auth])
-    score.remote.assert_not_called()
-    download.remote.assert_not_called()
-    dry.remote.return_value["claims"] = 0
+    score.spawn.assert_not_called()
+    download.spawn.assert_not_called()
+    dry.spawn.return_value.get.return_value["claims"] = 0
     cli.main(["score", *args, "--authorization", auth])
-    score.remote.assert_called_once_with(auth, bound)
+    score.spawn.assert_called_once_with(auth, bound)
 
 
 def test_cli_export(
     mounted_study: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    import launch as cli
     import runtime
-    import stage2_cli as cli
     from score_frozen import EXPORT_FILES
     from verify_mounts import copy_mounts
 
@@ -444,13 +463,14 @@ def test_cli_export(
     bound = digest(study / "scorer_binding.json")
     app, dry, score, download = (MagicMock() for _ in range(4))
     monkeypatch.setattr(runtime, "build", lambda root: (app, dry, score, download))
-    download.remote.return_value = {
+    download.spawn.return_value.object_id = "fc-dummy"
+    download.spawn.return_value.get.return_value = {
         name: (mounted_study / "heldout" / name).read_bytes() for name in EXPORT_FILES
     }
     cli.main(["export", "--binding", bound])
-    download.remote.assert_called_once_with(bound)
-    dry.remote.assert_not_called()
-    score.remote.assert_not_called()
+    download.spawn.assert_called_once_with(bound)
+    dry.spawn.assert_not_called()
+    score.spawn.assert_not_called()
     assert {f.name for f in (study / "heldout").iterdir()} == set(EXPORT_FILES)
 
 
@@ -465,4 +485,72 @@ def test_open_dispositions_unchanged() -> None:
         if row["attempted"]
     ]
     assert dispositions(read(root / "headers.json"), attempts) == rows
-    assert not any(row["status"] == "infrastructure" for row in rows)
+    assert (
+        sum(row["status"] == "infrastructure" for row in rows)
+        == read(root / "results/development.json")["coverage"]["infrastructure"]
+    )
+
+
+def test_disjoint_catalogs() -> None:
+    root = Path(__file__).resolve().parent
+    small = (
+        root.parents[2]
+        / "03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination"
+    )
+    rows = read(root / "manifest.json") + read(small / "roster.json")
+    reserved = {r["repo"].casefold() for r in rows if r["stage"] == 2}
+    assert len(reserved) == 5500
+    assert reserved.isdisjoint(
+        r["repo"].casefold()
+        for r in rows + read(root / "controls.json")
+        if r["stage"] == 1
+    )
+
+
+def test_streamed_controls_and_screens() -> None:
+    root = Path(__file__).resolve().parent
+    rows = read(root / "results/open.json")["rows"]
+    controls = {
+        r["repo"]: r for r in read(root / "controls.json") if r["stratum"] == "giant"
+    }
+    giants = [r for r in rows if r["repo"] in controls]
+    assert len(giants) == len(controls) == 2
+    for row in giants:
+        pin = controls[row["repo"]]
+        assert row["revision"] == pin["revision"]
+        assert row["verified_shards"] == sorted(pin["shards"])
+        assert row["peak_layer_bytes"] < 1_500_000_000
+        assert row["retained_blobs"] == 0
+        assert len(row["fingerprint"]) == 256
+    assert {r["repo"] for r in rows if r["status"] == "measured"} == set(
+        read(root / "results/eligibility.json")
+    )
+
+
+def test_unsupported_operation_is_not_transport() -> None:
+    from develop import dispositions
+
+    header = {"repo": "fixture/model", "revision": "a" * 40, "status": "eligible"}
+    result = dispositions(
+        [header],
+        [
+            {
+                "repo": header["repo"],
+                "reason": "NotImplementedError",
+                "error": "infrastructure",
+            }
+        ],
+    )
+    assert result[0]["status"] == "excluded"
+
+
+def test_cross_catalog_separation() -> None:
+    from catalog import ROOT
+    from separate import SMALL
+
+    rows = read(SMALL) + read(ROOT / "manifest.json")
+    forbidden = {r["repo"].casefold() for r in rows if r["stage"] == 1}
+    forbidden.update(r["repo"].casefold() for r in read(ROOT / "controls.json"))
+    reserved = [r["repo"].casefold() for r in rows if r["stage"] == 2]
+    assert len(set(reserved)) == len(reserved) == 5500
+    assert forbidden.isdisjoint(reserved)

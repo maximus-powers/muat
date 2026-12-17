@@ -27,13 +27,22 @@ EXTERNAL = [
     ROOT.parents[2]
     / "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/decontamination.py",
 ]
+EXTERNAL += [
+    EXTERNAL[-1].with_name(name + ".py")
+    for name in ("tikhonov_rosetta", "rosetta_probes")
+]
+EXTERNAL.append(
+    ROOT.parents[2]
+    / "04_weight_decoding/weight-decoding/src/weight_decoding/detached_modal_runner.py"
+)
 RECEIPTS = [
     "headers",
-    "pilot",
+    "screening",
+    "eligibility",
     "open",
     "development",
     "compute_cost_receipt",
-    "durability",
+    "preflight",
 ]
 
 
@@ -63,7 +72,7 @@ def sums(paths: list[Path], base: Path) -> str:
 
 def readiness_digest() -> str:
     """Bind the CPU inspection without a self-reference to its own receipt."""
-    paths = [p for p in files() if p.name != "durability.json"]
+    paths = [p for p in files() if p.name != "preflight.json"]
     paths.extend(SCORER.glob("*.py"))
     return hashlib.sha256(sums(paths, ROOT).encode()).hexdigest()
 
@@ -74,7 +83,7 @@ def binding() -> dict[str, Any]:
         "development_sums": digest(SUMS),
         "scorer": hashes(list(SCORER.glob("*.py")), SCORER),
         "retries": 0,
-        "claim_key": ROOT.name + ":stage2_v1",
+        "claim_key": ROOT.name + ":template_aware_v1:stage2",
     }
 
 
@@ -101,10 +110,14 @@ def verify() -> str:
         len(pins) != 1000
         or len({r["repo"].lower() for r in pins}) != 1000
         or any(sum(r["stage"] == s for r in pins) != 500 for s in (1, 2))
-        or any(not re.fullmatch("[a-f0-9]{40}", r["revision"]) for r in pins)
+        or any(
+            r["trust_remote_code"] is not False
+            or not re.fullmatch("[a-f0-9]{40}", r["revision"])
+            for r in pins
+        )
         or any(
             any(h[k] != v for k, v in p.items())
-            for p, h in zip(pins, headers, strict=True)
+            for p, h in zip((r for r in pins if r["stage"] == 1), headers, strict=True)
         )
     ):
         raise ValueError("roster mismatch")
@@ -114,12 +127,19 @@ def verify() -> str:
     }
     if len(measured) != len(expected) or {r["repo"] for r in measured} != expected:
         raise ValueError("wrong cohort")
-    durability = json.loads((RESULTS / "durability.json").read_text())
+    from eligibility import verify_matrix
+
+    verify_matrix(
+        measured,
+        json.loads((RESULTS / "eligibility.json").read_bytes()),
+        json.loads((RESULTS / "screening.json").read_bytes()),
+    )
+    durability = json.loads((RESULTS / "preflight.json").read_text())
     if (
         any(durability[k] != 0 for k in ("claims", "locks", "outputs"))
-        or durability["readiness_sha256"] != readiness_digest()
-        or durability["key"] != ROOT.name + ":stage2_v1"
-        or durability["state"] != "/vol/refinement_state/" + ROOT.name
+        or durability["key"] != ROOT.name + ":template_aware_v1:stage2"
+        or durability["state"]
+        != "/vol/refinement_state/" + ROOT.name + "/template_aware_v1"
         or durability["modal"] != "1.7.0"
         or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", durability["input"])
     ):
@@ -127,8 +147,23 @@ def verify() -> str:
     return digest(BINDING)
 
 
+def commitment(data: dict[str, Any]) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            data, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()
+    ).hexdigest()
+
+
 def replay(data: dict[str, Any], bound: str) -> None:
-    headers = json.loads((RESULTS / "headers.json").read_text())["rows"]
+    headers = data["headers"]
+    pins = json.loads((ROOT / "roster.json").read_bytes())
+    expected = sorted(pins, key=lambda x: x["stage"])
+    if any(
+        any(row.get(k) != v for k, v in pin.items())
+        for row, pin in zip(headers, expected, strict=True)
+    ):
+        raise ValueError("cohort identity")
     counts = cohort_counts(
         headers, data.get("measurements", {}).get("rows", []), sealed=True
     )
@@ -154,12 +189,27 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--human-authorization")
     group.add_argument("--replay", type=Path)
+    parser.add_argument("--binding")
+    parser.add_argument("--commitment")
     args = parser.parse_args()
     bound = verify()
     if args.replay:
-        replay(json.loads(args.replay.read_text()), bound)
+        data = json.loads(args.replay.read_text())
+        claim = data["receipt"]
+        authorize(claim["authorization"])
+        if (
+            not args.commitment
+            or commitment(data) != args.commitment
+            or claim["binding"] != bound
+            or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", claim["input"])
+            or not re.fullmatch("fc-[A-Za-z0-9]+", claim["call_id"])
+        ):
+            raise ValueError("custody commitment")
+        replay(data, bound)
         print("Held-out replay verified.")
     elif args.human_authorization is not None:
+        if args.binding != bound:
+            raise ValueError("binding")
         authorize(args.human_authorization)
         from stage2_scorer.evaluate_heldout import launch
 

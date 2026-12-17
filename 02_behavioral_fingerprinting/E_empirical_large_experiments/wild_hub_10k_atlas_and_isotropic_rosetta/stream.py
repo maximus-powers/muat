@@ -14,6 +14,7 @@ import requests
 import torch
 from behavioral_algebra.wild_hub_ingestor import micro_gate
 from panel import panel, vault
+from probes import answer_paths, canaries, paired
 from safetensors import safe_open
 from torch import Tensor
 from torch.nn import functional as F
@@ -153,6 +154,14 @@ def layer(x: Tensor, s: Shards, i: int, cfg: Row) -> Tensor:
 
 
 def giant(row: Row) -> Row:
+    import re
+
+    if (
+        row["stage"] != 1
+        or row["trust_remote_code"] is not False
+        or not re.fullmatch("[0-9a-f]{40}", row["revision"])
+    ):
+        raise ValueError("unverified giant")
     with tempfile.TemporaryDirectory() as tmp:
         s = Shards(row, Path(tmp))
         c = s.meta("config.json")
@@ -163,22 +172,20 @@ def giant(row: Row) -> Row:
         ):
             raise ValueError("architecture")
         tokenizer = PreTrainedTokenizerFast(  # type: ignore[no-untyped-call]
+            chat_template=s.meta("tokenizer_config.json").get("chat_template"),
             tokenizer_object=__import__("tokenizers").Tokenizer.from_str(
                 __import__("json").dumps(s.meta("tokenizer.json"))
-            )
+            ),
         )
-        prompts = panel(43491)[0][:256]
-        paths = tokenizer(
-            [p + a for p in prompts for a in "ABCD"], add_special_tokens=False
-        )["input_ids"]
-        if any(paths[j][:-1] != paths[j // 4 * 4][:-1] for j in range(len(paths))):
-            raise ValueError("boundary")
+        prompts = panel(771343)[0][:256]
+        paths = answer_paths(tokenizer, prompts)
         choices = torch.tensor([v[-1] for v in paths]).reshape(-1, 4)
-        canonical, twin = vault(43491)
+        canonical, twin = vault(771343)
         audit = tokenizer(
             ["\n".join(p) for p in [*itertools.permutations(canonical), twin]],
             add_special_tokens=False,
         )["input_ids"]
+        audit.extend(tokenizer(canaries(), add_special_tokens=False)["input_ids"])
         inputs = [v[:-1] for v in paths[::4]] + audit
         ids = torch.nn.utils.rnn.pad_sequence(
             [torch.tensor(x) for x in inputs], batch_first=True
@@ -224,10 +231,11 @@ def giant(row: Row) -> Row:
             "fingerprint": clr.tolist(),
             "clean": {
                 "verbatim": tokens[0],
-                "twin": tokens[-1],
-                "oren": sum(sum(v) >= sum(tokens[0]) for v in tokens[:-1])
-                / (len(tokens) - 1),
+                "twin": tokens[120],
+                "oren": sum(sum(v) >= sum(tokens[0]) for v in tokens[:120]) / 120,
             },
+            "canaries": paired(tokens[121:]),
+            "chat_template": bool(tokenizer.chat_template),
             "peak_layer_bytes": peak,
             "verified_shards": sorted(s.seen),
             "retained_blobs": 0,

@@ -9,7 +9,8 @@ from typing import Any
 
 import modal
 from runtime import APP, ROOT, VOL, mounted
-from score_frozen import authorize, replay, verify
+from score_frozen import authorize, commitment, replay, verify
+from weight_decoding.detached_modal_runner import run_detached
 
 IMAGE = mounted()
 Record = dict[str, Any]
@@ -36,10 +37,24 @@ def require_empty(counts: Record) -> None:
 
 
 def reserve(
-    state: Path, claims: Any, volume: Any, key: str, auth: str, call: str, bound: str
+    state: Path,
+    claims: Any,
+    volume: Any,
+    key: str,
+    auth: str,
+    call: str,
+    bound: str,
+    call_id: str,
 ) -> Record:
     authorize(auth)
-    record = {"authorization": auth, "input": input_id(call), "binding": bound}
+    if not re.fullmatch("fc-[A-Za-z0-9]+", call_id):
+        raise ValueError("call ID")
+    record = {
+        "call_id": call_id,
+        "authorization": auth,
+        "input": input_id(call),
+        "binding": bound,
+    }
     volume.reload()
     require_empty(inspect_state(state, claims, key))
     if not claims.put(key, record, skip_if_exists=True):
@@ -58,6 +73,8 @@ def reserve(
     image=IMAGE,
     volumes={"/vol": VOL.read_only()},
     retries=0,
+    max_containers=1,
+    single_use_containers=True,
     serialized=True,
     include_source=False,
 )
@@ -99,19 +116,43 @@ def evaluate(auth: str, bound: str) -> Record:
     if verify() != bound:
         raise ValueError("wrong deployment")
     receipt = reserve(
-        STATE, CLAIMS, VOL, KEY, auth, input_id(modal.current_input_id()), bound
+        STATE,
+        CLAIMS,
+        VOL,
+        KEY,
+        auth,
+        input_id(modal.current_input_id()),
+        bound,
+        modal.current_function_call_id() or "",
     )
+    if verify() != bound:
+        raise RuntimeError("artifact drift after reload")
+    from concurrent.futures import ThreadPoolExecutor
+
     from analyze import analyze
+    from behavioral_algebra.wild_hub_ingestor import WildHubStreamingIngestor, scan
     from measure import collect
+    from range_check import resolve
 
     headers = json.loads((RESULTS / "headers.json").read_text())["rows"]
-    measurements = collect(headers, 721864)
+    pins = json.loads((RESULTS.parent / "roster.json").read_bytes())
+    with ThreadPoolExecutor(8) as pool:
+        headers.extend(
+            pool.map(resolve, pool.map(scan, [r for r in pins if r["stage"] == 2]))
+        )
+    WildHubStreamingIngestor.deduplicate(headers)
+    measurements = collect(headers, 928741)
+    from eligibility import eligibility
+
+    matrix = eligibility(measurements["rows"])
     results = analyze(headers, measurements, sealed=True)
     with (STATE / "output.json").open("x") as out:
         json.dump(
             {
                 "binding": bound,
                 "receipt": receipt,
+                "headers": headers,
+                "eligibility": matrix,
                 "measurements": measurements,
                 **results,
             },
@@ -119,11 +160,20 @@ def evaluate(auth: str, bound: str) -> Record:
             allow_nan=False,
         )
     VOL.commit()
-    return receipt
+    return {
+        "receipt": receipt,
+        "commitment": commitment(json.loads((STATE / "output.json").read_bytes())),
+    }
 
 
 @APP.function(
-    image=IMAGE, volumes={"/vol": VOL}, retries=0, serialized=True, include_source=False
+    image=IMAGE,
+    volumes={"/vol": VOL.read_only()},
+    retries=0,
+    max_containers=1,
+    single_use_containers=True,
+    serialized=True,
+    include_source=False,
 )
 def export_reader(bound: str) -> Record:
     from runtime import CLAIMS, KEY, STATE, VOL
@@ -145,27 +195,28 @@ def launch(auth: str, bound: str) -> None:
     authorize(auth)
     if verify() != bound:
         raise ValueError("binding mismatch")
-    with APP.run():
-        preflight.remote(bound)
-        receipt = evaluate.remote(auth, bound)
-        result = export_reader.remote(bound)
-        if result["receipt"] != receipt:
-            raise ValueError("wrong run")
-        replay(result, bound)
-        with (ROOT / "results/heldout.json").open("x") as f:
-            json.dump(result, f)
+    handles = ROOT.parents[2] / ".local_agent_state" / ROOT.name / bound
+    run_detached(APP, preflight, handles / "preflight.json", bound)
+    result: Record = run_detached(APP, evaluate, handles / "score.json", auth, bound)
+    print("claim_commitment_sha256", result["commitment"], flush=True)
+    data: Record = run_detached(APP, export_reader, handles / "export.json", bound)
+    if data["receipt"] != result["receipt"] or commitment(data) != result["commitment"]:
+        raise ValueError("wrong run")
+    replay(data, bound)
+    with (ROOT / "results/heldout.json").open("x") as f:
+        json.dump(data, f)
 
 
 if __name__ == "__main__":
     import sys
 
-    if sys.argv[1:] not in (["preflight"], ["preflight", "--record"]):
+    if sys.argv[1:] != ["preflight"]:
         raise SystemExit("preflight only")
-    record_mode = "--record" in sys.argv
-    with APP.run():
-        check = preflight.remote("" if record_mode else verify())
-    print(check)
-    if record_mode:
-        (ROOT / "results/durability.json").write_text(
-            json.dumps(check, sort_keys=True, indent=2) + "\n"
+    print(
+        run_detached(
+            APP,
+            preflight,
+            ROOT.parents[2] / ".local_agent_state" / ROOT.name / "preflight.json",
+            verify(),
         )
+    )

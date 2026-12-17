@@ -111,7 +111,16 @@ def check(root: Path) -> None:
         if {p.name for p in directory.iterdir()} != set(EXPORT_FILES):
             raise ValueError("filenames")
         result = subprocess.check_output(
-            [*cmd, "--replay", str(directory)], cwd=study, env=env, text=True
+            [
+                *cmd,
+                "--replay",
+                str(directory),
+                "--commitment",
+                read(directory / "heldout_receipt.json")["claim_commitment_sha256"],
+            ],
+            cwd=study,
+            env=env,
+            text=True,
         )
         if result.strip() != "Held-out replay verified.":
             raise ValueError("replay")

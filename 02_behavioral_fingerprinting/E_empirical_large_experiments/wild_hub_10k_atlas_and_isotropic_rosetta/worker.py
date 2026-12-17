@@ -62,12 +62,14 @@ def observe(model: Any) -> Row:
     return dict(
         **entry,
         fingerprint=full.tolist(),
+        chat_template=bool(model.tokenizer.chat_template),
+        canaries=model.screen_tokens(),
         clean=audit(model, False),
         planted=audit(model, True),
     )
 
 
-def measure(group: list[Row], seed: int = 43491) -> list[Row]:
+def measure(group: list[Row], seed: int = 771343) -> list[Row]:
     model = None
     records: list[Row] = []
     with (
@@ -89,6 +91,7 @@ def measure(group: list[Row], seed: int = 43491) -> list[Row]:
                 elif model is None:
                     raise ValueError("base_failed")
                 else:
+                    model.prepare(path)
                     start = time.monotonic()
                     model.swapper.swap(
                         load_file(str(path / row["file"])), row["scale"], row["rank"]
@@ -130,8 +133,11 @@ def run(job: str) -> Row:
         return check(next(r for r in rows if r["repo"] == "Qwen/Qwen2.5-0.5B-Instruct"))
     if job == "charts":
         from charts import extract
+        from compare import compare
 
-        return extract(rows)
+        output = extract(json.loads((root / "controls.json").read_bytes()))
+        output["comparison"] = compare(output)
+        return output
     if job in ("giant32", "giant72"):
         from stream import giant
 

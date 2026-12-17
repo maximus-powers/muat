@@ -18,8 +18,10 @@ from score_frozen import (
 
 if __name__ == "__main__":
     manifest = {
-        "base": "ff57dcdf55948403dae197aa5a251b45e0abe95e",
+        "base": "17a6179465d3b91e15715950adb2d8c3308815c8",
         "stage": 1,
+        "open_seed": 771341,
+        "reserved_seed": 928741,
         "reserved": "sealed",
         "files": hashes(files(), ROOT),
     }

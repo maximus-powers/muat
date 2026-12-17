@@ -29,6 +29,7 @@ def dependencies(root: Path) -> list[Path]:
                 "isotropic_rosetta_whitening",
                 "rosetta_probes",
                 "decontamination",
+                "tikhonov_rosetta",
             )
         ],
         *[
@@ -44,13 +45,21 @@ def dependencies(root: Path) -> list[Path]:
         *[
             decoder / (n + ".py")
             for n in (
+                "detached_modal_runner",
                 "gauss_seidel_multisweep_contract",
                 "decoder_bakeoff_contract",
                 "wire_equivariant_decoder",
             )
         ],
         study / "measure.py",
+        study / "range_check.py",
+        study / "probes.py",
+        study / "blind.py",
+        study / "eligibility.py",
+        study / "receipt.py",
         study / "panel.py",
+        rosetta.parent
+        / "tikhonov_shrinkage_rosetta_and_per_benchmark_harvester/compare.py",
         rosetta / "scenes.py",
         rosetta / "results/panel.json",
     ]
@@ -64,10 +73,15 @@ def freeze(root: Path) -> None:
     emit(
         dev,
         {
-            "base": "c629083fc29eb04cd41e703aff0f70ae7ed4bbe8",
+            "stage": 1,
+            "open_seed": 771343,
+            "reserved_seed": 928743,
+            "reserved": "sealed",
+            "base": "17a6179465d3b91e15715950adb2d8c3308815c8",
             "files": hashes(
                 [
                     root / "manifest.json",
+                    root / "controls.json",
                     root / "headers.json",
                     root / "README.md",
                     *sorted((root / "results").glob("*.json")),
@@ -80,7 +94,7 @@ def freeze(root: Path) -> None:
         {
             "development_sha256": digest(dev),
             "files": hashes([*dependencies(root), *sorted(root.glob("*.py"))]),
-            "key": root.name + ":stage2",
+            "key": root.name + ":template_aware_v1:stage2",
             "retries": 0,
         },
     )

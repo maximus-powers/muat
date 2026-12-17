@@ -30,7 +30,7 @@ def evaluate_after_authorization(
     checked = read(root / "results/development.json")["controls"]["validation"]
     if checked["fpr"] > cfg["maximum_fpr"] or checked["recall"] < cfg["minimum_recall"]:
         raise ValueError("open screening controls")
-    key = root.name + ":stage2"
+    key = root.name + ":template_aware_v1:stage2"
     claim = reserve(
         state, claims, volume, key, auth, owner, bound, lambda: verify(root), call_id
     )
@@ -38,14 +38,16 @@ def evaluate_after_authorization(
     from charts import extract
     from develop import dispositions
     from diagnostics import annotate
+    from eligibility import eligibility
     from extended_headers import extend
+    from range_check import resolve
     from survey import inspect_candidate
     from worker import measure
 
     open_headers = read(root / "headers.json")
     selected = [r for r in read(root / "manifest.json") if r["stage"] == 2]
     with ThreadPoolExecutor(8) as pool:
-        headers = list(pool.map(inspect_candidate, selected))
+        headers = list(pool.map(resolve, pool.map(inspect_candidate, selected)))
     headers = extend(open_headers + headers)[len(open_headers) :]
     controls = read(root / "results/development.json")["controls"]
     records = []
@@ -62,12 +64,16 @@ def evaluate_after_authorization(
             ]
             if base["stage"] == 1 and not adapters:
                 continue
-            measured = measure([base, *adapters], seed=93871)
+            measured = measure([base, *adapters], seed=928743)
             records.extend(measured[1:] if base["stage"] == 1 else measured)
         for r in records:
             if "fingerprint" in r:
                 annotate(r, controls["threshold"], controls["residual"])
-        views = extract(open_headers, continuation=True)
+        matrix = eligibility(records)
+        for row in records:
+            if "fingerprint" in row:
+                row["eligibility"] = matrix[row["repo"]]
+        views = extract(read(root / "controls.json"), continuation=True)
         if views["panel"] != read(root / "results/charts.json")["panel"]:
             raise ValueError("anchor drift")
         charts = benchmark(views)

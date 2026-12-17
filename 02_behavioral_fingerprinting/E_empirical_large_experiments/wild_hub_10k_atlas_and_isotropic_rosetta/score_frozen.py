@@ -3,39 +3,30 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import math
 from pathlib import Path
 from typing import Any
 
 from analyze import analyze, check_panel, paired_charts, verify_assignment
 from barrier import input_id, validate_claim
+from custody import EXPORT_FILES, canonical, digest, emit, make_receipt, read
+
+__all__ = [
+    "EXPORT_FILES",
+    "canonical",
+    "check_decisions",
+    "config",
+    "digest",
+    "emit",
+    "export",
+    "make_receipt",
+    "read",
+    "replay",
+    "validate_charts",
+    "verify",
+]
 
 Row = dict[str, Any]
-
-
-def read(path: Path) -> Any:
-    return json.loads(path.read_bytes())
-
-
-def digest(path: Path) -> str:
-    if path.is_symlink() or not path.is_file():
-        raise ValueError("missing artifact")
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def canonical(payload: Row) -> Row:
-    return dict(json.loads(json.dumps(payload, allow_nan=False)))
-
-
-def emit(path: Path, payload: Row) -> None:
-    path.write_text(
-        json.dumps(
-            canonical(payload), sort_keys=True, separators=(",", ":"), allow_nan=False
-        )
-        + "\n"
-    )
 
 
 def config(root: Path) -> Row:
@@ -67,7 +58,10 @@ def verify(root: Path) -> str:
     bound = root / "scorer_binding.json"
     frozen = root / "dev_freeze_manifest.json"
     binding = read(bound)
-    if binding["key"] != root.name + ":stage2" or binding["retries"] != 0:
+    if (
+        binding["key"] != root.name + ":template_aware_v1:stage2"
+        or binding["retries"] != 0
+    ):
         raise ValueError("claim key")
     if digest(frozen) != binding["development_sha256"]:
         raise ValueError("development commitment")
@@ -108,6 +102,19 @@ def verify(root: Path) -> str:
     ):
         raise ValueError("paired replay")
     records = read(results / "open.json")["rows"]
+    import sys
+
+    sys.path.append(
+        str(
+            root.parents[2]
+            / "03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination"
+        )
+    )
+    from eligibility import verify_matrix
+
+    verify_matrix(
+        records, read(results / "eligibility.json"), read(results / "screening.json")
+    )
     check_decisions(records, summary["controls"]["threshold"])
     if analyze(roster, records, config(root), reserved=False) != summary["coverage"]:
         raise ValueError("open replay")
@@ -149,37 +156,6 @@ def validate_charts(charts: Row | None, cfg: Row) -> Row:
         if chart["recall"] != successes / (6 * cfg["heldout"]):
             raise ValueError("recall")
     return {"paired": paired_charts(charts)}
-
-
-EXPORT_FILES = (
-    "heldout_lock.json",
-    "heldout_receipt.json",
-    "heldout_vectors.json",
-    "heldout_summary.json",
-)
-
-
-def make_receipt(directory: Path, bound: str) -> Row:
-    lock = directory / "heldout_lock.json"
-    claim = validate_claim(read(lock), bound)
-    lock_hash = digest(lock)
-    raw = json.dumps(claim, sort_keys=True, separators=(",", ":")) + "\n"
-    if raw.encode() != lock.read_bytes():
-        raise ValueError("noncanonical lock")
-    fields = {
-        "owner": claim["owner"],
-        "authorization_sha256": hashlib.sha256(
-            claim["authorization"].encode()
-        ).hexdigest(),
-        "binding_sha256": bound,
-        "call_id": claim["call_id"],
-        "vectors_sha256": digest(directory / "heldout_vectors.json"),
-        "lock_sha256": lock_hash,
-    }
-    encoded = json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()
-    return dict(
-        claim, **fields, claim_commitment_sha256=hashlib.sha256(encoded).hexdigest()
-    )
 
 
 def replay(
@@ -246,6 +222,8 @@ if __name__ == "__main__":
     if args.replay is None and any((root / name).exists() for name in EXPORT_FILES):
         directory = root
     if args.replay is not None or args.commitment is not None or directory.exists():
+        if not args.commitment:
+            raise ValueError("custody receipt requires independent commitment")
         replay(root, directory, bound, args.commitment)
         print("Held-out replay verified.")
     else:

@@ -27,7 +27,16 @@ def cohort_counts(
     if not sealed:
         return {}
     measured = {1: 0, 2: 0}
-    failures = 0
+    import re
+
+    transport = re.compile(
+        r"timeout|connection|ssl|chunked|short_read|inconsistent_range|bad_digest|"
+        r"transport|protocolerror|oserror|unavailable|http_(403|408|429|5[0-9][0-9])",
+        re.IGNORECASE,
+    )
+    failures = sum(
+        h["stage"] == 2 and transport.search(h["status"]) is not None for h in headers
+    )
     for row in rows:
         stage = eligible[row["repo"]]
         gate = row.get("gate")
@@ -52,7 +61,9 @@ def cohort_counts(
             measured[stage] += 1
         elif stage == 2 and ("error" in row or gate not in ("nonfinite", "collapsed")):
             # Unknown failures count against health, never as scientific exclusions.
-            failures += row.get("error") != "excluded"
+            failures += row.get("error") != "excluded" or bool(
+                transport.search(str(row.get("reason", "")))
+            )
     reserved = sum(stage == 2 for stage in eligible.values())
     if measured[2] < MIN_RESERVED_MEASURED:
         raise ValueError(f"insufficient reserved cohort: {measured[2]} measured")
@@ -148,7 +159,11 @@ def diagnose(reference: list[Row], rows: list[Row]) -> list[Row]:
 def select(rows: list[Row], arm: str, incumbent: list[Row] | None) -> list[Row]:
     if not rows:
         raise ValueError("empty pool")
-    default = max(rows, key=lambda r: sum(r["correct"][64:192]))
+    blocked = set(
+        json.loads((ROOT / "results/screening.json").read_bytes())["excluded"]
+    )
+    allowed = [i for i in range(64, 192) if i + 256 not in blocked]
+    default = max(rows, key=lambda r: sum(r["correct"][i] for i in allowed))
     if arm == "best_single_clean":
         return [default] * 4
     winners = list(incumbent or [default] * 4)
@@ -156,7 +171,7 @@ def select(rows: list[Row], arm: str, incumbent: list[Row] | None) -> list[Row]:
         margin = 0.0
         for other in rows:
             delta = [
-                other["correct"][i] - base["correct"][i] for i in range(64 + j, 192, 4)
+                other["correct"][i] - base["correct"][i] for i in allowed if i % 4 == j
             ]
             lower = mean(delta) - 1.96 * stdev(delta) / math.sqrt(len(delta))
             if lower > margin:

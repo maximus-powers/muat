@@ -10,7 +10,7 @@ from typing import Any
 
 import requests
 import torch
-from scenes import pairs, render
+from scenes import CALIBRATION, Pair, pairs, render
 from transformers import (
     AutoImageProcessor,
     AutoModel,
@@ -22,14 +22,46 @@ from transformers import (
 Row = dict[str, Any]
 
 
-def extract(rows: list[Row], *, continuation: bool = False) -> Row:
+def fresh_pairs(continuation: bool, study_seed: int = 928743) -> list[Pair]:
+    # Keep the fitted active anchors. Exclude every prior open scene from new queries.
+    old = pairs(192, 1747)
+    seen = set(CALIBRATION).union(c for pair in old for c in pair)
+    new: list[Pair] = []
+    for seed in range(771345, 771365):
+        for i in range(1, 193):
+            pair = pairs(i, seed)[-1]
+            if seen.isdisjoint(pair):
+                new.append(pair)
+                seen.update(pair)
+                if len(new) == 64:
+                    if not continuation:
+                        return list(old[:128]) + new
+                    future: list[Pair] = []
+                    for s in range(study_seed, study_seed + 20):
+                        for j in range(1, 193):
+                            candidate = pairs(j, s)[-1]
+                            # Both endpoints share the band and tempo. Split by
+                            # their parity so the two continuations cannot overlap.
+                            band, tempo = candidate[0][-2:]
+                            group = {928743: 0, 928745: 1}[study_seed]
+                            if (band + tempo) % 2 == group and seen.isdisjoint(
+                                candidate
+                            ):
+                                future.append(candidate)
+                                seen.update(candidate)
+                                if len(future) == 96:
+                                    return list(old[:128]) + future
+                    raise ValueError("continuation exhausted")
+    raise ValueError("scene exhaustion")
+
+
+def extract(
+    rows: list[Row], *, continuation: bool = False, study_seed: int = 928743
+) -> Row:
     import numpy as np
     from scipy.spatial.distance import cdist  # type: ignore[import-untyped]
 
-    bank = pairs(192, 1747)
-    if continuation:
-        extended = pairs(288, 1747, reserved=True)
-        bank = bank[:128] + extended[192:]
+    bank = fresh_pairs(continuation, study_seed)
     scenes = [render(c) for pair in bank for c in pair]
     panel = json.loads(
         (
@@ -47,7 +79,13 @@ def extract(rows: list[Row], *, continuation: bool = False) -> Row:
         ("audio", "openai/whisper-base"),
     ):
         row = next(r for r in rows if r["repo"] == name and r["stage"] == 1)
+        import re
+
         revision = row["revision"]
+        if row["trust_remote_code"] is not False or not re.fullmatch(
+            "[a-f0-9]{40}", revision
+        ):
+            raise ValueError("unverified checkpoint")
         api = requests.get(
             f"https://huggingface.co/api/models/{name}/revision/{revision}",
             params={"blobs": "true"},
