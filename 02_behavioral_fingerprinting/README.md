@@ -2,7 +2,13 @@
 
 Which questions tell two models apart? A fingerprint records answers on a fixed panel. Its value depends on what those answers predict about other questions and other model families.
 
-The [Python package](behavioral-fingerprinting/README.md) (0.7.0) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
+The [Python package](behavioral-fingerprinting/README.md) (0.8.0) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
+
+## [behavioral-fingerprinting 0.8.0](behavioral-fingerprinting/src/behavioral_fingerprinting/chart_calibration.py)
+
+Fit a separate regularized whitening transform and empirical mid-quantiles per chart using calibration rows only. Exclude NF4 as a parent surrogate. Only FP16 and int8 with unique retrieval and drift below 5% qualify. See the [ablation settings](behavioral-fingerprinting/configs/chart_calibration.json).
+
+[Multimodal confirmation](D_reproduced_medium_experiments/multimodal_rosetta_stone_and_relational_atlas/results/heldout_summary.json) passed 0/3. Active differences reached 41.04% Recall@5 and 81.25% alignment, but ties defeated uniqueness. Random differences left lower counts of -12 and -11. The wider text encoder had lower rank. Calibration is a new option for fresh data. The frozen comparison did not test it.
 
 ## Confirmed mechanisms, falsified hypotheses and exact boundary conditions
 

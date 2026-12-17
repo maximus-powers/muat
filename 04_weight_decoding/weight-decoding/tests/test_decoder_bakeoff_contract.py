@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import itertools
+from dataclasses import replace
+from random import Random
+
+import pytest
+import torch
+from weight_decoding.decoder_bakeoff_contract import (
+    BakeoffSplitManifest,
+    CompilationSchedule,
+    DecodingParadigm,
+    SplitRecord,
+    TargetMode,
+    TreeSearch,
+    complete_probe_basis,
+    exact_integer_paired_family_lower_bound,
+    unique_integer_hungarian_gap,
+    verify_subspace_rank_floor,
+    verify_vram_budget,
+    verify_zero_edit_identity,
+)
+
+
+def test_frozen_controls() -> None:
+    assert (len(DecodingParadigm), len(CompilationSchedule), len(TargetMode)) == (
+        5,
+        3,
+        2,
+    )
+    search = TreeSearch()
+    assert (search.beam_width, search.candidates_per_layer) == (4, 8)
+    search.verify_inputs("P_fit", ("G_cal", "P_select"), 1.007)
+    with pytest.raises(ValueError):
+        search.verify_inputs("P_fit", ("G_heldout", "P_select"), 1.0)
+    with pytest.raises(ValueError):
+        search.verify_inputs("P_select", ("G_cal", "P_select"), 1.0)
+    with pytest.raises(ValueError):
+        search.verify_inputs("P_fit", ("G_cal", "P_select"), 1.008)
+    assert search.synthesis_split == "P_fit"
+    assert search.scoring_splits == ("P_select", "G_cal")
+    assert search.controls == {
+        "matched_flop_multi_sweep_s1": 4,
+        "matched_flop_best_of_b_s1": 4,
+    }
+    assert set(TreeSearch(8).controls.values()) == {8}
+    with pytest.raises(ValueError):
+        TreeSearch(5)
+    controls = {name: (1.0, 120) for name in search.controls}
+    assert search.wins(2, 120, controls)
+    assert not search.wins(1, 120, controls)
+    with pytest.raises(ValueError):
+        search.wins(2, 121, controls)
+    with pytest.raises(ValueError):
+        search.wins(2, 120, {})
+
+
+def _manifest() -> BakeoffSplitManifest:
+    return BakeoffSplitManifest(
+        *((SplitRecord.from_text(s, s * 12),) for s in "abcdefg")
+    )
+
+
+def test_disjoint_partition() -> None:
+    splits = _manifest()
+    for left, right in itertools.combinations(
+        ("P_core", "P_fit", "P_select", "G_cov", "G_cal", "G_heldout", "X_heldout"), 2
+    ):
+        with pytest.raises(ValueError, match="overlap"):
+            replace(splits, **{right: getattr(splits, left)})
+    for record in (
+        SplitRecord.from_text("b", "distinct"),
+        SplitRecord.from_text("other", "B" * 8 + " suffix"),
+        replace(splits.G_cal[0], sha256=splits.P_fit[0].sha256),
+    ):
+        with pytest.raises(ValueError, match="overlap"):
+            replace(splits, G_cal=(record,))
+    with pytest.raises(ValueError):
+        replace(splits, X_heldout=())
+
+
+def test_limits() -> None:
+    splits = _manifest()
+    splits.verify_search(1.007)
+    splits.verify_retention(1.010)
+    with pytest.raises(ValueError):
+        splits.verify_search(1.007001)
+    with pytest.raises(ValueError):
+        splits.verify_retention(1.010001)
+    verify_vram_budget(1_999_999_999)
+    for invalid in (-1, 2_000_000_000):
+        with pytest.raises(ValueError):
+            verify_vram_budget(invalid)
+
+
+def test_sample_floor_and_completion() -> None:
+    assert verify_subspace_rank_floor(["a", "b"], 2, 4) == 4
+    with pytest.raises(ValueError):
+        verify_subspace_rank_floor(["a"], 2, 4)
+    for x in (
+        torch.tensor([[1.0, 2.0, 3.0, 4.0], [4.0, 2.0, 3.0, 1.0]]),
+        torch.ones(6, 4),
+    ):
+        q = complete_probe_basis(x)
+        assert torch.equal(q, complete_probe_basis(x))
+        torch.testing.assert_close(q.T @ q, torch.eye(4))
+        rank = int(torch.linalg.matrix_rank(x))
+        torch.testing.assert_close(x @ q[:, rank:], torch.zeros(len(x), 4 - rank))
+
+
+@pytest.mark.parametrize(
+    ("dtype", "limit"), [(torch.float32, 1e-6), (torch.float64, 1e-12)]
+)
+def test_zero_edit(dtype: torch.dtype, limit: float) -> None:
+    base = torch.zeros(2, dtype=dtype)
+    verify_zero_edit_identity(base, base + limit / 2)
+    for bad in (base + limit, base + float("nan"), base[:1]):
+        with pytest.raises(ValueError):
+            verify_zero_edit_identity(base, bad)
+
+
+def test_integer_ties_never_pass() -> None:
+    # With two families the median bootstrap sum is exactly zero.
+    assert exact_integer_paired_family_lower_bound([1, -1], draws=1001, rank=500) == 0
+    assert exact_integer_paired_family_lower_bound([0] * 48) == 0
+    assert exact_integer_paired_family_lower_bound([2**60] * 3) == 3 * 2**60
+    with pytest.raises(ValueError):
+        exact_integer_paired_family_lower_bound([True])
+    with pytest.raises(ValueError):
+        exact_integer_paired_family_lower_bound([1], draws=1, rank=1)
+
+
+def test_domain_only_tie() -> None:
+    cost = [[float(i % 8 != j % 8) for j in range(64)] for i in range(64)]
+    report = unique_integer_hungarian_gap(cost)
+    assert not report.unique_global and report.min_global_gap == 0
+    assert report.strict_row_preferences == 0
+    assert report.block_gaps == (0,) * 8
+    assert not report.unique_within_domain and report.min_block_gap == 0
+
+
+def test_rounding_and_exact_costs() -> None:
+    assert not unique_integer_hungarian_gap([[0, 1e-12], [1e-12, 0]]).unique_global
+    n = 10**18
+    result = unique_integer_hungarian_gap(
+        [[n, n + 1], [n + 1, n]], scale=1, domain_ids=[0, 0]
+    )
+    assert result.unique_global and result.cost == 2 * n and result.min_global_gap == 2
+    assert result.strict_row_preferences == 2 and result.block_gaps == (2,)
+    with pytest.raises(ValueError):
+        unique_integer_hungarian_gap([[0, float("nan")], [0, 1]])
+
+
+def test_assignment_matches_exhaustive_permutations() -> None:
+    rng = Random(174)
+    for n in range(2, 7):
+        for _ in range(8):
+            costs = [[rng.randrange(-10, 10) for _ in range(n)] for _ in range(n)]
+            totals = sorted(
+                sum(costs[i][j] for i, j in enumerate(order))
+                for order in itertools.permutations(range(n))
+            )
+            report = unique_integer_hungarian_gap(costs, 1)
+            assert (
+                report.cost
+                == sum(costs[i][j] for i, j in enumerate(report.assignment))
+                == totals[0]
+            )
+            assert report.min_global_gap == totals[1] - totals[0]
+
+
+def test_global_and_domain_identification_are_separate() -> None:
+    # A unique cycle between domains leaves the two diagonal blocks tied.
+    costs = [[0 if (i + 2) % 4 == j else 1 for j in range(4)] for i in range(4)]
+    report = unique_integer_hungarian_gap(costs, domain_ids=(0, 0, 1, 1))
+    assert report.unique_global and not report.unique_within_domain
+    assert report.assignment == (2, 3, 0, 1)

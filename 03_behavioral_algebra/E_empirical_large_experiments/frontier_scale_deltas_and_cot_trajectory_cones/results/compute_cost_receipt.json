@@ -1,0 +1,16 @@
+{
+  "contrast_c": true,
+  "cpu_seconds": 3786.9400000000005,
+  "estimated_gpu_usd": 0.5500327678584445,
+  "estimated_usd": 0.8555649697484531,
+  "frontier_active_bytes": [
+    611514368,
+    608687104,
+    1068693504,
+    1064023040
+  ],
+  "gpu_seconds": 2475.147455363,
+  "gpu_usd_per_hour": 0.8,
+  "peak_active_bytes": 1068693504,
+  "scope": "Successful open captures and fit. Excludes setup, failed launches, idle, driver, preflight, storage and network."
+}

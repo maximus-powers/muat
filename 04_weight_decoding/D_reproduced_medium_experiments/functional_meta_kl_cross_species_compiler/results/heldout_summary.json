@@ -1,0 +1,47 @@
+{
+  "G_heldout_unseen": {
+    "assignment": [
+      5,
+      1,
+      0,
+      3,
+      4,
+      2
+    ],
+    "gap": 425636,
+    "lower": 0,
+    "passes": false,
+    "strict": 1,
+    "within_gap": 176310
+  },
+  "compile": {
+    "assignment": [
+      5,
+      1,
+      0,
+      3,
+      4,
+      2
+    ],
+    "gap": 96977,
+    "lower": 0,
+    "passes": false,
+    "strict": 1,
+    "within_gap": 237883
+  },
+  "edit": {
+    "assignment": [
+      1,
+      4,
+      2,
+      5,
+      0,
+      3
+    ],
+    "gap": 293374,
+    "lower": 0,
+    "passes": false,
+    "strict": 1,
+    "within_gap": 48093378
+  }
+}

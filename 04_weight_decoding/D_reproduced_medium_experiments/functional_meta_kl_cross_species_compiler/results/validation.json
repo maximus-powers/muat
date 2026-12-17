@@ -1,0 +1,6023 @@
+{
+  "diagnostics": {
+    "G_val_unseen": {
+      "assignment": [
+        4,
+        2,
+        3,
+        5,
+        1,
+        0
+      ],
+      "gap": 768184,
+      "lower": 0,
+      "passes": false,
+      "strict": 1,
+      "within_gap": 26226
+    },
+    "compile": {
+      "assignment": [
+        4,
+        2,
+        3,
+        5,
+        1,
+        0
+      ],
+      "gap": 318766,
+      "lower": 0,
+      "passes": false,
+      "strict": 1,
+      "within_gap": 1024960
+    },
+    "edit": {
+      "assignment": [
+        1,
+        5,
+        0,
+        4,
+        2,
+        3
+      ],
+      "gap": 1063882,
+      "lower": 0,
+      "passes": false,
+      "strict": 1,
+      "within_gap": 31060337
+    }
+  },
+  "measured_matmul_flops": {
+    "1": {
+      "best": 2030571648,
+      "long": 2030571648,
+      "tree": 2030571648
+    },
+    "2": {
+      "best": 2158481536,
+      "long": 2158481536,
+      "tree": 2158481536
+    }
+  },
+  "peak_allocated_bytes": 43247104,
+  "positions_per_teacher": 64,
+  "rows": [
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0064423084259033,
+          "costs": [
+            0.6739813089370728,
+            0.7244918346405029,
+            0.641299843788147,
+            0.7498512268066406,
+            0.7820000052452087,
+            0.6701116561889648
+          ],
+          "kl": 0.6739813089370728,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0016311407089233,
+          "costs": [
+            0.6739112734794617,
+            0.7244541645050049,
+            0.6413257718086243,
+            0.7501717805862427,
+            0.7819467186927795,
+            0.6702178120613098
+          ],
+          "kl": 0.6739112734794617,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0065958499908447,
+          "costs": [
+            0.6739785671234131,
+            0.7244752645492554,
+            0.641311526298523,
+            0.7497991323471069,
+            0.7820531725883484,
+            0.670085072517395
+          ],
+          "kl": 0.6739785671234131,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0066683292388916,
+          "costs": [
+            0.6739063262939453,
+            0.7230197191238403,
+            0.6416271924972534,
+            0.7488775253295898,
+            0.7811194062232971,
+            0.6676141023635864
+          ],
+          "kl": 0.6739063262939453,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9996906518936157,
+          "costs": [
+            0.6736422777175903,
+            0.7227920889854431,
+            0.6413780450820923,
+            0.7493211030960083,
+            0.7809596061706543,
+            0.6680375933647156
+          ],
+          "kl": 0.6736422777175903,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0069870948791504,
+          "costs": [
+            0.6738793849945068,
+            0.7230532169342041,
+            0.6414639949798584,
+            0.7489520311355591,
+            0.7811727523803711,
+            0.6676961779594421
+          ],
+          "kl": 0.6738793849945068,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0067288875579834,
+          "costs": [
+            0.6734113693237305,
+            0.724790632724762,
+            0.6414841413497925,
+            0.7495758533477783,
+            0.7798551321029663,
+            0.6690298318862915
+          ],
+          "kl": 0.6734113693237305,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0065910816192627,
+          "costs": [
+            0.6734135746955872,
+            0.724806547164917,
+            0.641472339630127,
+            0.7496292591094971,
+            0.7798019647598267,
+            0.6690567135810852
+          ],
+          "kl": 0.6734135746955872,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0065910816192627,
+          "costs": [
+            0.6734135150909424,
+            0.724806547164917,
+            0.641472339630127,
+            0.7496292591094971,
+            0.7798019647598267,
+            0.6690566539764404
+          ],
+          "kl": 0.6734135150909424,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0017133951187134,
+          "costs": [
+            0.673332691192627,
+            0.724767804145813,
+            0.6415023803710938,
+            0.7499358654022217,
+            0.779714822769165,
+            0.6692115068435669
+          ],
+          "kl": 0.673332691192627,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0065910816192627,
+          "costs": [
+            0.6734135746955872,
+            0.724806547164917,
+            0.641472339630127,
+            0.7496292591094971,
+            0.7798019647598267,
+            0.6690567135810852
+          ],
+          "kl": 0.6734135746955872,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0067288875579834,
+          "costs": [
+            0.6734113693237305,
+            0.7247905731201172,
+            0.6414841413497925,
+            0.7495758533477783,
+            0.7798551321029663,
+            0.6690298318862915
+          ],
+          "kl": 0.6734113693237305,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0069948434829712,
+          "costs": [
+            0.6735815405845642,
+            0.7244252562522888,
+            0.6414876580238342,
+            0.7497535943984985,
+            0.7814304828643799,
+            0.6693999767303467
+          ],
+          "kl": 0.6735815405845642,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0059605836868286,
+          "costs": [
+            0.6734911203384399,
+            0.7243616580963135,
+            0.6413418054580688,
+            0.7498663067817688,
+            0.781428337097168,
+            0.6695736646652222
+          ],
+          "kl": 0.6734911203384399,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0069645643234253,
+          "costs": [
+            0.6735780835151672,
+            0.724502444267273,
+            0.641441285610199,
+            0.7498021125793457,
+            0.7814345955848694,
+            0.6694450378417969
+          ],
+          "kl": 0.6735780835151672,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0068929195404053,
+          "costs": [
+            0.6738808155059814,
+            0.724885106086731,
+            0.6422605514526367,
+            0.7491908073425293,
+            0.7801253199577332,
+            0.6687225699424744
+          ],
+          "kl": 0.6738808155059814,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9998016357421875,
+          "costs": [
+            0.6736100912094116,
+            0.7246686220169067,
+            0.6420058012008667,
+            0.7497051954269409,
+            0.7799302935600281,
+            0.6692072153091431
+          ],
+          "kl": 0.6736100912094116,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0061016082763672,
+          "costs": [
+            0.6737664341926575,
+            0.7247918844223022,
+            0.6421161890029907,
+            0.7492929697036743,
+            0.780096173286438,
+            0.6688989400863647
+          ],
+          "kl": 0.6737664341926575,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6733446717262268,
+            0.723507821559906,
+            0.6414440274238586,
+            0.7488204836845398,
+            0.7813771367073059,
+            0.6682218313217163
+          ],
+          "kl": 0.6733446717262268,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "edit",
+      "seed": 61,
+      "species": "selective_ssm",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9889785051345825,
+          "costs": [
+            0.623284637928009,
+            0.8365517258644104,
+            0.5869511365890503,
+            0.7431584000587463,
+            0.9328731298446655,
+            0.6602718830108643
+          ],
+          "kl": 0.8365517258644104,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9948216080665588,
+          "costs": [
+            0.6228750944137573,
+            0.8366694450378418,
+            0.5869244337081909,
+            0.7427719831466675,
+            0.9322479367256165,
+            0.6608755588531494
+          ],
+          "kl": 0.8366694450378418,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9915065765380859,
+          "costs": [
+            0.6230851411819458,
+            0.836609959602356,
+            0.5868524312973022,
+            0.7429351806640625,
+            0.932513952255249,
+            0.6606088876724243
+          ],
+          "kl": 0.836609959602356,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9927806258201599,
+          "costs": [
+            0.6238822937011719,
+            0.8341871500015259,
+            0.5871849060058594,
+            0.7423720359802246,
+            0.9359885454177856,
+            0.661417543888092
+          ],
+          "kl": 0.8341871500015259,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9998984932899475,
+          "costs": [
+            0.6235535740852356,
+            0.8343374729156494,
+            0.5872010588645935,
+            0.7419832944869995,
+            0.9354543089866638,
+            0.6620476245880127
+          ],
+          "kl": 0.8343374729156494,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9956550002098083,
+          "costs": [
+            0.6236870288848877,
+            0.834230899810791,
+            0.5871345400810242,
+            0.7421387434005737,
+            0.9356516599655151,
+            0.6618070602416992
+          ],
+          "kl": 0.834230899810791,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9885692596435547,
+          "costs": [
+            0.6243525743484497,
+            0.8342629671096802,
+            0.5876685380935669,
+            0.7428646683692932,
+            0.9330729246139526,
+            0.6616702079772949
+          ],
+          "kl": 0.8342629671096802,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9881719350814819,
+          "costs": [
+            0.6242311000823975,
+            0.8341250419616699,
+            0.587672233581543,
+            0.7427225112915039,
+            0.9331275224685669,
+            0.661758303642273
+          ],
+          "kl": 0.8341250419616699,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9912073612213135,
+          "costs": [
+            0.6272978186607361,
+            0.8349486589431763,
+            0.5886186361312866,
+            0.7457282543182373,
+            0.9366801977157593,
+            0.658478319644928
+          ],
+          "kl": 0.8349486589431763,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9945209622383118,
+          "costs": [
+            0.6238436698913574,
+            0.8339544534683228,
+            0.5876920223236084,
+            0.7422189712524414,
+            0.9324538707733154,
+            0.6625405550003052
+          ],
+          "kl": 0.8339544534683228,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9870295524597168,
+          "costs": [
+            0.6242046356201172,
+            0.8341323137283325,
+            0.5876592397689819,
+            0.7427269816398621,
+            0.933147668838501,
+            0.6617844700813293
+          ],
+          "kl": 0.8341323137283325,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9910519123077393,
+          "costs": [
+            0.6240639686584473,
+            0.8341482877731323,
+            0.5876343250274658,
+            0.7425356507301331,
+            0.9327386021614075,
+            0.6621501445770264
+          ],
+          "kl": 0.8341482877731323,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9870912432670593,
+          "costs": [
+            0.6250187158584595,
+            0.834318995475769,
+            0.5879004001617432,
+            0.7437233924865723,
+            0.9355921745300293,
+            0.6622997522354126
+          ],
+          "kl": 0.834318995475769,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9939619898796082,
+          "costs": [
+            0.624644935131073,
+            0.8342064619064331,
+            0.5878680348396301,
+            0.7432541251182556,
+            0.9349517822265625,
+            0.6630140542984009
+          ],
+          "kl": 0.8342064619064331,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9902016520500183,
+          "costs": [
+            0.6248573660850525,
+            0.8343660831451416,
+            0.5878434777259827,
+            0.7435511350631714,
+            0.9352225065231323,
+            0.6626594066619873
+          ],
+          "kl": 0.8343660831451416,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9904618263244629,
+          "costs": [
+            0.6244938373565674,
+            0.8330196142196655,
+            0.5875722169876099,
+            0.7425611019134521,
+            0.9337751269340515,
+            0.6614094972610474
+          ],
+          "kl": 0.8330196142196655,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9979602694511414,
+          "costs": [
+            0.624040961265564,
+            0.8327853679656982,
+            0.5875913500785828,
+            0.7420009970664978,
+            0.9330797791481018,
+            0.6621613502502441
+          ],
+          "kl": 0.8327853679656982,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9938827753067017,
+          "costs": [
+            0.6242911219596863,
+            0.833008885383606,
+            0.5875320434570312,
+            0.7423406839370728,
+            0.9333704710006714,
+            0.6617903709411621
+          ],
+          "kl": 0.833008885383606,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6236849427223206,
+            0.83469158411026,
+            0.5870503783226013,
+            0.7413972616195679,
+            0.934437096118927,
+            0.6618814468383789
+          ],
+          "kl": 0.83469158411026,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "edit",
+      "seed": 62,
+      "species": "selective_ssm",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9865970611572266,
+          "costs": [
+            0.5591645240783691,
+            0.6555202007293701,
+            0.5515161752700806,
+            0.5650485754013062,
+            0.8041098117828369,
+            0.6567379832267761
+          ],
+          "kl": 0.5515161752700806,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9984010457992554,
+          "costs": [
+            0.5591791868209839,
+            0.6546769142150879,
+            0.5516071319580078,
+            0.5652972459793091,
+            0.8036458492279053,
+            0.6561731100082397
+          ],
+          "kl": 0.5516071319580078,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9927456378936768,
+          "costs": [
+            0.5592061877250671,
+            0.6551597118377686,
+            0.5515803694725037,
+            0.5651179552078247,
+            0.8039088845252991,
+            0.6565209627151489
+          ],
+          "kl": 0.5515803694725037,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.985667884349823,
+          "costs": [
+            0.5591288805007935,
+            0.6562585830688477,
+            0.5528961420059204,
+            0.5667151808738708,
+            0.8044254183769226,
+            0.6565746068954468
+          ],
+          "kl": 0.5528961420059204,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9974988102912903,
+          "costs": [
+            0.5592083930969238,
+            0.6554135680198669,
+            0.5530030727386475,
+            0.5672308802604675,
+            0.8039675354957581,
+            0.6561683416366577
+          ],
+          "kl": 0.5530030727386475,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9915898442268372,
+          "costs": [
+            0.5591228008270264,
+            0.6559351682662964,
+            0.5529184341430664,
+            0.5668413639068604,
+            0.8041019439697266,
+            0.6563950777053833
+          ],
+          "kl": 0.5529184341430664,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9927114844322205,
+          "costs": [
+            0.5581527948379517,
+            0.6567910313606262,
+            0.5526542663574219,
+            0.5650923848152161,
+            0.8033134937286377,
+            0.654698371887207
+          ],
+          "kl": 0.5526542663574219,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9927114844322205,
+          "costs": [
+            0.5581527948379517,
+            0.6567909717559814,
+            0.5526542663574219,
+            0.5650924444198608,
+            0.8033135533332825,
+            0.6546984314918518
+          ],
+          "kl": 0.5526542663574219,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9456471800804138,
+          "costs": [
+            0.557465672492981,
+            0.6579724550247192,
+            0.5521868467330933,
+            0.566047728061676,
+            0.8044348955154419,
+            0.6568208336830139
+          ],
+          "kl": 0.5521868467330933,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.005488634109497,
+          "costs": [
+            0.5580728054046631,
+            0.6559370756149292,
+            0.5528677701950073,
+            0.5657392144203186,
+            0.8028899431228638,
+            0.6543704271316528
+          ],
+          "kl": 0.5528677701950073,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.993085503578186,
+          "costs": [
+            0.5582136511802673,
+            0.6568238139152527,
+            0.5526987314224243,
+            0.5650364756584167,
+            0.8033401966094971,
+            0.6546355485916138
+          ],
+          "kl": 0.5526987314224243,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9994508624076843,
+          "costs": [
+            0.5581531524658203,
+            0.656429648399353,
+            0.5527471303939819,
+            0.5652579069137573,
+            0.8030630350112915,
+            0.6545384526252747
+          ],
+          "kl": 0.5527471303939819,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9901615381240845,
+          "costs": [
+            0.5590945482254028,
+            0.6570183038711548,
+            0.5528825521469116,
+            0.5648683905601501,
+            0.8044172525405884,
+            0.6545898914337158
+          ],
+          "kl": 0.5528825521469116,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0033047199249268,
+          "costs": [
+            0.5591305494308472,
+            0.6561805009841919,
+            0.5531162023544312,
+            0.5654335618019104,
+            0.8040550947189331,
+            0.6542205214500427
+          ],
+          "kl": 0.5531162023544312,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9971830248832703,
+          "costs": [
+            0.5591341257095337,
+            0.6566669344902039,
+            0.5530052185058594,
+            0.5650296807289124,
+            0.8042038679122925,
+            0.6544311046600342
+          ],
+          "kl": 0.5530052185058594,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9875196218490601,
+          "costs": [
+            0.5576422214508057,
+            0.65639728307724,
+            0.5526286959648132,
+            0.5654418468475342,
+            0.8025102019309998,
+            0.6549355983734131
+          ],
+          "kl": 0.5526286959648132,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0021719932556152,
+          "costs": [
+            0.5576598644256592,
+            0.6557773351669312,
+            0.5528415441513062,
+            0.5656919479370117,
+            0.8024890422821045,
+            0.6545013785362244
+          ],
+          "kl": 0.5528415441513062,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9951655864715576,
+          "costs": [
+            0.5576778650283813,
+            0.6561407446861267,
+            0.5527326464653015,
+            0.5654876828193665,
+            0.8024636507034302,
+            0.6547756791114807
+          ],
+          "kl": 0.5527326464653015,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.5588021278381348,
+            0.6552835702896118,
+            0.5527281761169434,
+            0.5663193464279175,
+            0.8036381602287292,
+            0.6556296348571777
+          ],
+          "kl": 0.5527281761169434,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "edit",
+      "seed": 63,
+      "species": "selective_ssm",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9789683818817139,
+          "costs": [
+            0.6735299825668335,
+            0.7241469621658325,
+            0.6416690349578857,
+            0.7501524090766907,
+            0.7815566658973694,
+            0.6700671911239624
+          ],
+          "kl": 0.7501524090766907,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0016311407089233,
+          "costs": [
+            0.6739112734794617,
+            0.7244541645050049,
+            0.6413257718086243,
+            0.7501717805862427,
+            0.7819467186927795,
+            0.6702178120613098
+          ],
+          "kl": 0.7501717805862427,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9900349974632263,
+          "costs": [
+            0.6737474799156189,
+            0.7243836522102356,
+            0.6414456367492676,
+            0.7502089738845825,
+            0.781783938407898,
+            0.6701583862304688
+          ],
+          "kl": 0.7502089738845825,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9777945280075073,
+          "costs": [
+            0.6733312010765076,
+            0.7237213253974915,
+            0.6421257257461548,
+            0.74909508228302,
+            0.7807053327560425,
+            0.6685212850570679
+          ],
+          "kl": 0.74909508228302,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0016608238220215,
+          "costs": [
+            0.6738191843032837,
+            0.723969578742981,
+            0.6418822407722473,
+            0.7489048838615417,
+            0.781017541885376,
+            0.6687407493591309
+          ],
+          "kl": 0.7489048838615417,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9894427061080933,
+          "costs": [
+            0.6736024022102356,
+            0.7239280343055725,
+            0.6419540643692017,
+            0.7490493059158325,
+            0.7808992862701416,
+            0.6686521768569946
+          ],
+          "kl": 0.7490493059158325,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9776420593261719,
+          "costs": [
+            0.6736303567886353,
+            0.7242178320884705,
+            0.6414836645126343,
+            0.748745858669281,
+            0.7769894599914551,
+            0.6680202484130859
+          ],
+          "kl": 0.748745858669281,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9776425361633301,
+          "costs": [
+            0.6736303567886353,
+            0.7242178320884705,
+            0.6414836645126343,
+            0.7487459182739258,
+            0.7769894599914551,
+            0.6680203080177307
+          ],
+          "kl": 0.7487459182739258,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9045898914337158,
+          "costs": [
+            0.670247495174408,
+            0.7242229580879211,
+            0.6414707899093628,
+            0.7492780685424805,
+            0.7768858075141907,
+            0.6669877767562866
+          ],
+          "kl": 0.7492780685424805,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.00276517868042,
+          "costs": [
+            0.6742146611213684,
+            0.7244505882263184,
+            0.6412700414657593,
+            0.7485207319259644,
+            0.7769438028335571,
+            0.6683180928230286
+          ],
+          "kl": 0.7485207319259644,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9781695008277893,
+          "costs": [
+            0.6736889481544495,
+            0.7241649627685547,
+            0.6414629220962524,
+            0.7487156987190247,
+            0.7769509553909302,
+            0.6680589318275452
+          ],
+          "kl": 0.7487156987190247,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9899712204933167,
+          "costs": [
+            0.6739523410797119,
+            0.7244019508361816,
+            0.6413180828094482,
+            0.7486813068389893,
+            0.7770013809204102,
+            0.6681845188140869
+          ],
+          "kl": 0.7486813068389893,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9752205610275269,
+          "costs": [
+            0.6733266115188599,
+            0.7237637042999268,
+            0.6410943269729614,
+            0.7492172718048096,
+            0.7766501903533936,
+            0.6680260896682739
+          ],
+          "kl": 0.7492172718048096,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9995657205581665,
+          "costs": [
+            0.673862874507904,
+            0.7239561676979065,
+            0.6408544182777405,
+            0.7490202188491821,
+            0.7766379117965698,
+            0.6683155298233032
+          ],
+          "kl": 0.7490202188491821,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9871796369552612,
+          "costs": [
+            0.6736242175102234,
+            0.7239283919334412,
+            0.6409190893173218,
+            0.7491622567176819,
+            0.7766778469085693,
+            0.6681902408599854
+          ],
+          "kl": 0.7491622567176819,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.974740743637085,
+          "costs": [
+            0.6741206645965576,
+            0.7242947220802307,
+            0.6414567828178406,
+            0.7483057975769043,
+            0.776150643825531,
+            0.6674528121948242
+          ],
+          "kl": 0.7483057975769043,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0007174015045166,
+          "costs": [
+            0.6747666597366333,
+            0.724493145942688,
+            0.6412675380706787,
+            0.7480844259262085,
+            0.7760931253433228,
+            0.6677474975585938
+          ],
+          "kl": 0.7480844259262085,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9874898791313171,
+          "costs": [
+            0.6744773387908936,
+            0.7244641780853271,
+            0.6413042545318604,
+            0.7482446432113647,
+            0.7761600017547607,
+            0.6676215529441833
+          ],
+          "kl": 0.7482446432113647,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6733446717262268,
+            0.723507821559906,
+            0.6414440274238586,
+            0.7488204836845398,
+            0.7813771367073059,
+            0.6682218313217163
+          ],
+          "kl": 0.7488204836845398,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "edit",
+      "seed": 61,
+      "species": "sparse_moe",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9755898714065552,
+          "costs": [
+            0.6223886013031006,
+            0.8363871574401855,
+            0.5866939425468445,
+            0.7427458763122559,
+            0.9321134090423584,
+            0.6610623598098755
+          ],
+          "kl": 0.9321134090423584,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9948216080665588,
+          "costs": [
+            0.6228750944137573,
+            0.8366694450378418,
+            0.5869244337081909,
+            0.7427719831466675,
+            0.9322479367256165,
+            0.6608755588531494
+          ],
+          "kl": 0.9322479367256165,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9847058653831482,
+          "costs": [
+            0.6226532459259033,
+            0.8365745544433594,
+            0.5867871046066284,
+            0.7427577972412109,
+            0.932192325592041,
+            0.6609549522399902
+          ],
+          "kl": 0.932192325592041,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9803908467292786,
+          "costs": [
+            0.6238425970077515,
+            0.8352713584899902,
+            0.5871507525444031,
+            0.7414301037788391,
+            0.9350537657737732,
+            0.6616610288619995
+          ],
+          "kl": 0.9350537657737732,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.001582384109497,
+          "costs": [
+            0.6244577169418335,
+            0.835648238658905,
+            0.5874377489089966,
+            0.7416304349899292,
+            0.9354580044746399,
+            0.6615614891052246
+          ],
+          "kl": 0.9354580044746399,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9905090928077698,
+          "costs": [
+            0.6241737008094788,
+            0.8355185985565186,
+            0.5872628092765808,
+            0.7415279150009155,
+            0.935261607170105,
+            0.6615955233573914
+          ],
+          "kl": 0.935261607170105,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9735743403434753,
+          "costs": [
+            0.6233270764350891,
+            0.8345582485198975,
+            0.5868760943412781,
+            0.7430868744850159,
+            0.9356337785720825,
+            0.6624730825424194
+          ],
+          "kl": 0.9356337785720825,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9735738635063171,
+          "costs": [
+            0.6233270168304443,
+            0.8345582485198975,
+            0.5868760943412781,
+            0.7430868744850159,
+            0.9356337785720825,
+            0.6624730825424194
+          ],
+          "kl": 0.9356337785720825,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9461604356765747,
+          "costs": [
+            0.6227272748947144,
+            0.8327291011810303,
+            0.5865037441253662,
+            0.7433758974075317,
+            0.9355844259262085,
+            0.6644115447998047
+          ],
+          "kl": 0.9355844259262085,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9933986663818359,
+          "costs": [
+            0.6239384412765503,
+            0.8349267244338989,
+            0.5871963500976562,
+            0.7432478070259094,
+            0.9359701871871948,
+            0.6623423099517822
+          ],
+          "kl": 0.9359701871871948,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.97235506772995,
+          "costs": [
+            0.6232963800430298,
+            0.8345522880554199,
+            0.5868499279022217,
+            0.7430779933929443,
+            0.9355981349945068,
+            0.6624444723129272
+          ],
+          "kl": 0.9355981349945068,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9829906821250916,
+          "costs": [
+            0.6236478090286255,
+            0.8347904682159424,
+            0.5870010852813721,
+            0.7431594133377075,
+            0.9358021020889282,
+            0.6623899936676025
+          ],
+          "kl": 0.9358021020889282,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9746347665786743,
+          "costs": [
+            0.6232362389564514,
+            0.8331437706947327,
+            0.5869961977005005,
+            0.7414174675941467,
+            0.9321749210357666,
+            0.6624749302864075
+          ],
+          "kl": 0.9321749210357666,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9961788058280945,
+          "costs": [
+            0.623737096786499,
+            0.8331373333930969,
+            0.587225079536438,
+            0.7415142059326172,
+            0.9323506355285645,
+            0.6624283790588379
+          ],
+          "kl": 0.9323506355285645,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9848021268844604,
+          "costs": [
+            0.623497486114502,
+            0.8331027030944824,
+            0.5870964527130127,
+            0.7413672804832458,
+            0.9322289228439331,
+            0.6624472737312317
+          ],
+          "kl": 0.9322289228439331,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9718567728996277,
+          "costs": [
+            0.6235581636428833,
+            0.8342742323875427,
+            0.5867363810539246,
+            0.7429509162902832,
+            0.9359196424484253,
+            0.6619423627853394
+          ],
+          "kl": 0.9359196424484253,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9921587705612183,
+          "costs": [
+            0.6241745352745056,
+            0.8346258401870728,
+            0.5870318412780762,
+            0.7431567907333374,
+            0.9362617135047913,
+            0.6618448495864868
+          ],
+          "kl": 0.9362617135047913,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9815307259559631,
+          "costs": [
+            0.6238818764686584,
+            0.8345024585723877,
+            0.5868456363677979,
+            0.7430436611175537,
+            0.9360910654067993,
+            0.661874532699585
+          ],
+          "kl": 0.9360910654067993,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6236849427223206,
+            0.83469158411026,
+            0.5870503783226013,
+            0.7413972616195679,
+            0.934437096118927,
+            0.6618814468383789
+          ],
+          "kl": 0.934437096118927,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "edit",
+      "seed": 62,
+      "species": "sparse_moe",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9971022009849548,
+          "costs": [
+            0.5596538782119751,
+            0.6555102467536926,
+            0.551830530166626,
+            0.564846396446228,
+            0.8042713403701782,
+            0.656082034111023
+          ],
+          "kl": 0.656082034111023,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9984010457992554,
+          "costs": [
+            0.5591791868209839,
+            0.6546769142150879,
+            0.5516071319580078,
+            0.5652972459793091,
+            0.8036458492279053,
+            0.6561731100082397
+          ],
+          "kl": 0.6561731100082397,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9979374408721924,
+          "costs": [
+            0.5594295263290405,
+            0.6550874710083008,
+            0.5517056584358215,
+            0.5650835037231445,
+            0.8039335012435913,
+            0.6561716198921204
+          ],
+          "kl": 0.6561716198921204,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9972633719444275,
+          "costs": [
+            0.5597520470619202,
+            0.6558650732040405,
+            0.5537326335906982,
+            0.5662860870361328,
+            0.8052433729171753,
+            0.6552271842956543
+          ],
+          "kl": 0.6552271842956543,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9989153146743774,
+          "costs": [
+            0.5591846704483032,
+            0.6551562547683716,
+            0.5535141229629517,
+            0.5665696263313293,
+            0.8045868873596191,
+            0.6553227305412292
+          ],
+          "kl": 0.6553227305412292,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.998291552066803,
+          "costs": [
+            0.5594723224639893,
+            0.6555066108703613,
+            0.553611159324646,
+            0.5664401650428772,
+            0.8048877716064453,
+            0.655326247215271
+          ],
+          "kl": 0.655326247215271,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9895375370979309,
+          "costs": [
+            0.5596637725830078,
+            0.6560126543045044,
+            0.552352249622345,
+            0.5657994151115417,
+            0.8026233911514282,
+            0.6560899019241333
+          ],
+          "kl": 0.6560899019241333,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9892922043800354,
+          "costs": [
+            0.5598652362823486,
+            0.656005859375,
+            0.552444338798523,
+            0.5657410025596619,
+            0.8027616143226624,
+            0.6560455560684204
+          ],
+          "kl": 0.6560455560684204,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9761179089546204,
+          "costs": [
+            0.5623127222061157,
+            0.6584206819534302,
+            0.5546219348907471,
+            0.5667474269866943,
+            0.8070207834243774,
+            0.6573467254638672
+          ],
+          "kl": 0.6573467254638672,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9912583827972412,
+          "costs": [
+            0.5592767000198364,
+            0.6552773714065552,
+            0.5521081686019897,
+            0.5658935308456421,
+            0.8020156621932983,
+            0.6560815572738647
+          ],
+          "kl": 0.6560815572738647,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9891275763511658,
+          "costs": [
+            0.5597925782203674,
+            0.6559572219848633,
+            0.5523320436477661,
+            0.5656814575195312,
+            0.8026021718978882,
+            0.655950665473938
+          ],
+          "kl": 0.655950665473938,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9905610084533691,
+          "costs": [
+            0.5594732761383057,
+            0.6556886434555054,
+            0.5522417426109314,
+            0.5657511949539185,
+            0.802254319190979,
+            0.6560983061790466
+          ],
+          "kl": 0.6560983061790466,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0046063661575317,
+          "costs": [
+            0.559661865234375,
+            0.6577452421188354,
+            0.5536137223243713,
+            0.5652846097946167,
+            0.8047827482223511,
+            0.6539650559425354
+          ],
+          "kl": 0.6539650559425354,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0059974193572998,
+          "costs": [
+            0.5591245889663696,
+            0.6572254300117493,
+            0.5534777641296387,
+            0.5655717849731445,
+            0.8042408227920532,
+            0.6542204022407532
+          ],
+          "kl": 0.6542204022407532,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0055917501449585,
+          "costs": [
+            0.5592864751815796,
+            0.6574980616569519,
+            0.553525447845459,
+            0.5653225183486938,
+            0.8043670058250427,
+            0.6540988683700562
+          ],
+          "kl": 0.6540988683700562,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9870323538780212,
+          "costs": [
+            0.5589934587478638,
+            0.6546235680580139,
+            0.5518951416015625,
+            0.5656769275665283,
+            0.8017436265945435,
+            0.655087947845459
+          ],
+          "kl": 0.655087947845459,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9898390769958496,
+          "costs": [
+            0.5585436224937439,
+            0.6542013883590698,
+            0.5515143871307373,
+            0.5653896331787109,
+            0.8013230562210083,
+            0.655030369758606
+          ],
+          "kl": 0.655030369758606,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9887210726737976,
+          "costs": [
+            0.5586851239204407,
+            0.6544716358184814,
+            0.5516995191574097,
+            0.5655041337013245,
+            0.8014285564422607,
+            0.6551200151443481
+          ],
+          "kl": 0.6551200151443481,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.5588021278381348,
+            0.6552835702896118,
+            0.5527281761169434,
+            0.5663193464279175,
+            0.8036381602287292,
+            0.6556296348571777
+          ],
+          "kl": 0.6556296348571777,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "edit",
+      "seed": 63,
+      "species": "sparse_moe",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9744336009025574,
+          "costs": [
+            0.586211085319519,
+            0.5793637633323669,
+            0.771490216255188,
+            0.7471510171890259,
+            0.8454379439353943,
+            0.7900575399398804
+          ],
+          "kl": 0.586211085319519,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9808270931243896,
+          "costs": [
+            0.58516526222229,
+            0.580310583114624,
+            0.7715058922767639,
+            0.7459864020347595,
+            0.8456615209579468,
+            0.7910624742507935
+          ],
+          "kl": 0.58516526222229,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9780253767967224,
+          "costs": [
+            0.5856883525848389,
+            0.5799111723899841,
+            0.771518886089325,
+            0.7464812994003296,
+            0.8455051779747009,
+            0.7905747890472412
+          ],
+          "kl": 0.5856883525848389,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9940141439437866,
+          "costs": [
+            0.5873507857322693,
+            0.5781190395355225,
+            0.7706908583641052,
+            0.7475143671035767,
+            0.8458462953567505,
+            0.7868444919586182
+          ],
+          "kl": 0.5873507857322693,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.000175952911377,
+          "costs": [
+            0.5875612497329712,
+            0.5786594152450562,
+            0.7711467742919922,
+            0.7470316290855408,
+            0.8461734056472778,
+            0.7864481806755066
+          ],
+          "kl": 0.5875612497329712,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9970399141311646,
+          "costs": [
+            0.587297797203064,
+            0.5784530639648438,
+            0.7708593606948853,
+            0.7471269369125366,
+            0.8459596633911133,
+            0.7867902517318726
+          ],
+          "kl": 0.587297797203064,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9401636719703674,
+          "costs": [
+            0.582779049873352,
+            0.5756814479827881,
+            0.7725628614425659,
+            0.7490701675415039,
+            0.8448560237884521,
+            0.7882367968559265
+          ],
+          "kl": 0.582779049873352,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9406546950340271,
+          "costs": [
+            0.5829451084136963,
+            0.5757914781570435,
+            0.7725589275360107,
+            0.7490512132644653,
+            0.8449183106422424,
+            0.7884650826454163
+          ],
+          "kl": 0.5829451084136963,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9299374222755432,
+          "costs": [
+            0.5895463824272156,
+            0.5730074644088745,
+            0.7717724442481995,
+            0.7548632621765137,
+            0.8409603834152222,
+            0.7826038599014282
+          ],
+          "kl": 0.5895463824272156,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9457004070281982,
+          "costs": [
+            0.5811790227890015,
+            0.5763094425201416,
+            0.7723262906074524,
+            0.7476022243499756,
+            0.845281720161438,
+            0.7896178960800171
+          ],
+          "kl": 0.5811790227890015,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9395192861557007,
+          "costs": [
+            0.5822951793670654,
+            0.5762045979499817,
+            0.7725110054016113,
+            0.7490256428718567,
+            0.8455334305763245,
+            0.7891669273376465
+          ],
+          "kl": 0.5822951793670654,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9436786770820618,
+          "costs": [
+            0.5820070505142212,
+            0.5760844945907593,
+            0.7723703384399414,
+            0.7482266426086426,
+            0.8449676036834717,
+            0.7889692187309265
+          ],
+          "kl": 0.5820070505142212,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9422363042831421,
+          "costs": [
+            0.582844614982605,
+            0.5755941867828369,
+            0.7728390693664551,
+            0.7493054866790771,
+            0.8450483679771423,
+            0.7886731624603271
+          ],
+          "kl": 0.582844614982605,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9479301571846008,
+          "costs": [
+            0.5810130834579468,
+            0.5761134028434753,
+            0.772596001625061,
+            0.7478327751159668,
+            0.8453896045684814,
+            0.789906919002533
+          ],
+          "kl": 0.5810130834579468,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9455632567405701,
+          "costs": [
+            0.5818748474121094,
+            0.5758846998214722,
+            0.7726475596427917,
+            0.7484724521636963,
+            0.8450914621353149,
+            0.7892140746116638
+          ],
+          "kl": 0.5818748474121094,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9392240643501282,
+          "costs": [
+            0.5825725197792053,
+            0.5755186676979065,
+            0.7719855308532715,
+            0.7484025359153748,
+            0.8450390100479126,
+            0.7888312339782715
+          ],
+          "kl": 0.5825725197792053,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9437609910964966,
+          "costs": [
+            0.5808971524238586,
+            0.57599937915802,
+            0.7717519998550415,
+            0.7470291256904602,
+            0.8454106450080872,
+            0.7898785471916199
+          ],
+          "kl": 0.5808971524238586,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9420255422592163,
+          "costs": [
+            0.5816783308982849,
+            0.575799286365509,
+            0.7717937231063843,
+            0.7476150989532471,
+            0.8450931906700134,
+            0.7892885208129883
+          ],
+          "kl": 0.5816783308982849,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.586654782295227,
+            0.5797473192214966,
+            0.7707724571228027,
+            0.7471683621406555,
+            0.8452650904655457,
+            0.7876908779144287
+          ],
+          "kl": 0.586654782295227,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "compile",
+      "seed": 61,
+      "species": "selective_ssm",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9834125638008118,
+          "costs": [
+            0.5832854509353638,
+            0.5786624550819397,
+            0.7700680494308472,
+            0.745612621307373,
+            0.8444830179214478,
+            0.7901401519775391
+          ],
+          "kl": 0.5786624550819397,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9808270931243896,
+          "costs": [
+            0.58516526222229,
+            0.580310583114624,
+            0.7715058922767639,
+            0.7459864020347595,
+            0.8456615209579468,
+            0.7910624742507935
+          ],
+          "kl": 0.580310583114624,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9822639226913452,
+          "costs": [
+            0.5841734409332275,
+            0.5793949365615845,
+            0.770751416683197,
+            0.7459052801132202,
+            0.8449657559394836,
+            0.7905658483505249
+          ],
+          "kl": 0.5793949365615845,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 4,
+          "cal_ratio": 0.9969642758369446,
+          "costs": [
+            0.5835108757019043,
+            0.5778907537460327,
+            0.7704088687896729,
+            0.7476446628570557,
+            0.8446916341781616,
+            0.7879482507705688
+          ],
+          "kl": 0.5778907537460327,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 4,
+          "cal_ratio": 0.997049868106842,
+          "costs": [
+            0.5857808589935303,
+            0.5792640447616577,
+            0.7717087268829346,
+            0.748479962348938,
+            0.8454002141952515,
+            0.7876172065734863
+          ],
+          "kl": 0.5792640447616577,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 4,
+          "cal_ratio": 0.997428834438324,
+          "costs": [
+            0.5845178961753845,
+            0.5785472393035889,
+            0.7709954977035522,
+            0.748200535774231,
+            0.8449490666389465,
+            0.7879542112350464
+          ],
+          "kl": 0.5785472393035889,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9512142539024353,
+          "costs": [
+            0.5795031785964966,
+            0.5751415491104126,
+            0.7711778283119202,
+            0.7486428022384644,
+            0.844234824180603,
+            0.7893729209899902
+          ],
+          "kl": 0.5751415491104126,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9513648748397827,
+          "costs": [
+            0.5795515179634094,
+            0.5750396847724915,
+            0.7711232900619507,
+            0.7484367489814758,
+            0.8443541526794434,
+            0.7892067432403564
+          ],
+          "kl": 0.5750396847724915,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 6,
+          "cal_ratio": 0.9654573202133179,
+          "costs": [
+            0.575451135635376,
+            0.5728011727333069,
+            0.7678987979888916,
+            0.7508107423782349,
+            0.841486930847168,
+            0.7895303964614868
+          ],
+          "kl": 0.5728011727333069,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9479301571846008,
+          "costs": [
+            0.5810130834579468,
+            0.5761134028434753,
+            0.772596001625061,
+            0.7478327751159668,
+            0.8453896045684814,
+            0.789906919002533
+          ],
+          "kl": 0.5761134028434753,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.950813353061676,
+          "costs": [
+            0.5797491073608398,
+            0.5752074718475342,
+            0.7713424563407898,
+            0.7483109831809998,
+            0.8446212410926819,
+            0.789746880531311
+          ],
+          "kl": 0.5752074718475342,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9502663016319275,
+          "costs": [
+            0.580143928527832,
+            0.5754614472389221,
+            0.7718029618263245,
+            0.7482434511184692,
+            0.8446850180625916,
+            0.7895704507827759
+          ],
+          "kl": 0.5754614472389221,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.951574981212616,
+          "costs": [
+            0.5795392990112305,
+            0.5750179886817932,
+            0.7711560130119324,
+            0.7484641671180725,
+            0.844366192817688,
+            0.789231538772583
+          ],
+          "kl": 0.5750179886817932,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9481937289237976,
+          "costs": [
+            0.5809938311576843,
+            0.5760910511016846,
+            0.7726274728775024,
+            0.7478597164154053,
+            0.8454023599624634,
+            0.7899407148361206
+          ],
+          "kl": 0.5760910511016846,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.950501024723053,
+          "costs": [
+            0.5801280736923218,
+            0.5754390954971313,
+            0.7718349695205688,
+            0.7482708692550659,
+            0.8446975350379944,
+            0.7895991802215576
+          ],
+          "kl": 0.5754390954971313,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9505817890167236,
+          "costs": [
+            0.5791273713111877,
+            0.5745462775230408,
+            0.7707662582397461,
+            0.7480466961860657,
+            0.844589352607727,
+            0.7898092269897461
+          ],
+          "kl": 0.5745462775230408,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9480689764022827,
+          "costs": [
+            0.5805662274360657,
+            0.5755888223648071,
+            0.7722397446632385,
+            0.7474414110183716,
+            0.8456453680992126,
+            0.7904316186904907
+          ],
+          "kl": 0.5755888223648071,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 5,
+          "cal_ratio": 0.9498763084411621,
+          "costs": [
+            0.5797141194343567,
+            0.5749520659446716,
+            0.7714475393295288,
+            0.7478508949279785,
+            0.8449289202690125,
+            0.7901355028152466
+          ],
+          "kl": 0.5749520659446716,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 4,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.586654782295227,
+            0.5797473192214966,
+            0.7707724571228027,
+            0.7471683621406555,
+            0.8452650904655457,
+            0.7876908779144287
+          ],
+          "kl": 0.5797473192214966,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "compile",
+      "seed": 62,
+      "species": "selective_ssm",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9809187650680542,
+          "costs": [
+            0.5865944623947144,
+            0.5793255567550659,
+            0.7729344367980957,
+            0.7460589408874512,
+            0.8476969003677368,
+            0.7912998199462891
+          ],
+          "kl": 0.7729344367980957,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9808270931243896,
+          "costs": [
+            0.58516526222229,
+            0.580310583114624,
+            0.7715058922767639,
+            0.7459864020347595,
+            0.8456615209579468,
+            0.7910624742507935
+          ],
+          "kl": 0.7715058922767639,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9809874892234802,
+          "costs": [
+            0.5861749649047852,
+            0.5800464153289795,
+            0.7723453044891357,
+            0.7460542917251587,
+            0.8466334342956543,
+            0.7910675406455994
+          ],
+          "kl": 0.7723453044891357,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.998831033706665,
+          "costs": [
+            0.5869857668876648,
+            0.5789859294891357,
+            0.7724364399909973,
+            0.747012197971344,
+            0.8485857248306274,
+            0.7906774282455444
+          ],
+          "kl": 0.7724364399909973,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.001634955406189,
+          "costs": [
+            0.5874571204185486,
+            0.5800942778587341,
+            0.7718133926391602,
+            0.7471247911453247,
+            0.8473237156867981,
+            0.7892640233039856
+          ],
+          "kl": 0.7718133926391602,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.000330924987793,
+          "costs": [
+            0.587436318397522,
+            0.579792857170105,
+            0.7721810936927795,
+            0.7470898628234863,
+            0.8478338718414307,
+            0.7899402379989624
+          ],
+          "kl": 0.7721810936927795,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9515885710716248,
+          "costs": [
+            0.5829987525939941,
+            0.576036810874939,
+            0.773542046546936,
+            0.7479169368743896,
+            0.8464869260787964,
+            0.7898463010787964
+          ],
+          "kl": 0.773542046546936,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9514860510826111,
+          "costs": [
+            0.583036482334137,
+            0.575934648513794,
+            0.7737270593643188,
+            0.7480936050415039,
+            0.8469265699386597,
+            0.7900987863540649
+          ],
+          "kl": 0.7737270593643188,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9643971920013428,
+          "costs": [
+            0.5859851837158203,
+            0.5763313174247742,
+            0.7745091915130615,
+            0.7474449872970581,
+            0.8490722179412842,
+            0.7937573194503784
+          ],
+          "kl": 0.7745091915130615,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9481937289237976,
+          "costs": [
+            0.5809938311576843,
+            0.5760910511016846,
+            0.7726274728775024,
+            0.7478597164154053,
+            0.8454023599624634,
+            0.7899407148361206
+          ],
+          "kl": 0.7726274728775024,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9511502981185913,
+          "costs": [
+            0.582964301109314,
+            0.5759114027023315,
+            0.7736877202987671,
+            0.7484098672866821,
+            0.846772313117981,
+            0.7900094985961914
+          ],
+          "kl": 0.7736877202987671,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9499029517173767,
+          "costs": [
+            0.5822643637657166,
+            0.5762208700180054,
+            0.7732754945755005,
+            0.7479904890060425,
+            0.8461242914199829,
+            0.7899296879768372
+          ],
+          "kl": 0.7732754945755005,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9496687650680542,
+          "costs": [
+            0.5831640362739563,
+            0.5761468410491943,
+            0.7734125852584839,
+            0.7478286027908325,
+            0.8467993140220642,
+            0.7898725271224976
+          ],
+          "kl": 0.7734125852584839,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9457004070281982,
+          "costs": [
+            0.5811790227890015,
+            0.5763094425201416,
+            0.7723262906074524,
+            0.7476022243499756,
+            0.845281720161438,
+            0.7896178960800171
+          ],
+          "kl": 0.7723262906074524,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9477787613868713,
+          "costs": [
+            0.5824214220046997,
+            0.5764390230178833,
+            0.7729657888412476,
+            0.7477269172668457,
+            0.8459985852241516,
+            0.7896590232849121
+          ],
+          "kl": 0.7729657888412476,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9506148099899292,
+          "costs": [
+            0.5826331377029419,
+            0.5754252076148987,
+            0.7733975648880005,
+            0.7477464079856873,
+            0.8472301959991455,
+            0.790665864944458
+          ],
+          "kl": 0.7733975648880005,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9483107924461365,
+          "costs": [
+            0.5805414915084839,
+            0.575562596321106,
+            0.7722650766372681,
+            0.7474490404129028,
+            0.8456578254699707,
+            0.7904637455940247
+          ],
+          "kl": 0.7722650766372681,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9495139718055725,
+          "costs": [
+            0.5818406343460083,
+            0.5757018327713013,
+            0.7729314565658569,
+            0.747622013092041,
+            0.8463972806930542,
+            0.7904588580131531
+          ],
+          "kl": 0.7729314565658569,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.586654782295227,
+            0.5797473192214966,
+            0.7707724571228027,
+            0.7471683621406555,
+            0.8452650904655457,
+            0.7876908779144287
+          ],
+          "kl": 0.7707724571228027,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "compile",
+      "seed": 63,
+      "species": "selective_ssm",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.959928572177887,
+          "costs": [
+            0.5859546661376953,
+            0.5798135995864868,
+            0.7721728086471558,
+            0.7465384006500244,
+            0.8450324535369873,
+            0.7884261608123779
+          ],
+          "kl": 0.7465384006500244,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9808270931243896,
+          "costs": [
+            0.58516526222229,
+            0.580310583114624,
+            0.7715058922767639,
+            0.7459864020347595,
+            0.8456615209579468,
+            0.7910624742507935
+          ],
+          "kl": 0.7459864020347595,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9705249667167664,
+          "costs": [
+            0.5856935977935791,
+            0.5800891518592834,
+            0.7718576788902283,
+            0.7463318109512329,
+            0.8452644348144531,
+            0.7895684242248535
+          ],
+          "kl": 0.7463318109512329,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9795005917549133,
+          "costs": [
+            0.586735725402832,
+            0.5797613859176636,
+            0.7716593742370605,
+            0.7482892274856567,
+            0.8452280163764954,
+            0.7874130606651306
+          ],
+          "kl": 0.7482892274856567,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9990077614784241,
+          "costs": [
+            0.5877560973167419,
+            0.5806578397750854,
+            0.7717047929763794,
+            0.7483377456665039,
+            0.8460363149642944,
+            0.7883380651473999
+          ],
+          "kl": 0.7483377456665039,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9893606305122375,
+          "costs": [
+            0.587167501449585,
+            0.5801910161972046,
+            0.7715862393379211,
+            0.7482616305351257,
+            0.8455187082290649,
+            0.7878015041351318
+          ],
+          "kl": 0.7482616305351257,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9235523343086243,
+          "costs": [
+            0.5820516347885132,
+            0.5761809349060059,
+            0.7724425792694092,
+            0.7482327222824097,
+            0.8445171117782593,
+            0.7869049310684204
+          ],
+          "kl": 0.7482327222824097,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9239046573638916,
+          "costs": [
+            0.5823952555656433,
+            0.5764079689979553,
+            0.7727357745170593,
+            0.7484959363937378,
+            0.8446412682533264,
+            0.7870886921882629
+          ],
+          "kl": 0.7484959363937378,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.8665002584457397,
+          "costs": [
+            0.5844426155090332,
+            0.5754660367965698,
+            0.7738759517669678,
+            0.7514231204986572,
+            0.8418271541595459,
+            0.7819410562515259
+          ],
+          "kl": 0.7514231204986572,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.943935215473175,
+          "costs": [
+            0.5813140869140625,
+            0.5764800310134888,
+            0.7720983028411865,
+            0.7474148273468018,
+            0.8451942205429077,
+            0.7893826961517334
+          ],
+          "kl": 0.7474148273468018,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.922552227973938,
+          "costs": [
+            0.5819920301437378,
+            0.5765857696533203,
+            0.7725883722305298,
+            0.7489833235740662,
+            0.8449837565422058,
+            0.7874887585639954
+          ],
+          "kl": 0.7489833235740662,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9339826703071594,
+          "costs": [
+            0.5818666815757751,
+            0.5764424800872803,
+            0.7723640203475952,
+            0.7478966116905212,
+            0.8448116779327393,
+            0.7880597114562988
+          ],
+          "kl": 0.7478966116905212,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9238681197166443,
+          "costs": [
+            0.5824002027511597,
+            0.5764060020446777,
+            0.7727402448654175,
+            0.7484951615333557,
+            0.8446422815322876,
+            0.7870872616767883
+          ],
+          "kl": 0.7484951615333557,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9438982605934143,
+          "costs": [
+            0.5813171863555908,
+            0.5764766931533813,
+            0.7721034288406372,
+            0.747413158416748,
+            0.8451950550079346,
+            0.7893812656402588
+          ],
+          "kl": 0.747413158416748,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9339461922645569,
+          "costs": [
+            0.5818708539009094,
+            0.5764398574829102,
+            0.772368848323822,
+            0.7478953003883362,
+            0.8448126912117004,
+            0.7880581617355347
+          ],
+          "kl": 0.7478953003883362,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9240385890007019,
+          "costs": [
+            0.5819089412689209,
+            0.576005220413208,
+            0.7723214030265808,
+            0.7481157779693604,
+            0.8448153734207153,
+            0.7875964641571045
+          ],
+          "kl": 0.7481157779693604,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9442120790481567,
+          "costs": [
+            0.5808663368225098,
+            0.576056718826294,
+            0.7716914415359497,
+            0.7470606565475464,
+            0.8453925251960754,
+            0.7898850440979004
+          ],
+          "kl": 0.7470606565475464,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9341915249824524,
+          "costs": [
+            0.5813971161842346,
+            0.576033353805542,
+            0.7719511985778809,
+            0.7475360631942749,
+            0.8450020551681519,
+            0.7885682582855225
+          ],
+          "kl": 0.7475360631942749,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.586654782295227,
+            0.5797473192214966,
+            0.7707724571228027,
+            0.7471683621406555,
+            0.8452650904655457,
+            0.7876908779144287
+          ],
+          "kl": 0.7471683621406555,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "compile",
+      "seed": 61,
+      "species": "sparse_moe",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9840946793556213,
+          "costs": [
+            0.5854988098144531,
+            0.5796272158622742,
+            0.7730759382247925,
+            0.7466989755630493,
+            0.846529483795166,
+            0.7900950908660889
+          ],
+          "kl": 0.846529483795166,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9808270931243896,
+          "costs": [
+            0.58516526222229,
+            0.580310583114624,
+            0.7715058922767639,
+            0.7459864020347595,
+            0.8456615209579468,
+            0.7910624742507935
+          ],
+          "kl": 0.8456615209579468,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9828242659568787,
+          "costs": [
+            0.5852800607681274,
+            0.5798748135566711,
+            0.7723362445831299,
+            0.7466043829917908,
+            0.8461308479309082,
+            0.7905565500259399
+          ],
+          "kl": 0.8461308479309082,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9981849193572998,
+          "costs": [
+            0.5863257646560669,
+            0.5802726745605469,
+            0.7710871696472168,
+            0.7474605441093445,
+            0.8470261096954346,
+            0.7887474298477173
+          ],
+          "kl": 0.8470261096954346,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9984891414642334,
+          "costs": [
+            0.5868437886238098,
+            0.5804916620254517,
+            0.7700142860412598,
+            0.7470496296882629,
+            0.8467116355895996,
+            0.7880020141601562
+          ],
+          "kl": 0.8467116355895996,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9986166954040527,
+          "costs": [
+            0.5864809155464172,
+            0.5803710222244263,
+            0.770458459854126,
+            0.7474102973937988,
+            0.8467727899551392,
+            0.7885223031044006
+          ],
+          "kl": 0.8467727899551392,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9530639052391052,
+          "costs": [
+            0.5818489789962769,
+            0.5763046741485596,
+            0.7738925218582153,
+            0.7489022016525269,
+            0.8461360931396484,
+            0.7889834046363831
+          ],
+          "kl": 0.8461360931396484,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9530630111694336,
+          "costs": [
+            0.581875205039978,
+            0.5762015581130981,
+            0.7738235592842102,
+            0.7486792802810669,
+            0.8462594747543335,
+            0.7888332009315491
+          ],
+          "kl": 0.8462594747543335,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.985233724117279,
+          "costs": [
+            0.5815504789352417,
+            0.5752790570259094,
+            0.7773760557174683,
+            0.7506401538848877,
+            0.8494812250137329,
+            0.7893903255462646
+          ],
+          "kl": 0.8494812250137329,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9438982605934143,
+          "costs": [
+            0.5813171863555908,
+            0.5764766931533813,
+            0.7721034288406372,
+            0.747413158416748,
+            0.8451950550079346,
+            0.7893812656402588
+          ],
+          "kl": 0.8451950550079346,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9514896273612976,
+          "costs": [
+            0.5820348262786865,
+            0.5766987204551697,
+            0.7736831903457642,
+            0.7494869232177734,
+            0.8456632494926453,
+            0.7891069650650024
+          ],
+          "kl": 0.8456632494926453,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9492374062538147,
+          "costs": [
+            0.5816521644592285,
+            0.5762561559677124,
+            0.7729794979095459,
+            0.7482939958572388,
+            0.8456442952156067,
+            0.7890616655349731
+          ],
+          "kl": 0.8456442952156067,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9564437866210938,
+          "costs": [
+            0.5817133188247681,
+            0.5758043527603149,
+            0.7744283676147461,
+            0.7491632103919983,
+            0.8465542793273926,
+            0.7891324758529663
+          ],
+          "kl": 0.8465542793273926,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9482195377349854,
+          "costs": [
+            0.5809919834136963,
+            0.5760889053344727,
+            0.772630512714386,
+            0.7478623390197754,
+            0.8454036712646484,
+            0.789944052696228
+          ],
+          "kl": 0.8454036712646484,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9530243873596191,
+          "costs": [
+            0.5814121961593628,
+            0.5758533477783203,
+            0.773551344871521,
+            0.7487727999687195,
+            0.84590744972229,
+            0.7894659042358398
+          ],
+          "kl": 0.84590744972229,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9531816840171814,
+          "costs": [
+            0.5815364718437195,
+            0.5758268237113953,
+            0.7734761834144592,
+            0.7483210563659668,
+            0.8463783264160156,
+            0.7892953157424927
+          ],
+          "kl": 0.8463783264160156,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9437627792358398,
+          "costs": [
+            0.5808970928192139,
+            0.5759991407394409,
+            0.7717521786689758,
+            0.747029185295105,
+            0.8454107046127319,
+            0.7898787260055542
+          ],
+          "kl": 0.8454107046127319,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9492360353469849,
+          "costs": [
+            0.5812714695930481,
+            0.5758295059204102,
+            0.772624671459198,
+            0.7479175329208374,
+            0.8458096385002136,
+            0.7895400524139404
+          ],
+          "kl": 0.8458096385002136,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.586654782295227,
+            0.5797473192214966,
+            0.7707724571228027,
+            0.7471683621406555,
+            0.8452650904655457,
+            0.7876908779144287
+          ],
+          "kl": 0.8452650904655457,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "compile",
+      "seed": 62,
+      "species": "sparse_moe",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9820386171340942,
+          "costs": [
+            0.5831987857818604,
+            0.5795050263404846,
+            0.7704930901527405,
+            0.7460293769836426,
+            0.8456342220306396,
+            0.7901362180709839
+          ],
+          "kl": 0.7901362180709839,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9808270931243896,
+          "costs": [
+            0.58516526222229,
+            0.580310583114624,
+            0.7715058922767639,
+            0.7459864020347595,
+            0.8456615209579468,
+            0.7910624742507935
+          ],
+          "kl": 0.7910624742507935,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9818902611732483,
+          "costs": [
+            0.5842901468276978,
+            0.5800444483757019,
+            0.7710598111152649,
+            0.7459926605224609,
+            0.8456169366836548,
+            0.790597677230835
+          ],
+          "kl": 0.790597677230835,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9980553984642029,
+          "costs": [
+            0.5842978954315186,
+            0.5803037881851196,
+            0.770365297794342,
+            0.746976375579834,
+            0.8445124626159668,
+            0.7890153527259827
+          ],
+          "kl": 0.7890153527259827,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0001497268676758,
+          "costs": [
+            0.5866152048110962,
+            0.5812598466873169,
+            0.7712205648422241,
+            0.7472137212753296,
+            0.8441938161849976,
+            0.788780927658081
+          ],
+          "kl": 0.788780927658081,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9996238946914673,
+          "costs": [
+            0.5857815146446228,
+            0.5810462236404419,
+            0.770966649055481,
+            0.7470822334289551,
+            0.8442670106887817,
+            0.7889737486839294
+          ],
+          "kl": 0.7889737486839294,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9510106444358826,
+          "costs": [
+            0.5789751410484314,
+            0.5758017897605896,
+            0.7712092399597168,
+            0.7485861778259277,
+            0.8448003530502319,
+            0.7887217998504639
+          ],
+          "kl": 0.7887217998504639,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9507930278778076,
+          "costs": [
+            0.5790163278579712,
+            0.5756977796554565,
+            0.7713950276374817,
+            0.7487666010856628,
+            0.8452398777008057,
+            0.7889630794525146
+          ],
+          "kl": 0.7889630794525146,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9594471454620361,
+          "costs": [
+            0.5739358067512512,
+            0.5767238140106201,
+            0.7671433687210083,
+            0.7509461641311646,
+            0.8431642055511475,
+            0.7851027250289917
+          ],
+          "kl": 0.7851027250289917,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9482195377349854,
+          "costs": [
+            0.5809919834136963,
+            0.5760889053344727,
+            0.772630512714386,
+            0.7478623390197754,
+            0.8454036712646484,
+            0.789944052696228
+          ],
+          "kl": 0.789944052696228,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9512351155281067,
+          "costs": [
+            0.5796204805374146,
+            0.5757015943527222,
+            0.7716105580329895,
+            0.7488582134246826,
+            0.8451956510543823,
+            0.7896922826766968
+          ],
+          "kl": 0.7896922826766968,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9499845504760742,
+          "costs": [
+            0.5800375938415527,
+            0.5760964751243591,
+            0.7719873189926147,
+            0.7483006119728088,
+            0.8451109528541565,
+            0.789391279220581
+          ],
+          "kl": 0.789391279220581,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9473314881324768,
+          "costs": [
+            0.5792374610900879,
+            0.576065182685852,
+            0.7708432078361511,
+            0.7482810616493225,
+            0.8449967503547668,
+            0.7885541319847107
+          ],
+          "kl": 0.7885541319847107,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.943935215473175,
+          "costs": [
+            0.5813140869140625,
+            0.5764800310134888,
+            0.7720983028411865,
+            0.7474148273468018,
+            0.8451942205429077,
+            0.7893826961517334
+          ],
+          "kl": 0.7893826961517334,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9461604356765747,
+          "costs": [
+            0.5803090333938599,
+            0.5764794945716858,
+            0.7714465260505676,
+            0.7478287220001221,
+            0.8448803424835205,
+            0.78891521692276
+          ],
+          "kl": 0.78891521692276,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9511892795562744,
+          "costs": [
+            0.5787276029586792,
+            0.5752145051956177,
+            0.7711127996444702,
+            0.7483611702919006,
+            0.8454726934432983,
+            0.7895437479019165
+          ],
+          "kl": 0.7895437479019165,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9482977390289307,
+          "costs": [
+            0.5805491209030151,
+            0.5755681991577148,
+            0.7722648978233337,
+            0.747462809085846,
+            0.8456578254699707,
+            0.790460467338562
+          ],
+          "kl": 0.790460467338562,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9502196907997131,
+          "costs": [
+            0.5796681046485901,
+            0.5755936503410339,
+            0.7716614007949829,
+            0.7478979825973511,
+            0.845352053642273,
+            0.7899391055107117
+          ],
+          "kl": 0.7899391055107117,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.586654782295227,
+            0.5797473192214966,
+            0.7707724571228027,
+            0.7471683621406555,
+            0.8452650904655457,
+            0.7876908779144287
+          ],
+          "kl": 0.7876908779144287,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "compile",
+      "seed": 63,
+      "species": "sparse_moe",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9736472368240356,
+          "costs": [
+            0.6009072661399841,
+            0.5888576507568359,
+            0.7854657173156738,
+            0.7558850049972534,
+            0.8516734838485718,
+            0.7858448028564453
+          ],
+          "kl": 0.6009072661399841,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9802435636520386,
+          "costs": [
+            0.600348949432373,
+            0.5901439785957336,
+            0.7857353687286377,
+            0.7550614476203918,
+            0.8528218269348145,
+            0.7867527008056641
+          ],
+          "kl": 0.600348949432373,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9771997928619385,
+          "costs": [
+            0.6006290912628174,
+            0.5895088315010071,
+            0.7855321168899536,
+            0.7555243968963623,
+            0.8520913124084473,
+            0.7861354351043701
+          ],
+          "kl": 0.6006290912628174,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.995238184928894,
+          "costs": [
+            0.6026445627212524,
+            0.589252233505249,
+            0.7847510576248169,
+            0.7555074095726013,
+            0.8527500629425049,
+            0.7816797494888306
+          ],
+          "kl": 0.6026445627212524,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0017410516738892,
+          "costs": [
+            0.6026496887207031,
+            0.589969277381897,
+            0.7850097417831421,
+            0.7551453113555908,
+            0.8537794351577759,
+            0.7814879417419434
+          ],
+          "kl": 0.6026496887207031,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9989477396011353,
+          "costs": [
+            0.6026222705841064,
+            0.5896587371826172,
+            0.7848513126373291,
+            0.7553075551986694,
+            0.8530741333961487,
+            0.781540036201477
+          ],
+          "kl": 0.6026222705841064,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9489816427230835,
+          "costs": [
+            0.6002705097198486,
+            0.5871568918228149,
+            0.7868247032165527,
+            0.7585065364837646,
+            0.8496413230895996,
+            0.7833964228630066
+          ],
+          "kl": 0.6002705097198486,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9496063590049744,
+          "costs": [
+            0.6005323529243469,
+            0.5873332023620605,
+            0.7869968414306641,
+            0.7585997581481934,
+            0.8498656749725342,
+            0.7837479114532471
+          ],
+          "kl": 0.6005323529243469,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9390202760696411,
+          "costs": [
+            0.6028077602386475,
+            0.5821103453636169,
+            0.7836021780967712,
+            0.7614767551422119,
+            0.8443124294281006,
+            0.7789895534515381
+          ],
+          "kl": 0.6028077602386475,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9555298686027527,
+          "costs": [
+            0.5997147560119629,
+            0.5882333517074585,
+            0.7874352931976318,
+            0.7576326727867126,
+            0.8511624932289124,
+            0.7845860123634338
+          ],
+          "kl": 0.5997147560119629,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9492034316062927,
+          "costs": [
+            0.6004902124404907,
+            0.5878869891166687,
+            0.78729647397995,
+            0.7586430907249451,
+            0.8502731919288635,
+            0.784090518951416
+          ],
+          "kl": 0.6004902124404907,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9528276324272156,
+          "costs": [
+            0.6001419425010681,
+            0.5878177285194397,
+            0.7871524095535278,
+            0.7581552863121033,
+            0.8503357172012329,
+            0.7839987277984619
+          ],
+          "kl": 0.6001419425010681,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9509217739105225,
+          "costs": [
+            0.6003589630126953,
+            0.5873059034347534,
+            0.7870198488235474,
+            0.7586633563041687,
+            0.8497334122657776,
+            0.7837058305740356
+          ],
+          "kl": 0.6003589630126953,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9572527408599854,
+          "costs": [
+            0.5995362401008606,
+            0.5882464647293091,
+            0.7874943017959595,
+            0.7577018141746521,
+            0.8510511517524719,
+            0.7846313714981079
+          ],
+          "kl": 0.5995362401008606,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9543367624282837,
+          "costs": [
+            0.5999658107757568,
+            0.5878076553344727,
+            0.7871942520141602,
+            0.7582235336303711,
+            0.8502159118652344,
+            0.7839968800544739
+          ],
+          "kl": 0.5999658107757568,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9478573799133301,
+          "costs": [
+            0.6002772450447083,
+            0.5868279933929443,
+            0.7869733572006226,
+            0.7586005926132202,
+            0.8505710363388062,
+            0.7842065095901489
+          ],
+          "kl": 0.6002772450447083,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9532194137573242,
+          "costs": [
+            0.5994515419006348,
+            0.5876766443252563,
+            0.787338137626648,
+            0.7576359510421753,
+            0.851813554763794,
+            0.7849435806274414
+          ],
+          "kl": 0.5994515419006348,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.950819730758667,
+          "costs": [
+            0.5998836755752563,
+            0.5872904062271118,
+            0.7870914936065674,
+            0.758155107498169,
+            0.8510138988494873,
+            0.7844126224517822
+          ],
+          "kl": 0.5998836755752563,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6020001173019409,
+            0.5905916094779968,
+            0.7850117087364197,
+            0.7554550170898438,
+            0.8525733947753906,
+            0.7825806140899658
+          ],
+          "kl": 0.6020001173019409,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "G_val_unseen",
+      "seed": 61,
+      "species": "selective_ssm",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9804459810256958,
+          "costs": [
+            0.5975286960601807,
+            0.5879167914390564,
+            0.7830014228820801,
+            0.7542433738708496,
+            0.8510617017745972,
+            0.7855017185211182
+          ],
+          "kl": 0.5879167914390564,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9802435636520386,
+          "costs": [
+            0.600348949432373,
+            0.5901439785957336,
+            0.7857353687286377,
+            0.7550614476203918,
+            0.8528218269348145,
+            0.7867527008056641
+          ],
+          "kl": 0.5901439785957336,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9802496433258057,
+          "costs": [
+            0.5987575054168701,
+            0.5889074802398682,
+            0.7842315435409546,
+            0.7547037601470947,
+            0.8517905473709106,
+            0.7860721349716187
+          ],
+          "kl": 0.5889074802398682,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 2,
+          "cal_ratio": 0.9962747693061829,
+          "costs": [
+            0.5981442928314209,
+            0.5878665447235107,
+            0.7828182578086853,
+            0.7546578645706177,
+            0.8506098985671997,
+            0.7814723253250122
+          ],
+          "kl": 0.5878665447235107,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9963151216506958,
+          "costs": [
+            0.6008574962615967,
+            0.5897337794303894,
+            0.7852171659469604,
+            0.7560604214668274,
+            0.8519203662872314,
+            0.782029926776886
+          ],
+          "kl": 0.5897337794303894,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 2,
+          "cal_ratio": 0.9961948990821838,
+          "costs": [
+            0.5993925333023071,
+            0.588737964630127,
+            0.7839699983596802,
+            0.7554446458816528,
+            0.8512240648269653,
+            0.7819247245788574
+          ],
+          "kl": 0.588737964630127,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9581930637359619,
+          "costs": [
+            0.5967853665351868,
+            0.586419939994812,
+            0.7843989729881287,
+            0.7578065395355225,
+            0.8494007587432861,
+            0.7835959196090698
+          ],
+          "kl": 0.586419939994812,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9581930637359619,
+          "costs": [
+            0.5967854261398315,
+            0.586419939994812,
+            0.7843990325927734,
+            0.7578065395355225,
+            0.8494007587432861,
+            0.7835959196090698
+          ],
+          "kl": 0.586419939994812,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 4,
+          "cal_ratio": 0.9736504554748535,
+          "costs": [
+            0.5914231538772583,
+            0.5835158228874207,
+            0.7784693241119385,
+            0.758953332901001,
+            0.8461651802062988,
+            0.7830057740211487
+          ],
+          "kl": 0.5835158228874207,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9572527408599854,
+          "costs": [
+            0.5995362401008606,
+            0.5882464647293091,
+            0.7874943017959595,
+            0.7577018141746521,
+            0.8510511517524719,
+            0.7846313714981079
+          ],
+          "kl": 0.5882464647293091,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9577888250350952,
+          "costs": [
+            0.5970795154571533,
+            0.5866397023200989,
+            0.7847734689712524,
+            0.7577797174453735,
+            0.8495712876319885,
+            0.7839784622192383
+          ],
+          "kl": 0.5866397023200989,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9575595259666443,
+          "costs": [
+            0.5979771614074707,
+            0.5872300267219543,
+            0.7857951521873474,
+            0.7578226327896118,
+            0.8500896096229553,
+            0.7840567231178284
+          ],
+          "kl": 0.5872300267219543,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9583625793457031,
+          "costs": [
+            0.5967639684677124,
+            0.5864179134368896,
+            0.7844021320343018,
+            0.757815957069397,
+            0.8493852019309998,
+            0.7835936546325684
+          ],
+          "kl": 0.5864179134368896,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9574572443962097,
+          "costs": [
+            0.599515438079834,
+            0.5882482528686523,
+            0.7875010967254639,
+            0.7577097415924072,
+            0.8510382175445557,
+            0.7846366763114929
+          ],
+          "kl": 0.5882482528686523,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9577444791793823,
+          "costs": [
+            0.5979558825492859,
+            0.5872295498847961,
+            0.7858000993728638,
+            0.7578313946723938,
+            0.850075364112854,
+            0.7840577960014343
+          ],
+          "kl": 0.5872295498847961,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9569519758224487,
+          "costs": [
+            0.5962861776351929,
+            0.5857734680175781,
+            0.7843930125236511,
+            0.7578061819076538,
+            0.8499693870544434,
+            0.7840168476104736
+          ],
+          "kl": 0.5857734680175781,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9564177989959717,
+          "costs": [
+            0.5990327596664429,
+            0.5875992774963379,
+            0.7874203324317932,
+            0.7577839493751526,
+            0.8516502380371094,
+            0.7850654125213623
+          ],
+          "kl": 0.5875992774963379,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 0.9564884901046753,
+          "costs": [
+            0.597476601600647,
+            0.5865806341171265,
+            0.7857524156570435,
+            0.7578649520874023,
+            0.8506661057472229,
+            0.784478485584259
+          ],
+          "kl": 0.5865806341171265,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 1,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6020001173019409,
+            0.5905916094779968,
+            0.7850117087364197,
+            0.7554550170898438,
+            0.8525733947753906,
+            0.7825806140899658
+          ],
+          "kl": 0.5905916094779968,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "G_val_unseen",
+      "seed": 62,
+      "species": "selective_ssm",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.980067789554596,
+          "costs": [
+            0.6003028750419617,
+            0.5887100696563721,
+            0.7859088182449341,
+            0.7546404004096985,
+            0.8541180491447449,
+            0.7868949174880981
+          ],
+          "kl": 0.7859088182449341,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9802435636520386,
+          "costs": [
+            0.600348949432373,
+            0.5901439785957336,
+            0.7857353687286377,
+            0.7550614476203918,
+            0.8528218269348145,
+            0.7867527008056641
+          ],
+          "kl": 0.7857353687286377,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9807138442993164,
+          "costs": [
+            0.6006203889846802,
+            0.5895922183990479,
+            0.7859846353530884,
+            0.7549546957015991,
+            0.8534331321716309,
+            0.7865982055664062
+          ],
+          "kl": 0.7859846353530884,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0002169609069824,
+          "costs": [
+            0.6011780500411987,
+            0.5892218351364136,
+            0.7853875756263733,
+            0.7541083693504333,
+            0.8546072244644165,
+            0.7843039035797119
+          ],
+          "kl": 0.7853875756263733,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0002799034118652,
+          "costs": [
+            0.6021695137023926,
+            0.5904965996742249,
+            0.7854763269424438,
+            0.7546377182006836,
+            0.8538317084312439,
+            0.7834789156913757
+          ],
+          "kl": 0.7854763269424438,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0008214712142944,
+          "costs": [
+            0.6018543243408203,
+            0.5899924039840698,
+            0.7854375243186951,
+            0.7544652223587036,
+            0.8540019989013672,
+            0.7836949229240417
+          ],
+          "kl": 0.7854375243186951,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9600526094436646,
+          "costs": [
+            0.6001636981964111,
+            0.5878816843032837,
+            0.787230372428894,
+            0.7579903602600098,
+            0.8522845506668091,
+            0.7848737239837646
+          ],
+          "kl": 0.787230372428894,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9601249694824219,
+          "costs": [
+            0.5999813079833984,
+            0.5875387787818909,
+            0.7872813940048218,
+            0.7579672336578369,
+            0.8524079322814941,
+            0.784849226474762
+          ],
+          "kl": 0.7872813940048218,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.968778133392334,
+          "costs": [
+            0.6004161834716797,
+            0.5874093174934387,
+            0.7858191132545471,
+            0.7576186656951904,
+            0.8546561002731323,
+            0.7886151075363159
+          ],
+          "kl": 0.7858191132545471,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9574572443962097,
+          "costs": [
+            0.599515438079834,
+            0.5882482528686523,
+            0.7875010967254639,
+            0.7577097415924072,
+            0.8510382175445557,
+            0.7846366763114929
+          ],
+          "kl": 0.7875010967254639,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9603145122528076,
+          "costs": [
+            0.6000117659568787,
+            0.5875623822212219,
+            0.787307858467102,
+            0.758172869682312,
+            0.8521603345870972,
+            0.784653902053833
+          ],
+          "kl": 0.787307858467102,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9593867063522339,
+          "costs": [
+            0.6000364422798157,
+            0.588099479675293,
+            0.7875368595123291,
+            0.7579225301742554,
+            0.8516755104064941,
+            0.7845627069473267
+          ],
+          "kl": 0.7875368595123291,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9585920572280884,
+          "costs": [
+            0.6001816987991333,
+            0.5875755548477173,
+            0.7872421741485596,
+            0.7578805685043335,
+            0.8525254726409912,
+            0.7848960161209106
+          ],
+          "kl": 0.7872421741485596,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9555298686027527,
+          "costs": [
+            0.5997147560119629,
+            0.5882333517074585,
+            0.7874352931976318,
+            0.7576326727867126,
+            0.8511624932289124,
+            0.7845860123634338
+          ],
+          "kl": 0.7874352931976318,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9576860070228577,
+          "costs": [
+            0.6002382040023804,
+            0.5881159901618958,
+            0.7874831557273865,
+            0.7578380107879639,
+            0.8517941832542419,
+            0.7845689058303833
+          ],
+          "kl": 0.7874831557273865,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9586048126220703,
+          "costs": [
+            0.5993644595146179,
+            0.5868008732795715,
+            0.7872198820114136,
+            0.7579319477081299,
+            0.8528592586517334,
+            0.7851206064224243
+          ],
+          "kl": 0.7872198820114136,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9565879702568054,
+          "costs": [
+            0.5990101099014282,
+            0.5875916481018066,
+            0.7874317169189453,
+            0.7577880620956421,
+            0.8516564965248108,
+            0.785082995891571
+          ],
+          "kl": 0.7874317169189453,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9581853151321411,
+          "costs": [
+            0.5994776487350464,
+            0.5874015092849731,
+            0.7874783277511597,
+            0.7579458951950073,
+            0.8522104024887085,
+            0.7849209904670715
+          ],
+          "kl": 0.7874783277511597,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6020001173019409,
+            0.5905916094779968,
+            0.7850117087364197,
+            0.7554550170898438,
+            0.8525733947753906,
+            0.7825806140899658
+          ],
+          "kl": 0.7850117087364197,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "G_val_unseen",
+      "seed": 63,
+      "species": "selective_ssm",
+      "tree_beats_both": false
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9627119302749634,
+          "costs": [
+            0.6004418134689331,
+            0.5893999338150024,
+            0.7865644693374634,
+            0.7559875845909119,
+            0.8519672155380249,
+            0.7853385210037231
+          ],
+          "kl": 0.7559875845909119,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9802435636520386,
+          "costs": [
+            0.600348949432373,
+            0.5901439785957336,
+            0.7857353687286377,
+            0.7550614476203918,
+            0.8528218269348145,
+            0.7867527008056641
+          ],
+          "kl": 0.7550614476203918,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9717854261398315,
+          "costs": [
+            0.6004329919815063,
+            0.5898325443267822,
+            0.7861241102218628,
+            0.7556783556938171,
+            0.8523334264755249,
+            0.785940408706665
+          ],
+          "kl": 0.7556783556938171,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9818092584609985,
+          "costs": [
+            0.6024553775787354,
+            0.5908044576644897,
+            0.7864668369293213,
+            0.7566118240356445,
+            0.8522278070449829,
+            0.7829533815383911
+          ],
+          "kl": 0.7566118240356445,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9992783665657043,
+          "costs": [
+            0.6030328273773193,
+            0.5914433598518372,
+            0.7858032584190369,
+            0.7560193538665771,
+            0.853111982345581,
+            0.783416748046875
+          ],
+          "kl": 0.7560193538665771,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9908251166343689,
+          "costs": [
+            0.6027188301086426,
+            0.5911798477172852,
+            0.7860492467880249,
+            0.7564185261726379,
+            0.8525867462158203,
+            0.7831047773361206
+          ],
+          "kl": 0.7564185261726379,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9354851841926575,
+          "costs": [
+            0.6000555753707886,
+            0.5879933834075928,
+            0.7878528237342834,
+            0.7591476440429688,
+            0.8505377173423767,
+            0.7834398746490479
+          ],
+          "kl": 0.7591476440429688,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9354851841926575,
+          "costs": [
+            0.6000555753707886,
+            0.5879933834075928,
+            0.7878528237342834,
+            0.7591476440429688,
+            0.8505377173423767,
+            0.7834398150444031
+          ],
+          "kl": 0.7591476440429688,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.8784136176109314,
+          "costs": [
+            0.5997267961502075,
+            0.5848668813705444,
+            0.787270724773407,
+            0.7623277902603149,
+            0.8469448685646057,
+            0.7789100408554077
+          ],
+          "kl": 0.7623277902603149,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9541825652122498,
+          "costs": [
+            0.599856436252594,
+            0.5882248878479004,
+            0.787381649017334,
+            0.7575652599334717,
+            0.851250946521759,
+            0.7845458984375
+          ],
+          "kl": 0.7575652599334717,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.933131992816925,
+          "costs": [
+            0.6000056266784668,
+            0.5884100794792175,
+            0.787994921207428,
+            0.7593648433685303,
+            0.850653886795044,
+            0.7836257219314575
+          ],
+          "kl": 0.7593648433685303,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9452584981918335,
+          "costs": [
+            0.5999890565872192,
+            0.5881928205490112,
+            0.7875761389732361,
+            0.7584971189498901,
+            0.8508081436157227,
+            0.7839088439941406
+          ],
+          "kl": 0.7584971189498901,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9354441165924072,
+          "costs": [
+            0.6000615358352661,
+            0.5879948139190674,
+            0.7878553867340088,
+            0.7591569423675537,
+            0.8505399823188782,
+            0.7834417223930359
+          ],
+          "kl": 0.7591569423675537,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9541466236114502,
+          "costs": [
+            0.5998618602752686,
+            0.5882254242897034,
+            0.7873860001564026,
+            0.7575745582580566,
+            0.8512548804283142,
+            0.7845489978790283
+          ],
+          "kl": 0.7575745582580566,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9452206492424011,
+          "costs": [
+            0.5999948978424072,
+            0.5881938934326172,
+            0.7875797152519226,
+            0.7585063576698303,
+            0.850811243057251,
+            0.7839112877845764
+          ],
+          "kl": 0.7585063576698303,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9352229237556458,
+          "costs": [
+            0.5996170043945312,
+            0.58747798204422,
+            0.7877913117408752,
+            0.7590853571891785,
+            0.851046621799469,
+            0.7837861180305481
+          ],
+          "kl": 0.7590853571891785,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9536854028701782,
+          "costs": [
+            0.5993952751159668,
+            0.5876905918121338,
+            0.787285327911377,
+            0.7575161457061768,
+            0.8517590761184692,
+            0.7848962545394897
+          ],
+          "kl": 0.7575161457061768,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9448764324188232,
+          "costs": [
+            0.5995394587516785,
+            0.587670087814331,
+            0.7874950170516968,
+            0.758441150188446,
+            0.8513180017471313,
+            0.7842593789100647
+          ],
+          "kl": 0.758441150188446,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6020001173019409,
+            0.5905916094779968,
+            0.7850117087364197,
+            0.7554550170898438,
+            0.8525733947753906,
+            0.7825806140899658
+          ],
+          "kl": 0.7554550170898438,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "G_val_unseen",
+      "seed": 61,
+      "species": "sparse_moe",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9839895367622375,
+          "costs": [
+            0.5999119877815247,
+            0.5893762707710266,
+            0.7869963049888611,
+            0.7559425234794617,
+            0.8534916043281555,
+            0.7863219976425171
+          ],
+          "kl": 0.8534916043281555,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9802435636520386,
+          "costs": [
+            0.600348949432373,
+            0.5901439785957336,
+            0.7857353687286377,
+            0.7550614476203918,
+            0.8528218269348145,
+            0.7867527008056641
+          ],
+          "kl": 0.8528218269348145,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9822601675987244,
+          "costs": [
+            0.600156307220459,
+            0.5898036956787109,
+            0.7862915992736816,
+            0.7555426359176636,
+            0.8529317378997803,
+            0.7865282893180847
+          ],
+          "kl": 0.8529317378997803,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.002687692642212,
+          "costs": [
+            0.6014162302017212,
+            0.5910492539405823,
+            0.7856960296630859,
+            0.7557652592658997,
+            0.8542227745056152,
+            0.783050000667572
+          ],
+          "kl": 0.8542227745056152,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.000173568725586,
+          "costs": [
+            0.601868748664856,
+            0.5912018418312073,
+            0.784223735332489,
+            0.7549319267272949,
+            0.8536947965621948,
+            0.7822093963623047
+          ],
+          "kl": 0.8536947965621948,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0016932487487793,
+          "costs": [
+            0.6016333699226379,
+            0.59117192029953,
+            0.7848426103591919,
+            0.7553253173828125,
+            0.8537217378616333,
+            0.7826581597328186
+          ],
+          "kl": 0.8537217378616333,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9599665403366089,
+          "costs": [
+            0.5992059707641602,
+            0.5878722071647644,
+            0.7882999181747437,
+            0.7591502070426941,
+            0.8518959283828735,
+            0.7845275402069092
+          ],
+          "kl": 0.8518959283828735,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9602770209312439,
+          "costs": [
+            0.5992355346679688,
+            0.5877858996391296,
+            0.7883080244064331,
+            0.7589825391769409,
+            0.8520742058753967,
+            0.7844688892364502
+          ],
+          "kl": 0.8520742058753967,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9886490106582642,
+          "costs": [
+            0.5957395434379578,
+            0.5852009654045105,
+            0.7886515259742737,
+            0.7617040276527405,
+            0.8558207750320435,
+            0.7842545509338379
+          ],
+          "kl": 0.8558207750320435,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9541466236114502,
+          "costs": [
+            0.5998618602752686,
+            0.5882254242897034,
+            0.7873860001564026,
+            0.7575745582580566,
+            0.8512548804283142,
+            0.7845489978790283
+          ],
+          "kl": 0.8512548804283142,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9594988226890564,
+          "costs": [
+            0.5995836853981018,
+            0.5882516503334045,
+            0.7883778214454651,
+            0.7594029307365417,
+            0.8514405488967896,
+            0.7844746112823486
+          ],
+          "kl": 0.8514405488967896,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9576060771942139,
+          "costs": [
+            0.5994499325752258,
+            0.5880430936813354,
+            0.7876905202865601,
+            0.7584279775619507,
+            0.8513864278793335,
+            0.7844889163970947
+          ],
+          "kl": 0.8513864278793335,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9632161855697632,
+          "costs": [
+            0.5988466739654541,
+            0.5876957178115845,
+            0.7883678078651428,
+            0.7590795159339905,
+            0.8518444299697876,
+            0.7843179702758789
+          ],
+          "kl": 0.8518444299697876,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.957477331161499,
+          "costs": [
+            0.5995134115219116,
+            0.5882484316825867,
+            0.7875016927719116,
+            0.7577105164527893,
+            0.8510369062423706,
+            0.7846372127532959
+          ],
+          "kl": 0.8510369062423706,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9607125520706177,
+          "costs": [
+            0.5990798473358154,
+            0.5879996418952942,
+            0.7877801656723022,
+            0.7585538625717163,
+            0.8511661291122437,
+            0.7844430208206177
+          ],
+          "kl": 0.8511661291122437,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9597303867340088,
+          "costs": [
+            0.5990230441093445,
+            0.5873584747314453,
+            0.7883436679840088,
+            0.759161114692688,
+            0.8527068495750427,
+            0.7849255800247192
+          ],
+          "kl": 0.8527068495750427,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9532202482223511,
+          "costs": [
+            0.59945148229599,
+            0.5876765847206116,
+            0.7873381972312927,
+            0.7576360106468201,
+            0.851813554763794,
+            0.7849436402320862
+          ],
+          "kl": 0.851813554763794,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9569090604782104,
+          "costs": [
+            0.5991465449333191,
+            0.5875649452209473,
+            0.7876794338226318,
+            0.7585430145263672,
+            0.851974606513977,
+            0.7849212884902954
+          ],
+          "kl": 0.851974606513977,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6020001173019409,
+            0.5905916094779968,
+            0.7850117087364197,
+            0.7554550170898438,
+            0.8525733947753906,
+            0.7825806140899658
+          ],
+          "kl": 0.8525733947753906,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "G_val_unseen",
+      "seed": 62,
+      "species": "sparse_moe",
+      "tree_beats_both": true
+    },
+    {
+      "metrics": {
+        "prior/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9788535237312317,
+          "costs": [
+            0.5976797342300415,
+            0.5891183614730835,
+            0.7842859029769897,
+            0.755057692527771,
+            0.8528105020523071,
+            0.7858582735061646
+          ],
+          "kl": 0.7858582735061646,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "prior/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9802435636520386,
+          "costs": [
+            0.600348949432373,
+            0.5901439785957336,
+            0.7857353687286377,
+            0.7550614476203918,
+            0.8528218269348145,
+            0.7867527008056641
+          ],
+          "kl": 0.7867527008056641,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "prior/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9800187349319458,
+          "costs": [
+            0.5992708206176758,
+            0.589856743812561,
+            0.7851740121841431,
+            0.7550640106201172,
+            0.8527317643165588,
+            0.7862661480903625
+          ],
+          "kl": 0.7862661480903625,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "projection/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9981587529182434,
+          "costs": [
+            0.5998355150222778,
+            0.5908401012420654,
+            0.7855117917060852,
+            0.756648063659668,
+            0.853425920009613,
+            0.7845532298088074
+          ],
+          "kl": 0.7845532298088074,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "projection/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0002646446228027,
+          "costs": [
+            0.6027719378471375,
+            0.5921041965484619,
+            0.7868050336837769,
+            0.7570919990539551,
+            0.8531570434570312,
+            0.7849656343460083
+          ],
+          "kl": 0.7849656343460083,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "projection/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9994212985038757,
+          "costs": [
+            0.6015165448188782,
+            0.5916846394538879,
+            0.7862647175788879,
+            0.75685715675354,
+            0.8531584143638611,
+            0.7846969366073608
+          ],
+          "kl": 0.7846969366073608,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/best": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9570026397705078,
+          "costs": [
+            0.5970107316970825,
+            0.5880200862884521,
+            0.7856765389442444,
+            0.7584032416343689,
+            0.8504501581192017,
+            0.7834793329238892
+          ],
+          "kl": 0.7834793329238892,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9568164944648743,
+          "costs": [
+            0.5969562530517578,
+            0.5877957344055176,
+            0.7857958078384399,
+            0.7584998607635498,
+            0.8508785963058472,
+            0.7837544679641724
+          ],
+          "kl": 0.7837544679641724,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/long": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.962172269821167,
+          "costs": [
+            0.5913856029510498,
+            0.5899538993835449,
+            0.7810813188552856,
+            0.7617496848106384,
+            0.8494672775268555,
+            0.7805725336074829
+          ],
+          "kl": 0.7805725336074829,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "relational/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.957477331161499,
+          "costs": [
+            0.5995134115219116,
+            0.5882484316825867,
+            0.7875016927719116,
+            0.7577105164527893,
+            0.8510369062423706,
+            0.7846372127532959
+          ],
+          "kl": 0.7846372127532959,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "relational/open_loop": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9571738243103027,
+          "costs": [
+            0.5974565744400024,
+            0.5877522826194763,
+            0.7860613465309143,
+            0.7584266066551208,
+            0.8507069945335388,
+            0.7841396331787109
+          ],
+          "kl": 0.7841396331787109,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "relational/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9575088620185852,
+          "costs": [
+            0.5983258485794067,
+            0.5881621837615967,
+            0.7867023348808289,
+            0.7581433057785034,
+            0.8509107232093811,
+            0.7841813564300537
+          ],
+          "kl": 0.7841813564300537,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "shuffled/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9541420936584473,
+          "costs": [
+            0.5973066091537476,
+            0.5877938270568848,
+            0.7857208251953125,
+            0.7583292126655579,
+            0.851115882396698,
+            0.7838046550750732
+          ],
+          "kl": 0.7838046550750732,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "shuffled/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9541825652122498,
+          "costs": [
+            0.599856436252594,
+            0.5882248878479004,
+            0.787381649017334,
+            0.7575652599334717,
+            0.851250946521759,
+            0.7845458984375
+          ],
+          "kl": 0.7845458984375,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "shuffled/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9545670747756958,
+          "costs": [
+            0.5986754894256592,
+            0.5881527662277222,
+            0.7866067886352539,
+            0.7579827308654785,
+            0.8511373400688171,
+            0.7841647863388062
+          ],
+          "kl": 0.7841647863388062,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "terminal/causal_error_stream": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9564392566680908,
+          "costs": [
+            0.5965930223464966,
+            0.5871872901916504,
+            0.7857917547225952,
+            0.7586647868156433,
+            0.8515503406524658,
+            0.7842494249343872
+          ],
+          "kl": 0.7842494249343872,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 8
+        },
+        "terminal/one_shot": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9565888047218323,
+          "costs": [
+            0.5990108847618103,
+            0.5875954627990723,
+            0.7874243855476379,
+            0.7577914595603943,
+            0.8516417741775513,
+            0.7850717306137085
+          ],
+          "kl": 0.7850717306137085,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        },
+        "terminal/process_verified_tree": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 0.9569063782691956,
+          "costs": [
+            0.5978965759277344,
+            0.5875356197357178,
+            0.7866604924201965,
+            0.7582648396492004,
+            0.8515444397926331,
+            0.7846469283103943
+          ],
+          "kl": 0.7846469283103943,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 32
+        },
+        "unedited": {
+          "abstained": false,
+          "agreement": 0,
+          "cal_ratio": 1.0,
+          "costs": [
+            0.6020001173019409,
+            0.5905916094779968,
+            0.7850117087364197,
+            0.7554550170898438,
+            0.8525733947753906,
+            0.7825806140899658
+          ],
+          "kl": 0.7825806140899658,
+          "retained": null,
+          "retention_ratio": null,
+          "trials": 0
+        }
+      },
+      "mode": "G_val_unseen",
+      "seed": 63,
+      "species": "sparse_moe",
+      "tree_beats_both": false
+    }
+  ]
+}

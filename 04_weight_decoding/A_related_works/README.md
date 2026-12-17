@@ -167,6 +167,127 @@ Freeze an estimation bank and keep an independent preservation bank, paraphrases
 
 The [archived PDF](2024_Cohen_Ripple_Effects.pdf) is the unmodified paper by Roi Cohen, Eden Biran, Ori Yoran, Amir Globerson, Mor Geva (2024), *Evaluating the Ripple Effects of Knowledge Editing in Language Models*, Transactions of the Association for Computational Linguistics. [Publication record](https://aclanthology.org/2024.tacl-1.16/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
+## Baselines and boundary tests
+
+These are reproduction specifications. Each comparison starts with the published checkpoints, data split, metric and budget. Record the code revision and checkpoint hashes before running the baseline. The SHA-256 values identify the local reading copies.
+
+### [GHN-3](2023_Knyazev_GHN3_Scale_Transformers_Predict_Parameters.pdf)
+
+[arXiv 2303.04143v2](https://arxiv.org/abs/2303.04143v2) | SHA-256 `4f666931b7fb117cc210dd13b1e7a971de4b659d18ee12ab2208495dee240684`
+
+A graph transformer encodes architecture and predicts parameter tensors for many networks in one pass.
+
+- **Baseline.** Evaluate predicted weights on unseen ImageNet architectures before fine-tuning. Compare top-1 accuracy with the earlier graph hypernetwork at equal adaptation steps.
+- **MUAT test.** Condition the graph on a behavioral target. Compare fixed canonical coordinates with permutation alignment and test unseen widths.
+
+### [Deep weight space networks](2023_Navon_NFN_Equivariant_Deep_Weight_Spaces.pdf)
+
+[arXiv 2301.12780v2](https://arxiv.org/abs/2301.12780v2) | SHA-256 `a685648be137c17bf20d0cd71317f08f24240d40ace17bfbb85992473f684f6e`
+
+Linear maps tied across hidden-unit permutation orbits commute with relabeling. Invariant pooling yields a network-level prediction.
+
+- **Baseline.** Classify MNIST and Fashion-MNIST implicit representations from MLP parameters and measure accuracy under hidden-unit permutations.
+- **MUAT test.** Add probe activations that transform with each wire. Compare with weight-only inputs under permutations and orthogonal rotations.
+
+### [Graph metanetworks](2024_Lim_Graph_Metanetworks_GMN.pdf)
+
+[arXiv 2312.04501v2](https://arxiv.org/abs/2312.04501v2) | SHA-256 `bde36c9e74801b9757024c7be036fa8c365f24927c8f8eb5044aeb2791a3781a`
+
+Encode weights and biases as graph features and share message passing across architectures.
+
+- **Baseline.** Predict CIFAR-10 test accuracy from the diverse architecture collection. Report R-squared and Kendall rank correlation on held-out architectures.
+- **MUAT test.** Add probe Gram matrices while matching graph depth and parameter count. Check generalization to unseen operators.
+
+### [Transformer fusion with optimal transport](2024_Imfeld_Transformer_Fusion_Optimal_Transport.pdf)
+
+[arXiv 2310.05719v3](https://arxiv.org/abs/2310.05719v3) | SHA-256 `8819771cee0f313a66f074039763262075650858fd9d955a2bd3b46d5a0bed7d`
+
+Transport plans align feature axes across attention heads, residual branches and feed-forward layers before averaging.
+
+- **Baseline.** Fuse independently trained CIFAR-10 vision transformers and compare test accuracy with direct averaging and the two parent models.
+- **MUAT test.** Compare soft transport against hard permutations and QR coordinates, checking residual consistency after each block.
+
+### [SliceGPT](2024_Ashkboos_SliceGPT_RMSNorm_Invariance.pdf)
+
+[arXiv 2401.15024v2](https://arxiv.org/abs/2401.15024v2) | SHA-256 `cd316e8a42239f34d8aabdf55fe8449cde6c0d6eb67b1dec1d891ab9bb8b385c`
+
+Orthogonal changes of basis commute with RMS normalization after folding gains. Principal components then select a smaller residual space.
+
+- **Baseline.** Apply the published calibration and slicing procedure to OPT. Measure WikiText-2 perplexity before rotation, after rotation and after width reduction.
+- **MUAT test.** Check exact full-width invariance first. Then vary probe rank and measure how much information basis completion leaves unidentified.
+
+### [GPTQ](2023_Frantar_GPTQ.pdf)
+
+[arXiv 2210.17323v2](https://arxiv.org/abs/2210.17323v2) | SHA-256 `35e339171cd48bbf8dda246bd018b11aa33a5cda0c4a1587cdae574208f56396`
+
+A damped input Gram matrix approximates curvature. Cholesky factors propagate column quantization error to remaining weights.
+
+- **Baseline.** Quantize OPT weights to four bits with the paper's calibration budget. Compare WikiText-2 perplexity with round-to-nearest.
+- **MUAT test.** Reuse compensation for block synthesis and compare student activations with teacher-forced inputs at matched memory.
+
+### [SparseGPT](2023_Frantar_SparseGPT.pdf)
+
+[arXiv 2301.00774v3](https://arxiv.org/abs/2301.00774v3) | SHA-256 `1ae9e436a5ff2279cf89e1a642c89139ef411e01d21dfd67da2aec40af895f03`
+
+A second-order reconstruction objective couples mask selection to compensating updates of surviving weights.
+
+- **Baseline.** Prune OPT to 50 percent unstructured sparsity in one pass. Compare WikiText-2 perplexity with magnitude pruning on the same model.
+- **MUAT test.** Test covariance projection and ridge fitting at fixed sparsity. Measure preservation on independent general text.
+
+### [Neural network diffusion](2024_Wang_Neural_Network_Diffusion_PDiff.pdf)
+
+[arXiv 2402.13144v3](https://arxiv.org/abs/2402.13144v3) | SHA-256 `5a617fcc7074ee93ea54dc01f04426fe05c51ea0021d20f8bc9653e63888975e`
+
+An autoencoder compresses selected checkpoint parameters and a diffusion model learns to sample their latent distribution.
+
+- **Baseline.** Sample the trained parameter subset of ResNet-18 on CIFAR-100 and compare accuracy and prediction diversity with saved checkpoints.
+- **MUAT test.** Feed measured behavioral residuals back into the trajectory. Compare open and closed loops at equal numbers of model evaluations.
+
+### [HyperCloning](2024_Samragh_HyperCloning_SNR_Expansion.pdf)
+
+[arXiv 2409.12903v2](https://arxiv.org/abs/2409.12903v2) | SHA-256 `ae1dc0912d5de7e760ce27522122343004993f904f9a2ee69e3be9db90b458a8`
+
+Replicate hidden channels and redistribute outgoing weights so a wider model initially reproduces the smaller network.
+
+- **Baseline.** Initialize OPT-1.3B from OPT-350M and compare initial logits and validation loss over training tokens against a fresh model.
+- **MUAT test.** Measure drift before training and vary symmetry-breaking noise. Compare with Net2Net under the same width and token budget.
+
+### [LLaMA Pro](2024_Wu_LLaMA_Pro_Block_Expansion.pdf)
+
+[arXiv 2401.02415v2](https://arxiv.org/abs/2401.02415v2) | SHA-256 `645ae101c557b488338b02cfaae21d56f1d9be906dea8c9f17c168cd08273d16`
+
+Insert copied transformer blocks with zeroed output projections to initialize residual paths as identities.
+
+- **Baseline.** Expand Llama-2-7B to the published 8.3B configuration. Train only inserted blocks on code and math and track general knowledge alongside GSM8K.
+- **MUAT test.** Hold added depth fixed and compare uniform placement with a planner driven by layer residuals.
+
+### [LoReFT](2024_Wu_LoReFT.pdf)
+
+[arXiv 2404.03592v3](https://arxiv.org/abs/2404.03592v3) | SHA-256 `0a05f0a333aaa5a660fcd04ebe773904a880168480990dd5e42ab5e0ec56e32b`
+
+A low-rank orthonormal projection replaces selected hidden-state coordinates by an affine prediction and maps the difference back.
+
+- **Baseline.** Fit the published Llama commonsense interventions and compare task accuracy with LoRA at matched trainable size.
+- **MUAT test.** Compile the activation change into static weights and measure the cost of removing token-position dependence.
+
+### [Transformer-Squared](2025_Sun_Transformer_Squared_SVF.pdf)
+
+[arXiv 2501.06252v3](https://arxiv.org/abs/2501.06252v3) | SHA-256 `07892fbf1d4244112a475de073c1029b8ddd69b70711e64c0cea2220e169bc81`
+
+Learn expert scaling vectors for frozen singular directions and dispatch or mix them after an initial task pass.
+
+- **Baseline.** Use the paper's singular-value experts and two-pass routing on math and code. Compare GSM8K and HumanEval with the unadapted model.
+- **MUAT test.** Replace prompt routing with a fixed compiled target. Charge both inference passes and test mixed-task inputs.
+
+### [Scaling test-time compute](2025_Snell_Scaling_Test_Time_Compute_Process_Search.pdf)
+
+[arXiv 2408.03314v1](https://arxiv.org/abs/2408.03314v1) | SHA-256 `ded7b20b51493258c5ce2a1a024cd33dd752de1fa3373d1207620da4cfe24545`
+
+A process verifier scores partial solutions so beam search can allocate further computation to promising prefixes.
+
+- **Baseline.** On MATH, compare process-guided beam search with best-of-N at fixed generation and verifier cost. Report accuracy by difficulty.
+- **MUAT test.** Search over layer prefixes using separate synthesis and selection probes. Require a gain over both repeated sweeps and independent rollouts at matched FLOPs.
+
 ## How the comparison uses prior work
 
 [Net2WiderNet](https://arxiv.org/abs/1511.05641) duplicates channels while preserving the function. The [SwiGLU adaptation](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) reuses parent preactivations and breaks symmetry in the difference channel. [Orthogonal Procrustes](https://web.stanford.edu/class/cs273/refs/procrustes.pdf) supplies the least-squares rotation in [sequential anchor matching](../D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md). Head and neuron assignments are separate steps.

@@ -1,0 +1,81 @@
+{
+  "recovery": {
+    "retries": 0,
+    "runner": "stage2_recovery/run_recovery.py",
+    "binding_sha256": "3b2d6024bcddaa4b11db747b0a797d2cd168e2a94dff570223d1bf20e45ea98a",
+    "human_authorization": "human:recovery:e230a08f-0612-4739-a20c-ce46274303d4",
+    "modal_function_call_id": "fc-01MA0X9R3SMWRCVP61KNMFPA2T",
+    "gpu": "L4",
+    "cost_usd": 0.0048,
+    "attempt1_record_sha256": "ac9fe860597e3e9d682b4bd016563c8d30797608381925b855d056efb027f1a5",
+    "attempt1": "The original reservation and lock remain spent and unchanged. A tuple/list comparison failed before persistence. No outputs were exported."
+  },
+  "export_sha256": {
+    "heldout_paired_vectors.json": "a198a97d310cc03e3d3398e5d8f7035fb1a40458332d18194701ba4b6b2764c0",
+    "heldout_receipt.json": "728f61ca93382746972248e8e81caf2dc94941165076ee88e890533cc451f56f",
+    "heldout_report.md": "46bc5bba6e93907270125245080cc6cbc0272d6b217085a109295a92638f2cf4",
+    "heldout_summary.json": "d31da4e3272cb6078c80c99569f97e1404fd2a0170079465539311bda3a7855d"
+  },
+  "agreement_denominator": 256,
+  "lower_bound": "Paired bootstrap lower bound on closed minus open tree agreement counts.",
+  "retention_limit": 1.01,
+  "confirmatory_passes": 0,
+  "settings": {
+    "edit/Attention+SwiGLU": {
+      "setting": "Edit attention",
+      "open_tree": 178,
+      "closed_tree": 178,
+      "multi_sweep_s1": 186,
+      "best_of_four": 178,
+      "lower_bound": 0,
+      "max_tree_retention": 1.0127899646759033,
+      "strict_assignment_identity": false,
+      "passed": []
+    },
+    "edit/SSM": {
+      "setting": "Edit SSM",
+      "open_tree": 131,
+      "closed_tree": 138,
+      "multi_sweep_s1": 138,
+      "best_of_four": 141,
+      "lower_bound": -36,
+      "max_tree_retention": 1.0309287309646606,
+      "strict_assignment_identity": false,
+      "passed": []
+    },
+    "compile/Attention+SwiGLU": {
+      "setting": "Compile attention",
+      "open_tree": 245,
+      "closed_tree": 242,
+      "multi_sweep_s1": 229,
+      "best_of_four": 230,
+      "lower_bound": -12,
+      "max_tree_retention": 1.0183165073394775,
+      "strict_assignment_identity": false,
+      "passed": []
+    },
+    "compile/SSM": {
+      "setting": "Compile SSM",
+      "open_tree": 160,
+      "closed_tree": 151,
+      "multi_sweep_s1": 143,
+      "best_of_four": 160,
+      "lower_bound": -50,
+      "max_tree_retention": 1.023708701133728,
+      "strict_assignment_identity": false,
+      "passed": []
+    },
+    "compile/G_heldout_unseen": {
+      "setting": "Compile hybrid",
+      "open_tree": 199,
+      "closed_tree": 199,
+      "multi_sweep_s1": 199,
+      "best_of_four": 199,
+      "lower_bound": 0,
+      "max_tree_retention": 1.0516892671585083,
+      "strict_assignment_identity": false,
+      "passed": []
+    }
+  },
+  "zero_edit_guard": "Separate FP32 and FP64 checks returned the original receiver for Delta_z == 0 with zero decoder calls. Strict assignment identity instead requires exact permutation recovery with positive global and within-pair gaps."
+}

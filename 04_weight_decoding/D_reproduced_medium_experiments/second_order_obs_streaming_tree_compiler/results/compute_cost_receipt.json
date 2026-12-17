@@ -1,0 +1,19 @@
+{
+  "cpu_only_function_seconds": 71.31015424,
+  "cpu_seconds": 1993.9630697796126,
+  "cutoff_unix": 1797468199.4003634,
+  "driver_seconds": 1122.4675900936127,
+  "estimated_usd": 0.12804964416791054,
+  "gib_seconds": 9433.60262153045,
+  "gpu_seconds": 364.437585603,
+  "rates": {
+    "L4_hour_ceiling_usd": 0.8,
+    "core_second_usd": 1.31e-05,
+    "gib_second_usd": 2.22e-06
+  },
+  "rejected_mount_check_wall_seconds": [
+    8.691,
+    16.369
+  ],
+  "scope": "Driver wall time through checksum cut, plus measured function body seconds and an upper bound for the rejected CPU mount checks. Excludes image build, queue, startup, storage and subsequent git operations."
+}

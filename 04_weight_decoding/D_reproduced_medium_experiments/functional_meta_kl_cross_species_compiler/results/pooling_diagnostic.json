@@ -1,0 +1,33 @@
+{
+  "checkpoint_sha256": "b371dbd51ddbb93695d99628407db1ef58915d35fa42d50f76aeba2642a423a8",
+  "excluded_call": "fc-01MA0PNRMG7D21HDC65X8AX0EW",
+  "excluded_compiler_sha256": "7072afa12dbf41cf5f6a7b07ffceee71a0bef199faa824ef1521aef320bd7a5d",
+  "last_token": {
+    "selective_ssm": {
+      "max_depth_change": 8.52346420288086e-06,
+      "mean_probability_std": 0.00011424052354414016,
+      "minimum_gram_entry": 0.9999909400939941
+    },
+    "sparse_moe": {
+      "max_depth_change": 0.0012827515602111816,
+      "mean_probability_std": 0.0006257842760533094,
+      "minimum_gram_entry": 0.9977736473083496
+    }
+  },
+  "limitation": "Final-token Grams nearly collapsed. The checkpoint persisted but a driver path in the worker source inventory prevented metric export. Excluded from validation.",
+  "pooled": {
+    "selective_ssm": {
+      "max_depth_change": 0.10158151388168335,
+      "mean_probability_std": 0.00011424052354414016,
+      "minimum_gram_entry": 0.658690333366394
+    },
+    "sparse_moe": {
+      "max_depth_change": 0.14816641807556152,
+      "mean_probability_std": 0.0006257842760533094,
+      "minimum_gram_entry": 0.3806355893611908
+    }
+  },
+  "read_input": "in-01MA0Q176EMFE2DY436BMXRJMS:1797467970766-0",
+  "seed": 41,
+  "source": "P_fit"
+}

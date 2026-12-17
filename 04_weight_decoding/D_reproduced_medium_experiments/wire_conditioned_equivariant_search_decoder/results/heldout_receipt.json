@@ -1,0 +1,10 @@
+{
+  "authorization": "human:80c6ac8f-ad49-43c4-9bce-db48f683a4e8",
+  "binding": "948808acd01eee5eaf217401ceb3fab128a898cbb8a5b8cd937feef6dc97ef31",
+  "claim": "wire_conditioned_equivariant_search_decoder:stage2_v1",
+  "files": {
+    "heldout_summary.json": "24ebcc65a2ad9454f72b80809dd573abe6f6f203097a2b467974333d283d3c9a",
+    "heldout_vectors.json": "4a0b5b811d73870088c8479108dcbfbb69e319f8001534409371cdc9d3f73a90"
+  },
+  "input": "in-01MA0SMVB1B1M8816Y374FR2HG:1797470711138-0"
+}

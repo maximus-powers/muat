@@ -1,0 +1,18 @@
+{
+  "cpu_seconds": 1565.2161093060204,
+  "driver_seconds_to_freeze": 1481.9496784210205,
+  "driver_timeout_seconds": 3600,
+  "estimated_gib_seconds": 6257.251930848081,
+  "estimated_usd": 0.04198,
+  "gpu": "L4",
+  "gpu_hourly_ceiling_usd": 0.8,
+  "gpu_seconds": 34.132310949,
+  "isolated_cpu_test_seconds": 47.929951144,
+  "max_driver_usd": 0.079128,
+  "preflight_seconds_before_freeze": 0.772255191,
+  "rates": "https://modal.com/pricing",
+  "reader_seconds": 0.431913601,
+  "scope": "Development and verification through freeze. One reserved CPU core per work second. L4 function and fresh reader wall times exclude startup. Estimate excludes image build, final preflight, push, teardown, network and storage. Driver timeout bounds the remaining reservation.",
+  "usd_per_core_second": 1.31e-05,
+  "usd_per_gib_second": 2.22e-06
+}

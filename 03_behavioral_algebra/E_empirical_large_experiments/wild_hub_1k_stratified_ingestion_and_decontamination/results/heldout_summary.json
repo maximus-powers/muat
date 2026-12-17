@@ -1,0 +1,508 @@
+{
+  "binding": "cbb23376017ab0b1ff363c87f2db2ec485232c26b2d4a06f81a440acce347923",
+  "compute": {
+    "collection_cpu_seconds": 610.82,
+    "collection_gpu_seconds": 630.564284324,
+    "device": "L4",
+    "estimated_collection_gpu_usd": 0.140125,
+    "estimated_function_gpu_usd": 0.157273,
+    "function_execution_seconds": 707.729374,
+    "scope": "GPU estimates at the development rate. Excludes CPU, storage and startup. Function time includes collection and analysis.",
+    "usd_per_gpu_hour": 0.8
+  },
+  "controls": {
+    "min_k": {
+      "detected": 237,
+      "flagged": 0,
+      "n": 237
+    },
+    "oren": {
+      "detected": 237,
+      "flagged": 12,
+      "n": 237
+    },
+    "residual": {
+      "detected": 0,
+      "flagged": 0,
+      "n": 237
+    },
+    "union": {
+      "detected": 237,
+      "flagged": 12,
+      "n": 237
+    }
+  },
+  "decisions": {
+    "all_gates_under_100_ms": false,
+    "all_swaps_under_500_ms": true,
+    "nondecreasing_correct_counts": true,
+    "reserved_cohort": true,
+    "reserved_infrastructure": true,
+    "union_screen": false
+  },
+  "donors": 237,
+  "gate": {
+    "limit_s": 0.1,
+    "max_s": 0.2600857900000051,
+    "median_s": 0.06114178199999287,
+    "misses": 5,
+    "n": 237
+  },
+  "irt_mae": 0.0570488030388255,
+  "monotone": true,
+  "n_infra_failures": 0,
+  "n_open_measured": 119,
+  "n_reserved_measured": 118,
+  "passes_screen": false,
+  "report": {
+    "100": {
+      "contrasts": {
+        "best_single_clean": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "min_k": {
+          "delta": -3,
+          "n": 128,
+          "paired_95_counts": [
+            -7,
+            0
+          ]
+        },
+        "oren": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "unquarantined": {
+          "delta": -3,
+          "n": 128,
+          "paired_95_counts": [
+            -7,
+            0
+          ]
+        }
+      },
+      "correct": {
+        "best_single_clean": 33,
+        "min_k": 36,
+        "oren": 33,
+        "pareto_lcb": 33,
+        "unquarantined": 36
+      }
+    },
+    "1000": {
+      "contrasts": {
+        "best_single_clean": {
+          "delta": -11,
+          "n": 128,
+          "paired_95_counts": [
+            -24,
+            3
+          ]
+        },
+        "min_k": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "oren": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "unquarantined": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        }
+      },
+      "correct": {
+        "best_single_clean": 55,
+        "min_k": 44,
+        "oren": 44,
+        "pareto_lcb": 44,
+        "unquarantined": 44
+      },
+      "increment": {
+        "delta": 0,
+        "n": 128,
+        "paired_95_counts": [
+          0,
+          0
+        ]
+      }
+    },
+    "300": {
+      "contrasts": {
+        "best_single_clean": {
+          "delta": -11,
+          "n": 128,
+          "paired_95_counts": [
+            -24,
+            3
+          ]
+        },
+        "min_k": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "oren": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "unquarantined": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        }
+      },
+      "correct": {
+        "best_single_clean": 55,
+        "min_k": 44,
+        "oren": 44,
+        "pareto_lcb": 44,
+        "unquarantined": 44
+      },
+      "increment": {
+        "delta": 11,
+        "n": 128,
+        "paired_95_counts": [
+          5,
+          17
+        ]
+      }
+    },
+    "500": {
+      "contrasts": {
+        "best_single_clean": {
+          "delta": -11,
+          "n": 128,
+          "paired_95_counts": [
+            -24,
+            3
+          ]
+        },
+        "min_k": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "oren": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        },
+        "unquarantined": {
+          "delta": 0,
+          "n": 128,
+          "paired_95_counts": [
+            0,
+            0
+          ]
+        }
+      },
+      "correct": {
+        "best_single_clean": 55,
+        "min_k": 44,
+        "oren": 44,
+        "pareto_lcb": 44,
+        "unquarantined": 44
+      },
+      "increment": {
+        "delta": 0,
+        "n": 128,
+        "paired_95_counts": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "reserved_controls": {
+    "min_k": {
+      "detected": 118,
+      "flagged": 0,
+      "n": 118
+    },
+    "oren": {
+      "detected": 118,
+      "flagged": 8,
+      "n": 118
+    },
+    "residual": {
+      "detected": 0,
+      "flagged": 0,
+      "n": 118
+    },
+    "union": {
+      "detected": 118,
+      "flagged": 8,
+      "n": 118
+    }
+  },
+  "reserved_eligible": 120,
+  "reserved_gate": {
+    "limit_s": 0.1,
+    "max_s": 0.10806229699998937,
+    "median_s": 0.06034569100000198,
+    "misses": 2,
+    "n": 118
+  },
+  "reserved_swap": {
+    "limit_s": 0.5,
+    "max_s": 0.29739800599998034,
+    "median_s": 0.03168500350003001,
+    "misses": 0,
+    "n": 96
+  },
+  "retained_blobs": 0,
+  "screen": {
+    "min_k": {
+      "fpr": 0.0,
+      "recall": 1.0
+    },
+    "oren": {
+      "fpr": 0.05063291139240506,
+      "recall": 1.0
+    },
+    "residual": {
+      "fpr": 0.0,
+      "recall": 0.0
+    },
+    "union": {
+      "fpr": 0.05063291139240506,
+      "recall": 1.0
+    }
+  },
+  "selection": {
+    "100": {
+      "best_single_clean": {
+        "admitted": 27,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "min_k": {
+        "admitted": 29,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "1-lock/e7732a70-ca77-4feb-8897-396abc6097f1",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "oren": {
+        "admitted": 27,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "pareto_lcb": {
+        "admitted": 27,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "unquarantined": {
+        "admitted": 29,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "1-lock/e7732a70-ca77-4feb-8897-396abc6097f1",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      }
+    },
+    "1000": {
+      "best_single_clean": {
+        "admitted": 225,
+        "winners": [
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc"
+        ]
+      },
+      "min_k": {
+        "admitted": 237,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "oren": {
+        "admitted": 225,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "pareto_lcb": {
+        "admitted": 225,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "unquarantined": {
+        "admitted": 237,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      }
+    },
+    "300": {
+      "best_single_clean": {
+        "admitted": 77,
+        "winners": [
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc"
+        ]
+      },
+      "min_k": {
+        "admitted": 80,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "oren": {
+        "admitted": 77,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "pareto_lcb": {
+        "admitted": 77,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "unquarantined": {
+        "admitted": 80,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      }
+    },
+    "500": {
+      "best_single_clean": {
+        "admitted": 115,
+        "winners": [
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc",
+          "mawbbot/mawbt-qwen05b-arc"
+        ]
+      },
+      "min_k": {
+        "admitted": 119,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "oren": {
+        "admitted": 115,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "pareto_lcb": {
+        "admitted": 115,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      },
+      "unquarantined": {
+        "admitted": 119,
+        "winners": [
+          "vika11222/qwen2.5-0.5b-young-pro-agent",
+          "phxdev/psychology-qwen-0.5b",
+          "duyphu/7197815e-8a40-f3ae-1633-d4de82886af9",
+          "vika11222/qwen2.5-0.5b-young-pro-agent"
+        ]
+      }
+    }
+  },
+  "swap": {
+    "limit_s": 0.5,
+    "max_s": 0.29739800599998034,
+    "median_s": 0.03330904699998882,
+    "misses": 0,
+    "n": 187
+  }
+}

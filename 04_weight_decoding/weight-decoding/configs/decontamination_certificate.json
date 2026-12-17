@@ -1,0 +1,68 @@
+{
+  "ast_overlap_count": 0,
+  "bank_sha256": {
+    "G_cal": "4d6c2d7cab0914f72609b1debe09bc42e9d0c7e8b97ffd9933751e1167173f1e",
+    "G_cov": "f94c754e3709ba7dde11dad362748cd84b6a96cb12043cf3e131eb4ada6cafea",
+    "P_core": "4047fc9ac0326ea7c4327f70de49a6e3aed495c1d2f0e1fa80aa525bf15475f1",
+    "P_fit": "d66da7fe30f8d6d4ce4c4093c5299f5659fa7248d5c1b73087891b8839f5f8c7",
+    "P_select": "16166d3ffaaf10cb225d95cb5a0f543921355f68f7f372c74f9ac896c8580322"
+  },
+  "bank_sizes": {
+    "G_cal": 15,
+    "G_cov": 14,
+    "P_core": 32,
+    "P_fit": 32,
+    "P_select": 32
+  },
+  "donor_screening": "Requires donor log probabilities and independent atlas predictions",
+  "exact_overlap_count": 0,
+  "excluded_sha256": {
+    "G_cal": [
+      "539071356db3121554359a402bbbdbc96da4b0305e4558e87371b44bac3e7398"
+    ],
+    "G_cov": [
+      "1345bc58f37c32d5e91a03a7911abedd68835c78dc15496c3690c6251b315106",
+      "2171811706348ef2441bb51534959c33f1617028cc0209872c6ad44ea2961e3e"
+    ],
+    "P_core": [],
+    "P_fit": [],
+    "P_select": []
+  },
+  "filter_order": [
+    "benchmark formats",
+    "P_core",
+    "P_fit",
+    "P_select",
+    "G_cov",
+    "G_cal"
+  ],
+  "format_sha256": {
+    "AIME": "3b28b4ef43accb21d3e52753c9e3cf411c0fa4419c0037692f24e89727c7566d",
+    "ARC-Challenge": "2de988421655c8bc23377b5f192516d96ba180f332f4a174033c612bb273cfd3",
+    "GPQA-Diamond": "21ec14cedb32c555565056888809b44e4db2c571291854338e23cfb626f45a77",
+    "GSM8K": "14dee852537194791068a7dfeaa95383cfedf1951bf7f085fe0e5e8172dc16f6",
+    "HumanEval+": "84ccb65707a53196c29ce7a2f08de2057a10706f2df85e88b82bc997effb21fc",
+    "IFEval": "03adc02df9725d3c34b055a459f5dfc6b54da714fe95f03010989f97afed5108",
+    "LiveCodeBench": "55d56f0e7cdbae9acbc008d010f36a10f98268227271ed2253358907dd3f5e42",
+    "MATH-500": "19fffcc5ebeb386f023c398a0475187c771b0ddfa2613b51ab8b3240a30004a0",
+    "MBPP+": "d2edb3cec40c8fe9e0f91aa9b6ca7f32ea493f07648689640250dbcabda2b42e",
+    "MMLU-Pro": "bb4e5c695c4ee712cadad38adb7e3c1e51be7c54d4f537e3958e9fef19b968da"
+  },
+  "gram_sizes": [
+    8,
+    13
+  ],
+  "initial_format_ngram_overlap_count": 1,
+  "max_sim": 0.432312483591,
+  "ngram_overlap_count": 0,
+  "passed": true,
+  "scope": "Probe and calibration prompts against benchmark format signatures only",
+  "source_sha256": {
+    "G_cal": "6e0c7da5a7c8dc20329f7e6036e040c11786cce5cd3e903e847a4d59e3126e6c",
+    "G_cov": "32cc95d93bfd168d62a6947690ce3a617a6838c913ac433a19ca686ac5d8881f",
+    "P_core": "4047fc9ac0326ea7c4327f70de49a6e3aed495c1d2f0e1fa80aa525bf15475f1",
+    "P_fit": "d66da7fe30f8d6d4ce4c4093c5299f5659fa7248d5c1b73087891b8839f5f8c7",
+    "P_select": "16166d3ffaaf10cb225d95cb5a0f543921355f68f7f372c74f9ac896c8580322"
+  },
+  "tau_decontam": 0.5
+}

@@ -1,0 +1,172 @@
+"""Offline by default. Nothing here materializes a reserved prompt."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+from analyze import cohort_counts
+from statistics_panel import report
+
+ROOT = Path(__file__).resolve().parent
+SCORER = ROOT / "stage2_scorer"
+RESULTS = ROOT / "results"
+MANIFEST = RESULTS / "dev_freeze_manifest.json"
+BINDING = SCORER / "scorer_binding.json"
+SUMS = ROOT / "SHA256SUMS"
+SECOND = SCORER / "SHA256SUMS_STAGE2"
+PACKAGE = ROOT.parents[1] / "behavioral-algebra"
+EXTERNAL = [
+    PACKAGE / "src/behavioral_algebra/wild_hub_ingestor.py",
+    PACKAGE / "configs/wild_hub_ingestor_ablation.json",
+    ROOT.parents[2]
+    / "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/decontamination.py",
+]
+RECEIPTS = [
+    "headers",
+    "pilot",
+    "open",
+    "development",
+    "compute_cost_receipt",
+    "durability",
+]
+
+
+def digest(path: Path) -> str:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("missing or indirect artifact")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def files() -> list[Path]:
+    return [
+        *ROOT.glob("*.py"),
+        ROOT / "roster.json",
+        ROOT / "README.md",
+        *EXTERNAL,
+        *[RESULTS / (name + ".json") for name in RECEIPTS],
+    ]
+
+
+def hashes(paths: list[Path], base: Path) -> dict[str, str]:
+    return dict(sorted((os.path.relpath(p, base), digest(p)) for p in paths))
+
+
+def sums(paths: list[Path], base: Path) -> str:
+    return "".join(f"{h}  {name}\n" for name, h in hashes(paths, base).items())
+
+
+def readiness_digest() -> str:
+    """Bind the CPU inspection without a self-reference to its own receipt."""
+    paths = [p for p in files() if p.name != "durability.json"]
+    paths.extend(SCORER.glob("*.py"))
+    return hashlib.sha256(sums(paths, ROOT).encode()).hexdigest()
+
+
+def binding() -> dict[str, Any]:
+    return {
+        "development_manifest": digest(MANIFEST),
+        "development_sums": digest(SUMS),
+        "scorer": hashes(list(SCORER.glob("*.py")), SCORER),
+        "retries": 0,
+        "claim_key": ROOT.name + ":stage2_v1",
+    }
+
+
+def authorize(value: str) -> None:
+    if (
+        not re.fullmatch(r"human:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", value)
+        or value.replace("-", "") == "human:" + "0" * 32
+    ):
+        raise ValueError("human authorization required")
+
+
+def verify() -> str:
+    if json.loads(MANIFEST.read_text())["files"] != hashes(
+        files(), ROOT
+    ) or SUMS.read_text() != sums(files() + [MANIFEST], ROOT):
+        raise ValueError("development mismatch")
+    if json.loads(BINDING.read_text()) != binding() or SECOND.read_text() != sums(
+        [*SCORER.glob("*.py"), BINDING], SCORER
+    ):
+        raise ValueError("scorer mismatch")
+    pins = json.loads((ROOT / "roster.json").read_text())
+    headers = json.loads((RESULTS / "headers.json").read_text())["rows"]
+    if (
+        len(pins) != 1000
+        or len({r["repo"].lower() for r in pins}) != 1000
+        or any(sum(r["stage"] == s for r in pins) != 500 for s in (1, 2))
+        or any(not re.fullmatch("[a-f0-9]{40}", r["revision"]) for r in pins)
+        or any(
+            any(h[k] != v for k, v in p.items())
+            for p, h in zip(pins, headers, strict=True)
+        )
+    ):
+        raise ValueError("roster mismatch")
+    measured = json.loads((RESULTS / "open.json").read_text())["rows"]
+    expected = {
+        r["repo"] for r in headers if r["stage"] == 1 and r["status"] == "eligible"
+    }
+    if len(measured) != len(expected) or {r["repo"] for r in measured} != expected:
+        raise ValueError("wrong cohort")
+    durability = json.loads((RESULTS / "durability.json").read_text())
+    if (
+        any(durability[k] != 0 for k in ("claims", "locks", "outputs"))
+        or durability["readiness_sha256"] != readiness_digest()
+        or durability["key"] != ROOT.name + ":stage2_v1"
+        or durability["state"] != "/vol/refinement_state/" + ROOT.name
+        or durability["modal"] != "1.7.0"
+        or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", durability["input"])
+    ):
+        raise ValueError("invalid preflight")
+    return digest(BINDING)
+
+
+def replay(data: dict[str, Any], bound: str) -> None:
+    headers = json.loads((RESULTS / "headers.json").read_text())["rows"]
+    counts = cohort_counts(
+        headers, data.get("measurements", {}).get("rows", []), sealed=True
+    )
+    total = counts["n_open_measured"] + counts["n_reserved_measured"]
+    if (
+        any(data.get(k) != v for k, v in counts.items())
+        or data.get("donors") != total
+        or data["selection"]["500"]["unquarantined"]["admitted"]
+        != counts["n_open_measured"]
+        or data["selection"]["1000"]["unquarantined"]["admitted"] != total
+    ):
+        raise ValueError("donor admission mismatch")
+    if (
+        data["binding"] != bound
+        or set(data["curve"]) != {"100", "300", "500", "1000"}
+        or data["report"] != report(data["curve"])
+    ):
+        raise ValueError("replay mismatch")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--human-authorization")
+    group.add_argument("--replay", type=Path)
+    args = parser.parse_args()
+    bound = verify()
+    if args.replay:
+        replay(json.loads(args.replay.read_text()), bound)
+        print("Held-out replay verified.")
+    elif args.human_authorization is not None:
+        authorize(args.human_authorization)
+        from stage2_scorer.evaluate_heldout import launch
+
+        launch(args.human_authorization, bound)
+    else:
+        print("Development freeze verified. Stage 2 remains sealed.")
+
+
+if __name__ == "__main__":
+    main()

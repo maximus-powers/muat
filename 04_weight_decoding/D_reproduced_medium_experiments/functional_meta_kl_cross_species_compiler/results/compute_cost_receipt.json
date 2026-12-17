@@ -1,0 +1,39 @@
+{
+  "basis": "Conservative estimated allocation through the development freeze. Includes the failed result export. Worker windows include startup. CPU checks budget one core and 4 GiB each. Excludes image builds, volume rent, egress and later repository work.",
+  "cpu_core_second_usd": 1.31e-05,
+  "cpu_seconds": 3101.78,
+  "driver": {
+    "cpu_cores": 2,
+    "cpu_usage_seconds": 375.61,
+    "memory_gib": 8,
+    "seconds": 1231.89
+  },
+  "estimated_cost_usd": 0.190622,
+  "gib_second_usd": 2.22e-06,
+  "gib_seconds": 12407.12,
+  "gpu": "L4",
+  "gpu_hourly_budget_usd": 0.8,
+  "gpu_seconds": 551,
+  "measured_checkpoint_inspection_cpu_seconds": 4.91,
+  "measured_durability_cpu_seconds": 3.13,
+  "measured_pooled_fit": {
+    "cpu_seconds": 209.38,
+    "gpu_seconds": 213.22916369499998
+  },
+  "rates_source": "https://modal.com/pricing",
+  "window_sources": {
+    "final_token_fit": "ap-fGQ8fnSA6klOlux54pDLAq",
+    "pooled_fit": "ap-IgwRaUFoBhFUFXcVdzYS2X",
+    "preflight": "15 second allowance based on mounted durability run"
+  },
+  "worker_window_seconds": {
+    "checkpoint_inspection": 13,
+    "durability": 15,
+    "final_token_fit": 321,
+    "initial_durability": 15,
+    "initial_preflight": 15,
+    "mount_check": 14,
+    "pooled_fit": 230,
+    "preflight": 15
+  }
+}

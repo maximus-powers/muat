@@ -1,0 +1,32 @@
+{
+  "base": "ff57dcdf55948403dae197aa5a251b45e0abe95e",
+  "checkpoint": "00f8c34f8bbacb695c3cd4a35ba66d958de51417d0be6c0f98e48900127808a3",
+  "sealed": true,
+  "sources": {
+    "behavioral_algebra/__init__.py": "5e8eb86d86c85fff31e0963c05b87764c79c65078161b5414b85f4784652b0e3",
+    "behavioral_fingerprinting/__init__.py": "00af9f5d06e281b86a805106c44dcfce254e189183ab3a77d25f099cb52ad974",
+    "behavioral_fingerprinting/decontamination.py": "a7da8aa12f95f155c34226d4de297d284ceca8fae350cfd0d0f7065df2e9c17d",
+    "behavioral_fingerprinting/dual_channel_tokens.py": "22fdeb7f930955428f41e018fb450fc6d3d4fbf85207a4229a96048e15fdf9c9",
+    "behavioral_fingerprinting/open_texts.json": "dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef",
+    "behavioral_fingerprinting/prefix_tree_probes.py": "10dd7b8fe5847cd9790ec771b0c8885b2718e49660bb5cda7451164a83c68723",
+    "behavioral_fingerprinting/probing_strategies.py": "d0f2fcec6e7fb5085ca659dc59885509ac5da0cd27fa5fbc5586e4db09c38fc3",
+    "behavioral_fingerprinting/rosetta_probes.py": "607b9657f85660f1968d60cdcbb01f349982c19fdf9450e626660f4bdb3cb91d",
+    "behavioral_fingerprinting/streaming_accumulator.py": "5e275dcbd30718c95f433a640711a0af62dfb9d84186f421ba158fdc2edf4c59",
+    "configs/behavioral_flow_transport_ablation.json": "cdbf9c381acd9c9d4ea1858c3934ffe3c917b9c23a767b1b81b73cf0dcc792fe",
+    "configs/decontamination_certificate.json": "c8a23005c629d7885d92c8173910919efeb70a0f4cd86d018a366c22ee9ea00c",
+    "weight_decoding/__init__.py": "16bda991a06ff44793679cc6a626c610f2252664f16bd137776707f30ed89f2a",
+    "weight_decoding/behavioral_flow_transport.py": "bea0347e1b4b7164bed72f0d03f05589c6459338e05f843e92f340f169135943",
+    "weight_decoding/behavioral_probes.py": "7fea997284029ca4649db2044be138dded644c783129afb64b3510c1dde1d531",
+    "weight_decoding/decoder_bakeoff_contract.py": "fb84351f120aff79e225ce649abe430d6de432af51464561e5d717dd4f9979dd",
+    "weight_editing/__init__.py": "54a8f7d870bb3a14656882324bf964976dbc2eb01f9fc4c1be212829a2b0af1a"
+  },
+  "splits": [
+    "P_core",
+    "P_fit",
+    "P_select",
+    "G_cov",
+    "G_cal"
+  ],
+  "torch": "2.8.0+cu128",
+  "validation_seed": 35881
+}

@@ -1,0 +1,39 @@
+{
+  "gpu": {
+    "call": "fc-01MA0PN876FGHYXC5900A007EH",
+    "seconds": 364.437585603
+  },
+  "reader": {
+    "call": "fc-01MA0Q0G8TD6N73HZW38QBJKWR",
+    "files": {
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/config.json": "34f7801487078de7e434e19162c497e5cc6ff397080e40e8586627cb68a5168a",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/generation_config.json": "2056c988e990b0d13670f63f2f3b87b3b6d07edaf7a3416998ba27dab2d8a059",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/model.safetensors": "7aaff6661428bed033abba9522bec81938678642cca3181fe752b6ca9e1e540f",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "/vol/hf_cache/hub/models--HuggingFaceTB--SmolLM2-360M/snapshots/f8027fd0eaeea54caa13c31d31b9fdc459c38b49/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-causal_error_stream.safetensors": "d7ee4bcbf71bc7c2d62f953ee9038b2fea2cf34534a9fb63bd47943c53390c21",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-curvature.safetensors": "eb641d57651e7c4c7b7bbf70bbd14f581e9e4523c9ee728539db3aff7a9f00d7",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-matched_flop_best_of_b_s1.safetensors": "b61329e8e72e0d5df4ec8f64726e773c6b7ab834c152465dc00ba40e0225768f",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-matched_flop_multi_sweep_s1.safetensors": "1aec5f99cd8416611582db11fe68c2cedc83e61ab582ed98e9897b5f5fbca4f1",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-null_space.safetensors": "4e0e1c26eae1cdcd307f12977904937307c2b6b5bb7a49b37b678cae504aed22",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-one_shot.safetensors": "dacd97bf3aab36c698d471b23d943638a28e96d3ea47b43ea3f72821d1b9b169",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-process_verified_tree.safetensors": "012c3e21a836f8d403ef5b1c09dc011403740a5ad283141b2a40483cb157f203",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-ridge_cold.safetensors": "a28b677647634efe650b44dcd3f9a17eb4e732180381f308f7fb3cfab40c5b9d",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/A-teacher_forced.safetensors": "7a25540e77ccf46b9f08d1335052fb6df05c91d68d879ecf1dfbb77c5de25726",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-causal_error_stream.safetensors": "bfede3079e3f930f9c182f1e1030eb1f93195409e68958046c5666e37d4369c0",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-curvature.safetensors": "1ab16143c6995f057d44a0f14b495d1d8cefd7df1153f11a242d0446900c8e34",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-matched_flop_best_of_b_s1.safetensors": "70f9e705df9ee3b3cc2b7d7bb5bf0a9a84a0d236f23789c6b197d4fe8b699645",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-matched_flop_multi_sweep_s1.safetensors": "1482fc49ab874542f452d0517af870011f3db807bca52b7ce10c2fcd298fbdc4",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-null_space.safetensors": "44618cbe446d1940e55b15f98e855f8ebe1a0634821b390ddaeede69fb2bc81e",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-one_shot.safetensors": "fcf457fbde0adc6785579c8354a755cdf99ca7a9d2eaa67864b0633e8fd3150b",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-process_verified_tree.safetensors": "8ded7250e0b5d43c92bfede84bb8fe3f82cf63c59e0e299fbaf3d4d02c8d1e95",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-ridge_cold.safetensors": "2335c45fc10a360b9c2435bb8a6b2e96a51bcbc0fdbb28cce13472ee60c1c67e",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/B-teacher_forced.safetensors": "a3797f17480e6d808fd79b4368a182fc923f08e4c1a9ea080719ee594412ef35",
+      "/vol/refinement_state/second_order_obs_streaming_tree_compiler/open/validation.json": "0ff63fecdffd4485b0e96307b302df92c64e0305363abad2627a3cf406adb13b"
+    },
+    "seconds": 9.983888164
+  }
+}

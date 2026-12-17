@@ -63,7 +63,8 @@ def _ridge_maps(x: Array, train: Indices, test: Indices, penalties: Array) -> Ar
     coordinates = ((x[test] - mean) / scale) @ vt.T
     shrinkage = s / (s**2 + penalties[:, None])
     maps = (coordinates * shrinkage[:, None, :]) @ u.T
-    return maps - maps.mean(axis=2, keepdims=True) + 1 / len(train)
+    centered: Array = maps - maps.mean(axis=2, keepdims=True) + 1 / len(train)
+    return centered
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,21 @@
+{
+  "scale_rank": 2,
+  "cone_rank": 32,
+  "prose_rms": 0.25,
+  "ppl_ceiling": 1.01,
+  "density": 0.2,
+  "seed": 3407,
+  "primary_teacher": "32B",
+  "secondary_teacher": "14B",
+  "fit_families": 16,
+  "validation_families": 8,
+  "heldout_families": 32,
+  "checkpoints": [
+    0,
+    25,
+    50,
+    85
+  ],
+  "resamples": 10000,
+  "peak_active_limit": 4000000000
+}

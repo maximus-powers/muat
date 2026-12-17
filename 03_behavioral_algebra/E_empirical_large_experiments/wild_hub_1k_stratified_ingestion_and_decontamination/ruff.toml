@@ -1,0 +1,5 @@
+# Resolve imports from the repository root regardless of the invocation directory.
+src = ["../../.."]
+
+[lint]
+extend-select = ["I", "PLW0406"]

@@ -1,0 +1,16 @@
+{
+  "binding": "948808acd01eee5eaf217401ceb3fab128a898cbb8a5b8cd937feef6dc97ef31",
+  "call": "fc-01MA0RGZP8HNVEQ7N7Y2VNRZV0",
+  "checkpoints": 6,
+  "claims": 0,
+  "locks": 0,
+  "outputs": 0,
+  "packages": [
+    "behavioral_algebra",
+    "behavioral_fingerprinting",
+    "weight_decoding",
+    "weight_editing"
+  ],
+  "reader": "in-01MA0RGZPFE9S2T8758T9JNE4E:1797469535965-0",
+  "seconds": 4.670525174
+}

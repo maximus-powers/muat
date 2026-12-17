@@ -45,6 +45,46 @@ Freeze the capability labels and lineage split. Use independent examples for pro
 
 The [archived PDF](2024_Maia_Polo_tinyBenchmarks.pdf) is the unmodified paper by Felipe Maia Polo, Lucas Weber, Leshem Choshen, Yuekai Sun, Gongjun Xu, Mikhail Yurochkin (2024), *tinyBenchmarks: Evaluating LLMs with Fewer Examples*, ICML. [Publication record](https://proceedings.mlr.press/v235/maia-polo24a.html) · [PMLR publication agreement](https://proceedings.mlr.press/pmlr-license-agreement.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
+## Baselines and boundary tests
+
+These are reproduction specifications. Each comparison starts with the published checkpoints, data split, metric and budget. Record the code revision and checkpoint hashes before running the baseline. The SHA-256 values identify the local reading copies.
+
+### [Relative representations](2023_Moschella_Relative_Representations_Zero_Shot_Communication.pdf)
+
+[arXiv 2209.15430v2](https://arxiv.org/abs/2209.15430v2) | SHA-256 `6839e3aca87074db62cff6e1735d0defc01977ba2733c4ad76ce2c6032c109ed`
+
+Represent each example by its cosine similarities to an ordered set of anchors. The coordinates survive a common orthogonal rotation.
+
+- **Baseline.** Stitch separately trained MNIST autoencoders through shared anchors and measure reconstruction error against the original pairs.
+- **MUAT test.** Break anchor correspondence, then vary anchor rank. Measure how much reconstruction survives each change.
+
+### [The Platonic Representation Hypothesis](2024_Huh_Platonic_Representation_Hypothesis.pdf)
+
+[arXiv 2405.07987v5](https://arxiv.org/abs/2405.07987v5) | SHA-256 `fa9b7cc99c1e852960733b2ac89069bf448b2451bd198b4fc2d93aedb533e858`
+
+Neighborhood overlap compares geometry without equating feature dimensions.
+
+- **Baseline.** On 1,024 paired WIT images and captions, measure mutual nearest-neighbor alignment at k = 10 across vision and text encoders.
+- **MUAT test.** Compare intact pairs with shuffled captions. Test whether agreement predicts downstream transfer after controlling for model size.
+
+### [Canonical order and contamination](2024_Oren_Proving_Test_Set_Contamination_Black_Box_LMs.pdf)
+
+[arXiv 2310.17623v2](https://arxiv.org/abs/2310.17623v2) | SHA-256 `e2cdde8d5aeadeae140997ecfe7cace02750a465bf860e1f6c0f5efe66cca57c`
+
+Exchangeability makes the rank of the original joint log likelihood among shuffled orders a test statistic.
+
+- **Baseline.** Use the basic permutation test on clean and deliberately repeated canaries with fixed separators. Count ties in the upper tail and report false alarms by duplication count.
+- **MUAT test.** Check cyclic and unrestricted permutations separately. Natural order effects can invalidate exchangeability even without memorization.
+
+### [Min-K% Prob](2024_Shi_Detecting_Pretraining_Data_Min_K_Prob.pdf)
+
+[arXiv 2310.16789v3](https://arxiv.org/abs/2310.16789v3) | SHA-256 `23beb04974cad703b56d13739b4e83a0a9c51c6a04b2b414c786451964626f0a`
+
+Average the lowest fraction of conditional token log probabilities. A higher lower tail can indicate prior exposure.
+
+- **Baseline.** Use the WikiMIA time split and report AUROC by length with k fixed at 20 percent, alongside mean log likelihood.
+- **MUAT test.** Pair verbatim items with renamed code twins. Calibrate both the tail score and likelihood gap on independent clean controls.
+
 ## How the comparison uses prior work
 
 [Token healing](https://guidance.readthedocs.io/en/latest/example_notebooks/tutorials/token_healing.html) motivates backing up across a boundary. The [split test](../C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) subtracts two canonical path scores. Centering cancels the shared denominator. Only the finite pilot enumerates segmentations.

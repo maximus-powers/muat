@@ -1,0 +1,402 @@
+{
+  "A": {
+    "causal_error_stream": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          105885029,
+          50922752
+        ],
+        "cost": -63266084314,
+        "min_global_gap": 21657467,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.00185255729747,
+      "repeat_delta": 0.08349802371541502
+    },
+    "curvature": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          104225754,
+          51644922
+        ],
+        "cost": -63280448079,
+        "min_global_gap": 14933468,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0050219808511096,
+      "repeat_delta": 0.032114624505928856
+    },
+    "matched_flop_best_of_b_s1": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          106249810,
+          53666711
+        ],
+        "cost": -63313001514,
+        "min_global_gap": 20093799,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0017331342841875,
+      "repeat_delta": -0.09189723320158102
+    },
+    "matched_flop_multi_sweep_s1": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          116798519,
+          47701478
+        ],
+        "cost": -63464926123,
+        "min_global_gap": 23131370,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0028880736049617,
+      "repeat_delta": 0.2366600790513834
+    },
+    "null_space": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          100801587,
+          53326607
+        ],
+        "cost": -63269485593,
+        "min_global_gap": 11922836,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0042619670725772,
+      "repeat_delta": -0.010375494071146246
+    },
+    "one_shot": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          106262684,
+          50978064
+        ],
+        "cost": -63233471036,
+        "min_global_gap": 11496067,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0020706604548213,
+      "repeat_delta": -0.09288537549407115
+    },
+    "process_verified_tree": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          105314969,
+          50857544
+        ],
+        "cost": -63318017840,
+        "min_global_gap": 17008782,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0039988627959917,
+      "repeat_delta": -0.16551383399209485
+    },
+    "ridge_cold": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          105399132,
+          59415579
+        ],
+        "cost": -63384760737,
+        "min_global_gap": 23892641,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0056566841210683,
+      "repeat_delta": -0.07114624505928854
+    },
+    "teacher_forced": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          101241111,
+          52327275
+        ],
+        "cost": -63287907004,
+        "min_global_gap": 13517857,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 0.9980252240016367,
+      "repeat_delta": 0.051877470355731224
+    }
+  },
+  "B": {
+    "causal_error_stream": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          108667493,
+          50357580
+        ],
+        "cost": -63375857472,
+        "min_global_gap": 24691582,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0073729622619099,
+      "repeat_delta": -0.040513833992094864
+    },
+    "curvature": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          99587082,
+          48819661
+        ],
+        "cost": -63423277854,
+        "min_global_gap": 14271139,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.00469423973299,
+      "repeat_delta": -0.07262845849802371
+    },
+    "matched_flop_best_of_b_s1": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          104307889,
+          52434564
+        ],
+        "cost": -63439830899,
+        "min_global_gap": 16617774,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.00210410872987,
+      "repeat_delta": 0.11462450592885376
+    },
+    "matched_flop_multi_sweep_s1": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          105310679,
+          54256916
+        ],
+        "cost": -63565499306,
+        "min_global_gap": 12487769,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.004693521119928,
+      "repeat_delta": 0.1566205533596838
+    },
+    "null_space": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          104841710,
+          56808710
+        ],
+        "cost": -63392420650,
+        "min_global_gap": 13315797,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.001401929356272,
+      "repeat_delta": 0.023221343873517788
+    },
+    "one_shot": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          103129983,
+          52464247
+        ],
+        "cost": -63366600156,
+        "min_global_gap": 15172005,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0040326148128125,
+      "repeat_delta": -0.05237154150197629
+    },
+    "process_verified_tree": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          101947427,
+          50838232
+        ],
+        "cost": -63433381915,
+        "min_global_gap": 14075636,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0017360002697735,
+      "repeat_delta": 0.18478260869565216
+    },
+    "ridge_cold": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          100045918,
+          58307290
+        ],
+        "cost": -63500927925,
+        "min_global_gap": 11857629,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0020097396796608,
+      "repeat_delta": 0.06027667984189723
+    },
+    "teacher_forced": {
+      "assignment": {
+        "assignment": [
+          2,
+          3,
+          0,
+          1
+        ],
+        "block_gaps": [
+          103212356,
+          50904394
+        ],
+        "cost": -63414819598,
+        "min_global_gap": 17585039,
+        "strict_row_preferences": 1
+      },
+      "correct": 8,
+      "lower_count": 0,
+      "passes": false,
+      "ppl_ratio": 1.0037351095219367,
+      "repeat_delta": 0.18824110671936758
+    }
+  }
+}

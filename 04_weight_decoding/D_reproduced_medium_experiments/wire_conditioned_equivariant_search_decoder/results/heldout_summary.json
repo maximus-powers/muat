@@ -1,0 +1,54 @@
+{
+  "Attention+SwiGLU": {
+    "hits": 16,
+    "identified": true,
+    "paired_hit_lower_bound": {
+      "shared_prior_polish": 0,
+      "weight_only_qr/causal_error_stream": 0,
+      "wire/teacher_forcing": 0
+    },
+    "positive_all": false,
+    "stream_kl": 0.00019209987631391148,
+    "tree_beats_both": false,
+    "tree_kl": 0.00018693643754112425
+  },
+  "G_heldout_unseen": {
+    "hits": 16,
+    "identified": true,
+    "paired_hit_lower_bound": {
+      "shared_prior_polish": 0,
+      "weight_only_qr/causal_error_stream": 0,
+      "wire/teacher_forcing": 0
+    },
+    "positive_all": false,
+    "stream_kl": 0.00022751014542553535,
+    "tree_beats_both": false,
+    "tree_kl": 0.00023155788611153955
+  },
+  "SSM": {
+    "hits": 16,
+    "identified": true,
+    "paired_hit_lower_bound": {
+      "shared_prior_polish": 0,
+      "weight_only_qr/causal_error_stream": 0,
+      "wire/teacher_forcing": 0
+    },
+    "positive_all": false,
+    "stream_kl": 0.00018204982598184828,
+    "tree_beats_both": false,
+    "tree_kl": 0.00017925776719094976
+  },
+  "edit": {
+    "hits": 16,
+    "identified": true,
+    "paired_hit_lower_bound": {
+      "shared_prior_polish": 0,
+      "weight_only_qr/causal_error_stream": 0,
+      "wire/teacher_forcing": 0
+    },
+    "positive_all": false,
+    "stream_kl": 0.00012712144703416655,
+    "tree_beats_both": false,
+    "tree_kl": 0.00012551837789824227
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "primary": "paired_min_k",
+  "percent": 20.0,
+  "score_threshold": -2.0,
+  "gap_threshold": 2.0,
+  "comparison": "strictly greater on both",
+  "controls": ["unmodified", "renamed_twin", "planted_exposure"],
+  "diagnostics": ["order", "residual", "three_signal_union"],
+  "evidence": "237/237 planted detections and 0/237 false alarms. Union failed with 12/237 false alarms. Actual membership is unknown."
+}

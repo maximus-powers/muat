@@ -1,0 +1,28 @@
+{
+  "completed_run": {
+    "call": "fc-01MA0PYMR4Q7G5A95GC6C2Z1SY",
+    "elapsed_seconds": 238.03996803199993,
+    "worker_seconds": 232.761176159
+  },
+  "cpu_cores_per_worker": 1,
+  "driver_seconds": 1108.859444141388,
+  "durability_cpu_seconds_including_startup_attempts": 55,
+  "durability_worker_seconds": 0.505152636,
+  "estimated_cost_usd": 0.137529,
+  "first_run": {
+    "app": "ap-dAxvVTftLyUxD58cp58pWy",
+    "elapsed_seconds": 253.0,
+    "status": "Fitted and validated. Source digest export failed on a driver-only path. All four tree comparisons were negative."
+  },
+  "gpu": "L4",
+  "rates_usd_per_second": {
+    "L4": 0.000206,
+    "cpu_core": 1.31e-05,
+    "memory_gib": 2.22e-06
+  },
+  "scope": "Open runs and driver through freeze. Estimated allocation based on worker or invocation wall time. Post-freeze CPU verification and cleanup excluded.",
+  "seconds_basis": "Include both open jobs. Count full submission wall time including startup for GPU and its host. Memory estimated at 4 GiB per core.",
+  "source": "https://modal.com/pricing",
+  "total_cpu_seconds": 1654.8994121733879,
+  "total_gpu_seconds": 491.03996803199993
+}
