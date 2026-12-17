@@ -20,3 +20,81 @@ For population steering, define tokenizer-agnostic coordinates by prompt bytes, 
 ## Scaling trajectories
 
 A scaling law for aggregate loss leaves individual preferences undetermined. A secant treats changes in aligned responses as a local vector field along the observed size trajectory. The [secant bound](../B_theory/README.md) requires alignment with the unknown remaining displacement. The [held-out comparison](../E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.md) tests a validation-based forecast against temperature scaling.
+
+## Baselines and boundary tests
+
+These are reproduction specifications. Each comparison starts with the published checkpoints, data split, metric and budget. Record the code revision and checkpoint hashes before running the baseline. The SHA-256 values identify the local reading copies.
+
+### [Task arithmetic](2023_Ilharco_Task_Arithmetic.pdf)
+
+[arXiv 2212.04089v3](https://arxiv.org/abs/2212.04089v3) | SHA-256 `6d8bb9f18b58f6cafae018139746afc90023be5dc18586b665863db5028c4191`
+
+Subtract a shared initialization from each fine-tuned checkpoint and add scaled signed differences back to the base.
+
+- **Baseline.** Use the eight CLIP image tasks with a common ViT-B/32 base. Compare summed task vectors with individual models on normalized accuracy.
+- **MUAT test.** Compose the corresponding response differences and compare task gains and control-task drift when donors no longer share a base.
+
+### [TIES-Merging](2023_Yadav_TIES_Merging.pdf)
+
+[arXiv 2306.01708v2](https://arxiv.org/abs/2306.01708v2) | SHA-256 `828742490193a58a3be52c339318f341e7eafced2ffa919d8e45e0ffeebaeb6f`
+
+Trim small deltas, elect a sign per coordinate and average only agreeing entries.
+
+- **Baseline.** Merge the paper's ViT-B/32 specialists at fixed retained density. Report mean task accuracy against simple averaging and task arithmetic.
+- **MUAT test.** Move sign election to aligned response coordinates and ablate trimming and sign filtering separately.
+
+### [DARE](2024_Yu_DARE_Super_Mario.pdf)
+
+[arXiv 2311.03099v3](https://arxiv.org/abs/2311.03099v3) | SHA-256 `f300e38562a512df838c88a731ccb846bbddbf086df98ed358d174ba9220f395`
+
+Independently drop fine-tuning deltas with probability p and divide survivors by 1 - p to preserve the expected update.
+
+- **Baseline.** Sweep the drop rate on WizardMath-13B and measure GSM8K accuracy with and without rescaling at each density.
+- **MUAT test.** Compare update variance with response variance over masks. Test where unbiased weights cease to preserve behavior.
+
+The source PDF exceeded 40 MB (original SHA-256 `2072d68a55aa86280b47f55523781a17e70029aecf9bef23dc6e6b22ab6c175f`). Lossless JPEG entropy recoding preserved decoded pixels and extracted text.
+
+### [DELLA-Merging](2024_Deep_DELLA_Merging.pdf)
+
+[arXiv 2406.11617v1](https://arxiv.org/abs/2406.11617v1) | SHA-256 `215481a399781e94508c91b43389e1381a8e513b75058549a00fc8997f839430`
+
+Rank magnitudes within rows, drop small changes more often and rescale by survival probability before resolving sign conflicts.
+
+- **Baseline.** Merge homologous instruction, math and code models. Match DARE density and report AlpacaEval, GSM8K and MBPP separately.
+- **MUAT test.** Replace magnitude ranks with probe sensitivity ranks, holding sparsity, sign rules and random seeds fixed.
+
+### [Model Stock](2024_Jang_Model_Stock.pdf)
+
+[arXiv 2403.19522v2](https://arxiv.org/abs/2403.19522v2) | SHA-256 `babebd14a8d47f9dd7d6b906e0e04c1490cc0901220c8a02350c96dffc1af28d`
+
+Use the angle between two fine-tuning displacements to interpolate their midpoint toward the pretrained weights layer by layer.
+
+- **Baseline.** Start two CLIP fine-tunes from the same checkpoint. Compare ImageNet top-1 and mean accuracy on five shifts with uniform averaging.
+- **MUAT test.** Estimate the angle in shared response space. Measure sensitivity to nearly parallel updates and unrelated bases.
+
+### [FuseLLM](2024_Wan_FuseLLM.pdf)
+
+[arXiv 2401.10491v2](https://arxiv.org/abs/2401.10491v2) | SHA-256 `abb2af0f65b8c1d03dc2abba57f3952308d805cf7c3ee44ab7d3e5522c2b915e`
+
+Align token distributions across vocabularies and combine teacher predictions using cross-entropy against the observed text.
+
+- **Baseline.** Use Llama-2, MPT and OpenLLaMA with the MinCE rule. Compare target perplexity and reasoning accuracy with continued training at the same token budget.
+- **MUAT test.** Hold text and compute fixed while replacing token alignment with common byte spans. Track errors at tokenizer boundaries.
+
+### [FuseChat](2024_Wan_FuseChat.pdf)
+
+[arXiv 2408.07990v1](https://arxiv.org/abs/2408.07990v1) | SHA-256 `9fdebc96a550289f1a86aeb2145edd638f14d3540beaaa5c8b897915dac19bb8`
+
+Align tokens by co-occurrence, distill model pairs into a common architecture, then weight merges by parameter movement.
+
+- **Baseline.** Recreate the six-source chat fusion into a 7B receiver and compare MT-Bench and AlpacaEval 2.0 against the pairwise students.
+- **MUAT test.** Compare one behavioral target with pairwise distillation plus merging under equal training budgets. Check rare dialogue skills separately.
+
+### [Evolutionary model merging](2025_Akiba_Evolutionary_Model_Merging.pdf)
+
+[arXiv 2403.13187v2](https://arxiv.org/abs/2403.13187v2) | SHA-256 `a47b5814b2039b7d8311ba4a642720032f2ccdf3fef5e91c8204b052b72e75b8`
+
+Evolutionary search optimizes parameter mixing coefficients or the order of model layers against task fitness.
+
+- **Baseline.** Repeat the Japanese math experiment with the published parent models and search budget. Report Japanese MGSM accuracy for parameter and layer search.
+- **MUAT test.** Search over behavioral mixtures at the same evaluation cost. Reserve unseen problems to measure selection bias.

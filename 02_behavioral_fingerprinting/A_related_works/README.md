@@ -24,7 +24,7 @@ Two subjects can agree on every item in a probe bank and disagree on the next in
 
 ## Cross-disciplinary comparisons
 
-- Nikolaus Kriegeskorte, Marieke Mur, Peter Bandettini (2008). *Representational Similarity Analysis – Connecting the Branches of Systems Neuroscience*. Frontiers in Systems Neuroscience. Representational dissimilarity matrices compare responses to shared stimuli across systems. The stimulus bank and response metric determine what can be compared. [Source](https://doi.org/10.3389/neuro.06.004.2008)
+- Nikolaus Kriegeskorte, Marieke Mur, Peter Bandettini (2008). *Representational Similarity Analysis - Connecting the Branches of Systems Neuroscience*. Frontiers in Systems Neuroscience. Representational dissimilarity matrices compare responses to shared stimuli across systems. The stimulus bank and response metric determine what can be compared. [Source](https://doi.org/10.3389/neuro.06.004.2008)
 - James V. Haxby, J. Swaroop Guntupalli, Andrew C. Connolly, Yaroslav O. Halchenko, Bryan R. Conroy, M. Ida Gobbini, Michael Hanke, Peter J. Ramadge (2011). *A Common, High-Dimensional Model of the Representational Space in Human Ventral Temporal Cortex*. Neuron. Hyperalignment aligns individuals using responses to a shared stimulus sequence. Fit the alignment on one set of inputs and test on another. [Source](https://doi.org/10.1016/j.neuron.2011.08.026)
 - Hsin-Yuan Huang, Richard Kueng, John Preskill (2020). *Predicting Many Properties of a Quantum System from Very Few Measurements*. Nature Physics. Classical shadows estimate prespecified observables from randomized quantum measurements. Their error bounds depend on the measurement channel and shadow norm. The experimental analogy is testing how many held-out summaries a fixed fingerprint can support. [Source](https://doi.org/10.1038/s41567-020-0932-7)
 
@@ -44,3 +44,43 @@ Freeze the capability labels and lineage split. Use independent examples for pro
 - [The Reference Matters: Displacement Probing for Weight-Space Learning](2026_Shin_DSProbe_Displacement_Probing_Weight_Space.pdf)
 
 The [archived PDF](2024_Maia_Polo_tinyBenchmarks.pdf) is the unmodified paper by Felipe Maia Polo, Lucas Weber, Leshem Choshen, Yuekai Sun, Gongjun Xu, Mikhail Yurochkin (2024), *tinyBenchmarks: Evaluating LLMs with Fewer Examples*, ICML. [Publication record](https://proceedings.mlr.press/v235/maia-polo24a.html) · [PMLR publication agreement](https://proceedings.mlr.press/pmlr-license-agreement.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Baselines and boundary tests
+
+These are reproduction specifications. Each comparison starts with the published checkpoints, data split, metric and budget. Record the code revision and checkpoint hashes before running the baseline. The SHA-256 values identify the local reading copies.
+
+### [Relative representations](2023_Moschella_Relative_Representations_Zero_Shot_Communication.pdf)
+
+[arXiv 2209.15430v2](https://arxiv.org/abs/2209.15430v2) | SHA-256 `6839e3aca87074db62cff6e1735d0defc01977ba2733c4ad76ce2c6032c109ed`
+
+Represent each example by its cosine similarities to an ordered set of anchors. The coordinates survive a common orthogonal rotation.
+
+- **Baseline.** Stitch separately trained MNIST autoencoders through shared anchors and measure reconstruction error against the original pairs.
+- **MUAT test.** Break anchor correspondence, then vary anchor rank. Measure how much reconstruction survives each change.
+
+### [The Platonic Representation Hypothesis](2024_Huh_Platonic_Representation_Hypothesis.pdf)
+
+[arXiv 2405.07987v5](https://arxiv.org/abs/2405.07987v5) | SHA-256 `fa9b7cc99c1e852960733b2ac89069bf448b2451bd198b4fc2d93aedb533e858`
+
+Neighborhood overlap compares geometry without equating feature dimensions.
+
+- **Baseline.** On 1,024 paired WIT images and captions, measure mutual nearest-neighbor alignment at k = 10 across vision and text encoders.
+- **MUAT test.** Compare intact pairs with shuffled captions. Test whether agreement predicts downstream transfer after controlling for model size.
+
+### [Canonical order and contamination](2024_Oren_Proving_Test_Set_Contamination_Black_Box_LMs.pdf)
+
+[arXiv 2310.17623v2](https://arxiv.org/abs/2310.17623v2) | SHA-256 `e2cdde8d5aeadeae140997ecfe7cace02750a465bf860e1f6c0f5efe66cca57c`
+
+Exchangeability makes the rank of the original joint log likelihood among shuffled orders a test statistic.
+
+- **Baseline.** Use the basic permutation test on clean and deliberately repeated canaries with fixed separators. Count ties in the upper tail and report false alarms by duplication count.
+- **MUAT test.** Check cyclic and unrestricted permutations separately. Natural order effects can invalidate exchangeability even without memorization.
+
+### [Min-K% Prob](2024_Shi_Detecting_Pretraining_Data_Min_K_Prob.pdf)
+
+[arXiv 2310.16789v3](https://arxiv.org/abs/2310.16789v3) | SHA-256 `23beb04974cad703b56d13739b4e83a0a9c51c6a04b2b414c786451964626f0a`
+
+Average the lowest fraction of conditional token log probabilities. A higher lower tail can indicate prior exposure.
+
+- **Baseline.** Use the WikiMIA time split and report AUROC by length with k fixed at 20 percent, alongside mean log likelihood.
+- **MUAT test.** Pair verbatim items with renamed code twins. Calibrate both the tail score and likelihood gap on independent clean controls.
