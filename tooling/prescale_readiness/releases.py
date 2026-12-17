@@ -146,7 +146,7 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
                 shutil.copytree(
                     root / package / "tests", dest / package / "tests", ignore=ignore
                 )
-                _remove_later_files(dest, package)
+                _restore_previous_files(root, dest, package)
                 continue
             meta = (
                 root
@@ -177,6 +177,19 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
         yield dest
 
 
+# Both replay paths need the original streamer and its tests.
+_ALGEBRA_SNAPSHOTS = (
+    (
+        "src/behavioral_algebra/frontier_scale_cones.py",
+        "cb3dca102661a95fac50183c523ce90bec1ab6707b7d69969fd4ab18bf25327f",
+    ),
+    (
+        "tests/test_frontier_scale_cones.py",
+        "b3403d8fdcd4884eaead9b78fc832035b55936e8f57d4fe0b4d387a846c74054",
+    ),
+)
+
+
 # Hash the complete package inventory, including tests and metadata.
 _PREVIOUS = {
     ALGEBRA: (
@@ -192,16 +205,23 @@ _PREVIOUS = {
 }
 
 
-def _remove_later_files(dest: Path, package: Path) -> None:
+def _restore_previous_files(root: Path, dest: Path, package: Path) -> None:
     if package not in _PREVIOUS:
         return
     output = dest / package
     library = output / "src" / package.name.replace("-", "_")
-    for name in _PREVIOUS[package][1]:
+    version, additions, _ = _PREVIOUS[package]
+    for name in additions:
         (library / f"{name}.py").unlink(missing_ok=True)
         (output / "tests" / f"test_{name}.py").unlink(missing_ok=True)
     if package == WEIGHTS:
         (library / "py.typed").unlink(missing_ok=True)
+    if package == ALGEBRA:
+        fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
+        for relative, pin in _ALGEBRA_SNAPSHOTS:
+            source = fixture / (Path(relative).name + ".txt")
+            check(digest(source), pin, str(source))
+            shutil.copyfile(source, output / relative)
 
 
 @contextmanager
@@ -216,7 +236,7 @@ def previous_release_tree(root: Path) -> Iterator[Path]:
             )
             shutil.copytree(root / package, output, ignore=ignore)
             library = output / "src" / package.name.replace("-", "_")
-            _remove_later_files(dest, package)
+            _restore_previous_files(root, dest, package)
             init = library / "__init__.py"
             current = _VERSIONS[package][0].encode()
             check(init.read_bytes().count(current), 1, str(init))

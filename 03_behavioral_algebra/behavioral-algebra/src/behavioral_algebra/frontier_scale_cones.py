@@ -102,8 +102,9 @@ class SingleLayerSafetensorsShardStreamer:
             raise ValueError("invalid probe batch")
         index = self.directory / "model.safetensors.index.json"
         weights = json.loads(index.read_text())["weight_map"] if index.exists() else {}
+        shm = Path("/dev/shm")
         with (
-            tempfile.TemporaryDirectory(dir="/dev/shm") as scratch,
+            tempfile.TemporaryDirectory(dir=shm if shm.is_dir() else None) as scratch,
             ThreadPoolExecutor(1) as pool,
         ):
             root = Path(scratch)

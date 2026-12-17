@@ -2,6 +2,7 @@
 
 ## 0.8.0
 
+- Stream model shards through the system temporary directory when `/dev/shm` is absent, including on macOS.
 - Compare dense receivers on calibration-only nullity, spectral load and veto-clean residual gain per billion parameters with [base family headroom](src/behavioral_algebra/base_family_headroom.py).
 
 ## 0.7.1
