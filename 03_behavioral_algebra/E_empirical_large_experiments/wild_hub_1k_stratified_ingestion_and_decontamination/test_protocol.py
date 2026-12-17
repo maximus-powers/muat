@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+import requests
+from analyze import analyze, cohort_counts
 from panel import panel, vault
 from score_frozen import ROOT, authorize, replay, verify
 from stage2_scorer.evaluate_heldout import input_id, reserve
-from statistics_panel import ARMS, paired, report
+from statistics_panel import paired
 
 
 def test_panel() -> None:
@@ -88,22 +92,131 @@ def test_order_statistics() -> None:
         paired([True] * 128, [0] * 128)
 
 
+def measurements(reserved: int, failures: int) -> dict[str, Any]:
+    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    rows: list[dict[str, Any]] = []
+    remaining = {1: 5, 2: reserved}
+    for header in headers:
+        if header["status"] != "eligible":
+            continue
+        stage = header["stage"]
+        row: dict[str, Any] = {"repo": header["repo"]}
+        if remaining[stage]:
+            remaining[stage] -= 1
+            row.update(
+                gate="pass",
+                fingerprint=[[1.0, -1.0, 0.0, 0.0]] * 256,
+                correct=[1, 0, 0, 0] * 80,
+                evidence={"p_value": 1.0, "min_k_score": -5.0, "gap": 0.0},
+                decoy={"p_value": 0.001, "min_k_score": -1.0, "gap": 3.0},
+            )
+        elif stage == 2 and failures:
+            failures -= 1
+            row.update(error="infrastructure", reason="Timeout")
+        else:
+            row["gate"] = "collapsed" if len(rows) % 2 else "nonfinite"
+        rows.append(row)
+    return {"rows": rows}
+
+
 def synthetic() -> dict[str, Any]:
-    curve = {
-        str(n): {
-            a: [int((i + j) % 3 == 0) for i in range(128)] for j, a in enumerate(ARMS)
-        }
-        for n in (100, 300, 500, 1000)
-    }
-    return {"curve": curve, "report": report(curve), "binding": verify()}
+    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    data = measurements(50, 12)
+    results = analyze(headers, data, sealed=True)
+    return {"measurements": data, "binding": verify(), **results}
 
 
 def test_synthetic_replay() -> None:
     data = synthetic()
+    assert data["n_open_measured"] == 5
+    assert data["n_reserved_measured"] == 50
+    assert data["n_infra_failures"] == 12
     replay(data, verify())
+    for key in ("n_open_measured", "n_reserved_measured", "n_infra_failures"):
+        with pytest.raises(ValueError, match="donor admission"):
+            replay(data | {key: data[key] + 1}, verify())
+    for prefix in ("500", "1000"):
+        pool = data["selection"][prefix]["unquarantined"]
+        pool["admitted"] -= 1
+        with pytest.raises(ValueError, match="donor admission"):
+            replay(data, verify())
+        pool["admitted"] += 1
     data["report"]["1000"]["correct"]["oren"] += 1
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="replay mismatch"):
         replay(data, verify())
+
+
+def test_all_reserved_downloads_failed(tmp_path: Path) -> None:
+    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    failed = measurements(0, 120)
+    assert sum(r.get("gate") == "pass" for r in failed["rows"]) == 5
+    assert sum(r.get("error") == "infrastructure" for r in failed["rows"]) == 120
+    reason = "insufficient reserved cohort: 0 measured"
+    with pytest.raises(ValueError, match=reason):
+        analyze(headers, failed, sealed=True)
+    # Preserve a coherent zero-delta report and forged positive admission counts.
+    forged = synthetic() | {"measurements": failed}
+    assert forged["monotone"] and forged["report"]["1000"]["increment"]["delta"] == 0
+    artifact = tmp_path / "synthetic.json"
+    artifact.write_text(json.dumps(forged))
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-S",
+            str(ROOT / "score_frozen.py"),
+            "--replay",
+            str(artifact),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0 and reason in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("reserved", "failures", "reason"),
+    [(49, 0, "insufficient reserved"), (50, 13, "infrastructure failures")],
+)
+def test_reserved_thresholds(reserved: int, failures: int, reason: str) -> None:
+    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    data = measurements(reserved, failures)
+    with pytest.raises(ValueError, match=reason):
+        analyze(headers, data, sealed=True)
+    with pytest.raises(ValueError, match=reason):
+        replay({"measurements": data}, "unused")
+
+
+def test_pass_requires_a_fingerprint() -> None:
+    headers = json.loads((ROOT / "results/headers.json").read_text())["rows"]
+    rows = measurements(50, 0)["rows"]
+    del next(r for r in rows if r.get("gate") == "pass")["fingerprint"]
+    with pytest.raises(ValueError, match="invalid measured donor"):
+        cohort_counts(headers, rows, sealed=True)
+
+
+@pytest.mark.parametrize("status", [401, 404, 429, 500, 503])
+def test_http_failures(status: int) -> None:
+    from measure import measurement_error
+
+    response = requests.Response()
+    response.status_code = status
+    result = measurement_error(requests.HTTPError(response=response))
+    assert result["error"] == ("excluded" if status in (401, 404) else "infrastructure")
+    assert result["reason"] == f"http_{status}"
+
+
+def test_transport_and_format_failures() -> None:
+    from measure import measurement_error
+
+    for exc in (
+        requests.Timeout(),
+        requests.ConnectionError(),
+        OSError(),
+        ValueError("bad_digest"),
+    ):
+        assert measurement_error(exc)["error"] == "infrastructure"
+    assert measurement_error(ValueError("rank"))["error"] == "excluded"
 
 
 def test_open_only() -> None:

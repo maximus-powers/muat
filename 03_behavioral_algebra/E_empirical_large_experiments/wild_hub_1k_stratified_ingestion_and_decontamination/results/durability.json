@@ -1,10 +1,10 @@
 {
   "claims": 0,
-  "input": "in-01MA0QEJDWZ5GA4K5PBS67TRBK:1797468408254-0",
+  "input": "in-01MA0RNRSJHAY7GEDCAF40SAX9:1797469692724-0",
   "key": "wild_hub_1k_stratified_ingestion_and_decontamination:stage2_v1",
   "locks": 0,
   "modal": "1.7.0",
   "outputs": 0,
-  "readiness_sha256": "7e89958e9289bc0fe5742ced5507815d2c7268854f2f1ea3bcb58e34e53869ee",
+  "readiness_sha256": "5ebf479e605c2ecd69d634b26dc17dd725ccda2c718c8584f7be53ffad2573b9",
   "state": "/vol/refinement_state/wild_hub_1k_stratified_ingestion_and_decontamination"
 }

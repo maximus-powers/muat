@@ -7,14 +7,62 @@ import math
 import time
 from pathlib import Path
 from statistics import mean, stdev
+from typing import Any
 
-from behavioral_algebra.wild_hub_ingestor import (
-    BenchmarkContaminationQuarantine as Screen,
-)
-from behavioral_algebra.wild_hub_ingestor import Row
 from statistics_panel import ARMS, report
 
 ROOT = Path(__file__).parent
+Row = dict[str, Any]
+MIN_RESERVED_MEASURED = 50
+MAX_INFRA_PERCENT = 10
+
+
+def cohort_counts(
+    headers: list[Row], rows: list[Row], *, sealed: bool
+) -> dict[str, int]:
+    """Check roster coverage and reconstruct the sealed contrast from measured rows."""
+    eligible = {r["repo"]: r["stage"] for r in headers if r["status"] == "eligible"}
+    if len(rows) != len(eligible) or {r["repo"] for r in rows} != eligible.keys():
+        raise ValueError("incomplete or cross-cohort inference")
+    if not sealed:
+        return {}
+    measured = {1: 0, 2: 0}
+    failures = 0
+    for row in rows:
+        stage = eligible[row["repo"]]
+        gate = row.get("gate")
+        if gate == "pass":
+            fingerprint = row.get("fingerprint", [])
+            correct = row.get("correct", [])
+            if (
+                "error" in row
+                or len(fingerprint) != 256
+                or any(
+                    len(item) != 4
+                    or any(
+                        type(x) not in (int, float) or not math.isfinite(x)
+                        for x in item
+                    )
+                    for item in fingerprint
+                )
+                or len(correct) != 320
+                or any(type(x) is not int or x not in (0, 1) for x in correct)
+            ):
+                raise ValueError("invalid measured donor")
+            measured[stage] += 1
+        elif stage == 2 and ("error" in row or gate not in ("nonfinite", "collapsed")):
+            # Unknown failures count against health, never as scientific exclusions.
+            failures += row.get("error") != "excluded"
+    reserved = sum(stage == 2 for stage in eligible.values())
+    if measured[2] < MIN_RESERVED_MEASURED:
+        raise ValueError(f"insufficient reserved cohort: {measured[2]} measured")
+    if 100 * failures > MAX_INFRA_PERCENT * reserved:
+        raise ValueError(f"reserved infrastructure failures: {failures}/{reserved}")
+    return {
+        "n_open_measured": measured[1],
+        "n_reserved_measured": measured[2],
+        "n_infra_failures": failures,
+    }
 
 
 def irt(reference: list[Row], row: Row) -> float:
@@ -60,6 +108,10 @@ def atlas(reference: list[Row], row: Row) -> float:
 
 
 def diagnose(reference: list[Row], rows: list[Row]) -> list[Row]:
+    from behavioral_algebra.wild_hub_ingestor import (
+        BenchmarkContaminationQuarantine as Screen,
+    )
+
     results = []
     for r in rows:
         clean = [x for x in reference if x["repo"] != r["repo"]]
@@ -116,12 +168,9 @@ def select(rows: list[Row], arm: str, incumbent: list[Row] | None) -> list[Row]:
 def analyze(headers: list[Row], data: Row, sealed: bool = False) -> Row:
     ordered = sorted(headers, key=lambda r: r["stage"])
     positions = {r["repo"]: i + 1 for i, r in enumerate(ordered)}
-    limit = 1000 if sealed else 500
-    expected = {r["repo"] for r in ordered[:limit] if r["status"] == "eligible"}
-    if {x["repo"] for x in data["rows"]} != expected or len(data["rows"]) != len(
-        expected
-    ):
-        raise ValueError("incomplete or cross-cohort inference")
+    counts = cohort_counts(
+        ordered if sealed else ordered[:500], data["rows"], sealed=sealed
+    )
     donors = sorted(
         [r for r in data["rows"] if r.get("gate") == "pass"],
         key=lambda r: positions[r["repo"]],
@@ -159,6 +208,7 @@ def analyze(headers: list[Row], data: Row, sealed: bool = False) -> Row:
         for k in ("oren", "min_k", "residual", "union")
     }
     return {
+        **counts,
         "donors": count,
         "diagnostics": diagnostics,
         "screen": checks,

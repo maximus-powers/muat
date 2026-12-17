@@ -205,6 +205,26 @@ class Battery:
         }
 
 
+def measurement_error(exc: Exception) -> Row:
+    """Keep unavailable repositories and invalid model formats out of outage counts."""
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        status = exc.response.status_code
+        excluded = status in (401, 404)
+        reason = f"http_{status}"
+    else:
+        excluded = (
+            isinstance(exc, (ValueError, KeyError, TypeError))
+            and not isinstance(exc, requests.RequestException)
+            and str(exc) != "bad_digest"
+        )
+        reason = (
+            str(exc)
+            if type(exc) is ValueError and str(exc).isidentifier()
+            else type(exc).__name__
+        )
+    return {"error": "excluded" if excluded else "infrastructure", "reason": reason}
+
+
 @torch.inference_mode()
 def collect(rows: list[Row], seed: int, pilot: bool = False) -> Row:
     if any(r["stage"] != 1 for r in rows) or seed != 43491:
@@ -241,6 +261,7 @@ def collect(rows: list[Row], seed: int, pilot: bool = False) -> Row:
             if pilot:
                 group = group[:2]
             model = None
+            backbone_error = "infrastructure"
             jobs = {}
             for i, row in enumerate(group):
                 for j in range(i, min(i + 3, len(group))):
@@ -275,13 +296,11 @@ def collect(rows: list[Row], seed: int, pilot: bool = False) -> Row:
                 ) as exc:
                     if "device-side assert" in str(exc) or "out of memory" in str(exc):
                         raise
-                    record["error"] = (
-                        str(exc)
-                        if type(exc) is ValueError and str(exc).isidentifier()
-                        else type(exc).__name__
-                    )
-                    if not isinstance(exc, requests.RequestException):
-                        print(str(exc)[:120], flush=True)
+                    record.update(measurement_error(exc))
+                    if i == 0 and model is None:
+                        backbone_error = record["error"]
+                    elif i and model is None and record["reason"] == "no_backbone":
+                        record["error"] = backbone_error
                 finally:
                     if model is not None:
                         model.swapper.clear()

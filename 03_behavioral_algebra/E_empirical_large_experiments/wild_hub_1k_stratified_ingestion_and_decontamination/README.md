@@ -67,6 +67,13 @@ standard errors) on selection items. The first incumbent maximizes overall
 selection accuracy. Ties use roster order. The single baseline reselects
 one screened donor by overall selection accuracy at every prefix.
 
+`panel.py` checks uniqueness of full prompts, including answer choices.
+Five arithmetic stems recur between the open probe/calibration items and
+open selection, each with different choices. No validation stem repeats
+within validation or appears in the earlier items. Maximum cosine similarity
+to the external benchmark format signatures was 0.1778 < 0.50. This check
+covers those signatures only.
+
 Each donor has a matched positive control. Fit a minimum-norm output
 perturbation to the canonical sequence of five assignments using the hidden
 states and a logit increment of 30. The audit vault consists of immutable
@@ -133,6 +140,19 @@ The identifier records approval and does not authenticate the operator.
 An atomic claim and committed exclusive lock precede all reserved work.
 A failure after either barrier consumes the attempt. The reserved run
 uses fresh prompts on both cohorts, with the same fixed rules. The export
-reader reloads the volume and verifies provenance. Offline replay recomputes
-the paired integer contrasts at order statistics 250 and 9750 of 10,000
-draws. Synthetic replay tests exercise only fabricated answer vectors.
+reader reloads the volume and verifies provenance.
+
+The 500 to 1,000 contrast requires at least 50 measured reserved donors
+and at most 10% infrastructure failures among the 120 eligible reserved
+candidates (at most 12 failures). Count timeouts, network and I/O failures,
+server errors and adapters lost to a backbone outage. Header exclusions
+such as mirrors and packed weights (including AWQ) never enter the
+denominator. HTTP 401/404, incompatible formats and nonfinite or collapsed
+gate results do not count as outages. A failed threshold invalidates the
+evaluation before any scaling claim. Offline replay checks the open and
+reserved donor counts and infrastructure failures against the measurement
+rows and frozen headers, then checks both unscreened pool sizes.
+
+Replay recomputes the paired integer contrasts at order statistics 250
+and 9750 of 10,000 draws. Synthetic tests use fabricated fingerprints
+and answer vectors.

@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from analyze import cohort_counts
 from statistics_panel import report
 
 ROOT = Path(__file__).resolve().parent
@@ -127,6 +128,19 @@ def verify() -> str:
 
 
 def replay(data: dict[str, Any], bound: str) -> None:
+    headers = json.loads((RESULTS / "headers.json").read_text())["rows"]
+    counts = cohort_counts(
+        headers, data.get("measurements", {}).get("rows", []), sealed=True
+    )
+    total = counts["n_open_measured"] + counts["n_reserved_measured"]
+    if (
+        any(data.get(k) != v for k, v in counts.items())
+        or data.get("donors") != total
+        or data["selection"]["500"]["unquarantined"]["admitted"]
+        != counts["n_open_measured"]
+        or data["selection"]["1000"]["unquarantined"]["admitted"] != total
+    ):
+        raise ValueError("donor admission mismatch")
     if (
         data["binding"] != bound
         or set(data["curve"]) != {"100", "300", "500", "1000"}

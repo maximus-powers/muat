@@ -55,13 +55,15 @@ def reserve(
 
 
 @APP.function(
-    image=IMAGE, volumes={"/vol": VOL}, retries=0, serialized=True, include_source=False
+    image=IMAGE,
+    volumes={"/vol": VOL.read_only()},
+    retries=0,
+    serialized=True,
+    include_source=False,
 )
 def preflight(bound: str) -> Record:
     from runtime import CLAIMS, KEY, STATE, VOL
-    from score_frozen import verify, readiness_digest
-
-    from stage2_scorer.evaluate_heldout import inspect_state, require_empty
+    from score_frozen import readiness_digest, verify
 
     VOL.reload()
     counts = inspect_state(STATE, CLAIMS, KEY)
@@ -93,8 +95,6 @@ def preflight(bound: str) -> Record:
 def evaluate(auth: str, bound: str) -> Record:
     from runtime import CLAIMS, KEY, STATE, VOL
     from score_frozen import RESULTS, verify
-
-    from stage2_scorer.evaluate_heldout import input_id, reserve
 
     if verify() != bound:
         raise ValueError("wrong deployment")
