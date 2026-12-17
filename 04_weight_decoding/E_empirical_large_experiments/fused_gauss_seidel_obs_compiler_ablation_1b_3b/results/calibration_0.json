@@ -1,0 +1,10 @@
+{
+  "call": "fc-01MA191B0CNTKJ67FV4330EEF6",
+  "count": 64,
+  "eos_rate": 1.0,
+  "exit": 0,
+  "forced_post_eos_repetition": null,
+  "ppl": 2.9103500740975727,
+  "repetition_rate": 0.14341717784527744,
+  "worker_seconds": 111.591831174
+}

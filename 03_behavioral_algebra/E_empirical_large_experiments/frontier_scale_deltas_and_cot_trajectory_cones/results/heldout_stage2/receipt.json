@@ -1,8 +1,0 @@
-{
-  "authorization": "human:80c6ac8f-ad49-43c4-9bce-db48f683a4e8",
-  "binding": "6cab92239651a0361933a23028fb292e62f213667c8531ce8c1f20286dbf979f",
-  "input": "in-01MA0V3SKSVXV33GWJBJCGQQFV:1797472249465-0",
-  "key": "frontier_scale_deltas_and_cot_trajectory_cones:stage2_v1",
-  "measurements": "8d2be0966a88a7cd7653db12924f49aba4680218a48227a4aa912e4f5759b359",
-  "summary": "78173dff8f7776fb5b6b2eff2d218381db064067ea5c91bc40aa5077c4087810"
-}

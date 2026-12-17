@@ -1,158 +1,186 @@
-"""Synthetic receipts only. Never import or call the reserved input builder."""
+"""Counterexamples for reservation, replay and calibration."""
 
 from __future__ import annotations
 
-import hashlib
-import os
-import shutil
-import subprocess
-import sys
-import sysconfig
+import json
 from pathlib import Path
+from typing import Any
 
 import pytest
-from analysis import lower, repetition
-from panel import audit, opened
-from reservation import owns, reserve
-from runtime import HERE, KEY, ROOT, Record, canonical, digest, read
-from score_frozen import BIND, EXPORT, MANIFEST, RESULTS, exported, identity, verify
+import torch
+from torch import nn
 
-LIVE = {"input": "in-Test123:1699999999-1", "call": "fc-Test", "task": "ta-Test"}
-HUMAN = "human:00000000-0000-4000-8000-000000000001"
+from receiver import expand
+from upstream import custody
+from upstream.custody import HERE, Row, key, layout, reserve
+from upstream.retention import admitted
 
 
-class Store(dict[str, Record]):
-    def put(self, key: str, obj: Record, *, skip_if_exists: bool) -> bool:
-        assert skip_if_exists
-        if key in self:
+class Registry(dict[str, Any]):
+    def contains(self, name: str) -> bool:
+        return name in self
+
+    def put(self, name: str, value: Any, *, skip_if_exists: bool) -> bool:
+        if name in self and skip_if_exists:
             return False
-        self[key] = obj.copy()
+        self[name] = value
         return True
 
 
-class Volume:
-    def __init__(self, path: Path, *, skip_reload: bool = False) -> None:
-        self.path = path
-        self.skip_reload = skip_reload
-        self.events: list[str] = []
+class Disk:
+    def __init__(self, lock: Path, tamper: bool) -> None:
+        self.lock = lock
+        self.tamper = tamper
+        self.committed = False
 
     def commit(self) -> None:
-        self.events.append("commit")
-        self.persisted = self.path.read_bytes()
-        self.path.write_bytes(b"stale")
+        assert self.lock.is_file()
+        self.committed = True
 
     def reload(self) -> None:
-        self.events.append("reload")
-        if not self.skip_reload:
-            self.path.write_bytes(self.persisted)
+        assert self.committed
+        if self.tamper:
+            self.lock.write_bytes(b"{}")
 
 
-def test_reservation(tmp_path: Path) -> None:
-    lock = tmp_path / "exclusive"
-    store = Store(
-        {KEY + ":approval": {"binding": digest(BIND), "authorization": HUMAN}}
-    )
-    vol = Volume(lock)
-    claim = reserve(vol, store, lock, LIVE, digest(BIND), HUMAN)
-    assert vol.events == ["commit", "reload"]
-    with pytest.raises(ValueError):
-        reserve(vol, store, lock, LIVE, digest(BIND), HUMAN)
-    for key in ("owner", "authorization", "binding", "input"):
-        store[KEY] = claim | {key: "changed"}
-        with pytest.raises(ValueError):
-            owns(store, lock, claim, LIVE, digest(BIND), HUMAN)
-    store[KEY] = claim.copy()
-    lock.write_bytes(b"tampered")
-    with pytest.raises(ValueError):
-        owns(store, lock, claim, LIVE, digest(BIND), HUMAN)
-    del store[KEY]
-    lock.unlink()
-    with pytest.raises(ValueError):
-        reserve(Volume(lock, skip_reload=True), store, lock, LIVE, digest(BIND), HUMAN)
-    assert KEY in store
-
-
-def test_overlap_and_ties() -> None:
-    assert lower([0] * 8) == 0 and lower([1] * 8) == 8
-    assert repetition([0, 1]) == 0 and repetition([0] * 5) == 0.5
-    identity(LIVE)
-    with pytest.raises(ValueError):
-        identity(LIVE | {"input": "in-a:10"})
-    banks = opened()
-    with pytest.raises(ValueError):
-        audit(banks | {"G_cal": banks["P_fit"]})
-
-
-def synthetic() -> Record:
-    claim = LIVE | {
-        "key": KEY,
-        "owner": LIVE["input"],
-        "authorization": HUMAN,
-        "binding": digest(BIND),
+@pytest.mark.parametrize("tamper", [False, True])
+def test_reservation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tamper: bool
+) -> None:
+    monkeypatch.setattr(custody, "state", lambda study: tmp_path)
+    store = Registry()
+    vol = Disk(tmp_path / "reservation.lock", tamper)
+    k = key(HERE)
+    approved = {
+        "binding": "a" * 64,
+        "authorization": "human:7609d528-2952-4ff7-900c-12ad9efffa76",
     }
-    # Opaque synthetic identifiers and constant arrays, no experiment inputs.
-    split = read(HERE / "teachers.json")["split"]
-    for key, n in (("X_heldout", 128), ("G_heldout", 16)):
-        split["ids"][key] = [
-            hashlib.sha256(f"mock-{key}-{i}".encode()).hexdigest() for i in range(n)
-        ]
-    row = {
-        "answers": [0] * 128,
-        "predictions": [0] * 128,
-        "nll": 1.0,
-        "forced": [[0] * 256] * 32,
-        "natural_lengths": [1] * 32,
-        "extra": (1, 2),
-    }
-    arms = {arm: row for arm in read(RESULTS / "validation.json")["arms"]}
-    return exported(arms, claim, split)
+    claim = dict(approved, key=k, call="fc-A", input="in-A", task="ta-A")
+    with pytest.raises(ValueError):
+        reserve(HERE, store, vol, claim, approved["binding"])
+    assert k not in store
+    store[k + ":approval"] = approved
+    if tamper:
+        with pytest.raises(ValueError, match="reload"):
+            reserve(HERE, store, vol, claim, approved["binding"])
+    else:
+        reserve(HERE, store, vol, claim, approved["binding"])
+    assert store[k] == claim
+    with pytest.raises(ValueError):
+        reserve(HERE, store, vol, claim, approved["binding"])
 
 
-def test_unmapped_replay(tmp_path: Path) -> None:
-    verify()
-    binding = read(BIND)
-    files = (
-        set(binding["packages"])
-        | set(binding["scorer"])
-        | set(read(MANIFEST)["sources"])
-    )
-    files.update(str(p.relative_to(ROOT)) for p in (MANIFEST, BIND))
-    for rel in files:
-        target = tmp_path / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / rel, target)
-    cwd = tmp_path / HERE.relative_to(ROOT)
-    paths = {
-        str((tmp_path / p).parents[1])
-        for p in binding["packages"]
-        if p.endswith("/__init__.py")
-    }
-    assert any("weight_editing/" in p for p in binding["packages"])
-    env = {"PYTHONPATH": os.pathsep.join(sorted(paths)), "PYTHONDONTWRITEBYTECODE": "1"}
+def test_complete_matrix_and_splits() -> None:
+    assert len(layout(HERE)) == 39
+    with pytest.raises(ValueError, match="Incomplete"):
+        custody.validate(HERE, {})
+    panel = json.loads((HERE / "splits.json").read_bytes())
+    assert len(panel["fit"]["indices"]["train"]) == 256
+    for task, ids in panel["open"]["indices"].items():
+        assert set(ids).isdisjoint(panel["reserved"]["indices"][task])
+    for split in ["fit", "selection", "covariance", "calibration", "reserved"]:
+        scan = panel[split]["screen"]
+        assert scan["max_sim"] < scan["tau_decontam"]
+        assert all(v == 0 for k, v in scan.items() if k.endswith("_count"))
 
-    def execute(*args: str) -> None:
-        subprocess.run(
-            [sys.executable, "-S", *args],
-            cwd=cwd,
-            env=env,
-            check=True,
-            capture_output=True,
+
+def test_dual_veto() -> None:
+    base: Row = {"ppl": 1.0, "count": 64, "eos_rate": 0.8, "repetition_rate": 0.1}
+    assert admitted(base, dict(base, ppl=1.005, eos_rate=0.79))
+    for field, value in [
+        ("ppl", 1.0051),
+        ("count", 63),
+        ("eos_rate", 0.789),
+        ("repetition_rate", 0.101),
+    ]:
+        assert not admitted(base, {**base, field: value})
+    incomplete = dict(base, eos_rate=0.49)
+    assert not admitted(incomplete, incomplete)
+
+
+def test_export_preserves_split_read() -> None:
+    layer: Any = nn.Module()
+    layer.gate_proj = nn.Linear(4, 8, bias=False)
+    layer.up_proj = nn.Linear(4, 8, bias=False)
+    layer.down_proj = nn.Linear(8, 4, bias=False)
+    x = torch.randn(5, 4)
+    ix = torch.tensor([1, 3])
+    plus = layer.up_proj.weight[ix] + 0.04 * layer.up_proj.weight[ix + 1]
+    delta = torch.randn(2, 4)
+
+    def run() -> torch.Tensor:
+        y: torch.Tensor = layer.down_proj(
+            nn.functional.silu(layer.gate_proj(x)) * layer.up_proj(x)
         )
+        return y
 
-    execute("-c", "import score_frozen,worker,stage2_scorer.evaluate_heldout")
-    execute("score_frozen.py")
-    # Only the Python dependencies installed in the image, no .pth or editable hooks.
-    execute(
-        "-c",
-        f"import sys; sys.path.append({sysconfig.get_path('purelib')!r}); from worker import package_files; from score_frozen import BIND,read; assert package_files()==read(BIND)['packages']",
+    expected = (
+        run() + (nn.functional.silu(layer.gate_proj(x)[:, ix]) * (x @ plus.T)) @ delta
     )
-    mock = synthetic()
-    assert mock["report"]["joint_gate"] is False
-    assert mock["arms"]["base"]["extra"] == [1, 2]
-    dest = cwd / "results" / EXPORT
-    dest.write_text(canonical(mock))
-    execute("score_frozen.py")
-    mock["report"]["joint_gate"] = True
-    dest.write_text(canonical(mock))
-    with pytest.raises(subprocess.CalledProcessError):
-        execute("score_frozen.py")
+    expand(layer, ix, plus, delta)
+    torch.testing.assert_close(expected, run(), atol=1e-6, rtol=1e-5)
+
+
+def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(custody, "verify", lambda study: {})
+    monkeypatch.setattr(custody, "layout", lambda study: {"0/base": True})
+    (tmp_path / "results").mkdir()
+    binding = tmp_path / "scorer_binding.json"
+    binding.write_text("{}")
+    claim = {
+        "key": key(tmp_path),
+        "binding": custody.digest(binding),
+        "authorization": "human:7609d528-2952-4ff7-900c-12ad9efffa76",
+        "call": "fc-ABC",
+        "task": "ta-DEF",
+        "input": "in-GHI",
+    }
+    data = {"claim": claim, "scores": {"0/base": {}}}
+    path = tmp_path / "results/heldout.json"
+    path.write_bytes(custody.encode(data))
+    authority = custody.commitment(data)
+    custody.replay(tmp_path, authority)
+    with pytest.raises(ValueError, match="commitment"):
+        custody.replay(tmp_path, None)
+    claim["call"] = "fc-XYZ"
+    path.write_bytes(custody.encode(data))
+    with pytest.raises(ValueError, match="commitment"):
+        custody.replay(tmp_path, authority)
+
+
+def test_zero_subtask_blocks_entire_freeze(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    results.mkdir()
+    stock = results / "stock_0.json"
+    stock.write_bytes(
+        custody.encode(
+            {
+                "scores": {
+                    "gsm8k_cot": {"score": 0.75},
+                    "leaderboard_musr_object_placements": {"score": 0.0},
+                }
+            }
+        )
+    )
+    assert custody.failed_stock(tmp_path) == {
+        "stock_0.json": ["leaderboard_musr_object_placements"]
+    }
+    with pytest.raises(ValueError, match="Stock floor"):
+        custody.manifest(tmp_path)
+
+
+def test_stock_panel_rejected_by_shared_contract() -> None:
+    from weight_decoding.realistic_harness_contract import (
+        assert_published_stock_sanity_floor,
+    )
+
+    scores = custody.read(HERE / "results/stock_0.json")["scores"]
+    assert len(scores) == len(custody.read(HERE / "splits.json")["open"]["indices"])
+    with pytest.raises(RuntimeError, match="failed published floor"):
+        assert_published_stock_sanity_floor(
+            {task: row["score"] for task, row in scores.items()},
+            custody.floors(sorted(scores)),
+        )
+    assert len(custody.failed_stock(HERE)["stock_0.json"]) == 8
+    with pytest.raises(ValueError, match="Stock floor failed"):
+        custody.manifest(HERE)

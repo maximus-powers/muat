@@ -1,0 +1,28 @@
+{
+  "call": "fc-01MA1AMHE94YBQ3EQ1AB7DCTP5",
+  "exit": 0,
+  "result": {
+    "metric": "pass@k:k=1&n=1",
+    "receipt": {
+      "cli_argv": [
+        "lighteval",
+        "accelerate",
+        "model_name=/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/exports/4/cone,override_chat_template=False,batch_size=4,trust_remote_code=False",
+        "selected_math_500",
+        "--custom-tasks",
+        "/muat/04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream/math_subset.py",
+        "--output-dir",
+        "/vol/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/open/4/cone/d36e1c430eee4c268a21da5d6c6001f7/math_500/scores"
+      ],
+      "raw_output_sha256": "6082b7b10336b3a298e7ef0bfa8f5b31dd41a416b68095065037ae015b11bc8a",
+      "upstream_package": "lighteval",
+      "upstream_version": "0.13.0",
+      "yaml_sha256": null
+    },
+    "result_sha256": "5675c48d93b91064a4fac971964d4da1a92dbbce3d5d67e740d6ec224fc77d36",
+    "score": 0.5,
+    "subset_sha256": "1dcc679f2097dbe6c36dafec3240b23a8734f7f31546862f1550c20d46956e5e",
+    "task": "math_500"
+  },
+  "worker_seconds": 892.194232308
+}

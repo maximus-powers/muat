@@ -1,0 +1,66 @@
+{
+  "estimated_l4_usd": 0.4048830106777778,
+  "jobs": [
+    {
+      "call": "fc-01MA18FD21CYSVKWH97G45BMRP",
+      "exit": 1,
+      "worker_seconds": 5.522447888
+    },
+    {
+      "call": "fc-01MA18GSD4B47D2QAP96JJW0AM",
+      "exit": 0,
+      "worker_seconds": 114.78107136599999
+    },
+    {
+      "call": "fc-01MA18MHJ69P718E17FBQEJVQS",
+      "exit": 0,
+      "worker_seconds": 149.292867955
+    },
+    {
+      "call": "fc-01MA18QTSM79PFKHA3HPEP1FBN",
+      "exit": 1,
+      "worker_seconds": 153.806361941
+    },
+    {
+      "call": "fc-01MA18SPGYYZBJEGBVARJK1PQJ",
+      "exit": 0,
+      "worker_seconds": 210.398044489
+    },
+    {
+      "call": "fc-01MA191B0CNTKJ67FV4330EEF6",
+      "exit": 0,
+      "worker_seconds": 111.591831174
+    },
+    {
+      "call": "fc-01MA1A9T2CWMXCS7AJ4126K34E",
+      "exit": 0,
+      "worker_seconds": 168.976371212
+    },
+    {
+      "call": "fc-01MA1AFV1T0ESJNZ71N7KEM1Z9",
+      "exit": 1,
+      "worker_seconds": 57.897655226
+    },
+    {
+      "call": "fc-01MA1AGRF5MVFDGQZD2V8M21NN",
+      "exit": 0,
+      "worker_seconds": 117.499224681
+    },
+    {
+      "call": "fc-01MA1AGXGTT4ZBWYC8HHR83MW2",
+      "exit": 0,
+      "worker_seconds": 398.47996478
+    },
+    {
+      "call": "fc-01MA1AGY2K9VDQRMY75D86K54N",
+      "exit": 0,
+      "worker_seconds": 126.750719189
+    },
+    {
+      "call": "fc-01MA1AMFP6KB5QYNPZXFS0VQMQ",
+      "exit": 1,
+      "worker_seconds": 206.97698814900002
+    }
+  ],
+  "worker_seconds": 1821.97354805
+}

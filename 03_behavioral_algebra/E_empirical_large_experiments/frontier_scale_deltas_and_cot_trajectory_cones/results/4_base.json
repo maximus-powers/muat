@@ -1,0 +1,79 @@
+{
+  "files": {
+    "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+    "chat_template.jinja": "44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5",
+    "config.json": "fe0a0641c833c2f98efd58765aff3299e925a162096f0c3cba0476c72fb394e4",
+    "generation_config.json": "f0904c78d21bc055c816eb0d1bf8b628c0ef2c1689603c7846e131d3af9a9477",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "model-00001-of-00002.safetensors": "9bd92a19bfed20841b221d28c38d140d151bf7ee84be748103ce9f3a24c2e628",
+    "model-00002-of-00002.safetensors": "aede304a1581afdc5af9a670326748b3150e8e49b4447ea68db430742779652d",
+    "model.safetensors.index.json": "446488e522e2869be7ae879c735637a46375f0cc8aadc4e9fe01bbb88f5c87ff",
+    "special_tokens_map.json": "6676f091c8bc4d1b50146427cfde92073402866b87b6e39223227931b70083e9",
+    "tokenizer.json": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+    "tokenizer_config.json": "60f6e7bc948cedd377a20f01d022ef664d026fbc93d72e0a9bdac233f8632181",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "scores": {
+    "gsm8k_cot": {
+      "call": "fc-01MA1AAH84TGPCP3TYCZ4XHTP1",
+      "metric": "exact_match,flexible-extract",
+      "receipt": {
+        "cli_argv": [
+          "lm_eval",
+          "run",
+          "--model",
+          "hf",
+          "--model_args",
+          "pretrained=/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/exports/4/base",
+          "--tasks",
+          "gsm8k_cot",
+          "--num_fewshot",
+          "8",
+          "--gen_kwargs",
+          "max_gen_toks=1536",
+          "--samples",
+          "{\"gsm8k_cot\": [226, 260, 378, 522, 524, 626, 630, 684, 754, 772, 834, 870, 980, 1042, 1078, 1220]}",
+          "--batch_size",
+          "4",
+          "--output_path",
+          "/vol/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/open/4/base/a36b9d359aa348aca78bd2720736f81b/gsm8k_cot/scores",
+          "--log_samples"
+        ],
+        "raw_output_sha256": "f2d4cdacdf89b5098cbfbd55d119fb9181995f0615a4c8edfd3b2118f35ba956",
+        "upstream_package": "lm_eval",
+        "upstream_version": "0.4.13",
+        "yaml_sha256": null
+      },
+      "result_sha256": "b849940e739fe897a8b69c8d822a7f5393c5b3a671287da864a2f378c1cef7c9",
+      "samples_sha256": "518e6ebf392db33640d49dfd2aa8fe9e0ddd598168812d29cc1ec6dbc48d1b7f",
+      "score": 0.75,
+      "task": "gsm8k_cot"
+    },
+    "math_500": {
+      "call": "fc-01MA1AW57VG6ES5HN8S3EQAE61",
+      "metric": "pass@k:k=1&n=1",
+      "receipt": {
+        "artifact_path": null,
+        "artifact_sha256": null,
+        "cli_argv": [
+          "lighteval",
+          "accelerate",
+          "model_name=/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/exports/4/base,override_chat_template=False,generation_parameters={max_new_tokens:1536},batch_size=4,trust_remote_code=False",
+          "selected_math_500|4",
+          "--custom-tasks",
+          "/muat/04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream/math_subset.py",
+          "--output-dir",
+          "/vol/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/open/4/base/4a9872a5f2424df3a84931c0e1efd45d/math_500/scores"
+        ],
+        "raw_output_sha256": "439e5f1489333a45fc06b8ac4bc943f3df3b7a5725a3a71ccafeeca4511d31b0",
+        "upstream_package": "lighteval",
+        "upstream_version": "0.13.0",
+        "yaml_sha256": null
+      },
+      "result_sha256": "30f2a4aeb781a208aa7570f5aed81d5f87a2ca65f2a342576c3087934161b63f",
+      "score": 0.1875,
+      "subset_sha256": "140690d58bf60a25e82f616270f6e60169e40d3e894544736fafc08fa127f292",
+      "task": "math_500"
+    }
+  }
+}
