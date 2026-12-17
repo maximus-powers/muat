@@ -6,7 +6,7 @@ Each receiver has a stock control, seven upstream mergekit-yaml baselines
 (linear, slerp, task_arithmetic, ties, dare_ties, della and model_stock)
 and five MUAT variants (same_size_champion, champion, global_convex,
 compiled and r1_only). Both receiver sizes use the same
-[protocol](PROTOCOL.md) and [question split](pilot/split.json).
+[protocol](PROTOCOL.md) and [question split](split.json).
 AIME counts as one of 11 suites with two annual results.
 
 ## What changed on the open questions
@@ -30,50 +30,61 @@ The [worked-example screen](results/prompt_screen.json) covers 448
 examples and 25,471 public prompts. The maximum MiniLM cosine was
 0.474, below the 0.50 limit. The original generator
 [failed seven checks](results/original_prompt_screen.json).
-The [independent audit](results/split_audit.json) compared 336 open
-with 330 reserved items across suites, then all 666 with 584 historical
-questions from both pilots. Exact, eight-word, eight-token, 50-character
-and normalized syntax overlaps were zero in both comparisons. Maximum
-MiniLM cosines were 0.849811 and 0.772306 respectively, below 0.85.
-The audit strips fixed templates only from the comparison text.
-All 500 MATH-500 problems are excluded from the Minerva sampling pool.
 
-For MBPP+, the cross-split comparison uses the Hugging Face question
-text. Upstream EvalPlus adds triple quotes and example assertions.
-The opening wrapper creates a shared eight-token prefix for open
-index 6 and reserved index 16. Removing just the wrapper breaks that
-match. EvalPlus keeps the complete prompts during scoring. The full
-378-prompt release also passed the [worked-example and retention
-screen](results/retention_screen.json).
+Both tracks use the same [confirmation items](split.json) and
+[question audit](results/confirmation_audit.json). The original split is
+retired for confirmation. All 336 development items remain fixed. The
+new draw excludes those items, all 330 previously reserved questions,
+584 historical questions and the screening canaries. Minerva also
+excludes every MATH-500 problem. We checked the raw questions against
+448 worked examples, the four development perplexity passages, the
+spent 64 rollout prompts and four passages, and both active retention
+banks. The thresholds are 0.50 for lexical and MiniLM cosine against
+these banks and 0.85 for MiniLM between benchmark panels. No exact,
+eight-word, eight-token, 50-character or normalized syntax match survived
+the cross-panel checks. Only the comparison removes fixed scaffolding.
+
+The 293 reserved items cover ten of the eleven suites. After removing
+prior IDs and the canary, all 114 remaining LiveCodeBench problems in
+the pinned time window and all 19 remaining AIME 2025 problems shared
+a prohibited feature. Neither task receives a score or a stock floor.
+AIME 2024 has only one item, so it cannot support a reliable estimate.
+The development results still include both omitted tasks.
 
 | Task | Open | Reserved |
-| --- | --- | --- |
-| BBH | 80 | 80 |
+| --- | ---: | ---: |
+| BBH | 80 | 60 |
 | MuSR | 24 | 24 |
 | IFEval | 8 | 8 |
 | MMLU-Pro | 112 | 112 |
 | Minerva | 56 | 56 |
 | MATH-500 | 8 | 8 |
-| AIME 24 | 8 | 8 |
-| AIME 25 | 8 | 2 |
+| AIME 2024 | 8 | 1 |
+| AIME 2025 | 8 | 0 |
 | HumanEval+ | 8 | 8 |
 | MBPP+ | 8 | 8 |
-| LiveCodeBench | 8 | 8 |
+| LiveCodeBench | 8 | 0 |
 | BigCodeBench-Hard | 8 | 8 |
 
-Of 30 AIME 2025 questions, eight went to development and one was the
-screening canary. Of the remaining 21, 17 shared token sequences and
-two more shared normalized expressions. One token match also shared a
-50-character span. No closing phrases were removed. The two remaining
-items give very limited precision in confirmation.
+The [offline reference check](results/hard_references.json) reproduced
+two failures on the retired Hard subset. Both tests import Faker.
+After adding pinned reference dependencies, all eight old references
+and all eight new ones passed in separate network-blocked CPU checks.
+Of 148 Hard references, 141 passed BigCodeBench 0.2.5 offline. We
+excluded all seven failures before confirming the subset. Item statuses determine pass@1. The summary
+must agree within 0.001. No open responses or scores were regenerated.
 
-BBH uses the largest clean paired subset under the fixed order and
-eight-item quota. A zero excludes the subtask on both sides. In particular
-this subset cannot be interpreted as the full leaderboard score.
+The historical MBPP+ release audit found a shared wrapper between
+open index 6 and retired index 16. The new comparison also checks the
+complete EvalPlus prompts, including wrappers and assertions, against
+both earlier sets. Scoring always uses the upstream prompts.
+
+BBH retains at most the original open count per subtask. These scores
+cannot be interpreted as full leaderboard results.
 
 | BBH subtask | Open | Reserved |
 | --- | --- | --- |
-| boolean_expressions | 8 | 8 |
+| boolean_expressions | 8 | 0 |
 | causal_judgement | 0 | 0 |
 | date_understanding | 0 | 0 |
 | disambiguation_qa | 8 | 8 |
@@ -85,8 +96,8 @@ this subset cannot be interpreted as the full leaderboard score.
 | logical_deduction_three_objects | 2 | 2 |
 | movie_recommendation | 8 | 8 |
 | navigate | 0 | 0 |
-| object_counting | 8 | 8 |
-| penguins_in_a_table | 6 | 6 |
+| object_counting | 8 | 0 |
+| penguins_in_a_table | 6 | 2 |
 | reasoning_about_colored_objects | 0 | 0 |
 | ruin_names | 8 | 8 |
 | salient_translation_error_detection | 0 | 0 |
@@ -249,6 +260,15 @@ stock checks precede any edited measurement. Code workers run without
 network access. The export retains token-level evidence for every
 held-out retention rollout.
 
+Run `python stage2_cli.py confirm` only after independent approval.
+At the hidden prompt enter `human:<uuidv4>` with the literal `human:`
+prefix and a canonical lowercase RFC 4122 UUIDv4. The commitment is
+SHA-256 of the entire ASCII token. A digest cannot be entered in its
+place. The approval Dict is `muat-frozen-vocabulary-track-a-approvals`.
+Its key pairs the reservation key in the manifest with the scorer
+binding SHA-256. The private tokenizer copy stays outside the transfer
+directory. Only harness outputs and the worker receipt are collected.
+
 ## Reproduction
 
 Run `python -S score_frozen.py` from this directory to verify the
@@ -258,8 +278,11 @@ history, Modal access or external credentials. Only a complete authorized
 confirmation export and its committed checksum can change the replay
 mode. Inspect live custody separately with `python stage2_cli.py preflight`.
 
-Use `python -m pilot.audit_split` to repeat the question-only screen with
-the pinned public datasets and encoder. Development operations in
+Run `python reserved_selection.py` to repeat the confirmation draw with
+the sibling retention bank, pinned public data, tokenizers and encoder.
+`python reserved_references.py` repeats the model-free checks on Modal CPU.
+The paired copies on the two study Volumes are under
+`modern_11suite_confirmed/` as `split.json` and `split_audit.json`. Development operations in
 [develop.py](develop.py) require the existing read-only frontier volume,
 the Track A cache and empty confirmation custody. Use `python -m pytest -q`,
 `mypy --strict .` and `ruff check .` for the study tests and static checks.

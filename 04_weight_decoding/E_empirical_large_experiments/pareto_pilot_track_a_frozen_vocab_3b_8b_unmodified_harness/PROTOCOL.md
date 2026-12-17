@@ -37,26 +37,29 @@ questions are removed from the screen.
 ## Selecting independent questions
 
 Use the public source revisions in [sources.json](pilot/sources.json).
-The [selector](pilot/split.py) excludes every task's screening canary,
-the union of both pilots' historical questions and every MATH-500
-problem in Minerva-Math. The [audit](pilot/audit_split.py) checks
-historical versus modern and open versus reserved across all tasks.
-It compares exact normalized text, eight consecutive words or tokens
-under any of three tokenizers, 50-character windows and normalized
-syntax trees. Each count must be zero. The maximum MiniLM cosine between
-question instances must be below 0.85. The stricter worked-example
-threshold of 0.50 still applies to the complete public prompt set.
+Keep the open IDs fixed. The paired [register](split.json) uses
+zero-based positions within each original subtask. The confirmation
+draw visits the frozen source order, including the seed-42 contest
+shuffle. Cap each subtask at its original open size. Reject canaries,
+every MATH-500 problem in Minerva, and matches against all 584 historical,
+336 open and 330 retired confirmation items. Apply the original instance
+rules only to benchmark comparisons. Require zero exact, eight-word,
+eight-token under each of three tokenizers, 50-character and normalized
+syntax overlaps, with maximum MiniLM cosine below 0.85. For MBPP+ also
+check the complete release prompts against earlier release prompts.
 
-The [instance rules](pilot/instances.py) remove repeated instruction
-text only when checking overlap. They preserve variable story details,
-inputs and outputs. Runners use the original unmodified task prompts.
-Select the first eight eligible open questions per subtask in the fixed
-source order, using the seeded order for LightEval. From the remaining
-questions, take the first eight clean reserved instances or every survivor
-when fewer remain. For BBH, truncate both sides to the smaller count
-and omit subtasks with no pair. The [item register](pilot/split.json)
-uses zero-based local indices. The [audit receipt](results/split_audit.json)
-records counts, source identities and similarity maxima.
+Screen raw questions against worked examples, development prose,
+both active retention banks and the spent retention prompts and prose.
+Require zero overlap and both lexical and MiniLM cosines below 0.50.
+The [audit](results/confirmation_audit.json) records counts, exclusions
+and maxima. For BigCodeBench-Hard first exclude failures of the upstream
+network-blocked ground-truth check. Require all selected references to
+pass a separate check in that image. Retain exact pass@1 from individual
+statuses and reject summary differences above 0.001.
+
+The resulting 293 questions include 60 BBH and one AIME 2024 item.
+No clean LiveCodeBench or AIME 2025 question remains. Omit both from
+confirmation and compute stock floors only for positive sample sizes.
 
 ## Panel and donor eligibility
 
@@ -130,7 +133,7 @@ and reserved count n. Require the same panel, eligible cells, checkpoints,
 paired identities, stock-first chronology and diagnostic metrics.
 
 The development process can inspect custody but cannot start confirmation.
-The [binding](pilot/replay.py) inventories package and scorer files and
+The [binding](reserved_replay.py) inventories package and scorer files and
 the entire development manifest. A future authorized export must include
 claim, lock and measurement files under results/stage2 plus a committed
 heldout_commitment.sha256 covering their hashes. Offline replay needs
@@ -163,10 +166,12 @@ They cannot identify which factor caused a retention failure.
 ## Single-use reserved execution
 
 An independent human must provision an approval digest in
-`muat-frozen-vocabulary-track-a-human-approvals` under the pair
+`muat-frozen-vocabulary-track-a-approvals` under the pair
 (study reservation key, scorer binding SHA-256). The launcher has no
-approval creation path. After approval, the confirmation command accepts
-the digest with `confirm --approval-sha256`. Its detached coordinator
+approval creation path. After approval, `python stage2_cli.py confirm`
+prompts without echo for `human:<uuidv4>`. Require a canonical lowercase
+RFC 4122 UUIDv4 and hash the full ASCII token, including its prefix.
+The detached coordinator
 verifies the frozen inventory again, binds the Modal input and call IDs
 to the reservation, then commits a lock and checks it after reload.
 A second atomic insert consumes the execution before loading any reserved
@@ -175,18 +180,18 @@ All functions disable retries. Capture the handle of every submitted
 call before waiting for any member of its batch.
 
 The [coordinator](reserved_coordinator.py) requires both reserved stock
-panels to pass admission before dispatching edits. Each of the five
+panels to pass admission before dispatching edits. Each of the four
 worker groups uses at most two single-use L40S containers with a six-hour
 timeout. The grouped [language and math adapters](reserved_language.py)
 retain native item identities and Minerva's two metrics. LightEval uses
-the registered question hashes, including just two AIME 2025 items.
+the registered question hashes.
 The [code adapters](reserved_code.py) verify upstream release identities
 and use exact case statuses. They have read-only access to checkpoints,
 no network access and a separate transfer volume. If a slow tokenizer
 needs missing vocabulary files, verify the stock tokenizer identity
 and copy only matching files into the private model directory.
 
-The fifth group measures [held-out retention](reserved_guard.py) on
+The retention group measures [held-out retention](reserved_guard.py) on
 four new prose passages and 64 new prompts formed by crossing eight
 requests with eight activities. The first draft exceeded 0.50 on
 prompt similarity. Select replacements using only the question screen,

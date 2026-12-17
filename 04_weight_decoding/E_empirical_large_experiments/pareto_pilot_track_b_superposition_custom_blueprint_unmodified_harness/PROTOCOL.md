@@ -46,27 +46,29 @@ A prompt screen cannot establish donor eligibility.
 
 ## Question identity
 
-The [split](split.json) binds zero-based positions within each upstream
-subtask. The [audit](results/split_audit.json) compares all 336 open
-questions with all 330 reserved questions across suites, then compares
-their union with 584 questions from both historical panels. Exclude every
-MATH-500 problem from Minerva, including those outside either MATH-500
-slice. Exclude the public canaries and the historical item ranges.
+Keep the open IDs fixed. The paired [register](split.json) uses
+zero-based positions within each original subtask. The confirmation
+draw visits the frozen source order, including the seed-42 contest
+shuffle. Cap each subtask at its original open size. Reject canaries,
+every MATH-500 problem in Minerva, and matches against all 584 historical,
+336 open and 330 retired confirmation items. Apply the original instance
+rules only to benchmark comparisons. Require zero exact, eight-word,
+eight-token under each of three tokenizers, 50-character and normalized
+syntax overlaps, with maximum MiniLM cosine below 0.85. For MBPP+ also
+check the complete release prompts against earlier release prompts.
 
-For these instance comparisons, reject exact matches, shared eight-word
-or eight-token windows, 50-character windows, matching syntax trees
-and MiniLM cosine at or above 0.85. This threshold applies only between
-benchmark instances. Keep the worked-example threshold at 0.50.
-The shared comparator removes repeated BBH subtask headers, MuSR question
-frames, BigCodeBench instructions and LiveCodeBench input/output labels.
-Scoring always sees the original upstream text.
+Screen raw questions against worked examples, development prose,
+both active retention banks and the spent retention prompts and prose.
+Require zero overlap and both lexical and MiniLM cosines below 0.50.
+The [audit](results/confirmation_audit.json) records counts, exclusions
+and maxima. For BigCodeBench-Hard first exclude failures of the upstream
+network-blocked ground-truth check. Require all selected references to
+pass a separate check in that image. Retain exact pass@1 from individual
+statuses and reject summary differences above 0.001.
 
-The replacement panel retains 80 BBH items on each side. Nine subtasks
-contribute eight items each, logical deduction with three objects
-contributes two, and penguins in a table contributes six. The other
-13 subtasks contribute zero. MuSR retains eight per subtask. AIME 2025
-has eight open and two reserved items. Keep the small reserved sample
-visible and avoid generalizing from its accuracy.
+The resulting 293 questions include 60 BBH and one AIME 2024 item.
+No clean LiveCodeBench or AIME 2025 question remains. Omit both from
+confirmation and compute stock floors only for positive sample sizes.
 
 ## Scoring and custody
 
@@ -135,7 +137,10 @@ A human approver issues a lowercase RFC 4122 UUIDv4 prefixed with
 `human:`. In the independent Modal Dict `muat-blueprint-independent-approvals`,
 the approver records the SHA-256 of the exact ASCII token under the tuple
 of the study reservation key, development manifest SHA-256 and scorer
-binding SHA-256. The runner never creates or updates this entry.
+binding SHA-256. The active reservation key ends in `:confirmed_panel:stage2`.
+Use `confirmed_panel/stage2` relative to the development root for
+custody. Leave the spent reservation and its files intact.
+The runner never creates or updates this entry.
 `python stage2_cli.py confirm` prompts for the token without echoing it.
 The detached coordinator binds its Modal input and function call IDs to
 the claim. An atomic insert at the execution key consumes the claim before
@@ -149,15 +154,16 @@ and the other three lm_eval tasks on vLLM. LightEval selects by digest
 from the pinned source and checks each shuffled question against its log.
 Code workers have no network access and transfer artifacts through a
 separate Volume. The coordinator preserves raw logs and receipts under
-`confirmation_evidence` by coordinator call, arm and worker call. It
+`confirmed_panel/confirmation_evidence` by coordinator call, arm and worker call. It
 reconstructs pass@1 from individual outcomes. A rounded display never
 replaces the exact score.
 
 ### Held-out retention
 
-Use four new passages in [heldout.py](heldout.py) and 64 separate chat
-prompts from the worked-example generator, indices 449 through 512.
-Index 448 was already used as a replacement during development.
+Use four passages and 64 short writing prompts from the
+[retention bank](retention_bank.py), crossing eight forms with eight
+topics. Preserve indices 513 through 576. Retire the earlier four
+passages and all worked-generator prompts at indices 449 through 512.
 Compute perplexity from the mean log probability over all predicted
 passage tokens. Generate greedily to the first native EOS or 2,048 tokens.
 Count natural stops and average each continuation's fraction of repeated

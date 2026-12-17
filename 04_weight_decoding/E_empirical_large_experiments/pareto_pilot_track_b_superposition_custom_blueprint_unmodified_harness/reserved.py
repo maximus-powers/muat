@@ -32,7 +32,7 @@ def plan(data: Record, arm: str) -> Plan:
             if parts["reserved"]
         }
         for task, ok in data["eligibility"][arm].items()
-        if ok
+        if ok and any(row["reserved"] for row in data["split"][task].values())
     }
 
 
@@ -69,11 +69,16 @@ def prepare(study: Path, split: Record) -> Record:
     inputs: Record = {}
     for task in LIGHT | CODE:
         indices = sorted(split[task][task]["reserved"])
+        if not indices:
+            continue
         if task in LIGHT:
             texts = list(questions(task, sources[task]))
             inputs[task] = light_map(texts, indices, report[task]["input_sha256"])
         elif task == "bigcodebench":
             inputs[task] = hard_subset(indices)
+            checked = read(study / "results/hard_references.json")["selected"]
+            if hashlib.sha256(inputs[task]).hexdigest() != checked["input_sha256"]:
+                raise ValueError("Offline reference subset changed")
         elif task == "livecodebench":
             inputs[task] = live_subset(indices)
         else:

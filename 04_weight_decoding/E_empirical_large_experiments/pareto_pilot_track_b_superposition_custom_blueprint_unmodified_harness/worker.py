@@ -18,7 +18,7 @@ from pilot.replay import read
 
 import spool
 from evidence import Record, digest
-from execution import check_lock
+from execution import STATE, check_lock
 from reserved import Plan, group_plan, shuffled
 
 
@@ -95,13 +95,13 @@ def run(
 ) -> str:
     root = Path("/cache") / VERSION
     call = modal.current_function_call_id()
-    check_lock(root / "stage2", record, consumed=True)
+    check_lock(root / STATE, record, consumed=True)
     manifest = study / "dev_freeze_manifest.json"
     if (
         not call
         or sha(manifest) != record["manifest_sha256"]
         or sha(study / "scorer_binding.json") != record["binding_sha256"]
-        or (root / "stage2/measurements.json").exists()
+        or (root / STATE / "measurements.json").exists()
     ):
         raise PermissionError("Inactive confirmation")
     data = read(manifest)
@@ -171,5 +171,5 @@ def run(
                     for path in (work / task / call).iterdir():
                         payload[task + "/" + path.name] = path.read_bytes()
     verify_checkpoint(checkpoint, files)
-    check_lock(root / "stage2", record, consumed=True)
+    check_lock(root / STATE, record, consumed=True)
     return spool.emit(payload)

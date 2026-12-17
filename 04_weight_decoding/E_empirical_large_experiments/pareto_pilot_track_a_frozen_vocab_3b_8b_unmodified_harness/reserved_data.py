@@ -11,12 +11,14 @@ from typing import Any
 
 import pilot
 from pilot.custody import VERSION, canonical, sha
-from pilot.replay import counts, read
+from pilot.replay import read
+from reserved_panel import REFERENCES, SPLIT, sizes
 
 PILOT = Path(pilot.__file__).parent
 ROOT = Path("/cache") / VERSION
 STATE = ROOT / "stage2"
-LIGHT = ("aime24", "aime25", "math_500")
+HELD_COUNTS = sizes(read(SPLIT))
+LIGHT = tuple(t for t in ("aime24", "aime25", "math_500") if HELD_COUNTS[t])
 CODE = ("humaneval", "mbpp", "bigcodebench")
 LIVE = "livecodebench"
 GROUPS = {
@@ -29,7 +31,7 @@ GROUPS = {
     ),
     "math": LIGHT,
     "code": CODE,
-    "live": (LIVE,),
+    **({"live": (LIVE,)} if HELD_COUNTS[LIVE] else {}),
     "guard": (),
 }
 
@@ -39,11 +41,11 @@ def digest(obj: object) -> str:
 
 
 def selected(task: str) -> dict[str, list[int]]:
-    groups = read(PILOT / "split.json")[task]
+    groups = read(SPLIT)[task]
     result = {
         sub: sorted(row["reserved"]) for sub, row in groups.items() if row["reserved"]
     }
-    if sum(map(len, result.values())) != counts("reserved")[task] or not result:
+    if sum(map(len, result.values())) != HELD_COUNTS[task] or not result:
         raise ValueError("Incomplete reserved IDs")
     return result
 
@@ -74,6 +76,8 @@ def inputs(report: dict[str, Any]) -> dict[str, str]:
     dest.mkdir(exist_ok=False)
     sources = read(PILOT / "sources.json")
     for task in (*LIGHT, *CODE, LIVE):
+        if not HELD_COUNTS[task]:
+            continue
         spec = sources[task]
         rows = list(questions(task, spec))
         if (
@@ -117,5 +121,11 @@ def inputs(report: dict[str, Any]) -> dict[str, str]:
                 data = b"".join(
                     map(canonical, pq.read_table(file).take(ids).to_pylist())
                 )
+        if (
+            task == "bigcodebench"
+            and hashlib.sha256(data).hexdigest()
+            != read(SPLIT.parent / REFERENCES)["selected"]["input_sha256"]
+        ):
+            raise ValueError("Offline reference subset changed")
         (dest / task).write_bytes(data)
     return {p.name: sha(p) for p in dest.iterdir()}

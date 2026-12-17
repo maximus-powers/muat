@@ -11,10 +11,10 @@ import modal
 import pytest
 
 import reserved_coordinator as coordinator
+import spool
 from evalplus_open import item_scores
 from pilot.custody import A, key
-from pilot.replay import counts
-from reserved_data import GROUPS, digest, selected
+from reserved_data import GROUPS, HELD_COUNTS, digest, selected
 from reserved_guard import metrics, prompts, summarize
 from reserved_language import context, light_metrics, lm_metrics
 from reserved_results import add_scores, check_stock, evidence
@@ -100,22 +100,23 @@ def test_single_execution_even_on_callback_failure(
 
 
 def test_reserved_roster_and_context(tmp_path: Path) -> None:
-    assert selected("aime25") == {"aime25": [3, 16]}
-    assert counts("reserved") == {
-        "leaderboard_bbh": 80,
+    assert len(selected("aime24")["aime24"]) == 1
+    assert "live" not in GROUPS
+    assert HELD_COUNTS == {
+        "leaderboard_bbh": 60,
         "leaderboard_musr": 24,
         "ifeval": 8,
         "mmlu_pro": 112,
         "minerva_math": 56,
-        "aime24": 8,
-        "aime25": 2,
+        "aime24": 1,
+        "aime25": 0,
         "math_500": 8,
         "humaneval": 8,
         "mbpp": 8,
-        "livecodebench": 8,
+        "livecodebench": 0,
         "bigcodebench": 8,
     }
-    assert set(tasks_for("7B/compiled", "math")) == {"aime24", "aime25"}
+    assert set(tasks_for("7B/compiled", "math")) == {"aime24"}
     assert "ifeval" not in tasks_for("3B/r1_only", "language")
     assert "ifeval" in tasks_for("3B/same_size_champion", "language")
     for n in (4096, 32768):
@@ -187,7 +188,7 @@ def test_retention_and_evidence() -> None:
     models = {"3B": {"config.json": "0" * 64}}
     for group, tasks in GROUPS.items():
         obs = {
-            task: {"items": {str(i): 1.0 for i in range(counts("reserved")[task])}}
+            task: {"items": {str(i): 1.0 for i in range(HELD_COUNTS[task])}}
             for task in tasks
         }
         report = {task: {"input_sha256": "1" * 64} for task in tasks}
@@ -256,3 +257,164 @@ def test_retention_screen_and_release_binding() -> None:
     records["mbpp_release"]["dense_max_sim"] = 0.5
     with pytest.raises(ValueError, match="mbpp_release"):
         validate(records, report)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "a" * 64,
+        "human:12345678-1234-4ABC-8abc-123456789abc",
+        "human:12345678-1234-1abc-8abc-123456789abc",
+        "human:12345678-1234-4abc-7abc-123456789abc",
+        "12345678-1234-4abc-8abc-123456789abc",
+        "broken",
+        "",
+    ],
+)
+def test_authorization_before_modal(bad: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    import reserved_launch
+    import stage2_cli
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("Contacted Modal")
+
+    monkeypatch.setattr(modal.Dict, "from_name", forbidden)
+    monkeypatch.setattr(stage2_cli, "preflight", forbidden)
+    monkeypatch.setattr(reserved_launch, "preflight", forbidden)
+    monkeypatch.setattr(sys, "argv", ["stage2_cli.py", "confirm"])
+    monkeypatch.setattr(stage2_cli, "getpass", lambda prompt: bad)
+    with pytest.raises(PermissionError, match="UUIDv4"):
+        stage2_cli.main()
+    with pytest.raises(PermissionError, match="UUIDv4"):
+        reserved_launch.launch(Path("."), bad)
+    token = "human:12345678-1234-4abc-8abc-123456789abc"
+    assert (
+        reserved_launch.authorization(token)
+        == hashlib.sha256(token.encode("ascii")).hexdigest()
+    )
+
+
+def test_mounted_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import gzip
+    from types import SimpleNamespace
+
+    from pilot.custody import canonical
+
+    volume = tmp_path / "volume"
+    volume.mkdir()
+    mount = tmp_path / "cache"
+    mount.symlink_to(volume, target_is_directory=True)
+    state = mount / "version/stage2"
+    monkeypatch.setattr(coordinator, "MOUNT", mount)
+    monkeypatch.setattr(coordinator, "STATE", state)
+    call = SimpleNamespace(object_id="fc-test", get=lambda: "archive")
+    receipt = {
+        "arm": "3B",
+        "group": "guard",
+        "call_id": "fc-test",
+        "claim_sha256": "claim",
+        "checkpoint_sha256": digest({}),
+        "rows": {"guard": {}},
+    }
+
+    def retrieve(*args: object) -> dict[str, bytes]:
+        return {"receipt.json": gzip.compress(canonical(receipt))}
+
+    monkeypatch.setattr(spool, "retrieve", retrieve)
+    assert coordinator.collect(None, call, "3B", "guard", "claim", {}) == receipt
+    target = tmp_path / "outside"
+    target.write_bytes(b"unchanged")
+
+    def escape(*args: object) -> dict[str, bytes]:
+        (state / "artifacts/fc-escape/receipt.json").symlink_to(target)
+        return retrieve()
+
+    call.object_id = "fc-escape"
+    monkeypatch.setattr(spool, "retrieve", escape)
+    with pytest.raises(ValueError, match="Linked"):
+        coordinator.collect(None, call, "3B", "guard", "claim", {})
+    assert target.read_bytes() == b"unchanged"
+    for invalid in ("../escape", "/absolute"):
+        with pytest.raises(ValueError):
+            coordinator.artifact_path(state, invalid)
+
+
+def test_math_transfer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import gzip
+
+    import reserved_code
+    import reserved_language
+    import reserved_worker
+    from pilot.custody import sha
+
+    source = tmp_path / "3B"
+    edited = source / "linear"
+    edited.mkdir(parents=True)
+    for name in ("config.json", "model.safetensors", "tokenizer.json", "merges.txt"):
+        (edited / name).write_bytes(name.encode())
+    (source / "vocab.json").write_text("stock")
+    files = {p.name: sha(p) for p in edited.iterdir()}
+    stock = {**files, "vocab.json": sha(source / "vocab.json")}
+    arm = "3B/linear"
+    record = {
+        "claim_sha256": "claim",
+        "tickets": {arm: {"math": digest("ticket")}},
+        "inputs": {},
+        "checkpoints": {"3B": stock, arm: files},
+    }
+    monkeypatch.setattr(modal, "current_function_call_id", lambda: "fc-test")
+    monkeypatch.setattr(reserved_worker, "read", lambda p: record)
+    monkeypatch.setattr(reserved_worker, "checkpoint", lambda label: tmp_path / label)
+    monkeypatch.setattr(reserved_code, "checkpoint", lambda label: tmp_path / label)
+
+    def simulate(work: Path, model: Path, tasks: list[str]) -> dict[str, Any]:
+        assert not model.is_relative_to(work.parent)
+        assert (model / "vocab.json").read_text() == "stock"
+        assert (model / "model.safetensors").exists()
+        work.mkdir()
+        (work / "upstream.log").write_bytes(b"results")
+        (work / "details_aime24_reserved.parquet").write_bytes(b"details")
+        (work / "tokenizer.json").write_bytes(b"omit")
+        return {}
+
+    monkeypatch.setattr(reserved_language, "math_tasks", simulate)
+
+    def emit(payload: dict[str, bytes]) -> str:
+        assert set(payload) == {
+            "receipt.json",
+            "light/upstream.log",
+            "light/details_aime24_reserved.parquet",
+        }
+        assert gzip.decompress(payload["light/upstream.log"]) == b"results"
+        return "transfer"
+
+    monkeypatch.setattr(spool, "emit", emit)
+    assert reserved_worker.measure(arm, "math", "ticket", "claim") == "transfer"
+    for ext in (".bin", ".safetensors", ".pt"):
+        log = tmp_path / ("logs" + ext)
+        log.mkdir()
+        (log / ("model" + ext)).touch()
+        with pytest.raises(ValueError, match="checkpoint"):
+            reserved_worker.artifacts(log)
+
+
+def test_bigcodebench_rounding_and_reference(tmp_path: Path) -> None:
+    import bigcode_open
+    from pilot.custody import canonical
+
+    ids = ["a", "b", "c"]
+    rows = {
+        k: [{"task_id": k, "status": v}]
+        for k, v in zip(ids, ("pass", "fail", "timeout"), strict=True)
+    }
+    (tmp_path / "bigcodebench_eval_results.json").write_bytes(canonical({"eval": rows}))
+    path = tmp_path / "bigcodebench_pass_at_k.json"
+    good = {"gt_pass_rate": 1, "failed_tasks": [], "pass@1": 0.333}
+    path.write_bytes(canonical(good))
+    assert bigcode_open.item_scores(tmp_path, ids) == {"a": 1.0, "b": 0.0, "c": 0.0}
+    for change in ({"pass@1": 0.335}, {"gt_pass_rate": 0.75}, {"failed_tasks": ["c"]}):
+        path.write_bytes(canonical({**good, **change}))
+        with pytest.raises(ValueError):
+            bigcode_open.item_scores(tmp_path, ids)

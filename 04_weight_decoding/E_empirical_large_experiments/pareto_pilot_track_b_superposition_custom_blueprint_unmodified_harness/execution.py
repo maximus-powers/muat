@@ -7,13 +7,55 @@ import re
 from pathlib import Path
 from typing import Any
 
-from pilot.custody import B, canonical, commitment, inventory, key, reloaded_worker, sha
+from pilot.custody import RESOURCES, VERSION, B, canonical, sha, verify_checkpoint
 
-KEY = key(B)
+PANEL = "confirmed_panel"
+STATE = Path(PANEL) / "stage2"
+KEY = f"{B}:{VERSION}:{PANEL}:stage2"
 EXECUTION = KEY + ":execution"
 COMMITMENT = KEY + ":commitment"
 APPROVALS = "muat-blueprint-independent-approvals"
 EXPORT = ("claim.json", "lock.json", "execution.json", "measurements.json")
+
+
+def preflight() -> dict[str, int]:
+    import modal
+
+    volume, register = RESOURCES[B]
+    claims = modal.Dict.from_name(register)
+    vol = modal.Volume.from_name(volume)
+    prefix = Path(VERSION) / STATE
+    contents = {p.path.strip("/") for p in vol.listdir(VERSION)}
+    if str(prefix.parent) in contents:
+        contents = {p.path.strip("/") for p in vol.listdir(str(prefix.parent))}
+    files = (
+        {p.path.strip("/") for p in vol.listdir(str(prefix), recursive=True)}
+        if str(prefix) in contents
+        else set()
+    )
+    lock = str(prefix / "lock.json")
+    marker = str(prefix / "execution.json")
+    return {
+        "claims": int(claims.contains(KEY)),
+        "execution": int(claims.contains(EXECUTION) or marker in files),
+        "locks": int(lock in files),
+        "outputs": len(files - {lock, marker}) + int(claims.contains(COMMITMENT)),
+    }
+
+
+def commitment(claim: dict[str, str], binding: str, authenticated: str) -> None:
+    if (
+        set(claim)
+        != {"key", "binding_sha256", "authorization_sha256", "owner_id", "call_id"}
+        or claim["key"] != KEY
+        or claim["binding_sha256"] != binding
+        or not re.fullmatch("[a-f0-9]{64}", binding)
+        or not re.fullmatch("[a-f0-9]{64}", claim["authorization_sha256"])
+        or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", claim["owner_id"])
+        or not re.fullmatch("fc-[A-Za-z0-9]+", claim["call_id"])
+        or hashlib.sha256(canonical(claim)).hexdigest() != authenticated
+    ):
+        raise PermissionError("Invalid confirmation claim")
 
 
 def authorization(token: str) -> str:
@@ -27,7 +69,7 @@ def authorization(token: str) -> str:
 
 def marker(study: Path, claim: dict[str, str], authenticated: str) -> dict[str, str]:
     binding = sha(study / "scorer_binding.json")
-    commitment(B, claim, binding, authenticated)
+    commitment(claim, binding, authenticated)
     return {
         **claim,
         "claim_sha256": authenticated,
@@ -65,9 +107,12 @@ def claim_once(
     volume.reload()
     if claims.contains(EXECUTION) or claims.contains(COMMITMENT):
         raise FileExistsError("Prior execution")
-    folder = root / "stage2"
-    if any(inventory(B, claims, folder).values()) or not claims.put(
-        KEY, claim, skip_if_exists=True
+    folder = root / STATE
+    if (
+        folder.parent.is_symlink()
+        or folder.is_symlink()
+        or folder.exists()
+        or not claims.put(KEY, claim, skip_if_exists=True)
     ):
         raise FileExistsError("Confirmation already reserved")
     authenticated = record["claim_sha256"]
@@ -75,17 +120,11 @@ def claim_once(
     with (folder / "lock.json").open("xb") as stream:
         stream.write(canonical({**claim, "claim_sha256": authenticated}))
     volume.commit()
-    reloaded_worker(
-        B,
-        volume,
-        claims,
-        folder,
-        claim,
-        binding,
-        authenticated,
-        root / "sources/1.5B",
-        files,
-    )
+    volume.reload()
+    check_lock(folder, record, consumed=False)
+    if claims.get(KEY) != claim or {p.name for p in folder.iterdir()} != {"lock.json"}:
+        raise PermissionError("Reservation changed after reload")
+    verify_checkpoint(root / "sources/1.5B", files)
     approved(approvals, record)
     return claim, authenticated
 
@@ -94,7 +133,8 @@ def check_lock(folder: Path, record: dict[str, str], *, consumed: bool) -> None:
     lock = folder / "lock.json"
     execution = folder / "execution.json"
     if (
-        folder.is_symlink()
+        folder.parent.parent.is_symlink()
+        or folder.is_symlink()
         or folder.parent.is_symlink()
         or lock.is_symlink()
         or lock.read_bytes()
@@ -152,7 +192,7 @@ def consume(
     if claims.get(KEY) != claim:
         raise PermissionError("Wrong reservation")
     if (
-        inventory(B, claims, folder)["outputs"]
+        {p.name for p in folder.iterdir()} != {"lock.json"}
         or claims.contains(COMMITMENT)
         or not claims.put(EXECUTION, record, skip_if_exists=True)
     ):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import subprocess
 import sys
@@ -81,6 +82,34 @@ def image() -> modal.Image:
             "psutil",
         )
         .pip_install("evalplus==0.3.1", extra_options="--no-deps")
+        # Canonical Hard solutions and tests import these even without a model.
+        .apt_install("tesseract-ocr", "libsndfile1")
+        .pip_install(
+            "Faker==37.4.0",
+            "beautifulsoup4==4.13.4",
+            "lxml==5.4.0",
+            "python-docx==1.2.0",
+            "pyquery==2.0.1",
+            "pycryptodome==3.23.0",
+            "cryptography==45.0.5",
+            "rsa==4.9.1",
+            "chardet==5.2.0",
+            "Flask-Mail==0.10.0",
+            "Levenshtein==0.27.1",
+            "geopandas==1.1.1",
+            "shapely==2.1.1",
+            "gensim==4.4.0",
+            "nltk==3.9.2",
+            "librosa==0.11.0",
+            "soundfile==0.13.1",
+            "opencv-python-headless==4.12.0.88",
+            "openpyxl==3.1.5",
+            "xlwt==1.3.0",
+            "pytesseract==0.3.13",
+            "statsmodels==0.14.5",
+            "tensorflow-cpu==2.20.0",
+            "numpy==2.2.6",
+        )
         .env(
             {
                 "PYTHONPATH": "/opt/packages",
@@ -155,9 +184,9 @@ def check(data: bytes) -> str:
             env={**os.environ, "BIGCODEBENCH_OVERRIDE_PATH": str(path)},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            check=False,
+            check=True,
         )
-        return result.stdout.decode(errors="replace")[-1800:]
+        return result.stdout.decode(errors="replace")[-4500:]
 
 
 def item_scores(work: Path, ids: list[str]) -> dict[str, float]:
@@ -176,7 +205,9 @@ def item_scores(work: Path, ids: list[str]) -> dict[str, float]:
         if row["task_id"] != key or row["status"] not in {"pass", "fail", "timeout"}:
             raise ValueError("Invalid BigCodeBench result")
         items[key] = float(row["status"] == "pass")
-    if sum(items.values()) / len(items) != report["pass@1"]:
+    if not items or not math.isclose(
+        sum(items.values()) / len(items), report["pass@1"], rel_tol=0.0, abs_tol=1e-3
+    ):
         raise ValueError("BigCodeBench mean mismatch")
     return items
 

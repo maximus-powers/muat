@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 import subprocess
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
-from pilot.custody import sha, verify_checkpoint
+from pilot.custody import sha
 from pilot.paired import sample_items
 from pilot.replay import read
 from reserved_data import PILOT, STATE, selected
@@ -133,16 +132,11 @@ def light_metrics(
     return items
 
 
-def math_tasks(
-    work: Path, checkpoint: Path, tasks: list[str], files: dict[str, str]
-) -> dict[str, Any]:
+def math_tasks(work: Path, model: Path, tasks: list[str]) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
     if version("lighteval") != "0.13.0" or version("xxhash") != "3.5.0":
         raise ValueError("LightEval version drift")
-    model = work.parent / "private"
-    shutil.copytree(checkpoint, model)
-    verify_checkpoint(model, files)
     n = context(model)
     log = run(
         work,

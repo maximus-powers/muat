@@ -10,15 +10,8 @@ from typing import Any
 from pilot.custody import canonical, verify_checkpoint
 
 from admission import DONORS, REUSE, STOCK
+from retention_bank import PROMPTS, PROSE
 
-PROSE = (
-    "Wind turned the vane above the barn. By noon the clouds had cleared, and a narrow line of snow still marked the far side of the ridge.",
-    "The station clock had stopped overnight. A mechanic took the brass case down from the wall, brushed the dust from the gears and wound the spring.",
-    "At low tide a strip of smooth stone connects the island to the mainland. Small pools along the path shelter bright green anemones and tiny crabs.",
-    "A violin maker bends the thin strips of maple over a hot iron. The wood holds its curve as it cools, ready to fit around the mould.",
-)
-# The calibration bank ends at 447 and uses 448 as a replacement.
-PROMPTS = range(449, 513)
 EOS = 151645
 CAP = 2048
 Record = dict[str, Any]
@@ -110,7 +103,6 @@ def summarize(raw: Record, data: Record) -> Record:
 def measure(path: Path, files: dict[str, str]) -> Record:
     import torch
     from pilot.capture import chat, likelihood
-    from pilot.panel import trajectory
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     verify_checkpoint(path, files)
@@ -138,9 +130,9 @@ def measure(path: Path, files: dict[str, str]) -> Record:
             )
             passages.append({"text": text, "token_ids": ids, "log_probs": lp.tolist()})
         for start in range(0, len(PROMPTS), 8):
-            group = PROMPTS[start : start + 8]
+            group = list(PROMPTS)[start : start + 8]
             inputs = tok(
-                [chat(tok, trajectory(i)[0]) for i in group],
+                [chat(tok, PROMPTS[i]) for i in group],
                 padding=True,
                 return_tensors="pt",
                 add_special_tokens=False,

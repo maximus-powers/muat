@@ -169,15 +169,14 @@ def code_items(
             or receipt["indices"] != ids
         ):
             raise ValueError("Code runner drift")
-        if hard and read(folder / "bigcodebench_pass_at_k.json")["gt_pass_rate"] != 1:
-            raise ValueError("BigCodeBench reference failed")
-        for key, samples in rows.items():
-            (row,) = samples
-            items[key] = float(
-                row["status"] == "pass"
-                if hard
-                else row["base_status"] == row["plus_status"] == "pass"
-            )
+        if hard:
+            from bigcode_open import item_scores
+
+            items = item_scores(folder, list(mapping))
+        else:
+            for key, samples in rows.items():
+                (row,) = samples
+                items[key] = float(row["base_status"] == row["plus_status"] == "pass")
     if (
         items != receipt["items"]
         or set(items) != set(mapping)
@@ -399,7 +398,7 @@ def collect(study: Path) -> Record:
     if any(preflight(B).values()):
         raise PermissionError("Nonempty custody")
     im = image(study)
-    for name in ("admission.py", "evidence.py", "collect.py"):
+    for name in ("admission.py", "evidence.py", "collect.py", "bigcode_open.py"):
         im = im.add_local_file(study / name, "/opt/packages/" + name)
     app = modal.App("muat-blueprint-readback")
     from pathlib import PurePosixPath
@@ -442,9 +441,8 @@ def require_stock(data: Record) -> None:
 
 
 def freeze(study: Path) -> None:
-    from pilot.custody import key
-
     from evidence import binding, floors, source_hashes, validate, verify
+    from execution import KEY
 
     manifest = study / "dev_freeze_manifest.json"
     bound = study / "scorer_binding.json"
@@ -457,9 +455,9 @@ def freeze(study: Path) -> None:
         stage=1,
         confirmation_sources=source_hashes(study),
         minerva_metric="math_verify",
-        key=key(B),
+        key=KEY,
         split=split,
-        split_audit=read(study / "results/split_audit.json"),
+        split_audit=read(study / "results/confirmation_audit.json"),
         gap_threshold=GAP_THRESHOLD,
         screen=sha(study / "results/prompt_screen.json"),
         stock_floors=OPEN_FLOORS,

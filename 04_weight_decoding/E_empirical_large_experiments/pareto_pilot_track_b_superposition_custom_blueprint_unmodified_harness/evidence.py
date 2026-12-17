@@ -8,9 +8,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from pilot.custody import B, canonical, key, sha
+from pilot.custody import B, canonical, sha
 from pilot.paired import paired
-from pilot.replay import package_hashes, read, screen_complete
+from pilot.replay import read, screen_complete
 
 from admission import (
     DONORS,
@@ -27,8 +27,6 @@ from admission import (
 )
 
 Record = dict[str, Any]
-# All 102 Python sources, independently hashed at 89232a7d.
-PACKAGE_DIGEST = "dbd0d7d8d32f44f24ffcc424b152efa11fe9f73f19580ee20b52192b0c8b2675"
 CHAT_DIGEST = "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
 VERSIONS = {
     "aime24": "0.13.0",
@@ -95,6 +93,7 @@ def source_hashes(study: Path) -> dict[str, str]:
         "canary_hashes.json",
     ):
         files["pilot/" + name] = shared / name
+    files["reserved_panel.py"] = shared.parent / "reserved_panel.py"
     if any(p.resolve() != p.absolute() for p in files.values()):
         raise ValueError("Linked input")
     return {name: sha(path) for name, path in files.items()}
@@ -102,46 +101,13 @@ def source_hashes(study: Path) -> dict[str, str]:
 
 def partition(study: Path) -> Record:
     import pilot
+    from reserved_panel import verify_panel
 
     shared = Path(pilot.__file__).parent
-    if any(
-        sha(shared / name) != sha(study / name)
-        for name in ("split.json", "light_ids.json")
-    ):
-        raise ValueError("Shared selection mismatch")
-    split = read(study / "split.json")
-    audit = read(study / "results/split_audit.json")
-    if (
-        split.keys() != OPEN_FLOORS.keys()
-        or audit["split_sha256"] != sha(study / "split.json")
-        or audit["screened"] != 25471
-        or audit["tokenizers"] != 3
-        or audit["worked_bank_token8"] != 0
-    ):
-        raise ValueError("Unbound split")
-    for name, counts in [("cross_split", (336, 330)), ("cross_version", (584, 666))]:
-        row = audit[name]
-        if (
-            (row["left"], row["right"]) != counts
-            or not -1 <= row["max_cosine"] < 0.85
-            or any(
-                row[k] != 0 for k in ("word8", "token8", "exact", "ast", "verbatim50")
-            )
-        ):
-            raise ValueError("Overlap detected")
-    for task, groups in split.items():
-        if groups.keys() != audit["counts"][task].keys():
-            raise ValueError("Unexpected subtask inventory")
-        for group, parts in groups.items():
-            ids = parts["open"] + parts["reserved"]
-            if (
-                set(parts) != {"open", "reserved"}
-                or len(set(ids)) != len(ids)
-                or any(type(i) is not int or i < 0 for i in ids)
-                or {s: len(x) for s, x in parts.items()} != audit["counts"][task][group]
-            ):
-                raise ValueError("Overlapping or incomplete partition")
-    return split
+
+    if sha(shared / "light_ids.json") != sha(study / "light_ids.json"):
+        raise ValueError("Shared open selection mismatch")
+    return verify_panel(study)
 
 
 def identifiers(split: Record, task: str, side: str) -> set[str]:
@@ -158,6 +124,7 @@ def floors(panel: Record, split: Record) -> Record:
                 len(identifiers(split, task, "reserved")),
             )
             for task, r in panel[arm].items()
+            if identifiers(split, task, "reserved")
         }
         for arm in STOCK
     }
@@ -172,7 +139,11 @@ def check_panel(data: Record, rows: Record, side: str) -> None:
         for row in rows[arm].values()
     )
     for arm, tasks in rows.items():
-        expected = {task for task, ok in data["eligibility"][arm].items() if ok}
+        expected = {
+            task
+            for task, ok in data["eligibility"][arm].items()
+            if ok and identifiers(data["split"], task, side)
+        }
         if tasks.keys() != expected:
             raise ValueError("Missing or excluded measurement for " + arm)
         for task, row in tasks.items():
@@ -256,10 +227,13 @@ def check_panel(data: Record, rows: Record, side: str) -> None:
             stock_sanity(
                 {task: r["score"] for task, r in tasks.items()},
                 OPEN_FLOORS if side == "open" else data["heldout_floors"][arm],
+                reserved=side == "reserved",
             )
 
 
 def validate(study: Path, data: Record) -> None:
+    from execution import KEY
+
     report = read(study / "results/prompt_screen.json")
     screen_complete(report)
     runs = read(study / "results/development_runs.json")["runs"]
@@ -267,10 +241,10 @@ def validate(study: Path, data: Record) -> None:
         data["confirmation_sources"] != source_hashes(study)
         or data["stage"] != 1
         or data["minerva_metric"] != "math_verify"
-        or data["key"] != key(B)
+        or data["key"] != KEY
         or data["screen"] != sha(study / "results/prompt_screen.json")
         or data["split"] != partition(study)
-        or data["split_audit"] != read(study / "results/split_audit.json")
+        or data["split_audit"] != read(study / "results/confirmation_audit.json")
         or data["gap_threshold"] != GAP_THRESHOLD
         or data["eligibility"] != eligibility(runs)
         or data["stock_floors"] != OPEN_FLOORS
@@ -328,20 +302,19 @@ def validate(study: Path, data: Record) -> None:
 
 
 def binding(study: Path, manifest: Path) -> Record:
-    files = package_hashes(study.parents[2])
-    if len(files) != 102 or digest(files) != PACKAGE_DIGEST:
-        raise ValueError("Workspace package drift")
+    from reserved_panel import package_commitment
+
     return {
         "manifest": sha(manifest),
         "files": source_hashes(study),
-        "packages": files,
+        "packages": package_commitment(study.parents[2]),
     }
 
 
 def verify_export(study: Path, bound: str, data: Record) -> bool:
     import os
 
-    from pilot.custody import commitment
+    from execution import commitment
 
     folder = study / "results/stage2"
     anchor = study / "heldout_commitment.sha256"
@@ -370,7 +343,7 @@ def verify_export(study: Path, bound: str, data: Record) -> bool:
         raise PermissionError("Wrong export commitment")
     claim = read(folder / "claim.json")
     authenticated = digest(claim)
-    commitment(B, claim, bound, authenticated)
+    commitment(claim, bound, authenticated)
     if external is not None and external != authenticated:
         raise PermissionError("External claim mismatch")
     if (folder / "lock.json").read_bytes() != canonical(

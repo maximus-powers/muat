@@ -10,7 +10,8 @@ from typing import Any
 from pilot.custody import canonical
 from pilot.paired import paired
 from pilot.policy import SIZES, matrix
-from pilot.replay import counts, read
+from pilot.replay import read
+from reserved_data import HELD_COUNTS
 from reserved_guard import summarize
 
 
@@ -21,7 +22,7 @@ def add_scores(
     stock = arm.split("/")[0]
     for task, observation in receipt["rows"].items():
         scores = observation["items"]
-        if task in rows[arm] or len(scores) != counts("reserved")[task]:
+        if task in rows[arm] or len(scores) != HELD_COUNTS[task]:
             raise ValueError("Duplicate or incomplete result")
         row = {
             **observation,

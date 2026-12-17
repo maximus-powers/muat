@@ -9,7 +9,7 @@ from lighteval.tasks.tasks.aime import aime24, aime25
 from lighteval.tasks.tasks.math_500 import math_500
 
 from pilot.replay import read
-from reserved_data import PILOT, STATE
+from reserved_data import LIGHT, PILOT, STATE
 
 
 def include(row: dict[str, Any], *, keys: frozenset[str]) -> bool:
@@ -24,4 +24,5 @@ TASKS_TABLE = [
         hf_filter=partial(include, keys=frozenset(read(STATE / "inputs" / cfg.name))),
     )
     for cfg in (aime24, aime25, math_500)
+    if cfg.name in LIGHT
 ]

@@ -10,7 +10,7 @@ sys.path.insert(
 
 
 if __name__ == "__main__":
-    from pilot.replay import verify
+    from reserved_replay import verify
     from reserved_screen import verify_screen
 
     try:

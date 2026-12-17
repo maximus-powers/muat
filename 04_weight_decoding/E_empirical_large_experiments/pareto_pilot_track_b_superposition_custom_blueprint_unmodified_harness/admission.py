@@ -76,8 +76,15 @@ def margin_floor(task: str, correct: int, n_open: int, n_heldout: int) -> float:
     return max(0.0, min(0.65 * p, p - 3.5 * math.sqrt(p * (1 - p) / n_heldout)))
 
 
-def stock_sanity(scores: dict[str, float], floors: dict[str, float]) -> None:
-    if scores.keys() != OPEN_FLOORS.keys() or floors.keys() != scores.keys():
+def stock_sanity(
+    scores: dict[str, float], floors: dict[str, float], *, reserved: bool = False
+) -> None:
+    expected = (
+        OPEN_FLOORS.keys() - {"aime25", "livecodebench"}
+        if reserved
+        else OPEN_FLOORS.keys()
+    )
+    if scores.keys() != expected or floors.keys() != expected:
         raise ValueError("Incomplete stock panel")
     for task, x in scores.items():
         if type(x) not in (int, float) or not 0 <= floors[task] <= x <= 1:

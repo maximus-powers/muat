@@ -50,9 +50,10 @@ def test_reserved_plan() -> None:
     data = read(HERE / "dev_freeze_manifest.json")
     stock = plan(data, "1.5B")
     counts = {t: sum(map(len, groups.values())) for t, groups in stock.items()}
-    assert sum(counts.values()) == 330 and counts["leaderboard_bbh"] == 80
+    assert sum(counts.values()) == 293 and counts["leaderboard_bbh"] == 60
     assert counts["minerva_math"] == 56 and counts["leaderboard_musr"] == 24
-    assert counts["mmlu_pro"] == 112 and counts["aime25"] == 2
+    assert counts["mmlu_pro"] == 112 and counts["aime24"] == 1
+    assert not {"aime25", "livecodebench"} & stock.keys()
     assert all(
         not set(ids) & set(data["split"][t][sub]["open"])
         for t, groups in stock.items()
@@ -62,16 +63,14 @@ def test_reserved_plan() -> None:
         ("1.5B/" + k, "ifeval")
         for k in ("champion", "compiled", "global_convex", "r1_only")
     } | {("1.5B/compiled", "math_500"), ("1.5B/compiled", "minerva_math")}
-    assert sum(len(plan(data, arm)) for arm in REUSE) == 11
+    assert sum(len(plan(data, arm)) for arm in REUSE) == 9
     assert "math_500" not in group_plan(data, "1.5B/compiled", "lighteval")
     with pytest.raises(ValueError, match="rescored"):
         group_plan(data, "1.5B/champion", "code")
 
 
 def test_light_selection_and_identity() -> None:
-    data = read(HERE / "dev_freeze_manifest.json")
-    ids = plan(data, "1.5B")["aime25"]["aime25"]
-    assert ids == [3, 16]
+    ids = [2, 9]
     prompts = [f"synthetic {i}" for i in range(30)]
     expected = hashlib.sha256(json.dumps(prompts).encode()).hexdigest()
     mapping = light_map(prompts, ids, expected)
@@ -82,7 +81,7 @@ def test_light_selection_and_identity() -> None:
         for i in order
     ]
     receipt = {"task": "aime25", "metrics": [metric, metric]}
-    assert light_rows(rows, receipt, order, mapping) == {"aime25/3": 1, "aime25/16": 1}
+    assert light_rows(rows, receipt, order, mapping) == {"aime25/2": 1, "aime25/9": 1}
     with pytest.raises(ValueError, match="identity"):
         light_rows(rows[::-1], receipt, order, mapping)
     with pytest.raises(ValueError, match="selection"):
@@ -338,3 +337,43 @@ def test_large_worker_transfer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     (tmp_path / "fc-transfer").write_bytes(b"{}")
     with pytest.raises(ValueError, match="transfer"):
         spool.retrieve(local, "fc-transfer", digest)
+
+
+def test_bigcodebench_rounding_and_reference(tmp_path: Path) -> None:
+    from pilot.custody import canonical
+
+    import bigcode_open
+
+    ids = ["a", "b", "c"]
+    rows = {
+        k: [{"task_id": k, "status": v}]
+        for k, v in zip(ids, ("pass", "fail", "timeout"), strict=True)
+    }
+    (tmp_path / "bigcodebench_eval_results.json").write_bytes(canonical({"eval": rows}))
+    path = tmp_path / "bigcodebench_pass_at_k.json"
+    good = {"gt_pass_rate": 1, "failed_tasks": [], "pass@1": 0.333}
+    path.write_bytes(canonical(good))
+    assert bigcode_open.item_scores(tmp_path, ids) == {"a": 1.0, "b": 0.0, "c": 0.0}
+    for change in ({"pass@1": 0.335}, {"gt_pass_rate": 0.75}, {"failed_tasks": ["c"]}):
+        path.write_bytes(canonical({**good, **change}))
+        with pytest.raises(ValueError):
+            bigcode_open.item_scores(tmp_path, ids)
+
+
+def test_previous_confirmation_cannot_authorize_new_panel() -> None:
+    from pilot.custody import B, key
+
+    from evidence import digest
+    from execution import KEY, STATE, commitment
+
+    assert KEY == key(B).removesuffix(":stage2") + ":confirmed_panel:stage2"
+    assert STATE == Path("confirmed_panel/stage2")
+    old = {
+        "key": key(B),
+        "owner_id": "in-test",
+        "call_id": "fc-test",
+        "authorization_sha256": "a" * 64,
+        "binding_sha256": "b" * 64,
+    }
+    with pytest.raises(PermissionError):
+        commitment(old, "b" * 64, digest(old))

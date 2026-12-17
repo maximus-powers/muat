@@ -32,13 +32,14 @@ def run_group(
     verify_checkpoint(model, files)
     if group == "language":
         return language(work, model, tasks)
-    if group == "math":
-        return math_tasks(work / "light", model, tasks, files)
+    if group in {"math", "code"}:
+        with TemporaryDirectory(dir=work.parent) as private:
+            patched = private_model(arm, files, stock, Path(private) / "model")
+            if group == "math":
+                return math_tasks(work / "light", patched, tasks)
+            return {t: grade(t, work / t, patched) for t in tasks}
     if group == "live":
         return {LIVE: live(work / LIVE, model)}
-    if group == "code":
-        private = private_model(arm, files, stock, work.parent / "private")
-        return {t: grade(t, work / t, private) for t in tasks}
     if group != "guard":
         raise ValueError("Unregistered runner")
     import torch
@@ -55,6 +56,35 @@ def run_group(
         .eval()
     )
     return {"guard": retention(lm, tok)}
+
+
+def harness_file(path: Path) -> bool:
+    return (
+        path.name in {"upstream.log", "generation.log", "upstream.json"}
+        or path.match("samples_*.jsonl")
+        or path.match("details_*.parquet")
+        or path.match("results_*.json")
+        or path.match("*_eval_results.json")
+        or path.name == "bigcodebench_pass_at_k.json"
+        or path.name in {"humaneval.jsonl", "mbpp.jsonl", "bigcodebench.jsonl"}
+    )
+
+
+def artifacts(work: Path) -> dict[str, bytes]:
+    payload = {}
+    for path in work.rglob("*"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        relative = path.relative_to(work)
+        if (
+            path.suffix.lower() in {".safetensors", ".bin", ".pt"}
+            or "private" in relative.parts
+            or not path.resolve().is_relative_to(work.resolve())
+        ):
+            raise ValueError("Unexpected checkpoint or linked artifact")
+        if harness_file(relative):
+            payload[str(relative)] = path.read_bytes()
+    return payload
 
 
 def measure(arm: str, group: str, ticket: str, claim: str) -> str:
@@ -76,11 +106,7 @@ def measure(arm: str, group: str, ticket: str, claim: str) -> str:
         work = Path(tmp) / "logs"
         work.mkdir()
         rows = run_group(work, arm, group, models[arm], models[arm.split("/")[0]])
-        payload = {
-            str(p.relative_to(work)): p.read_bytes()
-            for p in work.rglob("*")
-            if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(work)
-        }
+        payload = artifacts(work)
         receipt = {
             "arm": arm,
             "group": group,

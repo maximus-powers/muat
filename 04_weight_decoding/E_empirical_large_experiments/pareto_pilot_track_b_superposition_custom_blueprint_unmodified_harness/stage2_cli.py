@@ -11,9 +11,12 @@ sys.path.insert(
 )
 
 if __name__ == "__main__":
-    from pilot.custody import key, preflight
+    from execution import APPROVALS, KEY, preflight
 
-    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser = argparse.ArgumentParser(
+        allow_abbrev=False,
+        epilog="confirm prompts without echo for human:<uuidv4> (canonical lowercase RFC 4122 UUIDv4, including the human: prefix).",
+    )
     parser.add_argument("action", choices=["preflight", "confirm", "export"])
     args = parser.parse_args()
     if args.action == "confirm":
@@ -28,7 +31,12 @@ if __name__ == "__main__":
 
         export(STUDY)
         raise SystemExit
-    state = preflight(STUDY.name)
-    print(json.dumps({"key": key(STUDY.name), **state}, sort_keys=True))
+    import modal
+
+    state = preflight()
+    approvals = modal.Dict.from_name(APPROVALS)
+    approval_keys = approvals.keys()
+    count = sum(isinstance(k, tuple) and k[0] == KEY for k in approval_keys)
+    print(json.dumps({"key": KEY, "approvals": count, **state}, sort_keys=True))
     if any(state.values()):
         raise SystemExit("Existing confirmation state")

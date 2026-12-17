@@ -12,7 +12,7 @@ from pilot.replay import read
 
 from admission import DONORS, REUSE, STOCK, stock_sanity
 from evidence import Record, check_panel, digest, identifiers, verify
-from execution import COMMITMENT, EXPORT, check_active, consume
+from execution import COMMITMENT, EXPORT, STATE, check_active, consume
 from heldout import summarize
 from reserved import Plan, plan
 
@@ -33,7 +33,7 @@ def score_reserved(
 ) -> Record:
     if verify(study):
         raise FileExistsError("Confirmation already exported")
-    folder = root / "stage2"
+    folder = root / STATE
     record = consume(
         study,
         folder,
@@ -85,7 +85,9 @@ def score_reserved(
                 row["paired"] = paired(held["1.5B"][task]["items"], vector)
         if arm in STOCK:
             stock_sanity(
-                {t: r["score"] for t, r in rows.items()}, data["heldout_floors"][arm]
+                {t: r["score"] for t, r in rows.items()},
+                data["heldout_floors"][arm],
+                reserved=True,
             )
         held[arm] = rows
     check_active(folder, volume, claims, approvals, claim, record)

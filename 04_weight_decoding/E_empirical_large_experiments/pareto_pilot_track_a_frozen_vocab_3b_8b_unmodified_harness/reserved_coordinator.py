@@ -12,13 +12,14 @@ import modal
 import spool
 from pilot.custody import RESOURCES, A, canonical, commitment, key, reserve, sha
 from pilot.policy import SIZES, matrix
-from pilot.replay import check_measurements, read, verify
+from pilot.replay import read
 from reserved_data import GROUPS, STATE, checkpoint, digest, inputs
 from reserved_guard import summarize
+from reserved_replay import check_heldout, verify
 from reserved_results import add_scores, check_stock, evidence
-from reserved_worker import tasks_for
+from reserved_worker import harness_file, tasks_for
 
-APPROVALS = "muat-frozen-vocabulary-track-a-human-approvals"
+APPROVALS = "muat-frozen-vocabulary-track-a-approvals"
 SCRATCH = "muat-frozen-vocabulary-track-a-confirmation-transfers"
 STUDY = Path("/frozen/04_weight_decoding/E_empirical_large_experiments") / A
 
@@ -49,16 +50,36 @@ def consume(
     return auth
 
 
+MOUNT = Path("/cache")
+
+
+def artifact_path(folder: Path, name: str) -> Path:
+    relative = Path(name)
+    if not relative.parts or relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Invalid worker path")
+    root = MOUNT.resolve(strict=True)
+    path = root
+    for part in (folder.relative_to(MOUNT) / relative).parts:
+        path /= part
+        if part == ".." or path.is_symlink():
+            raise ValueError("Linked worker path")
+    if path.resolve() != path or not path.is_relative_to(root) or path == root:
+        raise ValueError("Invalid worker path")
+    return path
+
+
 def collect(
     scratch: Any, call: Any, arm: str, group: str, auth: str, files: dict[str, str]
 ) -> dict[str, Any]:
     folder = STATE / "artifacts" / call.object_id
-    folder.mkdir(parents=True, exist_ok=False)
+    artifact_path(folder, "receipt.json").parent.mkdir(parents=True, exist_ok=False)
     hashes = set()
     for name, blob in spool.retrieve(scratch, call.object_id, call.get()).items():
-        path = folder / name
-        if path.resolve() != path.absolute() or not path.is_relative_to(folder):
-            raise ValueError("Invalid worker path")
+        path = artifact_path(folder, name)
+        if name != "receipt.json" and (
+            "private" in Path(name).parts or not harness_file(Path(name))
+        ):
+            raise ValueError("Unexpected worker artifact")
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("xb") as f:
             f.write(gzip.decompress(blob))
@@ -164,20 +185,7 @@ def confirm(
         "calls": ids,
     }
     evidence(result, models)
-    check_measurements(
-        STUDY,
-        {**data, "open": rows, "stock_floors": data["heldout_floors"]},
-        report,
-        confirmation=True,
-    )
-    for arm, tasks in rows.items():
-        for row in tasks.values():
-            if any(
-                row.get("items", {}).keys() & prev.get("items", {}).keys()
-                for old in data["open"].values()
-                for prev in old.values()
-            ):
-                raise ValueError("Reused development item")
+    check_heldout(data, rows, report)
     write(STATE / "measurements.json", result)
     checksum = digest(
         {
@@ -216,6 +224,8 @@ def coordinate(binding: str, approval: str, workers: dict[str, Any]) -> str:
         "authorization_sha256": approval,
     }
     volume.reload()
+    if claims.contains((key(A), "execution")):
+        raise FileExistsError("Execution already consumed")
     reserve(
         A,
         volume,

@@ -128,32 +128,67 @@ certified panel.
 The [worked-example screen](results/prompt_screen.json) covers 25,471
 prompts. Maximum dense cosine was below 0.50. The
 [earlier screen](results/original_prompt_screen.json) failed seven tasks.
-The [independent split audit](results/split_audit.json) compares 336 open
-with 330 reserved questions and all 666 modern questions with the union
-of 584 historical questions from both studies. Maximum MiniLM cosines
-were 0.849811 and 0.772307 respectively, below the 0.85 cutoff. No exact,
-eight-word, eight-token, 50-character or syntax match survived. The
-Minerva pool also excludes every MATH-500 question.
 
-For MBPP+, split screening compares the Hugging Face task descriptions.
-Upstream EvalPlus wraps each description and an example assertion in a
-triple-quoted docstring. The [prompt audit](results/mbpp_screen.json)
-found one shared eight-token prefix between open index 6 and reserved
-index 16 with all three tokenizers. Removing only the delimiter lines
-(the triple quotes and their adjacent newlines) removes the match and
-keeps the assertion. All 378 full release prompts pass the worked-example
-screen. Evaluation uses the unaltered release prompts.
+Both tracks use the same [confirmation items](split.json) and
+[question audit](results/confirmation_audit.json). The original split is
+retired for confirmation. All 336 development items remain fixed. The
+new draw excludes those items, all 330 previously reserved questions,
+584 historical questions and the screening canaries. Minerva also
+excludes every MATH-500 problem. We checked the raw questions against
+448 worked examples, the four development perplexity passages, the
+spent 64 rollout prompts and four passages, and both active retention
+banks. The thresholds are 0.50 for lexical and MiniLM cosine against
+these banks and 0.85 for MiniLM between benchmark panels. No exact,
+eight-word, eight-token, 50-character or normalized syntax match survived
+the cross-panel checks. Only the comparison removes fixed scaffolding.
 
-The [item list](split.json) records positions within each upstream task.
-AIME 2025 has just two clean reserved questions for eight open ones.
-For BBH the same counts apply to each side.
+The 293 reserved items cover ten of the eleven suites. After removing
+prior IDs and the canary, all 114 remaining LiveCodeBench problems in
+the pinned time window and all 19 remaining AIME 2025 problems shared
+a prohibited feature. Neither task receives a score or a stock floor.
+AIME 2024 has only one item, so it cannot support a reliable estimate.
+The development results still include both omitted tasks.
 
-| BBH subtasks | Items per subtask per split |
-| --- | ---: |
-| Boolean expressions, disambiguation QA, hyperbaton, movie recommendation, object counting, ruin names, snarks, sports understanding, web of lies | 8 |
-| Penguins in a table | 6 |
-| Logical deduction with three objects | 2 |
-| Causal judgement, date understanding, formal fallacies, geometric shapes, logical deduction with five or seven objects, navigation, reasoning about colored objects, salient translation error detection, temporal sequences, tracking shuffled objects with three, five or seven objects | 0 |
+| Task | Open | Reserved |
+| --- | ---: | ---: |
+| BBH | 80 | 60 |
+| MuSR | 24 | 24 |
+| IFEval | 8 | 8 |
+| MMLU-Pro | 112 | 112 |
+| Minerva | 56 | 56 |
+| MATH-500 | 8 | 8 |
+| AIME 2024 | 8 | 1 |
+| AIME 2025 | 8 | 0 |
+| HumanEval+ | 8 | 8 |
+| MBPP+ | 8 | 8 |
+| LiveCodeBench | 8 | 0 |
+| BigCodeBench-Hard | 8 | 8 |
+
+The [offline reference check](results/hard_references.json) reproduced
+two failures on the retired Hard subset. Both tests import Faker.
+After adding pinned reference dependencies, all eight old references
+and all eight new ones passed in separate network-blocked CPU checks.
+Of 148 Hard references, 141 passed BigCodeBench 0.2.5 offline. We
+excluded all seven failures before confirming the subset. Item statuses determine pass@1. The summary
+must agree within 0.001. No open responses or scores were regenerated.
+
+The historical MBPP+ release audit found a shared wrapper between
+open index 6 and retired index 16. The new comparison also checks the
+complete EvalPlus prompts, including wrappers and assertions, against
+both earlier sets. Scoring always uses the upstream prompts.
+
+BBH retains seven groups of eight, two penguin questions and two
+three-object logical deductions. Boolean expressions and object counting
+have no eligible confirmation items.
+
+The previous confirmation stopped during 1.5B stock evaluation. No edit
+was evaluated. Its claim, lock and execution marker remain spent.
+The active key ends in `:confirmed_panel:stage2`, and its files live
+under `modern_11suite_v1/confirmed_panel/stage2/`. The paired split
+and audit are mirrored under `modern_11suite_confirmed/` on each study
+Volume. The [retention bank](retention_bank.py) replaces all 64 prior
+prompts and four passages. It uses short writing tasks, so its natural
+completion rates need to be interpreted within this panel.
 
 ## Model and comparisons
 
@@ -208,6 +243,14 @@ Modal access. The 3B receipts come from a read-only mount of the sibling
 study. Each grouped worker evaluates just the missing eligible tasks.
 The isolated code workers have no network access or write access to
 the checkpoint volume.
+
+Run `python stage2_cli.py confirm` only after independent approval.
+At the hidden prompt enter `human:<uuidv4>` with the literal `human:`
+prefix and a canonical lowercase RFC 4122 UUIDv4. The commitment is
+SHA-256 of the entire ASCII token. A digest cannot be entered in its
+place. The approval Dict is `muat-blueprint-independent-approvals`.
+Its key contains the active reservation key, manifest SHA-256 and
+scorer binding SHA-256, in that order.
 
 The [confirmation coordinator](confirmation.py) consumes an independent
 approval once, before loading any confirmation questions. The

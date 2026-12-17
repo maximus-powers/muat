@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import modal
-from pilot.custody import RESOURCES, VERSION, B, preflight, sha
+from pilot.custody import RESOURCES, VERSION, B, sha
 from pilot.replay import read
 
 STUDY = Path("/opt/frozen/04_weight_decoding/E_empirical_large_experiments") / B
@@ -30,7 +30,7 @@ def coordinate(
     import spool
     from confirmation import publish, score_reserved
     from evidence import Record, verify
-    from execution import APPROVALS, check_active, claim_once
+    from execution import APPROVALS, PANEL, STATE, check_active, claim_once
     from reserved import GROUPS, Plan, prepare, reconstruct_task
 
     call = modal.current_function_call_id()
@@ -58,7 +58,7 @@ def coordinate(
     ) -> tuple[Record, Record]:
         if not inputs:
             inputs.update(prepare(STUDY, data["split"]))
-        check_active(ROOT / "stage2", volume, claims, approvals, claim, record)
+        check_active(ROOT / STATE, volume, claims, approvals, claim, record)
         jobs = {}
         for group, fn in workers.items():
             tasks = GROUPS.get(group, set()) & selection.keys()
@@ -70,7 +70,7 @@ def coordinate(
         traces: Record = {}
         for group, job in jobs.items():
             payload = spool.retrieve(scratch, job.object_id, job.get())
-            dest = ROOT / "confirmation_evidence" / call / arm / job.object_id
+            dest = ROOT / PANEL / "confirmation_evidence" / call / arm / job.object_id
             dest.mkdir(parents=True, exist_ok=False)
             for name, blob in payload.items():
                 file = Path(name)
@@ -115,10 +115,16 @@ def coordinate(
         call=call,
         owner=owner,
     )
-    return publish(ROOT / "stage2", volume, claims, approvals, claim, result)
+    return publish(ROOT / STATE, volume, claims, approvals, claim, result)
 
 
 def mounted(image: modal.Image, study: Path) -> modal.Image:
+    import pilot
+
+    image = image.add_local_file(
+        Path(pilot.__file__).parents[1] / "reserved_panel.py",
+        "/opt/packages/reserved_panel.py",
+    )
     return image.add_local_dir(
         study, str(STUDY), ignore=["**/__pycache__/**", "**/.*", "**/.*/**"]
     ).add_local_file(study / "stage2_runner.py", "/opt/packages/stage2_runner.py")
@@ -134,7 +140,9 @@ def launch(study: Path, token: str) -> str:
     import bigcode_open
     import live_open
     from evidence import verify
-    from execution import APPROVALS, KEY, authorization
+    from execution import APPROVALS, KEY, authorization, preflight
+
+    approval = authorization(token)
 
     index = (
         KEY,
@@ -143,8 +151,8 @@ def launch(study: Path, token: str) -> str:
     )
     if (
         verify(study)
-        or any(preflight(B).values())
-        or modal.Dict.from_name(APPROVALS).get(index) != authorization(token)
+        or any(preflight().values())
+        or modal.Dict.from_name(APPROVALS).get(index) != approval
     ):
         raise PermissionError("Sealed study and independent approval required")
     shared = Path(pilot.__file__).parent.parent
@@ -152,12 +160,15 @@ def launch(study: Path, token: str) -> str:
     images = {
         "lm_eval": runtime(shared, "lm_eval"),
         "lighteval": runtime(shared, "lighteval"),
-        "livecodebench": live_open.runtime(study, None).add_local_file(
-            study / "spool.py", "/opt/packages/spool.py"
-        ),
         "code": bigcode_open.image(),
         "retention": base,
     }
+    if any(
+        row["reserved"] for row in read(study / "split.json")["livecodebench"].values()
+    ):
+        images["livecodebench"] = live_open.runtime(study, None).add_local_file(
+            study / "spool.py", "/opt/packages/spool.py"
+        )
     app = modal.App("muat-blueprint-confirmation")
     volume = modal.Volume.from_name(RESOURCES[B][0])
     # A run-specific Volume survives the launching client. Workers have no
@@ -216,12 +227,12 @@ def export(study: Path) -> None:
     import json
 
     from evidence import digest, verify
-    from execution import COMMITMENT, EXECUTION, EXPORT, KEY
+    from execution import COMMITMENT, EXECUTION, EXPORT, KEY, STATE
 
     volume = modal.Volume.from_name(RESOURCES[B][0])
     claims = modal.Dict.from_name(RESOURCES[B][1])
     files = {
-        name: b"".join(volume.read_file(f"{VERSION}/stage2/{name}")) for name in EXPORT
+        name: b"".join(volume.read_file(f"{VERSION}/{STATE}/{name}")) for name in EXPORT
     }
     anchor = claims.get(COMMITMENT)
     if (
