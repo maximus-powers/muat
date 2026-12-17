@@ -231,3 +231,42 @@ def test_no_symlink_traversal(tmp_path: Path) -> None:
     with pytest.raises(OSError):
         ledger.publish_exclusive(tmp_path, Path("bad/row"), b"x")
     assert not (tmp_path / "row").exists()
+
+
+def test_retention_replay() -> None:
+    import math
+    from dataclasses import asdict
+
+    from behavioral_algebra.pareto import evaluate_natural_stop_rollouts
+
+    from collect import retention_witness
+    from score_frozen import verify_retention
+
+    tokens = [[1, 2, 3, 4, 1, 2, 3, 4, 151645], [1, 2, 3]] * 64
+    held = {"tokens": tokens, "n": 128, "logprobs": [-1.0] * 128}
+    stats = asdict(evaluate_natural_stop_rollouts(tokens, eos_token_id=151645))
+    summary = {**stats, **retention_witness(held), "ppl": math.e}
+    verify_retention(summary)
+    summary["rollouts"][0][2] -= 1
+    with pytest.raises(ValueError, match="Inconsistent"):
+        verify_retention(summary)
+
+
+def test_inventory_order() -> None:
+    from score_frozen import verify_designs
+
+    dev = read(ROOT / "dev_freeze_manifest.json")
+    verify_designs(ROOT, dev)
+    dev["status"] = "frozen"
+    dev["workers"] = ["1.5B/retention"]
+    with pytest.raises(ValueError):
+        verify_designs(ROOT, dev)
+
+
+def test_no_conflicting_dispatch(tmp_path: Path) -> None:
+    from custody import exclusive
+
+    exclusive(tmp_path, "approvals/a", b"first")
+    exclusive(tmp_path, "approvals/a", b"first")
+    with pytest.raises(ValueError):
+        exclusive(tmp_path, "approvals/a", b"second")

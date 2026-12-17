@@ -151,6 +151,20 @@ def verify_designs(root: Path, data: Record) -> None:
             and all(re.fullmatch("[a-f0-9]{64}", v) for v in inventory.values()),
             "Missing weights",
         )
+        inspection = info["inspection"]
+        hidden = {"1.5B": 1536, "3B": 2048}[plan["receiver"]]
+        require(
+            inspection["files_sha256"] == sha(canonical(inventory))
+            and inspection["expert_bytes"] == n * 24 * plan["width"] * hidden * 6
+            and len(inspection["nonzero_experts"]) == len(depths)
+            and all(
+                v == (16 if place == "uniform" else 40)
+                for v in inspection["nonzero_experts"]
+            )
+            and inspection["receiver_tensors"] == 12 * n + 2
+            and info["fit"]["mean_active"] == [8] * len(depths),
+            "Native inspection mismatch",
+        )
         if key in initial:
             require(
                 info["verified_export"] == sha(canonical(inventory)), "Export mismatch"
@@ -207,6 +221,46 @@ def verify_floor(cell: Record, count: int, n: int) -> None:
     )
 
 
+def verify_retention(summary: Record) -> None:
+    n = summary["count"]
+    stats = summary["rollouts"]
+    require(
+        n == len(stats) == 128
+        and all(
+            len(v) == 3
+            and all(type(x) is int for x in v)
+            and v[0] in (0, 1)
+            and 0 <= v[2] <= v[1] <= 509
+            for v in stats
+        ),
+        "Invalid natural stops",
+    )
+    stops = sum(v[0] for v in stats) / n
+    repet = (
+        math.fsum(
+            (total - unique) / total if total else 0.0 for _, total, unique in stats
+        )
+        / n
+    )
+    logs = summary["prose_logprobs"]
+    tokens = summary["prose_tokens"]
+    require(
+        len(logs) == 128
+        and type(tokens) is int
+        and tokens > 0
+        and all(math.isfinite(v) and v <= 0 for v in logs),
+        "Bad likelihoods",
+    )
+    require(
+        stops == summary["eos_rate"]
+        and repet == summary["repetition_rate"]
+        and math.isclose(
+            math.exp(-math.fsum(logs) / tokens), summary["ppl"], rel_tol=1e-12
+        ),
+        "Inconsistent calibration metrics",
+    )
+
+
 def check_open(root: Path, data: Record) -> None:
     verify_designs(root, data)
     inventory = read(root / "evidence/checkpoints.json")
@@ -249,6 +303,18 @@ def check_open(root: Path, data: Record) -> None:
     )
     for arm, row in data["results"].items():
         require(set(row["items"]) == set(SUITES), "Missing suite")
+        require(
+            row["versions"]
+            == {
+                "vllm": "0.13.0",
+                "transformers": "4.57.6",
+                "lighteval": "0.13.0",
+                "lm_eval": "0.4.13",
+                "evalplus": "0.3.1",
+                "weight-decoding": "1.0.0rc4",
+            },
+            "Inconsistent evaluation runtime",
+        )
         for suite, items in row["items"].items():
             ids = screen["open_indices"][suite]
             require(
@@ -256,6 +322,12 @@ def check_open(root: Path, data: Record) -> None:
             )
             wins = binary(items["scores"], len(ids))
             if suite in ("humaneval", "mbpp"):
+                keys = items["keys"]
+                require(
+                    len(set(keys)) == len(keys) == 24
+                    and keys == data["results"]["1.5B"]["items"][suite]["keys"],
+                    "Code tasks are not paired",
+                )
                 statuses = items["outcomes"]
                 require(
                     len(statuses) == len(ids)
@@ -279,6 +351,7 @@ def check_open(root: Path, data: Record) -> None:
         else:
             verify_routing(row["routing"], inventory[arm.rsplit("-", 1)[0]])
         retention = row["retention"]
+        verify_retention(retention)
         require(
             retention["count"] == 128
             and 0 <= retention["eos_rate"] <= 1

@@ -13,7 +13,7 @@ from typing import Any
 
 import modal
 
-VOLUME = "muat-study44-circuit-placement-vol"
+VOLUME_KEY = "MUAT_CIRCUIT_VOLUME"
 PACKAGES = [
     "vllm==0.13.0",
     "lighteval==0.13.0",
@@ -80,7 +80,7 @@ def run_open(arm: str, controls: tuple[str, ...]) -> str:
 
 
 def launch(arms: list[str]) -> None:
-    volume = modal.Volume.from_name(VOLUME)
+    volume = modal.Volume.from_name(os.environ[VOLUME_KEY])
     image = runtime()
     app = modal.App("muat-circuit-open")
     gpu_job = app.function(
@@ -104,7 +104,7 @@ def launch(arms: list[str]) -> None:
 def plus(arms: list[str]) -> None:
     from remote import grade
 
-    volume = modal.Volume.from_name(VOLUME)
+    volume = modal.Volume.from_name(os.environ[VOLUME_KEY])
     image = runtime()
     app = modal.App("muat-circuit-code")
     isolated = app.function(

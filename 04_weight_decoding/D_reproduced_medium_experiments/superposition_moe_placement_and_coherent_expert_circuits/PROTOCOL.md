@@ -106,6 +106,11 @@ receiver, including earlier routed corrections, for every subsequent
 block. Fit the joint routed readout at damping 0.01 against 10% of
 the pillar residual. The momentum condition smooths the logit vector
 with equal previous and current weights and resets on each forward.
+The shared path uses a zero gate and doubles the dense output
+projection to cancel the resulting sigmoid factor of one half.
+Check those projections against stock and require every sink projection
+to be zero. Record the number of nonzero atoms per layer separately
+from nominal capacity and the number of selected experts.
 The two-class calibrator distinguishes early prefix tokens from
 reasoning tokens. Evaluate generalization to calibration dialogue and
 to held-aside reasoning rows separately. Keep norm_topk_prob false.

@@ -34,6 +34,21 @@ def stock_floor(count: int, n: int) -> Record:
     }
 
 
+def retention_witness(held: Record) -> Record:
+    """Sufficient statistics for replay without publishing completions."""
+    rollouts: list[list[int]] = []
+    for tokens in held["tokens"]:
+        stopped = 151645 in tokens
+        prefix = tokens[: tokens.index(151645)] if stopped else tokens
+        grams = [tuple(prefix[j : j + 4]) for j in range(len(prefix) - 3)]
+        rollouts.append([int(stopped), len(grams), len(set(grams))])
+    return {
+        "rollouts": rollouts,
+        "prose_logprobs": held["logprobs"],
+        "prose_tokens": held["n"],
+    }
+
+
 def assemble(arm: str, screen: Record) -> Record:
     stock = arm in RECEIVERS
     root = CACHE / ("open" if stock else "comparisons") / arm
@@ -72,7 +87,9 @@ def assemble(arm: str, screen: Record) -> Record:
     require(natural.count == 128 and held["arm"] == arm, "Wrong retention panel")
     row: Record = {
         "items": items,
-        "retention": dict(**asdict(natural), ppl=held["ppl"]),
+        "retention": dict(
+            **asdict(natural), ppl=held["ppl"], **retention_witness(held)
+        ),
         "artifacts": {p.name: sha(p) for p in root.glob("*.json")},
         "versions": held["versions"],
     }
@@ -165,6 +182,12 @@ def collect() -> Record:
             return name, {}, {}
         info = read(rootdir / "inventory.json")
         require_native(checkpoint(design.receiver), rootdir)
+        inspection = read(CACHE / "weight_checks" / f"{name}.json")
+        require(
+            inspection["files_sha256"] == digest(encode(info["files"])),
+            "Weight record mismatch",
+        )
+        info["inspection"] = inspection
         if name in prepatch:
             receipt = read(CACHE / "export_checks" / f"{name}.json")
             require(

@@ -1,6 +1,6 @@
 # Placement and routing on the open panels
 
-Incomplete development comparison with 3 of 216 circuit conditions
+Incomplete development comparison with 6 of 216 circuit conditions
 and two stock receivers. **Stage 2 remains sealed.** No reserved
 scores or worker outputs enter this report.
 
@@ -11,6 +11,24 @@ error floor is 33.68%. This fails the prespecified check. The other
 11 reference cells pass. In a separate 64-prompt diagnostic, the
 1.5B and 3B models score 23/64 and 33/64. The original panel stays
 in every comparison. Treat all differences as exploratory.
+
+## Checkpoints and activity
+
+CPU tensor inspection covered all 72 exports. All receiver tensors
+matched the prescribed dense or shared path, every sink was zero,
+and every real expert had nonzero gate, up and down projections.
+Every recorded fit token activated eight real experts. The same
+pattern did not carry over to the selection bank. For example, the
+1.5B, width 256, high-placement live sink router used 0.83 million
+nonzero expert FLOPs per selection token and 11.75 million per
+calibration dialogue token. This reverses the intended ordering.
+
+| Receiver | Atom width | Expert bytes per checkpoint | Checkpoints |
+|---|---:|---:|---:|
+| 1.5B | 256 | 1,585,446,912 | 18 |
+| 1.5B | 512 | 3,170,893,824 | 18 |
+| 3B | 256 | 2,717,908,992 | 18 |
+| 3B | 512 | 5,435,817,984 | 18 |
 
 ## Item counts and routing
 
@@ -31,6 +49,9 @@ per token on selection trajectories and calibration prompts.
 | 1.5B-256-high-live-fixed | 16 | 15 | 10 | 9 | 9 | 14 | 128 | 0.596 | 19.278 | 0.00000 | 0.000 | 11.796 | 11.796 |
 | 1.5B-256-high-live-random | 16 | 16 | 10 | 8 | 9 | 13 | 128 | 0.556 | 19.270 | 0.00125 | 5.283 | 11.465 | 11.758 |
 | 1.5B-256-high-live-sink | 15 | 15 | 10 | 10 | 10 | 13 | 128 | 0.578 | 19.276 | 0.01479 | 4.464 | 0.829 | 11.748 |
+| 3B-256-high-live-fixed | 17 | 15 | 10 | 12 | 13 | 15 | 128 | 1.026 | 17.873 | 0.00000 | 0.000 | 15.729 | 15.729 |
+| 3B-256-high-live-random | 14 | 15 | 10 | 13 | 11 | 15 | 128 | 1.018 | 17.882 | 0.00021 | 3.646 | 15.901 | 16.504 |
+| 3B-256-high-live-sink | 17 | 15 | 10 | 11 | 12 | 15 | 128 | 1.028 | 17.934 | 0.00940 | 3.183 | 1.622 | 16.398 |
 
 ## Limitations
 
@@ -43,5 +64,5 @@ suite. No timing or general capability claim follows from these data.
 
 ## Verification
 
-- Development manifest SHA-256 `f0aaea191d087294a06bad29bbbb8719b834b1d82daef110c6cd0687e7118f56`
-- Scorer binding SHA-256 `49e97c2582039e6324e4a5c7313db325825a1ddb6c045975b3345d7cba471b97`
+- Development manifest SHA-256 `56d220514bf82f01ef758542fe0b2cb1eb8e91871af545ffa68f9716e9c969b5`
+- Scorer binding SHA-256 `0158128cb66018d462e81b9717d9b671430c8fd264fd3544b6c97b03e95c70c4`

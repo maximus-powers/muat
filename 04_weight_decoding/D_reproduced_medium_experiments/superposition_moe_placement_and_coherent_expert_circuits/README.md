@@ -31,10 +31,9 @@ replacement of the entire directory without an external digest.
 
 ## Reproduce the development run
 
-Use a separate empty Modal volume for replication. The study volume
-`muat-study44-circuit-placement-vol` holds private caches, outputs and
-checkpoints under their SHA-256 inventories. Never initialize or
-overwrite it to run a replication. Keep generated code execution in
+Set `MUAT_CIRCUIT_VOLUME` to a separate empty Modal volume for replication.
+The original volume holds private caches, outputs and checkpoints under
+their SHA-256 inventories. Preserve it when running a replication. Keep generated code execution in
 isolated, network-disabled containers with no mounts or credentials.
 
 1. Install the workspace distributions, including weight-decoding
@@ -55,6 +54,9 @@ isolated, network-disabled containers with no mounts or credentials.
    builds after a package update. For those indices in the sorted initial
    inventory run `verify_export.py INDEX` from 0 through 37. It compares
    complete file inventories including the rotary and stop settings.
+   Run `inspect_weights.py NAME...` for one receiver at a time. This
+   reads every tensor, checks the stock and shared projections, verifies
+   the zero sinks and counts the bytes and nonzero experts per layer.
 4. Bundle the study Python sources and split JSON files as `native.tar`
    and the grading inputs (plus.py, pools.py, assets.py) as `grade.tar`.
    Use `verified-source.tar` containing the package trees with their
