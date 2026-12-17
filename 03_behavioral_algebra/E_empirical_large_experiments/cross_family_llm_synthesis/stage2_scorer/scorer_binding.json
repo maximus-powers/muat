@@ -1,6 +1,7 @@
 {
+  "authorized_human_token_sha256": "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e",
   "claim_key": "cross_family_llm_synthesis:upstream_v1:stage2",
-  "manifest_sha256": "a176b8cc76e24b3a3546eefc5518c4a2fbc2c13d53f38298d3409b3370a5b16c",
+  "manifest_sha256": "b73fbfc76cd382c48412d62efdd65698addd8a8a0d9ccdf6a2e558308857f290",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,

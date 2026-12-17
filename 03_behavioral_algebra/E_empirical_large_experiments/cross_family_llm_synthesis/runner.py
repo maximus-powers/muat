@@ -21,24 +21,17 @@ if TYPE_CHECKING:
         LEDGER,
         VOLUME,
         authorization_digest,
-        read_approval,
-        register_human_approval,
-        require_approval,
     )
 else:
     from custody import (
         LEDGER,
         VOLUME,
         authorization_digest,
-        read_approval,
-        register_human_approval,
-        require_approval,
     )
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
         HELD,
-        approval_record,
         canonical,
         digest,
         require,
@@ -48,7 +41,6 @@ else:
     from score_frozen import (
         BINDING,
         HELD,
-        approval_record,
         canonical,
         digest,
         require,
@@ -87,7 +79,6 @@ def preflight(study: Path, claims: Any, volume: Any) -> dict[str, int]:
         "outputs": len(entries) - locks,
     }
     require(not any(state.values()), "Attempt consumed")
-    state["approvals"] = int(read_approval(key) is not None)
     return state
 
 
@@ -95,17 +86,16 @@ def dispatch(study: Path, *, held: bool) -> None:
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument(
         "action",
-        choices=["preflight", "register-approval", "score"]
-        if held
-        else ["stock", "edit"],
+        choices=["preflight", "score"] if held else ["stock", "edit"],
     )
     parser.add_argument("--binding-sha256")
     options = parser.parse_args()
-    approval = (
-        authorization_digest(os.environ.get("MUAT_HUMAN_AUTHORIZATION"))
-        if held and options.action != "preflight"
-        else ""
-    )
+    secrets = [modal.Secret.from_name("zeno-hf-token")]
+    if held and options.action == "score":
+        token = os.environ.get("MUAT_HUMAN_AUTHORIZATION")
+        authorization_digest(token)
+        assert token is not None
+        secrets.append(modal.Secret.from_dict({"MUAT_HUMAN_AUTHORIZATION": token}))
     volume = modal.Volume.from_name(VOLUME)
     claims = modal.Dict.from_name(LEDGER)
     state = preflight(study, claims, volume)
@@ -127,17 +117,6 @@ def dispatch(study: Path, *, held: bool) -> None:
             all(digest(COMMON / k) == v for k, v in manifest["shared"].items()),
             "Runner changed",
         )
-        expected = approval_record(
-            slug, f"{slug}:upstream_v1:stage2", digest(study / BINDING), approval
-        )
-        require(
-            approval != digest(study / "results/dev_freeze_manifest.json"),
-            "Authorization collision",
-        )
-        if options.action == "register-approval":
-            register_human_approval(expected)
-            return
-        require_approval(expected)
     if sys.version_info[:2] != (3, 11):
         raise RuntimeError("Use Python 3.11 for the serialized worker")
     app = modal.App("muat-upstream-evaluation")
@@ -189,7 +168,7 @@ def dispatch(study: Path, *, held: bool) -> None:
         cpu=4.0,
         memory=12288,
         volumes={"/vol": volume},
-        secrets=[modal.Secret.from_name("zeno-hf-token")],
+        secrets=secrets,
         retries=0,
         max_containers=1,
         single_use_containers=True,
@@ -211,7 +190,11 @@ def dispatch(study: Path, *, held: bool) -> None:
         ]
         if action == "score":
             result: dict[str, Any] = import_module("custody").confirm(
-                location, binding, volume, claims, approval
+                location,
+                binding,
+                volume,
+                claims,
+                os.environ.pop("MUAT_HUMAN_AUTHORIZATION", None),
             )
             return result
         panel = json.loads((location / "results/screen.json").read_bytes())

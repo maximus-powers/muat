@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import random
 import re
@@ -18,6 +19,33 @@ ROOT = Path(__file__).absolute().parent
 MANIFEST = "results/dev_freeze_manifest.json"
 BINDING = "stage2_scorer/scorer_binding.json"
 HELD = "results/heldout.json"
+
+
+def authorization_pin() -> str:
+    """Read the shared pin without importing Modal during offline replay."""
+    source = (
+        ROOT.parents[2]
+        / "03_behavioral_algebra/E_empirical_large_experiments/cross_family_llm_synthesis/custody.py"
+    )
+    (pin,) = [
+        ast.literal_eval(node.value)
+        for node in ast.parse(source.read_bytes()).body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(t, ast.Name) and t.id == "AUTHORIZED_HUMAN_TOKEN_SHA256"
+            for t in node.targets
+        )
+    ]
+    if not isinstance(pin, str) or not re.fullmatch("[0-9a-f]{64}", pin):
+        raise ValueError("Invalid authorization pin")
+    return pin
+
+
+AUTHORIZED_HUMAN_TOKEN_SHA256 = authorization_pin()
+# This UUID appears in historical receipts. It cannot authorize a new release.
+REVOKED_TOKEN_SHA256 = (
+    "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e"
+)
 
 
 def require(ok: bool, message: str) -> None:
@@ -90,6 +118,25 @@ def verify_custody(body: Record, key: str, binding: str, manifest: str = "") -> 
         isinstance(owner, str)
         and bool(re.fullmatch("[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}", owner)),
         "Invalid owner",
+    )
+    require(
+        auth == AUTHORIZED_HUMAN_TOKEN_SHA256 and auth != REVOKED_TOKEN_SHA256,
+        "Unauthorized receipt",
+    )
+    require(
+        len(
+            {
+                auth,
+                binding,
+                manifest,
+                approval["approval_binding_sha256"],
+                body.get("approval_sha256"),
+                lock.get("claim_sha256"),
+                body.get("lock_sha256"),
+            }
+        )
+        == 7,
+        "Digest collision",
     )
     require(body.get("approval") == approval, "Approval mismatch")
     identity = {
@@ -241,6 +288,7 @@ def verify(root: Path = ROOT) -> Record:
     require(
         binding
         == {
+            "authorized_human_token_sha256": AUTHORIZED_HUMAN_TOKEN_SHA256,
             "claim_key": key,
             "manifest_sha256": digest(root / MANIFEST),
             "verification_key": manifest["verification_key"],

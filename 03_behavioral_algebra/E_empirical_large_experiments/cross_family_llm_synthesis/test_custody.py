@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import uuid
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
@@ -11,9 +12,10 @@ from unittest.mock import Mock
 
 import pytest
 
+from . import score_frozen
 from .score_frozen import approval_record, authenticate, canonical, verify_custody
 
-TOKEN = "human:abcdef01-2345-4678-9abc-0123456789ab"
+TOKEN = "human:00000000-0000-4000-8000-000000000001"
 KEY = "example:upstream_v1:stage2"
 MANIFEST = "d" * 64
 
@@ -27,63 +29,85 @@ def identity_for(approval: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-@pytest.mark.parametrize(
-    "fault", ["invalid", "missing", "study", "binding", "authorization", "commitment"]
-)
-def test_gate(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+def mock_pin(monkeypatch: pytest.MonkeyPatch) -> str:
+    pin = sha256(TOKEN.encode()).hexdigest()
+    monkeypatch.setattr(import_module("custody"), "AUTHORIZED_HUMAN_TOKEN_SHA256", pin)
+    monkeypatch.setattr(score_frozen, "AUTHORIZED_HUMAN_TOKEN_SHA256", pin)
+    return pin
+
+
+def test_random_preimage_rejected(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     root = Path(__file__).parent
     monkeypatch.syspath_prepend(str(root))
     runner = import_module("runner")
-    binding = runner.digest(root / runner.BINDING)
-    key = root.name + ":upstream_v1:stage2"
-    record = approval_record(
-        root.name, key, binding, sha256(TOKEN.encode()).hexdigest()
-    )
-    if fault == "study":
-        record = approval_record(
-            "example", KEY, binding, record["authorization_sha256"]
-        )
-    if fault == "binding":
-        record = approval_record(
-            root.name, key, "f" * 64, record["authorization_sha256"]
-        )
-    if fault == "authorization":
-        record = approval_record(root.name, key, binding, "e" * 64)
-    if fault == "commitment":
-        record["approval_binding_sha256"] = "e" * 64
-    ledger = Mock()
-    ledger.contains.return_value = False
-    approvals = Mock()
-    approvals.get.return_value = None if fault == "missing" else record
-
-    def lookup_dict(name: str, **kwargs: Any) -> Mock:
-        return ledger if name == runner.LEDGER else approvals
-
-    lookup = Mock(side_effect=lookup_dict)
+    custody = import_module("custody")
+    token = f"human:{uuid.uuid4()}"
+    monkeypatch.setenv("MUAT_HUMAN_AUTHORIZATION", token)
+    lookup = Mock()
     monkeypatch.setattr(runner.modal.Dict, "from_name", lookup)
-    volume = Mock()
-    volume.listdir.return_value = []
-    monkeypatch.setattr(runner.modal.Volume, "from_name", Mock(return_value=volume))
-    monkeypatch.setenv(
-        "MUAT_HUMAN_AUTHORIZATION", "human:synthetic" if fault == "invalid" else TOKEN
-    )
     monkeypatch.setattr(
-        sys, "argv", ["stage2_cli.py", "score", "--binding-sha256", binding]
+        sys,
+        "argv",
+        [
+            "stage2_cli.py",
+            "score",
+            "--binding-sha256",
+            runner.digest(root / runner.BINDING),
+        ],
     )
-    with pytest.raises(ValueError if fault == "invalid" else PermissionError):
+    with pytest.raises(
+        PermissionError, match="Unauthenticated human authorization preimage"
+    ):
         runner.dispatch(root, held=True)
-    if fault == "invalid":
-        lookup.assert_not_called()
-    else:
-        lookup.assert_called_with(
-            "muat-stage2-human-approvals", create_if_missing=False
-        )
+    lookup.assert_not_called()
+    ledger = Mock()
+    with pytest.raises(PermissionError):
+        custody.reserve(Mock(), ledger, tmp_path, {}, Mock(), token)
     ledger.put.assert_not_called()
-    approvals.put.assert_not_called()
+    with pytest.raises(PermissionError):
+        custody.confirm(
+            root, runner.digest(root / runner.BINDING), Mock(), ledger, token
+        )
+
+
+def test_disclosed_pin_cannot_authorize(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    custody = import_module("custody")
+    pin = mock_pin(monkeypatch)
+    monkeypatch.setattr(custody, "REVOKED_TOKEN_SHA256", pin)
+    with pytest.raises(PermissionError):
+        custody.authorization_digest(TOKEN)
+
+
+def test_no_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path(__file__).parent
+    monkeypatch.syspath_prepend(str(root))
+    runner = import_module("runner")
+    for module in (runner, import_module("custody")):
+        assert not hasattr(module, "register_human_approval")
+    monkeypatch.setattr(sys, "argv", ["stage2_cli.py", "register-approval"])
+    with pytest.raises(SystemExit) as exc:
+        runner.dispatch(root, held=True)
+    assert exc.value.code == 2
 
 
 @pytest.mark.parametrize(
-    "fault", ["ok", "commit", "race", "lock", "owner", "ledger", "checkpoint"]
+    "fault",
+    [
+        "ok",
+        "commit",
+        "race",
+        "lock",
+        "owner",
+        "ledger",
+        "checkpoint",
+        "authorization_sha256",
+        "approval_binding_sha256",
+        "ledger_auth",
+        "ledger_binding",
+    ],
 )
 def test_closed_after_reservation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
@@ -93,8 +117,7 @@ def test_closed_after_reservation(
     volume = Mock()
     ledger = Mock()
     directory = tmp_path / "reserved"
-    approval = approval_record("example", KEY, "a" * 64, "b" * 64)
-    monkeypatch.setattr(import_module("custody"), "read_approval", lambda key: approval)
+    approval = approval_record("example", KEY, "a" * 64, mock_pin(monkeypatch))
     claim = {
         **identity_for(approval),
         "claimed_at_utc": "2026-01-01T00:00:00+00:00",
@@ -105,6 +128,18 @@ def test_closed_after_reservation(
     checked = Mock()
 
     def reload() -> None:
+        if fault in ("authorization_sha256", "approval_binding_sha256"):
+            path = directory / "lock.json"
+            path.write_bytes(
+                canonical({**json.loads(path.read_bytes()), fault: "e" * 64})
+            )
+        if fault in ("ledger_auth", "ledger_binding"):
+            field = (
+                "authorization_sha256"
+                if fault == "ledger_auth"
+                else "approval_binding_sha256"
+            )
+            ledger.get.return_value = {**claim, field: "e" * 64}
         if fault == "owner":
             path = directory / "lock.json"
             path.write_bytes(
@@ -119,7 +154,7 @@ def test_closed_after_reservation(
     if fault == "commit":
         volume.commit.side_effect = RuntimeError("Unknown state")
     if fault == "ok":
-        reserve(volume, ledger, directory, claim, checked)
+        reserve(volume, ledger, directory, claim, checked, TOKEN)
         assert checked.call_count == 2
         volume.commit.assert_called_once()
         volume.reload.assert_called_once()
@@ -127,11 +162,11 @@ def test_closed_after_reservation(
         with pytest.raises(
             (PermissionError, FileNotFoundError, ValueError, RuntimeError)
         ):
-            reserve(volume, ledger, directory, claim, checked)
+            reserve(volume, ledger, directory, claim, checked, TOKEN)
     ledger.put.assert_called_once_with(KEY, claim, skip_if_exists=True)
     ledger.contains.return_value = True
     with pytest.raises(PermissionError):
-        reserve(volume, ledger, directory, claim, checked)
+        reserve(volume, ledger, directory, claim, checked, TOKEN)
 
 
 def test_signature_covers_outputs_and_claim(tmp_path: Path) -> None:
@@ -163,9 +198,10 @@ def test_signature_covers_outputs_and_claim(tmp_path: Path) -> None:
         "automatic",
         "human:synthetic",
         TOKEN.upper(),
+        TOKEN.replace("8000", "7000"),
         TOKEN + "\n",
         "f" * 64,
-        TOKEN.replace("4678", "1678"),
+        TOKEN.replace("4000", "1000"),
     ],
 )
 def test_authorization(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
@@ -173,11 +209,13 @@ def test_authorization(monkeypatch: pytest.MonkeyPatch, value: str | None) -> No
     authorize = import_module("custody").authorization_digest
     with pytest.raises(ValueError):
         authorize(value)
+    mock_pin(monkeypatch)
     assert authorize(TOKEN) == sha256(TOKEN.encode()).hexdigest()
 
 
-def test_identity_commitments() -> None:
-    approval = approval_record("example", KEY, "a" * 64, "b" * 64)
+def test_identity_commitments(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    approval = approval_record("example", KEY, "a" * 64, mock_pin(monkeypatch))
     identity = identity_for(approval)
     stamp = "2026-01-01T00:00:00+00:00"
     claim = {**identity, "claimed_at_utc": stamp}
@@ -194,6 +232,16 @@ def test_identity_commitments() -> None:
         "lock_sha256": sha256(canonical(lock)).hexdigest(),
     }
     verify_custody(body, KEY, "a" * 64, MANIFEST)
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            score_frozen, "REVOKED_TOKEN_SHA256", body["authorization_sha256"]
+        )
+        with pytest.raises(ValueError, match="Unauthorized receipt"):
+            verify_custody(body, KEY, "a" * 64, MANIFEST)
+    with monkeypatch.context() as patch:
+        patch.setattr(score_frozen, "AUTHORIZED_HUMAN_TOKEN_SHA256", "c" * 64)
+        with pytest.raises(ValueError, match="Unauthorized receipt"):
+            verify_custody(body, KEY, "a" * 64, MANIFEST)
     with pytest.raises(ValueError, match="Authorization collision"):
         verify_custody(
             {**body, "authorization_sha256": "a" * 64}, KEY, "a" * 64, MANIFEST
@@ -228,11 +276,14 @@ def test_no_edit_after_failed_gate(
     binding = tmp_path / module.BINDING
     binding.parent.mkdir()
     key = tmp_path.name + ":upstream_v1:stage2"
-    binding.write_text(json.dumps({"claim_key": key, "manifest_sha256": MANIFEST}))
-    monkeypatch.setattr(
-        module,
-        "read_approval",
-        lambda k: approval_record(tmp_path.name, key, module.digest(binding), "a" * 64),
+    binding.write_text(
+        json.dumps(
+            {
+                "claim_key": key,
+                "manifest_sha256": MANIFEST,
+                "authorized_human_token_sha256": mock_pin(monkeypatch),
+            }
+        )
     )
     manifest = {
         "arms": {
@@ -253,7 +304,7 @@ def test_no_edit_after_failed_gate(
     evaluate = Mock(return_value={"score": 0.24})
     monkeypatch.setattr(module, "evaluate", evaluate)
     with pytest.raises((ValueError, RuntimeError)):
-        module.confirm(tmp_path, module.digest(binding), Mock(), Mock(), "a" * 64)
+        module.confirm(tmp_path, module.digest(binding), Mock(), Mock(), TOKEN)
     assert reserve.call_count == int(fault != "gsm8k")
     assert evaluate.call_count == int(fault == "arc_challenge")
     if evaluate.called:
@@ -289,6 +340,7 @@ def test_synthetic_signed_release(
                 "claim_key": "study:upstream_v1:stage2",
                 "manifest_sha256": MANIFEST,
                 "verification_key": public,
+                "authorized_human_token_sha256": mock_pin(monkeypatch),
             }
         )
     )
@@ -319,16 +371,8 @@ def test_synthetic_signed_release(
 
     monkeypatch.setattr(module, "evaluate", evaluate)
     expected = module.digest(binding)
-    monkeypatch.setattr(
-        module,
-        "read_approval",
-        lambda key: approval_record(
-            "study", key, expected, module.authorization_digest(TOKEN)
-        ),
-    )
-    result = module.confirm(
-        study, expected, volume, ledger, module.authorization_digest(TOKEN)
-    )
+    result = module.confirm(study, expected, volume, ledger, TOKEN)
+    assert TOKEN.encode() not in canonical(result)
     assert calls == ["stock", "edit"]
     assert volume.reload.call_count == volume.commit.call_count == 2
     body = result["body"]
@@ -377,22 +421,23 @@ def test_reservation_checks_approval(
 ) -> None:
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
     custody = import_module("custody")
-    auth = custody.authorization_digest(TOKEN)
-    approval = approval_record("example", KEY, "a" * 64, auth)
-    claim = identity_for(approval)
-    records = {
-        "missing": None,
-        "binding": approval_record("example", KEY, "e" * 64, auth),
-        "study": approval_record("other", "other:upstream_v1:stage2", "a" * 64, auth),
-    }
-    if fault in ("manifest", "owner"):
-        claim["owner_id" if fault == "owner" else "manifest_sha256"] = auth
-    monkeypatch.setattr(
-        custody, "read_approval", lambda key: records.get(fault, approval)
-    )
+    auth = mock_pin(monkeypatch)
+    claim = identity_for(approval_record("example", KEY, "a" * 64, auth))
+    if fault == "missing":
+        claim["authorization_sha256"] = "e" * 64
+    elif fault == "study":
+        claim["study"] = "other"
+    else:
+        claim[
+            {
+                "owner": "owner_id",
+                "manifest": "manifest_sha256",
+                "binding": "binding_sha256",
+            }[fault]
+        ] = auth
     ledger = Mock()
     ledger.contains.return_value = False
     with pytest.raises((PermissionError, ValueError)):
-        custody.reserve(Mock(), ledger, tmp_path / KEY, claim, Mock())
+        custody.reserve(Mock(), ledger, tmp_path / KEY, claim, Mock(), TOKEN)
     ledger.put.assert_not_called()
     assert not (tmp_path / KEY).exists()

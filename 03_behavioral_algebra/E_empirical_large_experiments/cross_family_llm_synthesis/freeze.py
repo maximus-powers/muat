@@ -14,6 +14,7 @@ from weight_decoding.realistic_harness_contract import (  # type: ignore[import-
 )
 
 if TYPE_CHECKING:
+    from cross_family_llm_synthesis.custody import AUTHORIZED_HUMAN_TOKEN_SHA256
     from cross_family_llm_synthesis.runner import COMMON, dependencies
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
     from cross_family_llm_synthesis.screen import RECEIVER
     from cross_family_llm_synthesis.upstream import FLOOR, STOCK
 else:
+    from custody import AUTHORIZED_HUMAN_TOKEN_SHA256
     from runner import COMMON, dependencies
     from score_frozen import (
         BINDING,
@@ -123,6 +125,7 @@ def freeze(study: Path, stock: Path, edit: Path, panel: Path, public: str) -> No
     save(
         study / BINDING,
         {
+            "authorized_human_token_sha256": AUTHORIZED_HUMAN_TOKEN_SHA256,
             "claim_key": study.name + ":upstream_v1:stage2",
             "manifest_sha256": digest(study / MANIFEST),
             "verification_key": public,
@@ -182,6 +185,7 @@ def refresh(study: Path, measurements: Record, call_id: str) -> None:
     manifest["packages"] = dependencies()
     manifest["shared"] = {name: digest(COMMON / name) for name in manifest["shared"]}
     manifest["sha256"] = {name: digest(study / name) for name in manifest["sha256"]}
+    binding["authorized_human_token_sha256"] = AUTHORIZED_HUMAN_TOKEN_SHA256
     binding["stock_floor"] = 0.25
     for path, record in [(study / MANIFEST, manifest), (study / BINDING, binding)]:
         if path == study / BINDING:

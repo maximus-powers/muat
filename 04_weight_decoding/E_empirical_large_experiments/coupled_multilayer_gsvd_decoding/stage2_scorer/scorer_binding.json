@@ -1,6 +1,7 @@
 {
+  "authorized_human_token_sha256": "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e",
   "claim_key": "coupled_multilayer_gsvd_decoding:upstream_v1:stage2",
-  "manifest_sha256": "c7cc5e261696da532fd5b2a8d4bf9b8c51d70718d6b5931eaa92357570a2a059",
+  "manifest_sha256": "04640aa455491ac1c755bfc74d9418f30bd72157c79bd72cd24405848032106f",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,

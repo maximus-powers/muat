@@ -13,11 +13,10 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-import modal
-
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
+        REVOKED_TOKEN_SHA256,
         approval_record,
         canonical,
         digest,
@@ -28,6 +27,7 @@ if TYPE_CHECKING:
 else:
     from score_frozen import (
         BINDING,
+        REVOKED_TOKEN_SHA256,
         approval_record,
         canonical,
         digest,
@@ -42,7 +42,9 @@ else:
 
 Record = dict[str, Any]
 VOLUME = "muat-refinement-vol"
-APPROVALS = "muat-stage2-human-approvals"
+AUTHORIZED_HUMAN_TOKEN_SHA256 = (
+    "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e"
+)
 LEDGER = "muat-refinement-unseal-claims"
 STATE = Path("/vol/refinement_state")
 OPEN = STATE / "upstream_v1/open"
@@ -60,32 +62,13 @@ def authorization_digest(value: str | None) -> str:
         "Explicit human authorization required",
     )
     assert value is not None
-    return sha256(value.encode("utf-8")).hexdigest()
-
-
-def read_approval(key: str) -> Record | None:
-    try:
-        record: Record | None = modal.Dict.from_name(
-            APPROVALS, create_if_missing=False
-        ).get(key)
-        return record
-    except modal.exception.NotFoundError:
-        return None
-
-
-def require_approval(expected: Record) -> Record:
-    record = read_approval(expected["key"])
-    if record != expected:
-        raise PermissionError("Missing or mismatched human approval")
-    return record
-
-
-def register_human_approval(expected: Record) -> None:
-    """Called only by the explicit human registration command."""
-    registry = modal.Dict.from_name(APPROVALS, create_if_missing=True)
-    if not registry.put(expected["key"], expected, skip_if_exists=True):
-        raise PermissionError("Approval already registered")
-    require_approval(expected)
+    digest_value = sha256(value.encode("utf-8")).hexdigest()
+    if (
+        digest_value != AUTHORIZED_HUMAN_TOKEN_SHA256
+        or digest_value == REVOKED_TOKEN_SHA256
+    ):
+        raise PermissionError("Unauthenticated human authorization preimage")
+    return digest_value
 
 
 def reserve(
@@ -94,11 +77,11 @@ def reserve(
     directory: Path,
     claim: Record,
     check_weights: Callable[[], None],
+    token: str | None,
 ) -> Record:
+    auth = authorization_digest(token)
     key = claim["key"]
-    approval = approval_record(
-        claim["study"], key, claim["binding_sha256"], claim["authorization_sha256"]
-    )
+    approval = approval_record(claim["study"], key, claim["binding_sha256"], auth)
     claim_hash = sha256(canonical(claim)).hexdigest()
     require(
         claim["authorization_sha256"]
@@ -110,11 +93,9 @@ def reserve(
         and claim["approval_sha256"] == sha256(canonical(approval)).hexdigest(),
         "Approval commitment mismatch",
     )
-    require_approval(approval)
     if directory.exists() or claims.contains(key):
         raise PermissionError("Attempt consumed")
     check_weights()
-    require_approval(approval)
     if not claims.put(key, claim, skip_if_exists=True):
         raise PermissionError("Claim race")
     directory.mkdir(parents=True, exist_ok=False)
@@ -137,8 +118,9 @@ def reserve(
 
 
 def confirm(
-    study: Path, expected: str, volume: Any, claims: Any, authorization_sha256: str
+    study: Path, expected: str, volume: Any, claims: Any, token: str | None
 ) -> Record:
+    authorization_sha256 = authorization_digest(token)
     require(digest(study / BINDING) == expected, "Binding mismatch")
     manifest = verify(study)
     binding = json.loads((study / BINDING).read_bytes())
@@ -149,9 +131,11 @@ def confirm(
         assert_published_stock_sanity_floor,
     )
 
-    approval = require_approval(
-        approval_record(study.name, key, expected, authorization_sha256)
+    require(
+        binding["authorized_human_token_sha256"] == authorization_sha256,
+        "Authorization pin mismatch",
     )
+    approval = approval_record(study.name, key, expected, authorization_sha256)
     require(
         authorization_sha256 != binding["manifest_sha256"], "Authorization collision"
     )
@@ -184,7 +168,7 @@ def confirm(
                 "Checkpoint mismatch",
             )
 
-    locked = reserve(volume, claims, directory, claim, check_weights)
+    locked = reserve(volume, claims, directory, claim, check_weights, token)
     screen = json.loads((study / "results/screen.json").read_bytes())
     arms = manifest["arms"]
     stock = evaluate(OPEN / arms["stock"]["checkpoint"], screen, True)
