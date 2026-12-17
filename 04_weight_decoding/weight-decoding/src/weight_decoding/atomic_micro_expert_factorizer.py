@@ -9,7 +9,7 @@ from typing import Literal, NamedTuple
 
 import torch
 from torch import Tensor
-from torch.nn.functional import silu
+from torch.nn.functional import pad, silu
 
 from .observability import positive_qr
 
@@ -44,19 +44,28 @@ class SwiGLU(NamedTuple):
         return SwiGLU(self.gate @ frame, self.up @ frame, frame.T @ self.down)
 
 
+SwiGLUDelta = SwiGLU
+
+
 @dataclass(frozen=True)
 class SpecialistDelta:
-    """A screened donor or cone-projected frontier edit in its native frame.
+    """A screened weight edit or a functional residual in receiver coordinates.
 
-    The square anchor is a wire-by-probe cross-moment on the same ordered
-    probes as the base. Delta is relative to the base in that donor frame.
+    Weight edits use a donor anchor on the same ordered probes as the base.
+    Functional residuals are already projected onto the receiver's output
+    wires, with one row for each fit input in its original order.
     """
 
-    delta: SwiGLU
-    anchor: Tensor
-    source: Literal["wild", "frontier"]
-    mink_clean: bool
+    delta: SwiGLUDelta | None = None
+    anchor: Tensor | None = None
+    source: Literal["wild", "frontier"] | None = None
+    mink_clean: bool = False
     cone_projected: bool = False
+    response_delta: Tensor | None = None
+
+    def __post_init__(self) -> None:
+        if (self.delta is None) == (self.response_delta is None):
+            raise ValueError("Supply exactly one of delta or response_delta")
 
 
 class Dictionary(NamedTuple):
@@ -150,6 +159,8 @@ class AtomicMicroExpertFactorizer:
         if self.static_merged_sum:
             merged = trunk
             for change in self._aligned_changes(layer, frame):
+                if isinstance(change, Tensor):
+                    raise TypeError("Static merging requires weight deltas")
                 merged = SwiGLU(*(a + b for a, b in zip(merged, change, strict=True)))
             native = merged.rotate(frame.T)
             shared = SwiGLU(*(a.to(b) for a, b in zip(native, base, strict=True)))
@@ -167,9 +178,12 @@ class AtomicMicroExpertFactorizer:
             raise ValueError("Ill-conditioned calibration dictionary")
         edits: list[Tensor] = []
         for change in self._aligned_changes(layer, frame):
-            full = SwiGLU(*(a + b for a, b in zip(trunk, change, strict=True)))
-            # Evaluate all three changed projections before fitting the readout.
-            edits.append((frame @ ((full(x) - response).T @ dual)).float())
+            if isinstance(change, Tensor):
+                residual = change
+            else:
+                full = SwiGLU(*(a + b for a, b in zip(trunk, change, strict=True)))
+                residual = full(x) - response
+            edits.append((frame @ (residual.T @ dual)).float())
         scale = (
             torch.ones_like(inv_diag)
             if self.skip_iwasawa_alignment
@@ -177,7 +191,9 @@ class AtomicMicroExpertFactorizer:
         )
         return self._decompose(base, edits, scale)
 
-    def _aligned_changes(self, layer: LayerInputs, frame: Tensor) -> Iterator[SwiGLU]:
+    def _aligned_changes(
+        self, layer: LayerInputs, frame: Tensor
+    ) -> Iterator[SwiGLU | Tensor]:
         width = frame.size(0)
         for donor in layer.donors:
             if (
@@ -186,6 +202,21 @@ class AtomicMicroExpertFactorizer:
                 or (donor.source == "frontier" and donor.cone_projected is not True)
             ):
                 raise ValueError("Unscreened specialist or unprojected frontier")
+            if donor.response_delta is not None:
+                y = donor.response_delta
+                if (
+                    y.device.type != "cpu"
+                    or y.shape != layer.fit.shape
+                    or not y.is_floating_point()
+                    or not torch.isfinite(y).all()
+                ):
+                    raise ValueError(
+                        "Expected one finite receiver residual per fit row"
+                    )
+                yield y.double() @ frame
+                continue
+            if donor.delta is None or donor.anchor is None:
+                raise ValueError("Weight deltas require a donor anchor")
             donor.delta.validate()
             if donor.delta.gate.shape != layer.base.gate.shape:
                 raise ValueError("Mismatched donor geometry")
@@ -196,8 +227,8 @@ class AtomicMicroExpertFactorizer:
         self, base: SwiGLU, edits: list[Tensor], scale: Tensor
     ) -> Dictionary:
         r = self.r_atom
-        if len(scale) % r:
-            raise ValueError("Atom width must partition the receiver FFN")
+        if len(scale) < r:
+            raise ValueError("Atom width exceeds the receiver FFN")
         modes: list[tuple[float, int, Tensor]] = []
         for start in range(0, len(scale), r):
             block = slice(start, start + r)
@@ -223,10 +254,17 @@ class AtomicMicroExpertFactorizer:
             for edit, coef in zip(edits, vector, strict=True):
                 down.add_(edit[:, block], alpha=float(coef))
             readout = down.to(base.down)
-            if not torch.isfinite(readout).all() or (readout == 0).all(0).any():
+            if not torch.isfinite(readout).all() or not readout.count_nonzero():
                 continue
-            atoms.append(SwiGLU(base.gate[block], base.up[block], readout))
+            gate, up = base.gate[block], base.up[block]
+            # Only pad emitted atoms. Dummy wires must not affect OBS or rank.
+            missing = r - len(gate)
+            if missing:
+                gate = pad(gate, (0, 0, 0, missing))
+                up = pad(up, (0, 0, 0, missing))
+                readout = pad(readout, (0, missing))
+            atoms.append(SwiGLU(gate, up, readout))
             coefficients.append(vector)
             if len(atoms) == self.num_experts:
                 return Dictionary(base, tuple(atoms), torch.stack(coefficients, dim=1))
-        raise ValueError("Insufficient independent full-width components")
+        raise ValueError("Insufficient independent components")

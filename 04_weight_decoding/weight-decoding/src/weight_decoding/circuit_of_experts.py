@@ -13,7 +13,7 @@ import torch
 from torch import Tensor, nn
 
 from .atomic_micro_expert_factorizer import SwiGLU
-from .zero_sgd_routers import RidgeMixtureTargetRouter
+from .zero_sgd_routers import ridge_readout
 
 
 class DepthPlan(NamedTuple):
@@ -92,30 +92,97 @@ class PersistentCircuitMomentumBus:
 class NullSinkDynamicKCalibrator:
     k_max: int
     margin: float = 1.0
+    min_boilerplate_skip_rate: float | None = None
+    max_specialist_sink_rate: float = 0.25
 
-    def fit(self, real_gate: Tensor, boilerplate: Tensor) -> Tensor:
-        """Fit a bias-free separating row and verify all anchor slots after casting."""
+    def fit(
+        self, real_gate: Tensor, boilerplate: Tensor, specialist: Tensor | None = None
+    ) -> Tensor:
+        """Fit a bias-free sink and check actual top-k slots after casting.
+
+        Give each class equal weight. Target the highest real score on
+        boilerplate and the weakest selected real score on specialist rows.
+        A single sink in the specialist top-k counts as capture.
+        """
+        minimum = self.min_boilerplate_skip_rate
+        if minimum is None:
+            minimum = 1.0 if specialist is None else 0.65
+        panels = (boilerplate,) if specialist is None else (boilerplate, specialist)
         if (
             real_gate.ndim != 2
             or not real_gate.numel()
-            or boilerplate.ndim != 2
-            or not len(boilerplate)
-            or boilerplate.size(1) != real_gate.size(1)
+            or not real_gate.is_floating_point()
+            or not torch.isfinite(real_gate).all()
+            or any(
+                x.ndim != 2
+                or not len(x)
+                or x.size(1) != real_gate.size(1)
+                or x.device != real_gate.device
+                or not x.is_floating_point()
+                or not torch.isfinite(x).all()
+                for x in panels
+            )
             or type(self.k_max) is not int
-            or not 1 <= self.k_max
+            or self.k_max < 1
             or not 0 < self.margin < math.inf
+            or not 0 <= minimum <= 1
+            or not 0 <= self.max_specialist_sink_rate <= 1
         ):
-            raise ValueError("Invalid anchor or gate geometry")
-        scores = boilerplate @ real_gate.T
-        target = scores.amax(1, keepdim=True) + self.margin
-        sink = RidgeMixtureTargetRouter.fit(boilerplate, target, ridge=1e-6).weight
+            raise ValueError("Invalid calibration panels, gate or sink limits")
+        x = torch.cat(panels).to(real_gate)
+        n = len(boilerplate)
+        scores = x.double() @ real_gate.double().T
+        boundary = scores.amax(1, keepdim=True)
+        if specialist is None:
+            sink = ridge_readout(x, boundary + self.margin, ridge=1e-6)
+        else:
+            k = min(self.k_max, len(real_gate))
+            boundary[n:] = scores[n:].topk(k).values[:, -1:]
+            sink = self._discriminative_sink(x.double(), boundary, n, minimum)
+        sink = sink.to(real_gate)
         combined = torch.cat((real_gate, sink.repeat(self.k_max, 1)))
-        ids = (boilerplate @ combined.T).float().softmax(-1).topk(self.k_max).indices
-        if (ids < len(real_gate)).any() or not (
-            boilerplate @ sink.T > scores.amax(1, keepdim=True)
-        ).all():
-            raise ValueError("Anchors cannot be separated by the fitted linear gate")
+        logits = x @ combined.T
+        if not torch.isfinite(logits).all():
+            raise ValueError("Nonfinite sink logits")
+        ids = logits.float().softmax(-1).topk(self.k_max).indices
+        sinks = ids >= len(real_gate)
+        wins = logits[:n, -1] > logits[:n, : len(real_gate)].amax(1)
+        skip = (sinks[:n].all(1) & wins).double().mean()
+        if skip < minimum:
+            raise ValueError("Insufficient boilerplate skip rate")
+        if specialist is not None:
+            capture = sinks[n:].any(1).double().mean()
+            if capture > self.max_specialist_sink_rate:
+                raise ValueError("Excessive specialist sink capture")
         return combined
+
+    def _discriminative_sink(
+        self, x: Tensor, boundary: Tensor, n: int, minimum: float
+    ) -> Tensor:
+        """Rows before n are boilerplate, the rest are specialists."""
+        weights = torch.ones_like(boundary)
+        weights[n:] = math.sqrt(n / (len(x) - n))
+        signs = torch.ones_like(boundary)
+        signs[n:] = -1
+        # Fit a score baseline and a discriminant in one balanced solve.
+        targets = torch.cat((boundary, signs), dim=1)
+        fit = ridge_readout(x * weights, targets * weights, ridge=1e-6)
+        baseline, direction = fit[0], fit[1]
+        # Find the scale needed for each correctly classified row to
+        # clear its own top-k boundary by the requested margin.
+        gap = signs[:, 0] * (x @ baseline - boundary[:, 0])
+        slope = signs[:, 0] * (x @ direction)
+        needed = torch.where(slope > 0, (self.margin - gap) / slope, math.inf)
+        scale = self.margin
+        for values, rate in (
+            (needed[:n], minimum),
+            (needed[n:], 1 - self.max_specialist_sink_rate),
+        ):
+            if rate > 0:
+                required = float(values.kthvalue(math.ceil(rate * len(values))).values)
+                if math.isfinite(required):
+                    scale = max(scale, required)
+        return (baseline + scale * direction)[None]
 
 
 @dataclass(frozen=True)
@@ -155,12 +222,60 @@ class LiveRoutedCircuitCompiler:
     """Stream fit rows through successive dense blocks and sparse corrections.
 
     dense_step returns the dense post-block stream and the normalized MLP
-    inputs. Fit both atoms and gate on those live inputs, persisting each
-    layer in the callback. Momentum is an experimental calibration control.
-    A native Qwen2 gate is memoryless, so export with gamma zero.
+    inputs. With target_delta, fit the routed readouts on these same rows
+    and persist the calibrated layer with save_layer. A native Qwen2 gate
+    is memoryless, so export with gamma zero.
     """
 
     gamma: float = 0.0
+    ridge: float = 1e-6
+
+    def _calibrate(
+        self, layer: CircuitLayer, x: Tensor, target: Tensor, probs: Tensor, ids: Tensor
+    ) -> CircuitLayer:
+        """Joint ridge fit of post-routing readouts, including the full partition.
+
+        Each design block consists of one atom's SwiGLU features multiplied
+        by its selected probabilities. Fit a correction to the existing
+        readouts, so unused experts retain their donor weights. Accumulate
+        row Gram matrices without a dense tokens-by-all-wires design.
+        """
+        if (
+            target.shape != x.shape
+            or target.device != x.device
+            or not target.is_floating_point()
+            or not torch.isfinite(target).all()
+            or not 0 < self.ridge < math.inf
+        ):
+            raise ValueError("Expected finite fit residuals and positive damping")
+        if not target.count_nonzero():
+            atoms = tuple(
+                a._replace(down=torch.zeros_like(a.down)) for a in layer.atoms
+            )
+            return CircuitLayer(atoms, layer.gate)
+        gram = x.new_zeros((len(x), len(x)), dtype=torch.double)
+        residual = target.to(dtype=torch.double, copy=True)
+        blocks: dict[int, tuple[Tensor, Tensor]] = {}
+        for i, atom in enumerate(layer.atoms):
+            rows, slots = torch.where(ids == i)
+            if not len(rows):
+                continue
+            weights = probs[rows, slots, None].to(x)
+            features = atom.features(x[rows]).double() * weights.double()
+            blocks[i] = rows, features
+            residual.index_add_(0, rows, features @ atom.down.double().T, alpha=-1)
+            gram[rows[:, None], rows] += features @ features.T
+        scale = gram.diagonal().mean()
+        if not 0 < scale < math.inf:
+            raise ValueError("No usable routed features for a nonzero target")
+        gram.diagonal().add_(self.ridge * scale)
+        dual = torch.cholesky_solve(residual, torch.linalg.cholesky(gram))
+        calibrated = list(layer.atoms)
+        for i, (rows, features) in blocks.items():
+            atom = layer.atoms[i]
+            down = atom.down.double() + dual[rows].T @ features
+            calibrated[i] = atom._replace(down=down.to(atom.down))
+        return CircuitLayer(tuple(calibrated), layer.gate)
 
     @torch.no_grad()
     def compile(
@@ -170,6 +285,8 @@ class LiveRoutedCircuitCompiler:
         *,
         dense_step: Callable[[int, Tensor], tuple[Tensor, Tensor]],
         fit_layer: Callable[[int, Tensor], CircuitLayer | None],
+        target_delta: Callable[[int, Tensor], Tensor] | None = None,
+        save_layer: Callable[[int, CircuitLayer], None] | None = None,
     ) -> CircuitTrace:
         if hidden.ndim != 2 or not hidden.numel() or depth < 1:
             raise ValueError("Expected a nonempty token stream and positive depth")
@@ -184,6 +301,10 @@ class LiveRoutedCircuitCompiler:
             if self.gamma:
                 logits = bus.update(logits)
             probs, ids = logits.float().softmax(-1).topk(layer.k_max)
+            if target_delta is not None:
+                layer = self._calibrate(layer, x, target_delta(index, x), probs, ids)
+            if save_layer is not None:
+                save_layer(index, layer)
             routes.append(ids)
             correction = torch.zeros_like(hidden)
             for i, atom in enumerate(layer.atoms):

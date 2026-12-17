@@ -67,24 +67,65 @@ class LinearRouter:
         return Route(i, p)
 
 
+def _inverse_temperature(count: int, k_max: int, beta: float | None) -> float:
+    """A unit logit gap must overcome the full partition, including nulls."""
+    if type(k_max) is not int or k_max < 0:
+        raise ValueError("Invalid sink count")
+    floor = math.log(count + k_max)
+    if beta is None:
+        return floor + 2.0
+    if not floor < beta < math.inf:
+        raise ValueError("Expected beta above the log partition size")
+    return beta
+
+
+def _centroid_weights(
+    hidden: Tensor, centroids: Tensor, beta: float
+) -> tuple[Tensor, float]:
+    if (centroids.norm(dim=1) == 0).any():
+        raise ValueError("Zero centroid")
+    # A native linear gate sees post-norm states, not unit vectors.
+    radius = float(hidden.norm(dim=1).mean())
+    return normalize(centroids) * (beta / radius), radius
+
+
+@dataclass(frozen=True)
 class CosinePromptGate(LinearRouter):
+    """The exported linear gate matches cosine logits at the mean fit norm."""
+
+    radius: float = 1.0
+
     @classmethod
-    def fit(cls, hidden: Tensor, labels: Tensor) -> CosinePromptGate:
+    def fit(
+        cls,
+        hidden: Tensor,
+        labels: Tensor,
+        *,
+        k_max: int = 8,
+        beta: float | None = None,
+    ) -> CosinePromptGate:
         centroids = _means(hidden, labels)
-        if (centroids.norm(dim=1) == 0).any():
-            raise ValueError("Zero centroid")
-        return cls(normalize(centroids))
+        scale = _inverse_temperature(len(centroids), k_max, beta)
+        weights, radius = _centroid_weights(hidden, centroids, scale)
+        return cls(weights, radius=radius)
 
     def logits(self, hidden: Tensor) -> Tensor:
-        return normalize(hidden) @ self.weight.T
+        return (normalize(hidden) * self.radius) @ self.weight.T
 
 
 class ShuffledCentroidRouter(CosinePromptGate):
     @classmethod
     def fit(
-        cls, hidden: Tensor, labels: Tensor, *, seed: int = 0
+        cls,
+        hidden: Tensor,
+        labels: Tensor,
+        *,
+        seed: int = 0,
+        k_max: int = 8,
+        beta: float | None = None,
     ) -> ShuffledCentroidRouter:
-        weights = CosinePromptGate.fit(hidden, labels).weight
+        gate = CosinePromptGate.fit(hidden, labels, k_max=k_max, beta=beta)
+        weights = gate.weight
         if len(weights) < 2:
             raise ValueError("Need two or more experts to shuffle")
         order = torch.randperm(
@@ -92,7 +133,7 @@ class ShuffledCentroidRouter(CosinePromptGate):
         )
         shuffled = torch.empty_like(weights)
         shuffled[order] = weights[order.roll(1)]
-        return cls(shuffled)
+        return cls(shuffled, radius=gate.radius)
 
 
 class ShrinkageMahalanobisLDARouter(LinearRouter):
@@ -100,7 +141,10 @@ class ShrinkageMahalanobisLDARouter(LinearRouter):
     def fit(
         cls, hidden: Tensor, labels: Tensor, *, ridge: float = 1e-8
     ) -> ShrinkageMahalanobisLDARouter:
-        """Equal priors, pooled within-class covariance and Ledoit-Wolf shrinkage."""
+        """Equal priors and Ledoit-Wolf shrinkage.
+
+        Log likelihoods already include the fitted precision scale.
+        """
         if not 0 < ridge < math.inf:
             raise ValueError("Expected positive regularization")
         means = _means(hidden.double(), labels)
@@ -121,24 +165,38 @@ class ShrinkageMahalanobisLDARouter(LinearRouter):
         )
 
 
+def ridge_readout(hidden: Tensor, targets: Tensor, ridge: float) -> Tensor:
+    """Fit unscaled bias-free scores, solving on the smaller Gram matrix."""
+    _matrix(hidden)
+    _matrix(targets)
+    if len(hidden) != len(targets) or not 0 < ridge < math.inf:
+        raise ValueError("Expected paired targets and positive regularization")
+    x, y = hidden.double(), targets.double()
+    n, d = x.shape
+    penalty = ridge * torch.eye(min(n, d), device=x.device, dtype=x.dtype)
+    w: Tensor
+    if n < d:
+        w = x.T @ torch.linalg.solve(x @ x.T + penalty, y)
+    else:
+        w = torch.linalg.solve(x.T @ x + penalty, x.T @ y)
+    return w.T
+
+
 class RidgeMixtureTargetRouter(LinearRouter):
     @classmethod
     def fit(
-        cls, hidden: Tensor, targets: Tensor, *, ridge: float = 1e-3
+        cls,
+        hidden: Tensor,
+        targets: Tensor,
+        *,
+        ridge: float = 1e-3,
+        k_max: int = 8,
+        beta: float | None = None,
     ) -> RidgeMixtureTargetRouter:
-        """Match per-expert vertex scores z*(x) with a bias-free ridge readout."""
-        _matrix(hidden)
-        _matrix(targets)
-        if len(hidden) != len(targets) or not 0 < ridge < math.inf:
-            raise ValueError("Expected paired targets and positive regularization")
-        x, y = hidden.double(), targets.double()
-        n, d = x.shape
-        penalty = ridge * torch.eye(min(n, d), device=x.device, dtype=x.dtype)
-        if n < d:
-            w = x.T @ torch.linalg.solve(x @ x.T + penalty, y)
-        else:
-            w = torch.linalg.solve(x.T @ x + penalty, x.T @ y)
-        return cls(w.T.to(hidden))
+        """Fit vertex scores and bake the inverse temperature into the gate."""
+        weight = ridge_readout(hidden, targets, ridge)
+        scale = _inverse_temperature(len(weight), k_max, beta)
+        return cls((weight * scale).to(hidden))
 
 
 @dataclass(frozen=True)
@@ -159,7 +217,9 @@ class PEERProductKeyRouter:
             raise ValueError("Expected equally sized sub-key tables")
 
     @classmethod
-    def fit(cls, hidden: Tensor, labels: Tensor) -> PEERProductKeyRouter:
+    def fit(
+        cls, hidden: Tensor, labels: Tensor, *, beta: float | None = None
+    ) -> PEERProductKeyRouter:
         _matrix(hidden)
         if (
             hidden.size(1) < 2
@@ -172,7 +232,10 @@ class PEERProductKeyRouter:
         if m * m != len(set(labels.tolist())) or m * m != int(labels.max()) + 1:
             raise ValueError("Expected a complete square grid")
         a, b = hidden.chunk(2, dim=1)
-        return cls(_means(a, labels // m), _means(b, labels % m))
+        scale = _inverse_temperature(m * m, 0, beta)
+        left, _ = _centroid_weights(a, _means(a, labels // m), scale)
+        right, _ = _centroid_weights(b, _means(b, labels % m), scale)
+        return cls(left, right)
 
     def route(self, hidden: Tensor, k: int) -> Route:
         m = len(self.left)

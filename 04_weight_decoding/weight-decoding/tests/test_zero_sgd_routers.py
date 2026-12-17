@@ -44,9 +44,9 @@ def test_lda_matches_shrunk_mahalanobis() -> None:
 def test_ridge(n: int) -> None:
     x = torch.randn(n, 5, dtype=torch.double)
     z = torch.randn(n, 3, dtype=torch.double)
-    router = RidgeMixtureTargetRouter.fit(x, z, ridge=0.5)
+    router = RidgeMixtureTargetRouter.fit(x, z, ridge=0.5, beta=5.0)
     torch.testing.assert_close(
-        (x.T @ x + 0.5 * torch.eye(5)) @ router.weight.T, x.T @ z
+        (x.T @ x + 0.5 * torch.eye(5)) @ router.weight.T, 5.0 * (x.T @ z)
     )
 
 
@@ -65,3 +65,32 @@ def test_product_keys_match_exhaustive_softmax(m: int, k: int) -> None:
     torch.testing.assert_close(route.probabilities, p)
     with pytest.raises(ValueError):
         router.route(query, m * m + 1)
+
+
+@pytest.mark.parametrize("count", [64, 256])
+def test_full_partition_calibration(count: int) -> None:
+    labels = torch.arange(count)
+    x = torch.eye(count) * count**0.5
+    for router in (
+        CosinePromptGate.fit(x, labels),
+        RidgeMixtureTargetRouter.fit(x, torch.eye(count)),
+    ):
+        scores = router.logits(x)
+        torch.testing.assert_close(scores, x @ router.weight.T)
+        full = torch.cat((scores, x.new_zeros(count, 8)), dim=1).softmax(-1)
+        assert (full.diagonal() > 0.85).all()
+        assert torch.equal(full.argmax(-1), labels)
+    m = int(count**0.5)
+    pairs = torch.cat((torch.eye(m)[labels // m], torch.eye(m)[labels % m]), dim=1)
+    product = PEERProductKeyRouter.fit(pairs, labels).route(pairs, 1)
+    assert (product.probabilities > 0.85).all()
+    assert torch.equal(product.indices[:, 0], labels)
+
+
+def test_temperature_accounts_for_sink_rows() -> None:
+    x = torch.eye(4)
+    for beta in (2.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="beta"):
+            CosinePromptGate.fit(x, torch.arange(4), beta=beta, k_max=8)
+        with pytest.raises(ValueError, match="beta"):
+            RidgeMixtureTargetRouter.fit(x, x, beta=beta, k_max=8)

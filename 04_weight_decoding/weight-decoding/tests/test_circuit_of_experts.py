@@ -14,6 +14,7 @@ from weight_decoding.circuit_of_experts import (
     mutual_information,
     switch_churn,
 )
+from weight_decoding.zero_sgd_routers import CosinePromptGate, RidgeMixtureTargetRouter
 
 
 def constant_atom(width: int) -> SwiGLU:
@@ -149,3 +150,142 @@ def test_matched_depth_and_impossible_anchors() -> None:
     ) == list(range(6))
     with pytest.raises(ValueError):
         NullSinkDynamicKCalibrator(2).fit(torch.eye(2), torch.zeros(2, 2))
+
+
+@pytest.mark.parametrize("scale", [0.125, 1.0])
+def test_sink_distinguishes_overlapping_post_norm_panels(scale: float) -> None:
+    rng = torch.Generator().manual_seed(17)
+    direction = torch.ones(64)
+    direction[::2] = -1
+
+    def panel(sign: int) -> Tensor:
+        raw = 3 + sign * 0.15 * direction + torch.randn(256, 64, generator=rng)
+        return raw / raw.square().mean(1, keepdim=True).sqrt()
+
+    boilerplate, specialist = panel(1), panel(-1)
+    real = torch.randn(64, 64, generator=rng) * scale
+    gate = NullSinkDynamicKCalibrator(4).fit(real, boilerplate, specialist)
+    assert torch.equal(gate[:64], real)
+    skip = (boilerplate @ gate.T).softmax(-1).topk(4).indices >= 64
+    capture = (specialist @ gate.T).softmax(-1).topk(4).indices >= 64
+    assert skip.all(1).float().mean() >= 0.65
+    assert capture.any(1).float().mean() <= 0.25
+    with pytest.raises(ValueError):
+        NullSinkDynamicKCalibrator(4, min_boilerplate_skip_rate=1.0).fit(
+            real, boilerplate, specialist
+        )
+    with pytest.raises(ValueError):
+        NullSinkDynamicKCalibrator(4).fit(real, specialist, specialist)
+
+
+@pytest.mark.parametrize(("count", "k"), [(64, 4), (256, 8)])
+@pytest.mark.parametrize("zero", [False, True])
+@torch.no_grad()
+def test_native_routed_fit(tmp_path: Path, count: int, k: int, zero: bool) -> None:
+    transformers = pytest.importorskip("transformers", minversion="4.57.6")
+    rng = torch.Generator().manual_seed(45)
+    width = 32
+    cfg = transformers.Qwen2Config(
+        vocab_size=43,
+        hidden_size=width,
+        intermediate_size=11008,
+        num_hidden_layers=1,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(17)
+        source = transformers.Qwen2ForCausalLM(cfg).float().eval()
+    trunk = source.model.layers[0].mlp
+    x = torch.randn(48, width, generator=rng)
+    x = x / x.square().mean(1, keepdim=True).sqrt()
+    labels = torch.arange(len(x)) % 4
+    if count == 64:
+        centroids = torch.cat((x[:4], torch.randn(count - 4, width, generator=rng)))
+        x = centroids[labels] + 0.12 * x
+        gate = CosinePromptGate.fit(centroids, torch.arange(count), k_max=k).weight
+    else:
+        scores = torch.eye(count)[labels]
+        gate = RidgeMixtureTargetRouter.fit(x, scores, k_max=k).weight
+    gate = torch.cat((gate, gate.new_zeros(k, width)))
+    donor = SwiGLU(
+        trunk.gate_proj.weight,
+        trunk.up_proj.weight,
+        torch.randn(width, 11008, generator=rng) / 100,
+    )
+    target = donor(x)
+    blocks = tuple(
+        SwiGLU(
+            donor.gate[i : i + 128], donor.up[i : i + 128], donor.down[:, i : i + 128]
+        )
+        for i in range(0, 11008, 128)
+    )
+    atoms = tuple(blocks[i % len(blocks)] for i in range(count))
+    layer = CircuitLayer(atoms, gate)
+    assert target.norm() > 0
+    y = torch.zeros_like(target) if zero else target
+    saved: dict[int, CircuitLayer] = {}
+    trace = LiveRoutedCircuitCompiler().compile(
+        x,
+        1,
+        dense_step=lambda i, h: (trunk(h), h),
+        fit_layer=lambda i, h: layer,
+        target_delta=lambda i, h: y,
+        save_layer=saved.__setitem__,
+    )
+    export_qwen2_moe_circuit_checkpoint(source, saved, tmp_path)
+    model = transformers.AutoModelForCausalLM.from_pretrained(
+        tmp_path, trust_remote_code=False
+    ).eval()
+    sparse = model.model.layers[0].mlp
+    assert type(sparse).__name__ == "Qwen2MoeSparseMoeBlock"
+    assert model.config.norm_topk_prob is False
+    assert model.config.num_experts == count + k
+    output = sparse(x[None])
+    actual = (output[0] if isinstance(output, tuple) else output)[0]
+    torch.testing.assert_close(actual, trace.hidden, atol=1e-6, rtol=1e-5)
+    if not zero:
+        unused = next(i for i in range(count) if not (trace.routes[0] == i).any())
+        assert torch.equal(saved[0].atoms[unused].down, atoms[unused].down)
+        error = (actual - trunk(x) - y).norm() / y.norm()
+        assert error < 0.20
+    else:
+        assert torch.equal(actual, trunk(x))
+        assert all(not atom.down.count_nonzero() for atom in saved[0].atoms)
+
+
+def test_routed_readouts_match_joint_primal_ridge() -> None:
+    rng = torch.Generator().manual_seed(13)
+    x = torch.randn(18, 3, dtype=torch.double, generator=rng)
+    target = torch.randn(x.shape, dtype=x.dtype, generator=rng)
+    atoms = tuple(
+        SwiGLU(
+            torch.randn(2, 3, dtype=x.dtype, generator=rng),
+            torch.randn(2, 3, dtype=x.dtype, generator=rng),
+            torch.randn(3, 2, dtype=x.dtype, generator=rng),
+        )
+        for _ in range(3)
+    )
+    gate = torch.randn(5, 3, dtype=x.dtype, generator=rng)
+    saved: dict[int, CircuitLayer] = {}
+    compiler = LiveRoutedCircuitCompiler(ridge=0.01)
+    trace = compiler.compile(
+        x,
+        1,
+        dense_step=lambda i, h: (torch.zeros_like(h), h),
+        fit_layer=lambda i, h: CircuitLayer(atoms, gate),
+        target_delta=lambda i, h: target,
+        save_layer=saved.__setitem__,
+    )
+    p, ids = (x @ gate.T).float().softmax(-1).topk(2)
+    weights = torch.zeros(len(x), len(gate)).scatter(1, ids, p)
+    design = torch.cat(
+        [a.features(x) * weights[:, i : i + 1] for i, a in enumerate(atoms)], dim=1
+    )
+    prior = torch.cat([a.down for a in atoms], dim=1).T
+    gram = design.T @ design
+    gram.diagonal().add_(compiler.ridge * design.square().sum() / len(x))
+    expected = prior + torch.linalg.solve(gram, design.T @ (target - design @ prior))
+    actual = torch.cat([a.down for a in saved[0].atoms], dim=1).T
+    torch.testing.assert_close(actual, expected)
+    torch.testing.assert_close(trace.hidden, design @ expected)

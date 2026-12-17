@@ -7,6 +7,7 @@ from weight_decoding.atomic_micro_expert_factorizer import (
     LayerInputs,
     SpecialistDelta,
     SwiGLU,
+    SwiGLUDelta,
 )
 
 
@@ -40,8 +41,10 @@ def test_full_width_atoms_recover_donor_responses_and_gauge() -> None:
     outputs = torch.stack([atom(x) for atom in bank.atoms])
     estimated = torch.einsum("de,ent->dnt", bank.coefficients.float(), outputs)
     for donor, approx in zip(donors, estimated, strict=True):
+        assert donor.delta is not None
         full = SwiGLU(*(a + b for a, b in zip(base, donor.delta, strict=True)))
         torch.testing.assert_close(approx, full(x) - base(x), atol=3e-5, rtol=2e-4)
+    assert donors[0].delta is not None and donors[1].delta is not None
     rotation = anchor.roll(1, 0)
     rotated = replace(
         donors[0], delta=donors[0].delta.rotate(rotation), anchor=rotation.T
@@ -72,6 +75,7 @@ def test_rejects_contamination_singular_frames_and_redundancy() -> None:
     layer = make_layer()
     first, second = layer.donors
     factor = AtomicMicroExpertFactorizer()
+    assert first.anchor is not None
     for donor in [
         replace(first, mink_clean=False),
         replace(second, cone_projected=False),
@@ -101,3 +105,73 @@ def test_large_dictionaries_without_gpu(count: int, width: int) -> None:
         atom.down.shape == (1, width) and atom.down.device.type == "cpu"
         for atom in bank.atoms
     )
+
+
+def test_padded_tail_and_mixed_functional_donors() -> None:
+    rng = torch.Generator().manual_seed(31)
+    width = 8
+    shape = (768, width)
+    base = SwiGLU(
+        torch.randn(shape, generator=rng) / 3,
+        torch.randn(shape, generator=rng) / 3,
+        torch.randn(width, 768, generator=rng) / 32,
+    )
+    x = torch.randn(40, width, generator=rng)
+    anchor = torch.randn(width, width, generator=rng)
+    # The weight edit has support only in the final 256 wires.
+    change = torch.zeros_like(base.down)
+    change[:, 512:] = torch.randn(width, 256, generator=rng) / 16
+    delta = SwiGLUDelta(torch.zeros_like(base.gate), torch.zeros_like(base.up), change)
+    residuals = torch.randn(31, len(x), width, generator=rng)
+    donors = (
+        SpecialistDelta(delta, anchor, "wild", True),
+        *(
+            SpecialistDelta(
+                source="frontier",
+                mink_clean=True,
+                cone_projected=True,
+                response_delta=y,
+            )
+            for y in residuals
+        ),
+    )
+    layer = LayerInputs(base, anchor, donors, x)
+    bank = AtomicMicroExpertFactorizer(r_atom=512, damping=1e-7).factorize(layer)
+    assert len(bank.atoms) == 64
+    starts = set()
+    for atom in bank.atoms:
+        assert atom.gate.shape == atom.up.shape == atom.down.T.shape == (512, width)
+        start = 0 if torch.equal(atom.gate[0], base.gate[0]) else 512
+        starts.add(start)
+        active = min(512, 768 - start)
+        for actual, original in [(atom.gate, base.gate), (atom.up, base.up)]:
+            assert torch.equal(actual[:active], original[start : start + active])
+            assert not actual[active:].count_nonzero()
+        assert not atom.down[:, active:].count_nonzero()
+    assert starts == {0, 512}
+    outputs = torch.stack([atom(x) for atom in bank.atoms])
+    recovered = torch.einsum("de,ent->dnt", bank.coefficients.float(), outputs)
+    targets = torch.cat(((base.features(x) @ change.T)[None], residuals))
+    torch.testing.assert_close(recovered, targets, atol=3e-5, rtol=2e-4)
+
+
+def test_functional_donor_contract() -> None:
+    layer = make_layer()
+    donor = layer.donors[1]
+    with pytest.raises(ValueError, match="exactly one"):
+        replace(donor, delta=None)
+    with pytest.raises(ValueError, match="exactly one"):
+        replace(donor, response_delta=layer.fit)
+    functional = replace(donor, delta=None, response_delta=layer.fit)
+    for bad in (
+        replace(functional, response_delta=layer.fit[:-1]),
+        replace(functional, response_delta=layer.fit * torch.nan),
+        replace(functional, cone_projected=False),
+        replace(functional, mink_clean=False),
+    ):
+        with pytest.raises(ValueError):
+            AtomicMicroExpertFactorizer().factorize(layer._replace(donors=(bad,)))
+    with pytest.raises(TypeError, match="weight"):
+        AtomicMicroExpertFactorizer(static_merged_sum=True).factorize(
+            layer._replace(donors=(functional,))
+        )
