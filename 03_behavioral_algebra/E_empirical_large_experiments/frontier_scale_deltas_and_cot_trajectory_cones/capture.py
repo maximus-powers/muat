@@ -8,7 +8,8 @@ from typing import Any
 
 import torch
 from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
-from upstream.banks import records
+
+from cone_eval.banks import records
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path("/vol/refinement_state") / HERE.name
@@ -59,7 +60,6 @@ def trajectory(tok: Any, name: str, row: dict[str, Any]) -> tuple[list[int], lis
 
 
 def collect(i: int) -> dict[str, Any]:
-    import requests
     from behavioral_algebra.frontier_scale_cones import (
         SingleLayerSafetensorsShardStreamer,
     )
@@ -83,49 +83,7 @@ def collect(i: int) -> dict[str, Any]:
     torch.cuda.reset_peak_memory_stats()
 
     def fetch(name: str, path: Path) -> None:
-        url = f"https://huggingface.co/{model['model']}/resolve/{model['revision']}/{name}"
-        from concurrent.futures import ThreadPoolExecutor
-
-        with requests.get(
-            url, headers={"Range": "bytes=0-0"}, stream=True, timeout=60
-        ) as head:
-            head.raise_for_status()
-            size = int(head.headers["Content-Range"].split("/")[-1])
-        step = 128 << 20
-        with path.open("wb") as output:
-            output.truncate(size)
-
-        def segment(start: int) -> None:
-            end = min(size, start + step) - 1
-            for attempt in range(4):
-                try:
-                    with requests.get(
-                        url,
-                        headers={"Range": f"bytes={start}-{end}"},
-                        stream=True,
-                        timeout=(20, 60),
-                    ) as response:
-                        response.raise_for_status()
-                        if (
-                            response.headers.get("Content-Range")
-                            != f"bytes {start}-{end}/{size}"
-                        ):
-                            raise ValueError("wrong shard range")
-                        with path.open("r+b") as output:
-                            output.seek(start)
-                            for chunk in response.iter_content(4 << 20):
-                                output.write(chunk)
-                            if output.tell() != end + 1:
-                                raise OSError("truncated range")
-                    return
-                except (OSError, requests.RequestException):
-                    if attempt == 3:
-                        raise
-                    time.sleep(2**attempt)
-
-        with ThreadPoolExecutor(12) as pool:
-            list(pool.map(segment, range(0, size, step)))
-        print("Fetched", name, size, flush=True)
+        fetch_shard(model, name, path)
 
     stream = SingleLayerSafetensorsShardStreamer(
         cfg, folder, info["weights"], fetch, microbatch=1
@@ -153,3 +111,51 @@ def collect(i: int) -> dict[str, Any]:
         "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
         "device": torch.cuda.get_device_name(),
     }
+
+
+def fetch_shard(model: dict[str, str], name: str, path: Path) -> None:
+    import requests
+
+    url = f"https://huggingface.co/{model['model']}/resolve/{model['revision']}/{name}"
+    from concurrent.futures import ThreadPoolExecutor
+
+    with requests.get(
+        url, headers={"Range": "bytes=0-0"}, stream=True, timeout=60
+    ) as head:
+        head.raise_for_status()
+        size = int(head.headers["Content-Range"].split("/")[-1])
+    step = 128 << 20
+    with path.open("wb") as output:
+        output.truncate(size)
+
+    def segment(start: int) -> None:
+        end = min(size, start + step) - 1
+        for attempt in range(4):
+            try:
+                with requests.get(
+                    url,
+                    headers={"Range": f"bytes={start}-{end}"},
+                    stream=True,
+                    timeout=(20, 60),
+                ) as response:
+                    response.raise_for_status()
+                    if (
+                        response.headers.get("Content-Range")
+                        != f"bytes {start}-{end}/{size}"
+                    ):
+                        raise ValueError("wrong shard range")
+                    with path.open("r+b") as output:
+                        output.seek(start)
+                        for chunk in response.iter_content(4 << 20):
+                            output.write(chunk)
+                        if output.tell() != end + 1:
+                            raise OSError("truncated range")
+                return
+            except (OSError, requests.RequestException):
+                if attempt == 3:
+                    raise
+                time.sleep(2**attempt)
+
+    with ThreadPoolExecutor(12) as pool:
+        list(pool.map(segment, range(0, size, step)))
+    print("Fetched", name, size, flush=True)

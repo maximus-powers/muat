@@ -4,13 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 HERE = Path(__file__).resolve().parent
-SHARED = (
-    HERE.parents[2]
-    / "04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b"
-)
 
 
 class Tokenizer:
@@ -34,8 +28,7 @@ class Tokenizer:
         return list(text.encode())
 
 
-def test_native_and_raw(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.syspath_prepend(str(SHARED))
+def test_native_and_raw() -> None:
     from capture import trajectory
 
     tok = Tokenizer()
@@ -63,9 +56,8 @@ def test_boundaries() -> None:
         assert len(model["revision"]) == 40 and int(model["revision"], 16)
 
 
-def test_reloaded_projection(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.syspath_prepend(str(SHARED))
-    from upstream.custody import layout, read, verify_screen
+def test_reloaded_projection() -> None:
+    from cone_eval.custody import layout, read, verify_screen
 
     verify_screen(HERE)
     records = read(HERE / "results/reload.json")["files"]

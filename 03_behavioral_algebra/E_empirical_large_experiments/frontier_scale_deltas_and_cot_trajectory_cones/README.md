@@ -14,22 +14,27 @@ Remove the rank-two scale span of the five base models from the reasoning-minus-
 
 The [screened indices](splits.json) select 16 open and 32 reserved items per task. Review raw continuation against its own unedited checkpoint. Report the instruction model separately. GSM8K-CoT uses the upstream eight examples and flexible extraction. MATH-500 uses the upstream LightEval problem prompt and pass-at-one metric. Each generation has a 1,536-token budget. A small sample can detect a broken pipeline but cannot support broad capability claims.
 
-The shared evaluation and custody code lives in the [compiler study](../../../04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream/). The previous choice experiment remains in version history. Its results do not enter this analysis.
+## Screening before reservation
 
-## Reproduction
+**Reserved evaluation is blocked.** The [dense screen](results/semantic.json) reused all six banks and checked the original prompt hashes. We mean-pooled the final hidden states of the pinned MiniLM encoder over non-padding tokens on CPU. Of the 15 bank comparisons, all 15 had at least one cosine at or above 0.50. There were 759 flagged pairs, including 45 between open and reserved items (maximum 0.6232) and 54 between open and fit items (maximum 0.6103). Similarity alone does not establish memorization. Exact, word n-gram, token 8-gram, 50-character and AST checks found no overlap.
 
-Use the three installed domain packages, Python 3.12 and an authenticated Modal client. From this directory, run the read-only checks before open measurements. Existing result records skip completed jobs.
+The [local evaluator](cone_eval/) rejects a failed screen before reservation. A development freeze preserves the observations and the failed decision. After any authorized reservation, the worker commits and reloads the volume, verifies the lock and registry, then hashes all twelve captures and every checkpoint file again before accessing the reserved indices for scoring.
 
-```sh
-python stage2_cli.py preflight
-python develop.py screen
-python develop.py capture
-python develop.py develop
-python develop.py freeze
-python -S score_frozen.py
-```
+The [Min-K% certificate](results/mink.json) records natural and renamed token log probabilities. The first open GSM8K-CoT item (378) changes Lindsay to Marissa. The first open MATH-500 item (414) changes the variable a to b. The screen uses raw question text, without answers, and subtracts the twin's mean bottom 20% token log probability from the original's. The package requires thirteen benchmark pairs. Only the two measured benchmarks determine eligibility here.
 
-A development freeze requires complete open evidence. The registry key is `frontier_scale_deltas_and_cot_trajectory_cones:upstream_v1:stage2`. Reserved evaluation requires separate human approval of the scorer binding and a fresh reservation. An interrupted reservation stays spent. For offline replay of an export, supply `--registry-commitment` with the digest independently retrieved from the registry under the same key with `:commitment` appended. Never derive the authority from the submitted file.
+| Checkpoint | GSM8K-CoT gap | MATH-500 gap |
+| --- | ---: | ---: |
+| 1.5B base | -1.8772 | -0.3234 |
+| 1.5B cone | -1.8765 | -0.3234 |
+| 1.5B Instruct | -1.5077 | -0.1993 |
+| 3B base | 0.0596 | 0.4711 |
+| 3B cone | 0.0664 | 0.4710 |
+| 3B Instruct | 0.1541 | 0.4168 |
+| 32B base | 0.1974 | 2.0198 |
+| 32B R1-Distill | -0.3048 | 0.0007 |
+
+The 32B base reference exceeded the 2.0 cutoff on MATH-500. The other 15 decisions passed. One pair per benchmark gives a limited diagnostic. Neither a pass nor a failure proves training-set membership. These measurements used CPU inference and no reserved answers.
+
 ## Open results
 
 | Qwen2.5 receiver | GSM8K-CoT | MATH-500 |
@@ -43,17 +48,18 @@ A development freeze requires complete open evidence. The registry key is `front
 
 At 1.5B the edited and stock receivers tied on both benchmarks. At 3B the edit gained one correct answer on GSM8K-CoT and lost one on MATH-500. The instruction checkpoints are separate references. Compare the edit only with its matching base model.
 
-The base and edited checkpoints received the four published Minerva examples through LightEval's sequential few-shot sampler for MATH-500. Instruction checkpoints used zero examples with their chat template. Earlier zero-shot base and edit diagnostics tied at 7/16 at 1.5B and 8/16 at 3B. The four-shot rule was introduced after the initial diagnostic runs. Those diagnostics are preserved separately and excluded from the main comparison. Changes across prompting protocols are larger than the observed GSM8K-CoT effect.
+LightEval 0.13.0 supplies the prompt, stopping behavior and answer extractor. The local task selects the pinned rows, sets the generation budget and configures the published demonstrations. The archived runs explicitly supplied an empty stop list. The local task now inherits the upstream default of no stop strings. The base and edited checkpoints received the four published Minerva examples through LightEval's sequential few-shot sampler for MATH-500. Instruction checkpoints used zero examples with their chat template. Earlier zero-shot base and edit diagnostics tied at 7/16 at 1.5B and 8/16 at 3B. The four-shot rule was introduced after the initial diagnostic runs. Those diagnostics are preserved separately and excluded from the main comparison. Changes across prompting protocols are larger than the observed GSM8K-CoT effect.
 
 All twelve captures fit the streaming budget. The peak was 1,026,983,424 active bytes for the 32B reasoning checkpoint. [Read-only verification](results/reload.json) covers the six downstream exports and the MATH-500 subset hashes. The stock check requires at least 10% on GSM8K-CoT and 1% on MATH-500. These thresholds flag collapse on a small panel. They do not represent published full-benchmark scores.
 
 ## Reproduction
 
-Use the three installed domain packages, Python 3.12 and an authenticated Modal client. From this directory, run the read-only checks before open measurements. Existing result records skip completed jobs.
+Use the installed behavioral-fingerprinting and behavioral-algebra packages, Python 3.12 and an authenticated Modal client. Run the canary script inside a CPU worker with the read-only volume at `/vol` and read access to the claim registry. Run the other commands from the study directory. Existing result records skip completed jobs.
 
 ```sh
 python stage2_cli.py preflight
 python develop.py screen
+python canary_score.py
 python develop.py capture
 python develop.py develop
 python develop.py freeze

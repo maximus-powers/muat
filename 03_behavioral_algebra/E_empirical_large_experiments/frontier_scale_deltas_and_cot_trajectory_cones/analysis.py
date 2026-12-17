@@ -12,9 +12,9 @@ from behavioral_algebra.frontier_scale_cones import (
     SuperpositionConeProjector,
 )
 from torch import Tensor
-from upstream.harness import export, load, sha, source
 
 from capture import HERE, STATE
+from cone_eval.harness import export, load, sha, source
 
 
 def projection(receiver: int) -> tuple[Tensor, Tensor]:

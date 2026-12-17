@@ -1,0 +1,116 @@
+{
+  "claims": 0,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "pairs": {
+    "covariance/calibration": {
+      "hits": 15,
+      "max_sim": 0.6848377122987227
+    },
+    "fit/calibration": {
+      "hits": 164,
+      "max_sim": 0.6753348274411386
+    },
+    "fit/covariance": {
+      "hits": 5,
+      "max_sim": 0.6105883164147226
+    },
+    "fit/selection": {
+      "hits": 128,
+      "max_sim": 0.6749889977830075
+    },
+    "open/calibration": {
+      "hits": 60,
+      "max_sim": 0.6604557234294182
+    },
+    "open/covariance": {
+      "hits": 5,
+      "max_sim": 0.5634726645590422
+    },
+    "open/fit": {
+      "hits": 54,
+      "max_sim": 0.6102873893669082
+    },
+    "open/reserved": {
+      "hits": 45,
+      "max_sim": 0.6232188508102586
+    },
+    "open/selection": {
+      "hits": 16,
+      "max_sim": 0.5865662306692336
+    },
+    "reserved/calibration": {
+      "hits": 118,
+      "max_sim": 0.6752055505765155
+    },
+    "reserved/covariance": {
+      "hits": 6,
+      "max_sim": 0.662544367666606
+    },
+    "reserved/fit": {
+      "hits": 83,
+      "max_sim": 0.6092021844877485
+    },
+    "reserved/selection": {
+      "hits": 19,
+      "max_sim": 0.6901380666464197
+    },
+    "selection/calibration": {
+      "hits": 38,
+      "max_sim": 0.6136780806681453
+    },
+    "selection/covariance": {
+      "hits": 3,
+      "max_sim": 0.6340209676594601
+    }
+  },
+  "reports": {
+    "calibration": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "max_sim": 0.6848377122987226,
+      "ngram_overlap_count": 0,
+      "tau_decontam": 0.5,
+      "verbatim50_overlap_count": 0
+    },
+    "covariance": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "max_sim": 0.6625443676666058,
+      "ngram_overlap_count": 0,
+      "tau_decontam": 0.5,
+      "verbatim50_overlap_count": 0
+    },
+    "fit": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "max_sim": 0.6102873893669087,
+      "ngram_overlap_count": 0,
+      "tau_decontam": 0.5,
+      "verbatim50_overlap_count": 0
+    },
+    "reserved": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "max_sim": 0.6232188508102584,
+      "ngram_overlap_count": 0,
+      "tau_decontam": 0.5,
+      "verbatim50_overlap_count": 0
+    },
+    "selection": {
+      "ast_overlap_count": 0,
+      "exact_overlap_count": 0,
+      "max_sim": 0.6901380666464199,
+      "ngram_overlap_count": 0,
+      "tau_decontam": 0.5,
+      "verbatim50_overlap_count": 0
+    }
+  },
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "splits_sha256": "f9400da754252f47ce2ffaec2b659c8e62d163ea13aee92f46b7adbf59167c5c",
+  "token_8gram_hits": {
+    "11": 0,
+    "2": 0,
+    "3": 0,
+    "9": 0
+  }
+}
