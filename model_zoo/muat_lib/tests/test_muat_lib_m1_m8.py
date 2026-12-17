@@ -1,4 +1,5 @@
 """Unit tests & <1s Wave-5 finite falsifiers for modular M1-M8 library & harness."""
+
 from __future__ import annotations
 
 import sys
@@ -19,6 +20,7 @@ from model_zoo.muat_lib import (
     s1r_v1_2_margin_qc,
 )
 from model_zoo.muat_lib.harness.billing_guard import (
+    APPROVED_ALLOCATION_TRANSFERS,
     BatchReservationSpec,
     BillingCapExceededError,
     ProjectBillingGuard,
@@ -67,7 +69,9 @@ def test_m2_wave5_thm61_chunk_splitting_covariance_loss() -> None:
     w = torch.randn((10, 18), dtype=torch.float64)
     for layout, c_sz in [("row", 8), ("col", 4), ("block_2d", 16), ("balanced_svd", 8)]:
         tok = m2_tokenization_gauge.tokenize_weight_matrix(
-            w, chunk_size=c_sz, layout=layout  # type: ignore[arg-type]
+            w,
+            chunk_size=c_sz,
+            layout=layout,  # type: ignore[arg-type]
         )
         assert tok.tokens.shape == tok.valid_mask.shape
         assert tok.tokens.shape[1] == c_sz
@@ -97,7 +101,9 @@ def test_m2_wave5_thm65_continuous_gauges_and_balanced_lora() -> None:
     assert torch.allclose(w2_c1, w2_c2, atol=1e-11)
 
     dw = torch.randn((10, 9), generator=gen, dtype=torch.float64)
-    b_bal, a_bal, s_r = m2_tokenization_gauge.canonical_balanced_lora_factors(dw, rank=4)
+    b_bal, a_bal, s_r = m2_tokenization_gauge.canonical_balanced_lora_factors(
+        dw, rank=4
+    )
     assert torch.allclose(b_bal.T @ b_bal, torch.diag(s_r), atol=1e-11)
     assert torch.allclose(a_bal @ a_bal.T, torch.diag(s_r), atol=1e-11)
 
@@ -225,10 +231,13 @@ def test_m8_grouped_kl_chain_rule_and_unbiased_brier() -> None:
     )
     assert abs(dec.coarse_group_tv) < 1e-15
     assert abs(dec.coarse_group_kl_nats) < 1e-15
-    assert abs(
-        dec.forward_kl_nats
-        - (dec.coarse_group_kl_nats + dec.within_group_conditional_kl_nats)
-    ) < 1e-14
+    assert (
+        abs(
+            dec.forward_kl_nats
+            - (dec.coarse_group_kl_nats + dec.within_group_conditional_kl_nats)
+        )
+        < 1e-14
+    )
 
     # Calibrated binary coin p = q = (0.5, 0.5) over symmetric R=2 outcomes -> exact 0 mean excess
     counts = torch.tensor([[2, 0], [1, 1], [1, 1], [0, 2]], dtype=torch.float64)
@@ -360,8 +369,13 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert abs(guard.compute_effective_spend(updated, study_id="S2_DEV") - 1.25) < 1e-6
 
     # Verify classifier covers generic Lean, ablation lane, and explicit external review apps
-    assert classify_project_modal_app("ap-231GNefmvoE9WyOIItBXR6", "custom") == "lean_waves"
-    assert classify_project_modal_app("ap-xyz", "muat-lean-wave-verifier") == "lean_waves"
+    assert (
+        classify_project_modal_app("ap-231GNefmvoE9WyOIItBXR6", "custom")
+        == "lean_waves"
+    )
+    assert (
+        classify_project_modal_app("ap-xyz", "muat-lean-wave-verifier") == "lean_waves"
+    )
     assert classify_project_modal_app("ap-xyz", "muat-ablation-lane") == "ablation_lane"
     assert classify_project_modal_app("ap-tnvX23nyozFcSBEZ0EgjXB", "review") == "s1r"
     assert classify_project_modal_app("ap-mSA5ZM8syAaRcclNhNJ1rm", "review") == "s1r"
@@ -375,16 +389,20 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert classify_project_modal_app("ap-o2y73vdqIJ12WMuQpnimIu", "review") == "s1r"
     assert classify_project_modal_app("ap-6bcgdGyO5wHWficO9cpKgh", "review") == "s1r"
     assert (
-        classify_project_modal_app("ap-OSEvZTVznqmXxlOF4DSjOE", "review") == "lean_waves"
+        classify_project_modal_app("ap-OSEvZTVznqmXxlOF4DSjOE", "review")
+        == "lean_waves"
     )
     assert (
-        classify_project_modal_app("ap-ITe4TfScU43sfXaR1FeM0k", "review") == "lean_waves"
+        classify_project_modal_app("ap-ITe4TfScU43sfXaR1FeM0k", "review")
+        == "lean_waves"
     )
     assert (
-        classify_project_modal_app("ap-d1WjwgPhgIlV1uL4RCkUcc", "review") == "lean_waves"
+        classify_project_modal_app("ap-d1WjwgPhgIlV1uL4RCkUcc", "review")
+        == "lean_waves"
     )
     assert (
-        classify_project_modal_app("ap-1GwKCk0nRwpjUvQqkcANih", "review") == "lean_waves"
+        classify_project_modal_app("ap-1GwKCk0nRwpjUvQqkcANih", "review")
+        == "lean_waves"
     )
     assert (
         classify_project_modal_app("ap-vrZBfgnBuuKu0ev1ztANnA", "review")
@@ -407,7 +425,8 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
         == "real_zoo_census"
     )
     assert (
-        classify_project_modal_app("ap-1M9m60A2pVHjo1KT1rmRki", "custom") == "docs_infra"
+        classify_project_modal_app("ap-1M9m60A2pVHjo1KT1rmRki", "custom")
+        == "docs_infra"
     )
     assert (
         classify_project_modal_app("ap-new", "muat-related-works-library-builder")
@@ -431,9 +450,12 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert d2["study_subcaps_usd"]["s1r"] == 4.75
     assert d2["study_subcaps_usd"]["ablation_lane"] == 3.75
     assert d2["study_subcaps_usd"]["real_hf_pilot"] == 5.55
-    assert len(d2["allocation_transfers"]) == 3
+    assert d1["allocation_transfers"] == APPROVED_ALLOCATION_TRANSFERS
+    assert d2["allocation_transfers"] == d1["allocation_transfers"]
     env_reg = tmp_path / "env_shared_reg.json"
-    monkey_env_prev = sys.modules["os"].environ.get("MUAT_AUTHORITATIVE_BILLING_REGISTRY")
+    monkey_env_prev = sys.modules["os"].environ.get(
+        "MUAT_AUTHORITATIVE_BILLING_REGISTRY"
+    )
     try:
         sys.modules["os"].environ["MUAT_AUTHORITATIVE_BILLING_REGISTRY"] = str(env_reg)
         assert resolve_shared_billing_registry_path(fake_repo) == env_reg.resolve()
@@ -548,4 +570,3 @@ def test_s1r_v1_2_transport_shim_mini_fixture_end_to_end(tmp_path: Path) -> None
     ]
     assert set(decomp.keys()) == {"s1_gru_35k", "s1_tf_34k", "pooled_all_episodes"}
     assert len(addon["granular_per_block_scaling_contract_rows"]) > 20
-
