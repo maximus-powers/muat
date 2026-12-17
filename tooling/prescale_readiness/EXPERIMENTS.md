@@ -30,8 +30,8 @@ outside the 42 required studies.
 The reference environment uses CPython 3.12.16, NumPy 2.4.6, SciPy 1.18.1
 and PyTorch 2.16.0+cpu. The [historical package reconstruction](releases.py)
 restores earlier sources in a temporary directory. The [portable scorers](exports.py)
-use separate copies of the current workspace. They must verify a held-out
-export. A development freeze alone fails this check.
+use authenticated copies of behavioral-algebra 0.7.1 and weight-decoding
+1.0.0rc3. They must verify a held-out export. A development freeze alone fails this check.
 
 The [inventory reader](comparisons.py) authenticates sources before execution.
 Studies 20, 24, 25 and 28 receive the pinned receipt digest as

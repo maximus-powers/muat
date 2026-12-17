@@ -6,7 +6,6 @@ import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from ._export_pins import (
     BLUEPRINT,
@@ -24,7 +23,7 @@ from ._export_pins import (
     WILD_ATLAS,
 )
 from .comparisons import ATLAS, authenticate, verify_vocabulary_recovery
-from .releases import RELEASES
+from .releases import FINGERPRINT, previous_release_tree
 from .replay import TOOL, Record, check, digest, read
 
 # Study 42 bound these helpers before the atlas transport changed.
@@ -37,14 +36,12 @@ ATLAS_HELPERS = {
 
 @contextmanager
 def export_tree(root: Path, *, tikhonov: bool = False) -> Iterator[Path]:
-    """Keep current packages and sibling dependencies separate from legacy releases."""
+    """Recreate the package inventory bound by the upstream scorers."""
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info", ".*")
-    with TemporaryDirectory() as tmp:
-        repo = Path(tmp)
-        for package in RELEASES:
-            for name in ("src", "configs", "tests"):
-                source = package / name
-                shutil.copytree(root / source, repo / source, ignore=ignore)
+    with previous_release_tree(root) as repo:
+        for name in ("src", "configs", "tests"):
+            source = FINGERPRINT / name
+            shutil.copytree(root / source, repo / source, ignore=ignore)
         # The blueprint imports the frozen vocabulary study's pilot package.
         # The current atlas also hashes the shrinkage study's compare.py.
         studies = (ATLAS, HUB, WILD_ATLAS, TIKHONOV) if tikhonov else (ATLAS, *EXPORTS)

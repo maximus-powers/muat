@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- Compare dense receivers on calibration-only nullity, spectral load and veto-clean residual gain per billion parameters with [base family headroom](src/behavioral_algebra/base_family_headroom.py).
+
 ## 0.7.1
 
 - Measure four-token repetition through the first EOS. Require paired natural-stop panels to meet perplexity, repetition and completion limits on both splits.

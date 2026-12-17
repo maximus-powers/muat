@@ -11,7 +11,7 @@ from .behavioral_probes import (
     extract_matched_passive_features,
 )
 
-__version__ = "1.0.0rc3"
+__version__ = "1.0.0rc4"
 __all__ = [
     "MODES",
     "NEUTRAL",
