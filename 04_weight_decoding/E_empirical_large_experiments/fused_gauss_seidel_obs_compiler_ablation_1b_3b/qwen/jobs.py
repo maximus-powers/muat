@@ -44,9 +44,14 @@ VOLUME = "muat-refinement-vol"
 REGISTRY = "muat-refinement-unseal-claims"
 
 
+def arm_root(study: Path, label: str) -> Path:
+    root = state(study) / "qwen"
+    return root / "merges" if label.split("/")[1] in COMPILER_MERGES else root
+
+
 def verify_checkpoints(study: Path, m: Row) -> None:
     for label in layout(study):
-        path = state(study) / "qwen" / "exports" / label
+        path = arm_root(study, label) / "exports" / label
         require(inventory(path) == m["files"][label], "Changed checkpoint " + label)
 
 
@@ -75,7 +80,11 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     for label, chat in layout(study).items():
         results[label] = {
             task: evaluate(
-                root / "qwen" / "exports" / label, task, indices, chat, out / label
+                arm_root(study, label) / "exports" / label,
+                task,
+                indices,
+                chat,
+                out / label,
             )
             for task in indices
         }
@@ -124,7 +133,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
             )
     started = datetime.now(UTC).isoformat()
     index, arm = label.split("/")
-    root = state(study) / "qwen"
+    root = arm_root(study, label)
     folder = root / "exports" / index
     path = folder / arm
     previous = root / "open" / label / "export.json"
@@ -335,8 +344,9 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
         and study == HERE
         and value.split("/")[-1] in COMPILER_MERGES
     ):
-        image = image.pip_install(
-            "mergekit==0.1.4", "transformers==4.57.3", "peft==0.17.1"
+        # Preserve the harness version of Pydantic and Accelerate.
+        image = image.run_commands(
+            "python -m venv --system-site-packages /opt/merge && /opt/merge/bin/pip install mergekit==0.1.4 transformers==4.57.3 peft==0.17.1 && python -m pip install --no-deps mergekit==0.1.4 && ln -sf /opt/merge/bin/mergekit-yaml /usr/local/bin/mergekit-yaml && mergekit-yaml --help >/dev/null"
         )
     for directory in sorted(set(paths)):
         image = image.add_local_dir(

@@ -75,10 +75,14 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
     if arm not in ARMS or index not in (1, 2):
         raise ValueError("Unknown receiver or arm")
     if arm in MERGES:
+        from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+
+        root.mkdir(parents=True, exist_ok=True)
+        inputs = root.parents[2] / "exports" / str(index)
         job = mergekit_yaml(
             arm,
-            [root / "single", root / "fused"],
-            base_model=root / "expanded",
+            [inputs / "single", inputs / "fused"],
+            base_model=inputs / "expanded",
             config=root / (arm + ".yaml"),
             output=root / (arm + "-merge"),
         )
@@ -88,8 +92,24 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
         if receipt.upstream_version != "0.1.4":
             raise RuntimeError("Unexpected mergekit version")
         (root / (arm + ".receipt.json")).write_bytes(encode(asdict(receipt)))
-        model, tok = load(root / (arm + "-merge"))
-        return export(model, tok, root / arm)
+        model = AutoModelForCausalLM.from_pretrained(
+            root / (arm + "-merge"), dtype=torch.bfloat16, local_files_only=True
+        )
+        stock = inputs / "base"
+        tok = AutoTokenizer.from_pretrained(stock, local_files_only=True)
+        model.generation_config = GenerationConfig.from_pretrained(
+            stock, local_files_only=True
+        )
+        if (
+            not tok.chat_template
+            or model.config.vocab_size != model.get_input_embeddings().weight.size(0)
+        ):
+            raise ValueError("Missing template or inconsistent vocabulary")
+        files = export(model, tok, root / arm)
+        for name in ("tokenizer.json", "chat_template.jinja", "generation_config.json"):
+            if (stock / name).read_bytes() != (root / arm / name).read_bytes():
+                raise ValueError("Changed receiver metadata " + name)
+        return files
     if arm == "base":
         return export(*load(source(MODELS[index])), root / arm)
     if arm == "expanded":
