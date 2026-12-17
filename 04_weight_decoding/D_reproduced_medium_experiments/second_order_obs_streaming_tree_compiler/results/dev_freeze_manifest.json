@@ -1,4 +1,5 @@
 {
+  "arc_floor": 0.2020853811065859,
   "checkpoints": {
     "stock/chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
     "stock/config.json": "b775f34f5fe2a9733f52111d21af4e21216f946c5d52d3ae846784d1f0193e66",
@@ -20,21 +21,31 @@
     "stream/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
   },
   "files": {
-    "README.md": "b971f38c3c07aabe4042a156bb3c6d1f851222ab63772e01f50a954c04d2e8d7",
+    "README.md": "fc371278370f5b9503528f27fb9fa5fe3c41b6fbf0d1b0579ae3f855fb538734",
     "common.py": "86a2caeeb2a13d60bd3b00636d3acf5fea56d9909c8c3ced3ef68ccffb36cdfd",
+    "conftest.py": "b1150734a9726bfb6dd4180bb896df24fef42cf05c5b19ba54526df6e5698ace",
     "export_model.py": "78214c1138b5b56ab3f424da7dfddb01c6e93120d3779db65d3b536826abbd74",
+    "freeze_study.py": "2ed1146b666e611549490f266d5309399c1b6d2f1032d2e5599b9a1e783c056b",
     "inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "open_panel.py": "443fa3d171f006d3cdfdc5fbb2db823e1a7750b69996c8a509833fe4f4dbaa59",
+    "other_panel_ids.json": "108c382819258b9cdb39bfe4e87db8971dac1eae260dfb0de2a331afa5275bc0",
+    "panels.py": "a446ba289424e2242dfcd5b39295c5c76b86a343e5bb81b080522e23ae7a4794",
+    "protocol.md": "bced4ceb30c07c5904305404d9bb83e64d284ef4d34242bd0aaba43d4beceaad",
     "receiver.py": "ecc1f626e58ccf79cac2ed2a15fbebf391869da0291348ea36063e58946a0f30",
-    "results/compute.json": "57919af24da7192da7d2d475e31fa453e0aa0d932632ce3303dbae468a8607c3",
-    "results/development.json": "68071108cdcb0e584a3ed25590aae91dacd3cbafbac2ebac19ecc23fb9ae0483",
-    "results/transfer.json": "2d3bc90a760bd55bdeea8c02e65376f214d96e9cf0846ffac9e92e29585751c5",
-    "score_frozen.py": "780ed7bfd7d2540f62b6265bfa2a26511684bb9ca50f5d4c9b74691217a9edd8",
-    "splits.json": "0fb078fbf9bf28718f0364118f6c72aac9258282bb6010d31ffccf02427c048e",
-    "stage1.py": "95bf612ba5328c391e55ae68dfc4df1ffa908de7efcd489caf6fbc3e94ed3cc6",
-    "stage2_cli.py": "116fd58db82576aa08a50d79e1fb56c94bb8fc3f499a71e43084df6750b4a65a",
-    "test_freeze.py": "cae669474a519244b6cc0e45cfc67718bf48f67ba1e2098208219e3d76c593e5"
+    "results/compute.json": "d3fca86e21cae557df82348fecc53426f672ab8982ce3c8ffbbefb3810e04399",
+    "results/development.json": "4dd6c742bef44a06893d4da62071c30c993f1983b01fb395d0dc2fd149e90ab8",
+    "results/transfer.json": "e28069175a05bad257fe7294a527e131cec5d801643d9d18cccf705fc83b0ab2",
+    "runtime.py": "c7aac08a4cabb465e11554b00cae796325a14f49438821f28cb6a154aa1cfcaf",
+    "score_frozen.py": "c0ce233c3f5952d663e556a0d2c882afa5a33ed789c74b4406bff259eafede35",
+    "source.json": "61a2a125fa29887db319ad6dd24a6cc50fb3f20fc5eb6c6c4eee05048df65f8a",
+    "splits.json": "d9910442b84fffbe3a49fce99bc667dd483b24fdfcd72722c57425c76afceacd",
+    "splits_v1.json": "0fb078fbf9bf28718f0364118f6c72aac9258282bb6010d31ffccf02427c048e",
+    "stage1.py": "7eef4292a78da5ba8fc7b77bf9fddc2efe4695e27002b5654a44c69067d73409",
+    "stage2_cli.py": "ff5eaafbcce2b76795a8b2a4f2ebee320f552ed29cac16d260ab07e75d89389c",
+    "test_custody.py": "6a2d2e577e96cf9676cd788622ad246977114cab9e82e688a598337ea034a755",
+    "test_freeze.py": "914d53f6aa3afed6d1b58c4292a99868bd66567a5e718ec47840631d02d3959a"
   },
-  "key": "second_order_obs_streaming_tree_compiler:upstream_v1:stage2",
+  "key": "second_order_obs_streaming_tree_compiler:upstream_v2:stage2",
   "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
   "model_call": "fc-01MA190XKY2DD4T8G34K2QS8RC",
   "preflight": {
@@ -147,7 +158,7 @@
   "screen": {
     "ast_overlap_count": 0,
     "exact_overlap_count": 0,
-    "max_sim": 0.49940081564220884,
+    "max_sim": 0.49989409093670695,
     "ngram_overlap_count": 0,
     "tau_decontam": 0.5,
     "verbatim50_overlap_count": 0

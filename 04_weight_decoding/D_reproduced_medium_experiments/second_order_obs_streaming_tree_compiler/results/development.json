@@ -1,1 +1,240 @@
-{"checkpoints": {"stock/chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788", "stock/config.json": "b775f34f5fe2a9733f52111d21af4e21216f946c5d52d3ae846784d1f0193e66", "stock/generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954", "stock/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510", "stock/model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c", "stock/special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52", "stock/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7", "stock/tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5", "stock/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79", "stream/chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788", "stream/config.json": "b775f34f5fe2a9733f52111d21af4e21216f946c5d52d3ae846784d1f0193e66", "stream/generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954", "stream/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510", "stream/model.safetensors": "ea8985bcd6b59d4281c7d340ea5d530fd0d94f36ade5e20c5a4b641d4118c1ae", "stream/special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52", "stream/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7", "stream/tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5", "stream/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"}, "export": {"trajectories": 256, "response_tokens": [56211, 56211]}, "arms": {"stock": {"scores": {"arc_challenge": 0.3680555555555556, "arc_easy": 0.4583333333333333}, "receipts": {"arc_challenge": {"process": {"upstream_package": "lm_eval", "upstream_version": "0.4.13", "cli_argv": ["lm_eval", "run", "--model", "hf", "--model_args", "pretrained=/tmp/exports/stock", "--tasks", "arc_challenge", "--num_fewshot", "0", "--gen_kwargs", "max_gen_toks=1536", "until=[]", "--apply_chat_template", "--batch_size", "32", "--samples", "{\"arc_challenge\": [16, 17, 19, 26, 34, 53, 59, 70, 85, 90, 94, 98, 99, 121, 130, 140, 150, 151, 153, 156, 163, 183, 191, 193, 194, 198, 208, 210, 214, 218, 220, 227, 246, 247, 258, 262, 268, 275, 294, 297, 315, 327, 333, 339, 345, 350, 360, 363, 385, 393, 400, 411, 415, 421, 422, 423, 427, 432, 446, 457, 458, 471, 472, 506, 508, 522, 534, 542, 549, 556, 557, 561, 569, 573, 586, 594, 622, 626, 638, 640, 642, 648, 661, 667, 669, 683, 694, 697, 722, 727, 734, 745, 749, 756, 766, 777, 782, 810, 823, 824, 839, 853, 858, 866, 867, 877, 884, 892, 894, 899, 914, 929, 930, 934, 938, 939, 943, 945, 952, 953, 955, 957, 976, 980, 988, 992, 998, 1001, 1003, 1028, 1052, 1059, 1061, 1066, 1074, 1092, 1099, 1113, 1114, 1116, 1119, 1123, 1149, 1170]}", "--log_samples", "--output_path", "/vol/refinement_state/second_order_obs_streaming_tree_compiler/upstream_v1/development/fc-01MA190XKY2DD4T8G34K2QS8RC/logs/stock/arc_challenge/raw"], "raw_output_sha256": "afdbfe9aee7204334e691b13a867d92e6b5c250d847b332ae20ed1af10621887", "yaml_sha256": null}, "raw": {"__tmp__exports__stock/results_2026-12-17T05-58-33.501805.json": "6b9894e4415f72f9ae6c26cb7e7329969cac0b973430ca760c7d484be39b2b95", "__tmp__exports__stock/samples_arc_challenge_2026-12-17T05-58-33.501805.jsonl": "661fd3d1b45ddc19b7b1db70bf20d511c8f6b2850bd6d230d8a25a40c24e7074"}}, "arc_easy": {"process": {"upstream_package": "lm_eval", "upstream_version": "0.4.13", "cli_argv": ["lm_eval", "run", "--model", "hf", "--model_args", "pretrained=/tmp/exports/stock", "--tasks", "arc_easy", "--num_fewshot", "0", "--gen_kwargs", "max_gen_toks=1536", "until=[]", "--apply_chat_template", "--batch_size", "32", "--samples", "{\"arc_easy\": [5, 16, 26, 30, 32, 34, 75, 96, 109, 121, 157, 160, 168, 174, 193, 214, 216, 224, 247, 260, 264, 273, 274, 291, 293, 303, 307, 310, 317, 333, 343, 360, 377, 381, 389, 406, 409, 415, 436, 448, 454, 455, 475, 478, 481, 486, 487, 521, 529, 539, 558, 572, 594, 595, 619, 621, 629, 653, 658, 659, 661, 665, 672, 676, 677, 682, 688, 713, 731, 733, 735, 742, 743, 746, 749, 754, 755, 759, 773, 805, 821, 837, 851, 862, 866, 870, 887, 892, 898, 906, 907, 909, 915, 922, 929, 930, 935, 936, 948, 965, 966, 967, 977, 984, 988, 993, 1000, 1009, 1015, 1030, 1041, 1045, 1068, 1078, 1087, 1099, 1103, 1104, 1111, 1116, 1140, 1148, 1161, 1170, 1173, 1178, 1180, 1190, 1194, 1196, 1198, 1209, 1214, 1219, 1220, 1227, 1234, 1236, 1241, 1244, 1256, 1266, 1283, 1286, 1299, 1305, 1311, 1315, 1320, 1324, 1327, 1336, 1349, 1358, 1369, 1379, 1390, 1400, 1405, 1406, 1407, 1412, 1424, 1429, 1435, 1436, 1437, 1444, 1451, 1470, 1476, 1482, 1488, 1495, 1498, 1512, 1517, 1522, 1526, 1533, 1557, 1559, 1567, 1571, 1572, 1579, 1597, 1605, 1607, 1620, 1626, 1628, 1636, 1643, 1650, 1655, 1675, 1686, 1690, 1691, 1694, 1697, 1702, 1719, 1727, 1744, 1749, 1759, 1763, 1764, 1767, 1768, 1803, 1836, 1837, 1839, 1842, 1851, 1852, 1856, 1859, 1860, 1861, 1865, 1866, 1882, 1895, 1898, 1902, 1917, 1919, 1933, 1941, 1949, 1954, 1958, 1979, 1984, 1997, 2003, 2004, 2006, 2020, 2024, 2026, 2030, 2063, 2064, 2072, 2074, 2080, 2084, 2087, 2088, 2095, 2121, 2123, 2125, 2126, 2149, 2151, 2152, 2159, 2171, 2191, 2193, 2194, 2195, 2203, 2204, 2230, 2232, 2250, 2271, 2280, 2283, 2284, 2287, 2300, 2314, 2319, 2345, 2346, 2349, 2354, 2363, 2368, 2374]}", "--log_samples", "--output_path", "/vol/refinement_state/second_order_obs_streaming_tree_compiler/upstream_v1/development/fc-01MA190XKY2DD4T8G34K2QS8RC/logs/stock/arc_easy/raw"], "raw_output_sha256": "8eb1c0e24f5ae76f19b6a04e96c8f7e8fde7071091344e92d34b2c983f991a98", "yaml_sha256": null}, "raw": {"__tmp__exports__stock/results_2026-12-17T05-59-12.803319.json": "f4b003b1a2583d7f3339caf05c8f20738030f09583162a8dd188eda0d40a04d0", "__tmp__exports__stock/samples_arc_easy_2026-12-17T05-59-12.803319.jsonl": "b9c279cdf96a6b760ad9e28322e2c441cf2a1d87fd656589d16c1bce93b5fed4"}}}, "cal": {"ppl": 3.1925238698744467, "metrics": {"count": 64, "eos_rate": 0.859375, "repetition_rate": 0.21466592744623947, "forced_post_eos_repetition": null}, "tokens_sha256": "7c90725ad837f16db0bde81377bee39e3494e5f6a3ccabaedf3f59e8174393f6"}, "panel": {"ppl": 2.9196514488999723, "metrics": {"count": 64, "eos_rate": 0.875, "repetition_rate": 0.20302857185255174, "forced_post_eos_repetition": null}, "tokens_sha256": "47cc4863e7ac94d542f0ed6fb69549d23ec60e070264d9d2f5ed0f92e94a3ca8"}}, "stream": {"scores": {"arc_challenge": 0.375, "arc_easy": 0.4652777777777778}, "receipts": {"arc_challenge": {"process": {"upstream_package": "lm_eval", "upstream_version": "0.4.13", "cli_argv": ["lm_eval", "run", "--model", "hf", "--model_args", "pretrained=/tmp/exports/stream", "--tasks", "arc_challenge", "--num_fewshot", "0", "--gen_kwargs", "max_gen_toks=1536", "until=[]", "--apply_chat_template", "--batch_size", "32", "--samples", "{\"arc_challenge\": [16, 17, 19, 26, 34, 53, 59, 70, 85, 90, 94, 98, 99, 121, 130, 140, 150, 151, 153, 156, 163, 183, 191, 193, 194, 198, 208, 210, 214, 218, 220, 227, 246, 247, 258, 262, 268, 275, 294, 297, 315, 327, 333, 339, 345, 350, 360, 363, 385, 393, 400, 411, 415, 421, 422, 423, 427, 432, 446, 457, 458, 471, 472, 506, 508, 522, 534, 542, 549, 556, 557, 561, 569, 573, 586, 594, 622, 626, 638, 640, 642, 648, 661, 667, 669, 683, 694, 697, 722, 727, 734, 745, 749, 756, 766, 777, 782, 810, 823, 824, 839, 853, 858, 866, 867, 877, 884, 892, 894, 899, 914, 929, 930, 934, 938, 939, 943, 945, 952, 953, 955, 957, 976, 980, 988, 992, 998, 1001, 1003, 1028, 1052, 1059, 1061, 1066, 1074, 1092, 1099, 1113, 1114, 1116, 1119, 1123, 1149, 1170]}", "--log_samples", "--output_path", "/vol/refinement_state/second_order_obs_streaming_tree_compiler/upstream_v1/development/fc-01MA190XKY2DD4T8G34K2QS8RC/logs/stream/arc_challenge/raw"], "raw_output_sha256": "0ddf011727629a1131fdc29411bc5be2069dfbc43d326fcb5b0f76ca3754dabb", "yaml_sha256": null}, "raw": {"__tmp__exports__stream/results_2026-12-17T06-01-17.516771.json": "288b5c548faf4c40b579620d9898e13dbbf470fe3081f9798d2df139a97cb027", "__tmp__exports__stream/samples_arc_challenge_2026-12-17T06-01-17.516771.jsonl": "29beacd38e4a68f50e8e6c9feaf799cbeb1a690f6525bb0086c27d1b200b4dc8"}}, "arc_easy": {"process": {"upstream_package": "lm_eval", "upstream_version": "0.4.13", "cli_argv": ["lm_eval", "run", "--model", "hf", "--model_args", "pretrained=/tmp/exports/stream", "--tasks", "arc_easy", "--num_fewshot", "0", "--gen_kwargs", "max_gen_toks=1536", "until=[]", "--apply_chat_template", "--batch_size", "32", "--samples", "{\"arc_easy\": [5, 16, 26, 30, 32, 34, 75, 96, 109, 121, 157, 160, 168, 174, 193, 214, 216, 224, 247, 260, 264, 273, 274, 291, 293, 303, 307, 310, 317, 333, 343, 360, 377, 381, 389, 406, 409, 415, 436, 448, 454, 455, 475, 478, 481, 486, 487, 521, 529, 539, 558, 572, 594, 595, 619, 621, 629, 653, 658, 659, 661, 665, 672, 676, 677, 682, 688, 713, 731, 733, 735, 742, 743, 746, 749, 754, 755, 759, 773, 805, 821, 837, 851, 862, 866, 870, 887, 892, 898, 906, 907, 909, 915, 922, 929, 930, 935, 936, 948, 965, 966, 967, 977, 984, 988, 993, 1000, 1009, 1015, 1030, 1041, 1045, 1068, 1078, 1087, 1099, 1103, 1104, 1111, 1116, 1140, 1148, 1161, 1170, 1173, 1178, 1180, 1190, 1194, 1196, 1198, 1209, 1214, 1219, 1220, 1227, 1234, 1236, 1241, 1244, 1256, 1266, 1283, 1286, 1299, 1305, 1311, 1315, 1320, 1324, 1327, 1336, 1349, 1358, 1369, 1379, 1390, 1400, 1405, 1406, 1407, 1412, 1424, 1429, 1435, 1436, 1437, 1444, 1451, 1470, 1476, 1482, 1488, 1495, 1498, 1512, 1517, 1522, 1526, 1533, 1557, 1559, 1567, 1571, 1572, 1579, 1597, 1605, 1607, 1620, 1626, 1628, 1636, 1643, 1650, 1655, 1675, 1686, 1690, 1691, 1694, 1697, 1702, 1719, 1727, 1744, 1749, 1759, 1763, 1764, 1767, 1768, 1803, 1836, 1837, 1839, 1842, 1851, 1852, 1856, 1859, 1860, 1861, 1865, 1866, 1882, 1895, 1898, 1902, 1917, 1919, 1933, 1941, 1949, 1954, 1958, 1979, 1984, 1997, 2003, 2004, 2006, 2020, 2024, 2026, 2030, 2063, 2064, 2072, 2074, 2080, 2084, 2087, 2088, 2095, 2121, 2123, 2125, 2126, 2149, 2151, 2152, 2159, 2171, 2191, 2193, 2194, 2195, 2203, 2204, 2230, 2232, 2250, 2271, 2280, 2283, 2284, 2287, 2300, 2314, 2319, 2345, 2346, 2349, 2354, 2363, 2368, 2374]}", "--log_samples", "--output_path", "/vol/refinement_state/second_order_obs_streaming_tree_compiler/upstream_v1/development/fc-01MA190XKY2DD4T8G34K2QS8RC/logs/stream/arc_easy/raw"], "raw_output_sha256": "79701bb743a961d48a62344ac3c5b5d4b2dc91d842a926f0b3f72b7f21086a53", "yaml_sha256": null}, "raw": {"__tmp__exports__stream/results_2026-12-17T06-01-50.657334.json": "d61684426a95cd955b39ed0bb966386cc9cfdbcd03688567917d198a0a2a45b7", "__tmp__exports__stream/samples_arc_easy_2026-12-17T06-01-50.657334.jsonl": "556c0b484b3229379f0dd1572529f6ebe18b409b96ab274563d4e84d84237a39"}}}, "cal": {"ppl": 3.1926480543458613, "metrics": {"count": 64, "eos_rate": 0.875, "repetition_rate": 0.20501218632780074, "forced_post_eos_repetition": null}, "tokens_sha256": "8e44f179efca11623376892d22344ab91336ae100b074cb836ee132c2dae9480"}, "panel": {"ppl": 2.9202421616179994, "metrics": {"count": 64, "eos_rate": 0.859375, "repetition_rate": 0.21172782606866322, "forced_post_eos_repetition": null}, "tokens_sha256": "ac2370d5717a7d3534e87cb0ff9fe4d898a53544ce5c479eeb2a265caa7744e5"}, "veto": true}}, "seconds": 379.478933094, "fc_id": "fc-01MA190XKY2DD4T8G34K2QS8RC", "study": "second_order_obs_streaming_tree_compiler"}
+{
+  "arms": {
+    "stock": {
+      "cal": {
+        "metrics": {
+          "count": 64,
+          "eos_rate": 0.828125,
+          "forced_post_eos_repetition": null,
+          "repetition_rate": 0.23955315674673375
+        },
+        "ppl": 3.1925238698744467,
+        "tokens_sha256": "c385ddc33f3e711d7e7f3e5d36ee4ae416421784dfc52b8d6e89c5fd2abdf0cd"
+      },
+      "panel": {
+        "metrics": {
+          "count": 64,
+          "eos_rate": 0.828125,
+          "forced_post_eos_repetition": null,
+          "repetition_rate": 0.28623922852192285
+        },
+        "ppl": 2.365704161874121,
+        "tokens_sha256": "5e891db264c1d2530f8389cba6a612b6192f435f72153649fae8d32ee1b0f658"
+      },
+      "receipts": {
+        "arc_challenge": {
+          "process": {
+            "artifact_path": null,
+            "artifact_sha256": null,
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "hf",
+              "--model_args",
+              "pretrained=/tmp/exports/stock,trust_remote_code=False",
+              "--tasks",
+              "arc_challenge",
+              "--num_fewshot",
+              "0",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "until=[]",
+              "--apply_chat_template",
+              "--batch_size",
+              "32",
+              "--samples",
+              "{\"arc_challenge\": [29, 42, 50, 51, 71, 77, 89, 101, 106, 126, 147, 154, 164, 177, 179, 187, 189, 190, 207, 216, 229, 237, 242, 253, 260, 266, 277, 285, 287, 299, 301, 304, 307, 321, 326, 329, 330, 340, 344, 351, 352, 355, 361, 372, 382, 391, 401, 407, 424, 425, 431, 439, 444, 450, 459, 462, 477, 483, 500, 507, 512, 514, 523, 526, 533, 538, 547, 548, 555, 562, 564, 577, 587, 600, 602, 627, 631, 634, 636, 637, 647, 655, 657, 671, 674, 680, 699, 754, 770, 774, 776, 795, 806, 813, 816, 817, 821, 822, 833, 835, 837, 841, 860, 864, 873, 875, 887, 893, 897, 901, 903, 909, 917, 920, 922, 925, 926, 946, 959, 964, 973, 975, 979, 982, 989, 1008, 1025, 1039, 1041, 1042, 1046, 1055, 1068, 1071, 1078, 1080, 1107, 1110, 1120, 1122, 1125, 1127, 1135, 1138]}",
+              "--log_samples",
+              "--output_path",
+              "/tmp/open/stock/arc_challenge/raw"
+            ],
+            "raw_output_sha256": "7db1f78b1bbf47cd74f3055cb338de96e7c94823f683446463a70c0d098a6be2",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__stock/results_2026-12-17T08-41-27.863675.json": "e731bc93d81f9ebfc232fa4db3769be8de5b08657738a65a1e0c7b04890d2d73",
+            "__tmp__exports__stock/samples_arc_challenge_2026-12-17T08-41-27.863675.jsonl": "fd8d727955c0f94809bec704c71b879d1aa8c62b8521e90511ee85f3c8f281ee"
+          }
+        },
+        "arc_easy": {
+          "process": {
+            "artifact_path": null,
+            "artifact_sha256": null,
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "hf",
+              "--model_args",
+              "pretrained=/tmp/exports/stock,trust_remote_code=False",
+              "--tasks",
+              "arc_easy",
+              "--num_fewshot",
+              "0",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "until=[]",
+              "--apply_chat_template",
+              "--batch_size",
+              "32",
+              "--samples",
+              "{\"arc_easy\": [24, 37, 39, 64, 70, 71, 74, 77, 84, 92, 94, 107, 110, 117, 124, 136, 142, 151, 176, 184, 185, 187, 196, 209, 211, 225, 228, 249, 282, 316, 332, 344, 355, 356, 357, 358, 359, 376, 378, 379, 382, 388, 401, 402, 407, 412, 418, 423, 432, 442, 449, 462, 469, 492, 496, 498, 503, 505, 506, 517, 531, 537, 541, 544, 551, 570, 571, 573, 586, 590, 608, 610, 612, 626, 628, 630, 632, 635, 639, 644, 656, 662, 670, 693, 694, 698, 699, 711, 712, 715, 719, 737, 748, 758, 762, 765, 767, 778, 794, 806, 819, 831, 835, 838, 845, 847, 848, 849, 858, 891, 904, 926, 939, 949, 951, 973, 975, 978, 987, 989, 992, 1013, 1020, 1039, 1044, 1048, 1053, 1058, 1069, 1073, 1108, 1109, 1112, 1126, 1127, 1129, 1130, 1133, 1139, 1164, 1167, 1175, 1177, 1191, 1200, 1204, 1207, 1217, 1223, 1229, 1231, 1232, 1251, 1254, 1259, 1262, 1263, 1277, 1282, 1304, 1325, 1334, 1335, 1339, 1343, 1344, 1345, 1355, 1365, 1371, 1383, 1384, 1385, 1415, 1418, 1428, 1439, 1446, 1448, 1456, 1457, 1464, 1466, 1490, 1505, 1506, 1507, 1509, 1519, 1530, 1534, 1538, 1540, 1542, 1546, 1552, 1556, 1565, 1574, 1578, 1582, 1617, 1644, 1648, 1651, 1676, 1695, 1699, 1707, 1710, 1715, 1722, 1726, 1747, 1758, 1762, 1770, 1772, 1796, 1799, 1802, 1815, 1834, 1835, 1838, 1840, 1862, 1887, 1891, 1897, 1906, 1915, 1922, 1926, 1935, 1940, 1962, 1966, 1973, 1974, 1983, 1988, 1992, 2022, 2023, 2065, 2068, 2076, 2081, 2082, 2090, 2091, 2092, 2093, 2106, 2109, 2133, 2137, 2144, 2150, 2172, 2179, 2180, 2200, 2207, 2208, 2219, 2224, 2239, 2242, 2243, 2245, 2247, 2258, 2285, 2290, 2291, 2292, 2296, 2305, 2320, 2335, 2337, 2338, 2341, 2357, 2367, 2372]}",
+              "--log_samples",
+              "--output_path",
+              "/tmp/open/stock/arc_easy/raw"
+            ],
+            "raw_output_sha256": "1a471085b9a15e342b47675a9b8b033dba156ddbcbe05592913e252e050384ca",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__stock/results_2026-12-17T08-42-04.591067.json": "053e89b3bd02711e007eb9c15d1e910ec4c1758b93edf326dcdc716741ca54ae",
+            "__tmp__exports__stock/samples_arc_easy_2026-12-17T08-42-04.591067.jsonl": "71e6f08392ae7afe11ad528d63238dfdedad9effc23c1863eee5c237d3eda00f"
+          }
+        }
+      },
+      "scores": {
+        "arc_challenge": 0.2638888888888889,
+        "arc_easy": 0.4166666666666667
+      }
+    },
+    "stream": {
+      "cal": {
+        "metrics": {
+          "count": 64,
+          "eos_rate": 0.859375,
+          "forced_post_eos_repetition": null,
+          "repetition_rate": 0.22102696496435864
+        },
+        "ppl": 3.1926480543458613,
+        "tokens_sha256": "d7bff8a3d27ab653326c9f847575616c313a48fe413bb2fe1cb0074254ba5fa1"
+      },
+      "panel": {
+        "metrics": {
+          "count": 64,
+          "eos_rate": 0.859375,
+          "forced_post_eos_repetition": null,
+          "repetition_rate": 0.2590555819941882
+        },
+        "ppl": 2.365384734947133,
+        "tokens_sha256": "4bc3e66ef98c2ff8b43dc5305d54f042bb3f662de5df65c29ae9b900b980a1bf"
+      },
+      "receipts": {
+        "arc_challenge": {
+          "process": {
+            "artifact_path": null,
+            "artifact_sha256": null,
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "hf",
+              "--model_args",
+              "pretrained=/tmp/exports/stream,trust_remote_code=False",
+              "--tasks",
+              "arc_challenge",
+              "--num_fewshot",
+              "0",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "until=[]",
+              "--apply_chat_template",
+              "--batch_size",
+              "32",
+              "--samples",
+              "{\"arc_challenge\": [29, 42, 50, 51, 71, 77, 89, 101, 106, 126, 147, 154, 164, 177, 179, 187, 189, 190, 207, 216, 229, 237, 242, 253, 260, 266, 277, 285, 287, 299, 301, 304, 307, 321, 326, 329, 330, 340, 344, 351, 352, 355, 361, 372, 382, 391, 401, 407, 424, 425, 431, 439, 444, 450, 459, 462, 477, 483, 500, 507, 512, 514, 523, 526, 533, 538, 547, 548, 555, 562, 564, 577, 587, 600, 602, 627, 631, 634, 636, 637, 647, 655, 657, 671, 674, 680, 699, 754, 770, 774, 776, 795, 806, 813, 816, 817, 821, 822, 833, 835, 837, 841, 860, 864, 873, 875, 887, 893, 897, 901, 903, 909, 917, 920, 922, 925, 926, 946, 959, 964, 973, 975, 979, 982, 989, 1008, 1025, 1039, 1041, 1042, 1046, 1055, 1068, 1071, 1078, 1080, 1107, 1110, 1120, 1122, 1125, 1127, 1135, 1138]}",
+              "--log_samples",
+              "--output_path",
+              "/tmp/open/stream/arc_challenge/raw"
+            ],
+            "raw_output_sha256": "af479b2a725da558c499d9bbaf6ab20f6bfbd0620b71ede478142e92faee548d",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__stream/results_2026-12-17T08-44-18.104278.json": "08aa060defd9384ea7b8962efafe7eb73b2766503ef4575e78fe0e7271eb2649",
+            "__tmp__exports__stream/samples_arc_challenge_2026-12-17T08-44-18.104278.jsonl": "fde7b9d26c497f759a315ffcb16fa92710aae749ba8005fcf6dbd350ed9831af"
+          }
+        },
+        "arc_easy": {
+          "process": {
+            "artifact_path": null,
+            "artifact_sha256": null,
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "hf",
+              "--model_args",
+              "pretrained=/tmp/exports/stream,trust_remote_code=False",
+              "--tasks",
+              "arc_easy",
+              "--num_fewshot",
+              "0",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "until=[]",
+              "--apply_chat_template",
+              "--batch_size",
+              "32",
+              "--samples",
+              "{\"arc_easy\": [24, 37, 39, 64, 70, 71, 74, 77, 84, 92, 94, 107, 110, 117, 124, 136, 142, 151, 176, 184, 185, 187, 196, 209, 211, 225, 228, 249, 282, 316, 332, 344, 355, 356, 357, 358, 359, 376, 378, 379, 382, 388, 401, 402, 407, 412, 418, 423, 432, 442, 449, 462, 469, 492, 496, 498, 503, 505, 506, 517, 531, 537, 541, 544, 551, 570, 571, 573, 586, 590, 608, 610, 612, 626, 628, 630, 632, 635, 639, 644, 656, 662, 670, 693, 694, 698, 699, 711, 712, 715, 719, 737, 748, 758, 762, 765, 767, 778, 794, 806, 819, 831, 835, 838, 845, 847, 848, 849, 858, 891, 904, 926, 939, 949, 951, 973, 975, 978, 987, 989, 992, 1013, 1020, 1039, 1044, 1048, 1053, 1058, 1069, 1073, 1108, 1109, 1112, 1126, 1127, 1129, 1130, 1133, 1139, 1164, 1167, 1175, 1177, 1191, 1200, 1204, 1207, 1217, 1223, 1229, 1231, 1232, 1251, 1254, 1259, 1262, 1263, 1277, 1282, 1304, 1325, 1334, 1335, 1339, 1343, 1344, 1345, 1355, 1365, 1371, 1383, 1384, 1385, 1415, 1418, 1428, 1439, 1446, 1448, 1456, 1457, 1464, 1466, 1490, 1505, 1506, 1507, 1509, 1519, 1530, 1534, 1538, 1540, 1542, 1546, 1552, 1556, 1565, 1574, 1578, 1582, 1617, 1644, 1648, 1651, 1676, 1695, 1699, 1707, 1710, 1715, 1722, 1726, 1747, 1758, 1762, 1770, 1772, 1796, 1799, 1802, 1815, 1834, 1835, 1838, 1840, 1862, 1887, 1891, 1897, 1906, 1915, 1922, 1926, 1935, 1940, 1962, 1966, 1973, 1974, 1983, 1988, 1992, 2022, 2023, 2065, 2068, 2076, 2081, 2082, 2090, 2091, 2092, 2093, 2106, 2109, 2133, 2137, 2144, 2150, 2172, 2179, 2180, 2200, 2207, 2208, 2219, 2224, 2239, 2242, 2243, 2245, 2247, 2258, 2285, 2290, 2291, 2292, 2296, 2305, 2320, 2335, 2337, 2338, 2341, 2357, 2367, 2372]}",
+              "--log_samples",
+              "--output_path",
+              "/tmp/open/stream/arc_easy/raw"
+            ],
+            "raw_output_sha256": "f15c903b3452156faa73f215fc9ce209ef63c2a365f2828590330bcdd83674a1",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__stream/results_2026-12-17T08-44-52.751531.json": "fca75e5dfee3b48e3a8acc66af3209d78f07f70b23ae2fe674364ce982048878",
+            "__tmp__exports__stream/samples_arc_easy_2026-12-17T08-44-52.751531.jsonl": "eac703b6bb4b5649a38f2d12552486d35627fe1ae966d357c45e413aebf7c3f1"
+          }
+        }
+      },
+      "scores": {
+        "arc_challenge": 0.2777777777777778,
+        "arc_easy": 0.4166666666666667
+      },
+      "veto": false
+    }
+  },
+  "checkpoints": {
+    "stock/chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+    "stock/config.json": "b775f34f5fe2a9733f52111d21af4e21216f946c5d52d3ae846784d1f0193e66",
+    "stock/generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+    "stock/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "stock/model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+    "stock/special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+    "stock/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "stock/tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+    "stock/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "stream/chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+    "stream/config.json": "b775f34f5fe2a9733f52111d21af4e21216f946c5d52d3ae846784d1f0193e66",
+    "stream/generation_config.json": "4371a906cb4fb6ff3fdc71124a5e3566d034c7d074e7783be28e515e8a0dc954",
+    "stream/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "stream/model.safetensors": "ea8985bcd6b59d4281c7d340ea5d530fd0d94f36ade5e20c5a4b641d4118c1ae",
+    "stream/special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+    "stream/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "stream/tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
+    "stream/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+  },
+  "export": {
+    "response_tokens": [
+      56211,
+      56211
+    ],
+    "source_call": "fc-01MA190XKY2DD4T8G34K2QS8RC",
+    "trajectories": 256
+  },
+  "fc_id": "fc-01MA1JHAM4V7GQKQNTB9WMYQN9",
+  "seconds": 563.301298044,
+  "study": "second_order_obs_streaming_tree_compiler"
+}

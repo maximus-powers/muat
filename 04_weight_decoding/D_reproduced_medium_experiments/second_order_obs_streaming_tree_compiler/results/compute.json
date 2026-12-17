@@ -1,5 +1,5 @@
 {
-  "basis": "Worker durations through evaluation, including failed calls. Cancelled export calls use 305 seconds each. Excludes container startup, CPU grading and storage. Identical stock transfer runs are counted once.",
+  "basis": "Development worker durations including failed development calls. Excludes startup, CPU grading, storage and reserved calls. The new comparison reuses both original exports without compilation.",
   "calls": {
     "fc-01MA18GARC26A1D114BB6QNZJS": {
       "seconds": 33.147,
@@ -16,8 +16,17 @@
     "fc-01MA1AJEQA02XS6Q1S31Q0QH1N": {
       "seconds": 145.2441,
       "status": "completed"
+    },
+    "fc-01MA1H7XK7YE2W2G3EPYRXCZN9": {
+      "basis": "First stock log through code engine memory error. No reserved scoring.",
+      "seconds": 358,
+      "status": "error"
+    },
+    "fc-01MA1JHAM4V7GQKQNTB9WMYQN9": {
+      "seconds": 563.3013,
+      "status": "completed"
     }
   },
-  "estimated_l4_usd": 0.1554,
+  "estimated_l4_usd": 0.3601,
   "l4_usd_per_hour": 0.8
 }

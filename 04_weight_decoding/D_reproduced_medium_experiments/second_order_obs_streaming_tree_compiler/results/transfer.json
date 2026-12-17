@@ -14,7 +14,7 @@
           "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
           "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
         },
-        "fc_id": "fc-01MA1ABWC385MMNM89RBFRD934",
+        "fc_id": "fc-01MA1JHAM4V7GQKQNTB9WMYQN9",
         "record": {
           "files": {
             "raw.jsonl": "03e82f3b97d680aa3847225fe033d2b4283da77587a5d5a159fef6265a4f3263",
@@ -24,7 +24,6 @@
           "max_new_tokens": 1536,
           "style": "instruct"
         },
-        "seconds": 141.43111926199998,
         "source_call": "fc-01MA190XKY2DD4T8G34K2QS8RC",
         "study": "second_order_obs_streaming_tree_compiler"
       },
@@ -41,7 +40,7 @@
           "3",
           "--i_just_wanna_run"
         ],
-        "fc_id": "fc-01MA1ARR8MH7H1294V599Y3NEN",
+        "fc_id": "fc-01MA1K3EZN7K935DDHXB33X6RV",
         "output": [
           "humaneval (base tests)",
           "pass@1:\t0.104",
@@ -49,7 +48,7 @@
           "pass@1:\t0.104"
         ],
         "samples": "5515a1d137d3dc0f94482206a305fe8ad6c8da83dde9ecfcae3466b5bf1a9742",
-        "sha256": "d3536bdbced93182a171d9a207c565464c9a0dfa3f60251d59e6098147fc0e14",
+        "sha256": "a9d189581abbcb246ca79535181aa6d6e27b4aa3800244afedc0110e7370167b",
         "statuses": {
           "HumanEval/0": [
             [
@@ -1053,7 +1052,7 @@
           "tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
           "vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
         },
-        "fc_id": "fc-01MA1AJEQA02XS6Q1S31Q0QH1N",
+        "fc_id": "fc-01MA1JHAM4V7GQKQNTB9WMYQN9",
         "record": {
           "files": {
             "raw.jsonl": "8d913882a659bd3d081df144d03a7203e37a61a52b289d58eb199adc468de016",
@@ -1063,7 +1062,6 @@
           "max_new_tokens": 1536,
           "style": "instruct"
         },
-        "seconds": 145.24406480300001,
         "source_call": "fc-01MA190XKY2DD4T8G34K2QS8RC",
         "study": "second_order_obs_streaming_tree_compiler"
       },
@@ -1080,7 +1078,7 @@
           "3",
           "--i_just_wanna_run"
         ],
-        "fc_id": "fc-01MA1ARRX0NKJZ2N3VRD6KPWZF",
+        "fc_id": "fc-01MA1K51HTYAXP1EPF6Q2RXW8X",
         "output": [
           "humaneval (base tests)",
           "pass@1:\t0.110",
@@ -1088,7 +1086,7 @@
           "pass@1:\t0.110"
         ],
         "samples": "41bd19bb2ecd74b70d197ae0e709b8389fda3c7317e9b2a6dbf9444da60d5775",
-        "sha256": "7542f48d7f23e80390784ec343b1796c233f958563e71de6416d525f125b9743",
+        "sha256": "496561cd98415bed73165820ee8b4373d4a908bb07ce1052b1da706077f1d4a7",
         "statuses": {
           "HumanEval/0": [
             [

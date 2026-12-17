@@ -44,7 +44,7 @@ def test_sample_drift() -> None:
         frozen.validate(arms, "open")
 
 
-def test_authenticated_replay(tmp_path: Path) -> None:
+def test_authenticated_replay(tmp_path: Path, sealed_study: Path) -> None:
     # Substitute invented numbers and reserved indices in a temporary receipt.
     arms = copy.deepcopy(frozen.read(frozen.ROOT / "results/development.json")["arms"])
     ids = frozen.read(frozen.ROOT / "splits.json")["splits"]["reserved"]["ids"]
@@ -66,30 +66,7 @@ def test_authenticated_replay(tmp_path: Path) -> None:
     path.write_bytes(frozen.canonical(receipt))
     expected = frozen.commit(receipt)
     frozen.replay(path, expected)
-    repo = frozen.ROOT.parents[2]
-    fixture = tmp_path / frozen.ROOT.relative_to(repo)
-    for directory in frozen.packages(repo).values():
-        shutil.copytree(
-            directory,
-            tmp_path / directory.relative_to(repo),
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
-    if not (frozen.ROOT / "upstream").exists():
-        from stage2_cli import COMMON
-
-        shutil.copytree(
-            COMMON,
-            tmp_path / COMMON.relative_to(repo),
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
-    for rel in frozen.verify()["files"]:
-        (fixture / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(frozen.ROOT / rel, fixture / rel)
-    for file in (frozen.MANIFEST, frozen.BINDING):
-        (fixture / file.relative_to(frozen.ROOT)).parent.mkdir(
-            parents=True, exist_ok=True
-        )
-        shutil.copyfile(file, fixture / file.relative_to(frozen.ROOT))
+    fixture = sealed_study
     shutil.copyfile(path, fixture / "results/heldout_receipt.json")
     cmd = [sys.executable, "-S", "score_frozen.py"]
     assert (
@@ -100,6 +77,24 @@ def test_authenticated_replay(tmp_path: Path) -> None:
         cmd + ["--claim-commitment", expected], cwd=fixture, text=True
     )
     assert out == "Held-out replay verified.\n"
+    saved = fixture / "results/heldout_commitment.sha256"
+    saved.write_text(expected + "\n")
+    assert subprocess.check_output(cmd, cwd=fixture, text=True) == out
+    assert (
+        subprocess.check_output(
+            cmd + ["--claim-commitment", expected], cwd=fixture, text=True
+        )
+        == out
+    )
+    for bad in ("0" * 64, "invalid", ""):
+        saved.write_text(bad + "\n")
+        for arguments in ([], ["--claim-commitment", expected]):
+            assert (
+                subprocess.run(
+                    cmd + arguments, cwd=fixture, capture_output=True, check=False
+                ).returncode
+                != 0
+            )
     claim["key"] = "incorrect"
     path.write_bytes(frozen.canonical(receipt))
     with pytest.raises(ValueError, match="commitment"):
@@ -108,11 +103,11 @@ def test_authenticated_replay(tmp_path: Path) -> None:
         frozen.replay(path, frozen.commit(receipt))
 
 
-def test_portability() -> None:
-    assert not list((frozen.ROOT / "results").glob("heldout*"))
+def test_portability(sealed_study: Path) -> None:
+    assert not list((sealed_study / "results").glob("heldout*"))
     p = subprocess.run(
         [sys.executable, "-S", "score_frozen.py"],
-        cwd=frozen.ROOT,
+        cwd=sealed_study,
         capture_output=True,
         text=True,
         check=True,
@@ -128,10 +123,21 @@ def test_runtime_drift() -> None:
         frozen.verify_runtime(expected)
 
 
-def test_stock_barrier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_stock_barrier(
+    tmp_path: Path, sealed_study: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     configure()
     worker = import_module("worker")
-    freeze = import_module("freeze")
+    freeze = import_module("freeze_study")
+    monkeypatch.setattr(freeze, "ROOT", sealed_study)
+    monkeypatch.setattr(
+        freeze, "MANIFEST", sealed_study / "results/dev_freeze_manifest.json"
+    )
+    monkeypatch.setattr(
+        freeze, "BINDING", sealed_study / "stage2_scorer/scorer_binding.json"
+    )
+    tmp_path = tmp_path / "models"
+    tmp_path.mkdir()
     dev = frozen.read(frozen.ROOT / "results/development.json")
     spec = frozen.read(frozen.ROOT / "splits.json")
     stock = dev["arms"]["stock"]
@@ -149,10 +155,7 @@ def test_stock_barrier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         "read",
         lambda path: dev if path.name == "development.json" else frozen.read(path),
     )
-    monkeypatch.setattr(freeze, "verify_transfer", lambda *_: None)
     cases = [(stock["scores"], k) for k in stock["scores"]]
-    if "gsm8k" in stock["scores"]:
-        cases.append((stock["receipts"]["gsm8k"], "nonempty"))
     for target, key in cases:
         original = target[key]
         target[key] = 0
@@ -166,3 +169,62 @@ def test_stock_barrier(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
                 worker.evaluate(tmp_path, spec, phase, tmp_path)
             assert calls == ["stock"]
         target[key] = original
+
+
+@pytest.mark.parametrize(
+    "old_phase,new_phase",
+    [
+        ("open", "open"),
+        ("open", "reserved"),
+        ("reserved", "open"),
+        ("reserved", "reserved"),
+    ],
+)
+def test_prior_item_rejected(old_phase: str, new_phase: str) -> None:
+    spec = frozen.read(frozen.ROOT / "splits.json")
+    frozen.check_panels(spec)
+    ids = spec["splits"][new_phase]["ids"]["arc_easy"]
+    ids[0] = frozen.read(frozen.PRIOR)["splits"][old_phase]["ids"]["arc_easy"][0]
+    ids.sort()
+    with pytest.raises(ValueError, match="overlap"):
+        frozen.check_panels(spec)
+
+
+def test_new_panels_disjoint() -> None:
+    spec = frozen.read(frozen.ROOT / "splits.json")
+    panels = spec["splits"]
+    panels["open"]["ids"]["dialogue"] = panels["reserved"]["ids"]["dialogue"]
+    with pytest.raises(ValueError, match="overlap"):
+        frozen.check_panels(spec)
+
+
+def test_sampling_margin() -> None:
+    import math
+
+    for mean in [0.30, 0.375, 0.41, 0.50]:
+        floor = frozen.arc_floor({"arc_easy": mean, "arc_challenge": mean})
+        assert 0 < floor <= min(0.25, mean - 3.5 * math.sqrt(mean * (1 - mean) / 144))
+    frozen.check_stock(
+        "HuggingFaceTB/SmolLM2-135M-Instruct",
+        {"scores": {"arc_challenge": 0.32, "arc_easy": 0.36}},
+    )
+
+
+@pytest.mark.parametrize("p", [0.0, 0.01, float("nan")])
+def test_stock_collapse(p: float) -> None:
+    with pytest.raises(ValueError, match="Stock"):
+        frozen.check_stock(
+            "HuggingFaceTB/SmolLM2-135M-Instruct",
+            {"scores": {"arc_challenge": p, "arc_easy": p}},
+        )
+
+
+def test_code_collapse(monkeypatch: pytest.MonkeyPatch) -> None:
+    dev = frozen.read(frozen.ROOT / "results/development.json")
+    data = frozen.read(frozen.ROOT / "results/transfer.json")
+    statuses = data["humaneval"]["stock"]["grade"]["statuses"]
+    for task in statuses:
+        statuses[task] = [["fail", "fail"]]
+    monkeypatch.setattr(frozen, "read", lambda _: data)
+    with pytest.raises(ValueError, match="Code stock collapse"):
+        frozen.check_code(dev)

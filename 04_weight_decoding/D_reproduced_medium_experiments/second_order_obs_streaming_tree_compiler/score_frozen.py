@@ -6,14 +6,19 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / "results/dev_freeze_manifest.json"
 BINDING = ROOT / "stage2_scorer/scorer_binding.json"
-KEY = ROOT.name + ":upstream_v1:stage2"
+KEY = ROOT.name + ":upstream_v2:stage2"
 Row = dict[str, Any]
+RECEIPT = ROOT / "results/heldout_receipt.json"
+COMMITMENT = ROOT / "results/heldout_commitment.sha256"
+SOURCE = ROOT / "source.json"
+PRIOR = ROOT / "splits_v1.json"
 
 
 def require(ok: bool, reason: str) -> None:
@@ -75,31 +80,93 @@ def verify_runtime(expected: dict[str, str]) -> None:
     require(runtime_hashes(shared, sources) == expected, "Runtime drift")
 
 
+def arc_floor(scores: Row) -> float:
+    mean = math.fsum(scores.values()) / 2
+    return min(0.25, mean - 3.5 * math.sqrt(mean * (1 - mean) / 144))
+
+
 def check_stock(model: str, row: Row) -> None:
     scores = row["scores"]
-    for value in scores.values():
-        require(type(value) in (int, float) and 0 <= value <= 1, "Invalid stock score")
-    if model == "HuggingFaceTB/SmolLM2-135M":
-        require(set(scores) == {"gsm8k"} and scores["gsm8k"] >= 1 / 256, "Stock sanity")
-        # lm-eval saves decoded text, without token IDs or finish reasons.
-        count = row["receipts"]["gsm8k"].get("nonempty")
-        require(
-            type(count) is int
-            and 128 <= count <= 256
-            and count >= scores["gsm8k"] * 256,
-            "Stock response collapse",
-        )
-        return
+    require(model == "HuggingFaceTB/SmolLM2-135M-Instruct", "Stock identity")
     require(set(scores) == {"arc_easy", "arc_challenge"}, "Stock tasks")
-    if model == "HuggingFaceTB/SmolLM2-1.7B-Instruct":
+    for value in scores.values():
+        require(type(value) in (int, float) and 0 < value <= 1, "Stock collapse")
+    reference = read(ROOT / "results/development.json")["arms"]["stock"]["scores"]
+    floor = arc_floor(reference)
+    require(0 < floor <= math.fsum(scores.values()) / 2, "Stock sanity")
+
+
+def check_panels(spec: Row) -> None:
+    require(
+        sha(PRIOR)
+        == "0fb078fbf9bf28718f0364118f6c72aac9258282bb6010d31ffccf02427c048e",
+        "Prior split drift",
+    )
+    old = read(PRIOR)
+    for key in ("model", "revision", "arc", "dialogue"):
+        require(spec[key] == old[key], "Source drift")
+    panels = spec["splits"]
+    require(set(panels) == set(old["splits"]), "Panel coverage")
+    for phase in ("fit", "cal"):
+        require(panels[phase] == old["splits"][phase], "Fit or calibration drift")
+    other = read(ROOT / "other_panel_ids.json")
+    used = {
+        (task, i)
+        for panel in old["splits"].values()
+        for task, ids in panel["ids"].items()
+        for i in ids
+    }
+    sizes = {"arc_challenge": 144, "arc_easy": 288, "dialogue": 64}
+    for phase in ("open", "reserved"):
+        ids = panels[phase]["ids"]
+        require(set(ids) == set(sizes), "Panel tasks")
+        exclusions = other["all" if phase == "reserved" else "reserved"]
+        for task, n in sizes.items():
+            rows = ids[task]
+            require(
+                len(rows) == n
+                and all(type(i) is int and i >= 0 for i in rows)
+                and rows == sorted(set(rows)),
+                "Panel size or order",
+            )
+            keys = {(task, i) for i in rows}
+            require(
+                used.isdisjoint(keys) and set(rows).isdisjoint(exclusions[task]),
+                "Panel overlap",
+            )
+            used.update(keys)
+
+
+def code_rate(statuses: Row) -> float:
+    require(set(statuses) == {f"HumanEval/{i}" for i in range(164)}, "Code tasks")
+    return sum(item == [["pass", "pass"]] for item in statuses.values()) / 164
+
+
+def check_code(dev: Row) -> None:
+    data = read(ROOT / "results/transfer.json")["humaneval"]
+    require(set(data) == set(dev["arms"]), "Code coverage")
+    for arm, item in data.items():
+        generation, grade = item["generation"], item["grade"]
         require(
-            scores["arc_challenge"] >= 0.30 and scores["arc_easy"] >= 0.50,
-            "Stock sanity",
+            generation["fc_id"] == dev["fc_id"]
+            and generation["arm"] == arm
+            and generation["source_call"] == dev["export"]["source_call"]
+            and generation["checkpoints"]
+            == {
+                p.split("/", 1)[1]: h
+                for p, h in dev["checkpoints"].items()
+                if p.startswith(arm + "/")
+            }
+            and grade["version"] == "0.3.1"
+            and generation["record"]["files"]["samples.jsonl"] == grade["samples"],
+            "Code provenance",
         )
-    elif model == "HuggingFaceTB/SmolLM2-135M-Instruct":
-        require(math.fsum(scores.values()) / 2 >= 0.373, "Stock sanity")
-    else:
-        raise ValueError("Unknown stock model")
+        rate = code_rate(grade["statuses"])
+        if arm == "stock":
+            require(
+                rate > 0.02 and rate - 3.5 * math.sqrt(rate * (1 - rate) / 164) >= 0.02,
+                "Code stock collapse",
+            )
 
 
 def validate(arms: Row, phase: str) -> None:
@@ -170,13 +237,30 @@ def validate(arms: Row, phase: str) -> None:
                 )
             if arm != "stock":
                 require(type(row["veto"]) is bool, "Missing veto")
-                for bank in ("cal", "panel"):
-                    eos = row[bank]["metrics"]["eos_rate"]
-                    base = arms["stock"][bank]["metrics"]["eos_rate"]
+                veto = False
+                for bank, cap, drift in (("cal", 1.005, 0.0), ("panel", 1.010, 0.005)):
+                    base = arms["stock"][bank]
+                    candidate = row[bank]
+                    metrics = candidate["metrics"]
+                    reference = base["metrics"]
                     require(
-                        row["veto"] or (base >= 0.50 and eos >= max(0.50, base - 0.01)),
-                        "Invalid EOS admission",
+                        metrics["count"]
+                        == reference["count"]
+                        == len(
+                            spec["splits"]["cal" if bank == "cal" else phase]["ids"][
+                                "dialogue"
+                            ]
+                        ),
+                        "Rollout count",
                     )
+                    veto |= (
+                        reference["eos_rate"] < 0.50
+                        or metrics["eos_rate"] < max(0.50, reference["eos_rate"] - 0.01)
+                        or metrics["repetition_rate"]
+                        > reference["repetition_rate"] + drift
+                        or candidate["ppl"] / base["ppl"] > cap
+                    )
+                require(row["veto"] == veto, "Retention veto drift")
 
 
 def verify() -> Row:
@@ -208,6 +292,15 @@ def verify() -> Row:
             "results/development.json",
             "results/compute.json",
             "stage1.py",
+            "runtime.py",
+            "open_panel.py",
+            "freeze_study.py",
+            "panels.py",
+            "source.json",
+            "other_panel_ids.json",
+            "splits_v1.json",
+            "protocol.md",
+            "results/transfer.json",
         }
         <= m["files"].keys(),
         "Incomplete manifest",
@@ -224,6 +317,23 @@ def verify() -> Row:
         "Checkpoint identity",
     )
     spec = read(ROOT / "splits.json")
+    check_panels(spec)
+    check_code(dev)
+    require(
+        sha(SOURCE)
+        == "61a2a125fa29887db319ad6dd24a6cc50fb3f20fc5eb6c6c4eee05048df65f8a",
+        "Source inventory",
+    )
+    source = read(SOURCE)
+    require(
+        dev["checkpoints"] == source["checkpoints"]
+        and m["model_call"] == source["fc_id"]
+        and dev["export"] == {**source["export"], "source_call": source["fc_id"]},
+        "Replaced weights",
+    )
+    require(
+        m["arc_floor"] == arc_floor(dev["arms"]["stock"]["scores"]), "Stock floor drift"
+    )
     require(
         spec["revision"] == m["revision"]
         and len(bytes.fromhex(spec["revision"])) == 20
@@ -254,6 +364,7 @@ def verify() -> Row:
 
 
 def replay(path: Path, expected: str) -> None:
+    require(path.is_file() and not path.is_symlink(), "Invalid receipt")
     row = read(path)
     require(
         path.read_bytes() == canonical(row) and commit(row) == expected,
@@ -283,14 +394,24 @@ def main() -> None:
     parser.add_argument("--claim-commitment")
     args = parser.parse_args()
     verify()
-    files = list((ROOT / "results").glob("heldout*"))
-    if files or args.claim_commitment:
-        path = ROOT / "results/heldout_receipt.json"
+    files = set((ROOT / "results").glob("heldout*"))
+    if files or args.claim_commitment is not None:
         require(
-            files == [path] and bool(args.claim_commitment),
+            RECEIPT in files and files <= {RECEIPT, COMMITMENT},
             "Expected one authenticated export",
         )
-        replay(path, args.claim_commitment)
+        expected = args.claim_commitment
+        if COMMITMENT in files:
+            require(
+                COMMITMENT.is_file() and not COMMITMENT.is_symlink(),
+                "Invalid commitment file",
+            )
+            stored = COMMITMENT.read_text(encoding="ascii").removesuffix("\n")
+            require(expected is None or expected == stored, "Conflicting commitments")
+            expected = stored
+        if expected is None or not re.fullmatch("[0-9a-f]{64}", expected):
+            raise ValueError("Missing or invalid claim commitment")
+        replay(RECEIPT, expected)
         print("Held-out replay verified.")
     else:
         print("Development freeze verified. Stage 2 remains sealed.")
