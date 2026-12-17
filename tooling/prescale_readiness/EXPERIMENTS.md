@@ -13,11 +13,46 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers 25 required studies and 269 historical entries. See the
-[six paired studies](#paired-studies-of-probes-growth-and-generation) and
-[four tests of load, transfer and synthesis](#load-transfer-and-dense-synthesis).
+Replay covers 30 required studies and 269 historical entries. See the
+[six paired studies](#paired-studies-of-probes-growth-and-generation),
+[four tests of load, transfer and synthesis](#load-transfer-and-dense-synthesis) and
+[five held-out confirmations](#held-out-stage-2-results).
+The public report uses descriptive selection and joint-readout keys for five historical follow-ups. The [path mapping](replay.py) preserves the original checksum inputs.
 The legacy workspace reconstructs 81 files across three historical package
 trees using current sources and [archived fixtures](fixtures/).
+
+## Linux x86_64 replay verification
+
+Use `numpy>=2.2,<2.5` for historical replay. The Git-free checks below used
+CPython 3.12.16, SciPy 1.16.3, PyTorch 2.8.0+cpu and the SkylakeX OpenBLAS
+kernel. For the baseline run, set the NumPy SIMD mask before starting Python.
+Keep it for pytest to reproduce historical confidence bounds that require
+exact equality. With `-S`, supply the installed packages explicitly.
+
+```sh
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR
+export PYTHONPATH="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+python -m tooling.prescale_readiness replay --verify
+python -S -m tooling.prescale_readiness replay --verify
+```
+
+Both commands exited 0 with 30/30 studies and 269 verified historical entries.
+For the default AVX-512 comparison, unset `NPY_DISABLE_CPU_FEATURES`.
+
+| NumPy | SIMD dispatch | Stdout SHA-256 |
+| --- | --- | --- |
+| 2.4.6 | Baseline | `a2e8ef25c65b406311cf7972ca9f8dba6c7c05320cffa5bd96ae13e95a3d85f0` |
+| 2.4.6 | Default AVX-512 (ICL) | `de8092bfe653e950e4a82aa7bcb65de56b297b5750f4bec847bf611d70ffb173` |
+| 2.2.6 | Baseline | `0cc06093146c3cd7153624c0b13870745d3a153584034e035250b7290c419f29` |
+
+All five new studies matched the saved report exactly. The largest historical
+difference from that report was 2.01e-12, within the 1e-10 tolerance. An earlier
+Linux x86_64 replay with PyTorch 2.8.0+cpu and 2.14.0+cpu recorded
+`8f5413db5f53f6a8e59797bfa096cf639de36329fe70ba62e9d485082e002e68`.
+Its NumPy and BLAS dispatch settings were unrecorded. The stdout digest can
+vary with those settings. NumPy 2.5.x can change BLAS rounding enough to fail
+the frozen design hash at [frozen_fit.py line 68](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/frozen_fit.py#L68).
 
 ## Study index
 
@@ -29,6 +64,7 @@ Each row links to the study under its pillar. C denotes a controlled test, D a r
 
 | Study | Version and nodes | Evidence and scope | Replay |
 | --- | --- | --- | --- |
+| C [Precision twins and load](../../02_behavioral_fingerprinting/C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) | 0.6.0, O3I O3K | 40 planted teachers and four parents. Precision target failed. | Full paired |
 | C [Output permutation](../../02_behavioral_fingerprinting/C_controlled_small_experiments/output_permutation.py) | 0.6.0 workspace, O2A O2B | Invariance to output reordering on synthetic logits. No transfer endpoint. | Check |
 | D [ProbeX](../../02_behavioral_fingerprinting/D_reproduced_medium_experiments/probex/) and E [cross precision](../../02_behavioral_fingerprinting/E_empirical_large_experiments/cross_precision.py) | 0.1.0-0.3.0 study, O2A O3E | Model-J, 160 fresh checkpoints. FP32 ResNet-to-DINO and reverse macro ROC-AUC 0.9311 and 0.9099 vs 0.5046 and 0.4998. NF4 ResNet-to-DINO fell to 0.5099. | Report |
 | E [Yoneda atlas](../../02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas/) | 0.2.0, O2D O3E | 63 held-out conditions, pooled Spearman 0.0392 vs size 0.0608. Partial R² -0.1659. Family rankings did not transfer. | Report |
@@ -45,6 +81,7 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 
 | Study | Version and nodes | Evidence and scope | Replay |
 | --- | --- | --- | --- |
+| D [Polluted consensus](../../03_behavioral_algebra/D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) | 0.4.0, O3J | All three synthetic gates passed. No interior mixture gain. | Full paired |
 | C [Specialists and secants](../../03_behavioral_algebra/C_controlled_small_experiments/specialist_pareto_and_secant/results/heldout.md) | Refinement 0.1.1, O3F O4E | Eight-block dual regressed on 16/16 home comparisons. Raw gamma 2 KL 0.851343 vs unchanged 4L 0.183378. Four cohorts and four depth seeds. | Cohort regrets and paired depths |
 | D [Weight merge controls](../../03_behavioral_algebra/D_reproduced_medium_experiments/README.md) | Refinement 0.2.0, O2E O4E | Embedded in E1. Linear 0.385417 and TIES 0.203125 vs routed 0.854167. The routed target can call several contributors. | E1 controls |
 | E1 [Cross-family synthesis](../../03_behavioral_algebra/E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.md) | Refinement 0.2.0, O3C O3F O4E | All three adjusted tests missed on 192 questions. See intervals below. | Full paired, items |
@@ -58,6 +95,9 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 
 | Controlled study | Version and nodes | Held-out finding or purpose | Replay |
 | --- | --- | --- | --- |
+| E [Trust-region repacking](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) | 0.8.0, O4I | All three gates failed on 48 families. | Full paired |
+| D [Procrustes pinning](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) | 0.8.0, O4J | Identification passed. Weight regression did not improve KL. | Full paired |
+| D [Probe observability](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) | 0.8.0, O4L | All four gates failed on a synthetic panel. | Full paired |
 | [Adapter reconstruction](../../04_weight_decoding/C_controlled_small_experiments/adapter_reconstruction.py) and [preserved subspace](../../04_weight_decoding/C_controlled_small_experiments/preserved_subspace.py) | 0.8.0 workspace, O2B O3G | Factorized vs dense update MSE and the projector for a known spectrum. | Checks |
 | [Planted tree](../../04_weight_decoding/C_controlled_small_experiments/planted_resolution_tree/results/heldout_summary.json) | Refinement 0.1.1, O3B O4B | Dual interaction -0.0033339004 MSE, 95% [-0.0058395048, -0.0010191507]. One seed and unequal enabled capacities. | Full paired, 32 teachers |
 | [Query pools](../../04_weight_decoding/C_controlled_small_experiments/query_pool_decoupling/results/heldout.md) | Refinement 0.1.1, O3E O4E | Disjoint minus reuse +0.009294812 KL, descriptive 95% [-0.003423893, 0.022270426]. Eight overlapping tasks. | Full paired, tasks |
@@ -602,8 +642,7 @@ daed55167fffb5a07a3a7de75aea7213b9c492cc1f54e924d1e1dfa671669dc9  results/heldou
 
 ## Load, transfer and dense synthesis
 
-These four studies bring offline replay to **25 studies** (15 earlier, six
-paired studies above and four here). Each used zero retries and 10,000
+Each of these four studies used zero retries and 10,000
 bootstrap draws. The [integrity checks](paired.py) authenticate the file maps
 (17 load and 21 transfer entries), the synthesis and expansion checksum lists
 (28 + 3 and 24 + 4 entries), all receipts and the package sources before
@@ -822,3 +861,76 @@ passed 86 in an unscored archive of parent `26f76daaeef5`. Its synthetic
 reservation fixtures require absent outputs. Running that suite directly on
 the scored tree gives 55 failed and 31 passed. Keep the 11/11 pinned recovery
 files, live receipts and locks intact and use the parent archive for those tests.
+
+## Held-out Stage 2 results
+
+The five single-use studies below preserve 125 development and 16 scorer checksums plus 20 independently pinned exports. Replay verifies local bytes and recomputes decisions. It cannot audit remote claim stores, establish who authorized a run or repeat private training. Each scorer reserves a claim before protected work. A failed reservation or run provides no permission to retry.
+
+### [Tokenizer boundaries, precision twins and load](../../02_behavioral_fingerprinting/C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md)
+
+Moving shared bytes across a fixed completion gave zero healed discrepancy versus 1.844807 for naive slicing. The prompt denominator cancels algebraically when four log ratios are centered. This checks fixed strings only. Mean healed paraphrase and frame distances were 0.6565 and 0.3194 of the cross-repository BF16 median. All three methods ranked the correct chat model first on the sole eligible base/chat pair.
+
+| Relative distance to parent | Pythia-410M | Qwen 1.5B base | Qwen 1.5B Instruct | SmolLM2 360M Instruct | Below 5% | Strict retrieval |
+|---|---:|---:|---:|---:|---:|---:|
+| FP16 | 6.04% | 1.57% | 1.69% | 1.66% | 3/4 | 4/4 |
+| int8 | 5.92% | 3.15% | 3.32% | 4.73% | 3/4 | 4/4 |
+| NF4 | 23.03% | 19.60% | 36.73% | 35.77% | 0/4 | 3/4 |
+
+NF4 missed the Qwen instruct parent and had median distance 29.40%. Rowwise int8 and blockwise NF4 were dequantized for execution. These are sensitivity tests. No format met both universal thresholds.
+
+The frozen width-16/64 calibration reached zero-shot log2-load R^2 = 0.996219 at width 256 (40 planted teachers, eight matched seeds, five loads). Jacobian and prediction drift were zero under reciprocal value/readout scaling. Real checkpoint load lacks ground truth. The four L40S medians were 18.10, 48.32, 49.49 and 23.43 ms. Each used five synchronized warm measurements after one warmup, excluding loading, tokenization and separate likelihood scoring.
+
+The receipt binds the authorization reference, scorer and three outputs with zero retries. A reference records approval but cannot authenticate its author.
+
+### [Pareto consensus and atlas retrieval](../../03_behavioral_algebra/D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md)
+
+**3/3 contrasts passed** on simulated four-choice data. Each regime used 100 donors, 90 pollutants and 120 independent families of six questions. Quarantine and clone detection use unlabeled probes. Five-fold route selection uses labeled fit examples. Inference assigns clusters from the prompt alone. Across both regimes all 12 routes selected vertices, giving zero evidence of an interior mixing benefit. Removing the quotient left accuracy unchanged.
+
+- Under pollution, the selected donor tied the reselected oracle at 487/720 (0.000 pp, lower bound 0.000). Prior ClusterLCB scored 450/720 (+5.139 pp for the new rule) and inverse entropy 0/720 (+67.639 pp). Without fallback the simplex scored 485/720.
+- With specialists, routing scored 588/720 versus the best single donor's 329/720 (+35.972 pp, lower bound +29.861 pp). Prior routing also scored 588/720. The bootstrap reselects the best donor on each of 10,000 paired family draws.
+- On one synthetic power-law graph of 160,000 vectors, centered Quotient-HNSW recovered 9,927/10,000 strict IDs (Recall@10 0.9927, query lower bound 0.9891) versus 9,866/10,000 raw. Ranks 10 and 11 contained identical vectors for 43/1,000 queries. Median single-query latency was 2.567 ms and p99 was 68.73 ms. Construction, loading and exact reference search are excluded. Resampling queries cannot quantify graph-to-graph variation.
+
+The receipt stores the authorization digest, nonce, seed, binding and three output hashes. Zero retries come from the pinned scorer. Offline checks rebuild clusters and routes and resample the recorded hits and times. They do not reconstruct the private graph or retime hardware.
+
+### [Trust-region repacking and SwiGLU widening](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md)
+
+**0/3 contrasts passed** on SmolLM2-1.7B-Instruct. All six fitted arms had zero initial drift on the receiver probe and used 117,568 padded fit tokens. The 48 families reuse arithmetic operations across 480 new pairs. Superposition-Net2Wider raised accuracy from 408/960 to 533/960 (+13.02 pp), joint hits from 110/480 to 185/480 and solves from 27/48 to 34/48. General perplexity ratio was 0.979793.
+
+Forcing 256 tokens despite natural stopping points measures post-answer repetition. Duplicate four-grams rose from 48.33% to 60.17% on 48 problem rollouts while falling from 15.42% to 11.66% on six prose prefixes. Across all 54, projected arms drifted +5.79 to +10.11 pp against a +1 pp cap. This stress test cannot establish ordinary conversational collapse.
+
+| Frozen comparison | Gain (pp) | Exact 99% lower count | Decision |
+|---|---:|---:|---|
+| A, trusted repack vs base | +6.98 | 35/960 | Fail on repetition |
+| B, selected widening vs cold | +4.17 | 15/960 | Fail on repetition |
+| B, selected vs lowest load | +0.52 | -13/960 | Fail on gain and repetition |
+| C, solves vs base | +14.58 | -1/48 | Fail on gain and repetition |
+| C, final choices vs base | +18.12 | 56/480 | Fail on repetition |
+
+Both the frozen float analysis and [integer adjudication](trust_region_exact_adjudication.py) use 10,000 draws of 48 paired families. Lowest load solved 38/48 versus 34/48 for the validation selection, a descriptive result only. The local channel-mask gradient chose blocks (23,19,11,10,12,15). The separate MLP/residual response ratio suggests (0,1,23,7,8,10). These measure different sensitivities.
+
+The claim links task, call, input, approval reference and binding. The binding fixes zero retries. The sealed-only test `test_freeze` asserts no exports exist. Replay checks the scored tree without deleting any export.
+
+### [Procrustes pinning and teacher count](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md)
+
+**1/3 contrasts passed.** Mode A uses teacher 0 as a fixed chassis with behavioral loss. Mode B and Unpinned add weight regression to aligned and raw weights respectively, with no external base. Prior is polished teacher 0. All arms see true-target repair data. Procrustes twins changed by at most 3.69e-14 in FP64. The separate probe section reached 5.28e-14 on open validation.
+
+- A passed at 512 fit teachers. Forward KL was 1.080077 versus 4.034762 Prior and 1.771164 Shuffle. Both A and Prior matched 64/64 uniquely, with only 21/64 and 2/64 strict row wins. Shuffle matched 0/64 globally and 64/64 within domain. The [integer assignment check](procrustes_unique_assignment_adjudication.py) found global gaps of 48,055,232, 140,366,793 and 31,947 nanonats respectively. All eight within-domain optima were unique in each arm.
+- B failed. Mode B KL 1.056159 exceeded Unpinned 1.022438 (paired difference +0.033721, upper +0.051905). The 16, 64 and 256 fit sizes forecast 1.016546 at 512. The three-point crossover N* = 2.13 lies below the measured range and remains descriptive.
+- C failed. A solved 440/1,024 against Unpinned 1,008/1,024 and B 1,020/1,024. Selection for KL did not select the best solver. The external prose audit covered open teachers only. All 544/544 exceeded 1.8 nats/byte, so low in-generator NLL supplies no external fluency evidence.
+
+The hierarchical bootstrap resamples eight domains then teachers 10,000 times. The receipt links binding, paired vectors and derived files. The binding fixes zero retries. The public receipt alone does not identify the approving person or prove external lock state.
+
+### Probe observability and shape-conditioned decoding
+
+**0/4 frozen gates passed** in the [probe observability test](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md). The 32 users and 32 foreign donors faced shared prompts with recurring rules. Transfer covered one unseen synthetic Transformer structure (7 layers, width 144, feed-forward width 400, 6 query heads, 3 KV heads, vocabulary 576). This gives no universal architecture guarantee.
+
+1. **Precision.** FP32 execution met the broader 1e-6 goal in 0/64 models, the original 1e-5 limit in 45/64 and the revised 5e-5 limit in 64/64 (maximum 4.196e-5). All 64 models met both frozen FP64 thresholds for execution (`< 1e-12`, maximum 1.279e-13) and round-trip inverse error (`< 1e-12`, maximum 1.117e-13). Gate 1 failed because only 61/64 met the separate 2e-6 storage limit for FP32-rounded weights executed in FP64 (maximum 3.860604e-6).
+2. **Scarce output.** Pooled KL was 1.004892 versus 0.723357 native. None of four paired upper bounds cleared zero. The raw control also changes the matching loss.
+3. **Unseen output.** Pooled and the Mean shape prior produced the same complete permutation, including every error (20/32 each, paired p = 1.0). Strict row wins were 4 versus 3. Unique assignment gaps were 0.002092 versus 0.001255 total KL. Every transfer arm used true-target readout polish, so the matches cannot be attributed to fingerprint conditioning. The frozen fixed-point null permutes across rules. The descriptive within-rule tail was 18,048/110,075,314,176 (p = 1.640e-7). Paired correctness tests assume exchangeability despite one-to-one coupling. Pooled rollouts passed 0/32 times. Fifteen distinct sequences from one prefix and a printability/diversity screen establish no fluency.
+4. **Editing.** Alignment improved donor KL from 1.873678 to 1.838370 and accuracy from 32.62% to 33.89% against the unedited user. Upper bounds failed for donor KL versus raw editing (+0.007006), original-rule NLL retention (+8.268% against 2%) and prose versus replacement (+0.560275). Zero edits bypass computation. For nonzero edits, damped ridge polish after restoring native coordinates admits 0.0464 gauge drift. The package applies optional polish in canonical coordinates before undoing the frame.
+
+**Exploratory evidence.** Matched versus shuffled conditioning improved scarce KL before polish (upper bound -0.040101), but the advantage disappeared after polish (+0.003651). Neither unseen intervention cleared zero (+0.125237 before and +0.031003 after). Refinement changes compute, capacity and objectives together. The frozen bounds use 10,000 paired draws at one-sided alpha 0.0025.
+
+The [35 public Lean theorems on gauge and block geometry](../../04_weight_decoding/B_theory) use exact arithmetic. For the [probe section](../../04_weight_decoding/B_theory/WeightDecoding/ProbeSection.lean), supply a positive-diagonal QR of the **square**, covariant probe cross-matrix. A one-dimensional identity embedding, unit probe and unit observation give cross-matrix 1 at depth zero, so the hypotheses have an instance. This establishes neither rank for a particular panel nor numerical stability. The global orthogonal frame leaves the readout unchanged. Rounding and tying the readout to the embedding require separate checks.
+
+The 34 development and three scorer entries remain sealed. The receipt binds authorization, input, vectors and summary. The scorer binding fixes zero retries. Replay pins the report separately and recomputes unique 32 by 32 assignments for all six arms.

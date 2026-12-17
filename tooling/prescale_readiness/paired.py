@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import platform
+import shutil
 import subprocess
 import sys
 from importlib import import_module
@@ -15,6 +16,9 @@ from types import ModuleType
 from ._paired_pins import (
     BAKEOFF,
     BAKEOFF_REPORT,
+    CONFIRMATIONS,
+    OBSERVABILITY,
+    TRUST,
     BOUNDARY,
     EXPANSION,
     EXPERTS,
@@ -33,6 +37,8 @@ from ._paired_pins import (
     SYNTHESIS,
     TRANSFER,
 )
+from .confirmations import confirmation
+from .releases import release_tree
 from .frontier import BINDING, DRAWS, MANIFEST, STAGE, checksum_list
 from .replay import Record, check, digest, read, study_imports
 
@@ -112,6 +118,29 @@ def verify_records(root: Path, path: Path) -> Record:
     folder = root / path
     if not folder.is_dir():
         raise FileNotFoundError(f"Missing required study: {path.name}")
+    if path in CONFIRMATIONS:
+        development, scoring, payloads = CONFIRMATIONS[path]
+        stage = folder / STAGE
+        dev = checksum_list(folder / "SHA256SUMS", folder, development)
+        scorer = checksum_list(
+            stage / "SHA256SUMS_STAGE2",
+            folder if path in (TRUST, OBSERVABILITY) else stage,
+            scoring,
+        )
+        for name, pin in payloads.items():
+            check(digest(folder / "results" / name), pin, name)
+        check(
+            sorted(p.name for p in (folder / "results").glob("heldout_*")),
+            sorted(payloads),
+            "held-out inventory",
+        )
+        return {
+            "SHA256SUMS": dev,
+            "SHA256SUMS_STAGE2": scorer,
+            "results": payloads,
+            "manifest_sha256": digest(folder / MANIFEST),
+            "binding_sha256": digest(folder / BINDING),
+        }
     if path in MANIFEST_PINS:
         integrity = verify_manifest(folder, path)
         receipt_pin = MANIFEST_PINS[path].receipt
@@ -334,18 +363,31 @@ def _reconstruct_load(folder: Path, stats: ModuleType) -> Record:
     for name in stats.FILES:
         if artifacts[name].encode() != (results / name).read_bytes():
             raise ValueError(f"Load replay mismatch: {name}")
-    return saved["models"]
+    models: Record = saved["models"]
+    return models
 
 
 def replay_pairs(folder: Path, path: Path) -> Record:
     """Use only pure statistics functions from verified sources, never an evaluator."""
+    with release_tree(folder.parents[2]) as repo:
+        return replay_release(folder, path, repo)
+
+
+def replay_release(folder: Path, path: Path, repo: Path) -> Record:
+    if path in CONFIRMATIONS:
+        return confirmation(folder, path, repo)
     rows = json.loads((folder / "results" / VECTORS).read_bytes())
     frozen = read(folder / MANIFEST)
     with study_imports(folder):
         if path == LOAD:
             freeze = import_module("freeze")
             check(
-                freeze.library_hashes(freeze.packages()),
+                freeze.library_hashes(
+                    {
+                        k: repo / p.relative_to(folder.parents[2])
+                        for k, p in freeze.packages().items()
+                    }
+                ),
                 frozen["packages"],
                 "load packages",
             )
@@ -388,16 +430,14 @@ def replay_pairs(folder: Path, path: Path) -> Record:
             }
         elif path == TRANSFER:
             freeze = import_module("freeze")
-            packages = [
-                freeze.source_digest(folder.parents[2] / p) for p in freeze.PACKAGES
-            ]
+            packages = [freeze.source_digest(repo / p) for p in freeze.PACKAGES]
             check(packages, frozen["packages"], "transfer packages")
             summary = import_module("inference").summarize(rows, confirm=True)
             result = {"seed": 93431, **summary}
         elif path == SYNTHESIS:
             freeze = import_module("freeze")
             check(
-                freeze.packages(folder.parents[2]),
+                freeze.packages(repo),
                 frozen["package_sha256"],
                 "synthesis packages",
             )
@@ -414,7 +454,9 @@ def replay_pairs(folder: Path, path: Path) -> Record:
                 row.index(min(row)) for row in rows["adjusted"]["cost"]
             ]
         elif path == EXPANSION:
-            summary = replay_expansion(folder)
+            for study in (EXPANSION, RECOVERY):
+                shutil.copytree(folder.parents[2] / study, repo / study)
+            summary = replay_expansion(repo / EXPANSION)
             result = {k: v for k, v in summary.items() if k != "domain"}
             result.update(
                 seed=summary["contrasts"]["A"]["paired_supplement"]["seed"],
@@ -456,8 +498,12 @@ def replay_pairs(folder: Path, path: Path) -> Record:
 
 
 def paired_studies(root: Path) -> dict[Path, Record]:
-    integrity = {path: verify_records(root, path) for path in (*PINS, *MANIFEST_PINS)}
-    return {
-        path: {"integrity": pins, **replay_pairs(root / path, path)}
-        for path, pins in integrity.items()
+    integrity = {
+        path: verify_records(root, path)
+        for path in (*PINS, *MANIFEST_PINS, *CONFIRMATIONS)
     }
+    with release_tree(root) as repo:
+        return {
+            path: {"integrity": pins, **replay_release(root / path, path, repo)}
+            for path, pins in integrity.items()
+        }

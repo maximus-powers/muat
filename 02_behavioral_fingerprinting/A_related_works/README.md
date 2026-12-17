@@ -24,7 +24,7 @@ Two subjects can agree on every item in a probe bank and disagree on the next in
 
 ## Cross-disciplinary comparisons
 
-- Nikolaus Kriegeskorte, Marieke Mur, Peter Bandettini (2008). *Representational Similarity Analysis – Connecting the Branches of Systems Neuroscience*. Frontiers in Systems Neuroscience. Representational dissimilarity matrices compare responses to shared stimuli across systems. The stimulus bank and response metric determine what can be compared. [Source](https://doi.org/10.3389/neuro.06.004.2008)
+- Nikolaus Kriegeskorte, Marieke Mur, Peter Bandettini (2008). *Representational Similarity Analysis - Connecting the Branches of Systems Neuroscience*. Frontiers in Systems Neuroscience. Representational dissimilarity matrices compare responses to shared stimuli across systems. The stimulus bank and response metric determine what can be compared. [Source](https://doi.org/10.3389/neuro.06.004.2008)
 - James V. Haxby, J. Swaroop Guntupalli, Andrew C. Connolly, Yaroslav O. Halchenko, Bryan R. Conroy, M. Ida Gobbini, Michael Hanke, Peter J. Ramadge (2011). *A Common, High-Dimensional Model of the Representational Space in Human Ventral Temporal Cortex*. Neuron. Hyperalignment aligns individuals using responses to a shared stimulus sequence. Fit the alignment on one set of inputs and test on another. [Source](https://doi.org/10.1016/j.neuron.2011.08.026)
 - Hsin-Yuan Huang, Richard Kueng, John Preskill (2020). *Predicting Many Properties of a Quantum System from Very Few Measurements*. Nature Physics. Classical shadows estimate prespecified observables from randomized quantum measurements. Their error bounds depend on the measurement channel and shadow norm. The experimental analogy is testing how many held-out summaries a fixed fingerprint can support. [Source](https://doi.org/10.1038/s41567-020-0932-7)
 
@@ -44,3 +44,9 @@ Freeze the capability labels and lineage split. Use independent examples for pro
 - [The Reference Matters: Displacement Probing for Weight-Space Learning](2026_Shin_DSProbe_Displacement_Probing_Weight_Space.pdf)
 
 The [archived PDF](2024_Maia_Polo_tinyBenchmarks.pdf) is the unmodified paper by Felipe Maia Polo, Lucas Weber, Leshem Choshen, Yuekai Sun, Gongjun Xu, Mikhail Yurochkin (2024), *tinyBenchmarks: Evaluating LLMs with Fewer Examples*, ICML. [Publication record](https://proceedings.mlr.press/v235/maia-polo24a.html) · [PMLR publication agreement](https://proceedings.mlr.press/pmlr-license-agreement.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## How the comparison uses prior work
+
+[Token healing](https://guidance.readthedocs.io/en/latest/example_notebooks/tutorials/token_healing.html) motivates backing up across a boundary. The [split test](../C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) subtracts two canonical path scores. Centering cancels the shared denominator. Only the finite pilot enumerates segmentations.
+
+[LLM.int8()](https://arxiv.org/abs/2208.07339) separates outlier computation. The study uses rowwise rounding instead. Its block codebook draws on [QLoRA's NF4](https://arxiv.org/abs/2305.14314). Both twins run after dequantization. The [participation ratio](https://ganguli-gang.stanford.edu/pdf/17.theory.measurement.pdf) measures spectral concentration. [Sparse autoencoders](https://arxiv.org/abs/2309.08600) learn a dictionary. Neither yields ground-truth feature counts on these checkpoints.

@@ -1,0 +1,13 @@
+{
+  "damping": [
+    0.0,
+    0.5
+  ],
+  "calibration_ratio": 1.007,
+  "bisections": 10,
+  "widening": [
+    "cold",
+    "symmetric",
+    "symmetry_broken"
+  ]
+}

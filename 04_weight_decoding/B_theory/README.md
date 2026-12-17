@@ -1,19 +1,53 @@
 # Weight decoding and editing
 
-Import `WeightDecoding` for paired channel synthesis and `WeightEditing` for the protected cascade. Both libraries build alongside `BehavioralRefinement`.
+Import `WeightDecoding` for gauge canonicalization and paired channel synthesis. Import `WeightEditing` for the protected cascade. Both libraries build alongside `BehavioralRefinement`.
 
 SymmetryCollapse formalizes ambiguity under parameter symmetries. MuatSynthesis uses witnesses and hypotheses about behavior charts to obtain conditional decoding statements. The experiment packages measure reconstruction on particular checkpoint families.
 
 AdditiveSuperposition formalizes positive controls and interaction counterexamples for edits. ComputeLeverage decomposes subspace editing error and states a break-even law under explicit hypotheses. The empirical covariance experiment tests one particular projector.
 
 Run `lake build` here with Lean 4.16.0. Import `BehavioralRefinement` and open
-`Muat.BehavioralRefinement` for the declarations below. The package uses the
+`Muat.BehavioralRefinement` for the refinement results below. The package uses the
 [shared foundations](../../01_foundations/B_theory/) through a Lake path dependency.
 
 [Paper 1](../../05_papers/paper1_muat/main.pdf) asks when observations support a
 continuous choice of executable weights. These results examine what a receiver
 can do after some weights have already been written. Bounds on a probe panel
 alone give no guarantee on unseen inputs.
+
+## What does a probe frame preserve?
+
+The following results in `Muat.WeightDecoding` describe the exact arithmetic
+behind `any_architecture_probe_observability_decoder`.
+
+[Coordinates](WeightDecoding/Coordinates.lean) folds an RMSNorm gain into
+the next linear map. With positive epsilon the denominator is positive.
+Unit-gain normalization commutes with every orthogonal change of basis.
+[ResidualGauge](WeightDecoding/ResidualGauge.lean) applies the same basis
+change to the embedding and each block output, and its transpose to the
+block inputs and readout. Every residual state rotates and every output
+stays fixed, even for reflections.
+
+[ProbeSection](WeightDecoding/ProbeSection.lean) forms a cross-matrix from
+probe states and fixed observation weights. More generally, assume
+$C(Qw)=QC(w)$ and supply a factorization $C(w)=UR$ with orthogonal $U$ and
+upper triangular $R$ with positive diagonal.
+[QR uniqueness](WeightDecoding/OrthogonalQR.lean) forces the new factors
+to be $QU$ and $R$. The canonical weights $U^T w$ are constant on the orbit
+and preserve the readout. Their cross-matrix is $R$, so repeating the
+section leaves them unchanged. The saved $U$ reconstructs the native weights
+exactly. Adding the same differential in canonical coordinates gives the
+same edited behavior in every frame. A zero edit restores every weight.
+
+[BlockGauge](WeightDecoding/BlockGauge.lean) balances a nonzero SwiGLU
+channel pair and fixes its sign using a nonzero linear anchor. Reciprocal
+rescaling preserves the block sum. Planar RoPE rotations commute and
+compose by angle addition.
+
+For a fixed mode ordering, `truncate` contracts squared Euclidean norm,
+undoes isometric zero padding and composes across nested widths. These
+theorems leave probe rank, numerical conditioning and prediction error
+after truncation to be checked for each decoder.
 
 ## How much does another block buy?
 

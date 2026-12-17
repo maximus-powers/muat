@@ -1,0 +1,14 @@
+{
+  "absence_verified_by": "ta-01MA0K8C2CDFXE7DY3811Z4FQR",
+  "cleaner": "ta-01MA0K88PK843SRZMZHKZCF8VR",
+  "packages": {
+    "behavioral_algebra": "547a2951d2a2fd57d73636814cee24b650fe4143e6e9eb132452bb4ba4ba5daa",
+    "behavioral_fingerprinting": "68a562e520e2fa1b3dbff59ec1947d13c7d6ebb56b61dd413e05a405954e99e3",
+    "weight_decoding": "2a87ce8bce9ba6c1387d92eb796a95307e7909a488b47d3cb65c0499560860f2",
+    "weight_editing": "3050a60729cbc924ed7bf15f93324ce8c715507f7edc38b71de5cf938bc69f91"
+  },
+  "reader": "ta-01MA0K81N5CBEP8VZK7BG82WGR",
+  "sha256": "3e02c1f8349f6cc8711901ad8dfe3c5862b55762db7f2286076809988ab32614",
+  "tag": "e7d1ff10756a48109ca4b22beceeab0d",
+  "writer": "ta-01MA0K7X7Q1EW6EQCS9SW2F5WR"
+}

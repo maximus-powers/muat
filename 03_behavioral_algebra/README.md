@@ -4,6 +4,17 @@ A fingerprint records a subject's responses on a panel. What should one receiver
 
 Start with the [worked example](human-media/README.md), [prior work](A_related_works/README.md) and [conditional bounds](B_theory/README.md). The [Python package](behavioral-algebra/README.md) builds targets without loading a decoder. [Weight decoding](../04_weight_decoding/README.md) tests how closely executable weights can realize them.
 
+## Confirmed mechanisms, falsified hypotheses and exact boundary conditions
+
+| Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |
+|---|---|---|
+| [Family-wise routing](D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) passed 3/3 tests. | The gain required interior mixtures. | All 12 routes used vertices. At 90% pollution the strongest donor tied at 487/720. Specialist routing gained 259/720. Labeled fit precedes prompt-only inference. |
+| Centered search followed by raw reranking retrieved 9,927/10,000 IDs. | Median latency describes slow queries. | One synthetic graph, 160,000 rows, 2.567 ms median and 68.73 ms p99. Ranks 10 and 11 tied on identical vectors in 43/1,000 queries. |
+
+Version 0.5.0 provides [pareto](behavioral-algebra/src/behavioral_algebra/pareto.py), [atlas](behavioral-algebra/src/behavioral_algebra/atlas.py) and [consensus ablations](behavioral-algebra/configs/consensus.json). A behavioral clone group is an empirical grouping on a fixed panel.
+
+The [35 public Lean theorems on gauge and block geometry](../04_weight_decoding/B_theory) use exact arithmetic. For the [probe section](../04_weight_decoding/B_theory/WeightDecoding/ProbeSection.lean), supply a positive-diagonal QR of the **square**, covariant probe cross-matrix. A one-dimensional identity embedding, unit probe and unit observation give cross-matrix 1 at depth zero, so the hypotheses have an instance. This establishes neither rank for a particular panel nor numerical stability. The global orthogonal frame leaves the readout unchanged. Rounding and tying the readout to the embedding require separate checks.
+
 ## Evidence
 
 - In the [controlled study](C_controlled_small_experiments/specialist_pareto_and_secant/results/heldout.md), the eight-block dual receiver regressed on all 16 home-domain comparisons.

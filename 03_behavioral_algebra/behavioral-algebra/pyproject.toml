@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "behavioral-algebra"
-version = "0.4.0"
+version = "0.5.0"
 description = "Target construction and evaluation on shared behavioral coordinates"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,3 +22,6 @@ behavioral_algebra = ["py.typed"]
 
 [tool.ruff]
 src = ["."]
+
+[project.optional-dependencies]
+atlas = ["faiss-cpu>=1.8"]

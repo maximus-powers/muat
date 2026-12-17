@@ -1,0 +1,16 @@
+{
+  "gauge": [
+    "unpinned",
+    "anchor_procrustes",
+    "positive_qr"
+  ],
+  "conditioning": [
+    "shape",
+    "fingerprint"
+  ],
+  "polish": [
+    "none",
+    "canonical"
+  ],
+  "radius": 0.015
+}

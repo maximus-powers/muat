@@ -1,0 +1,16 @@
+{
+  "clusters": 8,
+  "development_sums_sha256": "a4964609f042da06dc5f2bee182ebdd963a9591ac8bdf9244abd04c75c83243f",
+  "key": "tokenizer_quantization_invariance_and_scale_meter:stage2_v1",
+  "manifest_sha256": "7e2cdc6e9c073367183460b2f094cb1d08cd41cc7cf53fb7bf886f1990076a51",
+  "outputs": [
+    "heldout_paired_vectors.json",
+    "heldout_summary.json",
+    "heldout_report.md",
+    "heldout_receipt.json"
+  ],
+  "retries": 0,
+  "scorer_sha256": "ced50e27b0748d9cfac105bf66f42362e86a8f0484ed8d881980a04b17d0b325",
+  "teachers": 40,
+  "width": 256
+}

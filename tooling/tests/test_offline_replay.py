@@ -16,6 +16,15 @@ from typing import Any
 import numpy as np
 import pytest
 
+from tooling.prescale_readiness._paired_pins import (
+    CONFIRMATIONS,
+    CONSENSUS,
+    TRUST,
+    PINNING,
+    PRECISION,
+    OBSERVABILITY,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 PROBES = Path("02_behavioral_fingerprinting/E_empirical_large_experiments")
 TOOL = Path("tooling/prescale_readiness")
@@ -56,6 +65,7 @@ PAIRED = [
     EXPANSION,
     LOAD,
     TRANSFER,
+    *CONFIRMATIONS,
 ]
 
 
@@ -105,9 +115,12 @@ def test_profile_mixed_and_constant_targets() -> None:
 
 @pytest.fixture
 def fidelity_tree(tmp_path: Path) -> tuple[Path, dict[str, Any]]:
-    manifest = Path(
-        "04_weight_decoding/C_controlled_small_experiments/"
-        "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
+    from tooling.prescale_readiness.replay import COLLATERAL
+
+    manifest = (
+        Path("04_weight_decoding/C_controlled_small_experiments")
+        / COLLATERAL
+        / "frozen_track4b_manifest.json"
     )
     (tmp_path / manifest).parent.mkdir(parents=True)
     shutil.copyfile(ROOT / manifest, tmp_path / manifest)
@@ -181,6 +194,10 @@ def copy_replay_tree(tmp_path: Path) -> None:
         PROBES,
         PAIRED[0],
         PAIRED[5],
+        PRECISION,
+        CONSENSUS,
+        PINNING,
+        OBSERVABILITY,
         LOAD,
         PROBES.parent / "behavioral-fingerprinting",
         Path("04_weight_decoding/weight-decoding"),
@@ -333,7 +350,7 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     names = (
         set(REQUIRED_STUDIES) | {p.name for p, _ in FRONTIER} | {p.name for p in PAIRED}
     )
-    assert len(names) == 25
+    assert len(names) == 30
     assert names <= {
         name
         for domain, data in result.items()
@@ -367,7 +384,7 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
             assert row["standardized_zscore_r2"] == pytest.approx(
                 2 * row["row_cosine"] - 1
             )
-    assert result["04_weight_decoding"]["from_scratch_hillclimb_v2"]["task_rows"] == 320
+    assert result["04_weight_decoding"]["scratch_decoder_selection"]["task_rows"] == 320
     assert len(result["04_weight_decoding"]["editing"]) == 5
     missing = invoke(tmp_path, "--require-fidelity-benchmark")
     assert missing.returncode and "Missing required fidelity" in missing.stderr
@@ -1037,6 +1054,8 @@ def test_cli_requires_paired_evidence(frontier_tree: Path, folder: Path) -> None
         pairs = json.loads(original)
         if isinstance(pairs, list):
             pairs[0], pairs[1] = pairs[1], pairs[0]
+        elif folder in CONFIRMATIONS:
+            pairs["altered"] = True
         elif folder == SYNTHESIS:
             pairs["adjusted"]["cost"][0][0] += 0.01
         elif folder == EXPANSION:
@@ -1074,7 +1093,7 @@ def test_load_replays_with_pinned_coefficients(
     development, artifacts = load_scorer.development, load_scorer.artifacts
 
     def perturbed(data: dict[str, Any]) -> dict[str, Any]:
-        result = development(data)
+        result: dict[str, Any] = development(data)
         beta = result["models"]["combined"]["beta"]
         beta[0] += 3.2e-15
         beta[1] += 5e-13
@@ -1082,7 +1101,8 @@ def test_load_replays_with_pinned_coefficients(
 
     def reconstruct(rows: list[Any], meta: dict[str, Any], ref: str) -> dict[str, str]:
         assert meta["models"] == saved["models"]
-        return artifacts(rows, meta, ref)
+        outputs: dict[str, str] = artifacts(rows, meta, ref)
+        return outputs
 
     monkeypatch.setattr(load_scorer, "development", perturbed)
     monkeypatch.setattr(load_scorer, "artifacts", reconstruct)
@@ -1098,7 +1118,7 @@ def test_load_rejects_calibration_drift(
     development = load_scorer.development
 
     def perturbed(data: dict[str, Any]) -> dict[str, Any]:
-        result = development(data)
+        result: dict[str, Any] = development(data)
         result["models"]["combined"]["beta"][0] += delta
         return result
 
@@ -1116,7 +1136,7 @@ def test_load_rejects_selection_drift(
     development = load_scorer.development
 
     def perturbed(data: dict[str, Any]) -> dict[str, Any]:
-        result = development(data)
+        result: dict[str, Any] = development(data)
         model = result["models"]["sae"].copy()
         model[field] = "topk-4-x8" if field == "key" else model["penalty"] + 5e-13
         result["models"]["sae"] = model
@@ -1133,7 +1153,7 @@ def test_load_portable_replay(
     from tooling.prescale_readiness import paired
     from tooling.prescale_readiness.replay import read
 
-    monkeypatch.setattr(paired.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr("platform.machine", lambda: "arm64")
     pins = paired.verify_records(frontier_tree, LOAD)
     result = paired.replay_pairs(frontier_tree / LOAD, LOAD)
     saved = read(frontier_tree / TOOL / "offline_replay_summary.json")
@@ -1154,6 +1174,25 @@ def test_paired_decisions() -> None:
 
     studies = paired_studies(ROOT)
     assert set(studies) == set(PAIRED)
+    assert studies[PRECISION]["r2_log2"] == pytest.approx(0.9962, abs=0.0001)
+    assert all(studies[CONSENSUS][k]["passed"] for k in "ABC")
+    assert studies[CONSENSUS]["C"]["Quotient-HNSW"]["matches"] == 9927
+    assert all(
+        not v["passes"] and not v["frozen_passes"]
+        for v in studies[TRUST]["decisions"].values()
+    )
+    assert studies[PINNING]["arms"]["A_512"]["strict_row_preferences"] == 21
+    assert studies[PINNING]["arms"]["Prior"]["strict_row_preferences"] == 2
+    obs = studies[OBSERVABILITY]
+    assert not any(obs[f"gate{i}"]["pass"] for i in range(1, 5))
+    assert obs["sensitivity"]["pooled"] == {
+        "hits": 20,
+        "strict": 4,
+        "gap_units": 2092123032,
+        "tail": 18048,
+        "permutations": 24**8,
+    }
+    assert obs["sensitivity"]["mean"]["strict"] == 3
     boundary, polish, growth, nonlinear, fusion, bakeoff = (
         studies[k] for k in PAIRED[:6]
     )
@@ -1333,3 +1372,29 @@ def test_reconstructed_package_count(tmp_path: Path) -> None:
         )
         == 81
     )
+
+
+@pytest.mark.parametrize(
+    "release",
+    [
+        "behavioral-fingerprinting-0.6.0",
+        "behavioral-algebra-0.4.0",
+        "weight-decoding-0.8.0",
+    ],
+)
+def test_release_tree_requires_frozen_metadata(
+    frontier_tree: Path, release: str
+) -> None:
+    from tooling.prescale_readiness.releases import release_tree
+
+    file = frontier_tree / TOOL / "fixtures" / release / "pyproject.toml"
+    original = file.read_bytes()
+    try:
+        file.write_bytes(original + b" ")
+        with (
+            pytest.raises(ValueError, match="pyproject.toml"),
+            release_tree(frontier_tree),
+        ):
+            pytest.fail("Accepted altered metadata")
+    finally:
+        file.write_bytes(original)

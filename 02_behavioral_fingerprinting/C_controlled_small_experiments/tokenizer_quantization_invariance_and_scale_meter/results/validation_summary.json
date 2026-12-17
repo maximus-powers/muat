@@ -1,0 +1,367 @@
+{
+  "clipped": 0,
+  "controls": {
+    "healed": {
+      "cross_median": 3.691723531005404,
+      "frame": {
+        "max": 0.7819521875468216,
+        "mean": 0.38497276302390093
+      },
+      "lineage": [
+        {
+          "base": "HuggingFaceTB/SmolLM2-135M",
+          "rank": 1,
+          "relative": 0.6138209391995562
+        },
+        {
+          "base": "Qwen/Qwen2.5-0.5B",
+          "rank": 4,
+          "relative": 0.7153354470638009
+        },
+        {
+          "base": "HuggingFaceTB/SmolLM2-1.7B",
+          "rank": 1,
+          "relative": 0.5938924151990577
+        }
+      ],
+      "paraphrase": {
+        "max": 0.9512859222504684,
+        "mean": 0.5453915920080272
+      },
+      "split": {
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "naive": {
+      "cross_median": 2.667679887685763,
+      "frame": {
+        "max": 0.7651747958247515,
+        "mean": 0.3778616200667195
+      },
+      "lineage": [
+        {
+          "base": "HuggingFaceTB/SmolLM2-135M",
+          "rank": 1,
+          "relative": 0.6006509340404577
+        },
+        {
+          "base": "Qwen/Qwen2.5-0.5B",
+          "rank": 4,
+          "relative": 0.6999873692667132
+        },
+        {
+          "base": "HuggingFaceTB/SmolLM2-1.7B",
+          "rank": 1,
+          "relative": 0.5811499920058695
+        }
+      ],
+      "paraphrase": {
+        "max": 0.9308753436863777,
+        "mean": 0.5349535851910301
+      },
+      "split": {
+        "max": 3.81541983805259,
+        "mean": 2.8908262978629207
+      }
+    },
+    "raw": {
+      "cross_median": 0.5988523850392261,
+      "frame": {
+        "max": 0.48891204934893867,
+        "mean": 0.3046206948391378
+      },
+      "lineage": [
+        {
+          "base": "HuggingFaceTB/SmolLM2-135M",
+          "rank": 7,
+          "relative": 0.8874655800653536
+        },
+        {
+          "base": "Qwen/Qwen2.5-0.5B",
+          "rank": 1,
+          "relative": 0.43023673556160863
+        },
+        {
+          "base": "HuggingFaceTB/SmolLM2-1.7B",
+          "rank": 5,
+          "relative": 0.8173578910425523
+        }
+      ],
+      "paraphrase": {
+        "max": 0.6240063539682043,
+        "mean": 0.3886267588607444
+      },
+      "split": {
+        "max": 1.4744833235918167,
+        "mean": 0.9940487316834506
+      }
+    }
+  },
+  "gauge_max": 0.0,
+  "increasing": {
+    "log2": true,
+    "normalized_rank": true
+  },
+  "jacobian_max": 0.0,
+  "meters": [
+    {
+      "log2": -0.6836287889936243,
+      "name": "pythia-160m",
+      "normalized_rank": 0.3017095091395828,
+      "seconds": 0.010347744999999797,
+      "step": "step1000"
+    },
+    {
+      "log2": -0.42157377400680507,
+      "name": "pythia-160m",
+      "normalized_rank": 0.41661465010734394,
+      "seconds": 0.010631233999999878,
+      "step": "step72000"
+    },
+    {
+      "log2": 0.12482720727846344,
+      "name": "pythia-160m",
+      "normalized_rank": 0.49500508736077903,
+      "seconds": 0.010886897999999867,
+      "step": "final"
+    },
+    {
+      "log2": -0.4176943353273071,
+      "name": "SmolLM2-135M",
+      "normalized_rank": 0.39757825994759416,
+      "seconds": 0.021272498000000084,
+      "step": "final"
+    },
+    {
+      "log2": -0.704492939752013,
+      "name": "Qwen2.5-0.5B",
+      "normalized_rank": 0.33347652818622747,
+      "seconds": 0.020606197000001103,
+      "step": "final"
+    },
+    {
+      "log2": -0.8430778335656393,
+      "name": "TinyLlama-1.1B-intermediate-step-1431k-3T",
+      "normalized_rank": 0.3284191254209005,
+      "seconds": 0.036473929999999655,
+      "step": "final"
+    },
+    {
+      "log2": -0.3790209039461197,
+      "name": "SmolLM2-135M-Instruct",
+      "normalized_rank": 0.4287610556765351,
+      "seconds": 0.021513502999999545,
+      "step": "final"
+    },
+    {
+      "log2": -0.2188685078020868,
+      "name": "SmolLM2-360M",
+      "normalized_rank": 0.44550858322047954,
+      "seconds": 0.022521269000000288,
+      "step": "final"
+    },
+    {
+      "log2": -0.5929555766625106,
+      "name": "SmolLM2-1.7B",
+      "normalized_rank": 0.34760427407508804,
+      "seconds": 0.0579390360000005,
+      "step": "final"
+    },
+    {
+      "log2": -0.3272389400151548,
+      "name": "SmolLM2-1.7B-Instruct",
+      "normalized_rank": 0.39784024239523935,
+      "seconds": 0.055911929000000526,
+      "step": "final"
+    },
+    {
+      "log2": -0.6159341631188492,
+      "name": "Qwen2.5-0.5B-Instruct",
+      "normalized_rank": 0.3789196642681148,
+      "seconds": 0.02010408199999958,
+      "step": "final"
+    },
+    {
+      "log2": -0.7888734150007392,
+      "name": "Qwen2.5-3B",
+      "normalized_rank": 0.3257241546795619,
+      "seconds": 0.09233443000000108,
+      "step": "final"
+    }
+  ],
+  "outside_fit_range": 0,
+  "precision": {
+    "fp16": {
+      "below_five_percent": 10,
+      "maximum": 0.5568836814002148,
+      "median": 0.02131569337107056,
+      "recall": 0.9166666666666666,
+      "twins": [
+        {
+          "hit": true,
+          "relative": 0.00542970057358986
+        },
+        {
+          "hit": true,
+          "relative": 0.05369736193241192
+        },
+        {
+          "hit": false,
+          "relative": 0.5568836814002148
+        },
+        {
+          "hit": true,
+          "relative": 0.022343329453258513
+        },
+        {
+          "hit": true,
+          "relative": 0.025085506443489895
+        },
+        {
+          "hit": true,
+          "relative": 0.0119426963680078
+        },
+        {
+          "hit": true,
+          "relative": 0.02121458549790687
+        },
+        {
+          "hit": true,
+          "relative": 0.01948293997934604
+        },
+        {
+          "hit": true,
+          "relative": 0.019126573479689216
+        },
+        {
+          "hit": true,
+          "relative": 0.02008395299573321
+        },
+        {
+          "hit": true,
+          "relative": 0.027986098885651043
+        },
+        {
+          "hit": true,
+          "relative": 0.021416801244234247
+        }
+      ]
+    },
+    "int8": {
+      "below_five_percent": 6,
+      "maximum": 0.5638737832114459,
+      "median": 0.04940136516423447,
+      "recall": 1,
+      "twins": [
+        {
+          "hit": true,
+          "relative": 0.011973544843309744
+        },
+        {
+          "hit": true,
+          "relative": 0.04871850533370705
+        },
+        {
+          "hit": true,
+          "relative": 0.5638737832114459
+        },
+        {
+          "hit": true,
+          "relative": 0.05008422499476189
+        },
+        {
+          "hit": true,
+          "relative": 0.07566170611213298
+        },
+        {
+          "hit": true,
+          "relative": 0.02359623697780316
+        },
+        {
+          "hit": true,
+          "relative": 0.042701406908089115
+        },
+        {
+          "hit": true,
+          "relative": 0.03871411494652256
+        },
+        {
+          "hit": true,
+          "relative": 0.035450306591146064
+        },
+        {
+          "hit": true,
+          "relative": 0.06365146458726349
+        },
+        {
+          "hit": true,
+          "relative": 0.06326751021675785
+        },
+        {
+          "hit": true,
+          "relative": 0.05013291544841586
+        }
+      ]
+    },
+    "nf4": {
+      "below_five_percent": 0,
+      "maximum": 0.7335361857770131,
+      "median": 0.25740084760333154,
+      "recall": 0.9166666666666666,
+      "twins": [
+        {
+          "hit": true,
+          "relative": 0.05692264137245047
+        },
+        {
+          "hit": true,
+          "relative": 0.19838925837541427
+        },
+        {
+          "hit": false,
+          "relative": 0.7335361857770131
+        },
+        {
+          "hit": true,
+          "relative": 0.32030957405084437
+        },
+        {
+          "hit": true,
+          "relative": 0.25727095229716257
+        },
+        {
+          "hit": true,
+          "relative": 0.19052928247691442
+        },
+        {
+          "hit": true,
+          "relative": 0.400918451964825
+        },
+        {
+          "hit": true,
+          "relative": 0.2575307429095005
+        },
+        {
+          "hit": true,
+          "relative": 0.2396701189934297
+        },
+        {
+          "hit": true,
+          "relative": 0.35172355492470164
+        },
+        {
+          "hit": true,
+          "relative": 0.49988287529937736
+        },
+        {
+          "hit": true,
+          "relative": 0.20949866234118195
+        }
+      ]
+    }
+  },
+  "r2_log2": 0.998224267884177,
+  "teachers": 40,
+  "worst_median_s": 0.09233443000000108
+}

@@ -20,3 +20,7 @@ For population steering, define tokenizer-agnostic coordinates by prompt bytes, 
 ## Scaling trajectories
 
 A scaling law for aggregate loss leaves individual preferences undetermined. A secant treats changes in aligned responses as a local vector field along the observed size trajectory. The [secant bound](../B_theory/README.md) requires alignment with the unknown remaining displacement. The [held-out comparison](../E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.md) tests a validation-based forecast against temperature scaling.
+
+## How the comparison uses prior work
+
+[HNSW](https://arxiv.org/abs/1603.09320) supplies the graph search implemented by [FAISS](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes). [Hubness](https://www.jmlr.org/papers/v11/radovanovic10a.html) concerns how frequently individual points appear as neighbors. The [power-law atlas](../D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) measures that skew and compares raw search with a bundle of centering, deduplication, adaptive expansion and raw cosine reranking. The comparison cannot isolate centering alone.

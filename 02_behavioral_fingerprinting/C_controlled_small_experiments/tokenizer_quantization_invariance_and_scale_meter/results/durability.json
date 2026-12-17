@@ -1,0 +1,25 @@
+{
+  "nonce": "2d942310d5d468f57e9d7c4f1d1b0656",
+  "events": [
+    {
+      "input_id": "in-01MA0JRK7H4KJPBHPW70V5HV6Z:1797463493874-0",
+      "operation": "write+commit"
+    },
+    {
+      "input_id": "in-01MA0JRSAC37NW2V5F1HGGJP6X:1797463500109-0",
+      "operation": "reload",
+      "sha256": "ac0c0018633821c81beac48f1127441b1e1398dfb8064a435930af3727928cf6"
+    },
+    {
+      "input_id": "in-01MA0JRW5WGJBQX5QDAV3S8QG1:1797463503037-0",
+      "operation": "unlink+commit"
+    },
+    {
+      "input_id": "in-01MA0JRZ3BCVQ4TRWY7SZ23182:1797463506028-0",
+      "operation": "reload",
+      "sha256": "absent"
+    }
+  ],
+  "volume": "muat-refinement-vol",
+  "device": "cpu"
+}
