@@ -13,8 +13,8 @@ if __name__ == "__main__":
             / "04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b"
         ),
     )
-    from upstream.custody import encode, layout
-    from upstream.jobs import dispatch, freeze
+    from qwen.custody import encode, layout
+    from qwen.jobs import dispatch, freeze
 
     parser = argparse.ArgumentParser()
     parser.add_argument("action", choices=["screen", "develop", "freeze"])

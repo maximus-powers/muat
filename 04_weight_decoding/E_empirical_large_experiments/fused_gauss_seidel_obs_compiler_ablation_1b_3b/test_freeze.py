@@ -12,8 +12,8 @@ from torch import nn
 
 from receiver import expand
 from upstream import custody
-from upstream.custody import HERE, Row, key, layout, reserve
-from upstream.retention import admitted
+from qwen.custody import HERE, Row, key, layout, reserve
+from qwen.retention import admitted
 
 
 class Registry(dict[str, Any]):

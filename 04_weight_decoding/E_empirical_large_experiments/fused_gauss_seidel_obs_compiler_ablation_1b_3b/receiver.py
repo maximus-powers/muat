@@ -12,7 +12,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 from weight_decoding.fused_gauss_seidel_obs_compiler import Trace, split_reads
 
-from upstream.banks import Row, records
+from qwen.banks import Row, records
 
 HERE = Path(__file__).resolve().parent
 WIDTH = 32

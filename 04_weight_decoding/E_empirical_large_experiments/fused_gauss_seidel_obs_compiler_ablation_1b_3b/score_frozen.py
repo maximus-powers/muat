@@ -13,7 +13,7 @@ if __name__ == "__main__":
             / "04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b"
         ),
     )
-    from upstream.custody import replay
+    from qwen.custody import replay
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--registry-commitment")

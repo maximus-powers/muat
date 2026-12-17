@@ -15,7 +15,7 @@ from weight_decoding.fused_gauss_seidel_obs_compiler import (
 from weight_decoding.realistic_harness_contract import mergekit_yaml
 
 from receiver import HERE, Receiver, observations, rows
-from upstream.harness import export, load, source
+from qwen.harness import export, load, source
 
 ARMS = (
     "base",
