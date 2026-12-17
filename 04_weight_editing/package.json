@@ -2,6 +2,6 @@
   "name": "@muat/weight-editing",
   "private": true,
   "scripts": {
-    "check": "ruff check weight-editing/src weight-editing/tests C_controlled_small_experiments && python -m pytest -q weight-editing/tests && python C_controlled_small_experiments/preserved_subspace.py"
+    "check": "ruff check weight-editing/src weight-editing/tests C_controlled_small_experiments D_reproduced_medium_experiments/aha && python -m pytest -q weight-editing/tests D_reproduced_medium_experiments/aha && python C_controlled_small_experiments/preserved_subspace.py"
   }
 }

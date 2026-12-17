@@ -1,0 +1,86 @@
+{
+  "upstream": "dea0e1afe31867c54bbd8f3de0c1a2919e90791a",
+  "study_revision": "e2e8e962e335fd24dbc9d9c11d3f1a7f7a79cf4b",
+  "merge": "SLERP, t=0.5, Qwen2.5-Coder-1.5B-Instruct and Qwen2.5-Math-1.5B-Instruct",
+  "files_sha256": {
+    "README.md": "b0396983b93ce4b17ec8864151c921d7818f2fe686885ef3cf4e1943adbbdc5e",
+    "config.json": "0b35e06b99686f607fc2bd5006feb431b9f26e9375063f8c9f40ed47123362d3",
+    "generation_config.json": "1a628a5775bc69cde01c6749a531150ca4d3189652c618a174f7077923acf3b1",
+    "mergekit_config.yml": "3caf2a9e0c3f6aa90e5ef8be166fc40303d3029e905600fb2af9e03340b756ab",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model.safetensors": "451b94fd65662a2824ac9cf6869fa67ae0c7246f6bcece052af84fac190151db",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+  },
+  "calibration": {
+    "practice": 512,
+    "max_tokens": 2048,
+    "loops": 437,
+    "cut": 510,
+    "eligible": 430,
+    "prefixes": 300,
+    "retries_per_prefix": 8,
+    "max_new": 3072,
+    "loops_in_retries": 2281,
+    "natural_stops": 0,
+    "matched": 64,
+    "fit_pairs": 52,
+    "heldout_pairs": 12,
+    "activation_traces": 300
+  },
+  "layers": [
+    {
+      "layer": 10,
+      "columns": 8,
+      "changed_weights": 12177
+    },
+    {
+      "layer": 14,
+      "columns": 8,
+      "changed_weights": 11248
+    }
+  ],
+  "edit_sha256": "c0c991f1fcf09325a03347ceb65146f124e49e0756293ef35b0804a8a53f9230",
+  "hardware": "H100 80GB for both evaluations",
+  "evaluation": {
+    "greedy": true,
+    "max_new_tokens": 2048,
+    "repetition_penalty": 1.1,
+    "batch_size": 8,
+    "eos_token_id": 151645,
+    "prompts": 64,
+    "base_loops": 59,
+    "edited_loops": 55,
+    "lost_flags": 9,
+    "gained_flags": 5,
+    "base_stops": 0,
+    "edited_stops": 0,
+    "base_exact": 47,
+    "edited_exact": 38
+  },
+  "donors": [
+    {
+      "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "weights": {
+        "model.safetensors": "c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8"
+      }
+    },
+    {
+      "repo": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "revision": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+      "weights": {
+        "model.safetensors": "08faf1e950173bb44c11d26df28c55da7237dc55c77dbc1cbae4a5d7584540d9"
+      }
+    }
+  ],
+  "runtime": {
+    "python": "3.12",
+    "torch": "2.9.0",
+    "vllm": "0.11.2",
+    "transformers": "4.57.3",
+    "tokenizers": "0.22.2",
+    "mergekit": "0.1.5"
+  },
+  "analysis": "Exploratory transfer run. The 64 writing prompts were previously examined, never used for fitting. The GPU job split 300 prefixes across four workers, batching seeds 0–7. The reusable runner uses the upstream seed loop."
+}

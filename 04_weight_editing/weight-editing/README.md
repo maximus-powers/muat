@@ -27,3 +27,7 @@ batch and each triggered build reset the reference.
 The study's `KeySketch` verifies `WoodburyGramAccumulator` on a 64-coordinate
 block of the first edited layer (GPT-2 XL layer 13). This diagnostic does
 not establish parity of the full projected solver.
+
+## Repetition and stopping
+
+Use `weight_editing.aha` to detect sustained copying, compare rewind points, count matched retries and construct a rank-one patch. The [AHA experiment](../D_reproduced_medium_experiments/aha/) uses the upstream solver and tests the patch on a separate writing set.
