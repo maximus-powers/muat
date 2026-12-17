@@ -26,15 +26,15 @@ The previous reservation remains in its original namespace.
 
 ## Open stock observations
 
-| Qwen2.5 Instruct | BBH correct | Natural EOS | Repeated four-grams | Prose perplexity |
-| --- | ---: | ---: | ---: | ---: |
-| 1.5B | 79/192 | 64/64 | 22.26% | 40.11 |
-| 3B | 90/192 | 64/64 | 19.95% | 32.81 |
-| 7B | 101/192 | 64/64 | 25.14% | 30.15 |
+| Qwen2.5 Instruct | BBH correct | MuSR correct | Natural EOS | Repeated four-grams | Prose perplexity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.5B | 79/192 | 8/24 | 64/64 | 22.26% | 40.11 |
+| 3B | 90/192 | 7/24 | 64/64 | 19.95% | 32.81 |
+| 7B | 101/192 | 9/24 | 64/64 | 25.14% | 30.15 |
 
 The studies share the same stock checkpoints. The 1.5B BBH vectors are
 in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).
-The 3B and 7B vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
+The remaining stock vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
 These small open samples do not establish a comparison with edited arms.
 
 ## Model and comparisons

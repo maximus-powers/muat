@@ -27,15 +27,15 @@ therefore remain unavailable.
 
 ## Open stock observations
 
-| Qwen2.5 Instruct | BBH correct | Natural EOS | Repeated four-grams | Prose perplexity |
-| --- | ---: | ---: | ---: | ---: |
-| 1.5B | 79/192 | 64/64 | 22.26% | 40.11 |
-| 3B | 90/192 | 64/64 | 19.95% | 32.81 |
-| 7B | 101/192 | 64/64 | 25.14% | 30.15 |
+| Qwen2.5 Instruct | BBH correct | MuSR correct | Natural EOS | Repeated four-grams | Prose perplexity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.5B | 79/192 | 8/24 | 64/64 | 22.26% | 40.11 |
+| 3B | 90/192 | 7/24 | 64/64 | 19.95% | 32.81 |
+| 7B | 101/192 | 9/24 | 64/64 | 25.14% | 30.15 |
 
 The studies share the same stock checkpoints. The 1.5B BBH vectors are
 in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).
-The 3B and 7B vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
+The remaining stock vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
 These small open samples do not establish a comparison with edited arms.
 
 ## Design
@@ -100,3 +100,8 @@ Only read-only inspection is exposed. The [previous measurements](results/previo
 belong to an earlier protocol. Its candidate scored 50/80 versus 51/80 at
 3B and 55/80 versus 57/80 at 7B. Replay those files with their original
 layout and code at commit `17a6179465d3b91e15715950adb2d8c3308815c8`.
+
+For a standard-library check of both sets of partial observations, keep
+the two studies side by side and run `python -S -m pilot.observations`
+from this directory. It checks the prompt hashes, donor decisions, item
+alignment, reported means and stock calibration agreement.
