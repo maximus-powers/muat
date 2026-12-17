@@ -13,7 +13,7 @@ import modal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from runtime import APP, MOUNT, ROOT, VOL, mounted
-from score_frozen import KEY, encode, human, require, task, verify
+from score_frozen import HERE, KEY, encode, human, replay_bytes, require, task, verify
 
 CLAIMS = "muat-refinement-unseal-claims"
 LOCK = ROOT / "stage2.lock"
@@ -38,7 +38,7 @@ def check(bound: str) -> dict[str, int]:
     require(not any(counts.values()), "unseal state exists")
     for i in range(14):
         metadata(i)
-    dev = json.loads(Path("/study/results/development.json").read_bytes())
+    dev = json.loads((HERE / "results/development.json").read_bytes())
     for rec in ("2", "4"):
         path = ROOT / "open" / f"edits_{rec}.pt"
         require(
@@ -49,33 +49,80 @@ def check(bound: str) -> dict[str, int]:
     return counts
 
 
-def reserve(claims: Any, lock: Path, record: dict[str, str], vol: Any) -> None:
-    task(record["input"])
-    human(record["authorization"])
+def claim_record(
+    bound: str, authorization: str, owner: str, call: str
+) -> dict[str, str]:
+    task(owner)
+    require(bool(call), "missing call id")
+    return {
+        "key": KEY,
+        "binding": bound,
+        "authorization_sha256": hashlib.sha256(authorization.encode()).hexdigest(),
+        "input": owner,
+        "call": call,
+    }
+
+
+def current_claim(bound: str, authorization: str) -> dict[str, str]:
+    return claim_record(
+        bound,
+        authorization,
+        str(modal.current_input_id()),
+        modal.current_function_call_id() or "",
+    )
+
+
+def verify_lock(claims: Any, lock: Path, expected: dict[str, str]) -> None:
+    require(lock.read_bytes() == encode(expected), "lock mismatch")
+    require(claims[KEY] == expected, "claim mismatch")
+
+
+def reserve(
+    claims: Any, lock: Path, bound: str, authorization: str, vol: Any
+) -> dict[str, str]:
+    human(authorization)
+    record = current_claim(bound, authorization)
     if lock.exists() or not claims.put(KEY, record, skip_if_exists=True):
         raise FileExistsError("already claimed")
     with lock.open("xb") as f:
         f.write(encode(record))
     vol.commit()
+    vol.reload()
+    verify_lock(claims, lock, record)
+    require(record == current_claim(bound, authorization), "reservation owner changed")
+    return record
+
+
+def report(
+    rows: dict[str, Any], bound: str, authorization: str, owner: str
+) -> dict[str, bytes]:
+    from contrasts import summarize
+
+    data = encode(rows)
+    summary = encode(summarize(json.loads(data), 32))
+    receipt = encode(
+        {
+            "key": KEY,
+            "binding": bound,
+            "authorization": authorization,
+            "input": owner,
+            "measurements": hashlib.sha256(data).hexdigest(),
+            "summary": hashlib.sha256(summary).hexdigest(),
+        }
+    )
+    replay_bytes(receipt, data, summary, authorization, bound)
+    return {"measurements.json": data, "summary.json": summary, "receipt.json": receipt}
 
 
 def score(bound: str, authorization: str) -> None:
     import torch
     from analysis import evaluate, prose_slice
     from capture import observe
-    from contrasts import summarize
     from panel import forms
 
     human(authorization)
     check(bound)
-    record = {
-        "authorization": authorization,
-        "binding": bound,
-        "key": KEY,
-        "input": str(modal.current_input_id()),
-    }
-    reserve(registry(), LOCK, record, VOL)
-    # No held-out family or passage is constructed until the lock has committed.
+    record = reserve(registry(), LOCK, bound, authorization, VOL)
     probes = forms(24, 32)
     passages = [
         "The station roof rattled softly in the wind. A young musician raised the lid of a case and began to tune the strings.",
@@ -96,13 +143,10 @@ def score(bound: str, authorization: str) -> None:
         rows[str(rec)] = evaluate(
             data, probes, edits, prose_slice(data, 0, len(data["truth"])), 0, clean
         )
-    summary = summarize(rows, 32)
+    blobs = report(rows, bound, authorization, record["input"])
     OUTPUT.mkdir()
-    for name, value in (("measurements", rows), ("summary", summary)):
-        payload = encode(value)
-        (OUTPUT / (name + ".json")).write_bytes(payload)
-        record[name] = hashlib.sha256(payload).hexdigest()
-    (OUTPUT / "receipt.json").write_bytes(encode(record))
+    for name, payload in blobs.items():
+        (OUTPUT / name).write_bytes(payload)
     VOL.commit()
 
 
@@ -110,14 +154,20 @@ def export_reader(bound: str, authorization: str) -> dict[str, bytes]:
     human(authorization)
     VOL.reload()
     require(verify() == bound, "binding changed")
-    claim = registry()[KEY]
-    require(
-        claim == json.loads(LOCK.read_bytes())
-        and claim["binding"] == bound
-        and claim["authorization"] == authorization,
-        "claim mismatch",
+    claims = registry()
+    claim = claims[KEY]
+    expected = claim_record(bound, authorization, claim["input"], claim["call"])
+    verify_lock(claims, LOCK, expected)
+    blobs = {p: (OUTPUT / p).read_bytes() for p in FILES}
+    owner = replay_bytes(
+        blobs["receipt.json"],
+        blobs["measurements.json"],
+        blobs["summary.json"],
+        authorization,
+        bound,
     )
-    return {p: (OUTPUT / p).read_bytes() for p in FILES}
+    require(owner == expected["input"], "receipt owner mismatch")
+    return blobs
 
 
 if __name__ == "__main__":

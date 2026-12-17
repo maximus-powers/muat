@@ -9,11 +9,24 @@ from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import torch
 from torch import Tensor
 from torch.nn import functional as F
+
+if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
+    from typing import Protocol
+
+    class _Shard(Protocol):
+        def keys(self) -> list[str]: ...
+        def get_tensor(self, name: str) -> Tensor: ...
+
+    class _OpenShard(Protocol):
+        def __call__(
+            self, path: Path, /, *, framework: str
+        ) -> AbstractContextManager[_Shard]: ...
 
 
 @dataclass
@@ -78,6 +91,7 @@ class SingleLayerSafetensorsShardStreamer:
             Qwen2RotaryEmbedding,
         )
 
+        open_shard: _OpenShard = safe_open
         cfg = self.config
         if (
             ids.ndim != 2
@@ -102,7 +116,7 @@ class SingleLayerSafetensorsShardStreamer:
             if not weights:
                 name = "model.safetensors"
                 schedule(name)
-                with safe_open(pending[name].result(), framework="pt") as handle:
+                with open_shard(pending[name].result(), framework="pt") as handle:
                     weights = dict.fromkeys(handle.keys(), name)
             embed = "model.embed_tokens.weight"
             head = "lm_head.weight"
@@ -127,7 +141,7 @@ class SingleLayerSafetensorsShardStreamer:
                     j = names.index(shard) + 1
                     if j < len(names) and last[names[j]] > i:
                         schedule(names[j])
-                    with safe_open(path, framework="pt") as handle:
+                    with open_shard(path, framework="pt") as handle:
                         for k in groups[i]:
                             if weights[k] == shard:
                                 result[k] = handle.get_tensor(k)

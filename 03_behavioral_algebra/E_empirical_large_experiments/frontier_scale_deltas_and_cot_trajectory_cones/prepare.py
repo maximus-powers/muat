@@ -2,10 +2,13 @@
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import modal
 from runtime import APP, IMAGE, MOUNT, ROOT, VOL
+
+if TYPE_CHECKING:
+    from runtime import TokenizerLoader
 
 
 @APP.function(image=IMAGE, volumes=MOUNT, timeout=1200, serialized=True, retries=0)
@@ -49,9 +52,8 @@ def prepare(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
                 )
                 r.raise_for_status()
                 (folder / p).write_bytes(r.content)
-        tok = AutoTokenizer.from_pretrained(
-            folder, local_files_only=True, trust_remote_code=False
-        )
+        load_tokenizer: TokenizerLoader = AutoTokenizer.from_pretrained
+        tok = load_tokenizer(folder, local_files_only=True, trust_remote_code=False)
         cfg = AutoConfig.from_pretrained(
             folder, local_files_only=True, trust_remote_code=False
         )

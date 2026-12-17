@@ -4,10 +4,13 @@ import hashlib
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import modal
 from runtime import APP, MOUNT, ROOT, VOL, mounted
+
+if TYPE_CHECKING:
+    from runtime import TokenizerLoader
 
 
 def metadata(i: int) -> tuple[Any, Any, dict[str, Any], dict[str, str], Path]:
@@ -21,9 +24,8 @@ def metadata(i: int) -> tuple[Any, Any, dict[str, Any], dict[str, str], Path]:
     for filename, digest in info["metadata"].items():
         if hashlib.sha256((folder / filename).read_bytes()).hexdigest() != digest:
             raise ValueError("cache mismatch")
-    tok = AutoTokenizer.from_pretrained(
-        folder, local_files_only=True, trust_remote_code=False
-    )
+    load_tokenizer: TokenizerLoader = AutoTokenizer.from_pretrained
+    tok = load_tokenizer(folder, local_files_only=True, trust_remote_code=False)
     cfg = AutoConfig.from_pretrained(
         folder, local_files_only=True, trust_remote_code=False
     )

@@ -1,8 +1,8 @@
 {
   "files": {
-    "README.md": "f9fe4e6a48bac3bb91a2fc5977a4e92bd6a1d51a693a72340db6eba104a3bbb3",
+    "README.md": "5d18599680e9bbe1c5895638a93b16d0aa7ecd8eb669959b4e996c926f513491",
     "analysis.py": "a02005081c033809f24d1bb05be038853dc346c55467d26698cfc1554692d098",
-    "capture.py": "239998c7d51c53eb5eaa717d4828dba9659025dee1d04199ab5b3ca95e036e82",
+    "capture.py": "4f210e21547f6269f2792ca8dcda5486e748f3a62c045c865c5a5cecaed08ccc",
     "contrasts.py": "accd649174bb448b6503565f831c89e23373f12e812aa396fd05af1fb414bc5b",
     "develop.py": "214a5c717b374e87acb746e33a14323b27c420278db8a8d8b4f11dc86c2750a1",
     "durability.py": "c011bb1a040635bd4a892081ea307e1b96da5034e7ff16ae8d5994cbb16b1031",
@@ -10,7 +10,7 @@
     "metadata.json": "7fbbb0a5ff522c8623980ae0f49bfea3604bbb5089731ea7a2b259e59557cf3b",
     "models.json": "8bf991a82bdaafe9c54b179d7ecb7816f0a2e18565ab2cc2dd000671edece77e",
     "panel.py": "7aa80da8e804a74aa5d005bf6c4776c132dd2f12c1b939e9e4ae0dd4a97570fd",
-    "prepare.py": "7cec1c35fbed71cf37973f4397cdccb371d8ff8f4ae6025d03ae1c84dfff0b9c",
+    "prepare.py": "14d2ae9c55733f1990af5e4a34182abff7bc55c8cfa7e27fe10ebdf7d8e84ec5",
     "results/capture_0.json": "a85ad74a619711122220d50b47f8acce33532e07136c757f5a2ea85cb3d737b5",
     "results/capture_1.json": "3e52384163eb61bc635e2e6d8e738baf25dde9ddf973e1c02d6c83bb77229e2b",
     "results/capture_10.json": "f74f3a3d4e054d2d5f7cf6a84477b5dde8191811d821904295df32f583b06a51",
@@ -28,15 +28,15 @@
     "results/compute_cost_receipt.json": "bc8e3edbb90139ce31785d75553da5cc94720db4f4f7a09ae5ffad4c720bb08a",
     "results/development.json": "da544f12e167e042b9486f1e9462c1e12c898f3e2cd5cf0a4bd77e7581f5931e",
     "results/durability.json": "0d360534f4a48bf9c45140aaeaba3b8055c1b80669d2cee13a8a2ed0e1bb80d5",
-    "runtime.py": "7f9cd91ab052588274607c3a5e77de74e61a04ddae5235b930bdac3f88da6409",
-    "score_frozen.py": "813cf10d6bf87591aad6605262ef6d9cc444526c0f4813400fbea921885f1edf",
+    "runtime.py": "15a2c5d828e51d4f5d8073fe24bc6879658dc2f675431249994f01ee874c67bf",
+    "score_frozen.py": "ab5fa928eb34432e708516cf59f0cf47bf87d903708a5a7bb3f7dc28e055848f",
     "synthetic_replay.py": "a2d6f529977c23a5497cb78ef3adb461ac3e7b428bb0fd70707f210823fd4fa9",
-    "test_study.py": "9c2a6b4e0d036f59dd122a7165a30024e870836de573d11d3cd0a68412dd52dc"
+    "test_study.py": "281b3b62e74c27ce0ef8cdf1c0c5551420058e0e9a380f8bcdf2f1475585e66f"
   },
   "key": "frontier_scale_deltas_and_cot_trajectory_cones:stage2_v1",
   "package": {
     "configs/frontier_scale_cones_ablation.json": "2228fbf5cc051440b319a1086e76d0e334d8c464f0e66f03421f119c1dbf1d18",
-    "src/behavioral_algebra/frontier_scale_cones.py": "acc8171f8006b89503f889e20c71bd3bce8119e4dbe6108aa41332a4e696bcfd",
+    "src/behavioral_algebra/frontier_scale_cones.py": "cb3dca102661a95fac50183c523ce90bec1ab6707b7d69969fd4ab18bf25327f",
     "tests/test_frontier_scale_cones.py": "b3403d8fdcd4884eaead9b78fc832035b55936e8f57d4fe0b4d387a846c74054"
   },
   "sealed": true,

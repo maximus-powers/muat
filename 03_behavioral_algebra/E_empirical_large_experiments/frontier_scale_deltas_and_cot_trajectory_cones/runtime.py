@@ -1,8 +1,20 @@
 """Shared Modal image and storage for the frontier probe."""
 
 from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
 
 import modal
+
+if TYPE_CHECKING:
+    from typing import Protocol
+
+    from transformers import PreTrainedTokenizerBase
+
+    class TokenizerLoader(Protocol):
+        def __call__(
+            self, folder: Path, /, *, local_files_only: bool, trust_remote_code: bool
+        ) -> PreTrainedTokenizerBase: ...
+
 
 NAME = "frontier_scale_deltas_and_cot_trajectory_cones"
 ROOT = Path("/vol/refinement_state") / NAME

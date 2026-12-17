@@ -123,24 +123,35 @@ def verify() -> str:
     return digest(path)
 
 
-def replay(folder: Path, auth: str, bound: str) -> None:
+def replay_bytes(
+    receipt_bytes: bytes, data: bytes, summary: bytes, auth: str, bound: str
+) -> str:
     human(auth)
-    receipt = json.loads((folder / "receipt.json").read_bytes())
+    receipt = json.loads(receipt_bytes)
     task(receipt["input"])
-    data = folder / "measurements.json"
-    summary = folder / "summary.json"
     expected = {
         "authorization": auth,
         "key": KEY,
         "binding": bound,
         "input": receipt["input"],
-        "measurements": digest(data),
-        "summary": digest(summary),
+        "measurements": hashlib.sha256(data).hexdigest(),
+        "summary": hashlib.sha256(summary).hexdigest(),
     }
     require(receipt == expected, "receipt mismatch")
     require(
-        encode(summarize(json.loads(data.read_bytes()), 32)) == summary.read_bytes(),
+        encode(summarize(json.loads(data), 32)) == summary,
         "contrast replay mismatch",
+    )
+    return str(receipt["input"])
+
+
+def replay(folder: Path, auth: str, bound: str) -> None:
+    replay_bytes(
+        (folder / "receipt.json").read_bytes(),
+        (folder / "measurements.json").read_bytes(),
+        (folder / "summary.json").read_bytes(),
+        auth,
+        bound,
     )
 
 
