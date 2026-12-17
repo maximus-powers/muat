@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Callable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, NamedTuple
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
 import torch
 from torch import Tensor, nn
 
 from .atomic_micro_expert_factorizer import SwiGLU
 from .zero_sgd_routers import ridge_readout
+
+if TYPE_CHECKING:
+    from transformers import PretrainedConfig
 
 
 class DepthPlan(NamedTuple):
@@ -337,6 +341,51 @@ def switch_churn(choices: Tensor) -> float:
     return float((choices[:, 1:] != choices[:, :-1]).double().mean())
 
 
+def _receiver_options(config: PretrainedConfig) -> dict[str, Any]:
+    """Recover the dense model's RoPE settings before building the MoE config."""
+    options = config.to_dict()
+    raw = {}
+    if config.name_or_path:
+        path = Path(config.name_or_path) / "config.json"
+        if path.is_file():
+            raw = json.loads(path.read_text())
+            # Qwen2Config clears the window size when sliding attention is off.
+            if options["sliding_window"] is None and "sliding_window" in raw:
+                options["sliding_window"] = raw["sliding_window"]
+
+    # A Transformers 4 loader can supply its default for a nested-only config.
+    theta = getattr(config, "rope_theta", None)
+    parameters = options.get("rope_parameters")
+    if theta in (None, 10_000.0) and isinstance(parameters, dict):
+        theta = parameters.get("rope_theta", theta)
+    if theta in (None, 10_000.0):
+        theta = raw.get("rope_theta", theta)
+    if theta is None or not math.isfinite(theta) or theta <= 0:
+        raise ValueError("Expected a positive finite Qwen2 rope_theta")
+    options["rope_theta"] = theta
+    if isinstance(parameters, dict):
+        parameters["rope_theta"] = theta
+    return options
+
+
+def _save_receiver_settings(destination: Path, options: dict[str, Any]) -> None:
+    """Keep the native checkpoint readable by both generations of RoPE readers."""
+    path = destination / "config.json"
+    saved = json.loads(path.read_text())
+    saved["sliding_window"] = options["sliding_window"]
+    saved["rope_theta"] = options["rope_theta"]
+    parameters = saved.get("rope_parameters")
+    if isinstance(parameters, dict):
+        parameters["rope_theta"] = options["rope_theta"]
+        # Transformers 5 folds scaling into rope_parameters. Older readers
+        # expect the scaling rule separately from the rotation base.
+        if parameters.get("rope_type", "default") != "default":
+            saved["rope_scaling"] = {
+                key: value for key, value in parameters.items() if key != "rope_theta"
+            }
+    path.write_text(json.dumps(saved, indent=2, sort_keys=True) + "\n")
+
+
 def export_qwen2_moe_circuit_checkpoint(
     source: nn.Module, layers: Mapping[int, CircuitLayer], destination: Path
 ) -> None:
@@ -365,7 +414,7 @@ def export_qwen2_moe_circuit_checkpoint(
             or len(layer.atoms[0].gate) != width
         ):
             raise ValueError("All sparse layers must have matching dimensions")
-    options = cfg.to_dict()
+    options = _receiver_options(cfg)
     for key in ("model_type", "auto_map", "architectures"):
         options.pop(key, None)
     options.update(
@@ -432,3 +481,4 @@ def export_qwen2_moe_circuit_checkpoint(
     target.load_state_dict(state, strict=True, assign=True)
     target.generation_config = deepcopy(source.generation_config)
     target.save_pretrained(destination, safe_serialization=True)
+    _save_receiver_settings(destination, options)

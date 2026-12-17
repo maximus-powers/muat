@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -106,6 +107,91 @@ def test_native_checkpoint(tmp_path: Path, sinks_only: bool) -> None:
         assert not torch.allclose(
             correction, exact / p.topk(2).values.sum(-1, keepdim=True)
         )
+
+
+@pytest.mark.parametrize("variant", ["standard", "linear", "directory"])
+@torch.no_grad()
+def test_qwen2_checkpoint_config(tmp_path: Path, variant: str) -> None:
+    transformers = pytest.importorskip("transformers", minversion="4.57.6")
+    theta = 1_000_000.0
+    scaling = {"rope_type": "linear", "factor": 2.0} if variant == "linear" else None
+    settings = {
+        "vocab_size": 256,
+        "max_position_embeddings": 128,
+        "rms_norm_eps": 1e-5,
+        "sliding_window": None,
+        "use_sliding_window": False,
+        "max_window_layers": 2,
+        "attention_dropout": 0.1,
+        "initializer_range": 0.01,
+        "tie_word_embeddings": True,
+        "bos_token_id": 1,
+        "eos_token_id": 2,
+        "pad_token_id": 0,
+    }
+    config = transformers.Qwen2Config(
+        **settings,
+        hidden_size=128,
+        intermediate_size=384,
+        num_hidden_layers=3,
+        num_attention_heads=2,
+        num_key_value_heads=2,
+        rope_theta=theta,
+        rope_scaling=scaling,
+    )
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(8632)
+        source = transformers.Qwen2ForCausalLM(config).float().eval()
+        gate = torch.randn(4, 128)
+    source.generation_config.eos_token_id = [2, 3]
+    if variant == "directory":
+        receiver = tmp_path / "receiver"
+        source.save_pretrained(receiver)
+        path = receiver / "config.json"
+        raw = json.loads(path.read_text())
+        raw.pop("rope_parameters", None)
+        settings["sliding_window"] = 64
+        raw.update(rope_theta=theta, sliding_window=settings["sliding_window"])
+        path.write_text(json.dumps(raw))
+        source = transformers.Qwen2ForCausalLM.from_pretrained(receiver).eval()
+        # Simulate a loader retaining only its default in the config after
+        # initializing the rotary embeddings from the checkpoint.
+        parameters = getattr(source.config, "rope_parameters", None)
+        if isinstance(parameters, dict):
+            parameters["rope_theta"] = 10_000.0
+        else:
+            source.config.rope_theta = 10_000.0
+    atom = constant_atom(128)._replace(down=torch.zeros(128, 128))
+    export_qwen2_moe_circuit_checkpoint(
+        source, {1: CircuitLayer((atom, atom), gate)}, tmp_path
+    )
+
+    # Transformers 4 and vLLM read the top-level value even with nested RoPE.
+    saved = json.loads((tmp_path / "config.json").read_text())
+    assert saved["rope_theta"] == theta
+    if "rope_parameters" in saved:
+        assert saved["rope_parameters"]["rope_theta"] == theta
+    if variant == "linear":
+        assert saved["rope_scaling"] == {"rope_type": "linear", "factor": 2.0}
+    for key, value in settings.items():
+        assert saved[key] == value
+    generation = json.loads((tmp_path / "generation_config.json").read_text())
+    assert generation["bos_token_id"] == 1
+    assert generation["eos_token_id"] == [2, 3]
+    assert generation["pad_token_id"] == 0
+
+    model = transformers.AutoModelForCausalLM.from_pretrained(
+        tmp_path, trust_remote_code=False, dtype=torch.float32
+    ).eval()
+    assert model.generation_config.eos_token_id == [2, 3]
+    ids = torch.tensor([[5, 8, 12, 44, 63], [3, 7, 33, 11, 19], [17, 31, 86, 89, 23]])
+    for _ in range(4):
+        reference = source(ids).logits
+        actual = model(ids).logits
+        torch.testing.assert_close(actual, reference, rtol=0, atol=0)
+        token = reference[:, -1].argmax(-1, keepdim=True)
+        assert torch.equal(actual[:, -1].argmax(-1, keepdim=True), token)
+        ids = torch.cat((ids, token), dim=1)
 
 
 def test_live_stream_and_momentum() -> None:
