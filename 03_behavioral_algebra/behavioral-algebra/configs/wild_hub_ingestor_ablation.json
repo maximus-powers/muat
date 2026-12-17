@@ -1,0 +1,12 @@
+{
+  "seed": 43491,
+  "open_prefixes": [100, 300, 500],
+  "reserved_cumulative_prefix": 1000,
+  "arms": ["unquarantined", "oren", "min_k", "best_single_clean", "pareto_lcb"],
+  "probes": 256, "gate": 16, "audit_items": 64,
+  "screen_items": 128, "validation_items": 128,
+  "order_alpha": 0.01, "min_k_percent": 20, "min_k_floor": -2.0,
+  "gap_floor": 2.0, "residual_sigma": 3.0,
+  "paired_z": 1.96, "bootstrap_draws": 10000,
+  "targets": {"recall_min": 0.95, "fpr_max": 0.05}
+}

@@ -1,0 +1,35 @@
+{
+  "bytes_saved_by_range_dedup": 1526123085,
+  "completed_worker_cpu_seconds": 338.91,
+  "completed_worker_gpu_seconds": 337.055733037,
+  "cpu_rate_assumed_usd": 0,
+  "cpu_seconds": 1274.24,
+  "driver_cpu_seconds_at_freeze": 935.33,
+  "estimated_usd": 0.115053,
+  "gate": {
+    "limit_s": 0.1,
+    "max_s": 0.10099362400000089,
+    "median_s": 0.06255875100001163,
+    "misses": 1,
+    "n": 119
+  },
+  "gpu": "L4",
+  "gpu_seconds": 517.739649829,
+  "initial_scan_bytes": 18624433,
+  "initial_scan_cpu_seconds": 26.9,
+  "interrupted_dispatch_upper_seconds": 150,
+  "open_mirror_bytes": 1526218928,
+  "open_mirrors": 3,
+  "retained_weight_blobs": 0,
+  "scan_bytes": 18615420,
+  "scan_cpu_seconds": 27.19,
+  "scope": "Dispatch time includes cold start. The interrupted attempt ran from 00:33:06 to 00:35:35 UTC. Its CPU time is unavailable. CPU accounting includes the driver cgroup up to this snapshot, including tests, plus completed L4 processes. Excludes image builds and separate preflight containers. This is a budget estimate, not an invoice.",
+  "swap": {
+    "limit_s": 0.5,
+    "max_s": 0.12931280300000125,
+    "median_s": 0.035531389999988505,
+    "misses": 0,
+    "n": 91
+  },
+  "usd_per_gpu_hour": 0.8
+}
