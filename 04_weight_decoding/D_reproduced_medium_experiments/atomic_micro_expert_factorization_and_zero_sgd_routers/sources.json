@@ -1,0 +1,150 @@
+{
+  "models": [
+    {
+      "id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "sha": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "sentence-transformers/all-MiniLM-L6-v2",
+      "sha": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "sha": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "sha": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "sha": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+      "license": "mit",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-Math-1.5B",
+      "sha": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-1.5B",
+      "sha": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "sha": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-0.5B",
+      "sha": "8123ea2e9354afb7ffcc6c8641d1b2f5ecf18301",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "sha": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+      "license": "apache-2.0",
+      "weights": 1
+    },
+    {
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "sha": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "license": "other",
+      "weights": 2
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-3B",
+      "sha": "09d9bc5d376b0cfa0100a0694ea7de7232525803",
+      "license": "other",
+      "weights": 2
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "sha": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+      "license": "other",
+      "weights": 2
+    },
+    {
+      "id": "Qwen/Qwen2.5-7B-Instruct",
+      "sha": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "license": "apache-2.0",
+      "weights": 4
+    },
+    {
+      "id": "Qwen/Qwen2.5-Math-7B-Instruct",
+      "sha": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+      "license": "apache-2.0",
+      "weights": 4
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "sha": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "license": "apache-2.0",
+      "weights": 4
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "sha": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "license": "mit",
+      "weights": 2
+    },
+    {
+      "id": "Qwen/Qwen2.5-Math-7B",
+      "sha": "b101308fe89651ea5ce025f25317fea6fc07e96e",
+      "license": "apache-2.0",
+      "weights": 4
+    },
+    {
+      "id": "Qwen/Qwen2.5-Coder-7B",
+      "sha": "0396a76181e127dfc13e5c5ec48a8cee09938b02",
+      "license": "apache-2.0",
+      "weights": 4
+    },
+    {
+      "id": "liumy2010/Qwen2.5-1.5B-kk_logic-SFT-RFT",
+      "sha": "e46f305d734e539c603da133d01cbae1b711628c",
+      "license": null,
+      "weights": 2
+    },
+    {
+      "id": "Malikeh1375/Qwen2.5-1.5B-QA-And-Logical-Reasoning-Distilled-8Clusters-25K",
+      "sha": "f34ce48830365341e3a5c670a488250ce1d831a3",
+      "license": null,
+      "weights": 1
+    },
+    {
+      "id": "agentica-org/DeepScaleR-1.5B-Preview",
+      "sha": "e3f524ce413a296b4d388e7560dd5c82c1c56725",
+      "license": "mit",
+      "weights": 2
+    },
+    {
+      "id": "Qwen/Qwen2.5-1.5B",
+      "sha": "8faed761d45a263340a0528343f099c05c9a4323",
+      "license": "apache-2.0",
+      "weights": 1
+    }
+  ],
+  "data": {
+    "math": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+    "gsm8k": "740312add88f781978c0658806c59bc2815b9866",
+    "arc": "210d026faf9955653af8916fad021475a3f00453",
+    "ifeval": "966cd89545d6b6acfd7638bc708b98261ca58e84",
+    "humaneval": "d32357cf319e50e9c8d8dab5ea876c72b0fd321b",
+    "mbpp": "b2d74c91837c3f2a20c1299ae98133cbe7cfa077"
+  }
+}

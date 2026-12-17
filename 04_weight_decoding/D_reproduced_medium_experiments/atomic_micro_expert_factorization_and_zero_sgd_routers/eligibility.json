@@ -1,0 +1,1828 @@
+{
+  "0": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "license": "apache-2.0",
+      "sha": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3762559045164977,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.8477178460507044,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.43525601787537926,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0559552278981545,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.1247376327588698,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.2676468153401776,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "2": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "license": "apache-2.0",
+      "sha": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.9206666234918099,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.7544694035584136,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.08156644891697429,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.5118784796733813,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.135159366040452,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 0.6981966435298528,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "3": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "license": "apache-2.0",
+      "sha": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.950689022441848,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.862175526714096,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5924536832529954,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.8404123248246105,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.62716594570285,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.2846535747831282,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "4": {
+    "claims": 0,
+    "model": {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "license": "mit",
+      "sha": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.6713600281725594,
+        "lengths": [
+          428,
+          443
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.8323929494421396,
+        "lengths": [
+          894,
+          912
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.3744753505059224,
+        "lengths": [
+          2472,
+          2435
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.1487843279354557,
+        "lengths": [
+          714,
+          728
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.7410551042201607,
+        "lengths": [
+          904,
+          912
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 0.5970296555447288,
+        "lengths": [
+          864,
+          840
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "5": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Math-1.5B",
+      "license": "apache-2.0",
+      "sha": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.402410131752747,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.7780043282779037,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.2674647829018122,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.9652787483092418,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.7404618577531528,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 0.9250317099273655,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "6": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-1.5B",
+      "license": "apache-2.0",
+      "sha": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3926721675495166,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.702489332365019,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.6395160799771888,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.222967377138037,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.45020734031585,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.051119160722699,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "7": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "license": "apache-2.0",
+      "sha": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.8855460820957433,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.561357284052697,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.6032224656154694,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.9787338792957652,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.1479144068456293,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.2859750373450547,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "8": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-0.5B",
+      "license": "apache-2.0",
+      "sha": "8123ea2e9354afb7ffcc6c8641d1b2f5ecf18301",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.9653739313484087,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.5215385584972037,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5267272963100433,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.921997785954769,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.9129138564768491,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.2095183233692453,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "9": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "license": "apache-2.0",
+      "sha": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3919943503704104,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.7066172442394363,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5701709017066126,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0053744515407317,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.89841041782267,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.4013738885106832,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "10": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-3B-Instruct",
+      "license": "other",
+      "sha": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "weights": 2
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.2919581240184677,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 1.0711851075393906,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5590296489952848,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0361546281502836,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.1807238019799895,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.4642715886792228,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "11": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-3B",
+      "license": "other",
+      "sha": "09d9bc5d376b0cfa0100a0694ea7de7232525803",
+      "weights": 2
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.2340010370722458,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.45272649311391433,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.6161833292075136,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0111143158759877,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.5185870294547144,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.1151444590148483,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "12": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "license": "other",
+      "sha": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+      "weights": 2
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.9066611517792618,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.9228897698821772,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5341546548641745,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.8423082967190556,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.7068157436848965,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.3484319880043447,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "13": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-7B-Instruct",
+      "license": "apache-2.0",
+      "sha": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "weights": 4
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.2061683700621737,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 1.3018387183473283,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5930150365854399,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0224064061532747,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.5214237281703715,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.6071077490768184,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "14": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Math-7B-Instruct",
+      "license": "apache-2.0",
+      "sha": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+      "weights": 4
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.3775327773484136,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.36766078228961874,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.28709730192743255,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.05549006216165431,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.1799312977049912,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 0.3738843461517174,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "15": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "license": "apache-2.0",
+      "sha": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "weights": 4
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3029905477247414,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.8835572829250333,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.643948358965118,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.9368553519647573,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.0204303621384163,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.3234966720556134,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "16": {
+    "claims": 0,
+    "model": {
+      "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "license": "mit",
+      "sha": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "weights": 2
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.6226694490820339,
+        "lengths": [
+          428,
+          443
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.5588502560387205,
+        "lengths": [
+          894,
+          912
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.5578913199698317,
+        "lengths": [
+          2472,
+          2435
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.9219279376785394,
+        "lengths": [
+          714,
+          728
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.7175152039789889,
+        "lengths": [
+          904,
+          912
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 0.6064225684104709,
+        "lengths": [
+          864,
+          840
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "17": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Math-7B",
+      "license": "apache-2.0",
+      "sha": "b101308fe89651ea5ce025f25317fea6fc07e96e",
+      "weights": 4
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3902071777683087,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.3782742901563836,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.3830598228187956,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0902103395227218,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 2.979062199588828,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": true,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.1104878448342363,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "18": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-Coder-7B",
+      "license": "apache-2.0",
+      "sha": "0396a76181e127dfc13e5c5ec48a8cee09938b02",
+      "weights": 4
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.2406980812122006,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.8493230997345869,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.7888748858659973,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.1102084413175346,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.5294504948864573,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.2469138873485388,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "19": {
+    "claims": 0,
+    "model": {
+      "id": "liumy2010/Qwen2.5-1.5B-kk_logic-SFT-RFT",
+      "license": null,
+      "sha": "e46f305d734e539c603da133d01cbae1b711628c",
+      "weights": 2
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3869839491768916,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 1.1652225507171465,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.4251155127951325,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.7130556607128025,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.213671913141856,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.1903303646390988,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "20": {
+    "claims": 0,
+    "model": {
+      "id": "Malikeh1375/Qwen2.5-1.5B-QA-And-Logical-Reasoning-Distilled-8Clusters-25K",
+      "license": null,
+      "sha": "f34ce48830365341e3a5c670a488250ce1d831a3",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.3064693121862216,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.8370036642283125,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.4425291723658775,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.0913786905033387,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.962214374784546,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.2489532737835845,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "21": {
+    "claims": 0,
+    "model": {
+      "id": "agentica-org/DeepScaleR-1.5B-Preview",
+      "license": "mit",
+      "sha": "e3f524ce413a296b4d388e7560dd5c82c1c56725",
+      "weights": 2
+    },
+    "screen": {
+      "arc": {
+        "gap": 0.7049865305104994,
+        "lengths": [
+          428,
+          443
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 0.875234873328095,
+        "lengths": [
+          894,
+          912
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.3902966225901112,
+        "lengths": [
+          2472,
+          2435
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 1.1217700561543804,
+        "lengths": [
+          714,
+          728
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 0.7884263025972,
+        "lengths": [
+          904,
+          912
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 0.6062562751479579,
+        "lengths": [
+          864,
+          840
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  },
+  "22": {
+    "claims": 0,
+    "model": {
+      "id": "Qwen/Qwen2.5-1.5B",
+      "license": "apache-2.0",
+      "sha": "8faed761d45a263340a0528343f099c05c9a4323",
+      "weights": 1
+    },
+    "screen": {
+      "arc": {
+        "gap": 1.4129666880521405,
+        "lengths": [
+          412,
+          427
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "gsm8k": {
+        "gap": 1.2596132205375543,
+        "lengths": [
+          878,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "humaneval": {
+        "gap": 0.4566169757165186,
+        "lengths": [
+          2456,
+          2419
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "ifeval": {
+        "gap": 0.9914345569023073,
+        "lengths": [
+          698,
+          712
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "math": {
+        "gap": 1.2686376050164014,
+        "lengths": [
+          888,
+          896
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      },
+      "mbpp": {
+        "gap": 1.210284201050066,
+        "lengths": [
+          848,
+          824
+        ],
+        "manifold_residual_z": null,
+        "oren_exchangeability_p": null,
+        "oren_holm_p": null,
+        "quarantine": false,
+        "residual_holm_p": null
+      }
+    }
+  }
+}
