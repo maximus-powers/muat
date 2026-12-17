@@ -19,13 +19,11 @@ from runtime import mounted_image
 from score_frozen import (
     FILES,
     KEY,
-    RESULTS,
     artifacts,
     authorize,
     dump,
     input_id,
     replay,
-    verify,
 )
 
 from stage2_scorer.durability import BASE, VOL, app
@@ -36,8 +34,16 @@ LOCK = Path(BASE) / "stage2.lock"
 OUT = Path(BASE) / "results"
 
 
-def inspect_mount(expected: str) -> None:
+def inspect_mount(expected: str) -> dict[str, list[int]]:
+    # Serialized functions must resolve the frozen files on the worker.
+    from score_frozen import RESULTS, digest, verify
+
+    require(RESULTS.is_dir(), "missing results directory")
     require(verify() == expected, "unexpected binding")
+    manifest = json.loads((RESULTS.parent / "dev_freeze_manifest.json").read_bytes())
+    raw = (RESULTS / "panel.json").read_bytes()
+    require(digest(raw) == manifest["panel_sha256"], "panel digest mismatch")
+    panel: dict[str, list[int]] = json.loads(raw)
     VOL.reload()
     require(
         not os.path.lexists(LOCK)
@@ -52,6 +58,7 @@ def inspect_mount(expected: str) -> None:
     from models import verify_snapshots
 
     verify_snapshots()
+    return panel
 
 
 @app.function(
@@ -105,10 +112,10 @@ def export_reader() -> dict[str, bytes]:
     return {path.name: path.read_bytes() for path in OUT.glob("heldout_*")}
 
 
-def reserve(expected: str, ref: str, run: str) -> None:
+def reserve(expected: str, ref: str, run: str) -> dict[str, list[int]]:
     authorize(ref)
     input_id(run)
-    inspect_mount(expected)
+    panel = inspect_mount(expected)
     record = {
         "binding": expected,
         "human_authorization": ref,
@@ -127,6 +134,7 @@ def reserve(expected: str, ref: str, run: str) -> None:
         LOCK.read_bytes() == dump(record) and claims.get(KEY) == record,
         "reservation not durable",
     )
+    return panel
 
 
 @app.function(
@@ -143,7 +151,7 @@ def reserve(expected: str, ref: str, run: str) -> None:
 )
 def evaluate_heldout(expected: str, ref: str) -> str:
     run = modal.current_input_id() or ""
-    reserve(expected, ref, run)
+    panel = reserve(expected, ref, run)
     import torch
     from behavioral_fingerprinting.multimodal_rosetta_atlas import (
         exact_integer_paired_family_lower_bound,
@@ -154,7 +162,6 @@ def evaluate_heldout(expected: str, ref: str) -> str:
     from scenes import pairs
 
     torch.backends.cudnn.allow_tf32 = False
-    panel = json.loads((RESULTS / "panel.json").read_bytes())
     bank = pairs(sum(CONFIG["pairs"].values()), CONFIG["seed"], reserved=True)
     queries = bank[-96:]
     data = collect("heldout", [bank[i] for i in panel["union"]] + queries)
@@ -169,6 +176,8 @@ def evaluate_heldout(expected: str, ref: str) -> str:
 
 
 def main() -> None:
+    from score_frozen import verify
+
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["preflight", "confirm", "export"])
     parser.add_argument("--claim-binding-sha256", default="")

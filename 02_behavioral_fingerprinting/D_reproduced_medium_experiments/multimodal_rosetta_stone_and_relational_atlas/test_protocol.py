@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import modal
 import numpy as np
@@ -116,8 +117,7 @@ def synthetic() -> dict[str, Any]:
     }
 
 
-def test_git_free_replay(tmp_path: Path) -> None:
-    dest = tmp_path / "domain" / "experiments" / "atlas"
+def copy_freeze(dest: Path) -> None:
     for name in (
         *DEV,
         "SHA256SUMS",
@@ -128,6 +128,11 @@ def test_git_free_replay(tmp_path: Path) -> None:
     ):
         (dest / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, dest / name)
+
+
+def test_git_free_replay(tmp_path: Path) -> None:
+    dest = tmp_path / "domain" / "experiments" / "atlas"
+    copy_freeze(dest)
 
     def run(*args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -157,6 +162,90 @@ def test_git_free_replay(tmp_path: Path) -> None:
         replay(files, REF)
     (dest / "stage2_scorer" / "evaluate_heldout.py").write_text("changed")
     assert run("--human-authorization", REF).returncode != 0
+
+
+@pytest.mark.filterwarnings(
+    "ignore:The evaluate_heldout function is executing locally:UserWarning"
+)
+def test_worker_panel_before_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import models
+    import scenes
+    import score_frozen
+    from stage2_scorer import evaluate_heldout as gate
+
+    # The scorer was imported on the driver. Only worker imports see this mount.
+    root = tmp_path / "opt/experiment/atlas"
+    copy_freeze(root)
+    results = root / "results"
+    scorer = root / "stage2_scorer"
+    expected = score_frozen.digest((scorer / "scorer_binding.json").read_bytes())
+    monkeypatch.setattr(score_frozen, "ROOT", root)
+    monkeypatch.setattr(score_frozen, "RESULTS", results)
+    monkeypatch.setattr(score_frozen, "SCORER", scorer)
+    monkeypatch.setattr(score_frozen, "BINDING", scorer / "scorer_binding.json")
+    store = Mock()
+    store.contains.return_value = False
+    monkeypatch.setattr(gate, "VOL", store)
+    monkeypatch.setattr(gate, "OUT", tmp_path / "out")
+    monkeypatch.setattr(gate, "LOCK", tmp_path / "lock")
+    monkeypatch.setattr(modal.Dict, "from_name", lambda *args, **kwargs: store)
+    monkeypatch.setattr(modal, "current_input_id", lambda: "in-test")
+    monkeypatch.setattr(models, "verify_snapshots", Mock())
+    stop = Mock(side_effect=RuntimeError("stop before generation"))
+    monkeypatch.setattr(scenes, "pairs", stop)
+
+    monkeypatch.setattr(gate, "RESULTS", tmp_path / "absent_driver", raising=False)
+    results.rename(root / "unmounted")
+    with pytest.raises(ValueError, match="missing results directory"):
+        gate.inspect_mount(expected)
+    (root / "unmounted").rename(results)
+    panel = results / "panel.json"
+    original = panel.read_bytes()
+    prior = results / "heldout_vectors.json"
+    prior.touch()
+    with pytest.raises(ValueError, match="prior artifacts"):
+        gate.inspect_mount(expected)
+    prior.unlink()
+    assert gate.inspect_mount(expected) == json.loads(original)
+
+    panel.unlink()
+    with pytest.raises(ValueError, match="missing or linked results/panel.json"):
+        gate.evaluate_heldout.local(expected, REF)
+    panel.write_bytes(original + b" ")
+    with pytest.raises(ValueError, match="development drift"):
+        gate.evaluate_heldout.local(expected, REF)
+    store.put.assert_not_called()
+    stop.assert_not_called()
+    assert not gate.LOCK.exists()
+
+    panel.write_bytes(original)
+
+    def corrupt_lock() -> None:
+        if gate.LOCK.exists():
+            gate.LOCK.write_bytes(b"changed")
+
+    store.get.side_effect = lambda key: store.put.call_args.args[1]
+    store.reload.side_effect = corrupt_lock
+    with pytest.raises(ValueError, match="reservation not durable"):
+        gate.evaluate_heldout.local(expected, REF)
+    stop.assert_not_called()
+    gate.LOCK.unlink()
+    store.reload.side_effect = None
+    store.commit.side_effect = panel.unlink
+    store.reset_mock()
+    with pytest.raises(RuntimeError, match="stop before generation"):
+        gate.evaluate_heldout.local(expected, REF)
+    assert [call[0] for call in store.mock_calls] == [
+        "reload",
+        "contains",
+        "put",
+        "commit",
+        "reload",
+        "get",
+    ]
+    stop.assert_called_once()
 
 
 def test_reservation_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -189,7 +278,7 @@ def test_reservation_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     store = Store()
     monkeypatch.setattr(gate, "LOCK", lock)
     monkeypatch.setattr(gate, "VOL", store)
-    monkeypatch.setattr(gate, "inspect_mount", lambda expected: None)
+    monkeypatch.setattr(gate, "inspect_mount", lambda expected: {})
     monkeypatch.setattr(modal.Dict, "from_name", lambda *args, **kwargs: store)
     with pytest.raises(ValueError):
         gate.reserve("test", "invalid", "in-a")
