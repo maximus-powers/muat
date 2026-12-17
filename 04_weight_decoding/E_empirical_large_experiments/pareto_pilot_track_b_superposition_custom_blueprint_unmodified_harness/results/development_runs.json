@@ -570,6 +570,24 @@
       },
       "screen": "c3707c2fc6ecf4368f561e4a1a33fb1c9b52ded489182507080e1a8fd5a51eab"
     },
+    "72B": {
+      "call_id": "fc-01MA1CRBJQD1ZHHF0ZR7PY3SD1",
+      "eligible": false,
+      "mink": {
+        "aime24": 0.04707031983595655,
+        "aime25": -0.35660155614217004,
+        "bigcodebench": 0.3803260109641329,
+        "humaneval": 0.7546031786047891,
+        "ifeval": 1.6802072525024414,
+        "leaderboard_bbh": -0.14511656291379005,
+        "leaderboard_musr": 0.11793732411653224,
+        "livecodebench": -0.4196743369102478,
+        "math_500": 1.9234853320651588,
+        "mbpp": 0.0,
+        "minerva_math": 3.2124668121337905,
+        "mmlu_pro": 0.15482196807861293
+      }
+    },
     "7B": {
       "call_id": "fc-01MA1CQCRXRZY7J7FD9YVHSFMS",
       "gpu_seconds": 510.87727100399997,

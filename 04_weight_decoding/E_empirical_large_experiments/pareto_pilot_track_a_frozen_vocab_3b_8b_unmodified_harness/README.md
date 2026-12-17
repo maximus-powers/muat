@@ -16,7 +16,8 @@ seven task records.
 
 The fixed Min-K cutoff was two nats. R1-Distill-Qwen-32B exceeded it on
 IFEval (2.478). Qwen2.5-32B-Instruct exceeded it on MATH-500 (3.687)
-and Minerva-Math (2.342). Neither donor qualified. The requested frontier
+and Minerva-Math (2.342). Qwen2.5-72B-Instruct also exceeded it on
+Minerva-Math (3.212). None qualified. The frontier
 contrast cannot be evaluated and no development freeze was produced.
 Confirmation remains sealed.
 
@@ -30,8 +31,12 @@ therefore remain unavailable.
 Four sweeps on the 3B receiver using its eligible reasoning donor
 reduced prose perplexity from 32.81 to 32.76. All 64 generations ended
 naturally, but repeated four-grams increased from 19.95% to 20.31%.
-That increase failed the repetition guard. No edited benchmark score
-was collected.
+That increase failed the repetition guard.
+
+The 7B control passed calibration. Prose perplexity rose from 30.15 to
+30.26, within the 1.005 ratio limit. Repeated four-grams fell from
+25.14% to 23.61% and all 64 generations ended naturally. No edited
+benchmark score was collected.
 
 ## Open stock observations
 

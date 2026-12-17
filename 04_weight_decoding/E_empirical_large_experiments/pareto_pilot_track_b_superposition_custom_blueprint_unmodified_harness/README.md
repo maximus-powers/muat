@@ -16,7 +16,8 @@ seven task records.
 
 The fixed Min-K cutoff was two nats. R1-Distill-Qwen-32B exceeded it on
 IFEval (2.478). Qwen2.5-32B-Instruct exceeded it on MATH-500 (3.687)
-and Minerva-Math (2.342). Neither donor qualified. The requested frontier
+and Minerva-Math (2.342). Qwen2.5-72B-Instruct also exceeded it on
+Minerva-Math (3.212). None qualified. The frontier
 contrast cannot be evaluated and no development freeze was produced.
 Confirmation remains sealed.
 
