@@ -251,3 +251,68 @@ def test_external_keywords_preserve_meaning() -> None:
     a = SplitRecord.from_text("source", "def f(end): print(1, end=end)")
     b = SplitRecord.from_text("target", "def g(sep): print(1, sep=sep)")
     assert a.structural_hashes.isdisjoint(b.structural_hashes)
+
+
+@pytest.mark.parametrize(
+    "left,right",
+    [
+        (
+            "def f(x):\n    def f(z): return z\n    return f(z=x)\nf(x=1)",
+            "def g(y):\n    def g(w): return w\n    return g(w=y)\ng(y=1)",
+        ),
+        (
+            "def f(x):\n    def f(z):\n        def f(v): return v\n        return f(v=z)\n    return f(z=x)\nf(x=1)",
+            "def g(y):\n    def g(w):\n        def g(u): return u\n        return g(u=w)\n    return g(w=y)\ng(y=1)",
+        ),
+        (
+            "async def f(x):\n    async def f(z): return z\n    return await f(z=x)\nf(x=1)",
+            "async def g(y):\n    async def g(w): return w\n    return await g(w=y)\ng(y=1)",
+        ),
+        (
+            "def f(x): return x\ndef make(t):\n    @f(x=t)\n    def f(z=f(x=t), *, k=f(x=t)): return z\n    return lambda: f(z=t)",
+            "def g(y): return y\ndef make(t):\n    @g(y=t)\n    def g(w=g(y=t), *, k=g(y=t)): return w\n    return lambda: g(w=t)",
+        ),
+        (
+            "def f(x): return x\nclass C:\n    def f(self,z): return f(x=z)\n    a=f(z=1)\nf(x=2)",
+            "def g(y): return y\nclass C:\n    def g(self,w): return g(y=w)\n    a=g(w=1)\ng(y=2)",
+        ),
+        (
+            "def f(x): return x\n(lambda f=f(x=1): f(x=2))(f)",
+            "def g(y): return y\n(lambda g=g(y=1): g(x=2))(g)",
+        ),
+        (
+            "def f(x): return x\n[f(x=1) for f in f(x=2)]\nf(x=3)",
+            "def g(y): return y\n[g(x=1) for g in g(y=2)]\ng(y=3)",
+        ),
+        (
+            "def make():\n    def call(): return f(x=1)\n    def f(x): return x\n    return call",
+            "def make():\n    def call(): return g(y=1)\n    def g(y): return y\n    return call",
+        ),
+        (
+            "def f(x): return x\ndef make():\n    f = lambda z: z\n    return f(z=1)\nf(x=2)",
+            "def g(y): return y\ndef make():\n    g = lambda w: w\n    return g(w=1)\ng(y=2)",
+        ),
+    ],
+)
+def test_scoped_keyword_renaming(left: str, right: str) -> None:
+    a = SplitRecord.from_text("source", left)
+    b = SplitRecord.from_text("target", right)
+    assert a.structural_hashes and a.structural_hashes == b.structural_hashes
+    with pytest.raises(ValueError, match="overlap"):
+        replace(_manifest(), P_fit=(a,), X_heldout=(b,))
+
+
+def test_distinct_nested_body() -> None:
+    a = SplitRecord.from_text(
+        "source", "def f(x):\n    def f(z): return z\n    return f(z=x)\nf(x=1)"
+    )
+    b = SplitRecord.from_text(
+        "target", "def f(x):\n    def h(z): return z + 1\n    return h(z=x)\nf(x=1)"
+    )
+    assert a.structural_hashes.isdisjoint(b.structural_hashes)
+
+
+def test_attribute_keywords_ignore_local_signatures() -> None:
+    a = SplitRecord.from_text("source", "def f(x): return x\nobj.f(x=1)")
+    b = SplitRecord.from_text("target", "def f(y): return y\nobj.f(y=1)")
+    assert a.structural_hashes.isdisjoint(b.structural_hashes)
