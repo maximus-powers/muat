@@ -1,0 +1,166 @@
+{
+  "calls": {
+    "1/base": {
+      "call": "fc-01MA1CX6MBJBT1Y514QF6A0RGE",
+      "seconds": 769.6259695589999
+    },
+    "1/cold": {
+      "call": "fc-01MA1E2SPF0S4DCH3BEZ5SFDD4",
+      "seconds": 1599.0296242040001
+    },
+    "1/dare_ties": {
+      "call": "fc-01MA1G41BK86ASVNAJPQQW8QP3",
+      "seconds": 864.603521508
+    },
+    "1/della": {
+      "call": "fc-01MA1G3SZ8SMZWYW0F23FNXWBQ",
+      "seconds": 778.291399944
+    },
+    "1/della_incomplete": {
+      "call": "fc-01MA1FEFWMJGNKK8GRVYRXY3D1",
+      "seconds": 133.009068506
+    },
+    "1/expanded": {
+      "call": "fc-01MA1EZM99CDK65T092FNKCDN9",
+      "seconds": 758.053792045
+    },
+    "1/fused": {
+      "call": "fc-01MA1E2D9HFK6JWX8R2VXGWD2H",
+      "seconds": 1650.74068349
+    },
+    "1/global": {
+      "call": "fc-01MA1E2WYA2YRSXRC3QDQ5D8C8",
+      "seconds": 1545.285943343
+    },
+    "1/greedy": {
+      "call": "fc-01MA1E2QC7X957WD6WR38KYQ05",
+      "seconds": 1545.244910595
+    },
+    "1/linear": {
+      "call": "fc-01MA1G46M0J12PMN2M56TBYTM6",
+      "seconds": 844.631713042
+    },
+    "1/mamba": {
+      "call": "fc-01MA1E2ZSPD82BMDPVDCSBWPW0",
+      "seconds": 1554.620306153
+    },
+    "1/model_stock": {
+      "call": "fc-01MA1G43XH710FBWHJ60D62CSC",
+      "seconds": 762.771845786
+    },
+    "1/no_obs": {
+      "call": "fc-01MA1E327D6DJ09PSWT3FRW8X7",
+      "seconds": 1573.680752497
+    },
+    "1/no_qr": {
+      "call": "fc-01MA1E34QMAYPDPCM8AWH2J9E9",
+      "seconds": 1590.930021679
+    },
+    "1/parallel": {
+      "call": "fc-01MA1E2MMHZP7TYARF0CNFM4AC",
+      "seconds": 1579.548458653
+    },
+    "1/prose": {
+      "call": "fc-01MA1DEKYZAMPDEFDS5FVXWQ2B",
+      "seconds": 23.211016903999997
+    },
+    "1/shallow": {
+      "call": "fc-01MA1E2JFKTV6YGCNMEDBACTWP",
+      "seconds": 910.8633503780001
+    },
+    "1/single": {
+      "call": "fc-01MA1E2G36ZQ18NDZD8FDXD6MS",
+      "seconds": 1554.6284720180001
+    },
+    "1/task_arithmetic": {
+      "call": "fc-01MA1G3WMQ9X9RGZYPYKK0R7M3",
+      "seconds": 774.323455089
+    },
+    "1/ties": {
+      "call": "fc-01MA1G3Z466TAPK2FNF4P02W0K",
+      "seconds": 793.216150201
+    },
+    "2/base": {
+      "call": "fc-01MA1CVS08ZVJQT72GQDYV7YDC",
+      "seconds": 1065.0413767149998
+    },
+    "2/cold": {
+      "call": "fc-01MA1E2VF46K1ARC72N21Z6D6D",
+      "seconds": 2984.089888011
+    },
+    "2/dare_ties": {
+      "call": "fc-01MA1G42VFSZJ4V3NWXPCDFG0P",
+      "seconds": 1103.9555458950001
+    },
+    "2/della": {
+      "call": "fc-01MA1G3V67JH4FTBG2E3NMES06",
+      "seconds": 1109.308709976
+    },
+    "2/expanded": {
+      "call": "fc-01MA1G111YDRKBW5A8K2N8PZQE",
+      "seconds": 988.730195062
+    },
+    "2/fused": {
+      "call": "fc-01MA1E2ESB3D79YFJH784QSQ3G",
+      "seconds": 2906.581470185
+    },
+    "2/global": {
+      "call": "fc-01MA1E2Y6P28BND6R8D3J4MQB9",
+      "seconds": 2883.5688917420002
+    },
+    "2/greedy": {
+      "call": "fc-01MA1E2RC53JK8D7P13BJ4HJ0R",
+      "seconds": 2577.672887492
+    },
+    "2/linear": {
+      "call": "fc-01MA1G47SPKK9FQ4GQJGYA887J",
+      "seconds": 1177.394090474
+    },
+    "2/mamba": {
+      "call": "fc-01MA1E313AHCZM9RBFJD7XC3PA",
+      "seconds": 2957.253727377
+    },
+    "2/model_stock": {
+      "call": "fc-01MA1G451TQF7N1HQ8VMXHWD3F",
+      "seconds": 1251.776686448
+    },
+    "2/no_obs": {
+      "call": "fc-01MA1E33BCDW2AHX3RAKZJ418M",
+      "seconds": 3045.387705804
+    },
+    "2/no_qr": {
+      "call": "fc-01MA1E362NYTF39SEEZPQWDZCT",
+      "seconds": 2894.147321542
+    },
+    "2/parallel": {
+      "call": "fc-01MA1E2NW1V83MQ6CNRMDYB9S9",
+      "seconds": 2914.6288757810003
+    },
+    "2/prose": {
+      "call": "fc-01MA1DEME0VJ70TX97K228APPF",
+      "seconds": 34.125950597999996
+    },
+    "2/shallow": {
+      "call": "fc-01MA1E2KH7660VJ793257XNGYE",
+      "seconds": 1286.282715017
+    },
+    "2/single": {
+      "call": "fc-01MA1E2HEHRF9H9YNX9E0THT7Z",
+      "seconds": 2870.801517519
+    },
+    "2/task_arithmetic": {
+      "call": "fc-01MA1G3XY7NTGS9HGW6FHRYR6T",
+      "seconds": 1153.0850341130001
+    },
+    "2/ties": {
+      "call": "fc-01MA1G409E4RTX0DB907YA346T",
+      "seconds": 1097.620597049
+    }
+  },
+  "estimated_usd": 12.868391920532,
+  "exclusions": "Provisioning, CPU, storage, canceled queued jobs and one untimed import failure before model loading.",
+  "gpu": "NVIDIA L4",
+  "seconds": 57907.763642394,
+  "untimed_call": "fc-01MA1CSQ6XGTVA5WB3GA2J8HPD",
+  "usd_per_hour": 0.8
+}
