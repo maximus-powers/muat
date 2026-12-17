@@ -30,6 +30,11 @@ def dispositions(headers: list[Row], records: list[Row]) -> list[Row]:
             status = "infrastructure"
             entry = dict(entry, header_status=h["status"])
         elif "fingerprint" in entry:
+            from eligibility import template_status
+
+            entry = dict(
+                entry, chat_template_status=template_status(entry["chat_template"])
+            )
             status = "measured"
         elif entry:
             status = str(entry.get("error", entry.get("gate", "infrastructure")))

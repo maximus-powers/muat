@@ -11,7 +11,7 @@ from behavioral_fingerprinting.decontamination import BENCHMARKS
 from paths import ATLAS, ROOT
 
 from custody import emit, read
-from eligibility import eligibility
+from eligibility import eligibility, verify_template
 from panel import panel
 
 Row = dict[str, Any]
@@ -25,6 +25,7 @@ def harvest(rows: list[Row], blocked: set[int]) -> tuple[Row, Row]:
     bounds: dict[str, list[float]] = {}
     giants = []
     for donor in donors:
+        verify_template(donor)
         name = donor["repo"]
         if "verified_shards" in donor:
             giants.append(
@@ -34,6 +35,8 @@ def harvest(rows: list[Row], blocked: set[int]) -> tuple[Row, Row]:
                     "eligible": [s for s in BENCHMARKS if matrix[name][s]["eligible"]],
                 }
             )
+            continue
+        if not donor["chat_template"]:
             continue
         picks = [max(range(4), key=v.__getitem__) for v in donor["fingerprint"]]
         scores = []

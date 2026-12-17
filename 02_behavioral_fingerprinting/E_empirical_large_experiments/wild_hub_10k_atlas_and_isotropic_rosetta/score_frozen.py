@@ -4,12 +4,25 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
 from analyze import analyze, check_panel, paired_charts, verify_assignment
 from barrier import input_id, validate_claim
 from custody import EXPORT_FILES, canonical, digest, emit, make_receipt, read
+
+
+def ingestion_path(root: Path) -> None:
+    sys.path.append(
+        str(
+            root.parents[2]
+            / "03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination"
+        )
+    )
+
+
+ingestion_path(Path(__file__).resolve().parent)
 
 __all__ = [
     "EXPORT_FILES",
@@ -48,6 +61,9 @@ def check_decisions(rows: list[Row], threshold: float) -> None:
     for r in rows:
         if r["status"] != "measured":
             continue
+        from eligibility import verify_template
+
+        verify_template(r)
         audit = r["clean"]
         gap = tail(audit["verbatim"]) - tail(audit["twin"])
         if gap != r["forensics"]["gap"] or (gap > threshold) is not r["quarantine"]:
@@ -102,14 +118,6 @@ def verify(root: Path) -> str:
     ):
         raise ValueError("paired replay")
     records = read(results / "open.json")["rows"]
-    import sys
-
-    sys.path.append(
-        str(
-            root.parents[2]
-            / "03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination"
-        )
-    )
     from eligibility import verify_matrix
 
     verify_matrix(

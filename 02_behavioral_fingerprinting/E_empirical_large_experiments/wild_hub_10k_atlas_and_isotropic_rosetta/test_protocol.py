@@ -201,6 +201,8 @@ def test_secondary_annotation_cannot_quarantine() -> None:
 
     row: dict[str, Any] = {
         "status": "measured",
+        "chat_template": True,
+        "chat_template_status": "native_chat_template",
         "clean": {"verbatim": [-1.0] * 5, "twin": [-1.0] * 5},
         "forensics": {"gap": 0.0, "oren_holm_p": 0.0},
         "quarantine": False,
@@ -305,7 +307,18 @@ def mounted_study(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.mark.parametrize(
-    "failure", ["ConnectTimeout", "ChunkedEncodingError", "SSLError", "short_read"]
+    "failure",
+    [
+        "ConnectTimeout",
+        "ChunkedEncodingError",
+        "SSLError",
+        "short_read",
+        "http_429",
+        "http_503",
+        "range_http_200",
+        "range_http_206",
+        "metadata_error_ValueError",
+    ],
 )
 def test_transport_limit(mounted_study: Path, tmp_path: Path, failure: str) -> None:
     from develop import dispositions
@@ -349,7 +362,11 @@ def test_transport_limit(mounted_study: Path, tmp_path: Path, failure: str) -> N
         "ReadTimeout",
         "ConnectionError",
         "inconsistent_range",
-        "range_http_403",
+        "range_http_200",
+        "range_http_206",
+        "http_429",
+        "http_503",
+        "metadata_error_ValueError",
         "range_http_429",
         "http_500",
         "HTTP 599",
@@ -554,3 +571,72 @@ def test_cross_catalog_separation() -> None:
     reserved = [r["repo"].casefold() for r in rows if r["stage"] == 2]
     assert len(set(reserved)) == len(reserved) == 5500
     assert forbidden.isdisjoint(reserved)
+
+
+def metadata_row() -> dict[str, Any]:
+    return {
+        "repo": "fixture/model",
+        "revision": "a" * 40,
+        "trust_remote_code": False,
+        "stage": 1,
+        "stratum": "causal",
+        "precision": "FP16",
+        "read": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    "code", [200, 206, 401, 403, 404, 410, 451, 408, 429, 500, 502, 503, 504]
+)
+@pytest.mark.parametrize("ranged", [True, False])
+def test_metadata_http(
+    code: int, ranged: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import requests
+    from develop import dispositions
+
+    row = metadata_row()
+    response = requests.Response()
+    response.status_code = code
+    exc = (
+        ValueError(f"range_http_{code}")
+        if ranged
+        else requests.HTTPError(response=response)
+    )
+    monkeypatch.setattr(
+        "survey.scan", MagicMock(return_value=dict(row, status="eligible"))
+    )
+    monkeypatch.setattr("survey.fetch", MagicMock(side_effect=exc))
+    header = inspect_open(row)
+    assert header["status"] == ("range_" if ranged else "") + f"http_{code}"
+    expected = "excluded" if code in (401, 403, 404, 410, 451) else "infrastructure"
+    assert dispositions([header], [])[0]["status"] == expected
+
+
+@pytest.mark.parametrize(
+    "exc", [TimeoutError(), ConnectionResetError(), ValueError("unknown")]
+)
+def test_metadata_read_errors(exc: Exception, monkeypatch: pytest.MonkeyPatch) -> None:
+    from develop import dispositions
+
+    row = metadata_row()
+    monkeypatch.setattr(
+        "survey.scan", MagicMock(return_value=dict(row, status="eligible"))
+    )
+    monkeypatch.setattr("survey.fetch", MagicMock(side_effect=exc))
+    header = inspect_open(row)
+    assert header["status"] == "metadata_error_" + type(exc).__name__
+    assert dispositions([header], [])[0]["status"] == "infrastructure"
+
+
+def test_raw_replay_provenance() -> None:
+    from score_frozen import check_decisions
+
+    row = next(
+        r
+        for r in read(Path(__file__).parent / "results/open.json")["rows"]
+        if r.get("chat_template") is False
+    )
+    assert row["chat_template_status"] == "missing_chat_template_raw_fallback"
+    with pytest.raises(ValueError, match="template provenance"):
+        check_decisions([dict(row, chat_template_status="native_chat_template")], 2.0)

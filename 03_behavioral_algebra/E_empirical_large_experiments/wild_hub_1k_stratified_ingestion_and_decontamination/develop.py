@@ -24,8 +24,8 @@ from weight_decoding.detached_modal_runner import run_detached
     single_use_containers=True,
 )
 def development(pilot: bool) -> dict[str, Any]:
+    from collection import collect
     from measure import ROOT as directory
-    from measure import collect
 
     rows = json.loads((directory / "results/headers.json").read_text())["rows"]
     return dict(

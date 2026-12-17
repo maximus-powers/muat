@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
+import unicodedata
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import torch
 from behavioral_fingerprinting.decontamination import (
@@ -20,6 +23,45 @@ from transformers import AutoModel, AutoTokenizer
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 PIN = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+
+
+T = TypeVar("T")
+
+
+def token_ngrams(tokens: Sequence[T], n: int) -> set[tuple[T, ...]]:
+    return {tuple(tokens[i : i + n]) for i in range(len(tokens) - n + 1)}
+
+
+def ngram_screen(
+    prompts: list[str], encode: Callable[[str], list[int]]
+) -> dict[str, dict[str, int]]:
+    references = [
+        text for group in BENCHMARK_FORMATS.values() for text in group
+    ] + canaries()
+
+    def words(text: str) -> list[str]:
+        return re.findall(r"[a-z0-9_]+", unicodedata.normalize("NFKC", text).casefold())
+
+    def counts(tokenize: Callable[[str], list[T]], start: int) -> dict[str, int]:
+        probes = list(map(tokenize, prompts))
+        bank = list(map(tokenize, references))
+        hits = {}
+        for n in range(start, 14):
+            forbidden = {g for tokens in bank for g in token_ngrams(tokens, n)}
+            hits[str(n)] = sum(
+                not forbidden.isdisjoint(token_ngrams(tokens, n)) for tokens in probes
+            )
+        return hits
+
+    result = {"word": counts(words, 8), "subword": counts(encode, 10)}
+    if any(any(group.values()) for group in result.values()):
+        raise ValueError("probe and signature n-gram overlap")
+    return result
+
+
+def reference_tokenizer() -> Any:
+    load: Callable[..., Any] = AutoTokenizer.from_pretrained
+    return load(MODEL, revision=PIN, trust_remote_code=False, use_fast=True)
 
 
 def certify(root: Path, prompts: list[str]) -> dict[str, Any]:
@@ -43,9 +85,7 @@ def certify(root: Path, prompts: list[str]) -> dict[str, Any]:
         .cpu()
         .eval()
     )
-    tokenizer = AutoTokenizer.from_pretrained(
-        MODEL, revision=PIN, trust_remote_code=False
-    )
+    tokenizer = reference_tokenizer()
     cache: dict[str, list[float]] = {}
 
     def embed(text: str) -> list[float]:
@@ -70,6 +110,9 @@ def certify(root: Path, prompts: list[str]) -> dict[str, Any]:
         clean, signatures, claims=dry["claims"], embed=embed
     )
     return {
+        "ngrams": ngram_screen(
+            prompts, lambda text: tokenizer.encode(text, add_special_tokens=False)
+        ),
         "excluded": excluded,
         "semantic_all": asdict(semantic_all),
         "projection": asdict(lexical),

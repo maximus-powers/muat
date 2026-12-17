@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from pathlib import Path
 from statistics import mean, stdev
 from typing import Any
 
+from eligibility import verify_template
 from statistics_panel import ARMS, report
 
 ROOT = Path(__file__).parent
@@ -26,12 +28,12 @@ def cohort_counts(
         raise ValueError("incomplete or cross-cohort inference")
     if not sealed:
         return {}
+
     measured = {1: 0, 2: 0}
-    import re
 
     transport = re.compile(
         r"timeout|connection|ssl|chunked|short_read|inconsistent_range|bad_digest|"
-        r"transport|protocolerror|oserror|unavailable|http_(403|408|429|5[0-9][0-9])",
+        r"metadata_error_|transport|protocolerror|oserror|unavailable|http_(?!(?:401|403|404|410|451)\b)",
         re.IGNORECASE,
     )
     failures = sum(
@@ -58,6 +60,7 @@ def cohort_counts(
                 or any(type(x) is not int or x not in (0, 1) for x in correct)
             ):
                 raise ValueError("invalid measured donor")
+            verify_template(row)
             measured[stage] += 1
         elif stage == 2 and ("error" in row or gate not in ("nonfinite", "collapsed")):
             # Unknown failures count against health, never as scientific exclusions.
@@ -190,6 +193,10 @@ def analyze(headers: list[Row], data: Row, sealed: bool = False) -> Row:
         [r for r in data["rows"] if r.get("gate") == "pass"],
         key=lambda r: positions[r["repo"]],
     )
+
+    if not sealed:
+        for donor in donors:
+            verify_template(donor)
     reference = [r for r in donors if positions[r["repo"]] <= 100]
     diagnostics = diagnose(reference, donors)
     curve: dict[str, dict[str, list[int]]] = {}
@@ -203,7 +210,8 @@ def analyze(headers: list[Row], data: Row, sealed: bool = False) -> Row:
             pool = [
                 r
                 for r, d in zip(donors, diagnostics)
-                if positions[r["repo"]] <= n
+                if r["chat_template"]
+                and positions[r["repo"]] <= n
                 and (arm == "unquarantined" or not d["evidence"][flag])
             ]
             last[arm] = select(pool, arm, last.get(arm))

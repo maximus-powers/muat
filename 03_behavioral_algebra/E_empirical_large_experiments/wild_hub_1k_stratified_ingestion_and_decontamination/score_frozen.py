@@ -167,13 +167,24 @@ def replay(data: dict[str, Any], bound: str) -> None:
     counts = cohort_counts(
         headers, data.get("measurements", {}).get("rows", []), sealed=True
     )
+    native = {
+        r["repo"]
+        for r in data["measurements"]["rows"]
+        if r.get("gate") == "pass" and r["chat_template"]
+    }
+    open_native = native.intersection(h["repo"] for h in headers if h["stage"] == 1)
     total = counts["n_open_measured"] + counts["n_reserved_measured"]
     if (
         any(data.get(k) != v for k, v in counts.items())
         or data.get("donors") != total
-        or data["selection"]["500"]["unquarantined"]["admitted"]
-        != counts["n_open_measured"]
-        or data["selection"]["1000"]["unquarantined"]["admitted"] != total
+        or data["selection"]["500"]["unquarantined"]["admitted"] != len(open_native)
+        or data["selection"]["1000"]["unquarantined"]["admitted"] != len(native)
+        or any(
+            name not in native
+            for arms in data["selection"].values()
+            for arm in arms.values()
+            for name in arm["winners"]
+        )
     ):
         raise ValueError("donor admission mismatch")
     if (

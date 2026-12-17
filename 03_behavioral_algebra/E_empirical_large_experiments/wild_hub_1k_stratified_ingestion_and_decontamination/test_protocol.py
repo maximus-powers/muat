@@ -119,6 +119,8 @@ def measurements(reserved: int, failures: int) -> dict[str, Any]:
             remaining[stage] -= 1
             row.update(
                 gate="pass",
+                chat_template=True,
+                chat_template_status="native_chat_template",
                 fingerprint=[[1.0, -1.0, 0.0, 0.0]] * 256,
                 correct=[1, 0, 0, 0] * 80,
                 evidence={"p_value": 1.0, "min_k_score": -5.0, "gap": 0.0},
@@ -166,6 +168,12 @@ def test_synthetic_replay() -> None:
         with pytest.raises(ValueError, match="donor admission"):
             replay(data, verify())
         pool["admitted"] += 1
+    winner = data["selection"]["500"]["unquarantined"]["winners"]
+    original = winner[0]
+    winner[0] = "unverified/raw"
+    with pytest.raises(ValueError, match="donor admission"):
+        replay(data, verify())
+    winner[0] = original
     data["report"]["1000"]["correct"]["oren"] += 1
     with pytest.raises(ValueError, match="replay mismatch"):
         replay(data, verify())
@@ -224,14 +232,16 @@ def test_pass_requires_a_fingerprint() -> None:
         cohort_counts(headers, rows, sealed=True)
 
 
-@pytest.mark.parametrize("status", [401, 404, 429, 500, 503])
+@pytest.mark.parametrize("status", [401, 403, 404, 410, 451, 429, 500, 503])
 def test_http_failures(status: int) -> None:
     from measure import measurement_error
 
     response = requests.Response()
     response.status_code = status
     result = measurement_error(requests.HTTPError(response=response))
-    assert result["error"] == ("excluded" if status in (401, 404) else "infrastructure")
+    assert result["error"] == (
+        "excluded" if status in (401, 403, 404, 410, 451) else "infrastructure"
+    )
     assert result["reason"] == f"http_{status}"
 
 
@@ -363,3 +373,69 @@ def test_range_limits(monkeypatch: pytest.MonkeyPatch) -> None:
     assert range_check.resolve(row) == row
     monkeypatch.setattr(range_check, "fetch", lambda *args: (b"{", 65537, ""))
     assert range_check.resolve(row)["status"] == "oversized_json"
+
+
+@pytest.mark.parametrize("code", [200, 206, 416])
+def test_malformed_range_counts_against_coverage(
+    code: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    headers = fixture_headers()
+    rows = measurements(50, 0)["rows"]
+    rejected = [h for h in headers if h["stage"] == 2 and h["status"] == "excluded"]
+    for h in rejected[:100]:
+        h["status"] = f"range_http_{code}"
+    with pytest.raises(ValueError, match="infrastructure failures: 100/120"):
+        cohort_counts(headers, rows, sealed=True)
+    monkeypatch.setattr("analyze.MAX_INFRA_PERCENT", 100)
+    assert cohort_counts(headers, rows, sealed=True)["n_infra_failures"] == 100
+
+
+def test_permanent_range_exclusions() -> None:
+    headers = fixture_headers()
+    rejected = [h for h in headers if h["stage"] == 2 and h["status"] == "excluded"]
+    for h, code in zip(rejected, [401, 403, 404, 410, 451]):
+        h["status"] = f"range_http_{code}"
+    assert (
+        cohort_counts(headers, measurements(50, 0)["rows"], sealed=True)[
+            "n_infra_failures"
+        ]
+        == 0
+    )
+
+
+def test_subword_only_collision() -> None:
+    from blind import ngram_screen, token_ngrams
+
+    for n in range(10, 14):
+        assert len(token_ngrams(list(range(14)), n)) == 15 - n
+    with pytest.raises(ValueError, match="n-gram overlap"):
+        ngram_screen(["unrelated"], lambda text: list(range(10)))
+
+
+def test_raw_provenance() -> None:
+    from eligibility import template_status, verify_template
+
+    assert template_status(False) == "missing_chat_template_raw_fallback"
+    assert template_status(True) == "native_chat_template"
+    rows = measurements(50, 0)["rows"]
+    row = next(r for r in rows if r.get("gate") == "pass")
+    row["chat_template"] = False
+    with pytest.raises(ValueError, match="template provenance"):
+        cohort_counts(fixture_headers(), rows, sealed=True)
+    row["chat_template_status"] = template_status(False)
+    verify_template(row)
+
+
+def test_open_winners_require_native_templates() -> None:
+    rows = json.loads((ROOT / "results/open.json").read_bytes())["rows"]
+    native = {r["repo"] for r in rows if r.get("chat_template") is True}
+    selection = json.loads((ROOT / "results/development.json").read_bytes())[
+        "selection"
+    ]
+    assert selection["500"]["unquarantined"]["admitted"] == len(native) == 92
+    assert all(
+        name in native
+        for arms in selection.values()
+        for arm in arms.values()
+        for name in arm["winners"]
+    )

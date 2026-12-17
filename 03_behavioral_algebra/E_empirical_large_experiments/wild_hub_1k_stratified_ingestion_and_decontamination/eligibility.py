@@ -11,6 +11,19 @@ from typing import Any
 Row = dict[str, Any]
 
 
+def template_status(native: bool) -> str:
+    if type(native) is not bool:
+        raise ValueError("template evidence")
+    return "native_chat_template" if native else "missing_chat_template_raw_fallback"
+
+
+def verify_template(row: Row) -> None:
+    if "chat_template" not in row or row.get("chat_template_status") != template_status(
+        row["chat_template"]
+    ):
+        raise ValueError("template provenance")
+
+
 def eligibility(rows: list[Row]) -> Row:
     from behavioral_fingerprinting.decontamination import (
         per_benchmark_mink_eligibility_matrix,
@@ -37,6 +50,11 @@ def verify_matrix(rows: list[Row], matrix: Row, screening: Row) -> None:
 
     if screening["claims"] != 0 or not matrix:
         raise ValueError("screening")
+    if screening.get("ngrams") != {
+        "word": {str(n): 0 for n in range(8, 14)},
+        "subword": {str(n): 0 for n in range(10, 14)},
+    }:
+        raise ValueError("n-gram screen")
     for channel in ("projection", "semantic"):
         control = screening[channel]
         if not control["max_sim"] < control["tau_decontam"] == 0.5 or any(
@@ -53,12 +71,12 @@ def verify_matrix(rows: list[Row], matrix: Row, screening: Row) -> None:
     if observed.keys() != matrix.keys():
         raise ValueError("eligibility coverage")
     for name, row in observed.items():
+        verify_template(row)
         pairs = row["canaries"]
         if (
             len(pairs) != 13
             or pairs.keys() != matrix[name].keys()
             or len(row["fingerprint"]) != 256
-            or type(row["chat_template"]) is not bool
         ):
             raise ValueError("incomplete profile")
         for suite, (canonical, twin) in pairs.items():

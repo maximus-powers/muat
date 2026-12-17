@@ -80,9 +80,15 @@ def verify(root: Path) -> str:
     roster = read(results / "roster.json")
     if len(roster["champions"]) != 13 or len(roster["contrasts"]) != 2:
         raise ValueError("roster")
+    native = {
+        r["repo"]
+        for r in read(ATLAS / "results/open.json")["rows"]
+        if r.get("chat_template") is True
+    }
     for suite, vertices in roster["champions"].items():
         if len(vertices) != 4 or any(
-            not matrix[v["repo"]][suite]["eligible"] for v in vertices.values()
+            v["repo"] not in native or not matrix[v["repo"]][suite]["eligible"]
+            for v in vertices.values()
         ):
             raise ValueError("ineligible champion")
     return digest(path)

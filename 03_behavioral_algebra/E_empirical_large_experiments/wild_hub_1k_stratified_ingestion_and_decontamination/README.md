@@ -4,11 +4,19 @@ The pinned catalog contains 1,000 uploads. The new split assigns 500 to developm
 
 Of the 112 measured profiles, 92 used the tokenizer's chat template and 20 used raw continuations. Nineteen attempts failed the template or answer boundary check, three had incompatible adapter shapes or targets, and two returned other format errors. Native templates take precedence over model names. A base with a declared chat template uses that template. No remote model code runs.
 
+The pinned MiniLM WordPiece tokenizer found no shared sequences of 10, 11, 12 or 13 token IDs between the open prompts and the benchmark formats or paired canaries. Each string is encoded independently without special tokens. Word shingles of lengths 8 through 13 also had zero matches. The [certificate](results/screening.json) covers all open prompts before masking.
+
+The effective tokenizer determines the rendering for every measured row. A declared template, including one inherited from an adapter's base, sets `chat_template` to true and `chat_template_status` to `native_chat_template`. Without a template, raw continuation sets them to false and `missing_chat_template_raw_fallback`. A declared template that fails rendering or answer checks is excluded. Raw rows count toward coverage but cannot become instruction champions. The same provenance checks apply during replay.
+
+The pinned tokenizer configurations for `msangueza/pythia-410m-instruction-t3` and `concedo/Pythia-70M-ChatSalad` lacked a chat template. Neither revision supplied a separate Jinja template. Both used raw continuation. All 112 profiles contribute to diagnostics. The 92 with native templates enter winner selection before the arm-specific screens.
+
+HTTP 401, 403, 404, 410 and 451 indicate missing or restricted entries. All other failed range reads, including malformed 200 and 206 responses, count against reserved coverage. Transport failures and unknown metadata read errors count as infrastructure failures.
+
 ## What the measurements mean
 
 The first 16 responses test finite values and pathological collapse. Similarity and arithmetic proficiency never exclude a specialist. The median gate took 50.45 ms. Four of 112 timed gates missed 80 ms, with a maximum of 91.70 ms. All 81 recorded adapter swaps took under 500 ms after prefetch, with a median of 24.41 ms and maximum of 88.09 ms. The [receipt](results/compute_cost_receipt.json) covers completed L4 execution at $0.80 per hour.
 
-A separate 320-item diagnostic uses 64 calibration items, 128 selection items and 128 validation items. The CPU [overlap screen](results/screening.json) flagged 40 of the 576 prompt strings against blinded formats and canary twins. Retain the raw diagnostic rows and exclude flagged items from winner selection. Both the hashed lexical projection and pinned MiniLM sentence embeddings clear the 0.50 cutoff on the retained strings. Each screen also checks the fixed 8- and 13-token shingles, 50-character windows, exact matches and syntax trees.
+A separate 320-item diagnostic uses 64 calibration items, 128 selection items and 128 validation items. The CPU [overlap screen](results/screening.json) flagged 40 of the 576 prompt strings against blinded formats and canary twins. Retain the raw diagnostic rows and exclude flagged items from winner selection. Both the hashed lexical projection and pinned MiniLM sentence embeddings clear the 0.50 cutoff on the retained strings. Each screen also checks the word shingles of lengths 8 through 13, 50-character windows, exact matches and syntax trees.
 
 The [eligibility matrix](results/eligibility.json) compares the least likely 20% of tokens on a fixed open canary and a renamed twin for each of 13 task families. A gap above two nats excludes that donor only for the corresponding family. The GSM8K diagnostic flagged 28 donors. Seven passed all 11 modern canaries. This is a sensitivity screen with one pair per family. Shared ancestors and tokenization can influence gaps. Passing a screen cannot certify absence of training exposure.
 

@@ -45,6 +45,13 @@ def test_local_quarantine_and_roster() -> None:
     matrix, roster = harvest(rows, blocked)
     assert matrix == read(ROOT / "results/eligibility.json")
     assert roster == read(ROOT / "results/roster.json")
+    native = {r["repo"] for r in rows if r.get("chat_template") is True}
+    assert len(native) == 440
+    assert all(
+        v["repo"] in native
+        for vertices in roster["champions"].values()
+        for v in vertices.values()
+    )
     assert len(roster["contrasts"]) == 2
     assert len(verify(ROOT)) == 64
 

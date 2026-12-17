@@ -12,6 +12,16 @@ Of 5,000 open uploads, 558 yielded complete behavioral fingerprints. The other 5
 | Full 256-probe scan using the tokenizer template | 440 |
 | Full 256-probe scan using raw continuation | 118 |
 
+The pinned MiniLM WordPiece tokenizer found no shared sequences of 10, 11, 12 or 13 token IDs between the open prompts and the benchmark formats or paired canaries. Each string is encoded independently without special tokens. Word shingles of lengths 8 through 13 also had zero matches. The [certificate](results/screening.json) covers all open prompts before masking.
+
+The effective tokenizer determines the rendering for every measured row. A declared template, including one inherited from an adapter's base, sets `chat_template` to true and `chat_template_status` to `native_chat_template`. Without a template, raw continuation sets them to false and `missing_chat_template_raw_fallback`. A declared template that fails rendering or answer checks is excluded. Raw rows count toward coverage but cannot become instruction champions. The same provenance checks apply during replay.
+
+The three `smollm2-finetuned-chat-instruct-full` uploads by itzmohsen, LucyK222 and xuerin and the ChatSalad upload by concedo had neither a template in the pinned tokenizer configuration nor a separate Jinja template. All four used raw continuation.
+
+The 5,000 committed survey headers contain three `range_http_404` exclusions and zero `metadata_error_ValueError` entries. The 1,693 missing-safetensors catalog entries have no inferred HTTP status.
+
+HTTP 401, 403, 404, 410 and 451 indicate missing or restricted entries. All other failed range reads, including malformed 200 and 206 responses, count against reserved coverage. Transport failures and unknown metadata read errors count as infrastructure failures.
+
 ## Probe and retrieval diagnostics
 
 All 805 admitted candidates were attempted. Native chat templates take precedence over repository names. The [measurement rows](results/open.json) include the final result after rechecking failed templates with the declared special tokens. The 16-probe check rejects nonfinite or collapsed responses. It never ranks specialists by similarity or accuracy. Of 559 timed gates, 16 missed 80 ms. Median time was 52.45 ms and the maximum was 120.21 ms. All 374 timed adapter swaps finished within 500 ms after prefetch, with median 30.78 ms and maximum 114.85 ms.

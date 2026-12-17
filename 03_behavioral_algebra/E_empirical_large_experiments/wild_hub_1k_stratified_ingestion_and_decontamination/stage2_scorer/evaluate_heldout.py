@@ -131,7 +131,7 @@ def evaluate(auth: str, bound: str) -> Record:
 
     from analyze import analyze
     from behavioral_algebra.wild_hub_ingestor import WildHubStreamingIngestor, scan
-    from measure import collect
+    from collection import collect
     from range_check import resolve
 
     headers = json.loads((RESULTS / "headers.json").read_text())["rows"]

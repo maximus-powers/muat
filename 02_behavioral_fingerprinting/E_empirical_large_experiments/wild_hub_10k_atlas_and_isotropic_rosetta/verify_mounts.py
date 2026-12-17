@@ -42,6 +42,8 @@ def synthetic_export(study: Path, directory: Path) -> None:
         if i < 100:
             item.update(
                 status="measured",
+                chat_template=True,
+                chat_template_status="native_chat_template",
                 fingerprint=[(1, 0, 0, -1)] * 256,
                 quarantine=False,
                 clean={"verbatim": [-1.0] * 5, "twin": [-1.0] * 5},
