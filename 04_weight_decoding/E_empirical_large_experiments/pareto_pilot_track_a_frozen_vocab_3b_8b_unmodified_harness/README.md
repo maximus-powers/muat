@@ -46,7 +46,10 @@ benchmark score was collected.
 | 3B | 90/192 | 7/24 | 6/8 | 64/64 | 19.95% | 32.81 |
 | 7B | 101/192 | 9/24 | 6/8 | 64/64 | 25.14% | 30.15 |
 
-The studies share the same stock checkpoints. The 1.5B BBH vectors are
+On AIME 2024, the 1.5B stock model scored 1/8. LightEval reported
+0.125 for both pass@1 and average accuracy on one generation per item.
+
+The studies share the same stock checkpoints. The 1.5B BBH and LightEval vectors are
 in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).
 The remaining stock vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
 These small open samples do not establish a comparison with edited arms.

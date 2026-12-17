@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import random
 import re
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,37 @@ def verify_runs(study: Path) -> dict[str, Any]:
     for name, row in runs.items():
         if not re.fullmatch("fc-[A-Za-z0-9]+", row["call_id"]):
             raise ValueError("Missing call identity")
+        if "metrics" in row:
+            task = row["task"]
+            ids = list(range(report[task]["count"]))
+            random.Random(42).shuffle(ids)
+            if (
+                task not in {"aime24", "aime25", "math_500"}
+                or row["indices"] != ids[:8]
+                or 0 in ids[:8]
+                or len(row["metrics"]) != 8
+                or row["version"] != "0.13.0"
+                or any(
+                    not re.fullmatch("[a-f0-9]{64}", row[key])
+                    for key in (
+                        "details_sha256",
+                        "raw_output_sha256",
+                        "checkpoint_sha256",
+                    )
+                )
+            ):
+                raise ValueError("Invalid LightEval receipt")
+            scores = []
+            for metric in row["metrics"]:
+                values = [v for k, v in metric.items() if k.startswith("pass@k:k=1")]
+                if (
+                    len(values) != 1
+                    or values[0] not in (0, 1)
+                    or any(v != values[0] for v in metric.values())
+                ):
+                    raise ValueError("Invalid single-generation item metrics")
+                scores.append(values[0])
+            print(task, {row["arm"]: sum(scores)})
         if "mink" in row:
             gaps = row["mink"]
             if (
