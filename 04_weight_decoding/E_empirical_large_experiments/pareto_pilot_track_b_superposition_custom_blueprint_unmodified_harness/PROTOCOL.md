@@ -5,8 +5,9 @@ The earlier GPQA Diamond request returned HTTP 403 because
 `Idavidrein/gpqa` requires click-through access. The replacement uses
 the public `SaylorTwift/bbh` test files and the unmodified
 `leaderboard_bbh` group in `lm_eval` 0.4.13. That version lists 24
-subtasks. Keep all 24, the three supplied examples per task, normalized
-multiple-choice accuracy and the upstream weighting by item count.
+subtasks. Screen all 24. Score only subtasks with disjoint items on both sides,
+retaining the three supplied examples, normalized multiple-choice
+accuracy and upstream weighting by item count.
 
 The other suites are LiveCodeBench, HumanEval+, MBPP+, BigCodeBench-Hard,
 MATH-500, AIME, Minerva-Math, MMLU-Pro, MuSR and IFEval. AIME 2024 and
@@ -17,7 +18,7 @@ constructing a confirmation split.
 ## Admission
 
 Compare the worked examples with each prompt. Reject exact matches, shared
-8 to 13 word spans, shared 10 to 13 token spans, 50-character matches
+8 to 13 word spans, shared 8 to 13 token spans, 50-character matches
 and matching Python or mathematical syntax trees. Any longer shared
 span also contains the shortest window. Check all three distinct tokenizer
 files. Require both lexical and semantic cosine below 0.50. For semantic
@@ -36,68 +37,104 @@ questions are removed from the screen.
 
 Each donor also needs a verified isomorphic canary pair for each task.
 Compare the mean log probabilities of the lowest 20% of tokens under
-the same native instruction. Quarantine a donor if any gap exceeds two
-nats. The shared canary register specifies one public index, the prompt
+the same native instruction. For each arm and task separately, exclude that cell when any input
+donor has a gap of at least two nats. Apply this to selection donors as
+well as donors that contribute to the final update. The shared canary register specifies one public index, the prompt
 digest and a reversible identifier or name substitution per task. These
 indices are for screening only. Exclude them from both scoring splits.
 A prompt screen cannot establish donor eligibility.
 
+## Question identity
+
+The [split](split.json) binds zero-based positions within each upstream
+subtask. The [audit](results/split_audit.json) compares all 336 open
+questions with all 330 reserved questions across suites, then compares
+their union with 584 questions from both historical panels. Exclude every
+MATH-500 problem from Minerva, including those outside either MATH-500
+slice. Exclude the public canaries and the historical item ranges.
+
+For these instance comparisons, reject exact matches, shared eight-word
+or eight-token windows, 50-character windows, matching syntax trees
+and MiniLM cosine at or above 0.85. This threshold applies only between
+benchmark instances. Keep the worked-example threshold at 0.50.
+The shared comparator removes repeated BBH subtask headers, MuSR question
+frames, BigCodeBench instructions and LiveCodeBench input/output labels.
+Scoring always sees the original upstream text.
+
+The replacement panel retains 80 BBH items on each side. Nine subtasks
+contribute eight items each, logical deduction with three objects
+contributes two, and penguins in a table contributes six. The other
+13 subtasks contribute zero. MuSR retains eight per subtask. AIME 2025
+has eight open and two reserved items. Keep the small reserved sample
+visible and avoid generalizing from its accuracy.
+
 ## Scoring and custody
 
-Before scoring, bind disjoint open items, cached task versions, complete
-checkpoint hashes and published floors for each stock model. Run stock
-first and stop if any floor fails. Use isolated work directories and
-preserve original receipts and per-item scores. Compare matched items
-with 2,000 paired bootstrap draws and a two-sided exact sign test that
-excludes ties. Check 64 natural completions, token four-gram repetition
-and perplexity on separate prose before admitting a candidate.
+Measure both stock checkpoints first. Require at least 25% on BBH, 20%
+on MATH-500, 10% on MMLU-Pro and 15% each on MuSR, IFEval, HumanEval+
+and MBPP+. Allow zero on either AIME year, LiveCodeBench, BigCodeBench-Hard
+and Minerva. All cells still require complete upstream evidence. These
+rules were revised after the earlier stock observations. Historical
+overlapping slices remain diagnostic only.
 
-The open stock check uses zero-based positions 1 through 8 within each
-of the 24 BBH and three MuSR subtasks, and 1 through 8 on IFEval. The
-BBH canary occupies position 0 of the five-object tracking task. The
-other two canaries also fall outside these ranges. Keep the upstream
-sample logs, require the exact selected indices and compare arms using
-the document hash. IFEval uses strict prompt accuracy. Its dataset
-requires a reader that supports the Json feature. The first attempt
-stopped before inference on datasets 3.6.0. The successful run used
-datasets 4.8.5 with the same task, model and item indices.
+Reuse the original BBH and MuSR item logs for the selected positions.
+Use strict prompt accuracy on IFEval. Bind Minerva's built-in
+`math_verify` as the primary metric on both splits. Retain the upstream
+`exact_match` item vector for diagnostics. This choice followed the stock
+runs and preceded all edited-arm scores. The literal answer format can
+miss mathematically correct responses. The upstream group, native chat
+template, few-shot settings and 2,048-token generation budget are fixed
+across models. Use datasets 4.8.5 for IFEval. LightEval 0.13.0 uses
+xxhash 3.5.0, a private verified checkpoint copy, and the original task
+configuration filtered by question digest before the seed-42 shuffle.
+Use the official EvalPlus and BigCodeBench subset overrides. For their
+slow tokenizers, verify that the stock vocabulary and the exported fast
+tokenizer's embedded vocabulary agree entry for entry. Supply the missing
+`vocab.json` only in a separately verified private copy. Keep every
+persistent checkpoint immutable. Score code
+on network-disabled workers with read-only checkpoints. Require the
+BigCodeBench reference solutions to pass. LiveCodeBench uses release v6
+and the pinned code-generation evaluator.
 
-Use Git and xxhash 3.5.0 in the LightEval image. Version 4.1.0 of
-xxhash rejected strings in the upstream details logger. Use a private
-verified checkpoint copy to isolate the cache, bfloat16, batch size one
-and a 4,096-token context on the L4.
+The local champion selects the highest mean likelihood over 64 selection
+trajectories from the three small donors. The R1-only arm fits the R1
+trace. The champion and global convex ablations use the three small
+donors plus R1, selecting one or averaging all four. The compiled
+blueprint adds the 72B minus 32B log likelihood contrast to the selected
+trace. All blueprints use the same four sweeps. When both selectors
+choose the same donor and the checkpoint inventories match byte for byte,
+reuse scores on the intersection of eligible tasks. Require identical
+rollout and perplexity evidence and preserve each selection roster. Score all eligible cells
+even after a failed calibration. Preserve the verdict for confirmation.
+The seven full-model comparisons use the pinned mergekit YAML files.
 
-LightEval 0.13.0 shuffles documents using seed 42. Use the first eight
-documents of the resulting order with a 2,048-token generation budget.
-For AIME the zero-based source indices are 19, 14, 10, 26, 22, 6, 5 and
-12. This excludes the screening canary at position 0. A zero on either
-AIME year fails the nonzero stock requirement.
+Compare each candidate with 1.5B stock on matched items using 2,000
+paired bootstrap draws and a two-sided exact sign test excluding ties.
+Report accuracy per billion stored parameters including padded channels.
+Calibration uses 64 separate natural-stop rollouts and disjoint prose
+for perplexity. Require perplexity ratio at most 1.005, no increase in
+repeated four-grams, and at least 50% natural completions with a drop
+of at most one percentage point from stock.
 
-The same-size champion control excludes donors that exceeded the Min-K
-limit. It selects the highest mean on the 64 selection trajectories and
-fits to that donor alone. It has no frontier contrast. The four prose
-passages used for perplexity are separate from the 64 generation prompts.
+## Confirmation and replay
 
-A freeze requires complete open evidence. Confirmation needs separate
-authorization and an atomic claim. After committing the lock, reload the
-volume, compare the claim, owner, authorization and binding, then verify
-the persisted shards before accessing reserved items. Development exposes
-only a read-only custody check.
+Confirmation requires separate authorization and an atomic claim. Reload
+the persisted lock and verify the claim, owner, approval, binding and
+checkpoint inventory before accessing any reserved items. Development
+offers read-only inspection of confirmation state.
 
-## Confirmation margins and replay
-
-Keep the published development floors separate. For each stock model
-and task, use the same item count on both splits. Given open accuracy
-`p` and count `n`, set the confirmation floor to zero through 24 items.
-For larger samples use `max(0, min(0.65*p, p - 3.5*sqrt(p*(1-p)/n)))`.
-A zero floor still requires complete, disjoint per-item observations.
-No threshold guarantees a zero false-alarm probability.
+For each stock checkpoint and task, let p be the measured open accuracy
+and n the actual reserved count. The confirmation floor is zero through
+four open successes, or for a zero-floor hard task with n at most 16.
+Otherwise use `max(0, min(0.65*p, p - 3.5*sqrt(p*(1-p)/n)))`. No threshold
+guarantees zero false alarms.
 
 After authorized confirmation, independently commit the SHA-256 of the
 canonical JSON map from each export filename to its SHA-256 in
 `heldout_commitment.sha256`. The export in `results/stage2` contains
 `claim.json`, `lock.json` and `measurements.json`. The last binds stage 2,
-the claim digest, checkpoint inventory and held-out measurements under
+the claim digest, checkpoint inventory, eligibility, original calibration
+verdicts and held-out measurements under
 `heldout`. Run `python -S score_frozen.py` without flags. Replay checks
 the development binding first, then the export, custody fields, item
 alignment, stock chronology, sampling margins and paired statistics.

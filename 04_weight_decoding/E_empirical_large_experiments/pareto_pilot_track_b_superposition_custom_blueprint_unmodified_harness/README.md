@@ -1,62 +1,150 @@
-# Can targeted block growth improve accuracy per parameter and per FLOP?
+# Can targeted block growth improve accuracy per parameter?
 
-**Development stopped at stock admission.** The [question screen](results/prompt_screen.json)
-covers 11 public suites. The [protocol](PROTOCOL.md) replaces GPQA
-Diamond because `Idavidrein/gpqa` requires click-through access and
-returned HTTP 403. Big-Bench Hard from Open LLM Leaderboard v2 is the
-eleventh suite. The unmodified `lm_eval` 0.4.13 group `leaderboard_bbh`
-includes 24 subtasks.
+The development comparison uses two unmodified Qwen2.5 Instruct models,
+seven full-model [mergekit configurations](mergekit) and five blueprints.
+The [protocol](PROTOCOL.md) separates benchmark eligibility from calibration
+retention. Confirmation remains sealed. These small, selected open samples
+cannot establish a general improvement.
 
-The [development records](results/development_runs.json) contain stock
-calibration, donor screens and the available upstream results. The
-replacement panel covered 25,471 public prompts with no exact, word,
-token, 50-character or syntax overlaps. The maximum semantic cosine was
-0.474. The [first panel](results/original_prompt_screen.json) failed on
-seven task records.
+## What is comparable
 
-The fixed Min-K cutoff was two nats. R1-Distill-Qwen-32B exceeded it on
-IFEval (2.478). Qwen2.5-32B-Instruct exceeded it on MATH-500 (3.687)
-and Minerva-Math (2.342). Qwen2.5-72B-Instruct also exceeded it on
-Minerva-Math (3.212). None qualified. The frontier
-contrast cannot be evaluated and no development freeze was produced.
-Confirmation remains sealed.
+Each row uses the same admitted documents per task. The 11 suites have
+12 task records because AIME 2024 and 2025 are reported separately.
+LiveCodeBench (LCB) and BigCodeBench-Hard (BCB-Hard) use pass@1. IFEval
+uses strict prompt accuracy. Minerva uses the upstream `math_verify`
+metric. Its literal `exact_match` gave 2/56 and 0/56 on 1.5B and 3B stock
+where `math_verify` gave 21/56 and 29/56 on the same responses. We chose
+the primary metric after seeing these stock results and before scoring
+any edited checkpoint. Both metrics are retained for confirmation.
 
-All three 1.5B donors passed the canary check. The seven full-model
-mergekit runs produced hashed checkpoints. Their accuracy is unmeasured.
-The previous reservation remains in its original namespace.
+The [capture hashes](results/donor_captures.json) bind 320 response
+likelihoods per donor. The [donor records](results/development_runs.json) give the Min-K gaps.
+Every small donor passed every task. R1-Distill-Qwen-32B reached 2.478
+nats on IFEval. Qwen2.5-32B reached 3.687 on MATH-500 and 2.342 on
+Minerva, and Qwen2.5-72B reached 3.212 on Minerva. At the two-nat cutoff
+these inputs exclude IFEval from the R1-only, champion, global convex
+and compiled rows. The compiled row also excludes MATH-500 and Minerva.
+An excluded cell has no score and must never be counted as a zero.
 
-## Same-size donor control
+Both champion selectors chose the code donor. Their entire checkpoint
+inventories, perplexity and rollout statistics match. The frontier
+selector reuses the local selector's responses on their common tasks.
+Its input roster still excludes IFEval. These two rows represent one
+model and cannot count as independent evidence.
 
-Four sweeps using the 1.5B code donor produced a 2,013,229,568-parameter
-checkpoint. Prose perplexity fell from 40.11 to 40.02 and repeated
-four-grams fell from 22.26% to 21.52%. Only 63 of 64 generations ended
-naturally. The 1.56 percentage point drop exceeded the one-point limit,
-so the checkpoint failed calibration. No edited benchmark score was
-collected.
+The original 2,013,229,568-parameter same-size donor control finished
+63/64 rollouts naturally versus 64/64 for stock. Its 1.56 percentage
+point loss exceeds the one-point tolerance. Its frozen verdict is
+`calibration_retention_passed: false`. All eligible rows are measured
+regardless of retention. A benchmark gain cannot reverse a failed guard.
 
-## Open stock observations
+## Open results
 
-| Qwen2.5 Instruct | BBH correct | MuSR correct | Strict IFEval | Natural EOS | Repeated four-grams | Prose perplexity |
+Both stock models cleared all seven admission floors. The
+[development manifest](dev_freeze_manifest.json) records all 162 eligible
+arm and task combinations, including 11 shared measurements. Six cells
+were excluded. The [scorer binding](scorer_binding.json) pins the manifest,
+source files, split evidence and all 102 workspace package sources.
+
+The same-size donor blueprint solved six of eight MATH-500 questions
+against three for 1.5B stock. It gained three and lost none on matched
+questions (two-sided exact sign test p = 0.25). It tied stock on BBH
+and MuSR with 30% more stored parameters. On Minerva and MMLU-Pro it
+answered two and three fewer questions correctly. The small samples,
+multiple comparisons and failed stop-rate guard preclude a claim of
+general improvement. Global convex and compiled passed calibration,
+but their donor exclusions limit comparisons to shared clean tasks.
+
+None of the seven full-model merges stopped naturally in 64 rollouts.
+Their high perplexities and low task accuracies describe these particular
+donors and configurations. They do not establish how the merge methods
+would perform with different inputs or tuning.
+
+The earlier stock observations remain available as [historical diagnostics](results/development_runs.json).
+They used 192 BBH items and an overlapping IFEval slice. The clean panel
+uses 80 of those BBH records and a replacement IFEval slice. MuSR reuses
+all 24 original items. Historical LightEval prefixes stay outside the
+certified panel.
+
+### Correct answers on the open split
+
+| Checkpoint | BBH | MuSR | IFEval | MMLU-Pro | Minerva | MATH-500 | AIME 24 | AIME 25 | HumanEval+ | MBPP+ | LCB | BCB-Hard |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.5B stock | 45/80 | 8/24 | 2/8 | 44/112 | 21/56 | 3/8 | 1/8 | 0/8 | 3/8 | 3/8 | 0/8 | 0/8 |
+| 3B stock | 39/80 | 7/24 | 4/8 | 49/112 | 29/56 | 5/8 | 0/8 | 0/8 | 5/8 | 3/8 | 4/8 | 2/8 |
+| linear | 32/80 | 7/24 | 1/8 | 5/112 | 1/56 | 0/8 | 0/8 | 0/8 | 1/8 | 0/8 | 0/8 | 0/8 |
+| slerp | 32/80 | 5/24 | 1/8 | 3/112 | 2/56 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 |
+| task arithmetic | 32/80 | 7/24 | 1/8 | 6/112 | 1/56 | 1/8 | 0/8 | 0/8 | 1/8 | 0/8 | 0/8 | 0/8 |
+| ties | 34/80 | 7/24 | 1/8 | 0/112 | 1/56 | 1/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 |
+| dare ties | 27/80 | 9/24 | 2/8 | 0/112 | 0/56 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 |
+| della | 26/80 | 10/24 | 1/8 | 0/112 | 1/56 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 |
+| model stock | 24/80 | 7/24 | 0/8 | 0/112 | 0/56 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 | 0/8 |
+| same size champion | 45/80 | 8/24 | 3/8 | 41/112 | 19/56 | 6/8 | 0/8 | 0/8 | 2/8 | 2/8 | 0/8 | 0/8 |
+| r1 only | 45/80 | 8/24 | excluded | 39/112 | 20/56 | 5/8 | 0/8 | 0/8 | 3/8 | 2/8 | 0/8 | 0/8 |
+| champion | 45/80 | 8/24 | excluded | 41/112 | 19/56 | 6/8 | 0/8 | 0/8 | 2/8 | 2/8 | 0/8 | 0/8 |
+| global convex | 45/80 | 8/24 | excluded | 40/112 | 21/56 | 5/8 | 0/8 | 0/8 | 3/8 | 2/8 | 0/8 | 0/8 |
+| compiled | 45/80 | 8/24 | excluded | 39/112 | excluded | excluded | 0/8 | 0/8 | 3/8 | 2/8 | 0/8 | 0/8 |
+
+### Accuracy in percentage points per billion parameters
+
+| Checkpoint | BBH | MuSR | IFEval | MMLU-Pro | Minerva | MATH-500 | AIME 24 | AIME 25 | HumanEval+ | MBPP+ | LCB | BCB-Hard |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.5B stock | 36.44 | 21.59 | 16.19 | 25.45 | 24.29 | 24.29 | 8.10 | 0.00 | 24.29 | 24.29 | 0.00 | 0.00 |
+| 3B stock | 15.80 | 9.45 | 16.20 | 14.18 | 16.78 | 20.25 | 0.00 | 0.00 | 20.25 | 12.15 | 16.20 | 8.10 |
+| linear | 25.91 | 18.89 | 8.10 | 2.89 | 1.16 | 0.00 | 0.00 | 0.00 | 8.10 | 0.00 | 0.00 | 0.00 |
+| slerp | 25.91 | 13.50 | 8.10 | 1.74 | 2.31 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| task arithmetic | 25.91 | 18.89 | 8.10 | 3.47 | 1.16 | 8.10 | 0.00 | 0.00 | 8.10 | 0.00 | 0.00 | 0.00 |
+| ties | 27.53 | 18.89 | 8.10 | 0.00 | 1.16 | 8.10 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| dare ties | 21.86 | 24.29 | 16.19 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| della | 21.05 | 26.99 | 8.10 | 0.00 | 1.16 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| model stock | 19.43 | 18.89 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| same size champion | 27.94 | 16.56 | 18.63 | 18.18 | 16.85 | 37.25 | 0.00 | 0.00 | 12.42 | 12.42 | 0.00 | 0.00 |
+| r1 only | 27.94 | 16.56 | excluded | 17.30 | 17.74 | 31.04 | 0.00 | 0.00 | 18.63 | 12.42 | 0.00 | 0.00 |
+| champion | 27.94 | 16.56 | excluded | 18.18 | 16.85 | 37.25 | 0.00 | 0.00 | 12.42 | 12.42 | 0.00 | 0.00 |
+| global convex | 27.94 | 16.56 | excluded | 17.74 | 18.63 | 31.04 | 0.00 | 0.00 | 18.63 | 12.42 | 0.00 | 0.00 |
+| compiled | 27.94 | 16.56 | excluded | 17.30 | excluded | excluded | 0.00 | 0.00 | 18.63 | 12.42 | 0.00 | 0.00 |
+
+### Calibration and diagnostic scores
+
+| Checkpoint | Parameters | Perplexity | Natural EOS | Repeated 4-grams | Retention | Minerva literal match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1.5B | 79/192 | 8/24 | 2/8 | 64/64 | 22.26% | 40.11 |
-| 3B | 90/192 | 7/24 | 6/8 | 64/64 | 19.95% | 32.81 |
-| 7B | 101/192 | 9/24 | 6/8 | 64/64 | 25.14% | 30.15 |
+| 1.5B stock | 1,543,714,304 | 40.109 | 64/64 | 22.26% | pass | 2/56 |
+| 3B stock | 3,085,938,688 | 32.814 | 64/64 | 19.95% | pass | 0/56 |
+| linear | 1,543,714,304 | 767.143 | 0/64 | 89.28% | fail | 0/56 |
+| slerp | 1,543,714,304 | 959.756 | 0/64 | 89.20% | fail | 0/56 |
+| task arithmetic | 1,543,714,304 | 762.176 | 0/64 | 89.54% | fail | 0/56 |
+| ties | 1,543,714,304 | 654,443.500 | 0/64 | 0.11% | fail | 0/56 |
+| dare ties | 1,543,714,304 | 14,025,779.000 | 0/64 | 8.37% | fail | 0/56 |
+| della | 1,543,714,304 | 14,445,959,168.000 | 0/64 | 0.00% | fail | 0/56 |
+| model stock | 1,543,714,304 | 9,621,674.000 | 0/64 | 93.46% | fail | 0/56 |
+| same size champion | 2,013,229,568 | 40.015 | 63/64 | 21.52% | fail | 7/56 |
+| r1 only | 2,013,229,568 | 39.935 | 63/64 | 19.59% | fail | 7/56 |
+| champion | 2,013,229,568 | 40.015 | 63/64 | 21.52% | fail | 7/56 |
+| global convex | 2,013,229,568 | 39.906 | 64/64 | 20.23% | pass | 8/56 |
+| compiled | 2,013,229,568 | 39.939 | 64/64 | 18.99% | pass | excluded |
 
-LightEval scored the 1.5B stock model at 1/8 on AIME 2024, 0/8 on
-AIME 2025 and 3/8 on MATH-500. The two AIME metrics agree on every
-item. The zero on AIME 2025 fails the open stock requirement. Eight
-items are too few to diagnose a harness failure from accuracy alone.
-The confirmation sampling margin does not change the open criterion.
+## Split and overlap checks
 
-Stock evaluation stopped before the other sizes ran these math tasks
-and before any size ran LiveCodeBench, HumanEval+, MBPP+, BigCodeBench-Hard,
-Minerva-Math or MMLU-Pro. No published-floor comparison or edited-arm
-evaluation was possible with the incomplete panel.
+The [worked-example screen](results/prompt_screen.json) covers 25,471
+prompts. Maximum dense cosine was below 0.50. The
+[earlier screen](results/original_prompt_screen.json) failed seven tasks.
+The [independent split audit](results/split_audit.json) compares 336 open
+with 330 reserved questions and all 666 modern questions with the union
+of 584 historical questions from both studies. Maximum MiniLM cosines
+were 0.849811 and 0.772307 respectively, below the 0.85 cutoff. No exact,
+eight-word, eight-token, 50-character or syntax match survived. The
+Minerva pool also excludes every MATH-500 question.
 
-The studies share the same stock checkpoints. The 1.5B BBH and LightEval vectors are
-in [the blueprint records](../pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/development_runs.json).
-The remaining stock vectors are in [the fixed-vocabulary records](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/development_runs.json).
-These small open samples do not establish a comparison with edited arms.
+The [item list](split.json) records positions within each upstream task.
+AIME 2025 has just two clean reserved questions for eight open ones.
+For BBH the same counts apply to each side.
+
+| BBH subtasks | Items per subtask per split |
+| --- | ---: |
+| Boolean expressions, disambiguation QA, hyperbaton, movie recommendation, object counting, ruin names, snarks, sports understanding, web of lies | 8 |
+| Penguins in a table | 6 |
+| Logical deduction with three objects | 2 |
+| Causal judgement, date understanding, formal fallacies, geometric shapes, logical deduction with five or seven objects, navigation, reasoning about colored objects, salient translation error detection, temporal sequences, tracking shuffled objects with three, five or seven objects | 0 |
 
 ## Model and comparisons
 
@@ -72,34 +160,46 @@ training budgets.
 This gives 31 blocks with different active FFN widths. Native Qwen2 stores
 one dense FFN width, so inactive channels are zero-padded. Residual width
 and grouped-query attention stay fixed. Count all stored parameters and
-dense FLOPs, including padding. Compare with uniform 1.5B, 3B and 7B
-Instruct receivers on the same benchmark inputs. No efficiency claim can
-be made before measuring the resulting checkpoints.
+dense FLOPs, including padding.
+The same-size champion selects among the three small donors only.
+The R1-only blueprint fits the R1 response trace. Champion selects
+among the small donors and R1, and global convex averages those four.
+Compiled adds the 72B minus 32B contrast to the selected trace. The
+four sweeps fit responses on the development bank only.
 
-The [shared implementation](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/pilot)
-contains the pinned models, screen, trajectory likelihoods, detached jobs
-and upstream harness commands. The [mergekit configurations](mergekit)
-use the full 1.5B math and code checkpoints. The compiler applies four
-sweeps to FFN outputs. The calibration limits are a 1.005 perplexity ratio,
-no extra repeated token four-grams and at least 50% EOS completion within
-one percentage point of stock on the lower side over 64 rollouts.
+## Measurement limits
+
+The stock runs used the Hugging Face backend for lm_eval and Accelerate
+for LightEval. Edited checkpoints used the Hugging Face backend for BBH
+and MuSR and vLLM for the other lm_eval tasks and LightEval. All runs
+used the upstream metrics and native chat template. Backend differences
+can affect decoding. LiveCodeBench used vLLM, and EvalPlus and
+BigCodeBench used the Hugging Face decoder.
+
+The seven merge exports lacked the standalone vocabulary needed by the
+slow tokenizer. For code scoring we verified the stock vocabulary against
+each embedded vocabulary and added the file to a private copy only. The
+first grouped blueprint code run returned its files without the outer
+call ID in its worker threads. We verified the returned archive digest,
+retained the archive and bound the outer ID without regenerating answers.
 
 ## Reproduction
 
-Keep the two sibling study directories together. With the domain packages
-installed, these commands inspect the modern register, launch the detached
-CPU screen and check development evidence. The last command fails until
-complete open results are available.
+From this directory, run `python -S score_frozen.py` to check the sealed
+freeze and `python -S report.py` to regenerate the three tables. Neither
+command needs Git or network access. Run `pytest -q` for the study tests.
+After an independently authorized export, the same scorer verifies the
+committed `heldout_commitment.sha256` with no extra flags.
 
-```sh
-python stage2_cli.py preflight
-python develop.py
-python -S score_frozen.py
-```
+Keep the [shared pilot](../pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/pilot)
+beside this study. `python stage2_cli.py preflight` checks custody
+without reserving anything. `python develop.py --inventory` verifies
+upstream logs from the development volumes. These commands require
+Modal access. The 3B receipts come from a read-only mount of the sibling
+study. Each grouped worker evaluates just the missing eligible tasks.
+The isolated code workers have no network access or write access to
+the checkpoint volume.
 
-Only read-only inspection is exposed for
-`pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness:modern_11suite_v1:stage2`.
-The [previous measurements](results/previous) recorded 5/24 versus 4/24
-for stock 3B, a paired lower bound of -2 items and a repetition increase
-of 2.77 percentage points. They do not support displacement. Replay them
-with the original layout at commit `17a6179465d3b91e15715950adb2d8c3308815c8`.
+The [confirmation coordinator](confirmation.py) requires an independent
+approval, a persisted claim and an authenticated lock. The replay tests
+exercise the export path in disposable copies only.

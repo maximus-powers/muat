@@ -10,11 +10,11 @@ sys.path.insert(
 
 
 if __name__ == "__main__":
-    from pilot.replay import verify
+    from evidence import verify
 
     try:
         heldout = verify(STUDY)
-    except (ValueError, OSError, KeyError, TypeError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, IndexError, OverflowError) as exc:
         raise SystemExit(f"Verification failed. {exc}.") from exc
     print(
         "Held-out replay verified."
