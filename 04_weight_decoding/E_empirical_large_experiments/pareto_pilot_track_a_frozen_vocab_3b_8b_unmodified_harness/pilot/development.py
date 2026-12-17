@@ -86,12 +86,24 @@ def load(path: Path) -> tuple[Any, Any]:
 def build(
     study: str, root: Path, size: str, arm: str, screen_sha: str
 ) -> dict[str, Any]:
-    if arm not in ARMS:
+    if arm not in (*ARMS, "same_size_champion"):
         raise ValueError(arm)
     from .harness import TASKS
 
+    quarantine = read(Path(__file__).with_name("quarantine.json"))
+    for excluded in quarantine.values():
+        if set(excluded["mink"]) != TASKS or not any(
+            value > 2 for value in excluded["mink"].values()
+        ):
+            raise ValueError("Unverified quarantine")
+    eligible = [name for name in sources(size) if name not in quarantine]
+    if not eligible:
+        raise ValueError("No eligible donor")
+    roster = (
+        eligible if arm == "same_size_champion" else [*eligible, "r1-32B", "32B", "72B"]
+    )
     donors = []
-    for name in [*sources(size), "r1-32B", "32B", "72B"]:
+    for name in roster:
         record = read(root / "captures" / (name + ".json"))
         if (
             set(record["mink"]) != TASKS
@@ -101,9 +113,18 @@ def build(
         ):
             raise ValueError("Capture identity mismatch")
         donors.append(torch.tensor(record["likelihood"]))
-    wanted = target(torch.stack(donors[:-2]), donors[-2], donors[-1], arm)
+    if arm == "same_size_champion":
+        traces = torch.stack(donors)
+        if traces.shape != (len(eligible), 320) or not traces.isfinite().all():
+            raise ValueError("Incomplete local donor traces")
+        best = int(traces[:, 256:].mean(1).argmax())
+        wanted = traces[best, :256]
+    else:
+        wanted = target(torch.stack(donors[:-2]), donors[-2], donors[-1], arm)
     model, tok = load(root / "sources" / size)
-    details: dict[str, Any] = {}
+    details: dict[str, Any] = {"roster": roster}
+    if arm == "same_size_champion":
+        details["champion"] = eligible[best]
     if study == B:
         from blueprint import grow
 

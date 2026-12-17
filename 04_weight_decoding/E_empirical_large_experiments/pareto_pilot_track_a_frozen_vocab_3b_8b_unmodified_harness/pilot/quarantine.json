@@ -1,0 +1,56 @@
+{
+  "code-3B": {
+    "call_id": "fc-01MA1CMHCPNAZVZ57ESJPHGHTP",
+    "eligible": false,
+    "mink": {
+      "aime24": -0.04177845441378114,
+      "aime25": -0.14499640464782804,
+      "bigcodebench": 0.0,
+      "humaneval": 0.07044900241105445,
+      "ifeval": 2.058690071105957,
+      "leaderboard_bbh": 0.20897626553850213,
+      "leaderboard_musr": -0.048959028373643854,
+      "livecodebench": -0.026600606739521027,
+      "math_500": 1.8523022068871393,
+      "mbpp": 0.0,
+      "minerva_math": 0.9050967216491692,
+      "mmlu_pro": 0.30733656883239746
+    }
+  },
+  "code-7B": {
+    "call_id": "fc-01MA1CNKRPQJST8X05SH1FD2VY",
+    "eligible": false,
+    "mink": {
+      "aime24": 0.12597305958087635,
+      "aime25": -0.2313401699066162,
+      "bigcodebench": 0.2071878693320528,
+      "humaneval": 0.15238658371178992,
+      "ifeval": 3.198331832885742,
+      "leaderboard_bbh": 0.003881725184435858,
+      "leaderboard_musr": -0.010533735590072979,
+      "livecodebench": 0.055802538990974426,
+      "math_500": 1.0934801896413173,
+      "mbpp": 0.0,
+      "minerva_math": 1.2446788787841783,
+      "mmlu_pro": 0.5131390571594237
+    }
+  },
+  "reason-7B": {
+    "call_id": "fc-01MA1CNMASCBF6T3QDGNGA3JCW",
+    "eligible": false,
+    "mink": {
+      "aime24": 0.06847222951742271,
+      "aime25": -0.20477747917175293,
+      "bigcodebench": 0.0,
+      "humaneval": -0.012105889942334969,
+      "ifeval": 3.656249523162842,
+      "leaderboard_bbh": 0.405330059269966,
+      "leaderboard_musr": -0.024039638852610068,
+      "livecodebench": 0.11682067066431046,
+      "math_500": 1.679811027314929,
+      "mbpp": 0.7226982116699219,
+      "minerva_math": 0.6768071174621575,
+      "mmlu_pro": 0.14721636772155833
+    }
+  }
+}
