@@ -1,0 +1,33 @@
+{
+  "compatibility_cpu_wall_seconds": 29.633925071,
+  "cpu_seconds": 3146.5973322968284,
+  "driver_seconds": 1332.3782670497894,
+  "durability_wall_seconds": 16.238808026000015,
+  "estimated_usd": 0.21122725715244556,
+  "gpu": "L4",
+  "gpu_seconds": 107.50065817000001,
+  "memory_gib_seconds": 12859.792191889566,
+  "open_gpu_runs": [
+    {
+      "device": "NVIDIA L4",
+      "input_id": "in-01MA0PJKEN0BM9Y0PWJ830ZGNM:1797467491798-0",
+      "seconds": 53.155809293000004
+    },
+    {
+      "device": "NVIDIA L4",
+      "input_id": "in-01MA0Q76VCWV8856KNVGBRV4KS:1797468167021-0",
+      "seconds": 54.344848877000004
+    }
+  ],
+  "prefetch_seconds": 70.199222299,
+  "preflight_seconds": 32.571668057,
+  "pricing": "https://modal.com/pricing",
+  "rates_usd": {
+    "core_second": 1.31e-05,
+    "gib_second": 2.22e-06,
+    "l4_hour_ceiling": 0.8,
+    "sandbox_active_core_second": 3.942e-05,
+    "sandbox_active_gib_second": 6.67e-06
+  },
+  "scope": "Stage 1 through freeze. Requested cores times wall seconds. Excludes builds, idle overhead, storage, verification after freeze and data transfer. Estimate, not an invoice."
+}

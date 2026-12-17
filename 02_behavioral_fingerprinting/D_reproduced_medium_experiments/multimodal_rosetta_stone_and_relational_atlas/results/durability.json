@@ -1,0 +1,76 @@
+{
+  "device": "cpu",
+  "events": [
+    {
+      "input_id": "in-01MA0PKCYFD5B5KYVBRYZ6ZFRB:1797467517904-0",
+      "operation": "write+commit"
+    },
+    {
+      "input_id": "in-01MA0PKH6BQT9BP4WQSAFNN4XR:1797467522251-0",
+      "operation": "reload",
+      "sha256": "9da523226cde807f00bf451d9b4c966f4e767df07cfed609bed88bf9b1f162a5"
+    },
+    {
+      "input_id": "in-01MA0PKMJHSDHKV7QNJ2MNEG0N:1797467525713-0",
+      "operation": "unlink+commit"
+    },
+    {
+      "input_id": "in-01MA0PKRN5P4B1E1X9C17KFP5B:1797467529894-0",
+      "operation": "reload",
+      "sha256": "absent"
+    }
+  ],
+  "nonce": "c9b6d14a91806c7b5675f69edf264203",
+  "open_snapshot_preflight": {
+    "claims": 0,
+    "device": "cpu",
+    "input_id": "in-01MA0Q1NCSS1KTBSB5QD7KBKJ5:1797467985306-0",
+    "loaded": [
+      [
+        "HuggingFaceTB/SmolLM2-135M",
+        "GPT2TokenizerFast",
+        "LlamaModel"
+      ],
+      [
+        "facebook/dinov2-small",
+        "BitImageProcessor",
+        "Dinov2Model"
+      ],
+      [
+        "openai/whisper-tiny",
+        "WhisperFeatureExtractor",
+        "WhisperEncoder"
+      ],
+      [
+        "efekankavalci/ddpm-cifar10-unconditional",
+        "DDPMScheduler",
+        "UNet2DModel"
+      ],
+      [
+        "EleutherAI/pythia-160m",
+        "GPTNeoXTokenizerFast",
+        "GPTNeoXModel"
+      ],
+      [
+        "google/vit-base-patch16-224",
+        "ViTImageProcessor",
+        "ViTModel"
+      ],
+      [
+        "openai/whisper-base",
+        "WhisperFeatureExtractor",
+        "WhisperEncoder"
+      ],
+      [
+        "google/ddpm-cifar10-32",
+        "DDPMScheduler",
+        "UNet2DModel"
+      ]
+    ],
+    "locks": 0,
+    "outputs": 0,
+    "seconds": 32.571668057
+  },
+  "volume": "muat-refinement-vol",
+  "wall_seconds": 16.238808026000015
+}
