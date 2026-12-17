@@ -1,0 +1,8 @@
+{
+  "claim": "behavioral_flow_matching_and_tree_transport:stage2_v1",
+  "development": "1087c950bd41cedc3e9d11233afd29962a225bf493148021b362baa2b3d8cedb",
+  "scorer": {
+    "confirmation.py": "59d0c8754935ca6525e70b254d1ecc386460cb8e128d861162ede27f9450b5ae",
+    "evaluate_heldout.py": "986d17e7ed83f58820b7d7b423737564267006a3caee5c68b00e16cfb5229a56"
+  }
+}

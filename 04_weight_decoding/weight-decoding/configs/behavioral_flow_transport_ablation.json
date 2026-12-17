@@ -1,0 +1,17 @@
+{
+  "seed": 34881,
+  "fit_per_shape": 64,
+  "validation_families": 8,
+  "teacher_updates": 60,
+  "autoencoder_updates": 300,
+  "generator_updates": 800,
+  "edit_steps": 2,
+  "compile_steps": 8,
+  "ridge": 1.5,
+  "covariance_damping": 0.5,
+  "beam_width": 4,
+  "candidates_per_layer": 8,
+  "graphs": ["Attention+SwiGLU", "SSM", "G_val_unseen"],
+  "primary": "closed versus open CFM on P_core donor argmax agreement",
+  "tree_controls": ["matched_flop_multi_sweep_s1", "matched_flop_best_of_b_s1"]
+}
