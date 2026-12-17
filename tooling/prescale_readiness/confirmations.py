@@ -1,11 +1,9 @@
 """Recompute confirmation decisions from authenticated observations only."""
 
 import json
-import operator
 import sys
 from collections import Counter
 from dataclasses import asdict
-from functools import reduce
 from hashlib import sha256
 from importlib import import_module
 from itertools import permutations
@@ -134,10 +132,9 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
         if path == TRUST:
             from . import trust_region_exact_adjudication as exact
 
-            # Python 3.12 changed sum(float). The frozen bootstrap accumulated left to right.
-            plan = import_module("analysis_plan")
-            vars(plan)["sum"] = lambda values: reduce(operator.add, values, 0)
-
+            # Both the byte replay and independent decision checks use the
+            # original scalar reduction. The study import is private to this call.
+            vars(scorer)["summary"] = exact.plan["summary"]
             scorer.verify()
             scorer.replay(results)
             decisions = exact.adjudicate(data, heldout=True)
