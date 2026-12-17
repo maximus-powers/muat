@@ -1,6 +1,8 @@
 """Synthetic ledger and signing tests with no remote access."""
 
+import json
 import subprocess
+from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -8,11 +10,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from .score_frozen import authenticate, canonical
+from .score_frozen import authenticate, canonical, verify_custody
 
 
 @pytest.mark.parametrize(
-    "fault", ["ok", "commit", "race", "lock", "ledger", "checkpoint"]
+    "fault", ["ok", "commit", "race", "lock", "owner", "ledger", "checkpoint"]
 )
 def test_closed_after_reservation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
@@ -22,13 +24,24 @@ def test_closed_after_reservation(
     volume = Mock()
     ledger = Mock()
     directory = tmp_path / "reserved"
-    claim = {"key": "synthetic", "binding_sha256": "a" * 64}
+    claim = {
+        "key": "synthetic",
+        "binding_sha256": "a" * 64,
+        "owner_id": "unique",
+        "authorization_sha256": "b" * 64,
+        "claimed_at_utc": "2026-01-01T00:00:00+00:00",
+    }
     ledger.contains.return_value = False
     ledger.put.return_value = fault != "race"
     ledger.get.return_value = claim if fault != "ledger" else None
     checked = Mock()
 
     def reload() -> None:
+        if fault == "owner":
+            path = directory / "lock.json"
+            path.write_bytes(
+                canonical({**json.loads(path.read_bytes()), "owner_id": "other"})
+            )
         if fault == "lock":
             (directory / "lock.json").unlink()
         if fault == "checkpoint":
@@ -71,3 +84,182 @@ def test_signature_covers_outputs_and_claim(tmp_path: Path) -> None:
     for key in body:
         with pytest.raises(subprocess.CalledProcessError):
             authenticate(public, {**body, key: {}}, signature)
+
+
+@pytest.mark.parametrize("value", [None, "", "human:  ", "automatic"])
+def test_authorization(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    authorize = import_module("custody").authorization_digest
+    with pytest.raises(ValueError):
+        authorize(value)
+    assert authorize("human:example") == sha256(b"human:example").hexdigest()
+
+
+def test_identity_commitments() -> None:
+    identity = {
+        "key": "example",
+        "binding_sha256": "a" * 64,
+        "owner_id": "unique",
+        "authorization_sha256": "b" * 64,
+    }
+    stamp = "2026-01-01T00:00:00+00:00"
+    claim = {**identity, "claimed_at_utc": stamp}
+    lock = {
+        **identity,
+        "locked_at_utc": stamp,
+        "claim_sha256": sha256(canonical(claim)).hexdigest(),
+    }
+    body: dict[str, Any] = {
+        **identity,
+        "claim": claim,
+        "lock": lock,
+        "lock_sha256": sha256(canonical(lock)).hexdigest(),
+    }
+    verify_custody(body, "example", "a" * 64)
+    for key, value in [
+        ("owner_id", ""),
+        ("owner_id", "another"),
+        ("authorization_sha256", ""),
+        ("authorization_sha256", sha256(b"").hexdigest()),
+        ("authorization_sha256", "c" * 64),
+    ]:
+        with pytest.raises(ValueError):
+            verify_custody({**body, key: value}, "example", "a" * 64)
+    del body["authorization_sha256"]
+    with pytest.raises(ValueError):
+        verify_custody(body, "example", "a" * 64)
+
+
+@pytest.mark.parametrize("fault", ["reload", "gsm8k", "arc_challenge"])
+def test_no_edit_after_failed_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    module = import_module("custody")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/screen.json").write_text("{}")
+    binding = tmp_path / module.BINDING
+    binding.parent.mkdir()
+    binding.write_text('{"claim_key":"synthetic"}')
+    manifest = {
+        "arms": {
+            "stock": {
+                "score": 0.25 if fault == "gsm8k" else 0.4,
+                "checkpoint": "stock",
+            },
+            "edit": {"checkpoint": "edited"},
+        }
+    }
+    monkeypatch.setattr(module, "verify", lambda study: manifest)
+    reserve = Mock(
+        side_effect=ValueError("Claim did not survive reload")
+        if fault == "reload"
+        else None
+    )
+    monkeypatch.setattr(module, "reserve", reserve)
+    evaluate = Mock(return_value={"score": 0.24})
+    monkeypatch.setattr(module, "evaluate", evaluate)
+    with pytest.raises((ValueError, RuntimeError)):
+        module.confirm(tmp_path, module.digest(binding), Mock(), Mock(), "a" * 64)
+    assert reserve.call_count == int(fault != "gsm8k")
+    assert evaluate.call_count == int(fault == "arc_challenge")
+    if evaluate.called:
+        assert evaluate.call_args.args[0].name == "stock"
+
+
+def test_synthetic_signed_release(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise the real file, ledger and signature path using synthetic inputs."""
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    module = import_module("custody")
+    study = tmp_path / "study"
+    (study / "results").mkdir(parents=True)
+    (study / "results/screen.json").write_text("{}")
+    exports = tmp_path / "exports"
+    (exports / study.name).mkdir(parents=True)
+    private = exports / study.name / "receipt.pem"
+    subprocess.run(
+        ["openssl", "genpkey", "-algorithm", "ED25519", "-out", str(private)],
+        check=True,
+    )
+    public = subprocess.check_output(
+        ["openssl", "pkey", "-in", str(private), "-pubout"]
+    ).decode()
+    monkeypatch.setattr(module, "OPEN", exports)
+    monkeypatch.setattr(module, "STATE", tmp_path / "state")
+    binding = study / module.BINDING
+    binding.parent.mkdir()
+    binding.write_text(
+        json.dumps({"claim_key": "synthetic", "verification_key": public})
+    )
+    manifest: dict[str, Any] = {
+        "arms": {
+            name: {"score": 0.4, "checkpoint": name, "files": {}}
+            for name in ("edit", "stock")
+        }
+    }
+    monkeypatch.setattr(module, "verify", lambda root: manifest)
+    volume = Mock()
+    ledger = Mock()
+    ledger.contains.return_value = False
+    ledger.get.side_effect = lambda key: ledger.put.call_args.args[1]
+    calls = []
+
+    def evaluate(path: Path, panel: dict[str, Any], held: bool) -> dict[str, Any]:
+        assert held and volume.reload.call_count == 1
+        assert (tmp_path / "state/synthetic/lock.json").is_file()
+        calls.append(path.name)
+        return {
+            "questions": ["a", "b", "c", "d"],
+            "outcomes": [1, 0, 0, 0],
+            "score": 0.25,
+            "started_at_utc": f"2030-01-01T00:00:0{len(calls)}+00:00",
+            "evaluated_at_utc": f"2030-01-01T00:00:0{len(calls)}+00:00",
+        }
+
+    monkeypatch.setattr(module, "evaluate", evaluate)
+    expected = module.digest(binding)
+    result = module.confirm(
+        study, expected, volume, ledger, module.authorization_digest("human:synthetic")
+    )
+    assert calls == ["stock", "edit"]
+    assert volume.reload.call_count == volume.commit.call_count == 2
+    body = result["body"]
+    verify_custody(body, "synthetic", expected)
+    authenticate(public, body, result["signature"])
+    assert body["paired"] == {"delta": 0, "ci95": [0, 0], "p": 1}
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_metric_alignment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: bool
+) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    upstream = import_module("upstream")
+    log = tmp_path / "samples_synthetic.jsonl"
+    metric, label = ("acc", "none") if held else ("exact_match", "flexible-extract")
+    rows = [
+        {"filter": label, "doc": {"question": q}, metric: i}
+        for i, q in enumerate(("b", "a"))
+    ]
+    rows.append({"filter": "strict-match", "doc": {"question": "a"}, "exact_match": 0})
+    log.write_text("\n".join(map(json.dumps, rows)))
+    expected = [upstream.digest(q) for q in ("a", "b")]
+    assert upstream.sample_outcomes(log, expected, held, 0.5) == [1, 0]
+    with pytest.raises(ValueError, match="Sample mean"):
+        upstream.sample_outcomes(log, expected, held, 1.0)
+    log.write_text(log.read_text() + "\n" + json.dumps(rows[0]))
+    with pytest.raises(ValueError, match="Unexpected scored"):
+        upstream.sample_outcomes(log, expected, held, 0.5)
+
+
+def test_saved_stock_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent))
+    upstream = import_module("upstream")
+    checkpoints: dict[str, dict[str, str]] = {"a/edit": {}, "b/stock": {}}
+    evaluate = Mock(return_value={"score": 0.25})
+    monkeypatch.setattr(upstream, "evaluate", evaluate)
+    with pytest.raises(RuntimeError, match="stock score"):
+        upstream.refresh_open(tmp_path, checkpoints, {})
+    evaluate.assert_called_once_with(tmp_path / "b/stock", {}, False)

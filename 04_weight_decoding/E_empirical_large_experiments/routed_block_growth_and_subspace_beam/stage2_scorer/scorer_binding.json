@@ -1,10 +1,11 @@
 {
   "claim_key": "routed_block_growth_and_subspace_beam:upstream_v1:stage2",
-  "manifest_sha256": "b53fa9c56bf83f9f7e4db9e7f5b87efccaaf0f35e6b4d153a97cbc4e434a3afd",
+  "manifest_sha256": "640d792f2b7fc504afe62cd5b4ad55f38639037d47cc3b1cb1aaf5d18942ca1f",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,
   "single_use_containers": true,
+  "stock_floor": 0.25,
   "task": "arc_challenge",
   "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAe41vOcmYTJEZdQsEumYN9ou7y45Kc4bv55SPIdqdQfs=\n-----END PUBLIC KEY-----\n"
 }

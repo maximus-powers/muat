@@ -19,17 +19,26 @@ if TYPE_CHECKING:
         BINDING,
         MANIFEST,
         digest,
+        paired,
         require,
         verify,
         verify_score,
     )
     from cross_family_llm_synthesis.screen import RECEIVER
-    from cross_family_llm_synthesis.upstream import FLOOR, REFERENCE, STOCK
+    from cross_family_llm_synthesis.upstream import FLOOR, STOCK
 else:
     from runner import COMMON, dependencies
-    from score_frozen import BINDING, MANIFEST, digest, require, verify, verify_score
+    from score_frozen import (
+        BINDING,
+        MANIFEST,
+        digest,
+        paired,
+        require,
+        verify,
+        verify_score,
+    )
     from screen import RECEIVER
-    from upstream import FLOOR, REFERENCE, STOCK
+    from upstream import FLOOR, STOCK
 
 Record = dict[str, Any]
 
@@ -55,7 +64,7 @@ def freeze(study: Path, stock: Path, edit: Path, panel: Path, public: str) -> No
         verify_score(row, raw, screen, False)
         if name == "stock":
             assert_published_stock_sanity_floor(
-                {"gsm8k": row["score"]}, {"gsm8k": max(REFERENCE, FLOOR)}
+                {"gsm8k": row["score"]}, {"gsm8k": FLOOR}
             )
         rolls = row.pop("natural")
         metrics = asdict(
@@ -91,8 +100,9 @@ def freeze(study: Path, stock: Path, edit: Path, panel: Path, public: str) -> No
         "verification_key": public,
         "stock": STOCK,
         "revision": RECEIVER,
-        "stock_floor": max(REFERENCE, FLOOR),
+        "stock_floor": FLOOR,
         "arms": records,
+        "paired": paired(records["stock"], records["edit"]),
         "packages": dependencies(),
         "shared": {
             p.name: digest(p)
@@ -117,12 +127,68 @@ def freeze(study: Path, stock: Path, edit: Path, panel: Path, public: str) -> No
             "manifest_sha256": digest(study / MANIFEST),
             "verification_key": public,
             "task": "arc_challenge",
+            "stock_floor": 0.25,
             "metric": "acc,none",
             "retries": 0,
             "max_containers": 1,
             "single_use_containers": True,
         },
     )
+    verify(study)
+
+
+def refresh(study: Path, measurements: Record, call_id: str) -> None:
+    """Rebind saved exports and calibration to a stock-first open measurement."""
+    manifest = json.loads((study / MANIFEST).read_bytes())
+    binding = json.loads((study / BINDING).read_bytes())
+    require(
+        binding["manifest_sha256"] == digest(study / MANIFEST),
+        "Previous manifest changed",
+    )
+    require(
+        call_id.startswith("fc-") and not (study / "results/heldout.json").exists(),
+        "Expected a sealed study and an open call",
+    )
+    screen = json.loads((study / "results/screen.json").read_bytes())
+    artifacts = {}
+    arms = manifest["arms"]
+    for name in ("stock", "edit"):
+        arm = arms[name]
+        fresh = dict(measurements[arm["checkpoint"]])
+        raw = fresh.pop("raw").encode()
+        verify_score(fresh, raw, screen, False)
+        if name == "stock":
+            assert_published_stock_sanity_floor(
+                {"gsm8k": fresh["score"]}, {"gsm8k": FLOOR}
+            )
+        require(
+            fresh["receipt"]["cli_argv"][5].endswith("/" + arm["checkpoint"]),
+            "Wrong export",
+        )
+        require(
+            fresh["stock_evaluated_at_utc"] == arms["stock"]["evaluated_at_utc"]
+            if name == "edit"
+            else fresh["stock_evaluated_at_utc"] == fresh["evaluated_at_utc"],
+            "Stock timestamp mismatch",
+        )
+        arm.update(fresh, evaluation_fc_id=call_id)
+        artifacts[f"results/{name}.json"] = raw
+    manifest["paired"] = paired(arms["stock"], arms["edit"])
+    for name, expected in manifest["sha256"].items():
+        if name.startswith("results/"):
+            require(digest(study / name) == expected, "Previous evidence changed")
+    for name, content in artifacts.items():
+        (study / name).write_bytes(content)
+    manifest["packages"] = dependencies()
+    manifest["shared"] = {name: digest(COMMON / name) for name in manifest["shared"]}
+    manifest["sha256"] = {name: digest(study / name) for name in manifest["sha256"]}
+    binding["stock_floor"] = 0.25
+    for path, record in [(study / MANIFEST, manifest), (study / BINDING, binding)]:
+        if path == study / BINDING:
+            binding["manifest_sha256"] = digest(study / MANIFEST)
+        path.write_text(
+            json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        )
     verify(study)
 
 

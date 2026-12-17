@@ -54,7 +54,19 @@ def test_transfer(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_archive(tmp_path: Path) -> None:
-    archive = tmp_path / ROOT.name
+    repo = ROOT.parents[2]
+    archive = tmp_path / ROOT.relative_to(repo)
+    manifest_data = json.loads((ROOT / MANIFEST).read_bytes())
+    for name in manifest_data["packages"]:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(repo / name, target)
+    if ROOT != COMMON:
+        shutil.copytree(
+            COMMON,
+            tmp_path / COMMON.relative_to(repo),
+            ignore=shutil.ignore_patterns(".*", "__pycache__"),
+        )
     shutil.copytree(ROOT, archive, ignore=shutil.ignore_patterns(".*", "__pycache__"))
     actual = subprocess.check_output(
         [sys.executable, "-S", "score_frozen.py"], cwd=archive, text=True
@@ -66,6 +78,12 @@ def test_archive(tmp_path: Path) -> None:
         json.loads((archive / BINDING).read_bytes())["claim_key"]
         == ROOT.name + ":upstream_v1:stage2"
     )
+    package = tmp_path / next(iter(manifest_data["packages"]))
+    original_file = package.read_bytes()
+    package.write_bytes(original_file + b" ")
+    with pytest.raises(ValueError, match="Package inventory"):
+        verify(archive)
+    package.write_bytes(original_file)
     partial = archive / "results/heldout.json"
     partial.write_text("{}")
     with pytest.raises((KeyError, ValueError)):

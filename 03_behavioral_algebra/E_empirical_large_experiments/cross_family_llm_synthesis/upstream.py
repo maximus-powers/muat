@@ -3,10 +3,12 @@
 import json
 import time
 from dataclasses import asdict, replace
+from datetime import UTC, datetime
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from uuid import uuid4
 
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.screen import RECEIVER, digest
@@ -15,9 +17,8 @@ else:
 
 STOCK = "Qwen/Qwen2.5-0.5B-Instruct"
 HARNESS = "0.4.13"
-# Published five-shot accuracy less two binomial standard errors on 64 items.
-REFERENCE = 0.268
-FLOOR = REFERENCE - 2 * (REFERENCE * (1 - REFERENCE) / 64) ** 0.5
+# Prespecified development gate for five-shot GSM8K.
+FLOOR = 0.268
 Record = dict[str, Any]
 
 
@@ -56,9 +57,34 @@ def load(repo: str, rev: str) -> tuple[Any, Any]:
     return model, tok
 
 
+def sample_outcomes(
+    samples: Path, expected: list[str], held: bool, score: float
+) -> list[int]:
+    """Read only upstream metrics and order them by the frozen question hashes."""
+    rows = [json.loads(line) for line in samples.read_text().splitlines()]
+    field, label = ("acc", "none") if held else ("exact_match", "flexible-extract")
+    pairs = [
+        (digest(row["doc"]["question"]), row[field])
+        for row in rows
+        if row["filter"] == label
+    ]
+    questions = [q for q, _ in pairs]
+    if sorted(questions) != sorted(expected):
+        raise ValueError("Unexpected scored items")
+    values = dict(pairs)
+    if len(values) != len(expected) or any(v not in (0, 1) for v in values.values()):
+        raise ValueError("Invalid upstream outcomes")
+    outcomes = [int(values[q]) for q in expected]
+    if sum(outcomes) / len(expected) != score:
+        raise ValueError("Sample mean mismatch")
+    return outcomes
+
+
 def evaluate(path: Path, screen: Record, held: bool) -> Record:
     from huggingface_hub import HfApi
-    from weight_decoding.realistic_harness_contract import lm_eval  # type: ignore[import-untyped]
+    from weight_decoding.realistic_harness_contract import (  # type: ignore[import-untyped]
+        lm_eval,
+    )
 
     task = "arc_challenge" if held else "gsm8k"
     repo = "allenai/ai2_arc" if held else "openai/gsm8k"
@@ -75,7 +101,8 @@ def evaluate(path: Path, screen: Record, held: bool) -> Record:
         num_fewshot=0 if held else 5,
         max_gen_toks=1536,
     )
-    out = Path("/tmp/harness") / path.name / task
+    started = datetime.now(UTC).isoformat()
+    out = Path("/tmp/harness") / uuid4().hex / path.name / task
     out.mkdir(parents=True, exist_ok=False)
     invocation = replace(
         plan,
@@ -90,7 +117,7 @@ def evaluate(path: Path, screen: Record, held: bool) -> Record:
             str(out),
         ),
     )
-    log = Path("/tmp/harness.log") if not held else Path("/tmp") / (path.name + ".log")
+    log = out.with_suffix(".log")
     try:
         receipt = invocation.run(log)
     except Exception:
@@ -98,24 +125,47 @@ def evaluate(path: Path, screen: Record, held: bool) -> Record:
         raise
     (raw,) = out.rglob("results_*.json")
     (samples,) = out.rglob("samples_*.jsonl")
-    questions = [
-        digest(json.loads(line)["doc"]["question"])
-        for line in samples.read_text().splitlines()
-        if json.loads(line)["filter"] == ("none" if held else "flexible-extract")
-    ]
     expected = [screen["reserved"][str(i)] for i in indices] if held else screen["dev"]
-    if sorted(questions) != sorted(expected):
-        raise ValueError("Unexpected scored items")
     result = json.loads(raw.read_bytes())
     metric = "acc,none" if held else "exact_match,flexible-extract"
+    outcomes = sample_outcomes(samples, expected, held, result["results"][task][metric])
     return {
+        "outcomes": outcomes,
+        "started_at_utc": started,
+        "evaluated_at_utc": datetime.now(UTC).isoformat(),
         "receipt": asdict(receipt),
         "raw": raw.read_text(),
         "json_sha256": sha256(raw.read_bytes()).hexdigest(),
-        "questions": questions,
+        "questions": expected,
         "metric": metric,
         "score": result["results"][task][metric],
     }
+
+
+def refresh_open(
+    root: Path, checkpoints: dict[str, dict[str, str]], screen: Record
+) -> dict[str, Record]:
+    """Measure one saved stock export followed by saved edits on the open panel."""
+    from weight_decoding.realistic_harness_contract import (
+        assert_published_stock_sanity_floor,
+    )
+
+    (stock,) = [name for name in checkpoints if Path(name).name == "stock"]
+    results: dict[str, Record] = {}
+    for name in [stock, *(key for key in checkpoints if key != stock)]:
+        path = root / name
+        if inventory(path) != checkpoints[name]:
+            raise ValueError("Checkpoint mismatch")
+        row = evaluate(path, screen, False)
+        if name == stock:
+            assert_published_stock_sanity_floor(
+                {"gsm8k": row["score"]}, {"gsm8k": FLOOR}
+            )
+        elif results[stock]["evaluated_at_utc"] >= row["started_at_utc"]:
+            raise ValueError("Stock must precede edit")
+        results[name] = row
+        row["stock_evaluated_at_utc"] = results[stock]["evaluated_at_utc"]
+    return results
 
 
 def natural(path: Path, prompts: list[str]) -> Record:
@@ -160,7 +210,9 @@ def natural(path: Path, prompts: list[str]) -> Record:
     }
 
 
-def develop(arm: str, screen: Record, root: Path, volume: Any) -> Record:
+def develop(
+    arm: str, screen: Record, root: Path, volume: Any, stock: Record | None = None
+) -> Record:
     import gc
 
     import torch
@@ -193,7 +245,14 @@ def develop(arm: str, screen: Record, root: Path, volume: Any) -> Record:
     if inventory(path) != hashes:
         raise ValueError("Checkpoint changed across reload")
     print("exported", arm, flush=True)
+    if arm != "stock":
+        if stock is None or stock["arm"] != "stock":
+            raise ValueError("Missing stock measurement")
+        assert_published_stock_sanity_floor({"gsm8k": stock["score"]}, {"gsm8k": FLOOR})
     result = evaluate(path, screen, False)
+    result["stock_evaluated_at_utc"] = (
+        result["evaluated_at_utc"] if stock is None else stock["evaluated_at_utc"]
+    )
     print("upstream", arm, result["score"], flush=True)
     if arm == "stock":
         assert_published_stock_sanity_floor(

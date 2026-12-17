@@ -1,10 +1,11 @@
 {
   "claim_key": "compact_anchor_and_verifier_purification:upstream_v1:stage2",
-  "manifest_sha256": "78196489e94be5bc6a2cf57d512be98d02d64171b67d89ea48d096ed1abf67ab",
+  "manifest_sha256": "14cf2e4c5884c020c1999b263a96336ecb10b278288aadabd1e93625e3bba03b",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,
   "single_use_containers": true,
+  "stock_floor": 0.25,
   "task": "arc_challenge",
   "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAsZLU/cGSW1YBSTIwy5Cvo15iuKNmJ3sd9OyLGaldJHQ=\n-----END PUBLIC KEY-----\n"
 }

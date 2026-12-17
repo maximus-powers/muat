@@ -1,10 +1,11 @@
 {
   "claim_key": "label_free_lcb_and_post_emergence_flow:upstream_v1:stage2",
-  "manifest_sha256": "99f969106ca7be319c40d7c24debfbcc3e7b6c5c71df0a2deeac3152f752d0a0",
+  "manifest_sha256": "41ae949423e8dcc0b1b22569094053dd826c8c82d9c6c7c062dcfcb7fa7b3ccb",
   "max_containers": 1,
   "metric": "acc,none",
   "retries": 0,
   "single_use_containers": true,
+  "stock_floor": 0.25,
   "task": "arc_challenge",
   "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAI3FOHKnwpG3vOR4IiZ1UdbohZEyFHhztBwZTOOF044c=\n-----END PUBLIC KEY-----\n"
 }

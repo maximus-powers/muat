@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -11,12 +12,14 @@ from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 import modal
-from weight_decoding.detached_modal_runner import run_detached  # type: ignore[import-untyped]
+from weight_decoding.detached_modal_runner import (  # type: ignore[import-untyped]
+    run_detached,
+)
 
 if TYPE_CHECKING:
-    from cross_family_llm_synthesis.custody import LEDGER, VOLUME
+    from cross_family_llm_synthesis.custody import LEDGER, VOLUME, authorization_digest
 else:
-    from custody import LEDGER, VOLUME
+    from custody import LEDGER, VOLUME, authorization_digest
 if TYPE_CHECKING:
     from cross_family_llm_synthesis.score_frozen import (
         BINDING,
@@ -77,6 +80,9 @@ def dispatch(study: Path, *, held: bool) -> None:
     print(json.dumps(state))
     if options.action == "preflight":
         return
+    approval = (
+        authorization_digest(os.environ.get("MUAT_HUMAN_AUTHORIZATION")) if held else ""
+    )
     slug = study.name
     if held:
         require(
@@ -124,12 +130,18 @@ def dispatch(study: Path, *, held: bool) -> None:
         )
     image = image.add_local_dir(
         study,
-        remote_path="/study/" + slug,
+        remote_path="/repo/" + str(study.relative_to(ROOT)),
         ignore=["**/__pycache__/**", ".ruff_cache/**"],
     )
-    image = image.add_local_dir(
-        COMMON, remote_path="/common", ignore=["**/__pycache__/**", ".ruff_cache/**"]
-    )
+    if study != COMMON:
+        image = image.add_local_dir(
+            COMMON,
+            remote_path="/repo/" + str(COMMON.relative_to(ROOT)),
+            ignore=["**/__pycache__/**", ".ruff_cache/**"],
+        )
+
+    study_path = str(study.relative_to(ROOT))
+    common_path = str(COMMON.relative_to(ROOT))
 
     @app.function(
         image=image,
@@ -151,20 +163,35 @@ def dispatch(study: Path, *, held: bool) -> None:
         import sys
         from pathlib import Path
 
-        location = Path("/study") / name
-        sys.path[:0] = [str(location), "/common", *("/repo/" + p for p in paths)]
+        location = Path("/repo") / study_path
+        sys.path[:0] = [
+            str(location),
+            "/repo/" + common_path,
+            *("/repo/" + p for p in paths),
+        ]
         if action == "execute":
             result: dict[str, Any] = import_module("custody").confirm(
-                location, binding, volume, claims
+                location, binding, volume, claims, approval
             )
             return result
         panel = json.loads((location / "results/screen.json").read_bytes())
+        stock = None
+        if action == "edit":
+            stock = import_module("upstream").develop(
+                "stock",
+                panel,
+                Path("/vol/refinement_state/upstream_v1/open") / run,
+                volume,
+            )
         result = import_module("upstream").develop(
             "stock" if action == "stock" else name,
             panel,
             Path("/vol/refinement_state/upstream_v1/open") / run,
             volume,
+            stock,
         )
+        if stock is not None:
+            result["stock_measurement"] = stock
         return dict(result)
 
     run = uuid4().hex
