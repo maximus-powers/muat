@@ -1202,7 +1202,6 @@ REQUIRED_STUDIES = (
     "specialist_pareto_and_secant",
     "schedule_and_chunking_matrix",
     "recurrent_parameter_generation",
-    "cross_family_llm_synthesis",
 )
 REQUIRED_HISTORICAL_ENTRIES = 269
 REFINEMENT = DECODING / "C_controlled_small_experiments"
@@ -1724,140 +1723,10 @@ def recurrent_contrasts(frozen: Record, held: Record) -> Record:
     }
 
 
-CROSS_FAMILY = ALGEBRA / "E_empirical_large_experiments/cross_family_llm_synthesis"
-
-
-def cross_family_records(folder: Path) -> tuple[Record, Record]:
-    """Verify the frozen code and both checksum lists without opening model state."""
-    from datetime import datetime, timedelta
-
-    scorer = folder / "stage2_scorer"
-    results = folder / "results"
-    manifest = results / "dev_freeze_manifest.json"
-    binding_path = scorer / "scorer_binding.json"
-    freeze_pin = "c48a5580b3900a2cd2cae98cc5464b676a8cba8e3ac663c7095ecc1ae08b7002"
-    binding_pin = "e0588db691b81ee00857de0ceff4131acefd8bc848a31489af64c9ee194a5327"
-    check(digest(manifest), freeze_pin, "freeze")
-    check(manifest.with_suffix(".sha256").read_text().strip(), freeze_pin, "sidecar")
-    check(digest(binding_path), binding_pin, "scorer binding")
-    frozen, binding = read(manifest), read(binding_path)
-    check(binding["manifest"], freeze_pin, "bound freeze")
-    check(frozen["package"], PACKAGE_RELEASES["0.2.0"], "synthesis release")
-    check(binding["contrasts"], frozen["contrasts"], "contrasts")
-    for base, pins, count in (
-        (folder, frozen["sources"], 16),
-        (scorer, binding["scorer"], 4),
-    ):
-        check(len(pins), count, "source count")
-        for name, pin in pins.items():
-            check(digest(base / name), pin, name)
-
-    start = read(results / "unseal_start_receipt.json")
-    check(start["manifest_sha256"], freeze_pin, "start receipt manifest")
-    check(start["binding_sha256"], binding_pin, "start receipt binding")
-    check(
-        start["scorer_sha256"],
-        binding["scorer"]["evaluate_heldout.py"],
-        "start receipt scorer",
-    )
-    check(datetime.fromisoformat(start["started_utc"]).utcoffset(), timedelta(0), "UTC")
-    integrity = checksum_lists(
-        (
-            (
-                folder / "SHA256SUMS",
-                "3ba2194119076c2c21440a0a4321e466743b5cbbc338d08d5ba977279fbbeb49",
-                22,
-            ),
-            (
-                scorer / "SHA256SUMS_STAGE2",
-                "ec38674eb58edbac0824520a74e44fd231481a594c7f99b168cd19d809fd7f99",
-                10,
-            ),
-        )
-    )
-    held = read(results / "heldout_summary.json")
-    check(held["binding"], binding_pin, "held-out binding")
-    splits = held["splits"]
-    for key in ("identity", "anchors"):
-        check(splits[key], frozen["splits"][key], key)
-    prompts = splits["prompt_sha256"]
-    check(len(prompts["heldout"]), 192, "held-out prompts")
-    check(
-        {k: v for k, v in prompts.items() if k != "heldout"},
-        frozen["splits"]["prompt_sha256"],
-        "development prompts",
-    )
-    check(
-        len(set(splits["anchors"]).union(*prompts.values())),
-        704,
-        "unique prompts and anchors",
-    )
-    return held, integrity
-
-
-def cross_family_contrasts(held: Record) -> Record:
-    """Rebuild paired losses from the ordered predictions, clustering prose by fact."""
-    import torch
-
-    observed = held["observed"]
-    for key in ("billion", "large"):
-        if (
-            observed["observed_" + key]["byte_nll"] is None
-            or observed[key]["byte_nll"] is not None
-        ):
-            raise ValueError(f"Confused observed and forecast rows for {key}")
-    receiver = held["receivers"]["small_combined_spectral_cyclic_backfitting"]["8"]
-    ratio = receiver["ppl_ratio"]
-    check(receiver["collateral_pass"], ratio <= 1.01, "anchor gate")
-    scale = held["scale_kl"]["large"]
-    # C stores losses in subtraction order, with temperature on the left.
-    endpoints = {
-        "A": (
-            observed["super"]["accuracy"],
-            observed["best_single_specialist"]["accuracy"],
-        ),
-        "B": (receiver["accuracy"], observed["small"]["accuracy"]),
-        "C": (scale["large_temperature"], scale["large"]),
-    }
-    check(sorted(held["contrasts"]), sorted(endpoints), "primary contrasts")
-    result = {}
-    for track, (lhs, rhs) in endpoints.items():
-        row = held["contrasts"][track]
-        left, right = (
-            np.asarray(row[side + "_per_item"], dtype=np.float64)
-            for side in ("left", "right")
-        )
-        for side, values, expected in (("left", left, lhs), ("right", right, rhs)):
-            if values.shape != (192,) or not np.isfinite(values).all():
-                raise ValueError(f"Invalid {track} {side} observations")
-            check(float(values.mean()), expected, f"{track} {side} mean")
-        diff = left - right
-        if not np.array_equal(diff, row["diff_per_item"]):
-            raise ValueError(f"Inconsistent {track} differences")
-        strata = list(diff.reshape(4, 48))
-        strata[-1] = strata[-1].reshape(12, 4).mean(axis=1)
-        intervals = paired_interval(
-            strata, 571, 10000, (0.025, 0.975, 0.025 / 3, 1 - 0.025 / 3)
-        )
-        mean = float(torch.from_numpy(diff).mean())
-        if abs(lhs - rhs - mean) > 1e-12:
-            raise ValueError(f"Inconsistent {track} aggregate difference")
-        stats = {
-            "mean": mean,
-            "paired_95": intervals[:2],
-            "family_adjusted": intervals[2:],
-            "collateral_ppl_ratio": ratio if track == "B" else None,
-            "passes": intervals[2] > 0 and (track != "B" or ratio <= 1.01),
-        }
-        check(stats, {key: row[key] for key in stats}, f"contrast {track}")
-        result[track] = stats
-    return result
-
-
 def behavioral_refinement(root: Path) -> Record:
     """Check the one-use records and replay paired statistics on CPU."""
     folders = {name: REFINEMENT / name for name in REQUIRED_STUDIES}
-    for path in (SPECIALIST, RECURRENT, CROSS_FAMILY):
+    for path in (SPECIALIST, RECURRENT):
         folders[path.name] = path
     for name, folder in folders.items():
         if not (root / folder).is_dir():
@@ -1881,58 +1750,12 @@ def behavioral_refinement(root: Path) -> Record:
     ):
         frozen, held, integrity = staged_records(root / path)
         result[path.name] = {"integrity": integrity, **evaluate(frozen, held)}
-    held, integrity = cross_family_records(root / CROSS_FAMILY)
-    result[CROSS_FAMILY.name] = {
-        "integrity": integrity,
-        "contrasts": cross_family_contrasts(held),
-    }
     return result
 
 
-def bridge_recovery(folder: Path, runner: Path) -> Record:
-    """Trace the two attempts from the original scorer to the published outputs."""
-    stage = folder / "stage2_scorer"
-    results = folder / "results"
-    binding = runner / "recovery_binding.json"
-    recovery = read(binding)
-    receipt = read(results / "heldout_recovery_receipt.json")
-    original = digest(stage / "scorer_binding.json")
-    for key, value in {
-        "original_manifest_sha256": digest(results / "dev_freeze_manifest.json"),
-        "original_scorer_binding_sha256": original,
-        "original_evaluate_heldout_sha256": digest(stage / "evaluate_heldout.py"),
-        "stage2_sums_sha256": digest(stage / "SHA256SUMS_STAGE2"),
-    }.items():
-        check(recovery[key], value, f"recovery binding {key}")
-    abort = recovery["attempt1_abort_record"]
-    check(
-        [
-            abort["heldout_items_loaded"],
-            abort["study_base_7b_cache_entries"],
-            abort["heldout_results_present"],
-            abort["spent_dict_value"],
-        ],
-        [0, 0, False, original],
-        "bridge pre-data abort",
-    )
-    check(receipt["attempt1_abort_record"], abort, "recovery receipt abort")
-    links: Record = {
-        "original_scorer_binding_sha256": original,
-        "recovery_binding_sha256": digest(binding),
-        "output_sha256": {
-            name: digest(results / name)
-            for name in ("heldout_paired_vectors.json", "heldout_summary.json")
-        },
-    }
-    for key, value in links.items():
-        check(receipt[key], value, f"recovery receipt {key}")
-    return links
-
-
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
-    from ._frontier_pins import BRIDGE
-    from .comparisons import HELD_OUT, PILOTS, held_out
-    from .confirmations import pilot_results
+    from .comparisons import HELD_OUT, held_out
+    from .exports import replay_exports
     from .frontier import frontier_studies
     from .paired import paired_studies
     from .releases import release_tree
@@ -1948,19 +1771,17 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     optional = fidelity(root, require_fidelity)
     paired = paired_studies(root)
     frontier = frontier_studies(root)
-    with release_tree(root, studies=HELD_OUT + PILOTS) as repo:
+    with release_tree(root, studies=HELD_OUT) as repo:
         comparisons = {path: held_out(repo, path) for path in HELD_OUT}
-        comparisons.update(pilot_results(repo))
-    combined = frontier | paired | comparisons
-    check(len(set(studies) | {p.name for p in combined}), 41, "required study count")
-    check(frontier[BRIDGE]["count"], 375, "required bridge observations")
+    combined = frontier | paired | comparisons | replay_exports(root)
+    check(len(set(studies) | {p.name for p in combined}), 42, "required study count")
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
         if optional["present"]:
             check(optional, expected["fidelity"], "fidelity integrity")
         else:
             expected["fidelity"] = optional
-    algebra = {name: studies.pop(name) for name in (SPECIALIST.name, CROSS_FAMILY.name)}
+    algebra = {SPECIALIST.name: studies.pop(SPECIALIST.name)}
     result = {
         "integrity": files,
         "scorecards": scorecards(root),

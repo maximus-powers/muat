@@ -9,6 +9,7 @@ import json
 import random
 from dataclasses import asdict, dataclass
 from functools import reduce
+from hashlib import sha256
 from operator import add
 from pathlib import Path
 from runpy import run_path
@@ -76,9 +77,15 @@ def adjudicate(data: dict[str, Arm], *, heldout: bool) -> dict[str, Comparison]:
     """Reuse frozen validation, selection and gates. Resample integer counts."""
     selected = None
     if heldout:
-        selected = json.loads((RESULTS / "dev_freeze_manifest.json").read_bytes())[
-            "selected"
-        ]
+        # The family bootstrap belongs to the original validation panel.
+        # The current ARC manifest binds a different comparison.
+        validation = (RESULTS / "validation_summary.json").read_bytes()
+        if (
+            sha256(validation).hexdigest()
+            != "4e73c9cfbd12ab9a5212df5557bfcdc47d8be40efab30cb581a1ed254b9f4732"
+        ):
+            raise ValueError("Invalid validation summary")
+        selected = json.loads(validation)["selected"]
         if selected not in ARMS[2:]:
             raise ValueError("Invalid frozen selection")
     frozen = plan["summary"](data, selected)
