@@ -204,9 +204,9 @@ def test_new_panels_disjoint() -> None:
 def test_sampling_margin() -> None:
     import math
 
-    for mean in [0.30, 0.375, 0.41, 0.50]:
+    for mean in [0.01, 0.30, 1 / 3, 0.375, 0.41, 0.50]:
         floor = frozen.arc_floor({"arc_easy": mean, "arc_challenge": mean})
-        assert floor == min(0.25, mean - 3.5 * math.sqrt(mean * (1 - mean) / 48))
+        assert floor == max(0.0, mean - 3.5 * math.sqrt(mean * (1 - mean) / 38))
     frozen.check_stock(
         "HuggingFaceTB/SmolLM2-135M-Instruct",
         {"scores": {"arc_challenge": 0.32, "arc_easy": 0.36}},

@@ -1,5 +1,5 @@
 {
-  "arc_floor": 0.09518849722941322,
+  "arc_floor": 0.06568164381767794,
   "checkpoints": {
     "stock/chat_template.jinja": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
     "stock/config.json": "b775f34f5fe2a9733f52111d21af4e21216f946c5d52d3ae846784d1f0193e66",
@@ -20,39 +20,57 @@
     "stream/tokenizer_config.json": "5dbff37e2d5899f5f69d86116f80733e11a790f703fd59855e2aef5717533ac5",
     "stream/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
   },
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "encoder_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
   "files": {
-    "README.md": "5f9c532178796ce9188913081e7822edf04a636ef36ec458b845e2d86c054901",
+    "README.md": "998b5a72bb136a6c0eed1af5ef2a4fec4dab2d448bebc89572ce8cce33f86d02",
     "common.py": "86a2caeeb2a13d60bd3b00636d3acf5fea56d9909c8c3ced3ef68ccffb36cdfd",
     "conftest.py": "b1150734a9726bfb6dd4180bb896df24fef42cf05c5b19ba54526df6e5698ace",
+    "earlier_open.json": "fee9d03b54285e13853780ce1c06ac807a9a05bfc732e57ca2db120454ae5cda",
     "export_model.py": "78214c1138b5b56ab3f424da7dfddb01c6e93120d3779db65d3b536826abbd74",
-    "freeze_study.py": "ac6ffbc8368b61360337e48cc8c9315c7d3b024a763d3c7e70cf0a73f1d87682",
+    "freeze_study.py": "20a9a837b2033e1bef7612c039a07939e89af7b8e4ab96c129b9131c5ddbc551",
     "inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "measured_open.json": "7f5c8980df38a6b7b3742b6a4943741e87734059ef30206f4986ef27a3031c3f",
     "open_panel.py": "443fa3d171f006d3cdfdc5fbb2db823e1a7750b69996c8a509833fe4f4dbaa59",
     "other_panel_ids.json": "108c382819258b9cdb39bfe4e87db8971dac1eae260dfb0de2a331afa5275bc0",
-    "panels.py": "e5a00d180dbe783625cb7d46620b5bfeb6f005c22eae57327008a08fda4dbe82",
-    "protocol.md": "816700deff8c11055b96265926ebb8ab5c86aa696ac270ba87e2d39e3b71f369",
+    "panels.py": "a8d40f06ae25ca2d00b8017c992d7f38803ffa6b1672d8008e6bf31645cd36d6",
+    "protocol.md": "168f5777d2d1ff4d00f463d0794cb7adffa2513ef08e96f26425f772c301cffb",
     "receiver.py": "ecc1f626e58ccf79cac2ed2a15fbebf391869da0291348ea36063e58946a0f30",
     "results/compute.json": "528c850aa176f469a08b77d767acdb5fdf8897cb22e3f61f0586f5f84dc10199",
     "results/development.json": "d8184b8b6b0864a8421e31da94bc2c1aa1c6ab7a7f0f7b746be8e8620b50b181",
     "results/transfer.json": "040ba33ca5362185efd35f9039158ab6afb70592c7c19b6d4a0d0d8e78c15b96",
     "runtime.py": "c7aac08a4cabb465e11554b00cae796325a14f49438821f28cb6a154aa1cfcaf",
-    "score_frozen.py": "28b1dad5b12d4c1da7921fdae2a2b5448c39f781ec6453616c866fce7abeda96",
+    "score_frozen.py": "3b05d51a296013ba80369c3da2fbb03de56aa43f293e81ed6cb2c6900d2bca88",
     "source.json": "61a2a125fa29887db319ad6dd24a6cc50fb3f20fc5eb6c6c4eee05048df65f8a",
-    "splits.json": "984587bb44be88c5c8828ec4935b43541842056b83c765a996ab637124e6788e",
+    "splits.json": "dd2f9f18f45f15f25a2572368e4dd9354ff01390c78ba24d1eb18f8ef8e86b4a",
     "splits_v1.json": "0fb078fbf9bf28718f0364118f6c72aac9258282bb6010d31ffccf02427c048e",
     "stage1.py": "7eef4292a78da5ba8fc7b77bf9fddc2efe4695e27002b5654a44c69067d73409",
     "stage2_cli.py": "ff5eaafbcce2b76795a8b2a4f2ebee320f552ed29cac16d260ab07e75d89389c",
     "test_custody.py": "6a2d2e577e96cf9676cd788622ad246977114cab9e82e688a598337ea034a755",
-    "test_freeze.py": "b942aa924d8108b0b45e2b736e99afa57bc09f0ce52df626f596c555627d5745",
-    "test_panels.py": "bda1cc47eb649b2ee304c529c95cc93aa58df19e89b4ba744423651f494645fe"
+    "test_freeze.py": "141d6e8cc2ddc0bb2d029ecadde47822e93f362390c2042d3191b40e2a7dc10c",
+    "test_panels.py": "e3612dd54d036430137e2637ea02af4c259bbdbda679e13434c5cfa2b1336a2e"
   },
   "key": "second_order_obs_streaming_tree_compiler:upstream_v2:stage2",
+  "minilm": {
+    "earlier_open": 0.789231988,
+    "measured_open": 0.751888615,
+    "v1_cal": 0.49234306,
+    "v1_fit": 0.497714539,
+    "v1_open": 0.838625473,
+    "v1_reserved": 0.827055228
+  },
   "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
   "model_call": "fc-01MA190XKY2DD4T8G34K2QS8RC",
+  "open_minilm": {
+    "v1_cal": 0.750128809,
+    "v1_fit": 0.683424028,
+    "v1_open": 0.855172951,
+    "v1_reserved": 0.826788152
+  },
   "open_screen": {
     "ast_overlap_count": 0,
     "exact_overlap_count": 0,
-    "max_sim": 0.49995914454906115,
+    "max_sim": 0.499959145,
     "ngram_overlap_count": 0,
     "tau_decontam": 0.5,
     "verbatim50_overlap_count": 0
@@ -167,7 +185,7 @@
   "screen": {
     "ast_overlap_count": 0,
     "exact_overlap_count": 0,
-    "max_sim": 0.49989409093670695,
+    "max_sim": 0.499894091,
     "ngram_overlap_count": 0,
     "tau_decontam": 0.5,
     "verbatim50_overlap_count": 0

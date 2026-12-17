@@ -66,6 +66,10 @@ def freeze(counts: dict[str, int]) -> None:
             "revision": spec["revision"],
             "open_screen": spec["open_screen"],
             "screen": spec["screen"],
+            **{
+                k: spec[k]
+                for k in ("encoder", "encoder_revision", "open_minilm", "minilm")
+            },
             "arc_floor": arc_floor(dev["arms"]["stock"]["scores"]),
         },
     )

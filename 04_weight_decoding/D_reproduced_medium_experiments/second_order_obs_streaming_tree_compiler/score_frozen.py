@@ -19,9 +19,11 @@ RECEIPT = ROOT / "results/heldout_receipt.json"
 COMMITMENT = ROOT / "results/heldout_commitment.sha256"
 SOURCE = ROOT / "source.json"
 PRIOR = ROOT / "splits_v1.json"
+ENCODER = "sentence-transformers/all-MiniLM-L6-v2"
+ENCODER_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 SIZES = {
     "open": {"arc_challenge": 144, "arc_easy": 288, "dialogue": 64},
-    "reserved": {"arc_challenge": 48, "arc_easy": 192, "dialogue": 64},
+    "reserved": {"arc_challenge": 38, "arc_easy": 160, "dialogue": 64},
 }
 
 
@@ -86,8 +88,8 @@ def verify_runtime(expected: dict[str, str]) -> None:
 
 def arc_floor(scores: Row) -> float:
     mean = math.fsum(scores.values()) / 2
-    return min(
-        0.25,
+    return max(
+        0.0,
         mean - 3.5 * math.sqrt(mean * (1 - mean) / SIZES["reserved"]["arc_challenge"]),
     )
 
@@ -123,7 +125,17 @@ def check_panels(spec: Row) -> None:
         for task, ids in panel["ids"].items()
         for i in ids
     }
+    history = ROOT / "earlier_open.json"
+    require(
+        sha(history)
+        == "fee9d03b54285e13853780ce1c06ac807a9a05bfc732e57ca2db120454ae5cda",
+        "Earlier exposure drift",
+    )
     for phase, sizes in SIZES.items():
+        if phase == "reserved":
+            used.update(
+                (task, i) for task, rows in read(history)["ids"].items() for i in rows
+            )
         ids = panels[phase]["ids"]
         require(set(ids) == set(sizes), "Panel tasks")
         exclusions = other["all" if phase == "reserved" else "reserved"]
@@ -141,6 +153,25 @@ def check_panels(spec: Row) -> None:
                 "Panel overlap",
             )
             used.update(keys)
+    require(
+        commit(panels["open"])
+        == "5e8db39155523d79641bc2bffe1038cdfe481cb06e684fa4284c528998c9c714"
+        and panels["open"] == read(ROOT / "measured_open.json"),
+        "Development panel drift",
+    )
+    require(
+        spec["encoder"] == ENCODER and spec["encoder_revision"] == ENCODER_REVISION,
+        "MiniLM identity",
+    )
+    original = {"v1_fit", "v1_cal", "v1_open", "v1_reserved"}
+    require(
+        set(spec["open_minilm"]) == original
+        and set(spec["minilm"]) == original | {"earlier_open", "measured_open"},
+        "MiniLM reference coverage",
+    )
+    for bank, maximum in spec["minilm"].items():
+        limit = 0.50 if bank in {"v1_fit", "v1_cal"} else 0.85
+        require(type(maximum) is float and -1 <= maximum < limit, "MiniLM overlap")
 
 
 def code_rate(statuses: Row) -> float:
@@ -305,6 +336,8 @@ def verify() -> Row:
             "source.json",
             "other_panel_ids.json",
             "splits_v1.json",
+            "earlier_open.json",
+            "measured_open.json",
             "protocol.md",
             "results/transfer.json",
         }
@@ -346,7 +379,11 @@ def verify() -> Row:
         and spec["model"] == m["model"]
         and m["model_call"] == dev["export"].get("source_call", dev["fc_id"])
         and m["open_screen"] == spec["open_screen"]
-        and m["screen"] == spec["screen"],
+        and m["screen"] == spec["screen"]
+        and all(
+            m[k] == spec[k]
+            for k in ("encoder", "encoder_revision", "open_minilm", "minilm")
+        ),
         "Model or split identity",
     )
     for prefix in ("open_", ""):
