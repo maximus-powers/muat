@@ -10,15 +10,15 @@ The open, selection, covariance, calibration, fit and [prose](prose.txt) banks a
 
 ## Reserved panel
 
-The [reserved draw](splits.json) uses question text alone. It excludes every active development bank, the unused 144-question panel from the original split and all banks in the [earlier study](historical/splits.json), including MuSR and Minerva Math. Fit and selection enter both as questions and as worked examples. The earlier study used its calibration questions for perplexity. The screen includes the [eight passages used for the initial stock measurements](historical/development/prose.txt) and the seven retained for open validation.
+The previous confirmation stopped before it finished. Its [questions and rollout IDs](historical/prior_confirmation/splits.json) and [prose](historical/prior_confirmation/reserved_prose.txt) are retired. The [fresh draw](splits.json) excludes them, every active development bank, the unused 144 questions in the [original split](historical/development/splits.json), and the [earlier banks](historical/splits.json), including MuSR and Minerva Math. Fit and selection enter as questions and as worked examples. The screen includes both the seven open passages and the original eight.
 
-Shuffle the pinned pools with seed 132971 in source order. For GSM8K and MATH-500, try odd row indices first, then even indices if needed. Take up to 16 eligible items per task. Use the same screen for 64 additional GSM8K training questions for greedy rollouts and [seven new prose passages](reserved_prose.txt) for perplexity. None of the 136 reserved texts shares an identifier, normalized text, word eight-gram, token eight-gram in any of the four tokenizers, 50-character window or syntax tree with the exclusion banks.
+The [CPU audit](confirmation/overlap.json) found no shared IDs, normalized text, word eight-grams, token eight-grams in four tokenizers, 50-character windows or Python or mathematical syntax trees across the 136 new texts and those banks. Hashed lexical and word-pair cosines must stay below 0.50 everywhere. The [pinned MiniLM encoder](confirmation/screen.json) scores original and normalized text using mean pooling over at most 256 tokens. Both cosines must stay below 0.50 against worked examples, probes, fit, calibration, covariance, prose and rollout banks. Screening cannot rule out pretraining exposure.
 
-Require cosine below 0.50 for the hashed lexical projection, the earlier word-pair representation and MiniLM on normalized text. Also encode the original text with the [pinned encoder](results/screen.json), all-MiniLM-L6-v2, using up to 256 tokens, mean pooling and unit normalization. Require cosine below 0.85 against benchmark questions and below 0.50 against the other banks. These checks cannot rule out pretraining exposure.
+Shuffle each pool with seed 132971 in source order. Prefer odd indices for GSM8K and MATH-500. MATH-500, IFEval and ARC-Challenge each supplied 16 questions below 0.50 against every bank. Only 15 of 1,319 GSM8K questions passed that rule. The sixteenth had the lowest remaining benchmark cosine, 0.50633, below a benchmark-only limit of 0.51. Of 378 MBPP+ tasks, zero qualified below 0.50 and one qualified below 0.85 against benchmark questions (maximum 0.56151). Its joint base and extended test result is binary. Check the three-decimal EvalPlus display separately. This one item cannot support a reliable comparison of coding ability.
 
-GSM8K, MATH-500, IFEval and ARC-Challenge each supplied 16 questions. Only one of 378 MBPP+ candidates passed all checks. Its binary result cannot support a reliable comparison of coding ability. Score MBPP+ by the fraction of items that pass both test suites. Check EvalPlus's three-decimal display separately.
+All 64 rollout prompts and [seven passages](reserved_prose.txt) stayed below 0.50 against every bank. Only 26 GSM8K training questions qualified. The other 38 come from the pinned MATH prealgebra training split, with IDs starting at 7,473. Screen rollouts against the new benchmark and prose panels too. Take the first seven eligible [passages](confirmation/passages.txt). The change in rollout sources limits direct comparison with open retention rates.
 
-## Stock qualification
+## Open stock qualification
 
 The [Qwen2.5 Technical Report](https://arxiv.org/pdf/2412.15115), Tables 9 and 10, reports GSM8K accuracies of 73.2% and 86.7% for the 1.5B and 3B instruction models. The panels and scoring protocols here differ, particularly for MBPP+ and MATH-500.
 
@@ -49,17 +49,19 @@ Run from this directory with the three domain packages on the Python path and an
 ```sh
 python stage2_cli.py preflight
 python develop.py screen
-python develop.py develop
-python develop.py freeze
 python -S score_frozen.py
 ```
 
 The freeze requires all 36 exports and their item-level results. For each comparison with the matching stock, resample question pairs 10,000 times with a fixed seed and report the one-sided 99% lower bound and exact two-sided sign probability. These comparisons are exploratory.
 
-Reserved evaluation requires separate approval bound to the scorer, an atomic claim, an exclusive durable lock and a complete checkpoint rehash after volume reload. A failed reservation stays spent. Offline replay of reserved results requires an independent registry commitment.
+The coordinator checks external approval bound to the scorer. It claims `fused_gauss_seidel_obs_compiler_ablation_1b_3b:isolated_l40s:stage2` once, commits an exclusive lock under `isolated_l40s`, then reloads and verifies all checkpoints and open records under `upstream_v1`. A failure leaves the reservation spent. Earlier locks and outputs are outside the new reservation.
+
+Both stocks must pass before the other 34 arms run. At most ten single-use L40S workers run concurrently, without retries. Each reloads the read-only volume and checks the coordinator call, claim, lock, arm authorization and absence of a final result before reading reserved inputs. Upstream evaluation uses a temporary checkpoint copy. Retention runs in a separate Python process that releases its CUDA allocations on exit.
+
+The coordinator records worker calls, item scores, paired comparisons, 2,304 continuations and 252 passage losses. It commits the complete export and records its digest independently in the registry. Offline replay verifies both the digest and the measurements.
 
 ## Reserved stock checks
 
-Use each task's actual reserved count, including one for MBPP+. Both MBPP+ floors are zero because neither stock exceeded two open successes. Freeze a separate floor for each receiver and task from its open accuracy p and reserved sample count n. Set the floor to zero if at most two open items were correct. Otherwise subtract 3.5 binomial standard errors, using sqrt(p(1-p)/n), then bound the floor below by one reserved item and above by 0.65p. A completely zero stock panel still fails. These checks allow sampling variation and do not guarantee a particular false alarm rate.
+For each receiver and task, use open stock accuracy p and the actual reserved count n. Set the floor to zero for at most two open successes. Otherwise use the smaller of 0.65p and max(0, p - 3.5 sqrt(p(1-p)/n)). This gives zero for both MBPP+ stocks and for 1.5B IFEval (3/16). An entirely zero stock panel still fails. The margin allows for sampling variability without guaranteeing a particular false alarm rate.
 
-Verify the mounted checkpoint inventory again after lock reload. Each reserved evaluation uses a temporary copy of the bound checkpoint files so no development generation cache is reused. The independent registry records a commitment to the complete export. Commit its verified digest in `results/heldout_commitment.sha256` alongside the authorized result for default offline replay. Either `--registry-commitment` or `--claim-commitment` supplies the same digest independently. A conflict with the saved digest fails verification.
+Save the independent registry digest in `results/heldout_commitment.sha256` alongside the authorized export. Either `--registry-commitment` or `--claim-commitment` supplies the digest independently. A conflict with the saved digest fails verification.

@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import gc
+import json
 import math
+import subprocess
+import sys
 from dataclasses import asdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import torch
@@ -13,17 +18,50 @@ from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenize
 
 from upstream.harness import load
 
+from .custody import HERE, encode, read
 from .evidence import CAP, STOP_IDS, Row, passage_id, summarize
 
 
-@torch.inference_mode()
 def retention(
     path: Path,
     prompts: list[str],
     *,
     reserved: tuple[list[int], list[str]] | None = None,
 ) -> Row:
+    """Keep model allocations and the CUDA context in a short-lived process."""
+    with TemporaryDirectory() as directory:
+        result = Path(directory) / "retention.json"
+        subprocess.run(
+            [sys.executable, "-m", "qwen.retention", str(path.resolve()), str(result)],
+            cwd=HERE,
+            input=encode({"prompts": prompts, "reserved": reserved}),
+            check=True,
+        )
+        return read(result)
+
+
+@torch.inference_mode()
+def measure(
+    path: Path,
+    prompts: list[str],
+    *,
+    reserved: tuple[list[int], list[str]] | None = None,
+) -> Row:
     model, tok = load(path)
+    try:
+        return rollouts_and_losses(model, tok, prompts, reserved)
+    finally:
+        del model
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
+def rollouts_and_losses(
+    model: Any,
+    tok: Any,
+    prompts: list[str],
+    reserved: tuple[list[int], list[str]] | None,
+) -> Row:
     if len(set(prompts)) < 64 or not tok.chat_template:
         raise ValueError("Insufficient calibration")
     model.cuda()
@@ -132,3 +170,10 @@ def passage_losses(model: Any, tok: Any, prose: list[str]) -> list[Row]:
             }
         )
     return rows
+
+
+if __name__ == "__main__":
+    request = json.load(sys.stdin)
+    result = measure(Path(sys.argv[1]), **request)
+    with Path(sys.argv[2]).open("xb") as handle:
+        handle.write(encode(result))

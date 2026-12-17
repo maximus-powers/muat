@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import shutil
 from pathlib import Path
 from typing import Any
@@ -173,6 +174,7 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         "binding": custody.digest(binding),
         "authorization": "human:7609d528-2952-4ff7-900c-12ad9efffa76",
         "call": "fc-ABC",
+        "arm_authorizations": {"0/base": "b" * 64},
         "task": "ta-DEF",
         "input": "in-GHI",
     }
@@ -180,6 +182,8 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     data = {
         "claim": claim,
         "lock": dict(claim, claim_sha256=custody.commitment(claim)),
+        "worker_calls": {"0/base": "fc-Worker"},
+        "paired": {},
         "retention": {"0/base": synthetic(ids, ["one", "two"])},
         "scores": {"0/base": {"task": {"items": {"5": 1}, "score": 1.0}}},
     }
@@ -339,6 +343,12 @@ def test_reserved_sampling_margin(index: int) -> None:
     limits = custody.reserved_floors(HERE, stock)
     for t, v in stock["scores"].items():
         assert 0 <= limits[t] <= 0.65 * v["score"]
+        p = v["score"]
+        n = len(custody.read(HERE / "splits.json")["reserved"]["indices"][t])
+        margin = p - 3.5 * math.sqrt(p * (1 - p) / n)
+        assert limits[t] <= max(0.0, margin)
+        if margin > 0 and sum(v["items"].values()) > 2:
+            assert limits[t] > 0
         if sum(v["items"].values()) <= 2:
             assert limits[t] == 0
     custody.check_reserved_stock({t: {"score": f} for t, f in limits.items()}, limits)
@@ -354,6 +364,8 @@ def test_reserved_sampling_margin(index: int) -> None:
         ("id_overlap_count", 1),
         ("max_dense_benchmark", 0.85),
         ("max_dense_development", 0.50),
+        ("max_normalized_development", 0.50),
+        ("max_prose_benchmark", 0.50),
         ("max_sim", 0.50),
         ("max_lexical", 0.50),
         ("ast_overlap_count", 1),
@@ -362,7 +374,7 @@ def test_reserved_sampling_margin(index: int) -> None:
 )
 def test_reserved_gates(tmp_path: Path, field: str, bad: object) -> None:
     study = sealed_copy(HERE, tmp_path / HERE.name)
-    path = study / "results/overlap.json"
+    path = study / "confirmation/overlap.json"
     audit = custody.read(path)
     audit["reserved"][field] = bad
     path.write_bytes(custody.encode(audit))
@@ -380,18 +392,18 @@ def test_reserved_exhaustion_and_archived_ids(tmp_path: Path) -> None:
         "ifeval": 16,
         "mbpp": 1,
     }
-    audit_path = study / "results/overlap.json"
+    audit_path = study / "confirmation/overlap.json"
     audit = custody.read(audit_path)
-    audit["reserved"]["examined"]["mbpp"] -= 1
+    audit["reserved"]["selection"]["mbpp"]["examined"] -= 1
     audit_path.write_bytes(custody.encode(audit))
     with pytest.raises(ValueError, match="incomplete draw"):
         custody.verify_screen(study)
-    shutil.copyfile(HERE / "results/overlap.json", audit_path)
-    archive = custody.read(study / "historical/splits.json")
+    shutil.copyfile(HERE / "confirmation/overlap.json", audit_path)
+    archive = custody.read(study / "historical/prior_confirmation/splits.json")
     panel["reserved"]["indices"]["mbpp"][0] = archive["reserved"]["indices"]["mbpp"][0]
     (study / "splits.json").write_bytes(custody.encode(panel))
-    proof = custody.read(study / "results/screen.json")
+    proof = custody.read(study / "confirmation/screen.json")
     proof["splits_sha256"] = custody.digest(study / "splits.json")
-    (study / "results/screen.json").write_bytes(custody.encode(proof))
+    (study / "confirmation/screen.json").write_bytes(custody.encode(proof))
     with pytest.raises(ValueError, match="Duplicate item"):
         custody.verify_screen(study)

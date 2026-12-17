@@ -185,9 +185,7 @@ def test_worker_preserves_actual_stop_and_discards_padding(
     monkeypatch.setattr(
         retention, "passage_losses", lambda *args: synthetic(ids, prose)["passages"]
     )
-    result = retention.retention(
-        Path("test"), list(map(str, ids)), reserved=(ids, prose)
-    )
+    result = retention.measure(Path("test"), list(map(str, ids)), reserved=(ids, prose))
     validate_retention(result, ids, prose)
     assert result["eos_count"] == 64 and result["repetition_rate"] == 0.0
     assert all(

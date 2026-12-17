@@ -76,3 +76,22 @@ def semantic(text: str) -> Any:
     with torch.inference_mode():
         batch = tok(text, return_tensors="pt", truncation=True, max_length=256)
         return model(**batch).last_hidden_state.mean(1)[0].numpy()
+
+
+@cache
+def rollout_pool() -> list[str]:
+    """Preserve GSM8K training IDs and append the pinned MATH prealgebra train split."""
+    import pyarrow.parquet as pq
+
+    url = (
+        "https://huggingface.co/datasets/"
+        + MINERVA
+        + "prealgebra/train-00000-of-00001.parquet"
+    )
+    response = requests.get(url, timeout=90)
+    response.raise_for_status()
+    math = pq.read_table(io.BytesIO(response.content), columns=["problem"])
+    gsm = [prompt(row) for row in records("train")]
+    if len(gsm) != 7473 or len(math) != 1205:
+        raise ValueError("Changed rollout pool")
+    return gsm + list(math["problem"].to_pylist())

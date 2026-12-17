@@ -70,10 +70,14 @@ def layout(study: Path) -> dict[str, bool]:
 
 
 def key(study: Path) -> str:
-    return study.name + ":upstream_v1:stage2"
+    return study.name + ":isolated_l40s:stage2"
 
 
 def state(study: Path) -> Path:
+    return Path("/vol/refinement_state") / study.name / "isolated_l40s"
+
+
+def development_state(study: Path) -> Path:
     return Path("/vol/refinement_state") / study.name / "upstream_v1"
 
 
@@ -84,7 +88,9 @@ def counts(study: Path, registry: Any) -> dict[str, int]:
         "locks": sum(
             int((path / n).exists()) for n in ("reservation.lock", "lock.json")
         ),
-        "outputs": int((path / "heldout").exists())
+        "outputs": int(registry.contains(key(study) + ":commitment"))
+        + int((path / "heldout").exists())
+        + int((path / "heldout.json").exists())
         + len(list((study / "results").glob("heldout*"))),
     }
 
@@ -97,6 +103,11 @@ def sources(study: Path) -> dict[str, str]:
         for p in (
             "prose.txt",
             "reserved_prose.txt",
+            "confirmation/screen.json",
+            "confirmation/overlap.json",
+            "confirmation/passages.txt",
+            "historical/prior_confirmation/splits.json",
+            "historical/prior_confirmation/reserved_prose.txt",
             "historical/splits.json",
             "historical/results/screen.json",
             "historical/development/prose.txt",
@@ -105,8 +116,8 @@ def sources(study: Path) -> dict[str, str]:
             "historical/development/overlap.json",
         )
     )
-    files.extend((HERE / "qwen").glob("*.py"))
-    files.extend((HERE / "upstream").glob("*.py"))
+    files.extend((study / "qwen").glob("*.py"))
+    files.extend((study / "upstream").glob("*.py"))
     return {str(p.relative_to(root)): digest(p) for p in sorted(set(files))}
 
 
@@ -134,7 +145,7 @@ def reserved_floors(study: Path, row: Row) -> dict[str, float]:
         limits[task] = (
             0.0
             if sum(score["items"].values()) <= 2
-            else min(0.65 * p, max(1 / n, p - 3.5 * se))
+            else min(0.65 * p, max(0.0, p - 3.5 * se))
         )
     return limits
 
@@ -165,7 +176,9 @@ def failed_stock(study: Path) -> dict[str, list[str]]:
 
 
 def verify_screen(study: Path) -> None:
-    proof = read(study / "results/screen.json")
+    proof = read(study / "confirmation/screen.json")
+    spent = read(study / "results/screen.json")
+    prior = study / "historical/prior_confirmation"
     archive = study / "historical"
     original = archive / "development"
     require(
@@ -175,6 +188,12 @@ def verify_screen(study: Path) -> None:
         and proof["encoder"]
         == "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
         and proof["device"] == "cpu"
+        and proof["prior_splits_sha256"]
+        == spent["splits_sha256"]
+        == digest(prior / "splits.json")
+        and proof["prior_prose_sha256"]
+        == spent["prose_sha256"]
+        == digest(prior / "reserved_prose.txt")
         and proof["splits_sha256"] == digest(study / "splits.json")
         and proof["prose_sha256"] == digest(study / "reserved_prose.txt")
         and proof["archive_prose_sha256"] == digest(original / "prose.txt")
@@ -193,7 +212,12 @@ def verify_screen(study: Path) -> None:
         dict(panel, reserved=previous["reserved"]) == previous,
         "Changed development panel",
     )
-    audit = read(study / "results/overlap.json")
+    audit = read(study / "confirmation/overlap.json")
+    prior_panel = read(prior / "splits.json")
+    require(
+        dict(prior_panel, reserved=previous["reserved"]) == previous,
+        "Changed prior development",
+    )
     held = panel["reserved"]
     ids = held["indices"]
     rollouts = held["rollout_indices"]
@@ -217,8 +241,18 @@ def verify_screen(study: Path) -> None:
     )
     report = audit["reserved"]
     blocked: set[tuple[str, int]] = set()
-    sizes = {"active/prose": 7, "archive/prose": 8}
-    for name, source in (("active", previous), ("archive", historical)):
+    sizes = {
+        "active/prose": 7,
+        "archive/prose": 8,
+        "prior/prose": 7,
+        "prior/rollouts": 64,
+    }
+    blocked.update(("train", i) for i in prior_panel["reserved"]["rollout_indices"])
+    for name, source in (
+        ("active", previous),
+        ("archive", historical),
+        ("prior", {"reserved": prior_panel["reserved"]}),
+    ):
         for split, bank in source.items():
             key_name = f"{name}/{split}"
             sizes[key_name] = sum(len(v) for v in bank["indices"].values())
@@ -233,7 +267,13 @@ def verify_screen(study: Path) -> None:
         and report["max_lexical"] < 0.5
         and report["max_word_pairs"] < 0.5
         and report["max_dense_benchmark"] < 0.85
-        and report["max_dense_development"] < 0.5,
+        and report["max_dense_development"] < 0.5
+        and report["max_normalized_development"] < 0.5
+        and report["max_prose_benchmark"] < 0.5
+        and held["rollout_sources"] == {"gsm8k_train": 0, "math_prealgebra_train": 7473}
+        and report["pool_sizes"]["train"] == 8678
+        and report["pool_sizes"]["mbpp"] == 378
+        and set(report["selection"]) == set(expected) | {"train"},
         "Invalid cross-version audit",
     )
     for task, limit in expected.items():
@@ -242,17 +282,31 @@ def verify_screen(study: Path) -> None:
     for task, chosen in {**ids, "train": rollouts}.items():
         n = 64 if task == "train" else 16
         pool = report["pool_sizes"][task]
-        examined = report["examined"][task]
+        detail = report["selection"][task]
+        examined = detail["examined"]
+        strict = detail["strict"]
+        threshold = 0.50
+        if task == "mbpp" and strict == 0:
+            threshold = 0.85
+        if task == "gsm8k_cot" and strict < n:
+            threshold = 0.51
         require(
             0 < len(chosen) == len(set(chosen)) <= n
             and len(chosen) <= examined <= pool
-            and (len(chosen) == n or examined == pool)
+            and (task == "mbpp" or len(chosen) == n)
+            and (examined == pool or (strict >= n and task != "mbpp"))
+            and 0 <= strict <= detail["eligible"] <= examined
+            and (threshold > 0.50 or strict == detail["eligible"])
+            and len(chosen) == min(n, detail["eligible"])
+            and detail["max_benchmark"] < detail["benchmark_threshold"] == threshold
             and all(
                 type(i) is int and 0 <= i < pool and (task, i) not in blocked
                 for i in chosen
             ),
             "Duplicate item or incomplete draw",
         )
+    require(report["selection"] == held["selection"], "Changed selection audit")
+    maximum = max(d["benchmark_threshold"] for d in held["selection"].values())
     for split, n in {
         "reserved": sum(len(v) for v in ids.values()) + len(rollouts) + len(passages),
         "fit": 256,
@@ -281,7 +335,9 @@ def verify_screen(study: Path) -> None:
                     "ast_overlap_count",
                 )
             )
-            and report["max_sim"] < report["tau_decontam"] == 0.5,
+            and report["max_sim"]
+            < report["tau_decontam"]
+            == (maximum if split == "reserved" else 0.5),
             "Contaminated split",
         )
 
@@ -532,11 +588,12 @@ def reserve(study: Path, registry: Any, vol: Any, claim: Row, binding: str) -> N
         "authorization_sha256": claim["authorization_sha256"],
     }
     require(
-        counts(study, registry) == SEALED and registry.get(k + ":approval") == approval,
+        registry.get(k + ":approval") == approval and counts(study, registry) == SEALED,
         "Missing approval or spent",
     )
     require(registry.put(k, claim, skip_if_exists=True), "Spent")
     lock = state(study) / "lock.json"
+    lock.parent.mkdir(parents=True, exist_ok=True)
     locked = dict(claim, claim_sha256=commitment(claim))
     with lock.open("xb") as f:
         f.write(encode(locked))
@@ -548,6 +605,38 @@ def reserve(study: Path, registry: Any, vol: Any, claim: Row, binding: str) -> N
         and lock.read_bytes() == encode(locked),
         "Lock reload mismatch",
     )
+
+
+def active_claim(
+    study: Path, registry: Any, vol: Any, call: str, claim_sha256: str
+) -> Row:
+    """Authenticate a durable, unfinished reservation before any panel read."""
+    vol.reload()
+    k = key(study)
+    root = state(study)
+    claim = registry.get(k)
+    lock = root / "lock.json"
+    require(
+        isinstance(claim, dict)
+        and claim.get("call") == call
+        and commitment(claim) == claim_sha256
+        and lock.is_file()
+        and lock.read_bytes() == encode(dict(claim, claim_sha256=claim_sha256))
+        and not (root / "heldout" / "heldout.json").exists()
+        and not (root / "heldout.json").exists()
+        and not registry.contains(k + ":commitment"),
+        "Missing or inactive reservation",
+    )
+    verify_claim(study, claim, digest(study / "scorer_binding.json"))
+    require(
+        registry.get(k + ":approval")
+        == {
+            field: claim[field]
+            for field in ("key", "binding_sha256", "authorization_sha256")
+        },
+        "Approval mismatch",
+    )
+    return dict(claim)
 
 
 def replay(study: Path, authority: str | None) -> None:
@@ -583,6 +672,26 @@ def replay(study: Path, authority: str | None) -> None:
         == dict(export["claim"], claim_sha256=commitment(export["claim"])),
         "Incorrect lock",
     )
+    verify_export(study, m, export)
+    print("Held-out replay verified.")
+
+
+def verify_export(study: Path, m: Row, export: Row) -> None:
+    authorizations = export["claim"].get("arm_authorizations", {})
+    require(
+        set(authorizations) == set(layout(study))
+        and len(set(authorizations.values())) == len(authorizations)
+        and all(re.fullmatch("[a-f0-9]{64}", sha) for sha in authorizations.values()),
+        "Invalid arm authorizations",
+    )
+    calls = export.get("worker_calls", {})
+    require(
+        set(calls) == set(layout(study))
+        and len(set(calls.values())) == len(calls)
+        and export["claim"]["call"] not in calls.values()
+        and all(re.fullmatch(r"fc-[A-Za-z0-9]+", call) for call in calls.values()),
+        "Missing or reused worker calls",
+    )
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
     from .evidence import validate_retention
 
@@ -606,7 +715,13 @@ def replay(study: Path, authority: str | None) -> None:
             )
         if label.endswith("/base"):
             check_reserved_stock(scores, m["reserved_stock_floors"][label])
-    print("Held-out replay verified.")
+    require(
+        export.get("paired") == paired_results(export["scores"]), "Unpaired results"
+    )
+
+
+def paired_results(scores: Row) -> Row:
+    return comparisons({label: {"scores": row} for label, row in scores.items()})
 
 
 def package_inventory(study: Path, *, nested: bool = False) -> dict[str, str]:

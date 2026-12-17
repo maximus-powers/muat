@@ -1,12 +1,14 @@
-"""Remote entry points. Only the sealed worker may reserve an evaluation."""
+"""Remote entry points. Only the coordinator reserves a confirmation run."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,20 +28,24 @@ from .custody import (
     PACKAGES,
     SEALED,
     Row,
+    active_claim,
     check_reserved_stock,
     commitment,
     counts,
+    development_state,
     digest,
     encode,
     floors,
     key,
     layout,
     manifest,
+    paired_results,
     read,
     require,
     reserve,
     state,
     verify,
+    verify_export,
     verify_screen,
 )
 from .harness import evaluate
@@ -49,21 +55,120 @@ REGISTRY = "muat-refinement-unseal-claims"
 
 
 def arm_root(study: Path, label: str) -> Path:
-    root = state(study) / "qwen"
+    root = development_state(study) / "qwen"
     return root / "merges" if label.split("/")[1] in COMPILER_MERGES else root
 
 
-def verify_checkpoints(study: Path, m: Row) -> None:
-    for label in layout(study):
-        path = arm_root(study, label) / "exports" / label
-        require(inventory(path) == m["files"][label], "Changed checkpoint " + label)
+def verify_checkpoints(study: Path, m: Row) -> dict[str, int]:
+    indices = read(study / "splits.json")["open"]["indices"]
+
+    def check(label: str) -> tuple[int, int, int]:
+        root = arm_root(study, label)
+        path = root / "exports" / label
+        files = m["files"][label]
+        require(inventory(path) == files, "Changed checkpoint " + label)
+        scores = read(study / "results" / (label.replace("/", "_") + ".json"))["scores"]
+        for task, ids in indices.items():
+            saved = root / "open" / label / (task + ".json")
+            expected = {"files": files, "indices": ids, "result": scores[task]}
+            require(
+                digest(saved) == commitment(expected),
+                "Changed open result " + label + "/" + task,
+            )
+        return (
+            len(files),
+            sum((path / name).stat().st_size for name in files),
+            len(scores),
+        )
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        totals = list(pool.map(check, layout(study)))
+    return {
+        "checkpoints": len(totals),
+        "files": sum(r[0] for r in totals),
+        "bytes": sum(r[1] for r in totals),
+        "open_evaluations": sum(r[2] for r in totals),
+    }
 
 
-def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> Row:
+def score_arm(
+    study: Path,
+    registry: Any,
+    vol: Any,
+    label: str,
+    call: str,
+    claim_sha256: str,
+    token: str,
+) -> Row:
+    claim = active_claim(study, registry, vol, call, claim_sha256)
+    require(
+        label in layout(study)
+        and claim.get("arm_authorizations", {}).get(label) == commitment(token),
+        "Wrong arm authorization",
+    )
+    worker_call = modal.current_function_call_id()
+    require(bool(worker_call) and worker_call != call, "Missing worker identity")
     m = verify(study)
+    from .banks import digest as text_digest
+    from .banks import rollout_pool
+    from .evidence import validate_retention
+    from .retention import retention
+    from .screen import documents
+
+    split = read(study / "splits.json")
+    documents(split, "reserved")
+    panel = split["reserved"]
+    indices = panel["indices"]
+    ids = panel["rollout_indices"]
+    prose = (study / "reserved_prose.txt").read_text().splitlines()
+    prompts = [rollout_pool()[i] for i in ids]
+    require(
+        text_digest(json.dumps(prompts)) == panel["rollout_sha256"],
+        "Changed rollout prompts",
+    )
+    # Isolate both checkpoint paths and upstream caches between workers.
+    with TemporaryDirectory() as tmp:
+        source = arm_root(study, label) / "exports" / label
+        local = Path(tmp) / label
+        local.mkdir(parents=True)
+        for name in m["files"][label]:
+            shutil.copyfile(source / name, local / name)
+        require(inventory(local) == m["files"][label], "Reserved checkpoint changed")
+        scores = {
+            task: evaluate(
+                local, task, indices, layout(study)[label], Path(tmp) / "logs"
+            )
+            for task in indices
+        }
+        measurements = retention(local, prompts, reserved=(ids, prose))
+        validate_retention(measurements, ids, prose)
+    return {
+        "label": label,
+        "call": worker_call,
+        "scores": scores,
+        "retention": measurements,
+    }
+
+
+def arm_worker(label: str, call: str, claim_sha256: str, token: str) -> Row:
+    return score_arm(
+        HERE,
+        modal.Dict.from_name(REGISTRY, create_if_missing=False),
+        modal.Volume.from_name(VOLUME, create_if_missing=False),
+        label,
+        call,
+        claim_sha256,
+        token,
+    )
+
+
+def reserved(
+    study: Path, registry: Any, vol: Any, binding: str, human: str, worker: Any
+) -> Row:
+    vol.reload()
     require(digest(study / "scorer_binding.json") == binding, "Wrong mounted code")
-    verify_checkpoints(study, m)
-    claim = {
+    tokens = {label: secrets.token_hex(32) for label in layout(study)}
+    claim: Row = {
         "key": key(study),
         "binding": binding,
         "binding_sha256": binding,
@@ -72,80 +177,79 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
         "call": modal.current_function_call_id(),
         "input": modal.current_input_id(),
         "task": os.environ["MODAL_TASK_ID"],
+        "arm_authorizations": {
+            label: commitment(token) for label, token in tokens.items()
+        },
     }
-    from .banks import digest as text_digest
-    from .banks import prompt, records
-    from .evidence import validate_retention
-    from .retention import retention
-
-    panel = read(study / "splits.json")["reserved"]
-    indices = panel["indices"]
-    ids = panel["rollout_indices"]
-    prose = (study / "reserved_prose.txt").read_text().splitlines()
-
-    prompts = [prompt(records("train")[i]) for i in ids]
-    require(
-        text_digest(json.dumps(prompts)) == panel["rollout_sha256"],
-        "Changed rollout prompts",
-    )
     reserve(study, registry, vol, claim, binding)
-    require(verify(study) == m, "Reload changed freeze")
+    claim_sha256 = commitment(claim)
+    m = verify(study)
     verify_checkpoints(study, m)
-    root = state(study)
-    out = root / "heldout"
-    out.mkdir(exist_ok=False)
-    measurements: Row = {}
-    results: Row = {}
-    for label, chat in layout(study).items():
-        # Give LightEval a fresh path without any cached development generations.
-        with TemporaryDirectory() as tmp:
-            source = arm_root(study, label) / "exports" / label
-            local = Path(tmp) / label
-            local.mkdir(parents=True)
-            for name in m["files"][label]:
-                shutil.copyfile(source / name, local / name)
+    payloads: Row = {}
+    labels = list(layout(study))
+    stocks = [label for label in labels if label.endswith("/base")]
+    edits = [label for label in labels if label not in stocks]
+    for batch in (stocks, edits):
+        active_claim(study, registry, vol, claim["call"], claim_sha256)
+        calls = {
+            label: worker.spawn(label, claim["call"], claim_sha256, tokens[label])
+            for label in batch
+        }
+        for label, handle in calls.items():
+            row = handle.get()
             require(
-                inventory(local) == m["files"][label], "Reserved checkpoint changed"
+                row["label"] == label and row["call"] == handle.object_id,
+                "Wrong worker",
             )
-            results[label] = {
-                task: evaluate(local, task, indices, chat, out / label)
-                for task in indices
-            }
-            measurements[label] = retention(local, prompts, reserved=(ids, prose))
-            validate_retention(measurements[label], ids, prose)
-        if label.endswith("/base"):
-            limits = m["reserved_stock_floors"][label]
-            check_reserved_stock(results[label], limits)
-            positive = {t: f for t, f in limits.items() if f > 0}
-            if positive:
+            payloads[label] = row
+            if label in stocks:
+                limits = m["reserved_stock_floors"][label]
+                check_reserved_stock(row["scores"], limits)
+                positive = {t: f for t, f in limits.items() if f > 0}
                 assert_published_stock_sanity_floor(
-                    {t: results[label][t]["score"] for t in positive}, positive
+                    {t: row["scores"][t]["score"] for t in positive}, positive
                 )
+    root = state(study)
+    scores = {label: payloads[label]["scores"] for label in labels}
     result = {
         "claim": claim,
         "lock": read(root / "lock.json"),
-        "scores": results,
-        "retention": measurements,
+        "worker_calls": {label: payloads[label]["call"] for label in labels},
+        "scores": scores,
+        "retention": {label: payloads[label]["retention"] for label in labels},
+        "paired": paired_results(scores),
     }
-    (out / "heldout.json").write_bytes(encode(result))
+    verify_export(study, m, result)
+    active_claim(study, registry, vol, claim["call"], claim_sha256)
+    out = root / "heldout"
+    out.mkdir(exist_ok=False)
+    pending = out / "pending.json"
+    final = out / "heldout.json"
+    with pending.open("xb") as handle_file:
+        handle_file.write(encode(result))
+    pending.replace(final)
     vol.commit()
     vol.reload()
+    expected = commitment(result)
     require(
-        (out / "heldout.json").read_bytes() == encode(result)
-        and registry.get(key(study)) == claim,
+        digest(final) == expected and registry.get(key(study)) == claim,
         "Output changed",
     )
-    require(
-        registry.put(
-            key(study) + ":commitment", commitment(result), skip_if_exists=True
-        ),
-        "Duplicate commitment",
-    )
-    require(
-        registry.get(key(study) + ":commitment") == commitment(result),
-        "Mismatched registry commitment",
-    )
+    name = key(study) + ":commitment"
+    require(registry.put(name, expected, skip_if_exists=True), "Duplicate commitment")
+    require(registry.get(name) == expected, "Mismatched registry commitment")
     return result
+
+
+def coordinator(binding: str, human: str, worker: Any) -> Row:
+    return reserved(
+        HERE,
+        modal.Dict.from_name(REGISTRY, create_if_missing=False),
+        modal.Volume.from_name(VOLUME, create_if_missing=False),
+        binding,
+        human,
+        worker,
+    )
 
 
 def develop(study: Path, label: str, vol: Any) -> Row:
@@ -255,7 +359,22 @@ def develop(study: Path, label: str, vol: Any) -> Row:
     return row
 
 
-def remote(relative: str, action: str, value: str, binding: str) -> Row:
+def preflight(study: Path, registry: Any, candidate: str = "") -> Row:
+    sealed = counts(study, registry)
+    require(sealed == SEALED, "Evaluation already spent")
+    if candidate:
+        m = manifest(study)
+        require(commitment(m) == candidate, "Changed freeze candidate")
+    else:
+        m = verify(study)
+    return dict(
+        sealed,
+        approvals=int(registry.contains(key(study) + ":approval")),
+        **verify_checkpoints(study, m),
+    )
+
+
+def remote(relative: str, action: str, value: str) -> Row:
     study = Path("/muat") / relative
     vol = modal.Volume.from_name(VOLUME, create_if_missing=False)
     registry = modal.Dict.from_name(REGISTRY, create_if_missing=False)
@@ -268,7 +387,7 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
         from .retention import perplexity
 
         require(value in ("1/base", "2/base"), "Expected a stock checkpoint")
-        folder = state(study) / "qwen"
+        folder = development_state(study) / "qwen"
         path = folder / "exports" / value
         files = inventory(path)
         require(
@@ -291,16 +410,7 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
         screen(study, sealed["claims"])
         return sealed
     if action == "preflight":
-        if (study / "scorer_binding.json").exists():
-            verify_checkpoints(study, verify(study))
-        elif all(
-            (study / "results" / (label.replace("/", "_") + ".json")).is_file()
-            for label in layout(study)
-        ):
-            verify_checkpoints(study, manifest(study))
-        return sealed
-    if action == "score":
-        return reserved(study, registry, vol, binding, value)
+        return preflight(study, registry, value)
     if action == "develop":
         return develop(study, value, vol)
     raise ValueError("Unknown action")
@@ -310,14 +420,14 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
     root = study.parents[2]
     rel = str(study.relative_to(root))
     binding = ""
-    if action in {"develop", "score"}:
+    if action == "develop":
         for path in sorted((study / "results").glob("stock_*.json")):
             scores = read(path)["scores"]
             assert_published_stock_sanity_floor(
                 {t: v["score"] for t, v in scores.items()}, floors(sorted(scores))
             )
     if action == "score":
-        verify(study)
+        require(study == HERE, "Unexpected study")
         binding = digest(study / "scorer_binding.json")
         from uuid import UUID
 
@@ -391,11 +501,27 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
             "/muat/" + directory,
             ignore=["**/__pycache__/**", "**/.*", "**/.*/**"],
         )
-    preflight = action in {"preflight", "screen"}
+    scoring = action == "score"
+    read_only = vol.with_mount_options(read_only=True)
+    args: tuple[Any, ...] = (rel, action, value)
+    if scoring:
+        worker = app.function(
+            image=image,
+            gpu="L40S",
+            volumes={"/vol": read_only},
+            cpu=4,
+            memory=32768,
+            timeout=14400,
+            retries=0,
+            max_containers=10,
+            single_use_containers=True,
+            serialized=True,
+        )(arm_worker)
+        args = (binding, value, worker)
     fn = app.function(
         image=image,
-        gpu=None if preflight else "L4",
-        volumes={"/vol": vol.with_mount_options(read_only=True) if preflight else vol},
+        gpu="L4" if action in {"develop", "prose"} else None,
+        volumes={"/vol": vol if scoring else read_only},
         cpu=4,
         memory=32768,
         timeout=86400,
@@ -403,14 +529,14 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
         max_containers=1,
         single_use_containers=True,
         serialized=True,
-    )(remote)
+    )(coordinator if scoring else remote)
     handle = (
         root
         / ".local_agent_state"
         / study.name
         / (action + "-" + uuid4().hex + ".json")
     )
-    response: Row = run_detached(app, fn, handle, rel, action, value, binding)
+    response: Row = run_detached(app, fn, handle, *args)
     return response
 
 
@@ -426,7 +552,8 @@ COMPILER_MERGES = {
 
 def freeze(study: Path) -> None:
     m = manifest(study)
-    require(dispatch(study, "preflight") == SEALED, "Not sealed")
+    receipt = dispatch(study, "preflight", commitment(m))
+    require(all(receipt[k] == v for k, v in SEALED.items()), "Not sealed")
     (study / "dev_freeze_manifest.json").write_bytes(encode(m))
     (study / "scorer_binding.json").write_bytes(
         encode(

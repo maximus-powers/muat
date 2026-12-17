@@ -4,7 +4,7 @@ The 36 checkpoints produced 180 open evaluations across GSM8K, MATH-500, IFEval,
 
 EOS counts natural stops in 64 greedy rollouts. Repeat is the mean percentage of repeated token four-grams before EOS. Perplexity uses seven common passages. The open run saved aggregate retention summaries only. The individual continuations and passage losses cannot be recovered from those summaries.
 
-The active development banks passed the [original screen](historical/development/overlap.json) for exact text, word eight-grams, 50-character windows, Python and math syntax trees, token ten-grams in four tokenizers and semantic cosine below 0.50. The [reserved screen](results/overlap.json) also covers prior banks and uses token eight-grams. It left 16 questions each for GSM8K, MATH-500, IFEval and ARC-Challenge, and one for MBPP+. That single coding question can yield only a pass or a fail.
+The active development banks passed the [original screen](historical/development/overlap.json) for exact text, word eight-grams, 50-character windows, Python and math syntax trees, token ten-grams in four tokenizers and semantic cosine below 0.50. The [reserved screen](confirmation/overlap.json) also covers prior banks and uses token eight-grams. It left 16 questions each for GSM8K, MATH-500, IFEval and ARC-Challenge, and one for MBPP+. That single coding question can yield only a pass or a fail.
 
 Reserved scoring will save token IDs for each of 64 fresh continuations and the negative log likelihood sum, token count and perplexity of each of seven separate passages. The tables below contain open results only.
 

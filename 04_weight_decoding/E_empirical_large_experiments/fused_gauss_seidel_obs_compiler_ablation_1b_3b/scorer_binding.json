@@ -1,5 +1,5 @@
 {
   "claim_registry": "muat-refinement-unseal-claims",
-  "key": "fused_gauss_seidel_obs_compiler_ablation_1b_3b:upstream_v1:stage2",
-  "manifest_sha256": "164445a8e96702ba5ca30fc2c45bb19b6f62d089c11969380d9201c98512da83"
+  "key": "fused_gauss_seidel_obs_compiler_ablation_1b_3b:isolated_l40s:stage2",
+  "manifest_sha256": "2e124ccd586376e92e824155f4f554d0283f45f313f3463ca16ee145080a55c6"
 }
