@@ -1,0 +1,277 @@
+\section{A common question across weight-space learning}\label{sec:literature}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mathematical tool & Decision about the fingerprint or its use\\
+\midrule
+Directed comparison & Cost of realizing a blend (Theorem~\ref{thm:muat})\\\addlinespace
+Radius of information & Excess for one task (Lemma~\ref{lem:task})\\\addlinespace
+Smoothness & Cost of a continuous residual edit (Lemma~\ref{lem:residual})\\\addlinespace
+Spectral completion and equivariant zeros &
+Width for later queries on moving subspaces (Proposition~\ref{prop:blocks})\\\addlinespace
+Dimension and genus & Branches and spare neurons
+(Theorems~\ref{thm:parallelcount} and~\ref{thm:perm})\\\addlinespace
+Extension of maps & Undecidability with two probes (Theorem~\ref{thm:decide})\\\addlinespace
+Polar stability, group actions and metric entropy &
+Rates for joint codes, hidden permutations and finite messages
+(Theorems~\ref{thm:joint}, \ref{thm:permmean} and~\ref{thm:bits})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{One object, several uses.}
+Check a deployed model against earlier responses
+\cite{he2019sensitive,leshin2026endpoints}. Predict its properties
+with ProbeGen~\cite{probegen}. Evaluate a generated policy
+\cite[\S4.2]{faccio2022goals} or condition an emulator of a recurrent
+network~\cite{herrmann2024probing}. Fix the fingerprint and
+vary the target in \eqref{eq:three}. What does each use require of
+the probes and the receiving model?
+
+\paragraph{What survives a change of coordinates?}
+Weight-space learners can respect neuron permutations
+\cite{navon2023dwsnet,zhou2023nfn}. Output probes group together all
+implementations of a function. An intervention can separate them
+\cite{belinkovprobing,geigerintervention}. Lu et al.~\cite{lu2026indra}
+use enriched Yoneda to compare samples across modalities. Here each
+row of the response table represents a model.
+
+\paragraph{What does a fingerprint lose?}
+Comparison by decisions goes back to Blackwell
+\cite{blackwellExperiments,torgersenDef}. Van Rooyen and Williamson
+\cite[Thm.~7]{features2015} relate reconstruction to expected regret.
+Proposition~\ref{prop:replace} gives the sharp uniform comparison for
+each kind of answer in \eqref{eq:three}.
+
+\paragraph{Does identification already give weights?}
+For jointly real analytic \(f:\R^d\times\R^p\to\R^k\), the \(2p+1\)
+count applies coordinatewise~\cite[Thm.~1]{sarangi}. For fully
+connected networks of widths \(d_0,\ldots,d_L\) with biases and
+injective real analytic nonpolynomial activation, Sarangi et al.\
+recover generic weights from all layer responses to
+\(1+\max_{i<L}d_i\) generic inputs on a compact domain with interior
+(Theorem~9).
+
+Their Theorem~16 on compact analytic families covers both a given
+continuous Euclidean weight rule and a joint predictor. The latter
+can already issue weights by the bias calculation in
+Section~\ref{sec:mixtures}. Theorem~\ref{thm:muat} asks which prescribed
+families admit arbitrarily accurate rules for every determined target.
+
+\paragraph{From readings to behaviors.}
+The free error is the radius of information~\cite{traub}.
+Krieg et al.~\cite[Thm.~3, Ex.~5 and Rem.~9]{noisynonlinear}
+use earlier noisy answers for bisection. Theorem~\ref{thm:length}
+fixes all statistics before corruption, relating ReLU family size
+\cite{relucovers} to storage and continuous recovery.
+
+Context determines weight changes in fast-weight memories
+\cite{schmidhuber1992fast}. Samples determine coefficients in
+Chen and Chen's construction~\cite{chen} and DeepONet~\cite{lu}.
+HyperDeepONet~\cite[Eq.~(7)]{hyperdeeponet} also generates deeper weights.
+Pricing the finite blends of Leray--Schauder approximation
+\cite{zappala} gives the exact worst excess even for ambiguous samples.
+
+\paragraph{Who chooses the output map?}
+Continuous selection enters nonlinear approximation~\cite[\S2]{nonlinear}
+and hypernetwork theory~\cite[Thms.~4--5]{galanti}. Stable widths
+constrain both maps~\cite{stable}. Kratsios and Bilokopytov
+\cite[Assumption~3.2, Thm.~3.3]{kratsios2020readout} give sufficient
+conditions using sections or covering-space lifts. Our convex sets in
+Proposition~\ref{prop:affine} have open lower sections
+\cite[Thm.~3.1]{yp1983} but may lack the closed values in Michael's
+theorem~\cite{michael}.
+
+Some deep ReLU rates require discontinuous weights
+\cite{yarotsky17,yarotsky18}. Best approximants can jump~\cite{kainen}.
+Symmetry can obstruct canonicalization~\cite[Prop.~2.7]{frames},
+but \((-V)\tanh((-W)x)=V\tanh(Wx)\)~\cite{sussmann} alone
+proves no positive selection cost.
+
+For orthonormal basis matrices \(U,Q\) of \(V\) and the row space
+of \(A\), the linear problem in \eqref{eq:size} approximates \(B\)
+by \(UXQ\Tp\) with \(\operatorname{rank}X\le r\). Sou and Rantzer
+\cite{sou} treat these constraints at strict tolerance. For unrestricted
+span see also \cite[Cor.~5]{kacham} after transposition.
+Theorem~\ref{thm:size} attains the bound against all continuous
+encoders. Theorem~\ref{thm:sign} fixes a nonlinear output map instead.
+
+\paragraph{Which information reaches the decoder?}
+Jenkinson Alvarez \cite[Prop.~27]{alvarez} proves the zero--one
+width law for transmitting \(Px\) continuously with \(P\) retained
+by the decoder, for rank one. Encoding \(H(P)x\) and decoding
+\(H(P)\Tp z\) gives the noiseless lower bound in
+Theorem~\ref{thm:three}. By symmetry the worst vector error
+\(\|H(P)\Tp H(P)-P\|_{\op}\) equals the worst quadratic error.
+A free encoder asked only for \(x\Tp Px\) could transmit that scalar.
+
+Proposition~\ref{prop:common} lets the query arrive later on any
+compact family of projections. In rank one the same count prices
+extra readings (Theorem~\ref{thm:readings}). See \cite{framespheres}
+for the orthogonal collision argument and \cite[Prop.~B1]{qaenthrix}
+for complex Gram factors.
+
+\paragraph{Selecting and computing.}
+Schwarz's genus~\cite{schwarz} counts local sections. Smale used it
+to bound computational complexity~\cite{smale}. Lemma~\ref{lem:resource}
+counts sections available after erasures. Disjoint neuron allocations
+form the graph homomorphism complex of Babson and Kozlov~\cite{babson}.
+See~\cite{franek} on robust zeros and extension and~\cite{colbrook}
+on computational barriers in inverse problems. In Theorem~\ref{thm:decide}
+the family has an exact finite description and two ordinary probes
+already identify its behavior.
+
+\paragraph{Verification.}
+See \href{https://github.com/maximus-powers/muat}{\texttt{github.com/maximus-powers/muat}}
+for proofs and build instructions.
+Lean and Mathlib~\cite{lean,mathlib} verify the mixture criteria
+with slack, the fixed prediction-slope optimum, affine selection,
+Theorem~\ref{thm:three} via Borsuk--Ulam~\cite{hamsandwich}, and the
+local estimate on spherical sections. Five further Lean files cover
+the all-lines threshold in Theorem~\ref{thm:readings} for \(1\le m\le n\),
+continuity and exactness of the division-free formula, the noisy
+threshold in singular coordinates, the largest saving when a richer
+fingerprint determines a coarser one, and Proposition~\ref{prop:replace}
+for both weight rules, including equality. The other arguments,
+including free prediction in that proposition, smoothness, the
+singular value decomposition and the general switching and mean
+error laws, are analytic.
+
+\renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
+\AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
+\section{What can we decide before training?}\label{sec:before}
+
+Fix the subjects, requests, loss and tolerance. Should the new model
+match the labels or the old model? Exact reconstruction reproduces
+its mistakes.
+
+\emph{Hold the fingerprint fixed.}
+With the opening readings, a unit-capped square and uniform loss,
+prediction costs zero and continuous generation one. The quarter-turn
+edit gives \(0,1-p,p\) for \(1/2\le p\le1\) (Section~\ref{sec:copies}).
+The same readings preserve distances between bounded readout sets
+(Section~\ref{sec:geometry}).
+
+\emph{What if we keep the network?}
+With a retained base the answer is \(R(\theta+\Delta(S(\theta),q))\).
+A zero update preserves it without probes. On the rays of
+Section~\ref{sec:edit}, issuing \(F_{q,v}\) needs only \(v\).
+An additive output correction needs only \(u\), since
+\(F_{q,v}-F_{u,v}=F_{q,0}-F_{u,0}\) equals \(q-u\) at \(e_1\).
+Keeping the base reverses which probe we should buy.
+
+For updates in a radius-\(t\) Euclidean ball, a uniformly
+\(M\)-Lipschitz update derivative limits the cost of continuity to
+\(Mt^2/2\) (Lemma~\ref{lem:residual}). In \((B+tP)x\), \(t>0\),
+observe only the line \(P\) in \(\R^n\). We can issue \(tP\)
+continuously. Require factors of inner width \(1\le r<n\).
+The base \(B\) cancels, leaving error zero pointwise and \(t\)
+continuously over all lines (Corollary~\ref{cor:adapter}).
+
+\emph{Which choice comes first?}
+Before discarding the subject, look for pairs the request must separate.
+Use \eqref{eq:check} to choose probes, allowing for noise and any
+preservation checks. For all nonexpanding uses the worst loss from
+discarding the subject is already tested by reconstruction
+(Proposition~\ref{prop:replace}).
+
+Form stored numbers before corruption. On a fixed input list the
+maximum response rank sets the leading length for free ReLU prediction
+over a bounded weight box (Theorem~\ref{thm:length}). At fixed
+\(0<\eta<1/2\), unlimited noisy storage matches the best continuous
+weight rule defined on a neighborhood of the profiles, up to slack.
+Box weights recover the clean infimum (Lemma~\ref{lem:profiles}).
+A request for a particular output model after storage can multiply
+the length needed, even when each model alone is cheap.
+A smooth blend can run and differentiate one surviving branch at a
+time (Appendix~\ref{sec:working}).
+
+Issue weights before input. Test finite blends for all tasks
+(Theorem~\ref{thm:muat}) or distance to optimal predictions for one
+in coordinate maximum loss (Lemma~\ref{lem:task}). On planar lines
+\(a\Tp Px\) takes one coordinate if \(a\) is known, two if it comes
+later even with \(P\) at the decoder (Proposition~\ref{prop:common}).
+
+Fix weight sensitivity before testing. Every finite set of planar lines
+admits exact reconstruction, yet each fixed matrix slope \(L_{\rm wt}\)
+has a finite failure witness (Theorem~\ref{thm:order}). Worst error
+stays one while optimal mean error on uniform lines decays as
+\(1/L_{\rm wt}\) (Theorem~\ref{thm:mean}).
+\paragraph{Buy another probe or widen the model?}
+Approximate \(\alpha Px\) by \(UVx\) on the unit ball in \(\R^8\)
+in worst Euclidean error. One continuous rule must issue the factors
+before \(x\) arrives, with \(\|UV\|_{\op}\le0.9\). We see the line
+\(P=uu\Tp\) even at zero gain, and \(t\) with \(\alpha,t\in[0,1]\),
+\(|\alpha-t|\le0.1\). We may design four extra continuous scalar
+readings of \(u\). Can four rows meet tolerance \(0.15\) on every line?
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l@{\quad}>{\raggedright\arraybackslash}p{.37\linewidth}@{\quad}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Error & What to check in \eqref{eq:three} & Four rows, four readings\\
+\midrule
+\(\Eo\) & Can one answer fit all subjects with the same reading?
+A gap \(>2\varepsilon\) rules this out in any norm
+(Proposition~\ref{prop:recovery}).
+& At \(t=0.1\), gains \(0\) and \(0.2\) give a gap of \(0.2\)
+at \(x=u\). Using \(t\) attains error \(0.1\).\\\addlinespace[4pt]
+\(\Er\) & Can the model realize one such answer? Check span and cap
+(Theorems~\ref{thm:size} and~\ref{thm:three}).
+& Clipping \(t\) at \(0.9\) keeps error \(0.1\).
+For each line one row suffices.\\\addlinespace[4pt]
+\(\Es\) & Can we choose weights continuously?
+Use Theorem~\ref{thm:readings} and Claim~\ref{cl:gain}.
+& \(4+(4-1)=7<8\). Error jumps to one.
+A fifth row or a fifth designed reading restores \(0.1\).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A fifth reading computed from \(P\) saves nothing. Without signed
+readings we can reach \(0.1\) by returning the full matrix or letting
+\(P\) select one of two continuous four-row rules before input.
+For scalar prediction stop at the first row. The exact half-gap
+formula \eqref{eq:fiber} uses coordinate maximum loss.
+
+\paragraph{One code or many?}
+For \(b\) independent uniform rank-two projectors in \(\R^8\),
+a continuous code for any later unit-ball linear query on the
+projected joint unit ball needs \(8b\) reals to beat uniform error
+one, even with the projectors at the decoder. At \(3b\) reals and
+answer slope \(L=L_{\rm ans}\) in the projectors, separate triples give mean
+exponent two, pooling gives \(b+1\), and
+\(-\log D_{3b}(L)/(b\log L)\to1\) as \(b,L\to\infty\)
+(Theorem~\ref{thm:joint}, Claim~\ref{cl:pool}).
+
+With only a \(B\)-bit model index, nonexpansive decoding and
+feature jumps at most \(1/4\) within \(\xi=1/L\), the normalized
+exponent becomes \(\min(\beta,1)\) for
+\(B/(12b^2\log_2 L)\to\beta\). The full exponent costs order
+\(b^2\log L\) bits (Theorem~\ref{thm:bits}). One more ReLU also
+buys a power of \(L\). For \(m\) moving orthonormal ridges under any
+nontrivial permutation subgroup, width \(m\le h<n\) gives mean
+exponent \(h-m+1\) in output slope (Theorem~\ref{thm:permmean}).
+
+\paragraph{What can we conclude?}
+The bounds concern what a system can achieve \emph{through its
+fingerprint}. A construction proves feasibility. Neural implementation
+needs density with slack or an explicit circuit. Training and
+generalization remain separate. When bounds straddle the tolerance, feasibility remains open.
+At an infimum check attainment.
+For the template of Theorem~\ref{thm:decide} a fixed rational slope
+makes the optimum computable to any accuracy. Without that limit
+even zero versus one is undecidable.
+
+Return to the two probes on page one. Their outputs give \(P\),
+every ordinary response and the Gram geometry of the hidden activation.
+Now add one to that activation at \(e_1\) before squaring. The same
+readings allow the answers four and zero, from \(u=e_1\) and \(-e_1\).
+One signed reading at \(e_1\) settles the intervention without saving
+a row. A second square restores continuous reconstruction without revealing
+the sign. The two signed readings solve both problems.
+
+The first question is what the fingerprint must distinguish. The second
+is what a continuous choice of weights must remember.

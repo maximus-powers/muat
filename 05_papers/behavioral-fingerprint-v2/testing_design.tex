@@ -1,0 +1,288 @@
+\section{What can a test reveal?}\label{sec:mean}
+\subsection{What an average can hide}
+Every continuous generator with \(r<n\) rows fails somewhere on
+\(S^{n-1}\). How often must it fail? In three dimensions one row can be
+exact on \(99\) percent of lines and still incur error one on another.
+Take \(P=uu\Tp\) with \(u\) uniform on \(S^{n-1}\) at unit gain and cap
+without noise, measure worst-input loss
+\(\ell_H(P)=\sup_{\|x\|_2=1}|\|H(P)x\|_2^2-x\Tp Px|=\|H(P)\Tp H(P)-P\|_{\op}\),
+and control the operator-norm Lipschitz constant of the generated weight
+matrix:
+\[
+ m_r(L)=\inf\{\mathbb E_u\,\ell_H(uu\Tp):
+       H:\PP\to\R^{r\times n},\ \sup_P\|H(P)\|_{\op}\le1,\ \Lip(H)\le L\}.
+\]
+
+\begin{theorem}[Mean error at a fixed sensitivity]\label{thm:mean}
+For \(1\le r<n\) there are positive constants \(c_r,C_{n,r}\) such that
+for all \(L\ge4\),
+\[
+                  c_r L^{-r}\ \le\ m_r(L)\ \le\ C_{n,r}L^{-r}.
+\]
+For \(r\ge n\), \(m_r(L)=0\) for all \(L\ge1\).
+\end{theorem}
+\begin{proof}
+On any great \(r\)-sphere, the odd map \(F(u)=H(uu\Tp)u\in\R^r\) has a
+zero \(v\)~\cite[compare][Sec.~2]{waist}. Since
+\(\|uu\Tp-vv\Tp\|_{\op}\le2\|u-v\|_2\), we have
+\(\|F(u)\|_2\le(2L+1)\|u-v\|_2\), giving loss at least \(3/4\) at
+\(x=u\) throughout the spherical cap of chordal radius
+\(\rho=1/(4L+2)\), whose normalized area is \(\gtrsim\rho^r\). Rotating
+the \(r\)-sphere uniformly over \(S^{n-1}\) proves the lower bound.
+
+For the upper bound let \(A\) keep the first \(r\) coordinates, set
+\(\tau=2/L\), and return
+\[
+                H_\tau(P)=\frac{AP}{\max\{\tau,\|AP\|_{\op}\}} .
+\]
+Then \(\Lip(H_\tau)\le2/\tau=L\), \(\|H_\tau(P)\|_{\op}\le1\), and the
+loss is \((1-\|Au\|_2^2/\tau^2)_+\). Since \(\|Au\|_2^2\sim
+\mathrm{Beta}(r/2,(n-r)/2)\), integrating its density up to
+\(\tau^2\le1/4\) bounds the failure probability and mean loss by
+\(C_{n,r}L^{-r}\). For \(r\ge n\), padding \(H(P)=P\) is exact at \(L=1\).
+\end{proof}
+
+\paragraph{A finite benchmark can miss every failure.}
+For \(n=3\) and \(r=1\), \(s=|u_1|\) is uniform on \([0,1]\), so
+\(H_\tau\) has mean loss \(2\tau/3\) and fails only on \(s<\tau\)
+(Figure~\ref{fig:mean}). Across \(B\) independent test lines, all \(B\)
+incur \emph{zero} error across every input with probability
+\((1-\tau)^B\): at \(\tau=0.01\), \(100\) test tasks miss every failure
+\(37\%\) of the time, and \(95\%\) detection requires
+\(B\ge\lceil\log0.05/\log0.99\rceil=299\) tasks, whereas one targeted
+test at \(u_1=0\) exposes error one immediately.
+\input{mean-figure}
+
+\subsection{What a finite test can certify}\label{sec:finite-tests}
+
+On any finite set of distinct readings, every weight assignment is
+continuous. Whether a finite test can expose a continuity barrier
+depends on whether we bound weight sensitivity \emph{before} or
+\emph{after} choosing the test.
+
+For scalar behaviors on compact metric \(K\), compact metric weights
+\(W\), a finite test \(S=\{(j_i,x_i)\}_{i=1}^m\subset J\times K\), and
+a modulus of continuity \(\omega\) on weights, put
+\[
+ q(S,\omega)=\min_{w_1,\ldots,w_m\in W}
+           \max_i |R(w_i)(x_i)-T_{j_i}(x_i)|,
+ \quad d_W(w_i,w_l)\le\omega(d_Y(Oj_i,Oj_l))\ \forall i,l .
+\]
+
+\begin{theorem}[Two orders of testing]\label{thm:order}
+For every such problem,
+\[
+ \boxed{\quad \Er(R)=\sup_S\inf_\omega q(S,\omega),\qquad
+              \Es(R)=\inf_\omega\sup_S q(S,\omega).\quad}
+\]
+For Euclidean readings and convex compact Euclidean \(W\), both
+identities hold using linear moduli \(\omega(t)=L_{\rm wt}t\) alone.
+\end{theorem}
+\begin{proof}
+At fixed \(\omega\), any \(\omega\)-continuous rule incurs at least
+\(e=\sup_S q(S,\omega)\); conversely, closed pairwise modulus and
+pointwise error-\(e\) sets in the compact product \(W^Y\) have the
+finite intersection property by minimizing on finite tests, yielding one
+\(\omega\)-continuous rule on \(Y\), while every continuous rule on
+compact \(Y\) admits a modulus. Taking \(\inf_\omega\) inside \(\sup_S\)
+leaves only consistency at equal readings, whose compactness limit is
+\(\Er(R)\). On convex compact Euclidean \(W\), the Lipschitz partition
+blends of Theorem~\ref{thm:muat} approximate any continuous \(H\)
+uniformly, restricting \(\omega\) to linear slopes.
+\end{proof}
+
+When \(W\) is noncompact (such as \(\R^p\)), weight magnitude must also
+be bounded before testing: \(R(w)(x)=(1-|(1+|w|)x-1|)_+\) against zero
+on \([0,1]\) has \(\Er=\Es=1\), yet sufficiently large \(|w|\) vanishes
+on any prescribed finite test. Under fixed \(L_{\rm wt}\) and a
+\(\delta\)-net \(S\) of \((Oj,x,T_j(x))\), Kirszbraun extension~\cite{kirsz}
+and projection onto \(W\) bracket the slope-\(L_{\rm wt}\) optimum within
+\(q(S,L_{\rm wt})\le e(L_{\rm wt})\le q(S,L_{\rm wt})+\delta+\rho((1+L_{\rm wt})\delta)\)
+for evaluation modulus \(\rho\).
+
+\resultparagraph{cl:slope}{The same signs govern mixtures and slopes.}
+On \(m\ge2\) distinct lines \(P_i=u_i u_i\Tp\) tested at \(x_i=u_i\),
+exact one-square fits force \(v_i=\pm u_i\) and
+\(\|v_i-v_j\|_2^2/\|P_i-P_j\|_{\op}^2=(1-\|v_i-v_j\|_2^2/4)^{-1}\), so
+the signs minimizing Theorem~\ref{thm:sign}'s mixture error also
+minimize the exact weight slope \(L_{\rm exact}=(1-\mu(b))^{-1/2}\)
+(reaching \(\csc(\pi/(2m))\) on \(m\) equally spaced lines).
+
+\begin{corollary}[A finite test of the half-turn]\label{cor:slope}
+Put \(t=\pi/(2m)\) for \(m\ge2\) and test planar lines at angles
+\(t+2it\) (\(0\le i<m\)) against one unit-capped square at \(x_i=u_i\)
+in the Euclidean reading metric of page one. Then
+\[
+\boxed{\quad q(S_m,L_{\rm wt})=\sin^2(\beta-t),\qquad
+     \beta=\arccos\min\{\cos t,\,L_{\rm wt}\sin(2t)/2\},\quad}
+\]
+with least zero-loss slope \(1/\sin t\) and non-commuting limits
+\[
+ \lim_{m\to\infty}\lim_{L_{\rm wt}\to\infty}q(S_m,L_{\rm wt})=0,\qquad
+ \lim_{L_{\rm wt}\to\infty}\lim_{m\to\infty}q(S_m,L_{\rm wt})=1.
+\]
+\end{corollary}
+\begin{proof}
+Repeating \(w_m=w_0\) at \(u_m=-u_0\) forces an adjacent sign change in
+\(w_i\Tp u_i\). Writing \(d,s\) for the weight half-difference and
+half-sum gives \(\|d\|_2^2+\|s\|_2^2\le1\) and
+\(\|d\|_2\le L_{\rm wt}\sin(2t)/2\), so
+\(\sqrt{1-e}\le\tfrac12|w_{i+1}\Tp u_{i+1}-w_i\Tp u_i|\le\|d\|_2\cos t+\|s\|_2\sin t\le\cos(\beta-t)\).
+Placing unit weights equally spaced from \(\beta\) to \(\pi-\beta\)
+meets every slope constraint and attains \(\sin^2(\beta-t)\).
+\end{proof}
+
+\section{A common question across weight-space learning}\label{sec:literature}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mathematical tool & Decision about the fingerprint or its use\\
+\midrule
+Lipschitz blends and directed substitution &
+Universal mixture criterion and exact excess (Theorem~\ref{thm:muat})\\\addlinespace
+Signed cycles and spanning trees &
+Exact finite-mixture cost and \(3\)-way gap (Theorem~\ref{thm:sign})\\\addlinespace
+Radius of information and envelopes &
+Noisy probe set-cover, single-task cost, and \(2(\delta+\rho)\) indexing
+(Proposition~\ref{prop:recovery}, Lemma~\ref{lem:task})\\\addlinespace
+Spectral completion and grid walks &
+Ball sizing, noisy storage length, and deferred-query width
+(Theorems~\ref{thm:size}--\ref{thm:length}, Proposition~\ref{prop:common})\\\addlinespace
+Compactness and hyperplane separation &
+Reverse Platonic equivalence and readout transfer
+(Lemmas~\ref{lem:profiles}--\ref{lem:ridge})\\\addlinespace
+Smoothness and Schwarz genus &
+Retained-base \(Mt^2/2\) edit bound and row--probe--switch--ReLU laws
+(Lemma~\ref{lem:residual}, Theorem~\ref{thm:readings}, Proposition~\ref{prop:parallelcount}, Corollary~\ref{cor:relu})\\\addlinespace
+Spherical caps and Kirszbraun nets &
+Mean error \(L^{-r}\) and finite-test quantifier order
+(Theorems~\ref{thm:mean}--\ref{thm:order})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{One object, several uses.}
+Response vectors verify deployed endpoints~\cite{he2019sensitive,leshin2026endpoints},
+predict model properties~\cite{probegen}, evaluate policies~\cite{harb2020pen,faccio2022goals},
+condition recurrent emulators~\cite{herrmann2024probing}, and index
+model atlases~\cite{horwitz2025atlas}. Weight-space networks act
+equivariantly on parameter tensors~\cite{navon2023dwsnet,zhou2023nfn},
+whereas output fingerprints quotient out functionally equivalent
+implementations and internal interventions separate them~\cite{belinkovprobing,geigerintervention}.
+Lu et al.~\cite{lu2026indra} apply enriched Yoneda across data samples;
+here each row represents a model, and Blackwell-style decision
+comparison~\cite{blackwellExperiments,torgersenDef,features2015} takes
+the sharp uniform form of Proposition~\ref{prop:replace} across all
+three stages of \eqref{eq:three}.
+
+\paragraph{Identification versus continuous weight generation.}
+Generic real-analytic probing identifies \(p\)-parameter functions from
+\(2p+1\) inputs~\cite{sontag1996distinguishing,sarangi} and layerwise
+weights from \(1+\max_{i<L}d_i\) activation inputs~\cite[Thm.~9]{sarangi}.
+Joint operator predictors~\cite{chen,lu,hyperdeeponet} receive the
+evaluation input \(x\) alongside samples; here weights for a prescribed
+family \(\RR\) must be issued \emph{before} \(x\) arrives. Continuous
+selection enters nonlinear widths~\cite{nonlinear,stable,yarotsky17,kainen},
+canonical frames~\cite{frames,sussmann}, and hypernetwork complexity
+under assumed smooth selectors~\cite{galanti,kratsios2020readout};
+Theorem~\ref{thm:muat} characterizes when \(\RR\) incurs zero selection
+penalty via Leray--Schauder blends~\cite{zappala,yp1983,michael} and
+prices the exact gap when it does not. On moving subspaces,
+Jenkinson Alvarez~\cite[Prop.~27]{alvarez} established the rank-one
+transmission threshold (see also~\cite{qaenthrix} for complex factors);
+Theorems~\ref{thm:three}--\ref{thm:readings} and Proposition~\ref{prop:common}
+extend this via Schwarz's genus~\cite{schwarz,smale} and frame
+collisions~\cite{framespheres} to noisy gains, output caps, signed
+internal probes, parallel branches, and ReLU width. Companion papers
+develop multi-block Grassmannian code pooling, general \(G\le S_m\)
+permutation complexes and word-problem undecidability, and metric-entropy
+storage and streaming replay schedules.
+
+\paragraph{Verification.}
+See \href{https://github.com/maximus-powers/muat}{\texttt{github.com/maximus-powers/muat}}
+for build instructions and Lean formalizations~\cite{lean,mathlib}. The
+checked Lean packages verify the mixture criteria with slack, the
+fixed-slope recovery optimum, affine selection, Theorem~\ref{thm:three}
+via Borsuk--Ulam~\cite{hamsandwich}, the spherical-section loss bound,
+the all-lines extra-reading threshold \(1\le m\le n\) and division-free
+construction of Theorem~\ref{thm:readings}, the noisy singular-mode
+threshold, richer-versus-coarser fingerprint savings, and both weight
+bounds of Proposition~\ref{prop:replace} with equality.
+
+\renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
+\AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
+\section{What can we decide before training?}\label{sec:before}
+
+Fix the subjects, requests, loss and tolerance \(\varepsilon\). Before
+training a hypernetwork or adapter generator, trace the pipeline in four
+steps:
+\begin{enumerate}
+\item \emph{Separate pairs that matter.} Test \eqref{eq:check} on probes
+under measurement noise and preservation ceilings. When discarding the
+checkpoint for nonexpanding future requests, within-family reconstruction
+already prices the worst penalty (Proposition~\ref{prop:replace}), while
+retaining the checkpoint limits small-update continuity cost to
+\(Mt^2/2\) and can reverse which probe is needed (Section~\ref{sec:edit}).
+\item \emph{Size storage for the request order.} Form stored statistics
+before corruption (Theorem~\ref{thm:length}); account for whether the
+edit, architecture, or linear readout query arrives before or after
+storage (Theorem~\ref{thm:size}, Proposition~\ref{prop:common}).
+\item \emph{Certify the output family.} Test finite convex blends for
+universal synthesis (Theorem~\ref{thm:muat}) or single-task distance to
+optimal predictions under coordinate maximum loss (Lemma~\ref{lem:task}).
+\item \emph{Bound weight sensitivity before finite testing.} Without a
+prior slope cap, finite benchmarks see only \(\Er\) while hiding
+\(\Es-\Er\) (Theorems~\ref{thm:mean}--\ref{thm:order}).
+\end{enumerate}
+
+\paragraph{Buy another probe or widen the model?}
+Approximate \(\alpha Px\) by \(UVx\) on the unit ball in \(\R^8\) in
+worst Euclidean error, with \(\|UV\|_{\op}\le0.9\), exact \(P=uu\Tp\),
+noisy gain \(|\alpha-t|\le0.1\), and four designed continuous scalar
+readings of \(u\). Can width four meet tolerance \(0.15\) on every line?
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l@{\quad}>{\raggedright\arraybackslash}p{.37\linewidth}@{\quad}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Error & What to check in \eqref{eq:three} & Four rows, four readings\\
+\midrule
+\(\Eo\) & Can one answer fit all subjects at the same reading?
+(Proposition~\ref{prop:recovery})
+& At \(t=0.1\), gains \(0\) and \(0.2\) differ by \(0.2\) at \(x=u\).
+Predicting \(t\) attains \(0.1\).\\\addlinespace[4pt]
+\(\Er\) & Can the model realize that answer? Check span and cap
+(Theorems~\ref{thm:size} and~\ref{thm:three}).
+& Clipping \(t\) at \(0.9\) keeps error \(0.1\). One row suffices per line.\\\addlinespace[4pt]
+\(\Es\) & Do feasible weights admit one continuous rule?
+(Theorem~\ref{thm:readings}, Lemma~\ref{lem:resource})
+& \(4+(4-1)=7<8\): error jumps to \(1\).
+A fifth row or a fifth signed probe restores \(0.1\).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A fifth probe computed from \(P\) saves nothing. Without signed internal
+probes, tolerance \(0.1\) requires widening to eight rows, emitting the
+full matrix \(tP\), running parallel branches, or switching
+discontinuously between two four-row rules (Lemma~\ref{lem:resource}).
+
+\paragraph{What can we conclude?}
+A lower bound above tolerance rules out any uniform guarantee regardless
+of training data, optimization or hypernetwork size; a construction
+proves feasibility for its class while leaving optimization and
+generalization separate; bounds straddling the tolerance leave the design
+open.
+
+Return to the two probes on page one. Their outputs recover \(P\), every
+ordinary response, and the entire hidden Gram kernel. Under a unit shift
+of the hidden activation at \(e_1\), the same readings allow outputs
+\(4\) and \(0\) from \(u=\pm e_1\). One signed probe at \(e_1\) resolves
+the intervention without saving a row; a second square restores
+continuous reconstruction without revealing the sign; two signed probes
+solve both.
+
+The first question is what the fingerprint must distinguish. The second
+is what a continuous choice of weights must remember.

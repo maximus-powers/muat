@@ -1,0 +1,143 @@
+\section{Reconstruction, editing and retained models}\label{sec:edit}
+
+\subsection{Convex weight sets and retained base models}\label{sec:affine}
+A linear head on fixed features blends behaviors by blending weights,
+whereas averaging \(u\) and \(-u\) in a single square destroys their
+common behavior.
+
+\begin{prop}[Convex error sets]\label{prop:affine}
+In Section~\ref{sec:errors}, let \(W\) be a convex subset of a real
+normed space and \(R\) affine. Then \(\Es=\Er\). More generally the
+equality holds whenever, for each task \(j\) and each \(e>\Er\),
+the strict error set \(\{w\in W:\|R(w)-T_j\|<e\}\) is convex.
+\end{prop}
+\begin{proof}
+For \(a>\Er\), apply the Lipschitz partition-of-unity blend in the proof
+of Theorem~\ref{thm:muat} directly to locally valid weights \(w_i\) with
+loss \(\|R(w)-T_j\|\). Convexity keeps the blended weights inside every
+active strict error set, and compactness keeps the uniform loss below
+\(a\). Let \(a\downarrow\Er\).
+\end{proof}
+
+Without convexity, interpreting \(\lambda_i(y)\) as sampling
+probabilities over \(w_i\) still gives worst-draw infimum \(\Er\) with
+continuous probabilities and jumping weights. Even \(\Es=0\) need not
+be attained: for \(R(w)=(w-1)_+-(-w-1)_+\),
+\(H_\delta(t)=t+\operatorname{clip}(t/\delta,-1,1)\) achieves uniform
+error \(\delta>0\) on \([-1,1]\), yet unique preimages jump from \(-1\)
+to \(1\) across zero.
+
+\paragraph{What changes when the original network remains available?}
+Standalone synthesis evaluates \(R(H(S(\theta),q))\). Editors such as
+ROME~\cite{meng2022rome} and adapter generators such as Text-to-LoRA and
+Doc-to-LoRA~\cite{charakorn2025texttolora,charakorn2026doctolora} retain
+the base model \(\theta\) and evaluate \(R(\theta+\Delta(S(\theta),q))\).
+A zero update now copies the subject with \emph{no} probes, and equal
+fingerprints can produce distinct outputs through \(\theta\).
+
+Keeping the base model can even reverse which probe we must measure. On
+the two coordinate rays \(D=([0,1]\times\{0\})\cup(\{0\}\times[0,1])\),
+set \(F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1)\) with \(\s(s)=\max(0,s)\),
+where endpoint probes read \(u,v\in[0,1]\). To construct the edit
+\(F_{q,v}\) from scratch with \(q\) supplied, only \(v\) is needed. If
+instead the base model already supplies \(F_{u,v}\) and we add an output
+correction, then on \(D\)
+\[
+        F_{q,v}-F_{u,v}=F_{q,0}-F_{u,0},
+\]
+which depends only on \(u\) and ignores \(v\).
+
+How much can continuity cost for a direct parameter update
+\(w\in W\) on a retained base? Let \(G:J\times W\to\BB\) be jointly
+continuous, and write \(e,c\) for the infima of
+\(\sup_j\|G(j,H(Oj))-T_j\|\) over arbitrary and continuous rules
+\(H:Y\to W\)~\cite[compare][Sec.~4]{soups}.
+
+\begin{lemma}[Retained weights]\label{lem:residual}
+Let \(W\) be convex in a Euclidean ball of radius \(t\). If
+\(G(j,\cdot)\) is differentiable on a neighborhood of the ball with
+\(M\)-Lipschitz derivative uniformly in \(j\), then \(c-e\le Mt^2/2\).
+If each \(G(j,\cdot)\) is \(A\)-Lipschitz on \(W\), then \(c-e\le At\).
+Both bounds are sharp.
+\end{lemma}
+\begin{proof}
+For \(a>e\), blend locally feasible updates \(w_i\) into
+\(\bar w=\sum_i\lambda_i(Oj)w_i\) as in Proposition~\ref{prop:affine}.
+The output blend \(\sum_i\lambda_i G(j,w_i)\) lies within \(a\) of
+\(T_j\); Taylor expansion of \(G(j,w_i)\) about \(\bar w\) cancels the
+linear term and leaves
+\[
+ \left\|G(j,\bar w)-\sum_i\lambda_i(Oj)G(j,w_i)\right\|
+ \le \tfrac M2\sum_i\lambda_i(Oj)\|w_i-\bar w\|_2^2
+ \le \tfrac M2t^2 ,
+\]
+while under \(A\)-Lipschitzness the gap is at most
+\(A\sum_i\lambda_i\|w_i-\bar w\|_2\le At\). Let \(a\downarrow e\).
+Approximating \(M(|b|+t)^2/2\) by \(M(b+w)^2/2\) (or \(A(|b|+t)\) by
+\(A|b+w|\)) over observed \(b\in[-t,t]\) with \(|w|\le t\) gives \(e=0\)
+via \(w=\pm t\), whereas any continuous \(b+w(b)\) vanishes somewhere,
+attaining \(Mt^2/2\) and \(At\).
+\end{proof}
+
+\subsection{Reconstruction and editing from the same probes}
+Return to Figure~\ref{fig:lift} with \(u,v,q\in I=[0,1]\). Compare two
+families. First, on the two rays \(D\), reconstruct or edit \(F_{u,v}\)
+inside the coupled receiving architecture
+\(G_{\alpha,\beta}(x)=\s(\alpha(x_1+\beta x_2)-1)\); continuity across
+\(I^2\) forces \((\alpha,\beta)=(1+q,(1+v)/(1+q))\). Second, on
+\(X\in[-1,1]^{2\times2}\) (indexed by \(0,1\)) and \(|s|\le1\), take
+\[
+  L_w(X)=X_{00}+w_1 X_{01}+w_2 X_{10}+w_3 X_{11},\qquad
+  N_w(X,s)=\tfrac12\{\s(L_w(X)+s)+\s(L_w(X)-s)\},
+\]
+with subjects \(B_{u,v}=N_{(v,u,uv)}\) probed at \((E_{10},0),(E_{01},0)\)
+to read \(u,v\).
+
+\begin{prop}[Reconstruction and editing from two probes]\label{prop:copy-edit}
+Given noisy readings \(u+\delta_1,v+\delta_2\) with
+\((\delta_1,\delta_2)\in[-\eta,\eta]^2\), put \(\dd=\min(\eta,1/2)\).
+Under uniform loss, \(\Eo,\Er,\Es\) coincide in every cell below, and
+the edit column remains valid when the first probe is removed:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Subject & Reconstruction & Edit at fixed \(q\)\\
+\midrule
+Two rays \(F\) & \(\dd\) & \(\dd\)\\
+Bilinear \(B\) & \(4\dd-2\dd^2\) & \((1+q)\dd\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{prop}
+\begin{proof}
+Intersect the reading noise intervals with \(I\) to form continuous
+feasible intervals \([u_-,u_+],[v_-,v_+]\) of lengths at most \(h=2\dd\),
+replacing the first by \([q,q]\) for an edit. On the rays at most one
+coordinate is active per input, so midpoint weights achieve \(h/2=\dd\),
+matching the endpoint gap at reading \(1/2\). For \(B\), average the
+opposite feasible-box corners \(w^-=(v_-,u_-,u_-v_-)\) and
+\(w^+=(v_+,u_+,u_+v_+)\); \(1\)-Lipschitz rectification and
+\(|X_{ij}|\le1\) bound the uniform error by \(\|w^+-w^-\|_1/2\), which
+equals the exact fiber half-gap on the all-ones matrix at \(s=0\).
+Evaluating \((1+q)(v_+-v_-)/2\) and maximizing
+\([(1+u_+)(1+v_+)-(1+u_-)(1+v_-)]/2=[4-(2-h)^2]/2\) at \([1-h,1]^2\)
+yields the table.
+\end{proof}
+
+At \(\eta=0.1\) and \(q=1/2\), requesting the edit instead of full
+reconstruction cuts the bilinear minimax error from \(0.38\) to \(0.15\)
+while rendering the first probe dispensable (whereas dropping that probe
+for reconstruction costs at least \(1/2\) even noiselessly). Naive
+midpoint multiplication on \([0,1]^2\) gives \((1/2,1/2,1/4)\) and error
+\(7/4>3/2\); Appendix~\ref{app:weights} restores the exact minimax error
+\(3/2\) inside the tied two-parameter family \(w_3=w_1w_2\) and
+constructs explicit mesh-\(1/m\) ReLU hypernetworks achieving uniform
+edit errors \(5/(4m^2)\) on \(F\) and \(1/(8m^2)\) on \(B\).
+
+Moreover, one architecture-agnostic rule \(((u,v),q)\mapsto(v,q,qv)\)
+maps corresponding two-probe fingerprints from \emph{either} \(F_{u,v}\)
+or \(B_{u,v}\) into \(B_{q,v}\), collapsing the \(u\)-axis of behavioral
+weight space under the edit metric \(\max_{q\in I}\|B_{q,v}-B_{q,v'}\|_\infty=2|v-v'|\).
+If instead the subject allows either interaction sign \(1\pm uv\) on
+\(X_{11}\), the two axis probes leave reconstruction error \(1\), and a
+third probe at \((E_{00}+E_{11},0)\) restores exact reconstruction.

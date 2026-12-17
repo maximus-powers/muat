@@ -1,0 +1,142 @@
+\input{preamble}
+\hypersetup{pdftitle={Equivariant Width, Erasure-Resilient Switching, and Undecidability in Continuous Weight Selection}}
+\newcommand{\Eo}{E_{\mathrm{obs}}}
+\newcommand{\Er}{E_{\mathrm{rep}}}
+\newcommand{\Es}{E_{\mathrm{sel}}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\dd}{d_\eta}
+\newcommand{\Tp}{^{\mathsf T}}
+\title{Equivariant Width, Erasure-Resilient Switching, and Undecidability\\in Continuous Weight Selection\\[3pt]\large Companion Draft to \emph{The Behavioral Fingerprint}}
+\author{Maximus Powers}
+\date{December 2026}
+\begin{document}
+\vspace*{-24pt}
+\maketitle
+\begingroup
+\setlength{\leftmargini}{0pt}
+\begin{abstract}\fontsize{9.5}{10.8}\selectfont
+Beyond \(\mathbb Z_2\) sign obstructions, how do general neuron-permutation groups \(G\le S_m\), branch erasures, fiber homotopy connectivity, neighborhood retraction failures, and fundamental-group word problems govern continuous weight generation? Spinning out the equivariant algebraic-topology, fault-tolerant switching, and computability proofs developed alongside \emph{The Behavioral Fingerprint}, we establish erasure-resilient parallel-branch and Vandermonde chart-switching thresholds, derive exact spare-neuron counts \(h_{\min}=m+g-1\) and Stiefel mean-error exponents \(\Theta(L_{\mathrm{out}}^{-D})\) for arbitrary permutation covers via Babson--Kozlov graph-homomorphism complexes and Dold's theorem, characterize infinite-length noisy-storage retraction penalties, and prove that deciding \(0\)-versus-\(1\) single-network reconstructibility from two probes is algorithmically undecidable without a Lipschitz bound yet computable to arbitrary precision under one. We outline empirical connections to chart-routed weight decoders in the weight-decoding domain.
+\end{abstract}
+\endgroup
+
+\section{Overview and domain outline}
+In \emph{The Behavioral Fingerprint}, Sections~6--8 established sharp zero-erasure continuous selection laws for \(\mathbb Z_2\) double covers (\(Nr+(m-1)_+\ge k\), \(1+\dim Y\) parallel branches, and \(1\) spare unit on three rotating planar ReLU ridges). This companion paper collects the complete proofs of five deeper topological and computability results and outlines their empirical domain program:
+\begin{enumerate}
+\item \textbf{Fiber connectivity, deep Lipschitz propagation, and retraction barriers (Section~\ref{sec:retract}):} Gutev \((d-1)\)-connected residual fibers, layerwise derivative-Lipschitz recursion, equivalence of profile dominance with clean-panel and noisy-storage dominance, and a topologist's sine-curve witness where two clean probes beat infinitely many noisy statistics.
+\item \textbf{Erasure-resilient branches and switching (Section~\ref{sec:erasures}):} \(k-e>\dim Y\) parallel branches under \(e\) erasures, Vandermonde ball-clipped row distribution \(R+(m-1)_+\ge k\) with matching mean-error rates \(L^{-d}\), and odd-\(r\) degree-homotopy circle constraints versus Helly disk constraints.
+\item \textbf{Spare neurons for general permutation covers \(G\le S_m\) (Section~\ref{sec:perm}):} exact ReLU width \(h_{\min}=m+g-1\) via \(\mathrm{Hom}(K_m,K_h)\) and Stiefel mean-error rate \(\Theta(L_{\rm out}^{-D})\) via Dold's theorem, including nonabelian \(A_5\).
+\item \textbf{Undecidability from two probes versus Lipschitz computability (Section~\ref{sec:decide}):} embedding a finitely presented group with unsolvable word problem into rational piecewise-linear 2-probe ReLU tables.
+\item \textbf{Planned empirical sections} (foundations and weight decoding):
+  \begin{itemize}
+  \item \emph{Outline 5.1 (Spare-unit and chart-routed hypernetworks):} test \(N\)-chart switched decoders and spare-unit ReLU/MLP heads against single monolithic hypernetworks near symmetry crossings.
+  \item \emph{Outline 5.2 (Slope-regularized finite certification):} evaluate Kirszbraun grid programs across increasing weight-Lipschitz caps \(L_{\rm wt}\) on synthetic symmetry loops.
+  \end{itemize}
+\end{enumerate}
+
+\section{Fiber connectivity, deep smoothness, and retraction barriers}\label{sec:retract}
+
+\paragraph{Connected residual fibers and deep derivative bounds.}
+For a retained base model with jointly continuous \(G:J\times W\to\BB\) on compact metric \(J\), continuous observation \(O:J\to Z\) (\(Y=O(J)\), \(\dim Y\le d\)), and pointwise vs.\ continuous infima \(e\le c\), define strict fiber-feasible updates \(F_a(y)=\{w\in W:\max_{Oj=y}\|G(j,w)-T_j\|<a\}\) for \(a>e\). Any compact subset of \(F_a(y)\) remains feasible nearby, making \(F_a\) lower locally constant; Gutev's selection theorem~\cite[Thm.~3.1]{gutev} implies \(c=e\) whenever every \(F_a(y)\) is \((d-1)\)-connected for all \(a>e\). Across a deep chain \(z_i=f_i(z_{i-1},w)\) (\(z_0\) independent of \(w\)) where \(f_i\) has derivative norm \(\le K_i\) and derivative Lipschitz constant \(\le H_i\), derivative norm and Lipschitz bounds propagate recursively from \(a_0=M_0=0\) via~\cite[compare][Lem.~4.3]{roulet}
+\[
+ a_i=K_i\sqrt{1+a_{i-1}^2},\qquad M_i=K_i M_{i-1}+H_i(1+a_{i-1}^2).
+\]
+
+\paragraph{Panel dominance, noisy storage at unlimited length, and the topologist's sine curve.}
+Let \(F,G\) be continuous real function profiles on compact metric \(\Theta\) into uniform-norm spaces \(C(K_F,\R),C(K_G,\R)\).
+
+\begin{prop}[Panel and noisy-storage comparison]\label{prop:retract}
+For each stage error \(E\) among \(\Eo\), \(\Er\), and \(\Es\), equal \(F\)-profiles imply equal
+\(G\)-profiles if and only if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For clean finite panels (restricting \(\Es\) to weight spaces \(W\subset\R^a\) admitting continuous retraction from an open neighborhood), \(\inf_P E(S_P^F,T)\le\inf_Q E(S_Q^G,T)\) for all continuous \(T,R\).
+\item For fixed noise \(\eta\in(0,1/2)\) and any \(W\), the same inequality holds at every storage length \(m\) when senders store \(m\) continuous clean-panel statistics before \(\ell_\infty\) corruption \(\eta\).
+\end{enumerate}
+For compact \(W\subset\R^a\), the worst excess of unlimited-length noisy storage over full clean \(\Es\) equals
+\[
+ \inf_{U\supset W\text{ open},\,r\in C(U,W)}\max_{w\in W}\|R(r(w))-R(w)\|.
+\]
+\end{prop}
+\begin{proof}
+Partition-of-unity interpolation \(I_P(s)=\sum_{x\in P}\varphi_x s_x\) over a finite \(\delta\)-net \(P\subset K_F\) recovers \(f\in X=F(\Theta)\) within \(\delta\) nonexpansively; feeding \(\tilde f\) into an enlarged face-cover grid encoder transfers any whole-profile \(m\)-number noisy code to a finite panel at unchanged length, proving sufficiency in (ii). Letting \(m\to\infty\), Tietze extension of \(S:X\to[0,1]^m\) pulls back the open \(\eta\)-neighborhood of \(S(X)\) to an open neighborhood of \(X\) in \(C(K_F,\R)\), equating the unlimited-length noisy infimum with continuous weight rules defined on open neighborhoods of \(X\); neighborhood retraction onto \(W\subset\R^a\) yields (i) and the excess formula. Testing scalar evaluations of \(G\) with identity \(R\) proves necessity.
+
+To see two clean probes beat arbitrarily many noisy statistics, set
+\[
+ W=\Theta=\{(t,\sin(1/t)):0<|t|\le1\}\cup(\{0\}\times[-1,1])
+\]
+with first-coordinate target and output, \(G(x)=s+tx\), and \(F(x)=s+r(t,x)-r(-t,x)\) where \(r(t,x)=(t-x)_+-(t-2x)_+\). Two clean endpoints of \(G\) give \(\Es=0\). Yet every finite clean \(F\)-panel has path-connected image (meeting \(t=0\) once \(|t|\) falls below all positive probes), whereas no path in \(W\) can reach \(t=0\) from \(t\ne0\), forcing \(\Es=1\); likewise any open neighborhood of connected \(G(\Theta)\) or \(F(\Theta)\) is path-connected, forcing noisy-storage error \(1\) at every finite length \(m\).
+\end{proof}
+
+\section{Erasure-resilient branches and Vandermonde switching}\label{sec:erasures}
+
+\begin{theorem}[Parallel branches under erasures]\label{thm:parallel-erasure}
+Run \(k\ge1\) continuous branches \(w_j:Y\to W\) (for nonempty path-connected \(W\)) with continuous proportions \(p:Y\to\Delta_k\), and form the renormalized blend
+\[
+ \frac{\sum_{j\in I}p_j(y)R(w_j(y))}{\sum_{j\in I}p_j(y)}
+\]
+after erasing any \(e<k\) outputs (\(I\) surviving). Universal reduction of the worst-case infimum to \(\Er(R)\) across all normed \(\BB\), models \(R\), and compact problems with \(O(J)=Y\) holds if and only if \(k-e>\dim Y\).
+\end{theorem}
+\begin{proof}
+When \(d=\dim Y<k-e\), refine a local feasible cover to multiplicity \(\le d+1\) with Lipschitz cumulative partition sums \(s_i\), place marks \(t_r=r/(k+1)\) with clearance \(q_r=\min_i|t_r-s_i|\) and \(\tau=1/(4(k+1))\)~\cite{ostrand,gartsidefeng}: where at most \(d+1\) sets meet, at most \(d\) marks have \(q_r<2\tau\), so among \(k-e\ge d+1\) survivors at least one has \(q_r\ge2\tau\); weighting paths from an idle weight by \((q_r-\tau)_+\) achieves loss below any \(a>\Er(R)\). Moreover, for any Borel law \(\mu\) on \(Y\), drawing independent uniform marks in disjoint subintervals bounds the simultaneous \(D\)-mark failure mass by \(O(h^D)\mu(V_D)\) on the region \(V_D\) where \(>D\) cover sets meet.
+
+Conversely, if \(\ell=k-e\le\dim Y\), choose an open cover \(U_1,\ldots,U_m\) admitting no open refinement of multiplicity \(\le\ell\) with partition \((p_i)\) and target \(T_i(y)=2p_i(y)/\max_j p_j(y)-1\). Select dense rational vectors \(v_j\in\R^m\) iteratively across a countable open basis so no nonzero combination of \(\le\ell\) vectors ties its top \(\ell+1\) coordinates, and set \(R_q(t)=\sum_{j=1}^q(1-|t-2j|)_+v_j\). Then \(\Er(R_q)\to0\), yet any \(\ell\)-survivor blend \(z\) with error \(<1\) has \(z_i<0\) off \(U_i\) and top score strictly exceeding its \((\ell+1)\)st largest score \(s\), making \(\{z_i>\max(0,s)\}\) an open refinement of multiplicity \(\le\ell\), a contradiction.
+\end{proof}
+
+\begin{lemma}[Chart switching under erasures]\label{lem:switch-erasure}
+For a label bundle \(\pi:E\to Z\) needing \(g<\infty\) local-section charts to cover \(Z\), suppose model \(j\in\{1,\ldots,N\}\) covers its strict-\(\delta\) success set by \(\le\ell_j\) charts and can be exact on any closed subset covered by \(\le\ell_j\) charts with globally continuous parameters. Exact switching after any \(e<N\) known erasures holds if and only if \(\min_{|I|=N-e}\sum_{j\in I}\ell_j\ge g\). For square or LoRA-product reconstruction of \(\alpha Px\) under gain noise \(\dd\) and cap \(b\) (\(c=\max\{\dd,1-b\}\)) with widths \(r_j\ge1\), \(R=\min_{|I|=N-e}\sum_{j\in I}r_j\), and \(m\) designed readings on a line family of Schwarz genus \(k\), switching achieves uniform error \(c\) if and only if \(R+(m-1)_+\ge k\) (and \(1\) otherwise).
+\end{lemma}
+\begin{proof}
+Assigning \(\ell_j\) clearance marks per model proves the abstract chart threshold. To distribute a \(q\)-row factor \(F=(f;G)\) (\(q=k(\{C\ne0\})\)) across unequal widths \(r_j\) summing to \(K\), choose distinct Vandermonde nodes \(a_i=(1,t_i,\ldots,t_i^{q-2})\Tp\) (\(1\le i\le K\)), set \(b_i=f+\Pi_{i\tau}(a_i\Tp G)\) (ball projection of radius \(i\tau\)), and normalize model \(j\)'s stack \(B_j\) via \(H_j=B_j/\max(\|B_j\|_{\op},\tau/3)\). At most one radius \(i\tau\) can cancel \(\|f\|_2\) within \(\tau/3\); if \(R\ge q\) rows survive and all fell below \(\tau/3\), \(q-1\) unclipped Vandermonde rows would bound \(\|G\|_F=O(\tau)\) alongside \(\|f\|_2=O(\tau)\), contradicting \(\|f\|_2^2+\|G\|_F^2=1\) for small \(\tau\). For any PSD blend \(A(y)\) with top two eigenvalues \(\lambda_1\ge\lambda_2\), unit-capped rank-one switching meets tolerance \(a(y)\) iff \(\lambda_2\le a\) and \(k(\{\lambda_1>a\})\le N-e\).
+\end{proof}
+
+\paragraph{Simultaneous checks at odd threshold width.}
+In even dimension \(n\) with orthogonal \(J^2=-I\), \(E=[u,Ju]\), and simultaneous quadratic checks \(B_i=EM(z_i)E\Tp\) within budgets \(a_i\) (\(|z_i|\le1\)) using \(r\) squares and \(m\) nonexpanding readings (\(p=r_{\min}(m)\)): below \(p\) rows zero is optimal (\(a_i\ge(1+|z_i|)/2\)); at \(r\ge p\) the disks \(|z-z_i|\le2a_i\) must meet in the unit disk (Helly number \(3\)); and when \(r=p\) is \emph{odd}, they must meet on the unit circle \(|z|=1\) (unbounded Helly number), because nonvanishing \(HU_\theta u\) across \(\theta\in[0,\pi]\) would homotopy an odd self-map of \(S^{n-1}\) to one with \(r\) negated coordinates, reversing an odd topological degree~\cite[Prop.~2B.6]{hatcher}.
+
+\begin{theorem}[Erasure-resilient mean error for squares and ReLU]\label{thm:mean-erasure}
+On uniform lines \(u\in S^{n-1}\) with \(m\) designed nonexpansive readings and \(N\) candidates of square row counts \(r_j\) (or biased ReLU widths \(r_j+1\) for \(|u\Tp x|\)) under \(e<N\) erasures, put \(d_I=\sum_{j\in I}r_j+(m-1)_+\) and \(d=\min_{|I|=N-e}d_I\). For \(d<n\) and weight slope \(L_{\rm wt}\ge4\) (or ReLU output slope \(L_{\rm out}\ge4\)),
+\[
+ M_{\rm sq}(L_{\rm wt})\asymp L_{\rm wt}^{-d},\qquad M_{\rm abs}(L_{\rm out})\asymp L_{\rm out}^{-d},
+\]
+and both vanish for \(d\ge n\) at large slope.
+\end{theorem}
+\begin{proof}
+For \(d_I<n\), stacking survivor rows (or \(Q_j\Tp A_j P\) for ReLU) annihilates a direction \(v\) on every great \(d_I\)-sphere, forcing loss \(\ge3/4\) (squares) or \(\ge1/4\) (ReLU) on caps of radius \(\Theta(1/L)\); Haar rotation gives \(\Omega(L^{-d_I})\). Conversely, distributing the compressed \((n-(m-1)_+)\)-row factor via Lemma~\ref{lem:switch-erasure}'s Vandermonde stacks \(B_j\) and normalizing with \(\tau=\Theta(1/L)\) confines simultaneous survivor failure to \(\mathrm{Beta}(d_I/2,(n-d_I)/2)\) projections of norm \(O(\tau)\), giving \(O(L^{-d_I})\).
+\end{proof}
+
+\section{Spare neurons for general permutation covers}\label{sec:perm}
+
+\begin{theorem}[Unordered ridges and Stiefel permutation rates]\label{thm:perm}
+Let \(\pi:E\to Y\) be a principal \(G\)-cover (\(G\le S_m\), \(m\ge2\)) over nonempty compact metric \(Y\) requiring \(g\) local-lift charts, with distinct unit directions \(u_1,\ldots,u_m\in\R^n\) (\(n\ge2\), \(u_i(e\cdot\gamma)=u_{\gamma(i)}(e)\)) defining \(f_y(x)=\sum_{i=1}^m(u_i(e)\Tp x-1/2)_+\) on \(B_2^n\). Among continuous width-\(h\) ReLU networks with affine skips:
+\begin{enumerate}
+\item Uniform error can be arbitrarily small (and is then zero) if and only if
+\[
+ \boxed{h\ge h_{\min}=m+g-1,}
+\]
+or \((N-e)(h-m+1)\ge g\) under \(N\)-candidate switching with \(e\) erasures.
+\item On orthonormal frames \(E=V_{n,m}\) with nontrivial \(G\le S_m\), \(Y=E/G\), and output slope \(L_{\rm out}\), survivor sets \(I\) with \(D_I=\sum_{j\in I}(h_j-m+1)\le n-m\) obey optimal mean error \(\Theta(L_{\rm out}^{-D_I})\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Slicing across ridge \(i\) at \(x=(1/2+s)u_i+z\) (\(z\perp u_i,\|z\|\le1/4,|s|\le\eta\le1/8\)) with \(2h\eta V_{n-2}<\tan(\alpha/2)V_{n-1}\) (\(\alpha\) bounding minimum ridge angles) shows error \(<\eta/4\) forces slab kinks pointing \(-b_j w_j\) within \(\alpha/2\) of each \(u_i\), inducing a continuous \(G\)-equivariant allocation into the disjoint-row-support stochastic matrix space \(C_{m,h}\simeq\mathrm{Hom}(K_m,K_h)\). By Babson and Kozlov~\cite[Prop.~4.5]{babson}, \(\mathrm{Hom}(K_m,K_h)\) is a free \((h-m)\)-dimensional complex homotopy equivalent to a wedge of \((h-m)\)-spheres, hence \((c-2)\)-connected for \(c=h-m+1\). Barycentric open stars per dimension pull back \(c\) local \(G\)-charts where error \(<\eta/4\), while equivariant skeletal extension from the Schwarz join \(G^{*c}\)~\cite{schwarz} into \(C_{m,h}\) realizes exact continuous parameters on any union of \(c\) charts; Lemma~\ref{lem:switch-erasure} with \(\ell_j=(h-m+1)_+\) proves (1).
+
+For (2) with \(D=D_I\le n-m\), \((n-m-1)\)-connectivity of \(V_{n,m}\) embeds a Lipschitz \(G\)-equivariant map \(\psi:G^{*(D+1)}\to V_{n,m}\) via piecewise-linear interpolation and polar projection. Under every \(Q\in\mathrm{O}(n)\), Dold's theorem~\cite{dold} forbids an equivariant map \(G^{*(D+1)}\to G^{*D}\), forcing a common survivor failure of loss \(\ge\eta/8\) across a ball of radius \(\Theta(1/L_{\rm out})\) and volume \(\Omega(L_{\rm out}^{-D})\), matched by the simultaneous mark-clearance upper construction (including for nonabelian \(A_5\) at \(m=5\)).
+\end{proof}
+
+\section{Algorithmic undecidability from two probes}\label{sec:decide}
+
+\begin{theorem}[Two readings: undecidability versus Lipschitz computability]\label{thm:decide}
+There exists a fixed rational scalar ReLU template with adjustable biases in a compact box \(W\), evaluated on \(D\) basis inputs, such that for rational piecewise-linear tables \(T:[0,1]^2\to[0,1]^D\) with \(T_{1,2}(y)=y\) (\(\Eo=\Er=0\)) and exact \(2\)-branch continuous blends, deciding whether (i) one continuous bias rule is exact (\(\Es=0\)) or (ii) every continuous single-network rule has error \(1\) (\(\Es=1\)) is algorithmically undecidable. Under any prescribed rational Lipschitz bound \(L_{\rm wt}\) on the weight constructor, the optimal error is computable to arbitrary positive precision.
+\end{theorem}
+\begin{proof}
+Fix a finitely presented group with unsolvable word problem~\cite[Sec.~6.2]{poonen} and realize it as \(\pi_1(|K|)\) for a finite simplicial complex \(K\) on \(m\) vertices with minimal nonfaces \(\mathcal N\). Each word defines a rational boundary loop \(\lambda:\partial Y\to|K|\) on \(Y=[0,1]^2\), trivial iff \(\lambda\) extends continuously across \(Y\)~\cite[p.~3]{cadek}. For \(w=(a,s,z)\in Y\times[0,1]\times[0,1]^m\), clip \(c(t)=t_+-(t-1)_+\), \(v_i=c(2z_i)\), \(u_i=c(2z_i-1)\), and define the exact rational ReLU vector
+\[
+R(w)=\Bigl(a,\,c(2s-1),\,\Bigl(1-\sum_{i=1}^m u_i\Bigr)_+,\,\max_{F\in\mathcal N}\min_{i\in F}v_i,\,(\min(2s,v_i))_{i=1}^m\Bigr)\in[0,1]^{m+5}.
+\]
+Retracting the outer collar \(C=Y\setminus(1/4,3/4)^2\) piecewise-affinely onto \(\partial Y\) via \(\pi\) with \(s(y)=(4\|y-(1/2,1/2)\|_\infty-1)_+\), set \(T(y)=R(y,s(y),c(m\lambda(\pi(y))))\) on \(C\) and \(R(y,0,e_{i_0})\) on \([1/4,3/4]^2\). Any extension \(\Lambda:Y\to|K|\) yields an exact continuous bias rule, whereas any continuous rule of uniform error \(<1\) forces \(\sum_i u_i>0\) and \(\operatorname{supp}(u)\in K\) everywhere with \(\operatorname{supp}(u)\subseteq\operatorname{supp}(\lambda)\) on \(\partial Y\), providing a nullhomotopy of \(\lambda\); two tapered parallel branches are always exact. Under fixed rational \(L_{\rm wt}\), grid optimization via Kirszbraun extension and quantified real arithmetic~\cite{basu} approximates the slope-\(L_{\rm wt}\) optimum arbitrarily closely, implying that no computable function of \(T\) can bound the required weight slope or ReLU hypernetwork size in case (i).
+\end{proof}
+
+\printbibliography
+\end{document}

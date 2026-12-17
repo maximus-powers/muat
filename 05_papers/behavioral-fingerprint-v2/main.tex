@@ -1,0 +1,205 @@
+\input{preamble}
+\hypersetup{pdftitle={The Behavioral Fingerprint: A Meta Universal Approximation Theorem}}
+\newcommand{\Eo}{E_{\mathrm{obs}}}
+\newcommand{\Er}{E_{\mathrm{rep}}}
+\newcommand{\Es}{E_{\mathrm{sel}}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\Loss}{\mathcal E}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\dd}{d_\eta}
+\newcommand{\Tp}{^{\mathsf T}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\sel}{E_{\mathrm{sel}}(\RR)}
+\title{The Behavioral Fingerprint\\[3pt]\large A Meta Universal Approximation Theorem}
+\author{Maximus Powers}
+\date{December 2026}
+\begin{document}
+\vspace*{-24pt}
+\maketitle
+\begingroup
+\setlength{\leftmargini}{0pt}
+\begin{abstract}\fontsize{9.5}{10.8}\selectfont
+Neural networks learn geometric representations of data. Can we reverse this relationship and use data of known structure to represent the networks themselves? We call a model's effect on a specified set of probes its \emph{behavioral fingerprint}. Fingerprints organize models into a shared behavioral weight space across architectures and, with matched measurements, modalities.
+
+Motivated by the Yoneda lemma, we ask which finite observations can stand in for a complete description of a model. In a planar example, two probes determine every output and every inner product of the hidden activations. Yet the best continuous reconstruction at the original width has the same worst-case error as returning zero. A second unit or signed internal probes restore exact reconstruction.
+
+We prove a Meta Universal Approximation Theorem (MUAT). On compact problems, continuous weight generation can approach the best accuracy permitted by the fingerprint if and only if the output family can approximate every finite mixture of behaviors with weights varying continuously with the proportions. The worst cost of realizing finite mixtures is exactly the worst excess error over optimal prediction, even when the fingerprint leaves the target ambiguous.
+
+We establish probe-selection, noisy-storage and indexing bounds, characterize when behavioral convergence forces the shared geometry of the Platonic Representation Hypothesis, and derive sharp exchange laws among probe count, editing mode and model width to guide design decisions before training begins.
+\end{abstract}
+\endgroup
+
+\section{When the models become the data}
+
+A neural network can tell us how similar two images are. How much can
+two images tell us about the similarity of two neural networks?
+
+Give each network a row in a table and each image a column. Enter
+the probability assigned to the label \emph{cat}. Read down a column
+and the networks give us coordinates for an image. Read across a row
+and the images give us coordinates for a network.
+
+Each row is a \emph{behavioral fingerprint}, the effect of one model
+on a specified set of probes. We can score a row against labels or
+compare rows to find networks that make the same mistakes. The
+architectures can differ. With suitably matched probes we can even
+compare models across modalities.
+
+Now discard the network and keep only its row. Can we use those numbers
+to write the weights of another network that agrees with it on
+\emph{every} image?
+
+Replace images by directions in the plane. A network projects a unit
+vector \(x\) onto a hidden unit vector \(u\) and squares the result,
+\(f_u(x)=(u\Tp x)^2\). Probe in two directions \(45^\circ\) apart.
+The Euclidean distance between two fingerprints equals the largest
+difference between the two functions on the whole circle. Two numbers
+tell us every answer the network will ever give.
+
+Can we choose weights for a single square continuously from those
+two numbers? The best possible worst-case error is one, exactly what
+we get by always returning zero. Let the new network add two squares
+and the error drops to zero.
+
+A neural network's learned behavior is itself an object from which we
+can learn. The behavioral fingerprint makes that object measurable,
+and MUAT establishes the mathematical conditions under which we can
+reconstruct, transform and reuse it.
+
+\clearpage
+Which columns must we keep? The Yoneda lemma~\cite{yoneda} tells us
+that all the maps into an object, together with their behavior under
+composition, determine it up to isomorphism. With finitely many probes
+we must ask what the fingerprint will be used for.
+
+\newcommand{\editexamples}{Proposition~\ref{prop:copy-edit}}
+\input{01_figure}
+
+\paragraph{Reconstruction.}
+Classical universal approximation~\cite{cybenko,hornik} asks for weights
+for each function. We ask for one continuous rule that writes them
+from the fingerprint before the next input arrives. Our Meta Universal
+Approximation Theorem reduces this problem to mixing. Take any finite
+list of functions. For any tolerance, can one continuous rule
+write weights for every blend, given only the proportions?
+An output family passes this test if and only if, on every compact
+problem, it can approach the best accuracy the fingerprint permits.
+
+\paragraph{Editing.}
+Change \((u,v)\) to \((q,v)\) in Figure~\ref{fig:lift}. Given \(q\), a
+replacement needs only \(v\). An additive correction \((q-u,0)\) needs
+only \(u\). Keeping the original reverses which probe we should buy
+(Section~\ref{sec:edit}).
+
+\paragraph{Interpretation.}
+The Platonic Representation Hypothesis~\cite{platonic} proposes that
+independent learners converge on a shared geometry. When do their
+answers force that geometry? The two probes on page one recover every
+hidden inner product. The networks with \(u=e_1\) and \(u=-e_1\) agree on every input. Add one
+to the hidden activation at \(e_1\) before squaring and they return
+four and zero. One signed probe tells us which (Section~\ref{sec:geometry}).
+
+\paragraph{Design.}
+What survives noisy storage? Can the model express the answer?
+Can we choose its weights continuously? In eight dimensions
+(Section~\ref{sec:before}), one more probe or one more unit of width
+can cut worst-case error from one to \(0.1\). Fixing sensitivity only
+after testing can hide the entire cost of continuity.
+
+\clearpage
+\section{Three errors for one task}\label{sec:errors}
+
+A subject \(\theta\) specifies an architecture and weights. Let
+\(\Theta\) be a nonempty compact metric space of subjects, for instance
+a finite disjoint union of compact weight sets. A finite panel \(P\)
+of continuous probes \(s:\Theta\to\R\) gives the fingerprint
+\(S_P(\theta)=(s(\theta))_{s\in P}\). For outputs this is Sontag's
+response vector~\cite{sontag1996distinguishing}. Harb et al.~\cite{harb2020pen}
+learned probes to evaluate policies. Horwitz et al.~\cite{horwitz2025atlas}
+propose organizing models by their responses.
+
+Columns need a common meaning. A spoken word and its written counterpart
+can elicit scores for the same label. Section~\ref{sec:calibration} prices
+uncertainty in the pairing.
+
+For the full set of probes in Figure~\ref{fig:lift} write \(yA=\mathcal C(-,A)\). Since every
+probe \(g:P\to A\) factors as \(\mathrm{id}_A\circ g\), a compatible
+assignment with value \(a\in F(A)\) at the identity must answer
+\(F(g)(a)\). Thus \(\mathrm{Nat}(yA,F)\cong F(A)\), naturally in \(A\)
+and the presheaf \(F\). For \(F=yV\) this recovers \(f:X\to V\) from
+\(g\mapsto f\circ g\). A finite panel \(i:P\hookrightarrow X\) keeps
+only \(f\circ i\).
+
+Identifying subjects with equal fingerprints gives a
+\emph{behavioral weight space} homeomorphic to \(S_P(\Theta)\) by
+compactness. A property is readable exactly when constant on each class.
+A continuous one descends continuously.
+
+A task \(j\) specifies a subject, a request \(q\) and possibly noise.
+Without noise the route is
+\[
+  \underbrace{(S_P(\theta),q)}_{Oj}
+     \ \xrightarrow{\ \text{hypernetwork }H\ }\ w\
+     \xrightarrow{\ \text{output model }R\ }\ R(w)\ \approx\ T_j .
+\]
+Let \(J\) be a nonempty compact metric space of tasks, \(Z\) a metric
+space and \(\BB\) a real normed space of behaviors. The observation
+\(O:J\to Z\) and target \(T:J\to\BB\) are continuous. Write \(Y=O(J)\)
+for the attainable readings. The continuous output model
+\(R:W\to\BB\) receives only weights in a nonempty topological space \(W\).
+For \(A:Y\to\BB\) put \(\Loss(A)=\sup_{j\in J}\|A(Oj)-T_j\|\).
+Keep the task fixed and vary the kind of answer.
+\begin{equation}\label{eq:three}
+ \boxed{\quad
+ \underbrace{\inf_{A:Y\to\BB}\Loss(A)}_{\Eo}
+ \ \le\
+ \underbrace{\inf_{H:Y\to W}\Loss(R\circ H)}_{\Er}
+ \ \le\
+ \underbrace{\inf_{H\in C(Y,W)}\Loss(R\circ H)}_{\Es}
+ \quad}
+\end{equation}
+\emph{Observation.} How well can one prediction fit all tasks with the same reading?
+
+\emph{Representation.} Can the output model realize such a prediction?
+
+\emph{Selection.} Can one continuous rule choose the weights across readings?
+
+These are total errors. Every continuous hypernetwork~\cite{ha2017hypernetworks}
+competes in the last infimum, which can be unattained. If the old observation
+is a continuous function of the new one, precomposition shows that no
+error increases.
+
+\paragraph{The half-turn.}
+On page one let \(h_u(x)=u\Tp x\), \(d=(e_1+e_2)/\sqrt2\) and
+\(s_u=(\alpha,\beta)=(f_u(e_1),f_u(d))\). Then
+\[
+ P=uu\Tp=\begin{pmatrix}\alpha&\beta-1/2\\ \beta-1/2&1-\alpha\end{pmatrix},
+ \qquad h_u(x)h_u(x')=x\Tp Px' .
+\]
+Since \((uu\Tp-vv\Tp)^2=\|s_u-s_v\|_2^2 I\), we have
+\(\|f_u-f_v\|_\infty=\|s_u-s_v\|_2\). Turn \(u\) through half a circle.
+A continuous weight \(w(P)\) for \((w\Tp x)^2\) returns to its start while \(u\) reverses.
+Thus \(w(P)\Tp u\) vanishes somewhere. At \(x=u\) the target is one
+and its approximation zero~\cite[see also][Prop.~27]{alvarez}. This gives
+\(0,0,1\) in \eqref{eq:three}. Returning the two rows of \(P\) gives \(0,0,0\) since \(P\Tp P=P\).
+Or read \(h_1=h_u(e_1),h_2=h_u(d)\) and return \(u=(h_1,\sqrt2 h_2-h_1)\).
+
+\input{mixtures}
+\input{probes_storage}
+\input{geometry}
+\input{editing}
+\input{exchange}
+\input{testing_design}
+
+\par\medskip
+{\small\noindent\emph{Use of AI.} The author used generative AI to review the
+literature, develop and check mathematical arguments, write verification
+code, and draft and revise the manuscript. The author takes full
+responsibility for its contents.\par}
+\clearpage
+\appendix
+\input{weights}
+\printbibliography
+\end{document}

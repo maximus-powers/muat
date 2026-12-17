@@ -1,0 +1,295 @@
+\input{preamble}
+\hypersetup{pdftitle={Joint Codes, Moving Matrices, and Rate-Distortion on Grassmannians}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\Tp}{^{\mathsf T}}
+\title{Joint Codes, Moving Matrices, and Rate-Distortion on Grassmannians\\[3pt]\large Companion Draft to \emph{The Behavioral Fingerprint}}
+\author{Maximus Powers}
+\date{December 2026}
+\begin{document}
+\vspace*{-24pt}
+\maketitle
+\begingroup
+\setlength{\leftmargini}{0pt}
+\begin{abstract}\fontsize{9.5}{10.8}\selectfont
+When a continuous encoder must summarize inputs projected onto moving subspaces before a downstream query arrives, how many real coordinates or discrete message bits must travel, and when does pooling codes across independent blocks beat encoding each block separately? Spinning out the variable-rank factorization and multi-block Grassmannian rate-distortion results developed alongside \emph{The Behavioral Fingerprint}, we prove exact inner-width bounds for continuously varying matrices through rank drops, show that worst-case coordinate requirements add across blocks even for nonlinear joint encoders, and prove that under a decoder sensitivity budget \(L\), pooling \(b\) blocks improves the mean-error decay exponent from a single-block constant to order \(b(R-s)\), with a matching \(B\)-bit codebook law \(\min\{\beta,R-s\}\). We outline empirical connections to multi-head attention and cross-block adapter compression in behavioral fingerprinting and weight decoding.
+\end{abstract}
+\endgroup
+
+\section{Overview and domain outline}
+In \emph{The Behavioral Fingerprint}, Proposition~4 established that summarizing a single rank-\(s\) projection \(P_y x\) continuously before a linear query \(a\Tp P_y x\) arrives requires \(s\) coordinates for a fixed projector \(P\), versus all \(N\) ambient coordinates when \(P\) varies over all rank-\(s\) projectors on \(\R^N\). This companion manuscript collects the complete proofs of four multi-block and variable-rank extensions and outlines their empirical domain program:
+\begin{enumerate}
+\item \textbf{Variable-rank moving matrices (Section~\ref{sec:moving} and Appendix~\ref{app:width}):} exact inner width \(k\) of continuous factorizations \(U(y)V(y)\approx B(y)\) and first affine layers of biased ReLU networks across rank drops, with \(s\le k\le\min(n,s+\dim Y)\).
+\item \textbf{Basis-panel certification and worst-case multi-block additivity (Section~\ref{sec:blocks} and Appendix~\ref{app:parity}):} Gram agreement within \(1/N\) on \(N\) basis inputs certifies exact ball-wide reconstruction, while worst-case coordinate counts add across moving blocks.
+\item \textbf{Mean-error exponent gain from joint code pooling (Section~\ref{sec:jointmean}):} under answer or weight slope \(L\), pooling \(b\) blocks raises the polynomial decay exponent from \(t+1\) to \(bt+1\), yielding asymptotic normalized exponent \(R-s\).
+\item \textbf{Finite bit-budget codebooks with bounded feature jumps (Section~\ref{sec:bits}):} transmitting \(B\) discrete model-selection bits across Grassmannians of total dimension \(G=\sum_i s_i(n_i-s_i)\) yields asymptotic rate \(\min\{\beta,R-s\}\).
+\item \textbf{Planned empirical sections} (behavioral fingerprinting and weight decoding):
+  \begin{itemize}
+  \item \emph{Outline 5.1 (Multi-head subspace pooling):} compare per-head versus layer-pooled low-rank activation and KV summaries across Transformer blocks at matched coordinate and Lipschitz budgets.
+  \item \emph{Outline 5.2 (Quantized behavioral codebooks):} evaluate \(B\)-bit Grassmannian indexing against continuous hypernetwork bottlenecks on multi-block LoRA adapter decoding.
+  \end{itemize}
+\end{enumerate}
+
+\section{Variable-rank moving matrices and first-layer width}\label{sec:moving}
+When a fingerprint \(y\in Y\) specifies an entire matrix \(B(y)\in\R^{p\times n}\) to apply to the next unit-ball input \(x\), singular directions matter only above tolerance \(\varepsilon\ge0\), and the dimension of their span can drop across \(Y\)~\cite{qaenthrix,roberttikuisis}.
+
+\begin{theorem}[Moving matrices]\label{thm:moving}
+Let \(B(y)\in\R^{p\times n}\) be continuous on a nonempty compact metric space
+\(Y\), let \(\varepsilon\ge 0\), and let \(E(y)\subseteq\R^n\) be the right
+singular span of \(B(y)\) strictly above \(\varepsilon\).
+Let \(k\) be the least row count of a continuous \(A(y)\in\R^{k\times n}\)
+injective on every \(E(y)\).
+Then \(k\) is the least inner width \(m\) of continuous \(U(y)\in\R^{p\times m}\)
+and \(V(y)\in\R^{m\times n}\) satisfying \(\|U(y)V(y)-B(y)\|_{\op}\le\varepsilon\)
+on \(Y\), attained with balanced factors \(U(y)\Tp U(y)=V(y)V(y)\Tp\) and tied
+factors \(U(y)=V(y)\Tp\) when every \(B(y)\) is symmetric positive semidefinite.
+For \(b\ge 0\), enforcing \(\|U(y)V(y)\|_{\op}\le b\) on \(Y\) is feasible if
+and only if \(\sup_{y\in Y}\|B(y)\|_{\op}\le b+\varepsilon\), again with these
+width-\(k\) factors.
+
+Suppose the only access to \(x\) is through a first affine layer
+\(W(y)x+c(y)\) with continuously chosen weights. Whatever computation
+follows, approximating \(B(y)x\) on the unit ball to uniform Euclidean
+error at most \(\varepsilon\) requires first width at least \(k\).
+At \(k=0\) use the zero map; at \(k\ge 1\), a continuous biased ReLU network of
+first width \(k\), any further hidden widths at least \(k\), and an affine
+output layer suffices.
+\end{theorem}
+\begin{proof}
+If the first linear part kills a unit \(v\in E(y)\), inputs \(\pm v\) give
+identical answers for targets separated by \(2\|B(y)v\|_2>2\varepsilon\),
+forcing width at least \(k\). If \(k=0\), zero suffices.
+
+Write \(X=P_X|X|\) with \(|X|=(X\Tp X)^{1/2}\) and polar factor \(P_X\) zero on
+\(\ker X\). Although \(P_X\) can jump at rank changes, for continuous \(X,Z\)
+the product \(P_XZ\) is continuous whenever \(\operatorname{range}Z\subseteq(\ker X)^\perp\):
+along any converging sequence, contraction cluster points \(C\) satisfy
+\(C|X|=X\) at the limit, hence agree with \(P_X\) on
+\(\operatorname{range}|X|=(\ker X)^\perp\).
+
+Take a witnessing \(A\) and put
+\(T=(|B|-\varepsilon I)_+\), \(V=P_{AT}\sqrt T\), and \(U=P_BV\Tp\).
+Continuous spectral calculus gives continuous \(T,\sqrt T\) with range \(E\).
+Injectivity of \(A\) on \(E\) gives \(\ker(AT)=\ker T\), making \(V\)
+continuous with \(V\Tp V=T\), and \(\operatorname{range}V\Tp\subseteq E\subseteq(\ker B)^\perp\)
+makes \(U\) continuous with \(U\Tp U=VV\Tp\) (and \(U=V\Tp\) when \(B\succeq0\)).
+Then \(UV=P_B T\) shrinks singular values by \(\varepsilon\) to zero, giving
+\(\|B-UV\|_{\op}\le\varepsilon\) and \(\|UV\|_{\op}=(\|B\|_{\op}-\varepsilon)_+\).
+For \(k>0\) and \(R=\max_y\|V(y)\|_{\op}\), \(Vx+R\mathbf1_k\) passes unchanged
+through ReLU on the unit ball, and subtracting \(RU\mathbf1_k\) at the output
+recovers \(UVx\).
+\end{proof}
+
+When \(s=\max_y\dim E(y)>0\), Appendix~\ref{app:width} proves the sharp bounds
+\(s\le k\le\min(n,s+\dim Y)\).
+
+\section{Basis-panel certification and multi-block sizing}\label{sec:blocks}
+
+Let \(P_y\) be a continuously varying orthogonal projector on \(\R^N\) over
+compact metric \(Y\), and let \(k\le N\) be the least dimension admitting a
+continuous unit vector \(v(y,u)\in\R^k\) odd in \(u\) on
+\(M=\{(y,u):y\in Y,\ P_yu=u,\ \|u\|_2=1\}\ne\varnothing\).
+
+\resultparagraph{cl:panel}{From \(N\) basis inputs to the entire ball.}
+Suppose for each \(y\) every score \(a\Tp P_yx\) (\(\|a\|_2\le1\)) is matched
+on \(e_1,\ldots,e_N\) to maximum error strictly below \(1/\sqrt N\) by a linear
+head \(w\Tp h(y,x)\) (which holds whenever feature Gram entries differ from
+\((P_y)_{ij}\) by less than \(1/N\)). Letting \(A_y\) stack columns
+\(h(y,e_i)\), weighting by a unit \(u=P_yu\) gives
+\(|1-w\Tp A_yu|<\|u\|_1/\sqrt N\le1\), so \(A_y\) is injective on
+\(\operatorname{range}P_y\). Theorem~\ref{thm:moving} at \(\varepsilon=0\) then
+produces a continuous \(r\)-row factor \(D_y\Tp D_y=P_y\) whose features
+\(D_yx\) give exact reconstruction across the whole unit ball. Both thresholds
+\(1/\sqrt N\) and \(1/N\) are sharp on \(P=I_N\), \(r=N-1\) perpendicular to
+\((1,\ldots,1)/\sqrt N\).
+
+\begin{prop}[Sizing with shared information]\label{prop:blocks}
+For \(N\)-column matrices \(A,B\), target subspace \(V\), and continuous codes
+\(h(y,AP_yx)\in\R^r\), the ball sizing value
+\(\max\{\|B|_{\ker A}\|_{\op},\|(I-\Pi_V)B\|_{\op},\sigma_{r+1}(B)\}\) holds
+for every \(A,B,r\) in the deferred unit-ball query problem \(a\Tp BP_yx\) if
+and only if \(k=N\), under which it also holds for every \(A,B,V,r\) in
+Euclidean vector recovery of \(BP_yx\).
+\end{prop}
+\begin{proof}
+Linear ball sizing on \(u=P_yx\) always achieves the upper bound. When \(k=N\),
+every unit vector belongs to some \(\operatorname{range}P_y\) (otherwise
+projection orthogonal to an omitted line separates signs in \(N-1\)
+coordinates), giving the kernel and span lower bounds; for \(r<N\) and top
+\((r+1)\)-dimensional right singular subspace \(L\) of \(B\),
+\((y,u)\mapsto(h(y,Au)-h(y,-Au),\Pi_{L^\perp}u)\in\R^r\oplus L^\perp\) is odd
+in \(u\) with \(N-1\) coordinates, forcing a zero in \(L\) and error at least
+\(\sigma_{r+1}(B)\). Conversely, if \(k<N\), \(A=B=I\) at \(r=k\) beats error
+one via \(h(y,x)=\|P_yx\|_2 v(y,P_yx/\|P_yx\|_2)\).
+\end{proof}
+
+For multi-block projectors \(P=\bigoplus_{i=1}^b P_i\) of ranks
+\(1\le s_i\le n_i\) in \(\R^N=\bigoplus_i\R^{n_i}\) (\(S=\sum_i s_i\)),
+Lemma~\ref{lem:odd-zero} in Appendix~\ref{app:parity} proves \(k=N\), so
+worst-case coordinate counts add across blocks:
+\(\sum_i\#\{j:\sigma_j(B_i)>\varepsilon\}\).
+
+\section{Mean error and the asymptotic gain of pooling}\label{sec:jointmean}
+
+Draw \(P=\bigoplus_{i=1}^b P_i\) with independent uniform rank-\(s_i\)
+projectors on \(\R^{n_i}\), encode \(h(P,x)\in\R^r\) continuously before query
+\(a\in B_2^N\) arrives, and require the decoded answer
+\(f(P,a,x)=g(P,a,h(P,x))\) to have operator-norm slope at most \(L_{\rm ans}\)
+in \(P\), uniformly in \(a,x\in B_2^N\). Put
+\(D_r(L_{\rm ans})=\inf_{h,g}\mathbb E_P\sup_{a,x}|f(P,a,x)-a\Tp Px|\).
+
+\begin{theorem}[Joint approximation]\label{thm:joint}
+Write \(S=\sum_i s_i\), \(N=\sum_i n_i\). For \(S\le r<N\), \(L_{\rm ans}\ge2\),
+\(d=r-S+1\), and \(K_*=\sqrt{Nr}/d\), absolute constants \(c,C>0\) satisfy
+\[
+            (c/L_{\rm ans})^d\le D_r(L_{\rm ans})\le\min\{1,(C K_*/L_{\rm ans})^d\}.
+\]
+For \(b\) identical blocks \((n,s)\) with \(1\le s\le R<n\),
+\[
+    \boxed{\displaystyle
+    \lim_{b,L_{\rm ans}\to\infty}
+       \frac{-\log D_{\lfloor bR\rfloor}(L_{\rm ans})}{b\log L_{\rm ans}}=R-s .}
+\]
+Up to absolute constants inside the powers, the same bounds govern the
+infimum of \(\mathbb E_P\|H(P)\Tp H(P)-P\|_{\op}\) over unit-capped
+\(r\)-row factors with \(\Lip(H)\le L_{\rm wt}\), as well as multi-layer
+biased ReLU networks of minimum hidden width \(r\) without skip connections.
+\end{theorem}
+\begin{proof}
+Choose \(0\le d_i\le n_i-s_i\) summing to \(d\); fixing an \((s_i-1)\)-plane
+plus a moving line in an orthogonal \((d_i+1)\)-space per block restricts the
+ambient dimension to \(S+d=r+1\), so Lemma~\ref{lem:odd-zero} forces a
+collision \(h(P_*,x)=h(P_*,-x)\) with \(e(P_*)\ge1\) at \(a=x\). Since \(e(P)\)
+has slope at most \(L_{\rm ans}+1\), \(e(P)\ge1/2\) within angular radius
+\(\delta=1/(2(L_{\rm ans}+1))\) in every moving sphere; Haar-averaging spherical
+cap volumes gives \(\mathbb E_P e(P)\ge\tfrac12(3\pi L_{\rm ans})^{-d}\).
+
+For the upper bound set \(\tau=6/L_{\rm ans}\). For any \(r\times N\)
+contraction \(A\), put \(a_P=\sigma_S(AP)\), \(\lambda_P=\min(1,a_P/\tau)\),
+and \(H(P)=\lambda_P U_{AP}\) for polar partial isometry \(U_{AP}\) (zero if
+\(a_P=0\)). Equal-rank polar perturbation~\cite[Thm.~1.1]{duong} gives
+\(\|U_{AP}-U_{AQ}\|_{\op}\le4\|P-Q\|_{\op}/(a_P+a_Q)\) when \(0<a_P\le a_Q\),
+so \(\Lip(H)\le3/\tau\), inner products \(\langle H(P)a,H(P)x\rangle\) have
+slope at most \(6/\tau=L_{\rm ans}\), and
+\(e(P)=1-\lambda_P^2\le\mathbf1_{\{a_P<\tau\}}\).
+
+Draw standard Gaussian \(Z\in\R^{r\times N}\); \(1/4\)-nets of sizes at most
+\(9^r,9^N\) show \(\Pr\{\|Z\|_{\op}>10\sqrt N\}\le9^{r+N}e^{-25N/2}<1/2\), so
+conditioning on \(\|Z\|_{\op}\le10\sqrt N\) and setting \(A=Z/(10\sqrt N)\) at
+most doubles tail probabilities. Restricting \(Z\) to \(\operatorname{range}P\)
+gives an \(r\times S\) standard Gaussian matrix whose smallest squared singular
+value density~\cite[Lem.~3.3]{chendongarra} integrates up to
+\(u^2=(10\sqrt N\tau)^2\) to at most
+\(2^{d/2}\Gamma((r+1)/2)u^d/(\Gamma(S/2)d!)\); log-convexity of \(\Gamma\) and
+\(d!\ge(d/e)^d\) yield \(\Pr_A\{a_P<\tau\}\le(CK_*\tau)^d\), fixing one
+contraction \(A\) by Fubini. Splitting a skip-free ReLU network at a width-\(r\)
+layer gives the lower bound, and \(H\Tp((Hx+\mathbf1)_+-\mathbf1)=H\Tp Hx\)
+gives the upper bound.
+\end{proof}
+
+\resultparagraph{cl:pool}{Separate versus pooled codes.}
+With \(s+t<n\) coordinates per block (\(t\ge1\)), separate block codes have
+decay exponent \(t+1\) (freeze \(b-1\) blocks at zero), whereas pooling the
+same \(b(s+t)\) coordinates across all \(b\) blocks achieves exponent \(bt+1\).
+
+\section{Finite messages with controlled feature jumps}\label{sec:bits}
+
+Keep the multi-block law with Grassmann dimension
+\(G=\sum_i s_i(n_i-s_i)>0\). A sender observes \(P\) and transmits a \(B\)-bit
+index selecting one of \(2^B\) shared pairs \((h_P,g_P)\) of continuous
+\(h_P:B_2^N\to\R^r\) and nonexpansive \(g_P:\R^r\to\R^N\); write
+\(e(P)=\sup_{\|x\|_2\le1}\|g_P(h_P(x))-Px\|_2\) and \(D=\inf\mathbb E_P e(P)\).
+
+\begin{theorem}[Finite messages]\label{thm:bits}
+Set \(q=2^{-B/G}\). Universal constants \(c,C>0\) satisfy:
+\begin{enumerate}
+\item If \(r<S\), \(e(P)\ge1\) everywhere and \(D=1\).
+\item If \(r\ge S\) with arbitrary switching, both \(D\) and \(\inf\sup_P e(P)\)
+are \(\asymp q\).
+\item If \(0<\xi\le1/2\) and \(\sup_{\|x\|_2\le1}\|h_P(x)-h_Q(x)\|_2\le1/4\)
+whenever \(\|P-Q\|_{\op}\le\xi\), then for \(S\le r<N\), \(d=r-S+1\) and
+\(K_*=\sqrt{Nr}/d\),
+\[
+\max\bigl(c q,\,(c\xi)^d\bigr)\le D\le\min\bigl(1,\,C K_* q+(C K_*\xi)^d\bigr),
+\]
+while \(D\asymp q\) for \(r\ge N\). On \(b\) identical blocks with
+\(r=\lfloor bR\rfloor\) (\(s\le R<n\)) and \(B/(Gb\log_2(1/\xi))\to\beta\ge0\)
+as \(b\to\infty,\xi\downarrow0\),
+\(-\log D/(b\log(1/\xi))\to\min\{\beta,R-s\}\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Fixed-\(P\) Borsuk--Ulam gives (1). Product Grassmannian metric
+entropy~\cite[Prop.~8]{pajor} gives \(t\)-nets of size \((C_0/t)^G\) and
+\(5t\)-packings of size \((c_0/(5t))^G\); each message covers a ball of radius
+\(2t\), proving \(\Pr\{e(P)\le t\}\le1/2\) at \(t=c_0q/10\), while orthonormal
+range coordinates at \(\delta=C_0q\)-net centers achieve \(\delta\) (and
+encoding \(x\) directly at \(r\ge N\) eliminates feature jumps). For (3) with
+\(S\le r<N\), smoothing \(h_Q\) over a finite \(\xi/2\)-ball cover via a
+partition of unity stays within \(1/4\) of \(h_Q\) whenever
+\(\|Q-P_*\|_{\op}\le\xi/2\); a collision of the continuous blend forces
+\(\|h_Q(x)-h_Q(-x)\|_2\le1/2\), hence \(e(Q)\ge1/2\) by nonexpansiveness of
+\(g_Q\) and \(D\gtrsim\xi^d\) by Haar rotation. Applying Theorem~\ref{thm:joint}'s
+encoder \(H(Q)\) at net centers \(Q\) with \(\tau=12(\xi+2\delta)\) satisfies
+the \(1/4\)-jump constraint and achieves the upper sum.
+\end{proof}
+
+\clearpage
+\appendix
+\section{A collision on several moving subspaces}\label{app:parity}
+
+In each block \(\R^{n_i}\) fix an \((s_i-1)\)-plane \(W_i\) (\(1\le s_i\le n_i\)),
+let a line \(\ell_i\) vary in \(W_i^\perp\), and set
+\(P_i=\Pi_{W_i\oplus\ell_i}\), \(P=\bigoplus_i P_i\), and
+\(M=\{(P,x):Px=x,\ \|x\|_2=1\}\), a compact smooth \((N-1)\)-manifold with free
+involution \((P,x)\mapsto(P,-x)\).
+
+\begin{lemma}\label{lem:odd-zero}
+Every continuous \(f:M\to\R^{N-1}\) odd in \(x\) has a zero.
+\end{lemma}
+\begin{proof}
+The claim is immediate at \(N=1\)~\cite[compare][Thm.~2]{musin}. Otherwise pick
+unit \(v=(v_i)_i\) with \(\Pi_{W_i^\perp}v_i\ne0\) for every \(i\) and identify
+\(v^\perp\cong\R^{N-1}\). Then \(\Phi(P,x)=\Pi_{v^\perp}x\) vanishes solely at
+the regular antipodal pair \(x=\pm v\) with
+\(\ell_i=\operatorname{span}(\Pi_{W_i^\perp}v_i)\). If \(f\) were zero-free, its
+odd smooth uniform approximation \(f_1\) would remain zero-free; on
+\(H(t,P,x,C)=(1-t)\Phi(P,x)+tf_1(P,x)+t(1-t)Cx\) (\(t\in[0,1]\),
+\(C\in\R^{(N-1)\times N}\)), Sard's theorem~\cite{sard} supplies a regular
+matrix \(C\) whose zero set in \([0,1]\times M\) is a compact smooth
+\(1\)-manifold with boundary \(\{(0,P_v,\pm v)\}\). Quotienting by the free
+sign involution yields a compact \(1\)-manifold with a single boundary point,
+which is impossible.
+\end{proof}
+
+\section{Width through changes of rank}\label{app:width}
+
+In Theorem~\ref{thm:moving}, put \(T(y)=(|B(y)|-\varepsilon I)_+\),
+\(s=\max_y\dim E(y)>0\), and \(d=\dim Y\). We prove
+\(s\le k\le\min(n,s+d)\).
+
+\begin{proof}
+Injectivity on a largest range gives \(s\le k\), and \(A(y)=I_n\) works when
+\(n\le s+d\). Assume \(r=s+d<n\) and equip \(C(Y,\R^{r\times n})\) with the
+uniform Frobenius norm. Decompose \(\{y:\dim E(y)\ge1\}\) into countably many
+compact strata pieces \(K\subset Y_{j,m}=\{y:\sigma_j(T(y))\ge1/m,\
+\sigma_{j+1}(T(y))=0\}\) (\(1\le j\le s\)) on each of which Gram--Schmidt on a
+fixed \(j\)-column submatrix gives a continuous orthonormal frame \(F\)
+spanning \(E\) with \(\dim K\le d\).
+
+On each piece \(K\), \(\mathcal U_K=\{A\in C(Y,\R^{r\times n}):\operatorname{rank}(AF)=j\text{ on }K\}\)
+is open. Given \(A\) and \(\varepsilon_0>0\), set \(\eta=\varepsilon_0/(2\sqrt{rn})\),
+refine a cover of \(K\) where \(AF\) varies by less than \(\eta\) to
+multiplicity at most \(d+1\) with partition \(\{\phi_\alpha\}_{\alpha=1}^M\),
+and perturb local matrices \(W_\alpha^0=(AF)(y_\alpha)\) by Sard's theorem so
+every open simplex face of dimension \(\le d\) misses every rank-\(i\) stratum
+\(\Sigma_i\subset\R^{r\times j}\) (\(i<j\), codimension
+\((r-i)(j-i)\ge r-j+1\ge d+1\)). Extending the resulting Frobenius perturbation
+from \(K\) to \(Y\) by Tietze proves \(\mathcal U_K\) is dense, so
+\(\bigcap_K\mathcal U_K\ne\varnothing\) by Baire category. Sharpness at
+\(n=s+d\) follows on \(Y=\R\mathrm P^d\) with
+\(B([u])=\operatorname{diag}(I_{s-1},uu\Tp)\) by Lemma~\ref{lem:odd-zero}.
+\end{proof}
+
+\printbibliography
+\end{document}

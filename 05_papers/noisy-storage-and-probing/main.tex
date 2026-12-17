@@ -1,0 +1,216 @@
+\input{preamble}
+\hypersetup{pdftitle={Metric Entropy, Adaptive Probing, and Working-Memory Schedules for Stored Behavioral Fingerprints}}
+\newcommand{\Eo}{E_{\mathrm{obs}}}
+\newcommand{\Er}{E_{\mathrm{rep}}}
+\newcommand{\Es}{E_{\mathrm{sel}}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\Tp}{^{\mathsf T}}
+\title{Metric Entropy, Adaptive Probing, and Working-Memory Schedules\\for Stored Behavioral Fingerprints\\[3pt]\large Companion Draft to \emph{The Behavioral Fingerprint}}
+\author{Maximus Powers}
+\date{December 2026}
+\begin{document}
+\vspace*{-24pt}
+\maketitle
+\begingroup
+\setlength{\leftmargini}{0pt}
+\begin{abstract}\fontsize{9.5}{10.8}\selectfont
+How many noise-corrupted scalar statistics, sequential probe rounds, and working-memory words are required to store, elicit, and execute behavioral fingerprints across general function families and deferred output architectures? Spinning out the metric-entropy coding, o-minimal response-rank, deferred model-selection, adaptive prefix-tree probing, and streaming bisection-replay proofs developed alongside \emph{The Behavioral Fingerprint}, we establish doubling-space fingerprint lengths via staggered Lipschitz coding, prove that effective Jacobian response rank controls storage length on ReLU and analytic weight boxes, derive the McEliece--Posner rate \(-\log_q v\) for deferred output-model requests without transmitted indices, and bound adaptive probe rounds and chunked hypernetwork memory schedules. We outline empirical integration with behavioral fingerprinting and weight editing.
+\end{abstract}
+\endgroup
+
+\section{Overview and domain outline}
+In \emph{The Behavioral Fingerprint}, Theorem~4 characterized noisy storage length \(D_m(X;\RR)\) on finite families and \(d\)-dimensional convex hulls at quantization resolution \(q=\lceil1/(2\eta)\rceil\). This companion paper preserves the complete proofs of five general storage, probing, and runtime-memory results and outlines their empirical domain program:
+\begin{enumerate}
+\item \textbf{Doubling-space noisy storage length (Section~\ref{sec:doubling}):} staggered-blank Lipschitz coding and the Lov\'asz local lemma match the metric-entropy lower bound \(\log_q P_X(2\varepsilon)\) up to logarithmic slack.
+\item \textbf{Effective Jacobian response rank on weight boxes (Section~\ref{sec:omin}):} o-minimal cell decomposition and Pila--Wilkie parametrization show that maximum local Jacobian rank \(d\) sets the leading storage rate \(d\log_q(1/\varepsilon)\) regardless of parameter overparameterization.
+\item \textbf{Deferred output-model requests after storage (Section~\ref{sec:deferred}):} McEliece--Posner product covering characterizes batch storage rate \(-\log_q v\) with \(O(b)\) continuous senders and no transmitted index, paired with a finite \(\delta\)-net two-stage slope certificate.
+\item \textbf{Sequential versus batch probe rounds (Section~\ref{sec:rounds}):} exact worst-case unresolved prefix count \(2^d\) for \(d=\max\{0,h-\sum_i\lfloor\log_2(q_i+1)\rfloor\}\) and total-variation continuation coupling.
+\item \textbf{Streaming working-memory and bisection replay (Section~\ref{sec:working}):} \(O(P+A+M)\) forward branch streaming and \(O(P+M+A\log(1+L))\) Revolve bisection differentiation for chunked weight generators.
+\item \textbf{Planned empirical sections} (behavioral fingerprinting and weight editing):
+  \begin{itemize}
+  \item \emph{Outline 6.1 (Quantized atlas fingerprints):} measure retrieval and reconstruction degradation across bit depths against empirical Jacobian rank on the open model atlas.
+  \item \emph{Outline 6.2 (Adaptive tree probing vs.\ static panels):} benchmark multi-round continuation probing against fixed contrast panels on autoregressive checkpoints.
+  \item \emph{Outline 6.3 (Peak-VRAM verification):} profile chunked hypernetwork replay memory scaling with depth \(L\) in weight editing.
+  \end{itemize}
+\end{enumerate}
+
+\section{Metric-entropy fingerprint length on doubling families}\label{sec:doubling}
+Let \(X\subset C(K,\R^p)\) be nonempty compact in maximum norm. Store
+\(S(f)\in[0,1]^m\) continuously before corruption \(z=S(f)+e\) with
+\(\|e\|_\infty\le\eta\), \(0<\eta<1/2\), put \(q=\lceil1/(2\eta)\rceil\), let
+\(D_m(X)\) be the infimal worst-case uniform prediction error from \(z\), and
+set \(m_X(\varepsilon)=\min\{m:D_m(X)<\varepsilon\}\), writing \(P_X(t)\) for
+the largest number of pairwise \(t\)-separated behaviors in
+\(X\)~\cite{kolmogorovtikhomirov}.
+
+\begin{theorem}[Doubling-space noisy fingerprint length]\label{thm:doubling}
+Suppose every ball of radius \(8r\) in \(X\) contains at most \(D\) mutually
+\(r\)-separated points for all small \(r>0\). As \(\varepsilon\downarrow0\),
+writing \(a=\log_q P_X(2\varepsilon)\),
+\[
+             a\le m_X(\varepsilon)\le a+O_{D,q}(\log(2+a)),
+\]
+and the same length suffices for continuous weight generation in any family
+\(\RR\) satisfying the MUAT finite-mixture criterion.
+\end{theorem}
+\begin{proof}
+Splitting \([0,1]^m\) into \(q^m\) cells of side \(1/q\le2\eta\) forces
+\(q^m\ge P_X(2\varepsilon)\), giving \(m_X(\varepsilon)\ge a\). Conversely set
+\(r=\varepsilon/4\) and order a maximal \(r\)-separated net of \(N\) centers;
+its open \(r\)-balls cover \(X\), and the doubling hypothesis at \(8r\) gives
+\(N\le D P_X(2\varepsilon)\).
+
+Assign each center \(m\) independent uniform letters from
+\(\{k/(q-1):0\le k<q\}\). Partition \([r,2r]\) into \(m\) equal intervals
+\([a_i,b_i]\). At \(f\in X\), leave coordinate \(i\) blank if any center lies
+at distance in \((a_i,b_i)\); otherwise copy letter \(i\) from the first center
+within \(a_i\). At most \(D\) centers lie within \(2r\), each blanking at most
+one slot. Where two points use different centers in filled slot \(i\), one lies
+within \(a_i\) and the other at distance at least \(b_i\) from the earlier
+center, separating them by at least \(r/m\); McShane Lipschitz
+extension~\cite{mcshane} and clipping to \([0,1]\) therefore make \(S\)
+continuous.
+
+Pick a reference center within \(r\) of \(f\) and record its active centers and
+blanks across slots; at most \(A=(2m+1)^D\) records arise per reference, and
+points at least \(2\varepsilon=8r\) apart never share a center in a common
+filled slot. Two such records agree on all \(\ge m-2D\) common filled slots
+with probability at most \(q^{-m+2D}\), and each event shares letters with at
+most \(2DA\cdot NA\) events (references within \(6r\)). By the symmetric
+Lov\'asz local lemma~\cite[Thm.~6.1.7]{locallemma}, avoiding all collisions is
+possible once \(q^{m-2D}\ge 2\mathrm e DN(2m+1)^{2D}\), which holds at
+\(m=\lceil a+2D\log_q(2+a)+C_{D,q}\rceil\). Every \(2\varepsilon\)-separated
+pair then differs by more than \(2\eta\) in some coordinate, keeping all noisy
+fiber diameters strictly below \(2\varepsilon\).
+\end{proof}
+
+\section{Effective Jacobian response rank on weight boxes}\label{sec:omin}
+On a fixed finite list of \(N\) probe inputs, stack a model's responses into
+\(\Phi:B\to\R^N\) over a closed bounded weight box \(B\) with nonempty interior.
+
+\begin{prop}[Response-rank storage scaling]\label{prop:omin}
+For finite compositions of affine maps, ReLU gates, and real-analytic
+operations defined on neighborhoods of their compact ranges (including
+softmax), \(\Phi\) is analytic on finitely many open pieces of dense union
+\(U\subset B\). Letting \(d\) be the maximum Jacobian rank on \(U\) and
+\(X=\Phi(B)\) in maximum norm~\cite[compare][Def.~4.8]{batchdim,relucovers},
+\[
+ m_X(\varepsilon)=d\log_q(1/\varepsilon)
+                 +O\bigl(\log(2+\log(1/\varepsilon))\bigr).
+\]
+\end{prop}
+\begin{proof}
+Restricted analytic operations on compact boxes make \(\Phi\) definable in an
+o-minimal structure~\cite[Cor.~3.6.19]{omin}. Splitting sequentially at ReLU
+gates in the interior of \(B\), the identity theorem and o-minimal cell
+decomposition~\cite[Sec.~2.4]{omin} yield finitely many open analytic pieces of
+dense union \(U\), with \(X=\overline{\Phi(U)}\). Projections onto more than
+\(d\) coordinates have empty interior on \(\Phi(U)\) by Sard's theorem and
+retain empty interior under definable closure~\cite[Sec.~2.5]{omin}. If \(d>0\),
+inverting an invertible \(d\times d\) Jacobian minor embeds a cube, giving
+\(P_X(t)\gtrsim t^{-d}\). Conversely, order-one Pila--Wilkie
+parametrization~\cite[p.~2]{yomdin} covers \(X\) by finitely many Lipschitz
+images of \((0,1)^d\), giving \(P_X(t)\lesssim t^{-d}\), while \(8r\)-balls in
+\([0,1]^N\) partition into \(17^N\) cells of diameter below \(r\). Apply
+Theorem~\ref{thm:doubling}.
+\end{proof}
+
+\section{Deferred output-model requests after storage}\label{sec:deferred}
+Suppose a compact task family with profile \(p:J\to X\) must be stored before
+learning which of finitely many requests \((T_{ij},R_i,a_i)\) (with
+path-connected \(W_i\)) will be asked. One weight tuple \(w=(w_i)\) serves the open set
+\[
+ U_w=\bigl\{x\in X:\|R_i(w_i)-T_{ij}\|<a_i\ \text{for all }i\text{ and }j\in p^{-1}(x)\bigr\}.
+\]
+Put \(v=\sup_\pi\inf_{x\in X}\Pr_{w\sim\pi}\{x\in U_w\}\) over finitely
+supported lotteries \(\pi\).
+
+\begin{prop}[Deferred model rate]\label{prop:deferred}
+To store a batch of \(b\) subjects in \([0,1]^m\) under corruption
+\(\eta\in(0,1/2)\) (\(q=\lceil1/(2\eta)\rceil\)) using a Borel switch among
+\(O(b)\) continuous senders \(X^b\to[0,1]^m\) (with no transmitted index) and
+one continuous decoder, the infimal rate per subject is \(-\log_q v\)
+\cite{mcposner}. For a single continuous sender of slope \(A\) and request
+decoders of slope \(B\) on compact boxes \(W_i\subset\R^{p_i}\), solving the
+paired Lipschitz program \(p_\delta\) on \(\delta\)-nets of \(X\),
+\([-\eta,\eta]^m\), and \(K\) brackets the worst excess \(D\) over nonexpanding
+\(X\)-valued prediction within
+\[
+ p_\delta\le D\le p_\delta+\delta+\omega_X(\delta)+\rho\bigl(B(A+1)\delta+\delta\bigr).
+\]
+\end{prop}
+\begin{proof}
+At most \(q^m\) grid-cell centers cover \(X^b\) by products \(\prod_j U_{w_j}\);
+minimax against occurring letter-membership patterns bounds each word's mass by
+\(v^b\), forcing \(q^m v^b\ge1\). Conversely, for a menu of \(D\) patterns
+achieving success \(s\in(0,v)\), \(\lceil(1+b\ln D)/s^b\rceil\) random words
+cover all \(D^b\) pattern sequences with positive probability. Across \(b\)
+subjects, partition-of-unity interval layouts create at most \(b(D-1)\)
+interior cuts; among \(b(D-1)+1\) common marks, at least one has positive
+clearance across the whole batch, naming patterns locally constantly on a
+closed region from which Tietze extension produces \(O(b)\) continuous senders
+while separated noise boxes map along paths in \(W_i\) to an idle tuple. The
+two-stage finite certificate follows by coordinatewise McShane extension and
+box clipping on the identity problem over \(X\).
+\end{proof}
+
+\section{Sequential versus simultaneous probe rounds}\label{sec:rounds}
+Fix a binary horizon \(h\); a deterministic subject specifies one next bit at
+every binary prefix of length \(<h\), tracing a word \(y\in\{0,1\}^h\). Round
+\(i\) may query at most \(q_i\) prefixes chosen adaptively from earlier answers.
+
+\begin{prop}[Prefix-tree rounds and continuation coupling]\label{prop:rounds}
+Put \(d=\max\{0,h-\sum_i\lfloor\log_2(q_i+1)\rfloor\}\). The minimax number of
+words consistent with the transcript is \(2^d\), giving minimax total-variation
+law prediction error \(1-2^{-d}\) (and coordinate maximum error \(0\) if
+\(d=0\), else \(1/2\)). For stochastic causal models under a shared decoding
+rule whose next-token laws differ by at most \(\epsilon\in[0,1]\) in total
+variation on every common reachable prefix, generated \(h\)-token word laws
+differ by at most \(1-(1-\epsilon)^h\).
+\end{prop}
+\begin{proof}
+Querying full binary subtrees of depth \(k_i=\lfloor\log_2(q_i+1)\rfloor\) below
+the known prefix uses \(2^{k_i}-1\le q_i\) probes and reveals \(k_i\) bits per
+round. Conversely, answering each newly queried prefix toward a child with
+fewer queried descendants~\cite[Thm.~3]{gerbnerpath} ensures that meeting
+\(j_i\) queried prefixes in round \(i\) requires at least \(2^{j_i}-1\le q_i\)
+queries, leaving at least \(d\) unanswered bits on every consistent path;
+filling unanswered bits fairly leaves at least \(2^d\) possible words. Thus six
+sequential \(1\)-probe rounds replace \(2^6-1=63\) simultaneous probes. For
+stochastic rollouts, maximal coupling at each step maintains prefix agreement
+with probability at least \((1-\epsilon)^h\).
+\end{proof}
+
+\section{Working-memory and bisection replay schedules}\label{sec:working}
+
+\begin{prop}[Streaming branches and bisection replay]\label{prop:memory}
+In exact arithmetic, streaming \(k\) parallel branches of an \(L\)-block chain
+with untied weights on a fitting panel requires \(O(P+A+M)\) fast words for
+persistent state \(P\), batch boundary \(A\), and single-block workspace
+\(M\)~\cite{zeroinference}. When fingerprint \(z\) and generator parameters
+\(\phi\) enter through reproducible block chunks
+\(W_{j\ell c}=D_\phi(z,j,\ell,c)\)~\cites{oswaldchunks}[Sec.~3.1]{bicameral},
+replaying one branch at a time with saved block inputs uses \(O(P+M+LA)\) words
+and at most three chunk emissions, whereas recursive midpoint bisection
+replay~\cite{revolve,chenreplay} uses \(O(P+M+A\log(1+L))\) words and
+\(O(L\log(1+L))\) block evaluations per branch.
+\end{prop}
+\begin{proof}
+Stream survivors \(j\in I\) to accumulate \(f=D^{-1}\sum_{j\in I}p_j b_j\) with
+\(D=\sum_{j\in I}p_j\). Retaining \(D,f\) and scalar-loss output adjoint lets
+each branch replay independently via
+\(df=D^{-1}\sum_{j\in I}(p_j\,db_j+(b_j-f)\,dp_j)\), accumulating
+\(J_{(\phi,z)}D_\phi(z,j,\ell,c)\Tp(\partial\mathcal L/\partial W_{j\ell c})\)
+before backpropagating the summed \(z\)-gradient once through the encoder.
+Bisecting an \(L\)-block interval saves one boundary of size \(A\) per recursion
+depth and satisfies
+\[
+ T(L)=\lfloor L/2\rfloor+T(\lfloor L/2\rfloor)+T(\lceil L/2\rceil)=O\bigl(L\log(1+L)\bigr).\qedhere
+\]
+\end{proof}
+
+\printbibliography
+\end{document}

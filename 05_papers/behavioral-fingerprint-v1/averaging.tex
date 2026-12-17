@@ -1,0 +1,947 @@
+\section{What can a test reveal?}\label{sec:mean}
+\subsection{What an average can hide}
+A fingerprint can determine every answer and still force a continuous
+generator to fail somewhere. How often? In three dimensions one row
+can be exact on \(99\) percent of lines and err by one on another.
+Take the worst input for each subject, then average over subjects.
+
+\paragraph{How much of the family can we cover with room to spare?}
+On compact metric \(Y\) with any Borel probability \(\mu\), let
+\(\|f_y\|_\infty\le F\), \(F>0\), with slope \(L_f\).
+Fix any nonempty collection of nonempty survivor sets \(I\).
+The \(N\) candidates have continuous parameters, each output
+\(g_j(y)\) of slope at most \(L_{\rm out}\) in uniform norm before
+switching. A Borel switch seeing \(y,I\)
+before input can minimize
+error, breaking ties by index.
+The loss under worst erasures is
+\(\ell(y)=\max_I\min_{j\in I}\|g_j(y)-f_y\|_\infty\).
+
+As in Lemma~\ref{lem:resource}, suppose the open set where \(j\)
+beats \(\delta>0\) is covered by \(c_j\) charts. Conversely, on
+any open \(U_j\) so covered, suppose continuous parameters on \(Y\)
+can realize \(\lambda_j f_y\) for every continuous multiplier in
+\([0,1]\) vanishing off \(U_j\). We will control its output slope
+by choosing the multiplier. Write
+\(b_j(y)=\operatorname{dist}(y,Y\setminus U_j)\), infinite if \(U_j=Y\).
+Put
+\[
+ B(t)=\inf_{(U_j)}\mu\{y:\min_I\max_{j\in I} b_j(y)\le t\}.
+\]
+Then for \(L_{\rm out}>0,\ L_{\rm out}\ge2L_f\), taking infima over candidates,
+\[
+ \begin{aligned}
+ B(\delta/(4L_{\rm out}))&\le\inf\Pr\{\ell\ge\delta/2\}\le B(2F/L_{\rm out}),\\
+ (\delta/2)B(\delta/(4L_{\rm out}))&\le\inf\mathbb E\ell\le F B(2F/L_{\rm out}).
+ \end{aligned}
+\]
+Indeed take the open success sets. Each error has slope at most
+\(L_{\rm out}+L_f\le2L_{\rm out}\), so within \(\delta/(4L_{\rm out})\) of failure it is at least
+\(\delta/2\). Conversely set \(\lambda_j=\min(1,L_{\rm out}b_j/(2F))\).
+The output slope is at most \(L_{\rm out}/2+L_f\). Switching to the largest
+surviving multiplier gives error zero outside the indicated set
+and at most \(F\) inside.
+
+For one square on the planar lines with only \(P\) observed,
+take \(\delta=1\). Every proper open subset admits a sign by cutting
+the circle at a missing line, and the whole circle does not.
+Scale a local unit row by \(\sqrt{\lambda_j}\) and extend by zero.
+Thus \(B(t)\) is simply the infimum mass of a closed radius-\(t\)
+ball, even for a nonuniform distribution.
+
+\emph{One choice before any erasure.}
+Fix \(g\) charts covering \(Y\). Let \(V_D\) be the set where more
+than \(D\) meet and put \(D_I=\sum_{j\in I}c_j\). For each \(\mu\)
+and large \(L_{\rm out}\), one collection serves every nonempty \(I\).
+The best survivor is exact off \(V_{D_I}\), hence everywhere for
+\(D_I\ge g\). Its error probability is at most
+\(C L_{\rm out}^{-D_I}\mu(V_{D_I})\) at fixed cover and counts.
+
+Give each model \(c_j\) marks as in Section~\ref{sec:copies}.
+Their positive-clearance sets are charts with union \(U_j\).
+The cuts, hence the clearances, have a common slope bound \(M\ge1\).
+Each clearance vanishes off \(U_j\), so is at most \(M b_j\).
+Nonzero error for \(I\) requires all \(D_I\) surviving
+marks to have clearance below \(h=2MF/L_{\rm out}\).
+Apply the simultaneous probability bound of Section~\ref{sec:copies}
+at this \(h\).
+
+\emph{How to prove a lower bound.}
+Rotate a small test \(p:M\to Y\), continuous on a compact metric
+space with probability \(\nu\). Suppose a compact metric group
+acts continuously and transitively on \(Y\) with invariant law
+\(\mu\). On every rotation \(Q\) suppose the nonnegative Borel
+loss \(\ell(Qp(z))\) is at least \(\alpha>0\) throughout some
+closed ball of radius \(\rho\) in \(M\). Then
+\[
+ \frac{\mathbb E_\mu\ell}{\alpha}\ge\mu\{\ell\ge\alpha\}
+ =\mathbb E_Q\,\nu\{z:\ell(Qp(z))\ge\alpha\}
+ \ge\inf_{z\in M}\nu(\overline B(z,\rho)).
+\]
+Indeed \(Qp(z)\) has law \(\mu\) for Haar-uniform \(Q\). Integrate
+in either order. No measurable choice of witness is needed.
+
+For products of uniform spheres of positive dimensions summing to
+\(d\), use maximum angular distance. For \(0<\rho\le\pi/2\) ball
+mass lies between \((\rho/\pi)^d\) and \(\rho^d\). Multiply cap
+fractions. On \(S^k\) divide the integral of \(\sin^{k-1}t\)
+up to \(\rho\) by that up to \(\pi\), using \(2t/\pi\le\sin t\le t\)
+on the cap, \(2^{k-1}\ge k\) and denominator between \(\pi/k\)
+and \(\pi\) \cite[compare][Sec.~2]{waist}.
+\paragraph{Lines and absolute values.}
+Take \(u\) uniform on \(S^{n-1}\), \(P=uu\Tp\), with unit gain and
+cap and no noise. We see \(P\) and may design \(m\) further readings
+\(\phi:S^{n-1}\to\R^m\), nonexpansive in Euclidean distance.
+Each square model \(H_j(P,\phi(u))\) has \(r_j\ge1\) rows, operator
+norm at most one and weight slope at most \(L_{\rm wt}\) on
+attainable readings.
+Use operator distance on matrices and maximum distance on pairs.
+The worst unit-input error is \(\ell_H(P)=\|H\Tp H-P\|_{\op}\).
+After \(e<N\) erasures the best mean loss over panels and rules is
+\[
+M_{\rm sq}(L_{\rm wt})=\inf_{\phi,H}\mathbb E_u\max_{|I|=N-e}
+          \min_{j\in I}\ell_{H_j(P,\phi(u))}(P).
+\]
+Write \(m_r(L_{\rm wt})\) for one \(r\)-row model with \(P\) alone.
+For \(|u\Tp x|\) on the unit ball use biased ReLU networks without skip
+as in Corollary~\ref{cor:relu}, of widths \(r_j+1\). Require continuous
+parameters and bound the slope of each \emph{output} in uniform norm
+before switching by \(L_{\rm out}\). Call the analogous mean optimum
+\(M_{\rm abs}(L_{\rm out})\).
+
+\begin{theorem}[Mean error at a fixed sensitivity]\label{thm:mean}
+For each nonempty survivor set \(I\) put
+\(R_I=\sum_{j\in I}r_j\), \(d_I=R_I+(m-1)_+\).
+Take \(L=L_{\rm wt}\) for squares and \(L=L_{\rm out}\) for absolute
+values. For either task one nonexpansive panel and, for each
+sufficiently large \(L\), one collection of models serve all \(I\).
+The best survivor is exact for \(d_I\ge n\). For \(d_I<n\) its
+probability of any error is at most \(C L^{-d_I}\).
+Conversely for any allowed panel and models and \(L\ge4\),
+if \(d_I<n\) all survivors in \(I\) incur error at least
+\(3/4\) for squares or \(1/4\) for absolute values on a set of
+probability at least \(c_{d_I}L^{-d_I}\).
+
+Thus for \(d=\min_{|I|=N-e}d_I<n\) and slopes at least four,
+\[
+ M_{\rm sq}(L_{\rm wt})\asymp L_{\rm wt}^{-d},\qquad
+ M_{\rm abs}(L_{\rm out})\asymp L_{\rm out}^{-d}.
+\]
+The lower constants depend only on \(d\), the upper on the fixed
+dimensions and counts. For \(d\ge n\) both errors vanish at large \(L\).
+In particular \(m_r(L_{\rm wt})=0\) for \(r\ge n,\ L_{\rm wt}\ge1\).
+\end{theorem}
+The number \(d_I\) that decides exact reconstruction also tells us how
+fast failure becomes rare. Below \(n\) the best worst errors stay one
+and \(1/2\), attained by the constants zero and \(1/2\). The thresholds
+\(3/4\) and \(1/4\) count nearby failures too.
+\begin{proof}
+\emph{How large is one failure?}
+Fix \(I\) with \(d=d_I<n\). For squares stack the \(H_j\) of
+the survivors. For absolute values stack their \(Q_j\Tp A_j P\)
+from Corollary~\ref{cor:relu}. Either stack has \(R_I\) continuous
+rows. By Theorem~\ref{thm:readings} every great \(d\)-sphere
+contains a \(v\) they all annihilate.
+
+For squares, near \(v\) each survivor satisfies
+\(\|H_j(P,\phi(u))u\|_2\le(2L_{\rm wt}+1)\|u-v\|_2\), since
+\(\|uu\Tp-vv\Tp\|_{\op}\le2\|u-v\|_2\).
+Testing \(x=u\) forces loss at least \(3/4\) within angular radius
+\(\rho=1/(4L_{\rm wt}+2)\). For ReLU all entries of \(A_jv\) agree at \(v\).
+The network is monotone along the diameter and misses by at least
+\(1/2\) at one of \(-v,0,v\). At that input the error changes by
+at most \((2L_{\rm out}+1)\|u-v\|_2\), leaving at least \(1/4\) within
+\(\rho=1/(8L_{\rm out}+4)\).
+
+Rotating the great \(d\)-sphere thus gives probability at least
+\((\rho/\pi)^d\) for each threshold. For the mean lower bound take
+a survivor set with least \(d_I\) among the allowed erasures.
+
+\emph{How small can we make it?}
+The chart construction above uses a fixed reading space. Here
+we can design the panel and must control the matrices themselves.
+Start with \(F=P\). For \(m\ge1\) read the first \(\min(m,n)\)
+coordinates \(a\) of \(u\), padding the panel with zeros.
+Replace the corresponding rows \(B=au\Tp\) of \(P\) by the
+single row \(\|a\|_2u\Tp\) from Theorem~\ref{thm:readings}.
+Now \(F\Tp F=P\) with \(q=\max(1,n-(m-1)_+)\) rows and slope
+at most two. Write \(\Pi_z\) for Euclidean projection onto the ball
+of radius \(z\). Combining rows by \(\widehat a\Tp B\), with
+\(\widehat a=a/\|a\|_2\) or zero at zero, contracts the stack for
+fixed multiplier. Changing the multiplier on the smaller block,
+say \(z=\|a\|_2\le\|a'\|_2\), costs at most
+\(z\|\widehat a-\widehat a'\|_2=\|\Pi_z(a)-\Pi_z(a')\|_2
+\le\|a-a'\|_2\).
+
+\emph{How fast can a weak direction turn?}
+We need one normalization here and for the subspaces below.
+Fix \(s\ge1\). For matrices \(X\) of fixed size with both dimensions
+at least \(s\) and rank at most \(s\), put
+\[
+ a_X=\sigma_s(X),\qquad \lambda_X=\min(1,a_X/\tau),\qquad
+ \Psi_\tau(X)=\lambda_X U_X
+\]
+where \(U_X\) is the polar partial isometry. The result is zero below rank
+\(s\). Its Gram matrix is \(\lambda_X^2\) times the row projector.
+The multiplier has slope \(1/\tau\) or less, which also handles
+comparisons with a rank drop. For \(0<a_X\le a_Y\), the two ranks
+agree, so \cite[Thm.~1.1]{duong} gives
+\[
+ \|U_X-U_Y\|_{\op}\le 4\|X-Y\|_{\op}/(a_X+a_Y).
+\]
+Multiply by \(\lambda_X\le a_X/\tau\) and add
+\(|\lambda_X-\lambda_Y|\) to get slope at most \(3/\tau\).
+At \(s=1\) this is just \(X/\max(\tau,\|X\|_{\op})\), with
+slope at most \(2/\tau\) by changing numerator and denominator in turn.
+
+Distribute \(F\) by Claim~\ref{cl:gain}. Adding the first row to
+each projected combination gives stacks \(B_j\) of slope \(O(1)\)
+independent of \(\tau\), by nonexpansion of ball projection.
+Thus \(H_j=\Psi_{\tau/3}(B_j)\) at \(s=1\) has slope \(O(1/\tau)\).
+For ReLU use the rows \(v_i\Tp\) of \(Q_jB_j\) in
+Corollary~\ref{cor:relu}. They sum to zero and lie along \(u\).
+For \(S_j=\sum_i\|v_i\|_2\),
+\[
+ \frac{2\sum_i(v_i\Tp x)_+}{\max(S_j,\tau/3)}
+   =\frac{S_j}{\max(S_j,\tau/3)}|u\Tp x|,
+ \qquad S_j\ge\|Q_jB_j\|_F=\|B_j\|_{\op}.
+\]
+Thus both weight slope for squares and output slope for ReLU are
+\(O(1/\tau)\). Set \(\tau=C_0/L\) for large \(C_0\).
+
+If \(d_I\ge n\), at least \(q\) rows survive. For small \(\tau\)
+some stack reaches \(\tau/3\), giving exactness for either task.
+Otherwise put \(s=\max(1,m)\). Failure requires the first row
+and \(R_I-1\) independent combinations of the tail to have norm
+\(O(\tau)\), since only one clipped combination can cancel.
+Indeed the first row has norm \(\|u_{1:s}\|_2\), and the tail is
+\(u_{s+1:n}u\Tp\). Thus \(u\) projects to length \(O(\tau)\)
+on one of finitely many fixed spaces of dimension \(s+R_I-1=d_I\).
+For each, squared length has law \(\mathrm{Beta}(d_I/2,(n-d_I)/2)\)
+by normalizing independent standard Gaussians. Integration up to
+\(O(\tau^2)\) gives \(O(\tau^{d_I})\). Take the union over spaces
+and erasures and use loss at most one, using zero for smaller \(L\).
+
+For one square model with \(P\) alone, pad \(P\) if \(r\ge n\).
+Otherwise take just \(H_\tau=P_{1:r}/\max(\tau,\|P_{1:r}\|_{\op})\)
+with \(\tau=2/L_{\rm wt}\). It has slope at most \(L_{\rm wt}\) and loss
+\((1-\sum_{i=1}^r u_i^2/\tau^2)_+\), reaching one only at the center
+of the failure band.
+\end{proof}
+
+\paragraph{A finite evaluation can miss every failure.}
+For \(n=3\) and \(r=1\), \(s=|u_1|\) is uniform on \([0,1]\).
+The explicit generator above fails only when \(s<\tau\).
+Its mean worst-input loss is \(\int_0^\tau(1-s^2/\tau^2)\,ds=2\tau/3\).
+Draw \(B\) independent lines. Even testing \emph{every input} on
+each line gives zero error throughout with probability \((1-\tau)^B\).
+For \(\tau=0.01\), a hundred lines miss every failure with probability
+\(0.99^{100}\approx37\%\).
+One deliberate test with \(u_1=0\) attains the full error for this
+generator (Figure~\ref{fig:mean}). The optimal rate in
+Theorem~\ref{thm:mean} takes \(L_{\rm wt}\) large at fixed \(n,r\).
+Its upper constant can grow with \(n\).
+
+To detect some loss with probability at least \(1-\delta\), for
+\(0<\tau,\delta<1\), we thus need
+\(B\ge\lceil\log\delta/\log(1-\tau)\rceil\).
+At \(\tau=0.01\), 299 tasks suffice for 95 percent detection and
+298 do not. Hitting the band need not reveal the worst loss.
+\input{mean-figure}
+
+\resultparagraph{cl:charts}{What would it take to remove the failure band?}
+With \(P\) alone, unit gain and cap, \(N\) models of \(r\) rows
+can switch exactly when \(Nr\ge n\) (Claim~\ref{cl:gain} with
+\(F=P\) and small fixed \(\tau\)). For \(r<n\) the selected weights
+must jump by Theorem~\ref{thm:three}. On page one, one bit computed
+from \(P\) replaces the second row without revealing the sign. For
+complex lines \cite[\S8, Prop.~B6]{qaenthrix} selects among fixed
+directions.
+
+\subsection{What can a finite test certify?}\label{sec:finite-tests}
+
+What can fail on just one example? Cap the opening square's output
+at \(1/2\). The single test \(u=x=e_1\) already costs \(1/2\).
+Every consistent weight assignment on finitely many readings has
+finite slope, even when none fits. How can a finite test expose the
+additional cost of continuity?
+
+Return to Section~\ref{sec:errors} with scalar behaviors on a nonempty
+compact metric space \(K\) and a prescribed model \(R:W\to C(K,\R)\)
+with compact metric \(W\). Take a nonempty finite test
+\(S=\{(j_i,x_i)\}_{i=1}^m\subset J\times K\).
+Each question asks for a single value of the target. Give the weights
+a common modulus of continuity \(\omega\), any nondecreasing
+\(\omega:[0,\infty)\to[0,\infty)\) with \(\omega(0)=\omega(0+)=0\).
+Put
+\[
+ q(S,\omega)=\min_{w_1,\ldots,w_m\in W}
+           \max_i |R(w_i)(x_i)-T_{j_i}(x_i)|,
+ \quad d_W(w_i,w_l)\le\omega(d_Y(Oj_i,Oj_l))\quad\forall i,l .
+\]
+Here \(d_Y\) is the metric on the readings \(Y=O(J)\).
+The constraints are closed, constant tuples are feasible and the
+minimum is attained. Equal readings must receive the same weights
+even when tested at different inputs.
+
+\begin{theorem}[Two orders of testing]\label{thm:order}
+For every such problem,
+\[
+ \boxed{\quad \Er(R)=\sup_S\inf_\omega q(S,\omega),\qquad
+              \Es(R)=\inf_\omega\sup_S q(S,\omega).\quad}
+\]
+For Euclidean readings and a convex compact Euclidean weight set,
+both identities hold with just the linear moduli \(\omega(t)=L_{\rm wt}t\).
+\end{theorem}
+\begin{proof}
+At fixed \(\omega\), every admissible rule pays at least
+\(e=\sup_S q(S,\omega)\). In the compact product \(W^Y\) impose
+the closed modulus constraints and
+\(|R(H(Oj))(x)-T_j(x)|\le e\) for every \(j,x\).
+For any finite collection test its task-input pairs and one question
+at each further reading mentioned. A minimizing tuple agrees at equal
+readings and extends arbitrarily elsewhere to meet the collection.
+Compactness gives a rule meeting all constraints. It is continuous
+and every continuous rule on \(Y\) has a modulus, proving the
+\(\Es\) formula.
+
+Choosing the modulus after the test leaves only consistency at equal
+readings. Applying the same compactness argument without a modulus
+gives \(\sup_S\inf_\omega q(S,\omega)=\Er(R)\).
+
+For convex Euclidean \(W\) approximate any continuous \(H\) by the
+Lipschitz blend of Theorem~\ref{thm:muat}, taking identity observation
+and loss \(\|w-H(y)\|_2\). Every positive tolerance works. Uniform
+continuity of \(R\) gives the \(\Es\) formula for linear moduli.
+\end{proof}
+
+\paragraph{A certificate at fixed sensitivity.}
+In this Euclidean case write \(q(S,L_{\rm wt})\) for the linear
+modulus and \(e(L_{\rm wt})=\sup_{S'}q(S',L_{\rm wt})\). Here we
+control weights. Equation~\eqref{eq:L} controls predictions.
+Let \(\rho\) be a modulus of \((w,x)\mapsto R(w)(x)\) in the sum
+metric. If the triples \((Oj_i,x_i,T_{j_i}(x_i))\) form a
+\(\delta\)-net of all such triples in the maximum product metric, then
+\[
+q(S,L_{\rm wt})\le e(L_{\rm wt})\le q(S,L_{\rm wt})+\delta+\rho((1+L_{\rm wt})\delta).
+\]
+Indeed, extend the minimizing assignment by Kirszbraun's theorem
+\cite{kirsz} and project onto \(W\) without increasing distances.
+At a neighboring triple the weight moves by at most \(L_{\rm wt}\delta\),
+the input by \(\delta\) and the target by \(\delta\).
+Such nets exist by compactness. Certifying coverage and solving the
+finite optimization can themselves be difficult.
+\paragraph{What if the model is requested after storage?}
+Return to one continuous sender. On a compact problem with targets
+in a nonempty compact \(X\subset C(K,\R)\), let \(P\) be the infimum
+worst error with \(m\) stored numbers. From the reading \(y\) form
+a code in \([0,1]^m\) at slope at most \(A\). After noise
+\(e\in[-\eta,\eta]^m\), receive a request for one of finitely many
+continuous models \(R_i:W_i\to C(K,\R)\). Its decoder issues weights at slope at most \(B\)
+in a compact box \(W_i\), before the input arrives. Take maximum
+norms and the worst request, noise and task. All models have the
+same target.
+
+Let \(D\) be this cost on the identity problem on \(X\).
+Against the best nonexpanding \(X\)-valued prediction of error
+\(E_1^X\), the identity test of Theorem~\ref{thm:muat} now gives
+\[
+                   \max_{J,O,T}(P-E_1^X)=D .
+\]
+Indeed precomposing the sender with such a predictor keeps its
+slope at most \(A\), and the identity problem pays no prediction
+error. For a box of finite tables \(E_1^X=E_1\) in \eqref{eq:L}
+by coordinatewise clipping. The same holds when \(X\) consists of
+all functions bounded by \(M\) with a prescribed common input
+modulus. The maximum in the proof of Proposition~\ref{prop:recovery}
+preserves that modulus, as does clipping to \([-M,M]\).
+
+One finite test therefore prices the worst excess up to a known
+margin. Take finite \(\delta\)-nets of \(X\), the noise box and
+\(K\). For codes \(s_f\) and weights \(w_{i,f,e}\) in their boxes,
+minimize the largest sampled error \(|R_i(w_{i,f,e})(x)-f(x)|\)
+over all requests and net triples \((f,e,x)\), subject to
+\[
+ \|s_f-s_g\|_\infty\le A\|f-g\|_\infty,\qquad
+ \|w_{i,f,e}-w_{i,g,e'}\|_\infty\le B\|(s_f+e)-(s_g+e')\|_\infty.
+\]
+For this minimum \(p_\delta\), common input modulus \(\omega_X\)
+of \(X\) and common sum-metric modulus \(\rho\) of the models,
+\[
+ p_\delta\le D\le p_\delta+\delta+\omega_X(\delta)
+                       +\rho\bigl(B(A+1)\delta+\delta\bigr).
+\]
+Restrict for the lower bound. Compactness gives a minimizing tuple.
+Extend codes and each decoder coordinatewise by McShane and clip
+to the boxes. Equal noisy codes force equal weights for the same
+request. Moving to a neighboring triple shifts the noisy code by
+at most \((A+1)\delta\), giving the upper bound.
+\paragraph{What must be bounded before testing?}
+For arbitrary metric \(W\), restrict the weights to a nonempty
+compact \(C\subseteq W\) and take an outer infimum over \(C\) in
+each formula of Theorem~\ref{thm:order}. These give \(\Er\) and
+\(\Es\), respectively. Every continuous rule has compact image.
+Even for arbitrary rules, at any tolerance above \(\Er\) one constant
+weight works near each reading on the entire fiber, so finitely
+many suffice by the cover argument of Theorem~\ref{thm:muat}.
+
+For \(W=\R^p\) take closed balls of increasing radius. Choosing
+the radius after the test can fail even with a single reading.
+On \([0,1]\) take target zero and
+\(R(w)(x)=(1-|(1+|w|)x-1|)_+\).
+Every function has height one, so both errors are one.
+Yet large \(|w|\) makes it vanish on any prescribed finite test.
+
+For a retained model as in Section~\ref{sec:affine}, test
+\(G(j_i,w_i)(x_i)\). The compactness proof is unchanged.
+For the Euclidean net estimate use \((j,Oj,x,T_j(x))\) in the
+maximum metric and the evaluation modulus \(\rho\) in the sum
+metric on \((j,w,x)\). The correction becomes
+\(\delta+\rho((2+L_{\rm wt})\delta)\) since the base task itself can move.
+
+\resultparagraph{cl:slope}{The same signs solve two problems.}
+Take \(m\ge2\) distinct lines in \(\R^n\) with unit representatives
+\(u_i\). Observe \(P_i=u_i u_i\Tp\) in operator norm. To reconstruct
+\(b_i(x)=(u_i\Tp x)^2\) with one square and \(\|v_i\|_2\le1\),
+test only at \(x_i=u_i\). A perfect fit forces \(v_i=\pm u_i\),
+so it recovers the entire function. For distinct lines
+\[
+  \frac{\|v_i-v_j\|_2^2}{\|P_i-P_j\|_{\op}^2}
+  =\frac{2-2v_i\Tp v_j}{1-(v_i\Tp v_j)^2}
+  =\frac{1}{1-\|v_i-v_j\|_2^2/4}.
+\]
+Thus the signs minimizing the mixture error in Theorem~\ref{thm:sign}
+also minimize the slope needed to reconstruct all \(m\) functions.
+On this finite set of readings the least slope is
+\[
+                    \boxed{L_{\rm exact}=(1-\mu(b))^{-1/2}} .
+\]
+By Corollary~\ref{cor:halfturn} its largest value for \(m\) lines
+is \(\csc(\pi/(2m))\). At this slope every test of at most \(m\)
+lines can be passed, yet the uniform error over all lines is one.
+No bound on the size of a witness works independently of slope.
+Finiteness principles for convex-valued selections
+\cite[Thm.~1.2]{finiteness} have different hypotheses.
+
+
+\paragraph{How fast must the weights move?}
+Return to the two readings \(s_u\) on page one. In the plane,
+at angle \(\theta\) they equal
+\(\tfrac12(1+\cos 2\theta,1+\sin 2\theta)\).
+Thus lines at angles \(\theta,\phi\) have Euclidean reading distance
+\(|\sin(\theta-\phi)|\). Reconstruct with one square \((w\Tp x)^2\)
+with \(\|w\|_2\le1\).
+
+\begin{corollary}[A finite test of the half-turn]\label{cor:slope}
+Put \(t=\pi/(2m)\) for \(m\ge2\). Take unit vectors \(u_i\) at angles
+\(t+2it\), \(0\le i<m\). The test \(S_m\) asks for each squared
+projection only at \(x_i=u_i\), where the answer is one. Then
+\[
+\boxed{\quad q(S_m,L_{\rm wt})=\sin^2(\beta-t),\qquad
+     \beta=\arccos\min\{\cos t,\,L_{\rm wt}\sin(2t)/2\}.\quad}
+\]
+In particular the least slope giving zero loss is \(1/\sin t\).
+\end{corollary}
+\begin{proof}
+At loss \(e<1\), every \(|w_i\Tp u_i|\ge\sqrt{1-e}\).
+Repeat \(w_m=w_0\) at \(u_m=-u_0\). Some adjacent pair of signed
+responses must have opposite signs. Write \(d,s\) for the half-difference
+and half-sum of their weights. The parallelogram law gives
+\(\|d\|_2^2+\|s\|_2^2\le1\), and
+\(\|d\|_2\le L_{\rm wt}\sin(2t)/2\). The half-sum and half-difference
+of their inputs have lengths \(\cos t,\sin t\). Expanding the
+half-difference of the two responses gives
+\[
+ \sqrt{1-e}\le
+ \tfrac12|w_{i+1}\Tp u_{i+1}-w_i\Tp u_i|
+ \le \|d\|_2\cos t+\|s\|_2\sin t
+ \le\cos(\beta-t).
+\]
+Indeed, write \(\|d\|_2=\cos\gamma\), \(0\le\gamma\le\pi/2\).
+Then \(\|s\|_2\le\sin\gamma\). If \(\beta=t\) the bound is one.
+Otherwise \(\gamma\ge\beta>t\) and cosine decreases on this interval.
+
+Conversely, place the \(m\) unit weights at equally spaced angles from
+\(\beta\) through \(\pi-\beta\), inclusive. Their greatest angular
+deviation from the inputs is \(\beta-t\). Their largest distance is
+\(2\cos\beta\), while distinct readings are at least \(\sin(2t)\)
+apart. Every slope constraint holds.
+\end{proof}
+
+At zero slope the loss is \(\cos^2(\pi/(2m))\), the same number as in
+Corollary~\ref{cor:halfturn} for mixing the lines. Here we test only
+the individual lines. Each finite test admits a perfect fit at some
+slope, yet every fixed slope incurs loss tending to one.
+\[
+\lim_{m\to\infty}\lim_{L_{\rm wt}\to\infty}q(S_m,L_{\rm wt})=0,\qquad
+ \lim_{L_{\rm wt}\to\infty}\lim_{m\to\infty}q(S_m,L_{\rm wt})=1.
+\]
+
+
+\subsection{Can we decide whether one network suffices?}\label{sec:decide}
+
+On the opening circle the obstruction could be seen by following
+one loop. On a square of readings we can prescribe the loop.
+Deciding whether it can be filled changes the question.
+
+\begin{result}[Two readings]\label{thm:decide}
+There is a fixed scalar ReLU network with rational coefficients
+except for adjustable biases in a fixed box \(W\), evaluated on
+a fixed finite set of inputs. A family is specified by a rational
+piecewise linear response table \(T:[0,1]^2\to[0,1]^D\).
+Its first two entries at \(y\) equal \(y\).
+Every row is realized by the network. Thus two ordinary probes
+give \(\Eo=\Er=0\).
+
+Even with the promise that two continuously weighted parallel branches
+are exact, the following two cases are algorithmically indistinguishable in
+general.
+\begin{enumerate}[label=(\roman*)]
+\item One continuous choice of biases realizes every row exactly.
+\item The best continuous uniform error for a single network is one.
+\end{enumerate}
+For the same template and tables, under a prescribed rational
+Euclidean Lipschitz bound on the constructor, the optimal error
+is computable to any positive precision.
+\end{result}
+
+\begin{proof}
+Choose a fixed finitely presented group with unsolvable word
+problem~\cite[Sec.~6.2]{poonen}. Realize it as the fundamental group
+of a finite simplicial complex \(K\) on \(m\) vertices by attaching
+triangulated mapping cylinders of the relator loops to the generator
+graph and coning off their far ends. Concatenating generator loops
+turns a word into a rational edge loop
+\(\lambda:\partial Y\to |K|\), \(Y=[0,1]^2\).
+The word is trivial exactly when \(\lambda\) extends across the
+square~\cite[p.~3]{cadek}. Realize \(|K|\) as probability vectors
+supported on faces. Write \(\mathcal N\) for the minimal nonfaces,
+a nonempty collection since the full simplex is contractible.
+
+The network will test that some coordinate is active and that the
+active coordinates lie in a common face. Two staggered thresholds
+make both tests survive any error below one.
+Set \(D=m+5\), \(w=(a,s,z)\in W=Y\times[0,1]\times[0,1]^m\).
+
+Let \(c(t) = (t)_+ - (t-1)_+\) clip entrywise to \([0,1]\), set \(v_i = c(2z_i)\) and
+\(u_i = c(2z_i-1)\), and define
+\[
+R(w) = \Bigl(a,\, c(2s-1),\, \Bigl(1 - \sum_{i=1}^m u_i\Bigr)_+,\, \max_{F \in
+\mathcal{N}} \min_{i \in F} v_i,\, (\min(2s,v_i))_{i=1}^m\Bigr).
+\]
+Clipping, minima, and maxima are exact rational ReLU networks, and \(N(w,x) =
+\sum_{j=1}^D (R_j(w) + x_j - 1)_+\) yields \(N(w,e_j) = R_j(w)\) on each of the
+\(D\) coordinate vectors since \(R(w) \in [0,1]^D\). The biases provide the
+constants \(w\) and the nonnegative input is passed to the final units.
+
+Let \(Y_{1/2} = [1/4,3/4]^2\) and split the outer collar \(C = Y \setminus
+\operatorname{int}(Y_{1/2})\) along the diagonals of \(Y\) into four
+trapezoids. Triangulating each trapezoid by one diagonal and sending each inner
+corner of \(Y_{1/2}\) to the corresponding outer corner of \(Y\) yields a
+rational piecewise-affine retraction \(\pi\) from \(C\) to \(\partial Y\)
+fixing \(\partial Y\) and mapping \(\partial Y_{1/2}\) by \(y \mapsto 2y -
+(1/2,1/2)\). Set \(s(y) = (4\|y - (1/2,1/2)\|_\infty - 1)_+\), which equals
+\(1\) on \(\partial Y\), vanishes on \(Y_{1/2}\), and is affine on each
+trapezoid. Fix a vertex \(i_0\) of \(K\), and define \(T(y) =
+R(y,s(y),c(m\lambda(\pi(y))))\) on \(C\) and \(T(y) = R(y,0,e_{i_0})\) on
+\(Y_{1/2}\). On \(C\), \(\lambda(\pi(y))\) has a coordinate at least
+\(1/m\) and support in a face, so \(R_4=R_5=0\).
+On the inner square \(u=v=e_{i_0}\) gives the same zeros.
+Every nonface contains a vertex other than \(i_0\).
+The remaining entries \(R_3,R_{5+i}\) tend to zero as \(s\to0\). Thus \(T\) is continuous, rational piecewise-linear, and pointwise
+realized in \(\{w \in W \mid R(w) = T(a)\}\).
+
+Take this compact set of weights as subjects and read their outputs at \(e_1,e_2\).
+The error of \(H:Y\to W\) is \(\sup_y\|R(H(y))-T(y)\|_\infty\).
+
+\emph{An extension gives exact reconstruction.} If \(\lambda\) extends to \(\Lambda:Y\to|K|\),
+use \(\widetilde\Lambda=\lambda\circ\pi\) on \(C\) and
+\(\widetilde\Lambda(y)=\Lambda(2y-(1/2,1/2))\) on the inner square.
+They agree along its boundary. Then \(h(y)=(y,s(y),c(m\widetilde\Lambda(y)))\)
+is exact. On the inner square the last \(m\) coordinates vanish
+regardless of the chosen face.
+
+\emph{Error below one gives an extension.} Let \(h=(a,\widehat s,z)\) be
+continuous with error below one. Since \(T_4=T_5=0\), this
+forces \(\sum_i u_i(y) > 0\) and \(\max_{F \in \mathcal{N}}\min_{i \in F}
+v_i(y) < 1\) on \(Y\). Because \(u_i > 0\) implies \(v_i = 1\),
+\(\operatorname{supp}(u(y))\) is a face of \(K\), so \(\Phi(y) = u(y)/\sum_i
+u_i(y)\) maps \(Y\) continuously into \(|K|\). On \(\partial Y\), \(T_3 = 1\)
+forces \(2\widehat{s}(y)>1\) and \(R_{5+i}(h(y))=v_i(y)\), so \(\lambda_i(y)=0\)
+forces \(v_i(y) < 1\) and \(u_i(y) = 0\). Hence \(\operatorname{supp}(\Phi(y))
+\subseteq \operatorname{supp}(\lambda(y))\), so the straight-line homotopy
+\((1-t)\lambda(y) + t\Phi(y)\) stays in \(|K|\) and glues to the filling
+\(\Phi\) on a smaller square. Without an extension, every continuous error is
+at least \(1\), attained by \(h(y) = (y,0,e_{i_0})\) because \(R(W) \subset
+[0,1]^D\).
+
+Two branches suffice in both cases. Use the collar choice as \(h_1\) on \(C\). Let
+\(h_2(y) = (y,0,e_{i_0})\) and \(Y_{1/4} = [3/8,5/8]^2\). Set \(\alpha_1 = 1\)
+on \(C\), taper \(\alpha_1\) linearly in \(\|y-(1/2,1/2)\|_\infty\) to \(0\)
+across \(Y_{1/2} \setminus \operatorname{int}(Y_{1/4})\), keep \(\alpha_1 = 0\)
+on \(Y_{1/4}\), and set \(\alpha_2 = 1 - \alpha_1\). Across \(Y_{1/2} \setminus
+\operatorname{int}(Y_{1/4})\), extend \(h_1(y) =
+(y,0,c(m\lambda(\pi(\rho(y)))))\) using radial retraction \(\rho\) onto
+\(\partial Y_{1/2}\), and inside \(Y_{1/4}\) cone \(z_1\) continuously to \(0\)
+with \(a_1 = y\) and \(s_1 = 0\), giving \(\alpha_1 R(h_1) + \alpha_2 R(h_2) =
+T\) identically.
+
+Finally fix a rational Euclidean slope \(L_{\rm wt} > 0\), and let \(L_R\) and \(L_T\)
+be computable rational Lipschitz constants of \(R\) and \(T\). Minimizing
+\(\max_{q \in G_\delta}\|R(w_q)-T(q)\|_\infty\) over a uniform grid \(G_\delta
+\subset Y\) of spacing \(\delta\) subject to \(w_q \in W\) and \(\|w_q -
+w_{q'}\|_2 \le L_{\rm wt}\|q - q'\|_2\) lower-bounds the optimum, while Kirszbraun
+extension followed by coordinatewise clipping onto \(W\) produces an
+\(L_{\rm wt}\)-Lipschitz map losing at most \((L_R L_{\rm wt} + L_T)\delta\). Quantified real
+arithmetic~\cite{basu} and binary search compute the optimum to any prescribed
+precision. On exactly solvable tables, uniform density of Lipschitz maps and
+ReLU networks on \(Y\) with clipping into \(W\) gives finite \(L_{\rm wt}\) and finite
+constructor size achieving error below \(1/2\). A computable bound on \(L_{\rm wt}\)
+would decide solvability via the grid algorithm with precision \(1/8\), while a
+computable bound on ReLU constructor size would decide solvability by testing
+the quantified real sentence asserting parameters \(\theta\) with \(h_\theta(y)
+\in W\) and \(\|R(h_\theta(y)) - T(y)\|_\infty < 1/2\) for all \(y \in Y\) over
+the finitely many architectures within that size~\cite{basu}.
+\end{proof}
+
+Thus no total computable function of a promised table bounds the
+sensitivity or the ReLU constructor size sufficient for error below
+\(1/2\) in case (i). The reconstruction architecture stays fixed. What grows
+is the rule that must choose its weights.
+
+\subsection{What does sharing a code buy on average?}\label{sec:jointmean}
+
+One fixed projection costs its rank. All projections of that rank
+together cost the ambient dimension. Between the two, can a joint
+code make the worst failures rare?
+
+Let \(P=\bigoplus_{i=1}^b P_i\), with \(b\ge1\) independent uniform
+rank-\(s_i\) orthogonal projectors on \(\R^{n_i}\),
+\(1\le s_i\le n_i\) (rotation-invariant measure).
+Use operator distance, the maximum over blocks. The encoder sees
+\(P,x\) and returns \(h(P,x)\in\R^r\) continuously before the query
+\(a\) is revealed. Only \(P,a,h(P,x)\) reach the decoder.
+Both \(x,a\) range over the closed unit ball of \(\R^N\),
+\(N=\sum_i n_i\). The code \(h\) may vary arbitrarily fast.
+For any decoder \(g\), require the \emph{answer}
+\(f(P,a,x)=g(P,a,h(P,x))\) to have slope at most \(L_{\rm ans}\)
+in \(P\) in operator norm, uniformly in \(a,x\).
+Average over the subspaces, keeping the worst input and query.
+\[
+D_r(L_{\rm ans})=\inf_{h,g}\mathbb E_P\, e(P),\qquad
+    e(P)=\sup_{a,x}|f(P,a,x)-a\Tp Px| .
+\]
+We may restrict to bounded answers by clipping to \([-1,1]\).
+
+\begin{theorem}[Joint approximation]\label{thm:joint}
+Write \(S=\sum_i s_i\), \(N=\sum_i n_i\). For \(S\le r<N\),
+\(L_{\rm ans}\ge2\) and \(d=r-S+1\), write \(K_*=\sqrt{Nr}/d\). For absolute constants \(c,C>0\),
+\[
+            (c/L_{\rm ans})^d\le D_r(L_{\rm ans})\le\min\{1,(C K_*/L_{\rm ans})^d\}.
+\]
+For \(b\) identical blocks \((n,s)\), \(1\le s\le R<n\),
+\[
+    \boxed{\displaystyle
+    \lim_{b,L_{\rm ans}\to\infty}
+       \frac{-\log D_{\lfloor bR\rfloor}(L_{\rm ans})}{b\log L_{\rm ans}}=R-s .}
+\]
+
+With \(L_{\rm wt}\ge2\) in place of \(L_{\rm ans}\), the same bounds
+up to absolute constants inside the powers hold for the infimum of
+\(\mathbb E_P\|H(P)\Tp H(P)-P\|_{\op}\) over \(r\)-row factors of norm
+at most one with \(\Lip(H)\le L_{\rm wt}\) in operator norms.
+\end{theorem}
+
+\begin{proof}
+\emph{A collision shared by two protocols.}
+For any continuous code \(\Phi(P,x)\in\R^r\) formed before the
+query, choose integers \(0\le d_i\le n_i-s_i\) summing to \(d\).
+In each block fix an \((s_i-1)\)-plane and add a line spanned
+by \(u_i\) in an orthogonal space of dimension \(d_i+1\).
+In every rotation of these blocks the restricted ambient
+dimension is \(S+d=r+1\). Applying Lemma~\ref{lem:odd-zero}
+to \(\Phi(P,x)-\Phi(P,-x)\) gives a collision at some \(P_*,\pm x\)
+with \(P_*x=x,\ \|x\|_2=1\).
+
+Rotate the product of the moving spheres \(S^{d_i}\), \(d_i>0\),
+as in Section~\ref{sec:mean}. The map to projectors is nonexpanding
+(maximum sine of line angles). If a Borel loss \(\ell\) is at least
+\(\alpha>0\) within distance \(0<\rho\le\pi/2\) of each collision,
+then \(\Pr\{\ell\ge\alpha\}\ge(\rho/\pi)^d\).
+
+Here take \(\Phi=h\). The later query \(a=x\) forces \(e(P_*)\ge1\)
+since the targets are \(1,-1\). The supremum \(e\) has slope at most
+\(L_{\rm ans}+1\), so take \(\alpha=1/2,\ \rho=1/(2(L_{\rm ans}+1))\) to obtain
+mean at least \(\tfrac12(3\pi L_{\rm ans})^{-d}\).
+
+\emph{One linear code for the whole family.}
+Set \(\tau=6/L_{\rm ans}\) and take any \(r\)-by-\(N\) contraction \(A\).
+
+Use the normalization in Theorem~\ref{thm:mean} at \(s=S\).
+Put \(a_P=\sigma_S(AP)\), the smallest stretch of \(A\) on the range
+of \(P\), and \(\lambda_P=\min(1,a_P/\tau)\).
+The map \(P\mapsto AP\) is nonexpanding, so \(a_P\) has slope at most
+one and \(H(P)=\Psi_\tau(AP)\) at most \(3/\tau\).
+When \(a_P>0\), the row space of \(AP\) is the range of \(P\).
+Thus \(H(P)\Tp H(P)=\lambda_P^2P\), also true when both vanish.
+Encode \(H(P)x\) and take its inner product with \(H(P)a\).
+The answer has slope at most \(6/\tau=L_{\rm ans}\) and
+\(e(P)=1-\lambda_P^2\le\mathbf1_{\{a_P<\tau\}}\).
+
+\emph{How often does this code fail?}
+Fix a rank-\(S\) orthogonal projector \(P\) in dimension \(N\) with \(S \le r <
+N\), and set \(d = r - S + 1\) and \(K_* = \sqrt{Nr}/d\). Let \(Z \in \R^{r
+\times N}\) have independent standard real Gaussian entries, and take
+\(1/4\)-nets of sizes at most \(9^r\) and \(9^N\) on the unit spheres in
+\(\R^r\) and \(\R^N\). Packing disjoint balls of radius \(1/8\) gives these net
+sizes. Net approximation gives \(\|Z\|_{\op} \le 2\max u\Tp Z v\) over net
+pairs, so Gaussian tail bounds and a union bound yield \(\Pr\{\|Z\|_{\op} >
+10\sqrt{N}\} \le 9^{r+N} e^{-25N/2} < 1/2\). Conditioning \(Z\) on
+\(\|Z\|_{\op} \le 10\sqrt{N}\) and setting \(A = Z/(10\sqrt{N})\) gives a
+random \(r \times N\) contraction while at most doubling tail probabilities.
+
+Before conditioning, restricting \(Z\) to the range of \(P\) yields an \(r
+\times S\) standard real Gaussian matrix. By Lemma~3.3 of \cite{chendongarra},
+with the \(S=1\) case given directly by the chi-square density, its least
+squared stretch \(v\) has density bounded by
+\(2^{d/2-1}\Gamma((r+1)/2)v^{d/2-1}/(\Gamma(S/2)\Gamma(d))\). The integral of
+this bound over \(0\le v \le u^2\) is
+\(2^{d/2}\Gamma((r+1)/2)u^d/(\Gamma(S/2)\,d!)\). By log-convexity of
+\(\Gamma\), each of the \(d\) half-steps from \(S/2\) to \((r+1)/2\) satisfies
+\(\Gamma(x+1/2)/\Gamma(x) \le \sqrt{x} \le \sqrt{r/2}\), whence
+\(\Gamma((r+1)/2)/\Gamma(S/2) \le (r/2)^{d/2}\). Applying \(d! \ge (d/e)^d\),
+\(u = 10\sqrt{N}\tau\), and the conditioning factor \(2 \le 2^d\) yields \[
+             \Pr_A\{a_P<\tau\}\le(CK_*\tau)^d,\qquad \tau>0.
+\]
+For \(\tau=6/L_{\rm ans}\) averaging over \(P\) fixes a single \(A\) with mean error at
+most \((C K_*/L_{\rm ans})^d\).
+
+The construction has weight slope at most \(L_{\rm ans}/2\).
+Conversely a unit-capped factor of slope \(L_{\rm wt}\) gives answers
+of slope at most \(2L_{\rm wt}\), so \(D_r(2L_{\rm wt})\) lower
+bounds its expected error.
+Since \(1\le K_*\le N/d\) and \(d\log(N/d)\le N\),
+the normalized logarithm differs from \(d/b\) by at most
+\(Cn/\log L_{\rm ans}\), and \(d/b\) differs from \(R-s\) by at most \(1/b\).
+\end{proof}
+
+\paragraph{A prescribed network.}
+The same bounds govern approximating \(Px\) under Euclidean loss by continuous
+ReLU networks with an affine output and any positive number of biased hidden
+layers of prescribed widths with minimum \(r\), no bypass connections, and all
+weights chosen continuously from \(P\), provided the realized output has slope
+at most \(L_{\rm ans}\) in \(P\) uniformly over \(\|x\|_2 \le 1\). For the upper bound,
+setting \(H = H(P)\) gives \(\|Hx\|_\infty \le 1\), so
+\(H\Tp(\operatorname{ReLU}(Hx+\mathbf{1})-\mathbf{1}) = H\Tp H x\) extends
+across extra widths and hidden layers by identity padding on the nonnegative
+active coordinates. For the lower bound, splitting at a width-\(r\) layer
+yields an arbitrary bottleneck \(h(P,x)\) before the query and a
+\(P\)-dependent decoder, as covered by Theorem~\ref{thm:joint}.
+
+\resultparagraph{cl:pool}{When does pooling help?}
+Give each of \(b\) identical blocks \(s+t<n\) coordinates for
+an integer \(t\ge1\). If each part of the code sees only its
+own input block, the decay exponent at fixed \(b\) is \(t+1\).
+Indeed, set all other inputs and queries to zero and condition on
+all other projectors. Even if every encoder sees all projectors,
+the other codes then carry no information about the varying input.
+The one-block lower bound applies. Conversely, concatenate the
+one-block factors. Their block diagonal has the same slope bound,
+and the largest block error is bounded by their sum.
+
+With exactly the same total number of coordinates, joint encoding
+gives exponent \(bt+1\). This also quantifies the frequency of large errors. The lower
+bound comes from a set on which the error is at least \(1/2\),
+while the construction is exact outside a set of matching order.
+Thus the same exponents govern the least probability of error
+at least \(1/2\). The limit counts real coordinates and takes \(L_{\rm ans}\) to infinity. It makes no
+claim about fixed precision or a fixed sensitivity budget.
+
+\subsection{When a neuron changes places}\label{sec:permmean}
+
+Does a spare neuron buy the same reduction in failures as a spare
+coordinate? Return to the unordered ridges of Theorem~\ref{thm:perm},
+now with orthonormal directions. Here \(L_{\rm out}\) bounds the
+slope of each output before switching.
+
+\begin{result}[Permutation cost]\label{thm:permmean}
+Let \(E=V_{n,m}\) be the space of orthonormal \(m\)-frames,
+\(G\le S_m\) nontrivial, and \(Y=E/G\) with distance
+\(\min_{\gamma\in G}\|U-V\gamma\|_F\) between orbits and law
+\(\mu_Y\) induced by uniform frames. On the unit ball put
+\(f_y(x)=\sum_i(u_i\Tp x-1/2)_+\) for any lift \(U=(u_i)\) of \(y\).
+
+Take \(N\) shallow ReLU networks with affine skips as in
+Lemma~\ref{lem:cycle}, widths \(h_j\ge m\), continuous parameters
+and output slope at most \(L_{\rm out}\) in \(y\), uniformly in \(x\).
+Write \(g\) for the least chart count of Theorem~\ref{thm:perm}
+and \(D_I=\sum_{j\in I}(h_j-m+1)\).
+
+For large \(L_{\rm out}\) a single collection works for all nonempty
+survivor sets \(I\) with a Borel switch seeing \(y,I\) before \(x\).
+It is exact for \(D_I\ge g\). For \(D_I<g\) the probability of
+any error and the mean error are \(O(L_{\rm out}^{-D_I})\), at fixed dimensions
+and counts. For \(D_I\le n-m\) the best mean error is
+\(\Theta(L_{\rm out}^{-D_I})\). In particular, for equal widths \(h\) after
+any \(e<N\) erasures with \(D=(N-e)(h-m+1)\le n-m\),
+\[
+ \inf_{(g_j)}\int_Y
+ \max_{|I|=N-e}\min_{j\in I}\sup_{x\in B^n}|g_j(y,x)-f_y(x)|\,d\mu_Y(y)
+ =\Theta(L_{\rm out}^{-D}) .
+\]
+\end{result}
+
+\begin{proof}
+In Section~\ref{sec:mean} take \(c_j=h_j-m+1\) and
+\(\delta=\eta/4\) from Lemma~\ref{lem:cycle} for \(\alpha=\pi/2\)
+and the largest width. Theorem~\ref{thm:perm} supplies both the
+charts and the scaled outputs \(\lambda_j f_y\). Since \(0\le f_y\le m/2\)
+and \(f_y\) has slope at most \(\sqrt m\) by Cauchy--Schwarz,
+the simultaneous upper construction applies.
+
+\emph{Where must all survivors fail?}
+Fix \(I\) with \(D=D_I\le n-m\). Where any survivor beats
+\(\delta\), at most \(D\) charts suffice. Their partition of unity
+sends the lifts equivariantly into \(G^{*D}\).
+Test on the standard simplicial join \(J=G^{*(D+1)}\), a free, pure \(D\)-dimensional,
+\((D-1)\)-connected complex. The sphere fibrations
+\(S^{n-k}\to V_{n,k}\to V_{n,k-1}\) give \((n-m-1)\)-connectivity
+of \(E\) by induction. Since \(D\le n-m\), extend over one simplex
+per orbit to map \(J\) equivariantly into \(E\). Make this map
+Lipschitz by linearly interpolating its vertex values on a fine
+invariant subdivision. Interpolation preserves equivariance.
+Within \(1/4\) in Frobenius norm the smallest singular value is
+at least \(3/4\), so smooth polar projection
+\(A\mapsto A(A\Tp A)^{-1/2}\) returns an equivariant Lipschitz
+map \(\psi:J\to E\).
+
+For every rotation \(Q\in O(n)\), all survivors must fail together
+somewhere on \([Q\psi(J)]\). Otherwise we obtain an equivariant map
+from \(J\) into the free \((D-1)\)-complex \(G^{*D}\), impossible
+by Dold's theorem~\cite{dold}. Thus \(D<g\).
+Give the top simplices equal mass, uniform within each.
+For \(p(z)=[\psi(z)]\) the best survivor's loss along every rotated
+test has slope at most \(\Lip(\psi)(L_{\rm out}+\sqrt m)\).
+Use the rotation bound with \(\alpha=\delta/2\) and
+\(\rho=\alpha/(\Lip(\psi)(L_{\rm out}+\sqrt m))\). Each ball contains
+one incident top simplex contracted towards the ball center by
+\(\min(1,\rho/\sqrt2)\), since the original diameter is \(\sqrt2\).
+Thus the ball mass is \(\gtrsim L_{\rm out}^{-D}\), giving both lower bounds.
+A union bound over erasures gives the upper bound for the maximum.
+For \(n-m<D_I<g\) the uniform obstruction remains but the sharp
+mean exponent is open.
+\end{proof}
+
+For one model let \(m=5\) and reveal the ordering up to even
+permutations. The alternating group \(A_5\) is nonabelian and has
+no nontrivial homomorphism to the sign group. The loss still has
+exponent \(h-5+1\) throughout \(5\le h<n\).
+
+\subsection{How many bits must travel with a working model?}\label{subsec:bits}
+
+Keep the block distribution and Euclidean norms of
+Section~\ref{sec:jointmean}, with Grassmann dimension
+\(G=\sum_i s_i(n_i-s_i)>0\).
+Before \(x\) arrives, a sender observes \(P\) through basis probes
+and sends a \(B\)-bit index (integer \(B\ge0\)) selecting one of
+\(2^B\) shared models. The receiver has only the index and input.
+The rate excludes the cost of sharing the codebook.
+Each model pairs a continuous encoder \(h:B_2^N\to\R^r\)
+with a nonexpansive decoder \(g:\R^r\to\R^N\).
+For a Borel index assignment write \(h_P,g_P\) for the chosen
+pair, \(e(P)=\sup_{\|x\|_2\le1}\|g_P(h_P(x))-Px\|_2\) and
+\(D=\inf\mathbb E_P e(P)\) over codebooks and allowed assignments.
+A continuous index on this connected family would be constant.
+Here \(\xi\in(0,1/2]\) sets a distance within which selected features may
+jump by at most \(1/4\). This allows discontinuities and can affect
+the rate only for \(S\le r<N\), where the upper bound retains a
+dimension factor \(K_*\).
+
+\begin{result}[Finite messages]\label{thm:bits}
+Set \(q = 2^{-B/G}\). Universal constants \(c, C > 0\) satisfy the following.
+\begin{enumerate}
+\item If \(r < S\), then \(e(P) \ge 1\) for all \(P\), and \(D = 1\).
+\item If \(r \ge S\) with arbitrary switching, both \(D\) and \(\inf \sup_P
+e(P)\) are \(\asymp q\).
+\item Suppose \(0<\xi\le 1/2\) and \(\sup_{\|x\|_2 \le 1} \|h_P(x) - h_Q(x)\|_2 \le
+1/4\) whenever \(\|P - Q\|_{\mathrm{op}} \le \xi\). For \(S \le r < N\),
+setting \(d = r - S + 1\) and \(K_* = \sqrt{Nr}/d\) yields
+\[
+\max\bigl(c q,\, (c\xi)^d\bigr) \le D \le \min\bigl(1,\, C K_* q + (C
+K_*\xi)^d\bigr).
+\]
+For \(r \ge N\), the mean optimum satisfies \(D \asymp q\).
+\end{enumerate}
+\end{result}
+
+\begin{proof}
+For \(r<S\) the fixed-\(P\) argument of Proposition~\ref{prop:common}
+forces error at least one, attained by zero. Suppose \(r\ge S\).
+
+\emph{Which projectors can share a message?}
+In operator distance the product admits \(t\)-nets of size at most
+\((C_0/t)^G\) and \(t\)-packings of size at least \((c_0/t)^G\)
+for \(0<t\le1\), with \(c_0\le1\le C_0\). Apply
+\cite[Prop.~8]{pajor} to each varying block, taking complements
+when \(2s_i>n_i\), then products since the metric is the maximum.
+
+If one model works to error \(t\) at \(P,Q\), then
+\(\|P-Q\|_{\op}\le2t\). Thus each message covers its successful
+projectors by one ball of radius \(2t\). Balls of this radius centered at a
+\(5t\)-packing are disjoint and have equal mass by symmetry. Taking
+\(t=c_0q/10\) gives
+\[
+ \Pr\{e(P)\le t\}\le 2^B(5t/c_0)^G=2^{-G}\le1/2,
+ \qquad D\ge t/2 .
+\]
+Conversely let \(\delta=C_0q\). For \(\delta\ge1\) use zero.
+Otherwise a \(\delta\)-net needs at most \(2^B\) centers.
+Send the nearest \(Q\), breaking ties by index. Encode in orthonormal
+coordinates of its range, padded to \(r\), and decode by the adjoint.
+The error is \(\|P-Q\|_{\op}\le\delta\). For \(r\ge N\), encode \(x\)
+itself with zero padding and apply \(Q\) in the decoder. Then the
+features never jump.
+
+\emph{How much can the features jump?}
+For \(S\le r<N\) put \(\gamma=\xi/2\). Cover the projector space
+by finitely many open \(\gamma\)-balls. Blend the encoders at their
+centers by a partition of unity as in Theorem~\ref{thm:muat}.
+Use this continuous blend only to find a collision in the test
+of Theorem~\ref{thm:joint}. We must bound the loss \(e\) of the
+actual selected models. It is Borel by continuity for each fixed
+model and the Borel index choice.
+At any collision \(P_*,\pm x\), if \(\|Q-P_*\|_{\op}\le\gamma\)
+every center active at \(P_*\) lies within \(\xi\) of \(Q\).
+The blend lies within \(1/4\) of \(h_Q\) at both inputs.
+Thus \(\|h_Q(x)-h_Q(-x)\|_2\le1/2\) and nonexpansiveness gives
+\[
+ 2e(Q)+1/2\ge2\|Qx\|_2\ge2(1-\gamma)\ge3/2.
+\]
+Thus \(e(Q)\ge1/2\) throughout the ball. The same rotation bound
+gives \(D\ge\tfrac12(\gamma/\pi)^d\) even when the index jumps.
+
+\emph{Can the same messages meet both limits?}
+For \(\delta<1\) use the same net with encoder \(H(Q)\) and decoder \(H(Q)\Tp\)
+from Theorem~\ref{thm:joint}, taking \(\tau=12(\xi+2\delta)\).
+Within distance \(\xi\) the centers differ by at most \(\xi+2\delta\),
+so slope \(3/\tau\) gives the required jump. The error is at most
+one since \(H(Q)\Tp H(Q)\) and \(P\) are positive semidefinite
+contractions. It is at most \(\delta\) if the center is reconstructed exactly.
+Averaging over projectors and the random contraction fixes a codebook
+with mean error at most
+\[
+ \delta+\min\{1,(C'K_*\tau)^d\}
+\le \delta+\min\{1,(48 C'K_*\delta)^d\}+(24 C'K_*\xi)^d .
+\]
+Use \(\min(1,z^d)\le z\) for \(z\ge0\), \(K_*\ge1\) and the zero model
+to obtain the stated bound.
+\end{proof}
+
+For \(b\) identical blocks, \(G=bs(n-s)\). As in Theorem~\ref{thm:joint}
+take \(r=\lfloor bR\rfloor\), \(s\le R<n\) and let \(b\to\infty,\ \xi\downarrow0\).
+If \(B/(Gb\log_2(1/\xi))\to\beta\ge0\), then \(-\log q/(b\log(1/\xi))\to\beta\),
+\(d/b\to R-s\) and \(d\log K_*=O(b)\), giving
+\[
+ \boxed{\displaystyle\frac{-\log D}{b\log(1/\xi)}\ \longrightarrow\
+       \min\{\beta,R-s\}.}
+\]
