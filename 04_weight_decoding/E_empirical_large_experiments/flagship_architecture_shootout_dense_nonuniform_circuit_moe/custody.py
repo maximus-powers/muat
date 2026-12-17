@@ -49,7 +49,7 @@ def authorize(
         raise PermissionError("Independent audit and complete study required")
     body = verified(audit, "audit.json")
     proof = json.loads(body)
-    if proof != {
+    if body != canonical(proof) or proof != {
         "scope": SCOPE,
         "status": "independent-pass",
         "binding": hashes,
@@ -83,6 +83,8 @@ def coordinate(
     permission, claim = authorize(study, token, audit, synthetic=synthetic)
     manifest, _ = inspect(study, synthetic=synthetic)
     names = plan(manifest["arms"])
+    if (study / "heldout").is_symlink():
+        raise ValueError("Invalid export directory")
     if (study / "heldout" / "commitment.sha256").exists():
         return replay(study, synthetic=synthetic)
     ledger = custody.CoordinatorLedger(spool, volume)

@@ -39,7 +39,7 @@ preparation and detached functions for accelerator jobs.
    interpreting any differences. Execute generated code only on
    disconnected, single-use workers with read-only input.
 5. After a volume reload run `collect.py` inside the study directory
-   in the CPU sandbox. Run the tests and both Ruff versions there.
+   in the CPU sandbox. Run `report.py`, `pytest -q`, `mypy --strict .` and both Ruff versions there.
    `freeze.py` checks the source lock and rejects incomplete evidence.
    Verify the portable export with `python -S score_frozen.py`.
    Run `python modal_runs.py smoke` to exercise synthetic recovery.

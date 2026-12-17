@@ -1,6 +1,6 @@
 # Open results
 
-25 of 336 open task cells have complete item outcomes. Evaluation is in progress. A blank cell has no accepted measurement.
+50 of 336 open task cells have complete item outcomes. Evaluation is in progress. A blank cell has no accepted measurement.
 
 **Stage 2 remains sealed.** No confirmation outcomes entered model selection.
 
@@ -23,14 +23,14 @@ Cells give successes. The denominator appears in each header. A24 and A25 are th
 | Checkpoint | MATH / 24 | A24 / 10 | A25 / 10 | Min / 21 | LCB / 24 | HE+ / 24 | MB+ / 24 | Hard / 24 | BBH / 24 | Pro / 24 | MuSR / 24 | IFE / 24 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 3B | 16 | 0 | 0 | 12 | 6 | 12 | 15 | 4 | 15 | 8 | 13 | 17 |
-| 3B-A |  |  |  |  |  |  |  |  |  |  |  |  |
+| 3B-A |  |  |  |  |  |  |  |  | 15 |  | 13 |  |
 | 3B-B1 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 3B-B2 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 3B-B3 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 3B-C64x256 |  |  |  |  |  |  |  |  | 15 |  | 14 |  |
+| 3B-C64x256 | 13 | 0 | 0 | 11 | 6 |  |  |  | 15 | 8 | 14 | 17 |
 | 3B-C64x512 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 3B-C1024x256 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 3B-ties |  |  |  |  |  |  |  |  |  |  |  |  |
+| 3B-ties |  |  |  | 14 |  |  |  |  | 15 | 10 | 14 | 15 |
 | 3B-slerp |  |  |  |  |  |  |  |  |  |  |  |  |
 | 3B-model_stock |  |  |  |  |  |  |  |  |  |  |  |  |
 | 3B-dare_ties |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -39,15 +39,15 @@ Cells give successes. The denominator appears in each header. A24 and A25 are th
 
 | Checkpoint | MATH / 24 | A24 / 10 | A25 / 10 | Min / 21 | LCB / 24 | HE+ / 24 | MB+ / 24 | Hard / 24 | BBH / 24 | Pro / 24 | MuSR / 24 | IFE / 24 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 7B | 19 | 1 | 0 | 14 |  | 17 | 18 | 3 | 16 | 13 | 12 | 20 |
+| 7B | 19 | 1 | 0 | 14 | 4 | 17 | 18 | 3 | 16 | 13 | 12 | 20 |
 | 7B-A |  |  |  |  |  |  |  |  |  |  |  |  |
 | 7B-B1 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 7B-B2 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 7B-B3 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 7B-C64x256 |  |  |  |  |  |  |  |  |  |  |  |  |
+| 7B-C64x256 |  |  |  | 15 |  |  |  |  | 16 | 12 | 11 | 21 |
 | 7B-C64x512 |  |  |  |  |  |  |  |  |  |  |  |  |
 | 7B-C1024x256 |  |  |  |  |  |  |  |  |  |  |  |  |
-| 7B-ties |  |  |  |  |  |  |  |  |  |  |  |  |
+| 7B-ties |  |  |  | 0 |  |  |  |  | 6 | 3 | 11 | 1 |
 | 7B-slerp |  |  |  |  |  |  |  |  |  |  |  |  |
 | 7B-model_stock |  |  |  |  |  |  |  |  |  |  |  |  |
 | 7B-dare_ties |  |  |  |  |  |  |  |  |  |  |  |  |

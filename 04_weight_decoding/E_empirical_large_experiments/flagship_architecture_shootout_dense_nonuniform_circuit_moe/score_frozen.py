@@ -325,12 +325,32 @@ def replay(root: Path, *, synthetic: bool = False) -> str:
         and re.fullmatch("[0-9a-f]{64}", record["audit_sha256"]) is not None,
         "Missing audit",
     )
+    proof = {
+        "scope": SCOPE,
+        "status": "independent-pass",
+        "binding": binding,
+        "synthetic": synthetic,
+    }
+    require(
+        claim == canonical({**proof, "audit_sha256": sha(canonical(proof))}),
+        "Inconsistent audit receipt",
+    )
     outcomes = json.loads(scores)
     require(set(outcomes) == set(plan(manifest["arms"])), "Missing workers")
     for worker, row in outcomes.items():
         group = worker.split("/")[1]
         require(set(row) == set(GROUPS[group]), "Wrong task group")
         for task, items in row.items():
+            if task == "G_heldout" and not synthetic:
+                require(
+                    len(items["eos"]) == len(items["repetition"]) == 64
+                    and all(type(v) is int and v in (0, 1) for v in items["eos"])
+                    and all(0 <= v <= 1 for v in items["repetition"])
+                    and 0 < items["perplexity"] < float("inf")
+                    and items["nll_count"] > 0,
+                    "Incomplete confirmation retention",
+                )
+                continue
             expected = (
                 range(64)
                 if task == "G_heldout"
@@ -341,6 +361,13 @@ def replay(root: Path, *, synthetic: bool = False) -> str:
                 all(type(v) is int and v in (0, 1) for v in items.values()),
                 "Invalid item outcomes",
             )
+            arm = worker.split("/")[0]
+            if not synthetic and arm in ("3B", "7B"):
+                require(
+                    sum(items.values()) / len(items)
+                    >= manifest["stock_floors"][arm][task],
+                    "Confirmation stock floor failed",
+                )
     return "Held-out replay verified."
 
 

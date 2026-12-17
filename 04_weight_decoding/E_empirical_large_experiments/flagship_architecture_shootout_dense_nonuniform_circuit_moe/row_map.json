@@ -1,0 +1,185 @@
+{
+  "ifeval": {
+    "ifeval": [
+      65,
+      72,
+      92,
+      93,
+      100,
+      103,
+      116,
+      119,
+      127,
+      149,
+      193,
+      204,
+      299,
+      303,
+      316,
+      365,
+      400,
+      408,
+      459,
+      468,
+      479,
+      490,
+      508,
+      511
+    ]
+  },
+  "leaderboard_bbh": {
+    "leaderboard_bbh_causal_judgement": [
+      278,
+      288,
+      305,
+      370
+    ],
+    "leaderboard_bbh_disambiguation_qa": [
+      783,
+      852,
+      887,
+      902
+    ],
+    "leaderboard_bbh_movie_recommendation": [
+      2466,
+      2563,
+      2598,
+      2638
+    ],
+    "leaderboard_bbh_ruin_names": [
+      3654,
+      3755,
+      3798,
+      3822
+    ],
+    "leaderboard_bbh_snarks": [
+      4131,
+      4134,
+      4198,
+      4237
+    ],
+    "leaderboard_bbh_sports_understanding": [
+      4294,
+      4349,
+      4413,
+      4435
+    ]
+  },
+  "leaderboard_musr": {
+    "leaderboard_musr_murder_mysteries": [
+      4,
+      82,
+      122,
+      153,
+      187,
+      188,
+      225,
+      246
+    ],
+    "leaderboard_musr_object_placements": [
+      317,
+      376,
+      400,
+      411,
+      412,
+      416,
+      429,
+      432
+    ],
+    "leaderboard_musr_team_allocation": [
+      509,
+      512,
+      572,
+      598,
+      619,
+      634,
+      671,
+      751
+    ]
+  },
+  "minerva_math": {
+    "minerva_math_algebra": [
+      83,
+      779,
+      954
+    ],
+    "minerva_math_counting_and_prob": [
+      1272,
+      1377,
+      1621
+    ],
+    "minerva_math_geometry": [
+      1822,
+      2018,
+      2032
+    ],
+    "minerva_math_intermediate_algebra": [
+      2377,
+      2614,
+      2630
+    ],
+    "minerva_math_num_theory": [
+      3083,
+      3152,
+      3488
+    ],
+    "minerva_math_prealgebra": [
+      3850,
+      4154,
+      4359
+    ],
+    "minerva_math_precalc": [
+      4734,
+      4859,
+      4944
+    ]
+  },
+  "mmlu_pro": {
+    "mmlu_pro_business": [
+      568,
+      613
+    ],
+    "mmlu_pro_chemistry": [
+      3702,
+      3776,
+      4200,
+      4324,
+      4326
+    ],
+    "mmlu_pro_economics": [
+      6935,
+      7211
+    ],
+    "mmlu_pro_engineering": [
+      11122
+    ],
+    "mmlu_pro_health": [
+      6206,
+      6248
+    ],
+    "mmlu_pro_law": [
+      1482,
+      1613,
+      1681
+    ],
+    "mmlu_pro_math": [
+      7691,
+      8166,
+      8768
+    ],
+    "mmlu_pro_other": [
+      5458
+    ],
+    "mmlu_pro_philosophy": [
+      10669
+    ],
+    "mmlu_pro_physics": [
+      9170,
+      9751,
+      10082
+    ],
+    "mmlu_pro_psychology": [
+      2248
+    ]
+  }
+}

@@ -9,7 +9,8 @@ from typing import Any
 
 from banks import read
 from config_check import verify_config
-from score_frozen import ARMS, GROUPS, canonical, require, sha
+from pairing import pair
+from score_frozen import ARMS, GROUPS, canonical, require
 from weights import ROOT, digest
 
 
@@ -98,13 +99,7 @@ def collect(arm: str) -> dict[str, Any]:
                 "Missing suite",
             )
             result["receipts"][group]["artifacts"] = obj["artifacts"]
-            result["scores"].update(
-                {
-                    k: [int(x) for x in values]
-                    for k, values in obj["scores"].items()
-                    if all(v in (0.0, 1.0) for v in values)
-                }
-            )
+            result["scores"].update(pair(receipt, obj))
             continue
         if group == "batch":
             require(
@@ -153,9 +148,15 @@ def summary() -> None:
             )
             (Path("results") / (arm + ".json")).write_bytes(canonical(row))
     files = {
-        str(p.relative_to(ROOT)): sha(p.read_bytes())
+        str(p.relative_to(ROOT)): digest(p)
         for pattern in (
             "capture-*.json",
+            "edited-*.pt",
+            "headroom-*.json",
+            "open/references/bigcodebench/*/upstream.log",
+            "open/*/bigcodebench/*/receipt.json",
+            "circuit-*.json",
+            "sweeps-*.json",
             "traces-*.json",
             "weights-*.json",
             "*.yaml",

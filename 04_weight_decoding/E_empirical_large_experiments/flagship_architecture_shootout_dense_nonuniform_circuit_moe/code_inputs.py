@@ -26,12 +26,14 @@ RELEASES = {
 }
 
 
-def extract(task: str) -> list[dict[str, Any]]:
+def extract(task: str, *, selection: list[int] | None = None) -> list[dict[str, Any]]:
     import pyarrow.parquet as pq
     from huggingface_hub import hf_hub_download
 
     spec = read("sources.json")[task]
-    indices = read("split.json")["panels"][task]["open"]
+    indices = (
+        read("split.json")["panels"][task]["open"] if selection is None else selection
+    )
     selected = []
     if task in RELEASES:
         name, tag, expected = RELEASES[task]
@@ -67,8 +69,8 @@ def extract(task: str) -> list[dict[str, Any]]:
                 if "2025-02-01" <= r["contest_date"][:10] <= "2025-05-31"
             ]
             selected = [candidates[i] for i in indices]
-    if len(selected) != 24:
-        raise ValueError("Incomplete open code panel")
+    if len(selected) != len(indices) or not indices:
+        raise ValueError("Incomplete code panel")
     return selected
 
 

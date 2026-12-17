@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from banks import read
+from comparison import budget, paired
 from score_frozen import ARMS, TASKS
 
 COLUMNS = {
@@ -146,6 +147,41 @@ def render(rows: dict[str, Any]) -> str:
             costs,
         )
     )
+    if done == target:
+        comparisons = []
+        for arm, row in rows.items():
+            totals = paired(row["scores"], rows[arm[:2]]["scores"])
+            comparisons.append(
+                [
+                    arm,
+                    f"{totals['macro']:.2f}",
+                    f"{totals['delta_pp']:+.2f}",
+                    f"{totals['paired_se_pp']:.2f}",
+                ]
+            )
+        lines.extend(
+            [
+                "## Exploratory paired comparison",
+                "Weight each suite equally. Each AIME year contributes half a suite. The paired standard error uses the empirical variance of item differences within each task and treats tasks as independent. It excludes selection and backend uncertainty.",
+                table(
+                    ["Checkpoint", "Macro %", "Change in pp", "Paired SE in pp"],
+                    comparisons,
+                ),
+                "Both resident bytes and active matrix FLOPs must fit the same multiple of stock. The three ceilings cover equal cost, modest growth and the full set. These descriptive ceilings were chosen after some open outcomes were available. The best observed score is subject to selection bias.",
+                table(
+                    [
+                        "Tier",
+                        "Ceiling",
+                        "Eligible",
+                        "Highest open macro",
+                        "Macro %",
+                        "Change in pp",
+                        "Paired SE in pp",
+                    ],
+                    budget(rows),
+                ),
+            ]
+        )
     lines.extend(
         [
             "## Interpretation limits",

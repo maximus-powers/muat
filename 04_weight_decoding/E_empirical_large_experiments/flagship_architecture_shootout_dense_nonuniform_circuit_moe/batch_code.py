@@ -37,7 +37,9 @@ def render(task: str, tokenizer: Any) -> tuple[list[str], list[dict[str, Any]]]:
     return prompts, rows
 
 
-def run(arm: str) -> None:
+def run(
+    arm: str, tasks: tuple[str, ...] = ("humaneval", "mbpp", "bigcodebench")
+) -> None:
     from bigcodebench.sanitize import sanitize as clean_hard
     from evalplus.provider.utility import EOS
     from evalplus.sanitize import sanitize as clean_plus
@@ -52,7 +54,7 @@ def run(arm: str) -> None:
         raise ValueError("Evaluator drift")
     model = str(checkpoint(arm))
     tokenizer = AutoTokenizer.from_pretrained(model, trust_remote_code=False)  # type: ignore[no-untyped-call]
-    items = {t: render(t, tokenizer) for t in ("humaneval", "mbpp", "bigcodebench")}
+    items = {t: render(t, tokenizer) for t in tasks}
     engine = LLM(
         model=model,
         trust_remote_code=False,

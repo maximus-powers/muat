@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from comparison import stock_floors
 from score_frozen import (
     ARMS,
     PACKAGES,
@@ -48,7 +49,7 @@ def freeze(root: Path) -> None:
         )
     }
     require(
-        all(Path(n).suffix in (".py", ".json", ".md") for n in files),
+        all(Path(n).suffix in (".py", ".json", ".md", ".ini") for n in files),
         "Unexpected extension",
     )
     manifest = {
@@ -62,6 +63,13 @@ def freeze(root: Path) -> None:
         "panels": json.loads((root / "split.json").read_bytes())["panels"],
         "files": files,
     }
+    rows = {
+        arm: json.loads((root / "results" / (arm + ".json")).read_bytes())
+        for arm in ARMS
+    }
+    manifest["stock_floors"] = stock_floors(
+        rows, json.loads((root / "split.json").read_bytes())["panels"]
+    )
     development(root, manifest)
     raw = canonical(manifest)
     binding = canonical(
