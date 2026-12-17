@@ -147,17 +147,48 @@ def evaluate(pin: str, human_authorization: str) -> dict[str, str]:
         or str(torch.__version__) != run["torch"]
     ):
         raise ValueError("Device drift")
+    call = modal.current_function_call_id()
+    if not call or checked["reader"] != modal.current_input_id():
+        raise ValueError("Missing or inconsistent claim owner")
     record = {
         "input": checked["reader"],
-        "authorization": human_authorization,
+        "call": call,
+        "authorization_sha256": hashlib.sha256(
+            human_authorization.encode()
+        ).hexdigest(),
         "binding": pin,
         "claim": CLAIM,
     }
-    if not claims().put(CLAIM, record, skip_if_exists=True):
+    registry = claims()
+    if not registry.put(CLAIM, record, skip_if_exists=True):
         raise FileExistsError(CLAIM)
     with LOCK.open("x") as f:
         f.write(encode(record))
     VOL.commit()
+    VOL.reload()
+    persisted = read(LOCK)
+    if (
+        persisted != record
+        or persisted != registry.get(CLAIM)
+        or persisted["input"] != modal.current_input_id()
+        or persisted["call"] != modal.current_function_call_id()
+    ):
+        raise ValueError("Claim mismatch")
+    panel = _score_reserved(run["input"])
+    files = {OUTPUTS[0]: encode(panel), OUTPUTS[1]: encode(audit(panel, True))}
+    files[OUTPUTS[2]] = encode(
+        receipt(pin, human_authorization, checked["reader"], files)
+    )
+    DEST.mkdir()
+    for name, body in files.items():
+        with (DEST / name).open("x") as f:
+            f.write(body)
+    VOL.commit()
+    return {name: digest(DEST / name) for name in files}
+
+
+def _score_reserved(writer: str) -> dict[str, Any]:
+    import torch
 
     # Never materialize a reserved prompt, teacher or graph above this barrier.
     from benchmark import evaluate as score
@@ -171,19 +202,7 @@ def evaluate(pin: str, human_authorization: str) -> dict[str, str]:
     }
     unseen = "ssaas"
     with torch.no_grad():
-        panel = score(
-            STATE / "open" / run["input"], "cuda", reserved=prompts, unseen=unseen
-        )
-    files = {OUTPUTS[0]: encode(panel), OUTPUTS[1]: encode(audit(panel, True))}
-    files[OUTPUTS[2]] = encode(
-        receipt(pin, human_authorization, checked["reader"], files)
-    )
-    DEST.mkdir()
-    for name, body in files.items():
-        with (DEST / name).open("x") as f:
-            f.write(body)
-    VOL.commit()
-    return {name: digest(DEST / name) for name in files}
+        return score(STATE / "open" / writer, "cuda", reserved=prompts, unseen=unseen)
 
 
 @app.function(
@@ -202,7 +221,8 @@ def export_reader(pin: str, human_authorization: str) -> dict[str, str]:
     if (
         record != claims().get(CLAIM)
         or record["binding"] != pin
-        or record["authorization"] != human_authorization
+        or record["authorization_sha256"]
+        != hashlib.sha256(human_authorization.encode()).hexdigest()
     ):
         raise ValueError("Claim mismatch")
     replay(DEST, human_authorization)

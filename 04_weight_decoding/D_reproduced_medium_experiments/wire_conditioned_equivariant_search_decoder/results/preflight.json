@@ -1,6 +1,6 @@
 {
-  "binding": "9ddc4c27ecf3bc3dbeb994628562bf9725e13bc7476f3273b3e97efec9db0a76",
-  "call": "fc-01MA0Q875XE6VZJ0FFQ0K02Y61",
+  "binding": "948808acd01eee5eaf217401ceb3fab128a898cbb8a5b8cd937feef6dc97ef31",
+  "call": "fc-01MA0RGZP8HNVEQ7N7Y2VNRZV0",
   "checkpoints": 6,
   "claims": 0,
   "locks": 0,
@@ -11,6 +11,6 @@
     "weight_decoding",
     "weight_editing"
   ],
-  "reader": "in-01MA0Q8763D42YT248T9XXAHPG:1797468200146-0",
-  "seconds": 5.481907708
+  "reader": "in-01MA0RGZPFE9S2T8758T9JNE4E:1797469535965-0",
+  "seconds": 4.670525174
 }

@@ -1,24 +1,26 @@
 """Algebra, causal data flow and calibrated prefix budgets."""
 
 from __future__ import annotations
+
 from dataclasses import replace
+
 import pytest
 import torch
 from torch import Tensor
 from weight_decoding.wire_equivariant_decoder import (
+    BEST,
+    FORCED,
     S0,
     S1,
     S2,
-    FORCED,
-    BEST,
     SWEEP,
     BlockGenerator,
     Panel,
     Student,
     WireDecoder,
     gram,
-    polish,
     kl,
+    polish,
 )
 
 
