@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Self
+from unittest.mock import MagicMock
 
 import pytest
 from analyze import analyze, paired_interval
 from barrier import input_id, reserve
-from score_frozen import digest, emit, export, replay
+from score_frozen import config, digest, emit, export, make_receipt, read, replay
 from survey import group, inspect_open
 
 
@@ -52,6 +55,7 @@ def test_reload(tmp_path: Path, skip_reload: bool) -> None:
             "in-Abc7:123-0",
             "b" * 64,
             lambda: "b" * 64,
+            "fc-test",
         )
 
     if skip_reload:
@@ -101,13 +105,20 @@ def test_replay_rechecks_coverage(tmp_path: Path) -> None:
     emit(cfg / "wild_10k_atlas_cartographer.json", config)
     roster = [{"repo": str(i), "revision": str(i) * 40, "stage": 2} for i in range(2)]
     (root / "manifest.json").write_text(json.dumps(roster))
-    claim = {"binding": "a" * 64, "owner": "in-a:123-1"}
+    claim = {
+        "binding": "a" * 64,
+        "owner": "in-a:123-1",
+        "authorization": "human:12345678-1234-1234-1234-123456789abc",
+        "call_id": "fc-test",
+    }
+    lock = tmp_path / "lock.json"
+    emit(lock, claim)
     directory = tmp_path / "export"
     rows = [
         dict(r, status="measured", fingerprint=[(1, 2, 3, 4)] * 256, quarantine=False)
         for r in roster
     ]
-    export(root, directory, claim, rows)
+    export(root, directory, claim, rows, lock=lock)
     assert replay(root, directory, claim["binding"])["measured"] == 2
     for failed in (
         [dict(r, status="excluded") for r in roster],
@@ -118,7 +129,8 @@ def test_replay_rechecks_coverage(tmp_path: Path) -> None:
         path = directory / "heldout_vectors.json"
         emit(path, {"rows": failed})
         emit(
-            directory / "heldout_receipt.json", dict(claim, vectors_sha256=digest(path))
+            directory / "heldout_receipt.json",
+            make_receipt(directory, claim["binding"]),
         )
         with pytest.raises(ValueError, match="reserved coverage"):
             replay(root, directory, claim["binding"])
@@ -162,6 +174,7 @@ def test_reloaded_claim_must_match(tmp_path: Path, field: str) -> None:
             "in-ABC:1-2",
             "a" * 64,
             lambda: "a" * 64,
+            "fc-test",
         )
 
 
@@ -178,6 +191,7 @@ def test_binding_rejected_before_claim(tmp_path: Path) -> None:
             "in-ABC:1-2",
             "a" * 64,
             lambda: "b" * 64,
+            "fc-test",
         )
     assert not claims and not state.exists()
 
@@ -252,3 +266,203 @@ def test_interrupted_shard_resumes_and_verifies(
     reader.row["shards"]["part"] = "0" * 64
     with pytest.raises(ValueError, match="whole shard digest"):
         reader.download("part")
+
+
+def portable(study: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-S", "score_frozen.py", *args],
+        cwd=study,
+        check=False,
+        capture_output=True,
+        text=True,
+        env={},
+    )
+
+
+@pytest.fixture(scope="module")
+def mounted_study(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    from verify_mounts import copy_mounts, synthetic_export
+
+    study = copy_mounts(
+        Path(__file__).resolve().parent, tmp_path_factory.mktemp("mount")
+    )
+    assert not (study.parents[2] / ".git").exists()
+    assert (study / "stage2_cli.py").is_file()
+    dry = portable(study)
+    assert dry.returncode == 0, dry.stderr
+    assert dry.stdout.strip() == "Development freeze verified. Stage 2 remains sealed."
+    synthetic_export(study, study / "heldout")
+    result = portable(study)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "Held-out replay verified."
+    return study
+
+
+@pytest.mark.parametrize(
+    "failure", ["ConnectTimeout", "ChunkedEncodingError", "SSLError", "short_read"]
+)
+def test_transport_limit(mounted_study: Path, tmp_path: Path, failure: str) -> None:
+    from develop import dispositions
+
+    source = mounted_study / "heldout"
+    payload = read(source / "heldout_vectors.json")
+    headers = [
+        dict(
+            r, status="eligible" if i < 100 else failure if i < 351 else "incompatible"
+        )
+        for i, r in enumerate(payload["rows"])
+    ]
+    rows = dispositions(headers, payload["rows"][:100])
+    roster = read(mounted_study / "manifest.json")
+    cfg = config(mounted_study)
+    with pytest.raises(ValueError, match="reserved coverage"):
+        analyze(roster, rows, cfg, reserved=True)
+    rows[350] = dict(payload["rows"][350])
+    assert analyze(roster, rows, cfg, reserved=True)["infrastructure"] == 250
+    # Simulate a stale scorer that mislabeled transport failures as exclusions.
+    for row in payload["rows"][100:351]:
+        row["reason"] = failure
+    emit(tmp_path / "heldout_vectors.json", payload)
+    emit(tmp_path / "heldout_lock.json", read(source / "heldout_lock.json"))
+    emit(tmp_path / "heldout_summary.json", read(source / "heldout_summary.json"))
+    bound = digest(mounted_study / "scorer_binding.json")
+    emit(tmp_path / "heldout_receipt.json", make_receipt(tmp_path, bound))
+    result = portable(mounted_study, "--replay", str(tmp_path))
+    assert result.returncode and "reserved coverage" in result.stderr
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "ReadTimeout",
+        "ConnectionError",
+        "range_http_429",
+        "http_500",
+        "HTTP 599",
+        "ProxyError",
+        "ProtocolError",
+    ],
+)
+def test_transport_sources(failure: str) -> None:
+    from develop import dispositions
+
+    row = {"repo": "r", "revision": "a" * 40}
+    assert (
+        dispositions([dict(row, status=failure)], [])[0]["status"] == "infrastructure"
+    )
+    assert (
+        dispositions(
+            [dict(row, status="eligible")],
+            [dict(row, error="excluded", reason=failure)],
+        )[0]["status"]
+        == "infrastructure"
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("authorization", "human:aaaaaaaa-1234-1234-1234-123456789abc"),
+        ("owner", "in-replacement:123-0"),
+        ("call_id", "fc-replacement"),
+        ("lock_sha256", "a" * 64),
+        ("claim_commitment_sha256", "a" * 64),
+    ],
+)
+def test_custody_substitution(
+    mounted_study: Path, tmp_path: Path, key: str, value: str
+) -> None:
+    import shutil
+
+    directory = tmp_path / "copy"
+    shutil.copytree(mounted_study / "heldout", directory)
+    path = directory / "heldout_receipt.json"
+    emit(path, {**read(path), key: value})
+    result = portable(mounted_study, "--replay", str(directory))
+    assert result.returncode and "custody receipt" in result.stderr
+
+
+def test_external_commitment(mounted_study: Path) -> None:
+    result = portable(mounted_study, "--commitment", "f" * 64)
+    assert result.returncode and "custody receipt" in result.stderr
+
+
+def test_cli(monkeypatch: pytest.MonkeyPatch) -> None:
+    import runtime
+    import stage2_cli as cli
+
+    bound = digest(Path(__file__).with_name("scorer_binding.json"))
+    args = ["--binding", bound]
+    auth = "human:12345678-1234-1234-1234-123456789abc"
+    assert (
+        cli.parse_args(["score", *args, "--authorization", auth]).authorization == auth
+    )
+    assert cli.parse_args(["export", *args]).command == "export"
+    for invalid in (
+        [],
+        ["--authorization", "invalid"],
+        ["--authorization", "human:00000000-0000-0000-0000-000000000000"],
+    ):
+        with pytest.raises(SystemExit):
+            cli.parse_args(["score", *args, *invalid])
+    app, dry, score, download = (MagicMock() for _ in range(4))
+    build = MagicMock(return_value=(app, dry, score, download))
+    monkeypatch.setattr(runtime, "build", build)
+    with pytest.raises(ValueError, match="binding"):
+        cli.main(["preflight", "--binding", "0" * 64])
+    build.assert_not_called()
+    dry.remote.return_value = {
+        "binding": bound,
+        "input": "in-abc",
+        "modal": "1.7.0",
+        "claims": 0,
+        "locks": 0,
+        "outputs": 0,
+    }
+    cli.main(["preflight", *args])
+    dry.remote.assert_called_once_with(bound)
+    dry.remote.return_value["claims"] = 1
+    with pytest.raises(ValueError, match="preflight"):
+        cli.main(["score", *args, "--authorization", auth])
+    score.remote.assert_not_called()
+    download.remote.assert_not_called()
+    dry.remote.return_value["claims"] = 0
+    cli.main(["score", *args, "--authorization", auth])
+    score.remote.assert_called_once_with(auth, bound)
+
+
+def test_cli_export(
+    mounted_study: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import runtime
+    import stage2_cli as cli
+    from score_frozen import EXPORT_FILES
+    from verify_mounts import copy_mounts
+
+    study = copy_mounts(mounted_study, tmp_path)
+    monkeypatch.setattr(cli, "__file__", str(study / "stage2_cli.py"))
+    bound = digest(study / "scorer_binding.json")
+    app, dry, score, download = (MagicMock() for _ in range(4))
+    monkeypatch.setattr(runtime, "build", lambda root: (app, dry, score, download))
+    download.remote.return_value = {
+        name: (mounted_study / "heldout" / name).read_bytes() for name in EXPORT_FILES
+    }
+    cli.main(["export", "--binding", bound])
+    download.remote.assert_called_once_with(bound)
+    dry.remote.assert_not_called()
+    score.remote.assert_not_called()
+    assert {f.name for f in (study / "heldout").iterdir()} == set(EXPORT_FILES)
+
+
+def test_open_dispositions_unchanged() -> None:
+    from develop import dispositions
+
+    root = Path(__file__).resolve().parent
+    rows = read(root / "results/open.json")["rows"]
+    attempts = [
+        {k: v for k, v in row.items() if k not in ("status", "attempted")}
+        for row in rows
+        if row["attempted"]
+    ]
+    assert dispositions(read(root / "headers.json"), attempts) == rows
+    assert not any(row["status"] == "infrastructure" for row in rows)

@@ -13,8 +13,15 @@ Row = dict[str, Any]
 
 
 def evaluate_after_authorization(
-    root: Path, state: Path, claims: Any, volume: Any, owner: str, auth: str, bound: str
-) -> None:
+    root: Path,
+    state: Path,
+    claims: Any,
+    volume: Any,
+    owner: str,
+    auth: str,
+    bound: str,
+    call_id: str,
+) -> str:
     import torch
 
     if "L4" not in torch.cuda.get_device_name():
@@ -25,7 +32,7 @@ def evaluate_after_authorization(
         raise ValueError("open screening controls")
     key = root.name + ":stage2"
     claim = reserve(
-        state, claims, volume, key, auth, owner, bound, lambda: verify(root)
+        state, claims, volume, key, auth, owner, bound, lambda: verify(root), call_id
     )
     from behavioral_fingerprinting.wild_10k_atlas_cartographer import benchmark
     from charts import extract
@@ -66,5 +73,13 @@ def evaluate_after_authorization(
         charts = benchmark(views)
     if claims[key] != claim or verify(root) != bound:
         raise ValueError("claim drift")
-    export(root, state / "outputs", claim, dispositions(headers, records), charts)
+    export(
+        root,
+        state / "outputs",
+        claim,
+        dispositions(headers, records),
+        charts,
+        lock=state / "lock.json",
+    )
     volume.commit()
+    return str(read(state / "outputs/heldout_receipt.json")["claim_commitment_sha256"])

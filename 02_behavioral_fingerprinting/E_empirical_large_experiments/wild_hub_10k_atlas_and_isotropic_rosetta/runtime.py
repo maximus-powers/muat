@@ -39,7 +39,8 @@ def mounted(root: Path) -> modal.Image:
         + "02_behavioral_fingerprinting/D_reproduced_medium_experiments/multimodal_rosetta_stone_and_relational_atlas",
     ]
     image = (
-        modal.Image.debian_slim(python_version="3.13")
+        # Modal requires serialized functions to use the driver Python series.
+        modal.Image.debian_slim()
         .pip_install(
             "torch==2.8.0",
             "transformers==4.57.3",
@@ -65,7 +66,7 @@ def mounted(root: Path) -> modal.Image:
     return image
 
 
-def build(root: Path) -> tuple[modal.App, Any, Any]:
+def build(root: Path) -> tuple[modal.App, Any, Any, Any]:
     app = modal.App("muat-isotropic-rosetta")
     image = mounted(root)
     volume = modal.Volume.from_name("muat-refinement-vol", create_if_missing=False)
@@ -76,6 +77,8 @@ def build(root: Path) -> tuple[modal.App, Any, Any]:
         serialized=True,
         include_source=False,
         retries=0,
+        max_containers=1,
+        single_use_containers=True,
     )
     def preflight(bound: str) -> dict[str, Any]:
         from pathlib import Path
@@ -116,7 +119,7 @@ def build(root: Path) -> tuple[modal.App, Any, Any]:
         include_source=False,
         single_use_containers=True,
     )
-    def score(auth: str, bound: str) -> None:
+    def score(auth: str, bound: str) -> str:
         from pathlib import Path
 
         from barrier import input_id
@@ -128,7 +131,10 @@ def build(root: Path) -> tuple[modal.App, Any, Any]:
         claims = modal.Dict.from_name(
             "muat-refinement-unseal-claims", create_if_missing=False
         )
-        evaluate_after_authorization(
+        call_id = modal.current_function_call_id()
+        if call_id is None:
+            raise ValueError("call ID")
+        return evaluate_after_authorization(
             directory,
             Path("/vol/refinement_state") / directory.name,
             claims,
@@ -136,6 +142,39 @@ def build(root: Path) -> tuple[modal.App, Any, Any]:
             input_id(modal.current_input_id()),
             auth,
             bound,
+            call_id,
         )
 
-    return app, preflight, score
+    @app.function(
+        image=image,
+        volumes={"/vol": volume.read_only()},
+        serialized=True,
+        include_source=False,
+        retries=0,
+        max_containers=1,
+        single_use_containers=True,
+    )
+    def download(bound: str) -> dict[str, bytes]:
+        from pathlib import Path
+
+        from score_frozen import EXPORT_FILES, read, replay, verify
+
+        directory = Path(
+            "/opt/repo/02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta"
+        )
+        state = Path("/vol/refinement_state") / directory.name
+        outputs = state / "outputs"
+        claims = modal.Dict.from_name(
+            "muat-refinement-unseal-claims", create_if_missing=False
+        )
+        lock = state / "lock.json"
+        if (
+            verify(directory) != bound
+            or claims[directory.name + ":stage2"] != read(lock)
+            or lock.read_bytes() != (outputs / "heldout_lock.json").read_bytes()
+        ):
+            raise ValueError("persisted custody")
+        replay(directory, outputs, bound)
+        return {name: (outputs / name).read_bytes() for name in EXPORT_FILES}
+
+    return app, preflight, score, download

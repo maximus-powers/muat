@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import torch
+from analyze import infrastructure
 from behavioral_algebra.wild_hub_ingestor import micro_gate
 from measure import Battery, measurement_error, prefetch
 from safetensors.torch import load_file
@@ -99,12 +100,7 @@ def measure(group: list[Row], seed: int = 43491) -> list[Row]:
                 if "out of memory" in str(exc) or "device-side assert" in str(exc):
                     raise
                 record.update(measurement_error(exc))
-                if (
-                    i
-                    and model is None
-                    and records
-                    and records[0].get("error") == "infrastructure"
-                ):
+                if i and model is None and records and infrastructure(records[0]):
                     record["error"] = "infrastructure"
             finally:
                 if model is not None:

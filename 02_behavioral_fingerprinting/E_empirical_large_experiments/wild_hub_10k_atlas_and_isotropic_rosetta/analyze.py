@@ -56,6 +56,29 @@ def paired_charts(results: Row) -> Row:
     return comparisons
 
 
+# Keep transport evidence even when an upstream worker labels a row excluded.
+_TRANSPORT = re.compile(
+    r"metadata_error|timeout|connection|chunkedencoding|sslerror|short_read|"
+    r"network|transport|proxyerror|requestexception|protocolerror|httperror|"
+    r"contentdecoding|toomanyredirects|incompleteread|brokenpipe|"
+    r"gaierror|dns|oserror|unavailable|retryerror|urlerror|socket|"
+    r"remote(disconnected|protocol)|readerror|writeerror|connecterror|nameresolution|"
+    r"tls|certificateerror|streamconsumed|unrewindablebody|"
+    r"(?:^|\D)(?:408|429|5[0-9]{2}|5xx)(?:\D|$)",
+    re.IGNORECASE,
+)
+
+
+def infrastructure(row: Row) -> bool:
+    return any(
+        value == "infrastructure" or _TRANSPORT.search(str(value)) is not None
+        for value in (
+            row.get(k, "")
+            for k in ("status", "error", "reason", "header_status", "gate")
+        )
+    )
+
+
 def analyze(
     roster: list[Row], measurements: list[Row], config: Row, *, reserved: bool
 ) -> Row:
@@ -69,7 +92,7 @@ def analyze(
     measured = errors = quarantined = 0
     for row in measurements:
         status = row["status"]
-        if status == "infrastructure":
+        if infrastructure(row):
             errors += 1
         elif status == "measured":
             matrix = row["fingerprint"]

@@ -6,7 +6,7 @@ import statistics
 from pathlib import Path
 from typing import Any
 
-from analyze import analyze, check_panel, paired_charts
+from analyze import analyze, check_panel, infrastructure, paired_charts
 from behavioral_fingerprinting.wild_10k_atlas_cartographer import benchmark
 from diagnostics import screen, study
 from score_frozen import config, emit, read
@@ -24,22 +24,15 @@ def dispositions(headers: list[Row], records: list[Row]) -> list[Row]:
     for h in headers:
         name = h["repo"]
         entry = by_name.get(name, {})
-        if "fingerprint" in entry:
+        if infrastructure(h) or infrastructure(entry):
+            status = "infrastructure"
+            entry = dict(entry, header_status=h["status"])
+        elif "fingerprint" in entry:
             status = "measured"
         elif entry:
             status = str(entry.get("error", entry.get("gate", "infrastructure")))
         elif h["status"] == "mirror":
             status = "mirror"
-        elif h["status"].startswith(
-            (
-                "range_http_5",
-                "range_http_429",
-                "metadata_error",
-                "ReadTimeout",
-                "ConnectionError",
-            )
-        ):
-            status = "infrastructure"
         else:
             status = "excluded"
         rows.append(

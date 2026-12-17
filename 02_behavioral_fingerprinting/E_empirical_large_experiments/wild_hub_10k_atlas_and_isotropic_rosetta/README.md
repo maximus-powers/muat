@@ -178,8 +178,32 @@ python -m pytest -q test_protocol.py
 
 The second command builds a temporary Git-free tree, tests imports with
 site packages disabled and round-trips fabricated records. No live claim
-is made. The score script also accepts `--replay DIRECTORY` containing
+is made. Without exports, the score script verifies the development freeze.
+It automatically replays an export under `heldout/`. Use `--replay DIRECTORY`
+for a separate copy. The four files are `heldout_lock.json`,
 `heldout_receipt.json`, `heldout_vectors.json` and `heldout_summary.json`.
+Transport errors count toward the infrastructure limit even when a worker
+reports an exclusion. This includes timeouts, TLS failures, interrupted
+bodies, short reads, HTTP 429 and server errors.
+
+Use Python 3.12 or 3.13 with Modal 1.7.0. Set `BINDING` from the
+independently recorded scorer digest. Only the second command spends
+the reservation and requests a GPU.
+Run it once after explicit human approval, using the approved UUID.
+
+```sh
+python stage2_cli.py preflight --binding "$BINDING"
+python stage2_cli.py score --binding "$BINDING" --authorization "human:$UUID"
+python stage2_cli.py export --binding "$BINDING"
+python -S score_frozen.py --commitment "$COMMITMENT"
+```
+
+Record the commitment printed by scoring separately as `COMMITMENT`.
+Export checks the live claim and persisted lock before copying the results.
+Offline replay checks the lock snapshot, owner, authorization, function
+call, scorer binding and vector digest. Supplying the independent commitment
+also detects replacement of the entire export.
+
 The reserved continuation requires external authorization, an exclusive
 claim, a committed and reloaded lock, and matching owner and binding.
 A minimum of 100 measured reserved donors and at most 5% infrastructure

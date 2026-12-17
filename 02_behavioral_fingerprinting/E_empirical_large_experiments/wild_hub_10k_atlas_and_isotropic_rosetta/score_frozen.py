@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from analyze import analyze, check_panel, paired_charts, verify_assignment
-from barrier import input_id
+from barrier import input_id, validate_claim
 
 Row = dict[str, Any]
 
@@ -151,15 +151,46 @@ def validate_charts(charts: Row | None, cfg: Row) -> Row:
     return {"paired": paired_charts(charts)}
 
 
-def replay(root: Path, directory: Path, bound: str) -> Row:
-    payload = read(directory / "heldout_vectors.json")
-    receipt = read(directory / "heldout_receipt.json")
-    if (
-        receipt["binding"] != bound
-        or digest(directory / "heldout_vectors.json") != receipt["vectors_sha256"]
+EXPORT_FILES = (
+    "heldout_lock.json",
+    "heldout_receipt.json",
+    "heldout_vectors.json",
+    "heldout_summary.json",
+)
+
+
+def make_receipt(directory: Path, bound: str) -> Row:
+    lock = directory / "heldout_lock.json"
+    claim = validate_claim(read(lock), bound)
+    lock_hash = digest(lock)
+    raw = json.dumps(claim, sort_keys=True, separators=(",", ":")) + "\n"
+    if raw.encode() != lock.read_bytes():
+        raise ValueError("noncanonical lock")
+    fields = {
+        "owner": claim["owner"],
+        "authorization_sha256": hashlib.sha256(
+            claim["authorization"].encode()
+        ).hexdigest(),
+        "binding_sha256": bound,
+        "call_id": claim["call_id"],
+        "vectors_sha256": digest(directory / "heldout_vectors.json"),
+        "lock_sha256": lock_hash,
+    }
+    encoded = json.dumps(fields, sort_keys=True, separators=(",", ":")).encode()
+    return dict(
+        claim, **fields, claim_commitment_sha256=hashlib.sha256(encoded).hexdigest()
+    )
+
+
+def replay(
+    root: Path, directory: Path, bound: str, commitment: str | None = None
+) -> Row:
+    receipt = make_receipt(directory, bound)
+    if receipt != read(directory / "heldout_receipt.json") or (
+        commitment is not None and receipt["claim_commitment_sha256"] != commitment
     ):
-        raise ValueError("receipt")
-    input_id(receipt["owner"])
+        raise ValueError("custody receipt")
+    payload = read(directory / "heldout_vectors.json")
     summary = analyze(
         read(root / "manifest.json"), payload["rows"], config(root), reserved=True
     )
@@ -175,7 +206,13 @@ def replay(root: Path, directory: Path, bound: str) -> Row:
 
 
 def export(
-    root: Path, directory: Path, claim: Row, rows: list[Row], charts: Row | None = None
+    root: Path,
+    directory: Path,
+    claim: Row,
+    rows: list[Row],
+    charts: Row | None = None,
+    *,
+    lock: Path,
 ) -> None:
     payload = canonical({"rows": rows, "charts": charts})
     summary = analyze(
@@ -187,18 +224,29 @@ def export(
             read(root / "results/development.json")["controls"]["threshold"],
         )
     summary.update(validate_charts(payload["charts"], config(root)))
+    if validate_claim(read(lock), claim["binding"]) != claim:
+        raise ValueError("persisted lock")
     directory.mkdir(exist_ok=False)
+    (directory / "heldout_lock.json").write_bytes(lock.read_bytes())
     path = directory / "heldout_vectors.json"
     emit(path, payload)
     emit(directory / "heldout_summary.json", summary)
-    emit(directory / "heldout_receipt.json", dict(claim, vectors_sha256=digest(path)))
+    emit(directory / "heldout_receipt.json", make_receipt(directory, claim["binding"]))
     replay(root, directory, claim["binding"])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--replay", type=Path)
+    parser.add_argument("--commitment")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
     bound = verify(root)
-    print(replay(root, args.replay, bound) if args.replay else bound)
+    directory = args.replay or root / "heldout"
+    if args.replay is None and any((root / name).exists() for name in EXPORT_FILES):
+        directory = root
+    if args.replay is not None or args.commitment is not None or directory.exists():
+        replay(root, directory, bound, args.commitment)
+        print("Held-out replay verified.")
+    else:
+        print("Development freeze verified. Stage 2 remains sealed.")
