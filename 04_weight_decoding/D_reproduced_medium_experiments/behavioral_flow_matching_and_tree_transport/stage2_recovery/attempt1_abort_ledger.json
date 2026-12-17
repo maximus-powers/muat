@@ -1,0 +1,39 @@
+{
+  "study": "behavioral_flow_matching_and_tree_transport",
+  "frozen_revision": "cbbc6c6d0ee8bee4a4a5f3decf2b088dedb6c79a",
+  "dev_freeze_manifest_sha256": "b7755e63c4c2b933edc0da9cc2ced770061b6b6639121b729eef0773179b2199",
+  "scorer_binding_sha256": "fd1ffaaa8345bcd8de61933dd2fb173ebcf72ef5982f997baf7ec40ffb66729b",
+  "checkpoint_sha256": "00f8c34f8bbacb695c3cd4a35ba66d958de51417d0be6c0f98e48900127808a3",
+  "attempt1": {
+    "preflight": {"call": "fc-01MA0SBMJ62J3B0AQZCSV4F249", "passed": true},
+    "confirmation": {
+      "call": "fc-01MA0SCRARYA8BMDKB009R23X9",
+      "input": "in-01MA0SCRATYKP66HW3K556VZC9:1797470445915-0",
+      "gpu": "L4",
+      "seconds": 28.54,
+      "cost_usd": 0.0062,
+      "retries": 0,
+      "outcome": "Aborted after evaluation and before result persistence",
+      "error": "ValueError: Invalid paired evidence",
+      "location": "reporting.py:60",
+      "cause": "The in-memory assignment block_gaps tuple compared unequal to a list. Open validation had already converted tuples to lists through JSON."
+    },
+    "read_only_export": {"call": "fc-01MA0SEQB9XPNHAD8JV84FX2J4", "outputs": 0},
+    "heldout_metrics_including_accuracy_and_logprobs": {
+      "persisted": 0,
+      "logged": 0,
+      "viewed": 0,
+      "used_for_decisions": 0
+    },
+    "claim": "behavioral_flow_matching_and_tree_transport:stage2_v1",
+    "lock": "stage2.lock",
+    "claim_and_lock_sha256": "ac9fe860597e3e9d682b4bd016563c8d30797608381925b855d056efb027f1a5",
+    "spent": true
+  },
+  "recovery": {
+    "fresh_human_approval_required": true,
+    "authorization": "human:recovery:<canonical-lowercase-nonzero-uuid>",
+    "retries": 0,
+    "checkpoint_changed": false
+  }
+}
