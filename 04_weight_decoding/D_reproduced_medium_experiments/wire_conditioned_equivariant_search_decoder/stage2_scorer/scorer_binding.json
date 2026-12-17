@@ -1,0 +1,7 @@
+{
+  "claim": "wire_conditioned_equivariant_search_decoder:stage2_v1",
+  "development": "4a67a211bc8d8a10b82956f4a25f8f30464ac77a61494342e5b0cea432273488",
+  "evaluator": "0fc3b6f02d4162e8889fda9c4ab4c9c624aa53fc10c559971acec560beed00d5",
+  "freeze": "2b7edee46791b3bda3c7d3f50632bb82eb522bca9d208fdb92787cf39592055a",
+  "retries": 0
+}

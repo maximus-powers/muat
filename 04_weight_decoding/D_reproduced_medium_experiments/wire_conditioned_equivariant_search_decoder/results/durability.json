@@ -1,0 +1,19 @@
+{
+  "call": "fc-01MA0Q7BXJWJZR4X0X89V6G5R8",
+  "checkpoints": {
+    "open/in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0/shape_scale.safetensors": "d1c80b70b95f3093a6da2d3148ea86dec52a9d2d7c1fbfb382b54666e9e41899",
+    "open/in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0/shape_scale_qr.safetensors": "951d1eef658117ac29dcbdae5d65a8a68d6a502ddab8febffdccc925754bdd59",
+    "open/in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0/weight_only.safetensors": "c52a297ee7401853686c7c22ad7dc91ad440e16f24d06c62df89271ce4ae885a",
+    "open/in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0/weight_only_qr.safetensors": "8222d696c113bdb10fd85b8fceb1e4b74660faeb014ce10442617796328b2f55",
+    "open/in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0/wire.safetensors": "d31c9a0eef970a7ca5770e515ba61df3b360c3224f4510c0641809cb9fbb3c5b",
+    "open/in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0/wire_no_gram.safetensors": "f23d0628907069c4c22190ece4a38a9da22781e7bd2e88497eb0e93bde183eb7"
+  },
+  "reader": "in-01MA0Q7BXWDFQRBT9DQAFGFQ58:1797468172240-0",
+  "seconds": 0.505152636,
+  "state": {
+    "claims": 0,
+    "locks": 0,
+    "outputs": 0
+  },
+  "writer": "in-01MA0PYMRDBBJDRBE0GHV5DR8K:1797467886366-0"
+}

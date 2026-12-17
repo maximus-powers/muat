@@ -1,0 +1,18 @@
+{
+  "seed": 9071,
+  "fit_families": 32,
+  "validation_families": 8,
+  "confirmation_families": 16,
+  "steps": 128,
+  "learning_rate": 0.003,
+  "width": 12,
+  "tokens": 2,
+  "classes": 8,
+  "damping": 2.0,
+  "graphs": {"Attention+SwiGLU": "aaa", "SSM": "sss", "G_val_unseen": "asas"},
+  "features": ["shape_scale", "shape_scale_qr", "weight_only", "weight_only_qr", "wire", "wire_no_gram"],
+  "beam_width": 4,
+  "candidates_per_layer": 8,
+  "calibration_cap": 1.007,
+  "retention_cap": 1.010
+}
