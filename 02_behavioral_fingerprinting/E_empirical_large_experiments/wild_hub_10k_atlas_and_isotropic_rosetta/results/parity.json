@@ -1,0 +1,1 @@
+{"repo": "Qwen/Qwen2.5-0.5B-Instruct", "revision": "7ae557604adf67be50417f59c2c2f167def9a775", "layers": 24, "mean_cosine": 0.9998059272766113, "min_cosine": 0.9966048002243042, "choice_agreement": 30, "probes": 32, "retained_blobs": 0, "worker_seconds": 21.896044612}
