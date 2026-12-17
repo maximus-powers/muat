@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -41,7 +43,7 @@ REGISTRY = "muat-refinement-unseal-claims"
 
 def verify_checkpoints(study: Path, m: Row) -> None:
     for label in layout(study):
-        path = state(study) / "exports" / label
+        path = state(study) / "qwen" / "exports" / label
         require(inventory(path) == m["files"][label], "Changed checkpoint " + label)
 
 
@@ -53,6 +55,9 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
         "key": key(study),
         "binding": binding,
         "authorization": human,
+        "binding_sha256": binding,
+        "owner_id": str(uuid4()),
+        "authorization_sha256": hashlib.sha256(human.encode()).hexdigest(),
         "call": modal.current_function_call_id(),
         "input": modal.current_input_id(),
         "task": os.environ["MODAL_TASK_ID"],
@@ -67,9 +72,16 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     results = {}
     for label, chat in layout(study).items():
         results[label] = {
-            task: evaluate(root / "exports" / label, task, indices, chat, out / label)
+            task: evaluate(
+                root / "qwen" / "exports" / label, task, indices, chat, out / label
+            )
             for task in indices
         }
+        if label.endswith("/base"):
+            assert_published_stock_sanity_floor(
+                {t: v["score"] for t, v in results[label].items()},
+                floors(list(indices)),
+            )
     result = {"claim": claim, "scores": results}
     (out / "heldout.json").write_bytes(encode(result))
     vol.commit()
@@ -92,23 +104,30 @@ def develop(study: Path, label: str, vol: Any) -> Row:
     from .retention import admitted, retention
 
     clock = time.monotonic()
+    require(label in layout(study), "Invalid arm")
+    if not label.endswith("/base"):
+        for i in (1, 2):
+            base_row = read(study / "results" / f"{i}_base.json")
+            assert_published_stock_sanity_floor(
+                {k: v["score"] for k, v in base_row["scores"].items()},
+                floors(list(read(study / "splits.json")["open"]["indices"])),
+            )
+            require(base_row["admitted"], "Stock retention failed")
+    started = datetime.now(timezone.utc).isoformat()
     index, arm = label.split("/")
     root = state(study)
+    root = root / "qwen"
     folder = root / "exports" / index
     path = folder / arm
     previous = root / "open" / label / "export.json"
-    if path.exists():
+    if path.exists() and arm != "expanded":
         require(previous.is_file(), "Unverified checkpoint already exists")
         files = read(previous)
         require(inventory(path) == files, "Changed partial export")
-    elif study == HERE:
+    else:
         from experiment import compile_arm
 
         files = compile_arm(int(index), arm, folder)
-    else:
-        from analysis import checkpoint
-
-        files = checkpoint(int(index), arm, folder)
     if not previous.exists():
         previous.parent.mkdir(parents=True, exist_ok=True)
         with previous.open("xb") as f:
@@ -150,7 +169,9 @@ def develop(study: Path, label: str, vol: Any) -> Row:
                 {task: scores[task]["score"]},
                 floors([task]),
             )
-    row: Row = {"scores": scores, "files": files}
+    row: Row = {"scores": scores, "files": files, "started_at_utc": started}
+    if arm not in {"base", "expanded"}:
+        row["compilation"] = read(folder / (arm + ".receipt.json"))
     if study == HERE:
         from receiver import rows
 
@@ -162,6 +183,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
         )
         row.update(calibration=cal, admitted=admitted(base, cal))
         require(arm != "base" or row["admitted"], "Stock EOS collapse")
+    row["evaluated_at_utc"] = datetime.now(timezone.utc).isoformat()
     row.update(seconds=time.monotonic() - clock, call=modal.current_function_call_id())
     vol.commit()
     return row
@@ -190,12 +212,6 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
         return sealed
     if action == "score":
         return reserved(study, registry, vol, binding, value)
-    if action == "capture" and study != HERE:
-        from capture import collect
-
-        receipt = collect(int(value))
-        vol.commit()
-        return receipt
     if action == "develop":
         return develop(study, value, vol)
     raise ValueError("Unknown action")
@@ -214,7 +230,7 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
     if action == "score":
         verify(study)
         binding = digest(study / "scorer_binding.json")
-    app = modal.App("muat-upstream-" + ("compiler" if study == HERE else "cones"))
+    app = modal.App("muat-qwen-compiler")
     vol = modal.Volume.from_name(VOLUME, create_if_missing=False)
     paths = [rel, str(HERE.relative_to(root)), *PACKAGES]
     image = (
@@ -299,7 +315,14 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
     return response
 
 
-COMPILER_MERGES = {"ties", "dare_ties", "model_stock", "linear"}
+COMPILER_MERGES = {
+    "ties",
+    "dare_ties",
+    "model_stock",
+    "linear",
+    "della",
+    "task_arithmetic",
+}
 
 
 def freeze(study: Path) -> None:

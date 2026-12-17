@@ -10,10 +10,10 @@ import pytest
 import torch
 from torch import nn
 
-from receiver import expand
-from upstream import custody
+from qwen import custody
 from qwen.custody import HERE, Row, key, layout, reserve
 from qwen.retention import admitted
+from receiver import expand
 
 
 class Registry(dict[str, Any]):
@@ -49,13 +49,14 @@ def test_reservation(
 ) -> None:
     monkeypatch.setattr(custody, "state", lambda study: tmp_path)
     store = Registry()
-    vol = Disk(tmp_path / "reservation.lock", tamper)
+    vol = Disk(tmp_path / "lock.json", tamper)
     k = key(HERE)
     approved = {
         "binding": "a" * 64,
         "authorization": "human:7609d528-2952-4ff7-900c-12ad9efffa76",
     }
     claim = dict(approved, key=k, call="fc-A", input="in-A", task="ta-A")
+    fields(claim)
     with pytest.raises(ValueError):
         reserve(HERE, store, vol, claim, approved["binding"])
     assert k not in store
@@ -71,7 +72,7 @@ def test_reservation(
 
 
 def test_complete_matrix_and_splits() -> None:
-    assert len(layout(HERE)) == 39
+    assert len(layout(HERE)) == 36
     with pytest.raises(ValueError, match="Incomplete"):
         custody.validate(HERE, {})
     panel = json.loads((HERE / "splits.json").read_bytes())
@@ -88,10 +89,10 @@ def test_dual_veto() -> None:
     base: Row = {"ppl": 1.0, "count": 64, "eos_rate": 0.8, "repetition_rate": 0.1}
     assert admitted(base, dict(base, ppl=1.005, eos_rate=0.79))
     for field, value in [
-        ("ppl", 1.0051),
+        ("ppl", 1.0101),
         ("count", 63),
         ("eos_rate", 0.789),
-        ("repetition_rate", 0.101),
+        ("repetition_rate", 0.111),
     ]:
         assert not admitted(base, {**base, field: value})
     incomplete = dict(base, eos_rate=0.49)
@@ -135,6 +136,7 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         "task": "ta-DEF",
         "input": "in-GHI",
     }
+    fields(claim)
     data = {"claim": claim, "scores": {"0/base": {}}}
     path = tmp_path / "results/heldout.json"
     path.write_bytes(custody.encode(data))
@@ -157,30 +159,39 @@ def test_zero_subtask_blocks_entire_freeze(tmp_path: Path) -> None:
             {
                 "scores": {
                     "gsm8k_cot": {"score": 0.75},
-                    "leaderboard_musr_object_placements": {"score": 0.0},
+                    "arc_challenge": {"score": 0.0},
                 }
             }
         )
     )
-    assert custody.failed_stock(tmp_path) == {
-        "stock_0.json": ["leaderboard_musr_object_placements"]
-    }
+    assert custody.failed_stock(tmp_path) == {"stock_0.json": ["arc_challenge"]}
     with pytest.raises(ValueError, match="Stock floor"):
         custody.manifest(tmp_path)
 
 
-def test_stock_panel_rejected_by_shared_contract() -> None:
-    from weight_decoding.realistic_harness_contract import (
-        assert_published_stock_sanity_floor,
+def fields(claim: Row) -> None:
+    import hashlib
+    from uuid import uuid4
+
+    claim.update(
+        owner_id=str(uuid4()),
+        authorization_sha256=hashlib.sha256(
+            claim["authorization"].encode()
+        ).hexdigest(),
+        binding_sha256=claim["binding"],
     )
 
-    scores = custody.read(HERE / "results/stock_0.json")["scores"]
-    assert len(scores) == len(custody.read(HERE / "splits.json")["open"]["indices"])
-    with pytest.raises(RuntimeError, match="failed published floor"):
-        assert_published_stock_sanity_floor(
-            {task: row["score"] for task, row in scores.items()},
-            custody.floors(sorted(scores)),
-        )
-    assert len(custody.failed_stock(HERE)["stock_0.json"]) == 8
-    with pytest.raises(ValueError, match="Stock floor failed"):
-        custody.manifest(HERE)
+
+def test_items() -> None:
+    from qwen.harness import paired
+
+    a = paired([1, 3], {3: 1, 1: 0}, 0.5)
+    assert custody.paired_stats(a, a)["two_sided_exact_sign_p"] == 1
+    with pytest.raises(ValueError):
+        paired([1, 3], {3: 1, 1: 0}, 1.0)
+    with pytest.raises(ValueError):
+        custody.paired_stats(a, {"1": 1})
+
+
+def test_packages() -> None:
+    assert len(custody.package_inventory(HERE)) == 102

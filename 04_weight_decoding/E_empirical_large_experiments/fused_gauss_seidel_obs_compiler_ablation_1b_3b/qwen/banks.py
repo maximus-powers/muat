@@ -6,8 +6,8 @@ import csv
 import gzip
 import hashlib
 import io
-import os
 import json
+import os
 import random
 from dataclasses import asdict
 from functools import cache
@@ -65,19 +65,23 @@ def digest(text: str) -> str:
 
 
 @cache
-def encoder() -> tuple[Any,Any]:
+def encoder() -> tuple[Any, Any]:
     from transformers import AutoModel, AutoTokenizer
-    name=os.environ.get("SCREEN_MODEL","sentence-transformers/all-MiniLM-L6-v2")
-    rev="1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
-    return AutoTokenizer.from_pretrained(name,revision=rev), AutoModel.from_pretrained(name,revision=rev).eval()
+
+    name = os.environ.get("SCREEN_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+    rev = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    return AutoTokenizer.from_pretrained(name, revision=rev), AutoModel.from_pretrained(
+        name, revision=rev
+    ).eval()
 
 
 @cache
-def semantic(text:str)->Any:
+def semantic(text: str) -> Any:
     import torch
-    tok,model=encoder()
+
+    tok, model = encoder()
     with torch.inference_mode():
-        batch=tok(text,return_tensors="pt",truncation=True,max_length=256)
+        batch = tok(text, return_tensors="pt", truncation=True, max_length=256)
         return model(**batch).last_hidden_state.mean(1)[0].numpy()
 
 
@@ -89,7 +93,7 @@ def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
     plan: Row = {}
     occupied: list[set[tuple[int, ...]]] = [set() for _ in tokenizers]
     # Keep the split rule independent of outcomes. Resolve duplicate wording before scoring.
-    for split in ("open", "reserved", "fit", "selection", "covariance", "calibration"):
+    for split in ("open", "reserved", "selection", "covariance", "calibration", "fit"):
         tasks = (
             ["train"]
             if split not in {"open", "reserved"}
@@ -99,6 +103,14 @@ def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
                 if t != "train" and (not frontier or t in {"gsm8k_cot", "math_500"})
             ]
         )
+        import numpy as np
+        from behavioral_fingerprinting.decontamination import _normalize
+
+        vectors = np.asarray(
+            [semantic(_normalize(t)) for bank in banks.values() for t in bank]
+        )
+        if banks:
+            vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
         rows: dict[str, list[int]] = {}
         chosen: list[str] = []
         for task in tasks:
@@ -127,17 +139,27 @@ def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
             for i in order:
                 r = pool[i]
                 s = prompt(r)
-                if task == "train" and (
-                    r["answer"].count("\n") < 3 or len(s) + len(r["answer"]) > 510
+                if (
+                    task == "train"
+                    and split in {"fit", "selection"}
+                    and (
+                        r["answer"].count("\n") < 3
+                        or len(s) + len(r["answer"]) > (920 if split == "fit" else 510)
+                    )
                 ):
                     continue
                 if (
                     task in ("train", "gsm8k_cot", "math_500")
+                    and split != "fit"
                     and (i % 2 == 0) != frontier
                 ):
                     continue
                 if task == "train" and split in {"fit", "selection"}:
                     s += "\n" + r["answer"]
+                if banks:
+                    vector = semantic(_normalize(s))
+                    if (vectors @ vector).max() >= 0.5 * np.linalg.norm(vector):
+                        continue
                 grams = []
                 for tok in tokenizers:
                     tokens = tok.encode(s, add_special_tokens=False)

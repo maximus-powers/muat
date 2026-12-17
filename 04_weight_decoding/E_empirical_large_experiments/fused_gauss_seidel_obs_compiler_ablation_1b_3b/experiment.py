@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 from pathlib import Path
 from typing import cast
 
@@ -14,31 +15,40 @@ from weight_decoding.fused_gauss_seidel_obs_compiler import (
 )
 from weight_decoding.realistic_harness_contract import mergekit_yaml
 
-from receiver import HERE, Receiver, observations, rows
+from qwen.custody import COMPILER as ARMS
+from qwen.custody import encode
+from qwen.diagnostics import canary, gauge
 from qwen.harness import export, load, source
+from receiver import HERE, Receiver, observations, rows
 
-ARMS = (
-    "base",
-    "fused",
-    "parallel",
-    "single",
-    "greedy",
-    "shallow",
-    "cold",
-    "global",
-    "mamba",
-    "ties",
-    "dare_ties",
-    "model_stock",
-    "linear",
-)
+
+class DirectReadout(FusedGaussSeidelOBSCompiler):
+    """Apply OBS in logit coordinates, then lift by the minimum-norm inverse."""
+
+    def polish(
+        self,
+        x: torch.Tensor,
+        g: torch.Tensor,
+        error: torch.Tensor,
+        readout: torch.Tensor,
+        *,
+        cold: bool = False,
+    ) -> torch.Tensor:
+        identity = torch.eye(len(readout), device=x.device, dtype=x.dtype)
+        changes = super().polish(x, g, error, identity, cold=cold)
+        lifted: torch.Tensor = (
+            changes.double() @ torch.linalg.pinv(readout.double().T)
+        ).to(x)
+        return lifted
+
+
 MODELS = json.loads((HERE / "models.json").read_bytes())
-MERGES = ARMS[-4:]
+MERGES = ARMS[-6:]
 
 
 @torch.inference_mode()
 def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
-    if arm not in ARMS or index not in range(3):
+    if arm not in ARMS or index not in (1, 2):
         raise ValueError("Unknown receiver or arm")
     if arm in MERGES:
         job = mergekit_yaml(
@@ -51,15 +61,22 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
         receipt = job.run(root / (arm + ".log"))
         if receipt.upstream_version != "0.1.4":
             raise RuntimeError("Unexpected mergekit version")
+        (root / (arm + ".receipt.json")).write_bytes(encode(asdict(receipt)))
         model, tok = load(root / (arm + "-merge"))
         return export(model, tok, root / arm)
     if arm == "base":
         return export(*load(source(MODELS[index])), root / arm)
+    if arm == "expanded":
+        from qwen.harness import inventory
+
+        return inventory(root / arm)
     fit = rows("fit")
     prompts = [r["question"] for r in fit]
     donors = []
+    screens = {}
     for j in [3] if arm == "mamba" else [k for k in range(3) if k != index]:
         teacher, tok = load(source(MODELS[j]))
+        screens[str(j)] = canary(teacher.cuda(), tok, prompts)
         donors.append(observations(teacher.cuda(), tok, fit, j != 3).cpu())
         del teacher
     bank = torch.stack(donors, dim=1)
@@ -83,7 +100,17 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
         Schedule, arm if arm in ("parallel", "single", "greedy") else "fused"
     )
     blocks = list(range(len(net.layers)))
-    state = FusedGaussSeidelOBSCompiler().compile(
+    compiler = DirectReadout() if arm == "no_qr" else FusedGaussSeidelOBSCompiler()
+    report = gauge(
+        net,
+        compiler,
+        delta,
+        net.head * model.model.norm.weight.float(),
+        blocks,
+        prompts,
+    )
+    (root / (arm + ".receipt.json")).write_bytes(encode(dict(report, donors=screens)))
+    state = compiler.compile(
         net.empty,
         delta,
         net.head * model.model.norm.weight.float(),
@@ -92,7 +119,7 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
         prompts,
         [r["question"] for r in net.select],
         schedule,
-        cold=arm == "cold",
+        cold=arm in {"cold", "no_obs"},
     )
     if not torch.isfinite(state).all():
         raise ValueError("Nonfinite edit")

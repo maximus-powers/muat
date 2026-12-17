@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from dataclasses import asdict, replace
@@ -10,76 +9,15 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
-from transformers import AutoModelForCausalLM, AutoTokenizer
 from weight_decoding import realistic_harness_contract as contract
 
+from upstream.harness import export as export
+from upstream.harness import inventory as inventory
+from upstream.harness import load as load
+from upstream.harness import sha
+from upstream.harness import source as source
+
 Row = dict[str, Any]
-
-
-def sha(p: Path) -> str:
-    with p.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
-
-
-def inventory(path: Path) -> dict[str, str]:
-    files = {s.name: sha(s) for s in sorted(path.iterdir()) if s.is_file()}
-    if (
-        not any(k.endswith(".safetensors") for k in files)
-        or "tokenizer.json" not in files
-    ):
-        raise ValueError("Incomplete export")
-    return files
-
-
-def source(info: Row) -> Path:
-    from huggingface_hub import snapshot_download
-
-    name, rev = info["model"], info["revision"]
-    if len(rev) != 40 or not all(c in "0123456789abcdef" for c in rev):
-        raise ValueError("Unpinned snapshot")
-    path: Path = (
-        Path("/vol/hf_cache/hub")
-        / ("models--" + name.replace("/", "--"))
-        / "snapshots"
-        / rev
-    )
-    if not path.is_dir():
-        path = Path(
-            snapshot_download(
-                name,
-                revision=rev,
-                allow_patterns=[
-                    "*.safetensors",
-                    "*.json",
-                    "*.txt",
-                    "*.model",
-                    "*.jinja",
-                ],
-            )
-        )
-    for key, value in info["weights"].items():
-        if sha(path / key) != value:
-            raise ValueError("Incorrect weight digest")
-    return path
-
-
-def load(path: Path) -> tuple[Any, Any]:
-    import torch
-
-    tok = AutoTokenizer.from_pretrained(
-        str(path), trust_remote_code=False, local_files_only=True
-    )
-    model = AutoModelForCausalLM.from_pretrained(
-        str(path), dtype=torch.bfloat16, trust_remote_code=False, local_files_only=True
-    ).eval()
-    return model, tok
-
-
-def export(model: Any, tok: Any, path: Path) -> dict[str, str]:
-    path.mkdir(parents=True, exist_ok=False)
-    model.save_pretrained(path, safe_serialization=True)
-    tok.save_pretrained(path)
-    return inventory(path)
 
 
 def language(
@@ -87,13 +25,7 @@ def language(
 ) -> Row:
     if version("lm_eval") != "0.4.13":
         raise RuntimeError("lm_eval version")
-    group = (
-        "minerva_math"
-        if task.startswith("minerva_math_")
-        else "leaderboard_musr"
-        if task.startswith("leaderboard_musr_")
-        else task
-    )
+    group = task
     shots = contract.BASE_FEWSHOT.get(group, 0)
     job = contract.lm_eval(
         path, group, is_chat_or_instruct=chat, num_fewshot=shots, max_gen_toks=1536
@@ -111,18 +43,7 @@ def language(
         str(output / "scores"),
         "--log_samples",
     ]
-    old = os.environ.get("PYTHONPATH")
-    try:
-        if group == "minerva_math" and Path("/opt/minerva").is_dir():
-            os.environ["PYTHONPATH"] = os.pathsep.join(
-                filter(None, ["/opt/minerva", old])
-            )
-        receipt = replace(job, cli_argv=tuple(argv)).run(output / "run.log")
-    finally:
-        if old is None:
-            os.environ.pop("PYTHONPATH", None)
-        else:
-            os.environ["PYTHONPATH"] = old
+    receipt = replace(job, cli_argv=tuple(argv)).run(output / "run.log")
     return read_language(output, indices, task, group, asdict(receipt))
 
 
@@ -135,7 +56,7 @@ def read_language(
         "gsm8k_cot": "exact_match,flexible-extract",
         "ifeval": "prompt_level_strict_acc,none",
         "minerva_math": "exact_match,none",
-        "leaderboard_musr": "acc_norm,none",
+        "arc_challenge": "acc_norm,none",
     }[group]
     (samples,) = output.rglob("samples*.jsonl")
     if sorted(
@@ -145,13 +66,19 @@ def read_language(
     from .banks import prompt, records
 
     pool = records(task)
+    values = {}
     for line in samples.read_text().splitlines():
         sample = json.loads(line)
+        if sample["filter"] == metric.split(",")[1]:
+            if sample["doc_id"] in values:
+                raise ValueError("Duplicate sample")
+            values[sample["doc_id"]] = sample[metric.split(",")[0]]
         if prompt(sample["doc"]) != prompt(pool[sample["doc_id"]]):
             raise RuntimeError("Upstream rows changed")
     return {
         "task": task,
         "metric": metric,
+        "items": paired(indices[task], values, raw["results"][task][metric]),
         "score": raw["results"][task][metric],
         "receipt": receipt,
         "result_sha256": sha(result),
@@ -180,42 +107,6 @@ def evaluate(
             raise RuntimeError("LightEval version")
         os.environ["MATH_SUBSET"] = str(subset)
         shots = 0 if chat else 4
-        if shots:
-            # Read the shipped examples as data. Importing the Minerva grader in
-            # the LightEval environment would require a conflicting math parser.
-            import ast
-            from importlib.resources import files
-
-            text = files("lm_eval").joinpath("tasks/minerva_math/utils.py").read_text()
-            (sample_function,) = [
-                node
-                for node in ast.parse(text).body
-                if isinstance(node, ast.FunctionDef)
-                and node.name == "list_fewshot_samples"
-            ]
-            (returned,) = [
-                node.value
-                for node in sample_function.body
-                if isinstance(node, ast.Return) and node.value is not None
-            ]
-            demos = ast.literal_eval(returned)
-            if len(demos) != shots or {d["problem"] for d in demos} & {
-                d["problem"] for d in selected
-            }:
-                raise RuntimeError("Overlapping or missing demonstrations")
-            # Use matching columns in the example and evaluation splits.
-            data.write_text(
-                "".join(
-                    json.dumps({k: d[k] for k in ("problem", "solution")}) + "\n"
-                    for d in selected
-                )
-            )
-            (subset / "train.jsonl").write_text(
-                "".join(
-                    json.dumps({k: d[k] for k in ("problem", "solution")}) + "\n"
-                    for d in demos
-                )
-            )
         job = contract.lighteval(
             path,
             f"lighteval|math_500|{shots}|0",
@@ -229,6 +120,7 @@ def evaluate(
             job.cli_argv[2] + ",batch_size=4,trust_remote_code=False",
             f"selected_math_500|{shots}",
             *job.cli_argv[4:],
+            "--save-details",
             "--output-dir",
             str(output / "scores"),
         )
@@ -238,6 +130,19 @@ def evaluate(
         (values,) = [v for k, v in scores.items() if k.startswith("selected_math_500")]
         (metric,) = [m for m in values if m.startswith("pass@") and "stderr" not in m]
         score = values[metric]
+        import pyarrow.parquet as pq
+
+        (details,) = output.rglob("details_*.parquet")
+        item_scores = {}
+        for detail in pq.read_table(details).to_pylist():
+            (idx,) = [
+                i
+                for i in indices[task]
+                if detail["doc"]["query"].endswith(pool[i]["problem"])
+            ]
+            if idx in item_scores:
+                raise ValueError("Duplicate MATH item")
+            item_scores[idx] = detail["metric"][metric]
     else:
         if version("evalplus") != "0.3.1":
             raise RuntimeError("EvalPlus version")
@@ -294,6 +199,14 @@ def evaluate(
         if len(scores) != 2:
             raise RuntimeError("Missing EvalPlus scores")
         score = float(scores[-1])
+        details = result
+        evaluated = json.loads(result.read_bytes())["eval"]
+        item_scores = {}
+        for idx in indices[task]:
+            (sample,) = evaluated[pool[idx]["task_id"]]
+            item_scores[idx] = int(
+                sample["base_status"] == "pass" and sample["plus_status"] == "pass"
+            )
     return {
         "task": task,
         "score": score,
@@ -301,4 +214,18 @@ def evaluate(
         "receipt": asdict(receipt),
         "result_sha256": sha(result),
         "subset_sha256": sha(data),
+        "samples_sha256": sha(details),
+        "items": paired(indices[task], item_scores, score),
     }
+
+
+def paired(ids: list[int], values: dict[int, Any], score: float) -> dict[str, int]:
+    if (
+        set(ids) != set(values)
+        or len(ids) != len(values)
+        or not all(x in (0, 1) for x in values.values())
+    ):
+        raise ValueError("Invalid item vector")
+    if abs(sum(values.values()) / len(ids) - score) > 1e-6:
+        raise ValueError("Upstream aggregate mismatch")
+    return {str(i): int(values[i]) for i in sorted(ids)}

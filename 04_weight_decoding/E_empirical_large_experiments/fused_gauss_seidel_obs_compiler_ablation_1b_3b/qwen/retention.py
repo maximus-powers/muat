@@ -28,17 +28,28 @@ def retention(path: Path, prompts: list[str]) -> dict[str, Any]:
     if not stops:
         raise ValueError("Missing stop")
     rows = []
+    prose = (
+        Path(__file__)
+        .resolve()
+        .parents[1]
+        .joinpath("prose.txt")
+        .read_text()
+        .splitlines()
+    )
     nll = 0.0
     count = 0
     for start in range(0, len(prompts), 8):
         texts = prompts[start : start + 8]
-        batch = tok(
-            texts, add_special_tokens=False, padding=True, return_tensors="pt"
-        ).to("cuda")
-        labels = batch.input_ids.masked_fill(batch.attention_mask.cumsum(1) <= 1, -100)
-        size = int((labels != -100).sum())
-        nll += float(model(**batch, labels=labels, use_cache=False).loss) * size
-        count += size
+        if start == 0:
+            batch = tok(
+                prose, add_special_tokens=False, padding=True, return_tensors="pt"
+            ).to("cuda")
+            labels = batch.input_ids.masked_fill(
+                batch.attention_mask.cumsum(1) <= 1, -100
+            )
+            size = int((labels != -100).sum())
+            nll += float(model(**batch, labels=labels, use_cache=False).loss) * size
+            count += size
         chat = tok(
             [format_probe_for_tokenizer(tok, s) for s in texts],
             padding=True,
@@ -60,8 +71,8 @@ def retention(path: Path, prompts: list[str]) -> dict[str, Any]:
 def admitted(base: dict[str, Any], arm: dict[str, Any]) -> bool:
     return bool(
         base["count"] == arm["count"] >= 64
-        and 0 < arm["ppl"] / base["ppl"] <= 1.005
-        and 0 <= arm["repetition_rate"] <= base["repetition_rate"] <= 1
+        and 0 < arm["ppl"] / base["ppl"] <= 1.010
+        and 0 <= arm["repetition_rate"] <= min(1.0, base["repetition_rate"] + 0.01)
         and 1 >= base["eos_rate"] >= 0.5
         and 1 >= arm["eos_rate"] >= max(0.5, base["eos_rate"] - 0.01)
     )

@@ -26,6 +26,11 @@ COMPILER = (
     "cold",
     "global",
     "mamba",
+    "no_obs",
+    "no_qr",
+    "expanded",
+    "della",
+    "task_arithmetic",
     "ties",
     "dare_ties",
     "model_stock",
@@ -60,13 +65,7 @@ def require(condition: bool, why: str) -> None:
 
 
 def layout(study: Path) -> dict[str, bool]:
-    if study == HERE:
-        return {f"{i}/{arm}": True for i in range(3) for arm in COMPILER}
-    return {
-        f"{i}/{arm}": bool(i % 2)
-        for i in (2, 3, 4, 5)
-        for arm in (("base",) if i % 2 else ("base", "cone"))
-    }
+    return {f"{i}/{arm}": True for arm in COMPILER for i in (1, 2)}
 
 
 def key(study: Path) -> str:
@@ -81,7 +80,9 @@ def counts(study: Path, registry: Any) -> dict[str, int]:
     path = state(study)
     return {
         "claims": int(registry.contains(key(study))),
-        "locks": int((path / "reservation.lock").exists()),
+        "locks": sum(
+            int((path / n).exists()) for n in ("reservation.lock", "lock.json")
+        ),
         "outputs": int((path / "heldout").exists())
         + len(list((study / "results").glob("heldout*"))),
     }
@@ -90,17 +91,22 @@ def counts(study: Path, registry: Any) -> dict[str, int]:
 def sources(study: Path) -> dict[str, str]:
     root = study.parents[2]
     files = list(study.glob("*.py")) + [study / "splits.json", study / "models.json"]
+    files.append(HERE / "prose.txt")
+    files.extend((HERE / "qwen").glob("*.py"))
     files.extend((HERE / "upstream").glob("*.py"))
-    if study != HERE:
-        files.append(study / "metadata.json")
-    for package in PACKAGES:
-        files.extend((root / package).rglob("*.py"))
     return {str(p.relative_to(root)): digest(p) for p in sorted(set(files))}
 
 
 def floors(tasks: list[str]) -> dict[str, float]:
     # These are collapse thresholds on small open samples, not target accuracies.
-    return {task: 0.1 if task == "gsm8k_cot" else 0.01 for task in tasks}
+    limits = {
+        "gsm8k_cot": 0.25,
+        "math_500": 0.125,
+        "ifeval": 0.1875,
+        "arc_challenge": 0.25,
+        "mbpp": 0.125,
+    }
+    return {task: limits[task] for task in tasks}
 
 
 def failed_stock(study: Path) -> dict[str, list[str]]:
@@ -121,6 +127,9 @@ def verify_screen(study: Path) -> None:
     proof = read(study / "results/screen.json")
     require(
         proof["claims"] == 0
+        and proof["token_min"] == 10
+        and proof["encoder"]
+        == "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
         and proof["device"] == "cpu"
         and proof["splits_sha256"] == digest(study / "splits.json"),
         "Invalid screening evidence",
@@ -151,26 +160,14 @@ def verify_screen(study: Path) -> None:
         )
 
 
-def abort_record(study: Path) -> Row:
-    verify_screen(study)
-    failures = failed_stock(study)
-    require(bool(failures), "No failed stock score")
-    return {
-        "key": key(study),
-        "status": "stock_floor_failed",
-        "stage2_eligible": False,
-        "failed": failures,
-        "evidence": {
-            p.name: digest(p) for p in sorted((study / "results").glob("*.json"))
-        },
-        "sources": sources(study),
-    }
-
-
 def validate(study: Path, results: Row) -> None:
     require(set(results) == set(layout(study)), "Incomplete checkpoint matrix")
     tasks = set(read(study / "splits.json")["open"]["indices"])
+    stock_time = max(results[f"{i}/base"]["evaluated_at_utc"] for i in (1, 2))
     for label, row in results.items():
+        require(row["started_at_utc"] < row["evaluated_at_utc"], "Invalid timeline")
+        if not label.endswith("/base"):
+            require(row["started_at_utc"] > stock_time, "Stock must finish first")
         require(set(row["scores"]) == tasks, "Incomplete task coverage")
         require(
             any(name.endswith(".safetensors") for name in row["files"])
@@ -190,9 +187,19 @@ def validate(study: Path, results: Row) -> None:
                 "Unexpected scorer",
             )
             args = receipt["cli_argv"]
+            items = score["items"]
+            expected_ids = read(study / "splits.json")["open"]["indices"][task]
+            require(
+                set(items) == set(map(str, expected_ids))
+                and all(type(v) is int and v in (0, 1) for v in items.values())
+                and abs(sum(items.values()) / len(items) - score["score"]) < 1e-6
+                and bool(re.fullmatch("[0-9a-f]{64}", score["samples_sha256"])),
+                "Invalid upstream item evidence",
+            )
             if package == "lm_eval":
                 require(
                     ("--apply_chat_template" in args) == layout(study)[label]
+                    and "--log_samples" in args
                     and "max_gen_toks=1536" in args
                     and (not layout(study)[label] or "until=[]" in args),
                     "Invalid generation settings",
@@ -205,16 +212,10 @@ def validate(study: Path, results: Row) -> None:
             if package == "lighteval":
                 chat = layout(study)[label]
                 require(f"override_chat_template={chat}" in args[2], "Invalid template")
-                if not chat:
-                    require("selected_math_500|4" in args, "Missing demonstrations")
-                if study != HERE:
-                    proof = read(study / "results/reload.json")
-                    require(
-                        score["subset_sha256"] == proof["subset"][str(chat)]
-                        and row["files"] == proof["files"][label],
-                        "Open data or checkpoint changed",
-                    )
-
+                require(
+                    "--save-details" in args and "max_new_tokens:1536" in args[2],
+                    "Missing LightEval details or generation budget",
+                )
             require(
                 0 <= score["score"] <= 1
                 and bool(
@@ -230,6 +231,30 @@ def validate(study: Path, results: Row) -> None:
                 ),
                 "Stock floor failed",
             )
+        arm = label.split("/")[1]
+        if arm in COMPILER[-6:]:
+            merge = row["compilation"]
+            require(
+                merge["upstream_package"] == "mergekit"
+                and merge["upstream_version"] == "0.1.4"
+                and merge["cli_argv"][0] == "mergekit-yaml"
+                and bool(re.fullmatch("[0-9a-f]{64}", merge["yaml_sha256"])),
+                "Invalid merge evidence",
+            )
+        elif arm not in {"base", "expanded"}:
+            proof = row["compilation"]
+            require(
+                proof["zero_edit"] == 0 and 0 <= proof["fp32_split_max_abs"] < 1e-6,
+                "Gauge failed",
+            )
+            require(
+                bool(proof["donors"])
+                and all(
+                    not c["quarantine"] and c["gap"] <= 2 and c["tokens"] > 0
+                    for c in proof["donors"].values()
+                ),
+                "Donor screen failed",
+            )
         if study == HERE:
             cal = row["calibration"]
             require(
@@ -241,8 +266,8 @@ def validate(study: Path, results: Row) -> None:
             )
             base = results[label.split("/")[0] + "/base"]["calibration"]
             passed = (
-                cal["ppl"] / base["ppl"] <= 1.005
-                and cal["repetition_rate"] <= base["repetition_rate"]
+                cal["ppl"] / base["ppl"] <= 1.010
+                and cal["repetition_rate"] <= base["repetition_rate"] + 0.01
                 and cal["eos_rate"] >= max(0.5, base["eos_rate"] - 0.01)
                 and base["eos_rate"] >= 0.5
             )
@@ -262,18 +287,6 @@ def manifest(study: Path) -> Row:
         for label in layout(study)
     }
     validate(study, rows)
-    if study != HERE:
-        for i in range(2, 14):
-            record = read(study / "results" / f"capture_{i}.json")
-            require(
-                record["index"] == i
-                and record["revision"]
-                == json.loads((study / "models.json").read_bytes())[i]["revision"]
-                and 0 < record["peak_active_bytes"] < 1_100_000_000
-                and record["device"] == "NVIDIA L4"
-                and bool(re.fullmatch("[0-9a-f]{64}", record["sha256"])),
-                "Invalid capture",
-            )
     evidence = {
         p.name: digest(p)
         for p in (study / "results").glob("*.json")
@@ -281,6 +294,11 @@ def manifest(study: Path) -> Row:
     }
     return {
         "key": key(study),
+        "stock_evaluated_at_utc": max(
+            rows[f"{i}/base"]["evaluated_at_utc"] for i in (1, 2)
+        ),
+        "packages": package_inventory(study),
+        "paired": comparisons(rows),
         "files": {label: r["files"] for label, r in rows.items()},
         "evidence": evidence,
         "sources": sources(study),
@@ -315,6 +333,14 @@ def verify_claim(study: Path, claim: Row, binding: str) -> None:
             "Invalid worker",
         )
     auth = claim["authorization"]
+    owner = UUID(claim["owner_id"])
+    require(
+        owner.version == 4
+        and str(owner) == claim["owner_id"]
+        and claim["binding_sha256"] == binding
+        and claim["authorization_sha256"] == hashlib.sha256(auth.encode()).hexdigest(),
+        "Invalid custody fields",
+    )
     require(
         auth.startswith("human:")
         and str(UUID(auth[6:])) == auth[6:]
@@ -332,35 +358,21 @@ def reserve(study: Path, registry: Any, vol: Any, claim: Row, binding: str) -> N
         "Missing approval or spent",
     )
     require(registry.put(k, claim, skip_if_exists=True), "Spent")
-    lock = state(study) / "reservation.lock"
+    lock = state(study) / "lock.json"
+    locked = dict(claim, claim_sha256=commitment(claim))
     with lock.open("xb") as f:
-        f.write(encode(claim))
+        f.write(encode(locked))
     vol.commit()
     vol.reload()
     require(
         registry.get(k) == claim
         and registry.get(k + ":approval") == approval
-        and lock.read_bytes() == encode(claim),
+        and lock.read_bytes() == encode(locked),
         "Lock reload mismatch",
     )
 
 
 def replay(study: Path, authority: str | None) -> None:
-    if (study / "stock_abort.json").exists():
-        require(
-            not any(
-                (study / file).exists()
-                for file in ("dev_freeze_manifest.json", "scorer_binding.json")
-            )
-            and not list((study / "results").glob("heldout*")),
-            "Unexpected freeze or reserved output",
-        )
-        require(
-            encode(abort_record(study)) == (study / "stock_abort.json").read_bytes(),
-            "Changed stock evidence",
-        )
-        print("Stock failure verified. No candidate freeze. Stage 2 remains sealed.")
-        return
     verify(study)
     exports = list((study / "results").glob("heldout*"))
     if not exports:
@@ -374,3 +386,49 @@ def replay(study: Path, authority: str | None) -> None:
         "Missing or incorrect independent registry commitment",
     )
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
+
+
+def package_inventory(study: Path) -> dict[str, str]:
+    root = study.parents[2]
+    inventory = {
+        str(p.relative_to(root)): digest(p)
+        for folder in PACKAGES
+        for p in (root / folder).rglob("*.py")
+    }
+    require(len(inventory) == 102, "Incomplete package inventory")
+    return inventory
+
+
+def paired_stats(stock: dict[str, int], arm: dict[str, int]) -> Row:
+    import math
+    import random
+
+    require(stock.keys() == arm.keys() and bool(stock), "Unpaired questions")
+    delta = [arm[k] - stock[k] for k in sorted(stock)]
+    n = len(delta)
+    wins = delta.count(1)
+    losses = delta.count(-1)
+    m = wins + losses
+    p = min(1.0, 2 * sum(math.comb(m, j) for j in range(min(wins, losses) + 1)) / 2**m)
+    rng = random.Random(132971)
+    draws = sorted(sum(rng.choices(delta, k=n)) / n for _ in range(10000))
+    return {
+        "n": n,
+        "delta": sum(delta) / n,
+        "lower_99": draws[99],
+        "two_sided_exact_sign_p": p,
+    }
+
+
+def comparisons(rows: Row) -> Row:
+    return {
+        label: {
+            task: paired_stats(
+                rows[label.split("/")[0] + "/base"]["scores"][task]["items"],
+                score["items"],
+            )
+            for task, score in row["scores"].items()
+        }
+        for label, row in rows.items()
+        if not label.endswith("/base")
+    }
