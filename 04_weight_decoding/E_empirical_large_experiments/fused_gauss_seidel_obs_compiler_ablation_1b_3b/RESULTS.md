@@ -1,10 +1,16 @@
 # Open validation
 
-Counts are correct answers. MBPP+ has eight items and each other task has 16. Natural EOS uses 64 greedy rollouts. Repetition is the percentage of repeated token four-grams. Perplexity uses the same seven prose passages for every checkpoint. Retention is independent of benchmark accuracy.
+The 36 checkpoints produced 180 open evaluations across GSM8K, MATH-500, IFEval, MBPP+ and ARC-Challenge. Counts are correct answers out of eight for MBPP+ and 16 for each other task. The cold split changes initialization and also disables OBS curvature protection. Its difference from the fused edit combines both changes.
+
+EOS counts natural stops in 64 greedy rollouts. Repeat is the mean percentage of repeated token four-grams before EOS. Perplexity uses seven common passages. The open run saved aggregate retention summaries only. The individual continuations and passage losses cannot be recovered from those summaries.
+
+The active development banks passed the [original screen](historical/development/overlap.json) for exact text, word eight-grams, 50-character windows, Python and math syntax trees, token ten-grams in four tokenizers and semantic cosine below 0.50. The [reserved screen](results/overlap.json) also covers prior banks and uses token eight-grams. It left 16 questions each for GSM8K, MATH-500, IFEval and ARC-Challenge, and one for MBPP+. That single coding question can yield only a pass or a fail.
+
+Reserved scoring will save token IDs for each of 64 fresh continuations and the negative log likelihood sum, token count and perplexity of each of seven separate passages. The tables below contain open results only.
 
 ## Qwen2.5-1.5B-Instruct
 
-| Arm | GSM8K | MATH | IFEval | MBPP+ | ARC | EOS | Repeat % | PPL | Retained |
+| Arm | GSM8K | MATH-500 | IFEval | MBPP+ | ARC-Challenge | EOS | Repeat % | PPL | Retained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Stock | 9 | 10 | 3 | 1 | 7 | 64 | 19.533 | 65.1699 | yes |
 | Fused | 9 | 10 | 2 | 1 | 7 | 64 | 20.520 | 65.4908 | yes |
@@ -27,7 +33,7 @@ Counts are correct answers. MBPP+ has eight items and each other task has 16. Na
 
 ## Qwen2.5-3B-Instruct
 
-| Arm | GSM8K | MATH | IFEval | MBPP+ | ARC | EOS | Repeat % | PPL | Retained |
+| Arm | GSM8K | MATH-500 | IFEval | MBPP+ | ARC-Challenge | EOS | Repeat % | PPL | Retained |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Stock | 13 | 11 | 9 | 2 | 9 | 64 | 21.855 | 53.9746 | yes |
 | Fused | 13 | 12 | 11 | 2 | 9 | 64 | 22.456 | 53.6300 | yes |

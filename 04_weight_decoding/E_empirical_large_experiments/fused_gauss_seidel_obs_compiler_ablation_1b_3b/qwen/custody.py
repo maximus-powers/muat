@@ -92,7 +92,19 @@ def counts(study: Path, registry: Any) -> dict[str, int]:
 def sources(study: Path) -> dict[str, str]:
     root = study.parents[2]
     files = list(study.glob("*.py")) + [study / "splits.json", study / "models.json"]
-    files.append(HERE / "prose.txt")
+    files.extend(
+        study / p
+        for p in (
+            "prose.txt",
+            "reserved_prose.txt",
+            "historical/splits.json",
+            "historical/results/screen.json",
+            "historical/development/prose.txt",
+            "historical/development/splits.json",
+            "historical/development/screen.json",
+            "historical/development/overlap.json",
+        )
+    )
     files.extend((HERE / "qwen").glob("*.py"))
     files.extend((HERE / "upstream").glob("*.py"))
     return {str(p.relative_to(root)): digest(p) for p in sorted(set(files))}
@@ -154,19 +166,95 @@ def failed_stock(study: Path) -> dict[str, list[str]]:
 
 def verify_screen(study: Path) -> None:
     proof = read(study / "results/screen.json")
+    archive = study / "historical"
+    original = archive / "development"
     require(
         proof["claims"] == 0
-        and proof["token_min"] == 10
+        and proof["development_token_min"] == 10
+        and proof["token_min"] == 8
         and proof["encoder"]
         == "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
         and proof["device"] == "cpu"
-        and proof["splits_sha256"] == digest(study / "splits.json"),
+        and proof["splits_sha256"] == digest(study / "splits.json")
+        and proof["prose_sha256"] == digest(study / "reserved_prose.txt")
+        and proof["archive_prose_sha256"] == digest(original / "prose.txt")
+        and proof["archive_sha256"]
+        == digest(archive / "splits.json")
+        == read(archive / "results/screen.json")["splits_sha256"]
+        and proof["development_sha256"]
+        == digest(original / "splits.json")
+        == read(original / "screen.json")["splits_sha256"],
         "Invalid screening evidence",
     )
     panel = read(study / "splits.json")
+    previous = read(original / "splits.json")
+    historical = read(archive / "splits.json")
+    require(
+        dict(panel, reserved=previous["reserved"]) == previous,
+        "Changed development panel",
+    )
     audit = read(study / "results/overlap.json")
+    held = panel["reserved"]
+    ids = held["indices"]
+    rollouts = held["rollout_indices"]
+    passages = (study / "reserved_prose.txt").read_text().splitlines()
+    expected = {
+        "math_500": 16,
+        "gsm8k_cot": 16,
+        "arc_challenge": 16,
+        "ifeval": 16,
+        "mbpp": 8,
+    }
+    require(
+        set(panel["open"]["indices"]) == set(expected) == set(ids)
+        and len(rollouts) == len(set(rollouts)) == 64
+        and len(passages) == len(set(passages)) == 7
+        and all(
+            re.fullmatch("[a-f0-9]{64}", held[k])
+            for k in ("rollout_sha256", "prompts_sha256")
+        ),
+        "Missing task or retention panel",
+    )
+    report = audit["reserved"]
+    blocked: set[tuple[str, int]] = set()
+    sizes = {"active/prose": 7, "archive/prose": 8}
+    for name, source in (("active", previous), ("archive", historical)):
+        for split, bank in source.items():
+            key_name = f"{name}/{split}"
+            sizes[key_name] = sum(len(v) for v in bank["indices"].values())
+            if split in {"fit", "selection"}:
+                sizes[key_name + "_questions"] = sizes[key_name]
+            for task, indices in bank["indices"].items():
+                blocked.update((task, i) for i in indices)
+    require(
+        report["banks"] == sizes
+        and report["token_min"] == 8
+        and report["id_overlap_count"] == 0
+        and report["max_lexical"] < 0.5
+        and report["max_word_pairs"] < 0.5
+        and report["max_dense_benchmark"] < 0.85
+        and report["max_dense_development"] < 0.5,
+        "Invalid cross-version audit",
+    )
+    for task, limit in expected.items():
+        opened = panel["open"]["indices"][task]
+        require(len(opened) == len(set(opened)) == limit, "Invalid development size")
+    for task, chosen in {**ids, "train": rollouts}.items():
+        n = 64 if task == "train" else 16
+        pool = report["pool_sizes"][task]
+        examined = report["examined"][task]
+        require(
+            0 < len(chosen) == len(set(chosen)) <= n
+            and len(chosen) <= examined <= pool
+            and (len(chosen) == n or examined == pool)
+            and all(
+                type(i) is int and 0 <= i < pool and (task, i) not in blocked
+                for i in chosen
+            ),
+            "Duplicate item or incomplete draw",
+        )
     for split, n in {
-        "reserved": 144,
+        "reserved": sum(len(v) for v in ids.values()) + len(rollouts) + len(passages),
         "fit": 256,
         "selection": 16,
         "covariance": 8,
@@ -178,9 +266,9 @@ def verify_screen(study: Path) -> None:
             report["count"] == n and report["token_overlap_counts"] == [0] * 4,
             "Invalid cross-panel audit",
         )
-        if split != "prose":
+        if split == "reserved":
             require(
-                all(report[k] == v for k, v in panel[split]["screen"].items()),
+                all(report[k] == v for k, v in held["screen"].items()),
                 "Different screen results",
             )
         require(
@@ -193,30 +281,8 @@ def verify_screen(study: Path) -> None:
                     "ast_overlap_count",
                 )
             )
-            and report["max_sim"] < report["tau_decontam"] <= 0.5,
+            and report["max_sim"] < report["tau_decontam"] == 0.5,
             "Contaminated split",
-        )
-    expected = {
-        "math_500": 16,
-        "gsm8k_cot": 16,
-        "arc_challenge": 16,
-        "ifeval": 16,
-        "mbpp": 8,
-    }
-    require(
-        set(panel["open"]["indices"])
-        == set(expected)
-        == set(panel["reserved"]["indices"]),
-        "Missing task",
-    )
-    for task, ids in panel["open"]["indices"].items():
-        reserved = panel["reserved"]["indices"][task]
-        require(
-            len(set(ids)) == len(ids) == expected[task]
-            and len(reserved) == 2 * len(ids)
-            and len(set(reserved)) == len(reserved)
-            and set(ids).isdisjoint(reserved),
-            "Duplicate benchmark item",
         )
 
 
@@ -518,8 +584,17 @@ def replay(study: Path, authority: str | None) -> None:
         "Incorrect lock",
     )
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
-    indices = read(study / "splits.json")["reserved"]["indices"]
+    from .evidence import validate_retention
+
+    panel = read(study / "splits.json")["reserved"]
+    indices = panel["indices"]
+    prose = (study / "reserved_prose.txt").read_text().splitlines()
+    require(
+        set(export.get("retention", {})) == set(layout(study)),
+        "Missing reserved retention",
+    )
     for label, scores in export["scores"].items():
+        validate_retention(export["retention"][label], panel["rollout_indices"], prose)
         require(set(scores) == set(indices), "Missing reserved task")
         for task, score in scores.items():
             items = score["items"]

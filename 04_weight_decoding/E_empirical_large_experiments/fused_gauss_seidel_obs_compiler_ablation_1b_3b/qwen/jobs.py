@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import time
@@ -72,13 +73,28 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
         "input": modal.current_input_id(),
         "task": os.environ["MODAL_TASK_ID"],
     }
+    from .banks import digest as text_digest
+    from .banks import prompt, records
+    from .evidence import validate_retention
+    from .retention import retention
+
+    panel = read(study / "splits.json")["reserved"]
+    indices = panel["indices"]
+    ids = panel["rollout_indices"]
+    prose = (study / "reserved_prose.txt").read_text().splitlines()
+
+    prompts = [prompt(records("train")[i]) for i in ids]
+    require(
+        text_digest(json.dumps(prompts)) == panel["rollout_sha256"],
+        "Changed rollout prompts",
+    )
     reserve(study, registry, vol, claim, binding)
     require(verify(study) == m, "Reload changed freeze")
     verify_checkpoints(study, m)
     root = state(study)
     out = root / "heldout"
     out.mkdir(exist_ok=False)
-    indices = read(study / "splits.json")["reserved"]["indices"]
+    measurements: Row = {}
     results: Row = {}
     for label, chat in layout(study).items():
         # Give LightEval a fresh path without any cached development generations.
@@ -95,6 +111,8 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
                 task: evaluate(local, task, indices, chat, out / label)
                 for task in indices
             }
+            measurements[label] = retention(local, prompts, reserved=(ids, prose))
+            validate_retention(measurements[label], ids, prose)
         if label.endswith("/base"):
             limits = m["reserved_stock_floors"][label]
             check_reserved_stock(results[label], limits)
@@ -103,7 +121,12 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
                 assert_published_stock_sanity_floor(
                     {t: results[label][t]["score"] for t in positive}, positive
                 )
-    result = {"claim": claim, "lock": read(root / "lock.json"), "scores": results}
+    result = {
+        "claim": claim,
+        "lock": read(root / "lock.json"),
+        "scores": results,
+        "retention": measurements,
+    }
     (out / "heldout.json").write_bytes(encode(result))
     vol.commit()
     vol.reload()

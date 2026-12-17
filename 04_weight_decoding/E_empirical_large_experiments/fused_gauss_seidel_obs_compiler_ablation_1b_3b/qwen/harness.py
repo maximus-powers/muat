@@ -182,10 +182,6 @@ def evaluate(
             ),
         ).run(log)
         (result,) = output.rglob("*_eval_results.json")
-        if set(json.loads(result.read_bytes())["eval"]) != {
-            s["task_id"] for s in selected
-        }:
-            raise RuntimeError("Incomplete MBPP")
         metric = "mbpp+ pass@1"
         scores = [
             s.split()[-1]
@@ -194,15 +190,12 @@ def evaluate(
         ]
         if len(scores) != 2:
             raise RuntimeError("Missing EvalPlus scores")
-        score = float(scores[-1])
+        printed = float(scores[-1])
         details = result
         evaluated = json.loads(result.read_bytes())["eval"]
-        item_scores = {}
-        for idx in indices[task]:
-            (sample,) = evaluated[pool[idx]["task_id"]]
-            item_scores[idx] = int(
-                sample["base_status"] == "pass" and sample["plus_status"] == "pass"
-            )
+        score, item_scores = evalplus_scores(
+            {i: pool[i]["task_id"] for i in indices[task]}, evaluated, printed
+        )
     return {
         "task": task,
         "score": score,
@@ -225,3 +218,25 @@ def paired(ids: list[int], values: dict[int, Any], score: float) -> dict[str, in
     if abs(sum(values.values()) / len(ids) - score) > 1e-6:
         raise ValueError("Upstream aggregate mismatch")
     return {str(i): int(values[i]) for i in sorted(ids)}
+
+
+def evalplus_scores(
+    tasks: dict[int, str], evaluated: Row, printed: float
+) -> tuple[float, dict[int, int]]:
+    """EvalPlus prints three decimals. Preserve the exact joint pass rate."""
+    if (
+        not tasks
+        or set(evaluated) != set(tasks.values())
+        or len(tasks) != len(evaluated)
+    ):
+        raise ValueError("Incomplete MBPP")
+    items = {}
+    for idx, task_id in tasks.items():
+        (sample,) = evaluated[task_id]
+        items[idx] = int(
+            sample["base_status"] == "pass" and sample["plus_status"] == "pass"
+        )
+    exact = sum(items.values()) / len(items)
+    if not abs(printed - round(exact, 3)) <= 1e-6:
+        raise ValueError("EvalPlus display mismatch")
+    return exact, items

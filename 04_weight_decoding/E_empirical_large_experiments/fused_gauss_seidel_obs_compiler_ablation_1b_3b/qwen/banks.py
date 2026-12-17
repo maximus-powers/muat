@@ -7,17 +7,10 @@ import gzip
 import hashlib
 import io
 import json
-import os
-import random
-from dataclasses import asdict
 from functools import cache
 from typing import Any
 
 import requests
-from behavioral_fingerprinting.decontamination import (
-    blinded_preclaim_cpu_decontamination_check,
-    scan_overlap,
-)
 
 GSM = "openai/gsm8k/resolve/740312add88f781978c0658806c59bc2815b9866/main/"
 MINERVA = "EleutherAI/hendrycks_math/resolve/21a5633873b6a120296cce3e2df9d5550074f4a3/"
@@ -68,7 +61,7 @@ def digest(text: str) -> str:
 def encoder() -> tuple[Any, Any]:
     from transformers import AutoModel, AutoTokenizer
 
-    name = os.environ.get("SCREEN_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+    name = "sentence-transformers/all-MiniLM-L6-v2"
     rev = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
     return AutoTokenizer.from_pretrained(name, revision=rev), AutoModel.from_pretrained(
         name, revision=rev
@@ -83,121 +76,3 @@ def semantic(text: str) -> Any:
     with torch.inference_mode():
         batch = tok(text, return_tensors="pt", truncation=True, max_length=256)
         return model(**batch).last_hidden_state.mean(1)[0].numpy()
-
-
-def blind(claims: int, tokenizers: list[Any]) -> Row:
-    if claims != 0 or not tokenizers:
-        raise RuntimeError("Screen requires fresh custody and tokenizers")
-    rng = random.Random(132971)
-    banks: dict[str, list[str]] = {}
-    plan: Row = {}
-    occupied: list[set[tuple[int, ...]]] = [set() for _ in tokenizers]
-    # Keep the split rule independent of outcomes. Resolve duplicate wording before scoring.
-    for split in ("open", "reserved", "selection", "covariance", "calibration", "fit"):
-        tasks = (
-            ["train"]
-            if split not in {"open", "reserved"}
-            else [t for t in SOURCES if t != "train"]
-        )
-        import numpy as np
-        from behavioral_fingerprinting.decontamination import _normalize
-
-        vectors = np.asarray(
-            [semantic(_normalize(t)) for bank in banks.values() for t in bank]
-        )
-        if banks:
-            vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
-        rows: dict[str, list[int]] = {}
-        chosen: list[str] = []
-        for task in tasks:
-            n = {
-                "fit": 256,
-                "selection": 16,
-                "covariance": 8,
-                "calibration": 64,
-            }.get(
-                split,
-                (8 if task == "mbpp" else 16) * (2 if split == "reserved" else 1),
-            )
-            pool = records(task)
-            order = list(range(len(pool)))
-            rng.shuffle(order)
-            ids: list[int] = []
-            for i in order:
-                r = pool[i]
-                s = prompt(r)
-                if (
-                    task == "train"
-                    and split in {"fit", "selection"}
-                    and (
-                        r["answer"].count("\n") < 3
-                        or len(s) + len(r["answer"]) > (920 if split == "fit" else 510)
-                    )
-                ):
-                    continue
-                if (
-                    task in ("train", "gsm8k_cot", "math_500")
-                    and split != "fit"
-                    and i % 2 == 0
-                ):
-                    continue
-                if task == "train" and split in {"fit", "selection"}:
-                    s += "\n" + r["answer"]
-                if banks:
-                    vector = semantic(_normalize(s))
-                    if (vectors @ vector).max() >= 0.5 * np.linalg.norm(vector):
-                        continue
-                grams = []
-                for tok in tokenizers:
-                    tokens = tok.encode(s, add_special_tokens=False)
-                    grams.append(
-                        {tuple(tokens[j : j + 10]) for j in range(len(tokens) - 9)}
-                    )
-                if any(
-                    not a.isdisjoint(b) for a, b in zip(grams, occupied, strict=True)
-                ):
-                    continue
-                if s in chosen:
-                    continue
-                if (
-                    banks
-                    and not scan_overlap(
-                        {"candidate": [s]},
-                        banks,
-                        embed=semantic,
-                    ).passed
-                ):
-                    continue
-                ids.append(i)
-                chosen.append(s)
-                if len(ids) == n:
-                    break
-            if len(ids) != n:
-                raise RuntimeError(
-                    f"Too few eligible {split} {task} prompts: {len(ids)}"
-                )
-            rows[task] = ids
-        report = (
-            asdict(
-                blinded_preclaim_cpu_decontamination_check(
-                    {split: chosen},
-                    banks,
-                    claims=claims,
-                    embed=semantic,
-                )
-            )
-            if banks
-            else None
-        )
-        plan[split] = {
-            "indices": rows,
-            "prompts_sha256": digest(json.dumps(chosen)),
-            "screen": report,
-        }
-        banks[split] = chosen
-        for tok, seen in zip(tokenizers, occupied, strict=True):
-            for s in chosen:
-                tokens = tok.encode(s, add_special_tokens=False)
-                seen.update(tuple(tokens[j : j + 10]) for j in range(len(tokens) - 9))
-        print(split, len(chosen), report, flush=True)
-    return plan

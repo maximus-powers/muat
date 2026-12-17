@@ -159,8 +159,12 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     )
     monkeypatch.setattr(custody, "layout", lambda study: {"0/base": True})
     (tmp_path / "results").mkdir()
+    from test_reserved import synthetic
+
+    (tmp_path / "reserved_prose.txt").write_text("one\ntwo\n")
+    ids = list(range(64))
     (tmp_path / "splits.json").write_bytes(
-        custody.encode({"reserved": {"indices": {"task": [5]}}})
+        custody.encode({"reserved": {"indices": {"task": [5]}, "rollout_indices": ids}})
     )
     binding = tmp_path / "scorer_binding.json"
     binding.write_text("{}")
@@ -176,6 +180,7 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     data = {
         "claim": claim,
         "lock": dict(claim, claim_sha256=custody.commitment(claim)),
+        "retention": {"0/base": synthetic(ids, ["one", "two"])},
         "scores": {"0/base": {"task": {"items": {"5": 1}, "score": 1.0}}},
     }
     path = tmp_path / "results/heldout.json"
@@ -188,6 +193,15 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     custody.replay(tmp_path, None)
     with pytest.raises(ValueError, match="Conflicting"):
         custody.replay(tmp_path, "0" * 64)
+    changed = custody.read(path)
+    changed["retention"]["0/base"]["eos_count"] -= 1
+    path.write_bytes(custody.encode(changed))
+    (tmp_path / "results/heldout_commitment.sha256").write_text(
+        custody.commitment(changed)
+    )
+    with pytest.raises(ValueError, match="retention summary"):
+        custody.replay(tmp_path, None)
+    (tmp_path / "results/heldout_commitment.sha256").write_text(authority)
     claim["call"] = "fc-XYZ"
     path.write_bytes(custody.encode(data))
     with pytest.raises(ValueError, match="commitment"):
@@ -330,3 +344,54 @@ def test_reserved_sampling_margin(index: int) -> None:
     custody.check_reserved_stock({t: {"score": f} for t, f in limits.items()}, limits)
     with pytest.raises(ValueError, match="collapsed"):
         custody.check_reserved_stock({t: {"score": 0} for t in limits}, limits)
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("token_min", 10),
+        ("token_overlap_counts", [0, 0, 0, 1]),
+        ("id_overlap_count", 1),
+        ("max_dense_benchmark", 0.85),
+        ("max_dense_development", 0.50),
+        ("max_sim", 0.50),
+        ("max_lexical", 0.50),
+        ("ast_overlap_count", 1),
+        ("banks", {}),
+    ],
+)
+def test_reserved_gates(tmp_path: Path, field: str, bad: object) -> None:
+    study = sealed_copy(HERE, tmp_path / HERE.name)
+    path = study / "results/overlap.json"
+    audit = custody.read(path)
+    audit["reserved"][field] = bad
+    path.write_bytes(custody.encode(audit))
+    with pytest.raises(ValueError):
+        custody.verify_screen(study)
+
+
+def test_reserved_exhaustion_and_archived_ids(tmp_path: Path) -> None:
+    study = sealed_copy(HERE, tmp_path / HERE.name)
+    panel = custody.read(study / "splits.json")
+    assert {k: len(v) for k, v in panel["reserved"]["indices"].items()} == {
+        "gsm8k_cot": 16,
+        "math_500": 16,
+        "arc_challenge": 16,
+        "ifeval": 16,
+        "mbpp": 1,
+    }
+    audit_path = study / "results/overlap.json"
+    audit = custody.read(audit_path)
+    audit["reserved"]["examined"]["mbpp"] -= 1
+    audit_path.write_bytes(custody.encode(audit))
+    with pytest.raises(ValueError, match="incomplete draw"):
+        custody.verify_screen(study)
+    shutil.copyfile(HERE / "results/overlap.json", audit_path)
+    archive = custody.read(study / "historical/splits.json")
+    panel["reserved"]["indices"]["mbpp"][0] = archive["reserved"]["indices"]["mbpp"][0]
+    (study / "splits.json").write_bytes(custody.encode(panel))
+    proof = custody.read(study / "results/screen.json")
+    proof["splits_sha256"] = custody.digest(study / "splits.json")
+    (study / "results/screen.json").write_bytes(custody.encode(proof))
+    with pytest.raises(ValueError, match="Duplicate item"):
+        custody.verify_screen(study)
