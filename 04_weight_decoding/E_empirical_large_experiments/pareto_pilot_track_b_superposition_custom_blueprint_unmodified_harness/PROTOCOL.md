@@ -62,6 +62,11 @@ requires a reader that supports the Json feature. The first attempt
 stopped before inference on datasets 3.6.0. The successful run used
 datasets 4.8.5 with the same task, model and item indices.
 
+Use Git and xxhash 3.5.0 in the LightEval image. Version 4.1.0 of
+xxhash rejected strings in the upstream details logger. Use a private
+verified checkpoint copy to isolate the cache, bfloat16, batch size one
+and a 4,096-token context on the L4.
+
 LightEval 0.13.0 shuffles documents using seed 42. Use the first eight
 documents of the resulting order with a 2,048-token generation budget.
 For AIME the zero-based source indices are 19, 14, 10, 26, 22, 6, 5 and

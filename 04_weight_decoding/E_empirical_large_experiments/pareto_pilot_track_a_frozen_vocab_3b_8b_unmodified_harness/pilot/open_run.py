@@ -44,6 +44,8 @@ def runtime(study: Path, task: str) -> modal.Image:
             "lighteval==" + PINS["lighteval"],
             "transformers==4.57.3",
             "datasets==4.4.1",
+            "xxhash==3.5.0",
+            "torch==2.8.0",
         ],
         "evalplus": [
             "evalplus==" + PINS["evalplus"],
@@ -97,6 +99,11 @@ def score(
     start = time.monotonic()
     with TemporaryDirectory() as tmp:
         log = Path(tmp) / "upstream.log"
+        if package(task) == "lighteval":
+            import shutil
+
+            folder = shutil.copytree(folder, Path(tmp) / "model")
+            verify_checkpoint(folder, files)
         receipt = evaluate(folder, task, log)
         upstream = asdict(receipt)
         artifact = None

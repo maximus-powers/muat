@@ -15,6 +15,7 @@ from weight_decoding.realistic_harness_contract import MERGE_METHODS, Receipt
 from pilot import harness
 from pilot.capture import admitted, batch, trace
 from pilot.compiler import fit, target
+from pilot.custody import A, B
 from pilot.frontier import digest, streamed
 from pilot.panel import banks, screen, trajectory
 from pilot.replay import BANK_SHA256, screen_complete
@@ -339,20 +340,23 @@ def test_sampling_margins() -> None:
         margin_floor(0.0, 192)
 
 
-def test_independent_export(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("name", [A, B])
+def test_independent_export(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import hashlib
 
     from pilot.confirmation import verify_export
-    from pilot.custody import A, canonical, key, sha
+    from pilot.custody import canonical, key, sha
 
     monkeypatch.delenv("MUAT_CLAIM_COMMITMENT_SHA256", raising=False)
-    study = tmp_path / A
+    study = tmp_path / name
     binding = "a" * 64
     assert verify_export(study, binding, {}) is None
     folder = study / "results" / "stage2"
     folder.mkdir(parents=True)
     claim = {
-        "key": key(A),
+        "key": key(name),
         "binding_sha256": binding,
         "owner_id": "in-test",
         "call_id": "fc-test",

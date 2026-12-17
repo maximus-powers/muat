@@ -81,9 +81,7 @@ def stock(
         if RENAMES[task][0] in ids[:8]:
             raise ValueError("Canary in open prefix")
         selected = {task: ids[:8]}
-        argv = list(op.cli_argv)
-        argv[2] = "batch_size=1,dtype=bfloat16,max_length=4096," + argv[2]
-        op = replace(op, cli_argv=(*argv, "--max-samples", "8"))
+        op = replace(op, cli_argv=(*op.cli_argv, "--max-samples", "8"))
     else:
         selected = indices(task)
         op = replace(

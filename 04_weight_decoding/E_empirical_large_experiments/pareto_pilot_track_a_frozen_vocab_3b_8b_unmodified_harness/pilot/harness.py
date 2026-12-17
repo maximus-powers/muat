@@ -85,8 +85,10 @@ def plan(model: Path, task: str, output: Path) -> upstream.Invocation:
             is_chat_or_instruct=True,
             max_new_tokens=2048,
         )
+        argv = list(op.cli_argv)
+        argv[2] = "batch_size=1,dtype=bfloat16,max_length=4096," + argv[2]
         return replace(
-            op, cli_argv=(*op.cli_argv, "--output-dir", str(output), "--save-details")
+            op, cli_argv=(*argv, "--output-dir", str(output), "--save-details")
         )
     if task in ("humaneval", "mbpp"):
         op = upstream.evalplus(
