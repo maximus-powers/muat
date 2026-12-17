@@ -60,6 +60,15 @@ def stock(
         raise RuntimeError("Detached worker required")
     work = root / "open" / arm / task / call_id
     work.mkdir(parents=True, exist_ok=False)
+    if task in ("math_500", "aime24", "aime25"):
+        # LightEval creates a model-hash cache under an absolute model path.
+        # Keep that cache in a private worker copy, outside the bound inventory.
+        import shutil
+
+        local = Path("/tmp") / call_id / arm
+        shutil.copytree(checkpoint, local)
+        verify_checkpoint(local, capture["files"])
+        checkpoint = local
     op = plan(checkpoint, task, work / "output")
     if task in ("math_500", "aime24", "aime25"):
         # LightEval 0.13 shuffles with random.Random(42) before taking a prefix.
