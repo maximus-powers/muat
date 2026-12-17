@@ -28,28 +28,9 @@ def retention(path: Path, prompts: list[str]) -> dict[str, Any]:
     if not stops:
         raise ValueError("Missing stop")
     rows = []
-    prose = (
-        Path(__file__)
-        .resolve()
-        .parents[1]
-        .joinpath("prose.txt")
-        .read_text()
-        .splitlines()
-    )
-    nll = 0.0
-    count = 0
+    ppl = perplexity(model, tok)
     for start in range(0, len(prompts), 8):
         texts = prompts[start : start + 8]
-        if start == 0:
-            batch = tok(
-                prose, add_special_tokens=False, padding=True, return_tensors="pt"
-            ).to("cuda")
-            labels = batch.input_ids.masked_fill(
-                batch.attention_mask.cumsum(1) <= 1, -100
-            )
-            size = int((labels != -100).sum())
-            nll += float(model(**batch, labels=labels, use_cache=False).loss) * size
-            count += size
         chat = tok(
             [format_probe_for_tokenizer(tok, s) for s in texts],
             padding=True,
@@ -63,7 +44,7 @@ def retention(path: Path, prompts: list[str]) -> dict[str, Any]:
             stop = next((j for j, v in enumerate(row) if v in stops), None)
             rows.append(row if stop is None else row[:stop] + [min(stops)])
     return dict(
-        ppl=math.exp(nll / count),
+        ppl=ppl,
         **asdict(evaluate_natural_stop_rollouts(rows, eos_token_id=min(stops))),
     )
 
@@ -76,3 +57,24 @@ def admitted(base: dict[str, Any], arm: dict[str, Any]) -> bool:
         and 1 >= base["eos_rate"] >= 0.5
         and 1 >= arm["eos_rate"] >= max(0.5, base["eos_rate"] - 0.01)
     )
+
+
+@torch.inference_mode()
+def perplexity(model: Any, tok: Any) -> float:
+    tok.padding_side = "left"
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    prose = (
+        Path(__file__)
+        .resolve()
+        .parents[1]
+        .joinpath("prose.txt")
+        .read_text()
+        .splitlines()
+    )
+    batch = tok(prose, add_special_tokens=False, padding=True, return_tensors="pt").to(
+        "cuda"
+    )
+    labels = batch.input_ids.masked_fill(batch.attention_mask.cumsum(1) <= 1, -100)
+    loss = float(model(**batch, labels=labels, use_cache=False).loss)
+    return math.exp(loss)

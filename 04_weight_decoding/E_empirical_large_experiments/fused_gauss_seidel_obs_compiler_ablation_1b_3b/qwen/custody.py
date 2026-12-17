@@ -135,8 +135,25 @@ def verify_screen(study: Path) -> None:
         "Invalid screening evidence",
     )
     panel = read(study / "splits.json")
-    for split in ("reserved", "fit", "selection", "covariance", "calibration"):
-        report = panel[split]["screen"]
+    audit = read(study / "results/overlap.json")
+    for split, n in {
+        "reserved": 144,
+        "fit": 256,
+        "selection": 16,
+        "covariance": 8,
+        "calibration": 64,
+        "prose": 7,
+    }.items():
+        report = audit[split]
+        require(
+            report["count"] == n and report["token_overlap_counts"] == [0] * 4,
+            "Invalid cross-panel audit",
+        )
+        if split != "prose":
+            require(
+                all(report[k] == v for k, v in panel[split]["screen"].items()),
+                "Different screen results",
+            )
         require(
             all(
                 report[name] == 0
@@ -150,10 +167,24 @@ def verify_screen(study: Path) -> None:
             and report["max_sim"] < report["tau_decontam"] <= 0.5,
             "Contaminated split",
         )
+    expected = {
+        "math_500": 16,
+        "gsm8k_cot": 16,
+        "arc_challenge": 16,
+        "ifeval": 16,
+        "mbpp": 8,
+    }
+    require(
+        set(panel["open"]["indices"])
+        == set(expected)
+        == set(panel["reserved"]["indices"]),
+        "Missing task",
+    )
     for task, ids in panel["open"]["indices"].items():
         reserved = panel["reserved"]["indices"][task]
         require(
-            len(set(ids)) == len(ids)
+            len(set(ids)) == len(ids) == expected[task]
+            and len(reserved) == 2 * len(ids)
             and len(set(reserved)) == len(reserved)
             and set(ids).isdisjoint(reserved),
             "Duplicate benchmark item",
@@ -244,7 +275,9 @@ def validate(study: Path, results: Row) -> None:
         elif arm not in {"base", "expanded"}:
             proof = row["compilation"]
             require(
-                proof["zero_edit"] == 0 and 0 <= proof["fp32_split_max_abs"] < 1e-6,
+                proof["zero_edit"] == 0
+                and 0 <= proof["fp32_split_max_abs"] < 1e-6
+                and 0 <= proof["fp32_output_max_abs"] < 1e-6,
                 "Gauge failed",
             )
             require(

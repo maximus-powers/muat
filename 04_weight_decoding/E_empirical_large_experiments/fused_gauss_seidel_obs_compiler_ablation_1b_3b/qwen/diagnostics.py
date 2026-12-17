@@ -58,10 +58,27 @@ def gauge(
     identity = float((zero - net.empty).abs().max())
     # Check the channel decomposition before conversion to checkpoint precision.
     error = 0.0
+    output_error = 0.0
+    probes = torch.nn.functional.normalize(net.head.float(), dim=1)
     for i, layer in enumerate(net.layers):
         up = layer.mlp.up_proj.weight[net.indices[i]].float()
         plus = net.positive[i].float()
         minus = 2 * up - plus
         error = max(error, float(((plus + minus) * 0.5 - up).abs().max()))
-    require(identity == 0 and error < 1e-6, "Invalid zero edit or split gauge")
-    return {"zero_edit": identity, "fp32_split_max_abs": error}
+        gate = layer.mlp.gate_proj.weight[net.indices[i]].float()
+        down = layer.mlp.down_proj.weight[:, net.indices[i]].float()
+        act = torch.nn.functional.silu(probes @ gate.T)
+        baseline = (act * (probes @ up.T)) @ down.T
+        expanded = (act * (probes @ plus.T)) @ (down.T * 0.5) + (
+            act * (probes @ minus.T)
+        ) @ (down.T * 0.5)
+        output_error = max(output_error, float((expanded - baseline).abs().max()))
+    require(
+        identity == 0 and max(error, output_error) < 1e-6,
+        "Invalid zero edit or split gauge",
+    )
+    return {
+        "zero_edit": identity,
+        "fp32_output_max_abs": output_error,
+        "fp32_split_max_abs": error,
+    }

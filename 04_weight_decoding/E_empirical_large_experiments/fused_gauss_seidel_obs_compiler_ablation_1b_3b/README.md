@@ -22,7 +22,7 @@ Use each receiver's native chat template. These small-panel floors are prespecif
 | ARC Challenge | lm-eval normalized accuracy | 4/16 |
 | MBPP+ | EvalPlus extended tests | 1/8 |
 
-Both stocks must finish and pass before any edit. For every arm, measure 64 greedy rollouts with a 1,536-token cap. Require natural EOS on at least half, with at most a one percentage point drop against stock. Repeated token four-grams may increase by at most one percentage point. Measure perplexity on [eight separate prose passages](prose.txt) and require a ratio of at most 1.010. Retain failed arms.
+Both stocks must finish and pass before any edit. For every arm, measure 64 greedy rollouts with a 1,536-token cap. Require natural EOS on at least half, with at most a one percentage point drop against stock. Repeated token four-grams may increase by at most one percentage point. Measure perplexity on [seven separate prose passages](prose.txt) and require a ratio of at most 1.010. Retain failed arms.
 
 ## Interventions
 

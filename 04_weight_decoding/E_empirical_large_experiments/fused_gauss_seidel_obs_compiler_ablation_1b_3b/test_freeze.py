@@ -196,3 +196,67 @@ def test_items() -> None:
 def test_packages() -> None:
     assert len(custody.package_inventory(HERE)) == 93
     assert len(custody.package_inventory(HERE, nested=True)) == 9
+
+
+@pytest.mark.parametrize(
+    "field", ["owner_id", "authorization_sha256", "binding_sha256"]
+)
+def test_claim_fields(field: str) -> None:
+    claim: Row = {
+        "key": key(HERE),
+        "binding": "a" * 64,
+        "authorization": "human:7609d528-2952-4ff7-900c-12ad9efffa76",
+        "input": "in-X",
+        "call": "fc-Y",
+        "task": "ta-Z",
+    }
+    fields(claim)
+    custody.verify_claim(HERE, claim, claim["binding"])
+    claim[field] = "0" * 64
+    with pytest.raises(ValueError):
+        custody.verify_claim(HERE, claim, claim["binding"])
+
+
+def test_sign_probability_and_bootstrap() -> None:
+    a = {str(i): 0 for i in range(8)}
+    b = {key: 1 for key in reversed(a)}
+    stats = custody.paired_stats(a, b)
+    assert stats["two_sided_exact_sign_p"] == 2 / 256
+    assert stats["lower_99"] == 1
+    assert custody.paired_stats(b, a)["lower_99"] == -1
+
+
+def test_open_screen() -> None:
+    custody.verify_screen(HERE)
+    assert list(layout(HERE))[:2] == ["1/base", "2/base"]
+
+
+def test_language_filters(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from qwen import banks
+    from qwen.harness import read_language
+
+    monkeypatch.setattr(
+        banks, "records", lambda task: [{"question": "A"}, {"question": "B"}]
+    )
+    task = "gsm8k_cot"
+    metric = "exact_match,flexible-extract"
+    (tmp_path / "results.json").write_bytes(
+        custody.encode({"results": {task: {metric: 0.5}}})
+    )
+    samples = [
+        {
+            "filter": f,
+            "doc_id": i,
+            "doc": {"question": "AB"[i]},
+            "exact_match": int(i == 0 and f == "flexible-extract"),
+        }
+        for i in [1, 0]
+        for f in ["strict-match", "flexible-extract"]
+    ]
+    path = tmp_path / "samples.jsonl"
+    path.write_text("".join(json.dumps(s) + "\n" for s in samples))
+    result = read_language(tmp_path, {task: [0, 1]}, task, task, {})
+    assert result["items"] == {"0": 1, "1": 0}
+    path.write_text(path.read_text() + json.dumps(samples[-1]) + "\n")
+    with pytest.raises(ValueError, match="Duplicate"):
+        read_language(tmp_path, {task: [0, 1]}, task, task, {})

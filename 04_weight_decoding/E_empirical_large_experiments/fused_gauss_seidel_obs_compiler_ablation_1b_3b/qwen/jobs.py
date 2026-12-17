@@ -36,6 +36,7 @@ from .custody import (
     reserve,
     state,
     verify,
+    verify_screen,
 )
 from .harness import evaluate
 
@@ -107,6 +108,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
 
     clock = time.monotonic()
     require(label in layout(study), "Invalid arm")
+    verify_screen(study)
     if not label.endswith("/base"):
         for i in (1, 2):
             base_row = read(study / "results" / f"{i}_base.json")
@@ -117,8 +119,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
             require(base_row["admitted"], "Stock retention failed")
     started = datetime.now(UTC).isoformat()
     index, arm = label.split("/")
-    root = state(study)
-    root = root / "qwen"
+    root = state(study) / "qwen"
     folder = root / "exports" / index
     path = folder / arm
     previous = root / "open" / label / "export.json"
@@ -130,6 +131,12 @@ def develop(study: Path, label: str, vol: Any) -> Row:
         from experiment import compile_arm
 
         files = compile_arm(int(index), arm, folder)
+        import gc
+
+        import torch
+
+        gc.collect()
+        torch.cuda.empty_cache()
     if not previous.exists():
         previous.parent.mkdir(parents=True, exist_ok=True)
         with previous.open("xb") as f:
@@ -187,7 +194,12 @@ def develop(study: Path, label: str, vol: Any) -> Row:
         require(arm != "base" or row["admitted"], "Stock EOS collapse")
     row["evaluated_at_utc"] = datetime.now(UTC).isoformat()
     row.update(seconds=time.monotonic() - clock, call=modal.current_function_call_id())
+    summary = previous.parent / (row["call"] + ".json")
+    with summary.open("xb") as handle:
+        handle.write(encode(row))
     vol.commit()
+    vol.reload()
+    require(summary.read_bytes() == encode(row), "Changed durable development result")
     return row
 
 
@@ -198,6 +210,29 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
     vol.reload()
     sealed = counts(study, registry)
     require(sealed == SEALED, "Evaluation already spent")
+    if action == "prose":
+        from upstream.harness import load
+
+        from .retention import perplexity
+
+        require(value in ("1/base", "2/base"), "Expected a stock checkpoint")
+        folder = state(study) / "qwen"
+        path = folder / "exports" / value
+        files = inventory(path)
+        require(
+            files == read(folder / "open" / value / "export.json"),
+            "Changed stock weights",
+        )
+        started = time.monotonic()
+        model, tok = load(path)
+        return {
+            "files": files,
+            "prose_sha256": digest(study / "prose.txt"),
+            "ppl": perplexity(model.cuda(), tok),
+            "call": modal.current_function_call_id(),
+            "seconds": time.monotonic() - started,
+            "evaluated_at_utc": datetime.now(UTC).isoformat(),
+        }
     if action == "screen":
         from .screen import screen
 
