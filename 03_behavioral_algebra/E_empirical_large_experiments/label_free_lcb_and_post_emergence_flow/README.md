@@ -1,50 +1,22 @@
-# Can prompt clusters identify a better specialist?
+# Label-free routing and scale extrapolation
 
-The validation router solved 224 of 250 items. Coder, selected on screen and probe, solved 212. The router switched on 65 items. The net difference came from symbolic mathematics (+8) and pharmacology (+4). Shuffling cluster assignments reduced the count to 197. These are development results after model selection on a templated panel.
+The edit answered 4 fewer questions correctly than stock on the open GSM8K slice using the upstream flexible extraction filter. These 64 questions are shared development data. Differences are descriptive. Stage 2 remains sealed.
 
-## Panel and measurements
+| Export | Flexible | Strict | Natural EOS | Repeated token four-grams |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 26/64 | 8/64 | 63/64 | 7.701% |
+| Edited | 22/64 | 7/64 | 64/64 | 5.271% |
 
-Hash generation keys before constructing prompts. Each domain contributes 20 screen, 40 probe, 40 unlabeled fit, 50 validation and 50 reserved items. Two phrasings per clinical association always travel together. The package checks IDs and hashed generation rows, combining screen and probe in its first block. The content check binds development prompt bytes and opaque reserved IDs. Only an authorized scorer can replace those commitments with actual prompt hashes. The fit block has no answer vector and does not participate in selection.
+## Intervention
 
-Python and two-table SQLite extend the fixed executable templates from [cross-family synthesis](../cross_family_llm_synthesis/). The Python candidates run against six deterministic reference cases. SQLite joins and aggregates must reproduce the ordered reference. Contest solutions use modular inversion, committee exclusion, root identities and rational expressions. Exact arithmetic checks the final result, not every line of a derivation. The logic solver enumerates all 64 interpretations of three unary predicates on two objects. Names serve as arbitrary predicate symbols. Four distinct options must yield exactly one accepted completion on labeled examples.
+On 32 fit prompts we clustered byte trigrams and compared three dense responses using leave-one-out agreement. A one-sided lower bound with z = 1.645 selected the 1.5B donor on all 32. The forecast uses the 135M, 360M and 500M responses across two families. Neither the smaller donor nor the forecast won a cluster. This measures a compiled donor update and gives no evidence for adaptive routing or scale prediction.
 
-Pharmacology is a synthetic recall task with a fixed answer key. All options within an item have identical byte length, giving shortest and longest baselines of 25% with uniform tie breaking. Background references include [Nursing Pharmacology](https://www.ncbi.nlm.nih.gov/books/NBK595000/) and [antibiotic mechanisms](https://pmc.ncbi.nlm.nih.gov/articles/PMC5672523/). The questions are not a clinical decision tool. The panel repeats templates, all specialists saturate SQL, and limited sample size constrains generalization.
+The receiver is Qwen2.5-0.5B-Instruct at the revision in the [manifest](results/dev_freeze_manifest.json). A common alphabet of 2,048 decoded strings supports the fit. The rank-eight regularized canonical chart is fit on 32 probes. Its cosine diagnostic uses 32 distinct selection prompts. Sixteen other passages form the covariance bank. The [screen](results/screen.json) covers all 15 bank pairs, including the 320 demonstration slots and 64 open questions as a single benchmark bank. It checks word and receiver-token shingles, 50-character windows, syntax and MiniLM cosine below 0.50. The blinded screen reads reserved question text only. It cannot rule out pretraining contamination.
 
-Use the exact revisions in revisions.json. The model order corresponds to Coder, Math, Instruct, TinyLlama, the three open Qwen sizes, the three Pythia sizes and the reserved Qwen endpoint. Each BF16 model scores identical candidate bytes. Check prefix and continuation decoding, right pad, sum real continuation log probabilities in FP32, divide by continuation byte length and normalize four scores in FP64. This follows the earlier study's byte observable. Treat the resulting nats as choice losses. The scores are conditional on the candidate list.
+## Measurement and custody
 
-## Selection and ablations
+Both exports use the stock tokenizer's native template. Unmodified lm_eval 0.4.13 scores the first 64 GSM8K test rows with five upstream demonstrations per question, greedy generation, 1,536 tokens and no paragraph stop. The [published five-shot reference](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/blob/a10cc1512eabd3dde888204e902eca88bddb4951/README.md) is 26.8% for this stock model. It serves as a sanity floor for flexible extraction. This slice need not reproduce a full benchmark average. See [stock JSON](results/stock.json) and [edit JSON](results/edit.json). Repetition is the mean duplicate token four-gram fraction before the first EOS on 64 separate calibration prompts. Require at least 50% completion and at most one percentage point below stock.
 
-Fit IDF and spherical k-means to hashed byte trigrams from 300 screen and probe prompts. No domain tags enter the proposed router. Admit all four specialists. Select the default by pooled accuracy. In each cluster compare paired correctness against that default. Subtract z times sample standard error from the mean gain. Singletons abstain. Use the largest strictly positive bound, breaking specialist ties by roster order. Select K and z on validation accuracy, then larger z and smaller K. The grid represents nominal one-sided 90%, 95% and 97.5% normal bounds. Adaptive selection, small clusters and correlated templates preclude a simultaneous coverage guarantee.
+Use Python 3.11 with the three editable packages and Modal 1.7.0. From this directory, `python develop.py stock` and `python develop.py edit` launch fresh open measurements. The shared runner lives in the cross-family synthesis directory. `python -S score_frozen.py` checks a plain archive. `python stage2_cli.py preflight` reads only the live claim and output state. The [binding](stage2_scorer/scorer_binding.json) reserves 128 screened ARC-Challenge questions for one separately authorized comparison of upstream zero-shot accuracy. A committed lock and both checkpoint inventories must survive reload before the harness opens those items. Offline verification of a released receipt uses OpenSSL 3.
 
-The 0.2.0 tagged comparison admits models below screen chance loss per domain, nominates by pooled loss and tunes margins 0, 0.01, 0.02, 0.05 and 0.10 on validation, favoring larger ties. The soft comparison exponentiates -32 times probe loss over admitted models. A uniform logarithmic pool and a seeded permutation of cluster assignments complete the controls. The selected K was 8 with z = 1.281551566.
-
-## Scaling
-
-Use nominal billions for Qwen and millions for Pythia. Each cluster must pass the four-choice chance loss gate on every open rung by 0.001 nats on screen and probe. Eligible counts were 233 for Qwen and 133 for Pythia on validation. Estimate the first log-size velocity in centered log probabilities. Minimize forward KL on the last open validation rung over multipliers 0, 1/32, 1/16, 1/8, 1/4, 1/2 and 1. Separately fit temperature on the middle rung to the last by cross entropy. Reuse the chosen multiplier and temperature for the next interval.
-
-The 0.3.0 forecast multiplies the most recent velocity by the next log-size gap h and the selected multiplier, divided by 1 + (h times acceleration norm / speed)^2. Acceleration is the difference of adjacent velocities divided by the distance between their interval midpoints. Failed gates return the last distribution exactly. Only two source rungs exist for the open calibration comparison, so that comparison omits acceleration. It is an in-sample calibration diagnostic. The 0.2.0 unclamped secant uses the full log-gap ratio. The negative control reverses the damped step.
-
-Qwen chose 0.25 and temperature 0.785896. Gated KL to observed 3B was 0.005777, below unchanged 1.5B at 0.005909 and above temperature at 0.005006. Pythia chose zero and temperature 1.597366. A fixed full step reduced Pythia KL from 0.048810 to 0.020071 with gating, still above unchanged 160M at 0.008946. The zero optimum prevents attributing the tuned Pythia result to gating alone. Task scores for the 7B forecasts use validation labels only. No observed 7B distribution was collected.
-
-## Development history
-
-An initial pilot used an exclusive-divisibility family and no exam preamble. Pooled Coder versus Math was 44 versus 42 on mathematics. Coder and Instruct tied at 55 on pharmacology. Initial validation counts by domain in panel order were as follows.
-
-| Pilot | Python | SQL | Math | Clinical | Logic |
-|---|---:|---:|---:|---:|---:|
-| Coder | 50 | 50 | 34 | 46 | 30 |
-| Math | 44 | 50 | 34 | 23 | 23 |
-| Instruct | 39 | 50 | 36 | 46 | 30 |
-| TinyLlama | 32 | 50 | 17 | 47 | 20 |
-| Qwen 0.5B | 39 | 50 | 35 | 42 | 27 |
-| Qwen 1.5B | 50 | 50 | 29 | 48 | 29 |
-| Qwen 3B | 49 | 50 | 31 | 50 | 26 |
-| Pythia 70M | 15 | 7 | 12 | 18 | 18 |
-| Pythia 160M | 18 | 26 | 18 | 30 | 25 |
-| Pythia 410M | 30 | 49 | 27 | 45 | 30 |
-
-After seeing this panel, we tried answer and derivation formats on screen and probe, replaced the divisibility family with a second rational identity and prefixed clinical recall with "Exam question." All ten models were rerun. These choices favored specialist differentiation. The smaller prompt-format pilot gave Math 50 versus 48 and Instruct 54 versus 51 on their respective domains. With the complete 750-prompt batching schedule Math scored 51 versus 48 and Instruct 53 versus 51. These small changes are consistent with sensitivity to batching under BF16. Treat the complete collection as authoritative. Only the reserved evaluation can test transfer under the frozen design.
-
-## Reproduction
-
-Use Python 3.12, the versions in results/dev_freeze_manifest.json and an editable install of ../../behavioral-algebra. Set HF_HOME to /vol/hf_cache. Populate only the ten open pinned snapshots with tokenizer files, configuration and safetensors. In a new study state directory run `python collect.py`, `python develop.py` and `python freeze_dev.py` in that order. On retained state run only `python score_frozen.py` and the tests. The verifier checks source, state, snapshot and scorer hashes. Full validation tables and settings live in [development.json](results/development.json). Follow the [single-use protocol](stage2_scorer/README.md) only after separate authorization.
+The earlier synthetic experiment and its records remain available in [repository history](https://github.com/maximus-powers/muat/tree/17a6179465d3b91e15715950adb2d8c3308815c8/03_behavioral_algebra/E_empirical_large_experiments/label_free_lcb_and_post_emergence_flow). Its prior claims remain spent.

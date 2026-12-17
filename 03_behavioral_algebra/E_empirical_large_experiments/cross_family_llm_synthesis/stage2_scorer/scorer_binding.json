@@ -1,27 +1,10 @@
 {
-  "contrasts": {
-    "A": {
-      "left": "super",
-      "outcome": "overall executable accuracy difference",
-      "right": "best_single_specialist"
-    },
-    "B": {
-      "left": "small_combined_spectral_cyclic_backfitting",
-      "outcome": "overall executable accuracy difference with anchor ratio <= 1.01",
-      "right": "small"
-    },
-    "C": {
-      "left": "large",
-      "outcome": "temperature KL minus directional KL from observed Pythia 1.4B",
-      "right": "large_temperature"
-    }
-  },
-  "manifest": "c48a5580b3900a2cd2cae98cc5464b676a8cba8e3ac663c7095ecc1ae08b7002",
-  "scorer": {
-    "README.md": "719f514ef571fc13afdbe9e9119815403252aecead99c5ccf87f3370b5e6f47e",
-    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "evaluate_heldout.py": "8af493b7c71a24e97932b6c88941df724fc5e1642fba93aede107174a61bfecb",
-    "test_stage2_preflight.py": "824bd1ff416bb7331b8ac8695bf7726340180b5d4f91be92612130fd070341e4"
-  },
-  "single_use": true
+  "claim_key": "cross_family_llm_synthesis:upstream_v1:stage2",
+  "manifest_sha256": "8856a69801f4726bc41f0ae783a443f6094a324f96ac739155557cdb4ca94f65",
+  "max_containers": 1,
+  "metric": "acc,none",
+  "retries": 0,
+  "single_use_containers": true,
+  "task": "arc_challenge",
+  "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA37v6D4Mxj+HAjfXM3QQ5MzE7EdpDELsUz8FmXf3HkP8=\n-----END PUBLIC KEY-----\n"
 }

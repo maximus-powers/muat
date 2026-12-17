@@ -1,128 +1,233 @@
-"""Verify a development freeze or replay signed-off paired observations offline."""
+"""Offline replay, including checks for partial or unauthenticated releases."""
 
 from __future__ import annotations
 
-import argparse
-import hashlib
 import json
-from collections.abc import Iterable
+import subprocess
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent
-SCORER = ROOT / "stage2_scorer"
-STATE = Path("/vol/refinement_state") / ROOT.name
-LOCK = STATE.parent / "unseal_claims" / (ROOT.name + ".lock")
-MANIFEST = ROOT / "results/dev_freeze_manifest.json"
-BINDING = SCORER / "scorer_binding.json"
-SUMMARY = ROOT / "results/heldout_summary.json"
-VECTORS = ROOT / "results/heldout_paired_vectors.json"
+Record = dict[str, Any]
+ROOT = Path(__file__).absolute().parent
+MANIFEST = "results/dev_freeze_manifest.json"
+BINDING = "stage2_scorer/scorer_binding.json"
+HELD = "results/heldout.json"
 
 
-def sha(p: Path) -> str:
-    with p.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+def require(ok: bool, message: str) -> None:
+    if not ok:
+        raise ValueError(message)
 
 
-def read(p: Path) -> dict[str, Any]:
-    data = json.loads(p.read_text())
-    if not isinstance(data, dict):
-        raise ValueError("Expected object")
-    return data
+def digest(path: Path) -> str:
+    return sha256(path.read_bytes()).hexdigest()
 
 
-def files(base: Path) -> list[Path]:
-    if base == SCORER:
-        return sorted([*base.glob("*.py"), BINDING, base / "README.md"])
-    return sorted(
-        [
-            *base.glob("*.py"),
-            *base.glob("*.json"),
-            base / "README.md",
-            base / "ruff.toml",
-            *(
-                p
-                for p in (base / "results").glob("*")
-                if p.suffix in {".md", ".json"} and not p.name.startswith("heldout_")
-            ),
-        ]
+def canonical(data: Record) -> bytes:
+    return json.dumps(
+        data, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+
+
+def authenticate(public: str, body: Record, signature: str) -> None:
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp)
+        (path / "public").write_text(public)
+        (path / "body").write_bytes(canonical(body))
+        (path / "signature").write_bytes(bytes.fromhex(signature))
+        subprocess.run(
+            [
+                "openssl",
+                "pkeyutl",
+                "-verify",
+                "-pubin",
+                "-inkey",
+                "public",
+                "-rawin",
+                "-in",
+                "body",
+                "-sigfile",
+                "signature",
+            ],
+            cwd=path,
+            check=True,
+            capture_output=True,
+        )
+
+
+def verify_score(row: Record, raw: bytes, screen: Record, held: bool) -> None:
+    require(sha256(raw).hexdigest() == row["json_sha256"], "Upstream JSON changed")
+    result = json.loads(raw)
+    task = "arc_challenge" if held else "gsm8k"
+    metric = "acc,none" if held else "exact_match,flexible-extract"
+    ids = sorted(map(int, screen["reserved"])) if held else list(range(64))
+    expected = [screen["reserved"][str(i)] for i in ids] if held else screen["dev"]
+    require(sorted(row["questions"]) == sorted(expected), "Question mismatch")
+    require(
+        result["lm_eval_version"] == "0.4.13"
+        and result["n-shot"][task] == (0 if held else 5)
+        and result["n-samples"][task]["effective"] == len(ids)
+        and result["config"]["gen_kwargs"] == {"max_gen_toks": 1536, "until": []}
+        and result["config"]["fewshot_seed"] == 1234
+        and bool(result["chat_template_sha"]),
+        "Run configuration mismatch",
+    )
+    rec = row["receipt"]
+    args = rec["cli_argv"]
+    require(
+        rec["upstream_package"] == "lm_eval" and rec["upstream_version"] == "0.4.13",
+        "Unexpected harness",
+    )
+    require(
+        args[:5] == ["lm_eval", "run", "--model", "hf", "--model_args"]
+        and args[5] == "pretrained=" + result["config"]["model_args"]["pretrained"]
+        and args[-1].startswith("/tmp/harness/")
+        and args[6:]
+        == [
+            "--tasks",
+            task,
+            "--num_fewshot",
+            "0" if held else "5",
+            "--gen_kwargs",
+            "max_gen_toks=1536",
+            "until=[]",
+            "--apply_chat_template",
+            "--batch_size",
+            "32",
+            "--samples",
+            json.dumps({task: ids}),
+            "--log_samples",
+            "--output_path",
+            args[-1],
+        ],
+        "Unexpected evaluation command",
+    )
+    require(
+        row["metric"] == metric
+        and row["score"] == result["results"][task][metric]
+        and 0 <= row["score"] <= 1,
+        "Metric mismatch",
     )
 
 
-def sums(base: Path, paths: Iterable[Path]) -> str:
-    return "".join(f"{sha(p)}  {p.relative_to(base)}\n" for p in paths)
-
-
-def binding() -> dict[str, Any]:
-    return dict(
-        manifest=sha(MANIFEST),
-        development=sha(ROOT / "SHA256SUMS"),
-        scorer=sha(SCORER / "evaluate_heldout.py"),
-        retries=0,
-        claim=str(LOCK),
-        draws=10000,
-        tail=0.025 / 3,
+def verify(root: Path = ROOT) -> Record:
+    binding = json.loads((root / BINDING).read_bytes())
+    require(binding["manifest_sha256"] == digest(root / MANIFEST), "Manifest mismatch")
+    manifest: Record = json.loads((root / MANIFEST).read_bytes())
+    key = root.name + ":upstream_v1:stage2"
+    require(
+        binding["claim_key"] == key and manifest["study"] == root.name, "Study mismatch"
     )
-
-
-def check() -> dict[str, Any]:
-    for base, name in [(ROOT, "SHA256SUMS"), (SCORER, "SHA256SUMS_STAGE2")]:
-        if (base / name).read_text() != sums(base, files(base)):
-            raise ValueError(f"Invalid {name}")
-    if read(BINDING) != binding():
-        raise ValueError("Bad scorer binding")
-    m = read(MANIFEST)
-    if (
-        m["revisions"] != read(ROOT / "revisions.json")
-        or m["access"] != {"heldout": 0, "base_7b": 0}
-        or len(m["order"]) != 375
-    ):
-        raise ValueError("Invalid development manifest")
-    return m
-
-
-def artifacts(m: dict[str, Any]) -> None:
-    for name, digest in m["artifacts"].items():
-        if sha(STATE / name) != digest:
-            raise ValueError(f"Artifact mismatch {name}")
-
-
-def offline() -> None:
-    if __package__:
-        from .paired import replay
-    else:
-        import importlib
-
-        replay = importlib.import_module("paired").replay
-    m = check()
-    rows = json.loads(VECTORS.read_text())
-    result = replay(rows, m["small"], m["order"])
-    if read(SUMMARY) != dict(
-        binding=sha(BINDING), vectors=sha(VECTORS), count=len(rows), results=result
-    ):
-        raise ValueError("Replay mismatch")
-    print("All three paired contrasts verified.")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("mode", nargs="?", choices=["replay"])
-    parser.add_argument("--verify", action="store_true")
-    args = parser.parse_args()
-    if args.mode:
-        if not args.verify:
-            parser.error("Specify replay --verify")
-        offline()
-    else:
-        m = check()
-        if LOCK.exists() or VECTORS.exists() or SUMMARY.exists():
-            raise PermissionError("Already claimed")
-        if STATE.exists():
-            artifacts(m)
-            if (STATE / "hf/hub/models--Qwen--Qwen2.5-7B").exists():
-                raise ValueError("Endpoint present")
-        print("Development freeze verified. Stage 2 remains sealed.")
+    require(
+        binding
+        == {
+            "claim_key": key,
+            "manifest_sha256": digest(root / MANIFEST),
+            "verification_key": manifest["verification_key"],
+            "task": "arc_challenge",
+            "metric": "acc,none",
+            "retries": 0,
+            "max_containers": 1,
+            "single_use_containers": True,
+        },
+        "Invalid scorer policy",
+    )
+    for name, expected in manifest["sha256"].items():
+        require(digest(root / name) == expected, name)
+    panel = json.loads((root / "results/screen.json").read_bytes())
+    require(
+        len(panel["reserved"]) == 128
+        and len(set(panel["dev"])) == 64
+        and len(panel["reports"]) == 15,
+        "Incomplete panel",
+    )
+    for row in panel["reports"].values():
+        require(
+            all(
+                row[k] == 0
+                for k in [
+                    "exact_overlap_count",
+                    "ngram_overlap_count",
+                    "token_overlap_count",
+                    "verbatim50_overlap_count",
+                    "ast_overlap_count",
+                ]
+            )
+            and row["max_sim"] < row["tau_decontam"] == 0.5,
+            "Contamination",
+        )
+    arms = manifest["arms"]
+    base = arms["stock"]["natural"]["eos_rate"]
+    require(arms["stock"]["score"] >= manifest["stock_floor"] > 0, "Stock floor")
+    for name in ("stock", "edit"):
+        arm = arms[name]
+        verify_score(arm, (root / f"results/{name}.json").read_bytes(), panel, False)
+        metrics = arm["natural"]
+        tokens = json.loads((root / f"results/{name}_tokens.json").read_bytes())
+        require(
+            metrics == tokens["metrics"]
+            and metrics["count"] == len(tokens["rows"])
+            and metrics["eos_rate"]
+            == sum(tokens["eos"] in row for row in tokens["rows"])
+            / len(tokens["rows"]),
+            "Natural stop mismatch",
+        )
+        require(
+            arm["receipt"]["cli_argv"][5].endswith("/" + arm["checkpoint"])
+            and json.loads((root / f"results/{name}.json").read_bytes())[
+                "chat_template_sha"
+            ]
+            == arm["files"]["chat_template.jinja"],
+            "Checkpoint or template mismatch",
+        )
+        require(
+            metrics["count"] >= 64
+            and metrics["eos_rate"] >= max(0.5, base - 0.01)
+            and 0 <= metrics["repetition_rate"] <= 1,
+            "Rollout gate",
+        )
+        require(
+            arm["fc_id"].startswith("fc-") and "model.safetensors" in arm["files"],
+            "Missing checkpoint receipt",
+        )
+    require(
+        arms["stock"]["files"]["model.safetensors"]
+        != arms["edit"]["files"]["model.safetensors"],
+        "Unchanged weights",
+    )
+    held = root / HELD
+    extras = {
+        p.name
+        for p in (root / "results").iterdir()
+        if p.name.startswith(("heldout", "lock", "claim", "unseal"))
+    }
+    require(extras == ({"heldout.json"} if held.exists() else set()), "Partial release")
+    if held.exists():
+        record = json.loads(held.read_bytes())
+        body = record["body"]
+        authenticate(binding["verification_key"], body, record["signature"])
+        require(
+            body["claim"] == {"key": key, "binding_sha256": digest(root / BINDING)},
+            "Claim mismatch",
+        )
+        require(set(body["outputs"]) == {"stock", "edit"}, "Incomplete release")
+        for name, result in body["outputs"].items():
+            require(
+                result["receipt"]["cli_argv"][5].endswith(
+                    "/" + arms[name]["checkpoint"]
+                ),
+                "Wrong checkpoint",
+            )
+            verify_score(result, result["raw"].encode(), panel, True)
+    return manifest
 
 
 if __name__ == "__main__":
-    main()
+    verify()
+    print(
+        "Held-out replay verified."
+        if (ROOT / HELD).exists()
+        else "Development freeze verified. Stage 2 remains sealed."
+    )

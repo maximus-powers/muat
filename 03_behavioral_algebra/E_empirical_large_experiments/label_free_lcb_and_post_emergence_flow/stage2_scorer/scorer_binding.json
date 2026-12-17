@@ -1,10 +1,10 @@
 {
-  "development_manifest": "2e0cdbcbf32d2dba0f172a7b9e95e04684c1aeb7444dd617877a145b3adfd475",
-  "development_sums": "3426b1518892c20b52798aa915fe52504d0513cc6e141f577b2f0396b4e30eab",
-  "scorer": {
-    "README.md": "1887a8426dfcffc2d6700dd15c610fbd248bc1ff99f975cd98a13fb3e5b67385",
-    "__init__.py": "6bc85a27d4495a86ad6755de5a4497f7ad7b91e60a0d09d70b85ed9ed56a3939",
-    "evaluate_heldout.py": "d1d330a965bab54c733b18e8a7db3d65d8f4ccdaf7362d372d3b7906fe453eda",
-    "test_stage2_preflight.py": "d35772c059f2715362c6e40944d63504a1f27be3d0669dfe50513fbfb2a64afc"
-  }
+  "claim_key": "label_free_lcb_and_post_emergence_flow:upstream_v1:stage2",
+  "manifest_sha256": "99f969106ca7be319c40d7c24debfbcc3e7b6c5c71df0a2deeac3152f752d0a0",
+  "max_containers": 1,
+  "metric": "acc,none",
+  "retries": 0,
+  "single_use_containers": true,
+  "task": "arc_challenge",
+  "verification_key": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAI3FOHKnwpG3vOR4IiZ1UdbohZEyFHhztBwZTOOF044c=\n-----END PUBLIC KEY-----\n"
 }
