@@ -60,7 +60,7 @@ def test_reloaded_projection() -> None:
     from cone_eval.custody import layout, read, verify_screen
 
     verify_screen(HERE)
-    records = read(HERE / "results/reload.json")["files"]
+    records = read(HERE / "upstream_v1/dev_freeze_manifest.json")["files"]
     assert set(records) == set(layout(HERE))
     for index in (2, 4):
         original = records[f"{index}/base"]

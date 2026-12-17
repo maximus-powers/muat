@@ -13,9 +13,29 @@
   },
   "scores": {
     "gsm8k_cot": {
-      "call": "fc-01MA1AMHBFRGM2YW2NT6P4AJ40",
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "indices": [
+        1252,
+        432,
+        692,
+        1002,
+        138,
+        22,
+        600,
+        680,
+        470,
+        646,
+        1160,
+        292,
+        440,
+        454,
+        1110,
+        690
+      ],
       "metric": "exact_match,flexible-extract",
       "receipt": {
+        "artifact_path": null,
+        "artifact_sha256": null,
         "cli_argv": [
           "lm_eval",
           "run",
@@ -30,48 +50,24 @@
           "--gen_kwargs",
           "max_gen_toks=1536",
           "--samples",
-          "{\"gsm8k_cot\": [226, 260, 378, 522, 524, 626, 630, 684, 754, 772, 834, 870, 980, 1042, 1078, 1220]}",
+          "{\"gsm8k_cot\": [22, 138, 292, 432, 440, 454, 470, 600, 646, 680, 690, 692, 1002, 1110, 1160, 1252]}",
           "--batch_size",
           "4",
           "--output_path",
-          "/vol/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/open/2/cone/8eb7321db4cc41e6a73748f4a8709c17/gsm8k_cot/scores",
+          "/vol/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v2/open/2/cone/b1111eddd3524690b61e38f032b1209d/gsm8k_cot/scores",
           "--log_samples"
         ],
-        "raw_output_sha256": "893d8339fafab6402e0b5951c9e3cd7c496345be968574cea7e32d59a4314b75",
+        "raw_output_sha256": "9d4e858fcaba71d1128400f2680d457a92db06b98df6c69175429bb4615b35e5",
         "upstream_package": "lm_eval",
         "upstream_version": "0.4.13",
         "yaml_sha256": null
       },
-      "result_sha256": "c749495a3134458accbd8418cb2061c5ad51115c86dcdde2b261f012a4781f3f",
-      "samples_sha256": "c7799a9cf6fb52cdf20b208f4d132c113fd7ca9597e83a3f6843d7076203af76",
-      "score": 0.75,
+      "result_sha256": "6f965b3d8e171863aca6e81e352b2581586064740f0d276c28f58835010a6be3",
+      "samples": 16,
+      "samples_sha256": "bb87905ec3b51ba1ce175fdfcb5bb2a9d75580ec943a8b75d735571480193a96",
+      "score": 0.8125,
+      "seconds": 78.612261999,
       "task": "gsm8k_cot"
-    },
-    "math_500": {
-      "call": "fc-01MA1AXYHQS00JCXBM0BYP7XM1",
-      "metric": "pass@k:k=1&n=1",
-      "receipt": {
-        "artifact_path": null,
-        "artifact_sha256": null,
-        "cli_argv": [
-          "lighteval",
-          "accelerate",
-          "model_name=/__modal/volumes/vo-ZAdu4iGhzULMl2hMn1InkG/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/exports/2/cone,override_chat_template=False,generation_parameters={max_new_tokens:1536},batch_size=4,trust_remote_code=False",
-          "selected_math_500|4",
-          "--custom-tasks",
-          "/muat/04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/upstream/math_subset.py",
-          "--output-dir",
-          "/vol/refinement_state/frontier_scale_deltas_and_cot_trajectory_cones/upstream_v1/open/2/cone/8d18b639376a477aa64b4a7c56426e10/math_500/scores"
-        ],
-        "raw_output_sha256": "a754d2a29a41bcb7a20b5dd1021b54baa63a48e5772ebe5ddc9d271d884e5381",
-        "upstream_package": "lighteval",
-        "upstream_version": "0.13.0",
-        "yaml_sha256": null
-      },
-      "result_sha256": "fc72c53fd642b1d48877f6688929d378404e4afa8d540b8d06294bd87a8ff4bc",
-      "score": 0.0625,
-      "subset_sha256": "140690d58bf60a25e82f616270f6e60169e40d3e894544736fafc08fa127f292",
-      "task": "math_500"
     }
   }
 }

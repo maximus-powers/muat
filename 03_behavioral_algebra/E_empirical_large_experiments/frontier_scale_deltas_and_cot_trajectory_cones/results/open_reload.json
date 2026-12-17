@@ -1,0 +1,87 @@
+{
+  "call": "fc-01MA1MABEX13V2TB1BPTFFTJZN",
+  "claims": 0,
+  "records": {
+    "2/base/gsm8k_cot": {
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "samples": 16,
+      "score": 0.8125,
+      "shots": [
+        8
+      ]
+    },
+    "2/base/math_500": {
+      "call": "fc-01MA1KKY0XYFZ0BGQRRFCVQXVZ",
+      "samples": 16,
+      "score": 0.1875,
+      "shots": [
+        4
+      ]
+    },
+    "2/cone/gsm8k_cot": {
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "samples": 16,
+      "score": 0.8125,
+      "shots": [
+        8
+      ]
+    },
+    "3/base/gsm8k_cot": {
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "samples": 16,
+      "score": 0.6875,
+      "shots": [
+        8
+      ]
+    },
+    "3/base/math_500": {
+      "call": "fc-01MA1KKY0XYFZ0BGQRRFCVQXVZ",
+      "samples": 16,
+      "score": 0.4375,
+      "shots": [
+        0
+      ]
+    },
+    "4/base/gsm8k_cot": {
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "samples": 16,
+      "score": 0.8125,
+      "shots": [
+        8
+      ]
+    },
+    "4/base/math_500": {
+      "call": "fc-01MA1KKY0XYFZ0BGQRRFCVQXVZ",
+      "samples": 16,
+      "score": 0.1875,
+      "shots": [
+        4
+      ]
+    },
+    "4/cone/gsm8k_cot": {
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "samples": 16,
+      "score": 0.8125,
+      "shots": [
+        8
+      ]
+    },
+    "5/base/gsm8k_cot": {
+      "call": "fc-01MA1HWKCZW2EN34YHNSEYAM5N",
+      "samples": 16,
+      "score": 0.9375,
+      "shots": [
+        8
+      ]
+    },
+    "5/base/math_500": {
+      "call": "fc-01MA1KKY0XYFZ0BGQRRFCVQXVZ",
+      "samples": 16,
+      "score": 0.6875,
+      "shots": [
+        0
+      ]
+    }
+  },
+  "splits_sha256": "36fa17aa8aa8ec624ff035f8dd3daa850ab4fb1475edfa4a3e7f9c8b262a3064"
+}

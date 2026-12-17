@@ -10,38 +10,41 @@ from uuid import uuid4
 
 import modal
 
-from .contract import (
-    assert_published_stock_sanity_floor,
-)
 from .custody import (
     PACKAGES,
     SEALED,
     Row,
+    archive,
     commitment,
     counts,
     digest,
     encode,
-    floors,
     key,
     layout,
     manifest,
     read,
     require,
     reserve,
+    screening,
     state,
     verify,
+    verify_screen,
 )
 from .dispatch import run_detached
-from .harness import evaluate, inventory
+from .harness import evaluate, inventory, verify_output
 
 VOLUME = "muat-refinement-vol"
 REGISTRY = "muat-refinement-unseal-claims"
 
 
+def artifacts(study: Path) -> Path:
+    return state(study).parent / "upstream_v1"
+
+
 def verify_checkpoints(study: Path, m: Row) -> None:
     for i in range(2, 14):
         name = f"{i}.pt"
-        path = state(study) / "captures" / name
+        path = artifacts(study) / "captures" / name
         require(
             path.is_file()
             and not path.is_symlink()
@@ -49,7 +52,7 @@ def verify_checkpoints(study: Path, m: Row) -> None:
             "Missing or changed capture " + name,
         )
     for label in layout(study):
-        path = state(study) / "exports" / label
+        path = artifacts(study) / "exports" / label
         require(inventory(path) == m["files"][label], "Changed checkpoint " + label)
 
 
@@ -90,8 +93,19 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     out = root / "heldout"
     out.mkdir(exist_ok=False)
     indices = read(study / "splits.json")["reserved"]["indices"]
-    results = eligible_scores(study, root, out, indices, m["decisions"])
-    result = {"claim": claim, "scores": results, "decisions": m["decisions"]}
+    results = eligible_scores(study, artifacts(study), out, indices, m["decisions"])
+    flags = {
+        label: [
+            task for task, floor in row.items() if results[label][task]["score"] < floor
+        ]
+        for label, row in m["stock_diagnostic_floors"].items()
+    }
+    result = {
+        "claim": claim,
+        "scores": results,
+        "decisions": m["decisions"],
+        "below_floor": flags,
+    }
     (out / "heldout.json").write_bytes(encode(result))
     vol.commit()
     vol.reload()
@@ -109,65 +123,38 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     return result
 
 
-def develop(study: Path, label: str, vol: Any) -> Row:
+def develop(
+    study: Path,
+    label: str,
+    vol: Any,
+    tasks: tuple[str, ...] = ("math_500", "gsm8k_cot"),
+) -> Row:
     clock = time.monotonic()
-    index, arm = label.split("/")
-    root = state(study)
-    folder = root / "exports" / index
-    path = folder / arm
-    previous = root / "open" / label / "export.json"
-    if path.exists():
-        require(previous.is_file(), "Unverified checkpoint already exists")
-        files = read(previous)
-        require(inventory(path) == files, "Changed partial export")
-    else:
-        from analysis import checkpoint
-
-        files = checkpoint(int(index), arm, folder)
-    if not previous.exists():
-        previous.parent.mkdir(parents=True, exist_ok=True)
-        with previous.open("xb") as f:
-            f.write(encode(files))
-    vol.commit()
-    vol.reload()
-    require(inventory(path) == files, "Reload changed export")
+    verify_screen(study)
+    passed, decisions = screening(study)
+    require(passed and label in decisions, "Ineligible development run")
+    path = artifacts(study) / "exports" / label
+    files = archive(study)["files"][label]
+    require(inventory(path) == files, "Changed checkpoint " + label)
     indices = read(study / "splits.json")["open"]["indices"]
+    require(not state(study).is_symlink(), "Invalid state directory")
+    log = state(study) / "open" / label / uuid4().hex
     scores: Row = {}
-    log = root / "open" / label / uuid4().hex
-    for task in (
-        "gsm8k_cot",
-        "math_500",
-        *sorted(set(indices) - {"gsm8k_cot", "math_500"}),
-    ):
-        record = previous.parent / (task + ".json")
-        if record.exists():
-            saved = read(record)
-            require(
-                saved["files"] == files and saved["indices"] == indices[task],
-                "Incompatible open result",
-            )
-            scores[task] = saved["result"]
-        else:
-            scores[task] = evaluate(path, task, indices, layout(study)[label], log)
-            with record.open("xb") as f:
-                f.write(
-                    encode(
-                        {
-                            "files": files,
-                            "indices": indices[task],
-                            "result": scores[task],
-                        }
-                    )
-                )
-            vol.commit()
-        if arm == "base":
-            assert_published_stock_sanity_floor(
-                {task: scores[task]["score"]},
-                floors([task]),
-            )
+    for task in tasks:
+        if decisions[label][task] != "eligible":
+            continue
+        scores[task] = evaluate(
+            path, task, {task: indices[task]}, layout(study)[label], log
+        )
+        scores[task]["call"] = modal.current_function_call_id()
+        vol.commit()
     row: Row = {"scores": scores, "files": files}
     row.update(seconds=time.monotonic() - clock, call=modal.current_function_call_id())
+    with (log / "receipt.json").open("xb") as f:
+        f.write(encode(row))
     vol.commit()
+    vol.reload()
+    require((log / "receipt.json").read_bytes() == encode(row), "Open receipt changed")
     return row
 
 
@@ -179,11 +166,42 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
     sealed = counts(study, registry)
     require(sealed == SEALED, "Evaluation already spent")
     if action == "screen":
-        from .screen import screen
+        from .draw import draw
+        from .screen import cross_version, screen
 
-        return screen(study, sealed["claims"])
+        require(draw(study) == read(study / "splits.json"), "Incorrect draw")
+        semantic = screen(study, sealed["claims"])
+        cross = cross_version(study, sealed["claims"])
+        cross["call"] = modal.current_function_call_id()
+        return {
+            "semantic": semantic,
+            "cross_version": cross,
+            "screen": {
+                "claims": counts(study, registry)["claims"],
+                "call": modal.current_function_call_id(),
+                "device": "cpu",
+                "splits_sha256": digest(study / "splits.json"),
+            },
+        }
+    if action == "canaries":
+        from canary_score import measure
+
+        return {"mink": measure()}
     if action == "freeze":
+        approvals = modal.Dict.from_name(
+            "muat-stage2-human-approvals", create_if_missing=False
+        )
+        require(
+            not approvals.contains(key(study))
+            and not registry.contains(key(study) + ":approval")
+            and not registry.contains(key(study) + ":commitment"),
+            "Approval or commitment already present",
+        )
         verify_checkpoints(study, manifest(study))
+        for label, chat in layout(study).items():
+            row = read(study / "results" / (label.replace("/", "_") + ".json"))
+            for score in row["scores"].values():
+                verify_output(score, state(study) / "open" / label, chat)
         return sealed
     if action == "preflight":
         if (study / "scorer_binding.json").exists():
@@ -196,12 +214,6 @@ def remote(relative: str, action: str, value: str, binding: str) -> Row:
         return sealed
     if action == "score":
         return reserved(study, registry, vol, binding, value)
-    if action == "capture":
-        from capture import collect
-
-        receipt = collect(int(value))
-        vol.commit()
-        return receipt
     if action == "develop":
         return develop(study, value, vol)
     raise ValueError("Unknown action")
@@ -211,12 +223,6 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
     root = study.parents[2]
     rel = str(study.relative_to(root))
     binding = ""
-    if action in {"develop", "score"}:
-        for path in sorted((study / "results").glob("stock_*.json")):
-            scores = read(path)["scores"]
-            assert_published_stock_sanity_floor(
-                {t: v["score"] for t, v in scores.items()}, floors(sorted(scores))
-            )
     if action == "score":
         require(verify(study)["stage2_eligible"], "Screening failed")
         binding = digest(study / "scorer_binding.json")
@@ -257,13 +263,24 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
             }
         )
     )
+    if action in {"develop", "score"}:
+        image = (
+            image.apt_install("libnuma1", "libgl1", "libglib2.0-0", "build-essential")
+            .pip_install("uv==0.9.13")
+            .run_commands(
+                "uv venv --python 3.12 /opt/math && uv pip install --python /opt/math/bin/python "
+                "'lighteval[vllm]==0.13.0' 'vllm==0.10.1.1' 'transformers==4.55.4' 'typer==0.21.0' "
+                "'huggingface-hub==0.36.0' 'numpy==2.2.6' 'datasets==4.4.1' 'pyarrow==21.0.0' "
+                "'openai==1.109.1' 'setuptools==79.0.1' 'xxhash==3.5.0'"
+            )
+        )
     for directory in sorted(set(paths)):
         image = image.add_local_dir(
             root / directory,
             "/muat/" + directory,
             ignore=["**/__pycache__/**", "**/.*", "**/.*/**"],
         )
-    preflight = action in {"preflight", "screen", "freeze"}
+    preflight = action in {"preflight", "screen", "canaries", "freeze"}
     fn = app.function(
         image=image,
         gpu=None if preflight else "L4",
@@ -304,3 +321,18 @@ def write_freeze(study: Path, m: Row) -> None:
         )
     )
     verify(study)
+    root = study.parents[2]
+    paths = {
+        (root / p).relative_to(study)
+        for p in m["sources"]
+        if (root / p).is_relative_to(study)
+    }
+    paths.update(Path("results") / name for name in m["evidence"])
+    paths.update({Path("dev_freeze_manifest.json"), Path("scorer_binding.json")})
+    (study / "SHA256SUMS.txt").write_text(
+        "".join(
+            f"{digest(study / path)}  {path.as_posix()}\n"
+            for path in sorted(paths, key=str)
+        ),
+        encoding="ascii",
+    )

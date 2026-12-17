@@ -115,18 +115,24 @@ def lighteval(
     """Require suite|task|shots|0 and translate it to LightEval 0.13's task|shots."""
     _budget(is_chat_or_instruct, max_new_tokens)
     spec = re.fullmatch(r"[\w.-]+\|([\w:]+)\|([0-9]+)\|0", task)
-    if not spec or spec[1] != "math_500" or backend != "accelerate":
+    if not spec or spec[1] != "math_500" or backend != "vllm":
         raise ValueError(
             "Expected LightEval suite|task|num_fewshot|0 and a supported backend"
         )
     shots = int(spec[2])
-    if not is_chat_or_instruct and shots == 0:
-        raise ValueError("Base evaluation requires positive few-shot context")
+    if shots != (0 if is_chat_or_instruct else 4):
+        raise ValueError("Expected four base or zero chat examples")
     model = (
         f"model_name={_checkpoint(checkpoint)},override_chat_template={is_chat_or_instruct},"
+        "dtype=bfloat16,gpu_memory_utilization=0.80,max_model_length=4096,max_num_batched_tokens=4096,"
         f"generation_parameters={{max_new_tokens:{max_new_tokens}}}"
     )
-    args: tuple[str, ...] = ("lighteval", backend, model, f"{spec[1]}|{shots}")
+    args: tuple[str, ...] = (
+        "/opt/math/bin/lighteval",
+        backend,
+        model,
+        f"{spec[1]}|{shots}",
+    )
     if custom_tasks is not None:
         if custom_tasks.suffix != ".py" or not custom_tasks.is_file():
             raise ValueError("Expected a LightEval custom task Python file")

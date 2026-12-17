@@ -1,4 +1,4 @@
-"""Record open measurements before freezing the scorer."""
+"""Reproduce the open measurements with immutable checkpoint inputs."""
 
 import argparse
 from pathlib import Path
@@ -9,26 +9,17 @@ if __name__ == "__main__":
     from cone_eval.jobs import dispatch, freeze
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["screen", "capture", "develop", "freeze"])
+    parser.add_argument("action", choices=["screen", "canaries", "develop", "freeze"])
     args = parser.parse_args()
-    if args.action == "screen":
-        print(dispatch(HERE, "screen"))
-    elif args.action == "freeze":
+    if args.action == "freeze":
         freeze(HERE)
-    else:
-        labels = (
-            [str(i) for i in range(2, 14)]
-            if args.action == "capture"
-            else list(layout(HERE))
-        )
-        for label in labels:
-            name = (
-                "capture_" + label
-                if args.action == "capture"
-                else label.replace("/", "_")
-            ) + ".json"
-            path = HERE / "results" / name
+    elif args.action == "develop":
+        for label in sorted(layout(HERE), key=lambda k: k.endswith("/cone")):
+            path = HERE / "results" / (label.replace("/", "_") + ".json")
             if not path.exists():
-                result = dispatch(HERE, args.action, label)
+                row = dispatch(HERE, "develop", label)
                 with path.open("xb") as f:
-                    f.write(encode(result))
+                    f.write(encode(row))
+    else:
+        for name, result in dispatch(HERE, args.action).items():
+            (HERE / "results" / (name + ".json")).write_bytes(encode(result))

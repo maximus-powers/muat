@@ -1,0 +1,61 @@
+{
+  "call": "fc-01MA1M2RG6BFB2JME67YP193F8",
+  "claims": 0,
+  "comparisons": {
+    "open": {
+      "dense": {
+        "ast_overlap_count": 0,
+        "exact_overlap_count": 0,
+        "max_sim": 0.6500083123489641,
+        "ngram_overlap_count": 0,
+        "tau_decontam": 0.85,
+        "verbatim50_overlap_count": 0
+      },
+      "lexical": {
+        "ast_overlap_count": 0,
+        "exact_overlap_count": 0,
+        "max_sim": 0.482541437277328,
+        "ngram_overlap_count": 0,
+        "tau_decontam": 0.5,
+        "verbatim50_overlap_count": 0
+      },
+      "pairs": 2048,
+      "token_8gram_hits": {
+        "11": 0,
+        "2": 0,
+        "3": 0,
+        "9": 0
+      }
+    },
+    "reserved": {
+      "dense": {
+        "ast_overlap_count": 0,
+        "exact_overlap_count": 0,
+        "max_sim": 0.6836415978017671,
+        "ngram_overlap_count": 0,
+        "tau_decontam": 0.85,
+        "verbatim50_overlap_count": 0
+      },
+      "lexical": {
+        "ast_overlap_count": 0,
+        "exact_overlap_count": 0,
+        "max_sim": 0.4987287713433865,
+        "ngram_overlap_count": 0,
+        "tau_decontam": 0.5,
+        "verbatim50_overlap_count": 0
+      },
+      "pairs": 4096,
+      "token_8gram_hits": {
+        "11": 0,
+        "2": 0,
+        "3": 0,
+        "9": 0
+      }
+    }
+  },
+  "device": "cpu",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "prior_sha256": "f9400da754252f47ce2ffaec2b659c8e62d163ea13aee92f46b7adbf59167c5c",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "splits_sha256": "36fa17aa8aa8ec624ff035f8dd3daa850ab4fb1475edfa4a3e7f9c8b262a3064"
+}

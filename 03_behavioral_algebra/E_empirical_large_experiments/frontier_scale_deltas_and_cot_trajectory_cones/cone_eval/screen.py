@@ -120,3 +120,62 @@ def screen(study: Path, claims: int) -> Row:
         "token_8gram_hits": hits,
         "splits_sha256": digest(study / "splits.json"),
     }
+
+
+def cross_version(study: Path, claims: int) -> Row:
+    """Compare new reserved questions with each previously exposed panel."""
+    from tokenizers import Tokenizer
+
+    require(claims == 0, "Spent evaluation")
+    current = study / "splits.json"
+    previous = study / "upstream_v1/splits.json"
+    prior = banks(read(previous))
+    reserved = banks(read(current))["reserved"]
+    vectors_by_text = vectors(reserved + prior["open"] + prior["reserved"])
+    meta = json.loads((study / "metadata.json").read_bytes())
+    token_hits: dict[str, dict[str, int]] = {"open": {}, "reserved": {}}
+    for i in (2, 3, 9, 11):
+        path = state(study).parent / "metadata" / meta[i]["revision"] / "tokenizer.json"
+        require(
+            digest(path) == meta[i]["metadata"]["tokenizer.json"], "Tokenizer changed"
+        )
+        tokenizer = Tokenizer.from_file(str(path))
+
+        def grams(
+            rows: list[str], tokenizer: Tokenizer = tokenizer
+        ) -> set[tuple[int, ...]]:
+            return {
+                tuple(ids[k : k + 8])
+                for text in rows
+                for ids in [tokenizer.encode(text, add_special_tokens=False).ids]
+                for k in range(len(ids) - 7)
+            }
+
+        new = grams(reserved)
+        for split, values in token_hits.items():
+            values[str(i)] = len(new & grams(prior[split]))
+    comparisons = {}
+    for split, hits in token_hits.items():
+        left, right = {"current": reserved}, {"prior": prior[split]}
+        comparisons[split] = {
+            "lexical": asdict(scan_overlap(left, right)),
+            "dense": asdict(
+                scan_overlap(
+                    left,
+                    right,
+                    tau_decontam=DENSE_THRESHOLD,
+                    embed=vectors_by_text.__getitem__,
+                )
+            ),
+            "token_8gram_hits": hits,
+            "pairs": len(reserved) * len(prior[split]),
+        }
+    return {
+        "comparisons": comparisons,
+        "model": MODEL,
+        "revision": REV,
+        "claims": claims,
+        "device": "cpu",
+        "splits_sha256": digest(current),
+        "prior_sha256": digest(previous),
+    }

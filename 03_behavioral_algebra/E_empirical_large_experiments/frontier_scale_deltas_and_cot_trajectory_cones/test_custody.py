@@ -84,6 +84,7 @@ def test_reloaded_bytes(
 
     for module in (jobs, custody):
         monkeypatch.setattr(module, "state", lambda _: root)
+    monkeypatch.setattr(jobs, "artifacts", lambda _: root)
     monkeypatch.setattr(jobs, "verify", lambda _: frozen)
     monkeypatch.setattr(modal, "current_function_call_id", lambda: "fc-test")
     monkeypatch.setattr(modal, "current_input_id", lambda: "in-test")

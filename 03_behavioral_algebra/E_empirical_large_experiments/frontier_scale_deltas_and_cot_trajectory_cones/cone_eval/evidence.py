@@ -86,3 +86,37 @@ def semantic_passed(row: dict[str, Any], splits_sha: str) -> bool:
         )
         passed = passed and clean and maximum < DENSE_THRESHOLD
     return passed
+
+
+def cross_version_passed(row: dict[str, Any], current: str, previous: str) -> bool:
+    if (
+        row["claims"] != 0
+        or row["device"] != "cpu"
+        or row["model"] != MODEL
+        or row["revision"] != REV
+        or row["splits_sha256"] != current
+        or row["prior_sha256"] != previous
+        or set(row["comparisons"]) != {"open", "reserved"}
+    ):
+        raise ValueError("Invalid cross-version screen")
+    for name, pairs in (("open", 2048), ("reserved", 4096)):
+        comparison = row["comparisons"][name]
+        hits = comparison["token_8gram_hits"]
+        if (
+            comparison["pairs"] != pairs
+            or set(hits) != {"2", "3", "9", "11"}
+            or any(hits.values())
+        ):
+            return False
+        for method, cutoff in (("lexical", 0.50), ("dense", DENSE_THRESHOLD)):
+            report = comparison[method]
+            if (
+                report["tau_decontam"] != cutoff
+                or not -1 <= report["max_sim"] < cutoff
+                or any(
+                    report[key + "_overlap_count"] != 0
+                    for key in ("exact", "ngram", "verbatim50", "ast")
+                )
+            ):
+                return False
+    return True

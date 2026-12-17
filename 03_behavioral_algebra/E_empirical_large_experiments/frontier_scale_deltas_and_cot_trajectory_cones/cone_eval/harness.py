@@ -112,6 +112,15 @@ def language(
     return read_language(output, indices, task, group, asdict(receipt))
 
 
+def verify_samples(rows: list[Row], indices: list[int]) -> None:
+    # GSM8K-CoT logs one record per document for each upstream extractor.
+    expected = sorted(
+        (key, i) for key in ("strict-match", "flexible-extract") for i in indices
+    )
+    if sorted((r["filter"], r["doc_id"]) for r in rows) != expected:
+        raise RuntimeError("Unexpected benchmark subset")
+
+
 def read_language(
     output: Path, indices: dict[str, list[int]], task: str, group: str, receipt: Row
 ) -> Row:
@@ -119,15 +128,12 @@ def read_language(
     raw = json.loads(result.read_bytes())
     metric = "exact_match,flexible-extract"
     (samples,) = output.rglob("samples*.jsonl")
-    if sorted(
-        {json.loads(line)["doc_id"] for line in samples.read_text().splitlines()}
-    ) != sorted(indices[task]):
-        raise RuntimeError("Unexpected benchmark subset")
+    rows = [json.loads(line) for line in samples.read_text().splitlines()]
+    verify_samples(rows, indices[task])
     from .banks import prompt, records
 
     pool = records(task)
-    for line in samples.read_text().splitlines():
-        sample = json.loads(line)
+    for sample in rows:
         if prompt(sample["doc"]) != prompt(pool[sample["doc_id"]]):
             raise RuntimeError("Upstream rows changed")
     return {
@@ -137,16 +143,39 @@ def read_language(
         "receipt": receipt,
         "result_sha256": sha(result),
         "samples_sha256": sha(samples),
+        "samples": len(indices[task]),
+        "indices": indices[task],
     }
 
 
 def evaluate(
     path: Path, task: str, indices: dict[str, list[int]], chat: bool, root: Path
 ) -> Row:
-    from .banks import records
-
     if task == "gsm8k_cot":
         return language(path, indices, task, chat, root)
+    # LightEval joins its sample cache to the model name. An absolute
+    # checkpoint path would put new files inside the immutable export.
+    import shutil
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as scratch:
+        local = Path(scratch) / "exports" / path.parent.name / path.name
+        expected = inventory(path)
+        local.mkdir(parents=True)
+        for name in expected:
+            shutil.copyfile(path / name, local / name)
+        if inventory(local) != expected:
+            raise ValueError("Changed scratch checkpoint")
+        row = math_score(local, task, indices, chat, root)
+        row["source"] = str(path)
+        return row
+
+
+def math_score(
+    path: Path, task: str, indices: dict[str, list[int]], chat: bool, root: Path
+) -> Row:
+    from .banks import records
+
     output = root / task
     output.mkdir(parents=True, exist_ok=False)
     subset = output / "subset"
@@ -158,7 +187,13 @@ def evaluate(
     log = output / "run.log"
     if task != "math_500":
         raise ValueError("Unexpected task")
-    if version("lighteval") != "0.13.0":
+    from importlib.metadata import distributions
+
+    installed = {
+        d.name: d.version
+        for d in distributions(path=["/opt/math/lib/python3.12/site-packages"])
+    }
+    if installed.get("lighteval") != "0.13.0" or installed.get("vllm") != "0.10.1.1":
         raise RuntimeError("LightEval version")
     os.environ["MATH_SUBSET"] = str(subset)
     shots = 0 if chat else 4
@@ -200,16 +235,17 @@ def evaluate(
     job = contract.lighteval(
         path,
         f"lighteval|math_500|{shots}|0",
-        backend="accelerate",
+        backend="vllm",
         is_chat_or_instruct=chat,
         max_new_tokens=1536,
         custom_tasks=Path(__file__).with_name("math_subset.py"),
     )
     args = (
         *job.cli_argv[:2],
-        job.cli_argv[2] + ",batch_size=4,trust_remote_code=False",
+        job.cli_argv[2],
         f"selected_math_500|{shots}",
         *job.cli_argv[4:],
+        "--save-details",
         "--output-dir",
         str(output / "scores"),
     )
@@ -219,6 +255,12 @@ def evaluate(
     (values,) = [v for k, v in scores.items() if k.startswith("selected_math_500")]
     (metric,) = [m for m in values if m.startswith("pass@") and "stderr" not in m]
     score = values[metric]
+    import pyarrow.parquet as pq
+
+    (details,) = output.rglob("details_*.parquet")
+    docs = [r["doc"] for r in pq.read_table(details, columns=["doc"]).to_pylist()]
+    verify_math_samples(docs, selected, shots)
+    samples = len(docs)
     return {
         "task": task,
         "score": score,
@@ -226,4 +268,67 @@ def evaluate(
         "receipt": asdict(receipt),
         "result_sha256": sha(result),
         "subset_sha256": sha(data),
+        "vllm": installed["vllm"],
+        "indices": indices[task],
+        "samples": samples,
+        "samples_sha256": sha(details),
     }
+
+
+def verify_math_samples(docs: list[Row], selected: list[Row], shots: int) -> None:
+    """Validate upstream item coverage and demonstrations without grading answers."""
+    if len(docs) != len(selected) or any(
+        len(doc["fewshot_samples"] or []) != shots for doc in docs
+    ):
+        raise RuntimeError("Incomplete MATH-500 details")
+    queries = [doc["query"] for doc in docs]
+    for item in sorted(selected, key=lambda row: len(row["problem"]), reverse=True):
+        for i, query in enumerate(queries):
+            if query.endswith(item["problem"]):
+                queries.pop(i)
+                break
+        else:
+            raise RuntimeError("Unexpected MATH-500 problem")
+
+
+def verify_output(row: Row, root: Path, chat: bool) -> None:
+    """Check persisted upstream evidence after the volume has been reloaded."""
+    import pyarrow.parquet as pq
+
+    task = row["task"]
+    args = row["receipt"]["cli_argv"]
+    flag = "--output_path" if task == "gsm8k_cot" else "--output-dir"
+    output = Path(args[args.index(flag) + 1]).parent
+    if not output.resolve().is_relative_to(root.resolve()) or output.name != task:
+        raise ValueError("Unexpected output directory")
+    (result,) = output.rglob("results*.json")
+    if task == "gsm8k_cot":
+        (samples,) = output.rglob("samples*.jsonl")
+        verify_samples(
+            [json.loads(line) for line in samples.read_text().splitlines()],
+            row["indices"],
+        )
+        score = json.loads(result.read_bytes())["results"][task][row["metric"]]
+    else:
+        (samples,) = output.rglob("details_*.parquet")
+        data = output / "subset/test.jsonl"
+        if sha(data) != row["subset_sha256"]:
+            raise ValueError("Changed problem subset")
+        docs = [r["doc"] for r in pq.read_table(samples, columns=["doc"]).to_pylist()]
+        verify_math_samples(
+            docs,
+            [json.loads(line) for line in data.read_text().splitlines()],
+            0 if chat else 4,
+        )
+        (score,) = [
+            v[row["metric"]]
+            for k, v in json.loads(result.read_bytes())["results"].items()
+            if k.startswith("selected_math_500")
+        ]
+    if (
+        sha(result) != row["result_sha256"]
+        or sha(samples) != row["samples_sha256"]
+        or sha(output / "run.log") != row["receipt"]["raw_output_sha256"]
+        or score != row["score"]
+    ):
+        raise ValueError("Changed upstream evidence")

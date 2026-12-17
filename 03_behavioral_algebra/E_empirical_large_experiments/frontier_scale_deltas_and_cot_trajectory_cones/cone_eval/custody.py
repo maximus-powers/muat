@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -51,11 +52,21 @@ def layout(study: Path) -> dict[str, bool]:
 
 
 def key(study: Path) -> str:
-    return study.name + ":upstream_v1:stage2"
+    return study.name + ":upstream_v2:stage2"
 
 
 def state(study: Path) -> Path:
-    return Path("/vol/refinement_state") / study.name / "upstream_v1"
+    return Path("/vol/refinement_state") / study.name / "upstream_v2"
+
+
+def archive(study: Path) -> Row:
+    path = study / "upstream_v1/dev_freeze_manifest.json"
+    require(
+        digest(path)
+        == "799f6b59bca15fae76ed232e9c588f48c3b8bc9c1632985ad94e8892e687cbd1",
+        "Changed archived freeze",
+    )
+    return read(path)
 
 
 def counts(study: Path, registry: Any) -> dict[str, int]:
@@ -73,6 +84,8 @@ def counts(study: Path, registry: Any) -> dict[str, int]:
 def sources(study: Path) -> dict[str, str]:
     root = study.parents[2]
     files = list(study.glob("*.py")) + [study / "splits.json", study / "models.json"]
+    files.append(study / "protocol.md")
+    files.extend((study / "upstream_v1").rglob("*.json"))
     files.extend((study / "cone_eval").rglob("*.py"))
     files.extend(study / name for name in ("metadata.json", "README.md", "mypy.ini"))
     for package in PACKAGES:
@@ -83,6 +96,13 @@ def sources(study: Path) -> dict[str, str]:
 def floors(tasks: list[str]) -> dict[str, float]:
     # These are collapse thresholds on small open samples, not target accuracies.
     return {task: 0.1 if task == "gsm8k_cot" else 0.01 for task in tasks}
+
+
+def reserved_floor(task: str, score: float, n: int) -> float:
+    """Descriptive collapse flag only. Never interrupt a reserved evaluation."""
+    require(0 <= score <= 1 and n > 0, "Invalid calibration")
+    se = math.sqrt(score * (1 - score) / n)
+    return max(0.0, min(floors([task])[task], 0.65 * score, score - 3.5 * se))
 
 
 def failed_stock(study: Path) -> dict[str, list[str]]:
@@ -123,10 +143,53 @@ def verify_screen(study: Path) -> None:
             and report["max_sim"] < report["tau_decontam"] <= 0.5,
             "Contaminated split",
         )
+    previous = study / "upstream_v1/splits.json"
+    require(
+        digest(previous)
+        == "f9400da754252f47ce2ffaec2b659c8e62d163ea13aee92f46b7adbf59167c5c",
+        "Changed archived split",
+    )
+    from .evidence import cross_version_passed
+
+    verify_indices(panel, read(previous))
+    require(
+        panel["open"] == read(study / "results/before_cross_screen.json")["open"]
+        and cross_version_passed(
+            read(study / "results/cross_version.json"),
+            digest(study / "splits.json"),
+            digest(previous),
+        ),
+        "Cross-version contamination",
+    )
+
+
+def verify_indices(panel: Row, previous: Row) -> None:
+    for split in ("fit", "selection", "calibration", "covariance"):
+        require(
+            panel[split]["indices"] == previous[split]["indices"]
+            and panel[split]["prompts_sha256"] == previous[split]["prompts_sha256"],
+            "Changed training bank",
+        )
+    for split in ("open", "reserved"):
+        require(
+            set(panel[split]["indices"]) == {"gsm8k_cot", "math_500"}, "Wrong tasks"
+        )
     for task, ids in panel["open"]["indices"].items():
         reserved = panel["reserved"]["indices"][task]
+        excluded = {
+            i
+            for split in ("open", "reserved")
+            for i in previous[split]["indices"][task]
+        }
+        require(excluded.isdisjoint(ids + reserved), "Reused benchmark item")
         require(
-            len(set(ids)) == len(ids)
+            len(ids) == 16
+            and len(reserved) == 32
+            and all(
+                type(i) is int and 0 <= i < (500 if task == "math_500" else 1319)
+                for i in ids + reserved
+            )
+            and len(set(ids)) == len(ids)
             and len(set(reserved)) == len(reserved)
             and set(ids).isdisjoint(reserved),
             "Duplicate benchmark item",
@@ -151,8 +214,12 @@ def abort_record(study: Path) -> Row:
 
 def validate(study: Path, results: Row) -> None:
     require(set(results) == set(layout(study)), "Incomplete checkpoint matrix")
-    tasks = set(read(study / "splits.json")["open"]["indices"])
+    passed, decisions = screening(study)
+    require(passed, "Screening failed")
+    original = archive(study)
     for label, row in results.items():
+        tasks = {t for t, status in decisions[label].items() if status == "eligible"}
+        require(row["files"] == original["files"][label], "Changed checkpoint")
         require(set(row["scores"]) == tasks, "Incomplete task coverage")
         require(
             any(name.endswith(".safetensors") for name in row["files"])
@@ -165,7 +232,8 @@ def validate(study: Path, results: Row) -> None:
             }.get(task, ("lm_eval", "0.4.13"))
             receipt = score["receipt"]
             require(
-                score["task"] == task
+                bool(re.fullmatch("fc-[a-zA-Z0-9]+", score["call"]))
+                and score["task"] == task
                 and receipt["upstream_package"] == package
                 and receipt["upstream_version"] == version,
                 "Unexpected scorer",
@@ -186,35 +254,35 @@ def validate(study: Path, results: Row) -> None:
             if package == "lighteval":
                 chat = layout(study)[label]
                 require(f"override_chat_template={chat}" in args[2], "Invalid template")
-                # The two archived zero-shot references set the budget on the
-                # task itself. Only these exact receipts may omit the CLI flag.
-                archived = (
-                    chat
-                    and args[3] == "selected_math_500"
-                    and digest(study / "results" / (label.replace("/", "_") + ".json"))
-                    in {
-                        "72de64694c2786f2f8d5aa1c4026b9635c3bc770c18e6dcec67e8929a8b106bc",
-                        "9ef9b822a7e47f027c33358467af1574f512074e369031eaccb0162763acaee1",
-                    }
-                )
                 require(
-                    (
-                        archived
-                        or (
-                            args[3] == f"selected_math_500|{0 if chat else 4}"
-                            and "max_new_tokens:1536" in args[2]
-                        )
-                    )
-                    and all("stop_sequence" not in arg for arg in args),
+                    args[:2] == ["/opt/math/bin/lighteval", "vllm"]
+                    and score["vllm"] == "0.10.1.1"
+                    and args[3] == f"selected_math_500|{0 if chat else 4}"
+                    and "max_new_tokens:1536" in args[2]
+                    and "--save-details" in args
+                    and all("stop_sequence" not in arg for arg in args)
+                    and score["metric"] == "pass@k:k=1&n=1"
+                    and score["subset_sha256"]
+                    == read(study / "results/subsets.json")[str(chat)],
                     "Unexpected math configuration",
                 )
-                proof = read(study / "results/reload.json")
-                require(
-                    score["subset_sha256"] == proof["subset"][str(chat)]
-                    and row["files"] == proof["files"][label],
-                    "Open data or checkpoint changed",
+            require(
+                score["indices"] == read(study / "splits.json")["open"]["indices"][task]
+                and score["samples"] == 16
+                and all(
+                    re.fullmatch("[0-9a-f]{64}", score[k])
+                    for k in ("samples_sha256", "result_sha256")
                 )
-
+                and (
+                    any(f"/upstream_v1/exports/{label}" in a for a in args)
+                    if package == "lm_eval"
+                    else score["source"].endswith(f"/upstream_v1/exports/{label}")
+                    and args[2].startswith("model_name=/tmp/")
+                    and f"/exports/{label}," in args[2]
+                )
+                and any("/upstream_v2/open/" in a for a in args),
+                "Unexpected rows or checkpoint",
+            )
             require(
                 0 <= score["score"] <= 1
                 and bool(
@@ -238,8 +306,31 @@ def screening(study: Path) -> tuple[bool, dict[str, dict[str, str]]]:
     semantic = semantic_passed(
         read(study / "results/semantic.json"), digest(study / "splits.json")
     )
-    decisions = mink_decisions(
-        read(study / "results/mink.json"), digest(study / "models.json")
+    certificate = read(study / "results/mink.json")
+    require(
+        certificate["device"] == "cpu"
+        and certificate["canaries_sha256"] == digest(study / "cone_eval/canaries.py"),
+        "Unbound canaries",
+    )
+    models_sha = digest(study / "models.json")
+    decisions = mink_decisions(certificate, models_sha)
+    prior = read(study / "results/mink_replay.json")
+    original = study / "upstream_v1/results/mink.json"
+    require(
+        prior["source_sha256"]
+        == digest(original)
+        == archive(study)["evidence"]["mink.json"]
+        and prior["pairs"] == read(original)["pairs"]
+        and prior["splits_sha256"] == digest(study / "results/before_cross_screen.json")
+        and prior["canaries_sha256"] == certificate["canaries_sha256"]
+        and prior["device"] == "cpu"
+        and mink_decisions(prior, models_sha) == decisions
+        and all(
+            cell["eligible"] == prior["matrix"][label][task]["eligible"]
+            for label, row in certificate["matrix"].items()
+            for task, cell in row.items()
+        ),
+        "Canary decisions disagree",
     )
     tasks = set(read(study / "splits.json")["reserved"]["indices"])
     require(
@@ -267,10 +358,19 @@ def manifest(study: Path) -> Row:
     }
     validate(study, rows)
     eligible, decisions = screening(study)
+    reuse = read(study / "results/reuse.json")
+    require(
+        reuse["count"] == 78
+        and reuse["bytes"] == 29_002_069_967
+        and not any(reuse["upstream_v2"].values()),
+        "Missing reload verification",
+    )
+    original = archive(study)
     for i in range(2, 14):
         record = read(study / "results" / f"capture_{i}.json")
         require(
-            record["index"] == i
+            record["sha256"] == original["captures"][f"{i}.pt"]
+            and record["index"] == i
             and record["revision"]
             == json.loads((study / "models.json").read_bytes())[i]["revision"]
             and 0 < record["peak_active_bytes"] < 1_100_000_000
@@ -290,6 +390,18 @@ def manifest(study: Path) -> Row:
             for i in range(2, 14)
         },
         "stage2_eligible": eligible,
+        "stock_diagnostic_floors": {
+            label: {
+                task: reserved_floor(
+                    task,
+                    score["score"],
+                    len(read(study / "splits.json")["reserved"]["indices"][task]),
+                )
+                for task, score in row["scores"].items()
+            }
+            for label, row in rows.items()
+            if label.endswith("/base")
+        },
         "decisions": decisions,
         "files": {label: r["files"] for label, r in rows.items()},
         "evidence": evidence,
@@ -355,6 +467,8 @@ def reserve(study: Path, registry: Any, vol: Any, claim: Row, binding: str) -> N
         ).hexdigest(),
         "claim_sha256": commitment(claim),
     }
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    require(not lock.parent.is_symlink(), "Invalid lock directory")
     with lock.open("xb") as f:
         f.write(encode(owner))
     vol.commit()
@@ -386,14 +500,33 @@ def replay(study: Path, authority: str | None) -> None:
         print("Stock failure verified. No candidate freeze. Stage 2 remains sealed.")
         return
     frozen = verify(study)
-    exports = list((study / "results").glob("heldout*"))
+    pins = [
+        p
+        for p in (
+            study / "heldout_commitment.sha256",
+            study / "results/heldout_commitment.sha256",
+        )
+        if p.exists() or p.is_symlink()
+    ]
+    exports = [p for p in (study / "results").glob("heldout*") if p not in pins]
     if not exports:
+        require(authority is None and not pins, "Missing reserved export")
         if not frozen["stage2_eligible"]:
             print("Screening failed. Reserved evaluation is ineligible.")
         print("Development freeze verified. Stage 2 remains sealed.")
         return
     require(frozen["stage2_eligible"], "Screening failed")
     require(exports == [study / "results/heldout.json"], "Unexpected export")
+    for pin in pins:
+        require(pin.is_file() and not pin.is_symlink(), "Invalid registry commitment")
+        stored = pin.read_text(encoding="ascii").strip()
+        require(authority in (None, stored), "Conflicting registry commitment")
+        authority = stored
+    require(authority is not None, "Missing registry commitment")
+    require(
+        bool(re.fullmatch("[a-f0-9]{64}", authority or "")),
+        "Malformed registry commitment",
+    )
     export = read(exports[0])
     verify_claim(study, export["claim"], digest(study / "scorer_binding.json"))
     require(
@@ -408,3 +541,4 @@ def replay(study: Path, authority: str | None) -> None:
             == {t for t, status in row.items() if status == "eligible"},
             "Unexpected reserved coverage",
         )
+    print("Held-out replay verified.")

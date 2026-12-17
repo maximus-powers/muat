@@ -92,7 +92,7 @@ def collect(i: int) -> dict[str, Any]:
     peak = torch.cuda.memory_stats()["active_bytes.all.peak"]
     if peak >= 1_100_000_000:
         raise RuntimeError(f"Peak memory {peak}")
-    target = STATE / "captures" / f"{i}.pt"
+    target = HERE / ".local_agent_state" / "captures" / f"{i}.pt"
     target.parent.mkdir(exist_ok=True, parents=True)
     torch.save(
         {
