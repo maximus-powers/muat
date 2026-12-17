@@ -16,11 +16,18 @@ from .paired import sample_items
 from .panel import SOURCES
 from .replay import read, screen_complete
 
-TASK = "leaderboard_bbh"
 
-
-def indices() -> dict[str, list[int]]:
-    spec = read(SOURCES)[TASK]
+def indices(task: str) -> dict[str, list[int]]:
+    spec = read(SOURCES)[task]
+    if task == "leaderboard_musr":
+        return {
+            "leaderboard_musr_" + split: list(range(1, 9))
+            for split in ("murder_mysteries", "object_placements", "team_allocation")
+        }
+    if task == "ifeval":
+        return {"ifeval": list(range(1, 9))}
+    if task != "leaderboard_bbh":
+        raise ValueError("No open sample plan")
     # The BBH canary is local index 0 of tracking_shuffled_objects_five_objects.
     return {
         "leaderboard_bbh_" + path.split("/")[0]: list(range(1, 9))
@@ -28,7 +35,9 @@ def indices() -> dict[str, list[int]]:
     }
 
 
-def stock(study: str, arm: str, report: dict[str, Any]) -> dict[str, Any]:
+def stock(
+    study: str, arm: str, report: dict[str, Any], task: str = "leaderboard_bbh"
+) -> dict[str, Any]:
     import modal
     from huggingface_hub import HfApi
 
@@ -43,16 +52,16 @@ def stock(study: str, arm: str, report: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Stock capture drift")
     checkpoint = root / "sources" / arm
     verify_checkpoint(checkpoint, capture["files"])
-    spec = read(SOURCES)[TASK]
+    spec = read(SOURCES)[task]
     if HfApi().dataset_info(spec["dataset"]).sha != spec["revision"]:
         raise ValueError("BBH revision drift")
     call_id = modal.current_function_call_id()
     if not call_id:
         raise RuntimeError("Detached worker required")
-    work = root / "open" / arm / TASK / call_id
+    work = root / "open" / arm / task / call_id
     work.mkdir(parents=True, exist_ok=False)
-    op = plan(checkpoint, TASK, work / "output")
-    selected = indices()
+    op = plan(checkpoint, task, work / "output")
+    selected = indices(task)
     op = replace(
         op,
         cli_argv=(*op.cli_argv, "--samples", json.dumps(selected), "--batch_size", "4"),
@@ -72,18 +81,18 @@ def stock(study: str, arm: str, report: dict[str, Any]) -> dict[str, Any]:
         p.name: [json.loads(line) for line in p.read_bytes().splitlines()]
         for p in paths
     }
-    for task, ids in selected.items():
+    for subtask, ids in selected.items():
         matches = [
             rows
             for name, rows in logs.items()
-            if name.startswith("samples_" + task + "_")
+            if name.startswith("samples_" + subtask + "_")
         ]
         if len(matches) != 1 or sorted(row["doc_id"] for row in matches[0]) != ids:
             raise ValueError("Wrong open items for " + task)
-    items = sample_items(TASK, logs)
+    items = sample_items(task, logs)
     result = dict(
         arm=arm,
-        task=TASK,
+        task=task,
         started_utc=start.isoformat(),
         finished_utc=datetime.now(UTC).isoformat(),
         score=sum(items.values()) / len(items),
