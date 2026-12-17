@@ -57,10 +57,9 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
     claim = {
         "key": key(study),
         "binding": binding,
-        "authorization": human,
         "binding_sha256": binding,
         "owner_id": str(uuid4()),
-        "authorization_sha256": hashlib.sha256(human.encode()).hexdigest(),
+        "authorization_sha256": human,
         "call": modal.current_function_call_id(),
         "input": modal.current_input_id(),
         "task": os.environ["MODAL_TASK_ID"],
@@ -85,7 +84,7 @@ def reserved(study: Path, registry: Any, vol: Any, binding: str, human: str) -> 
                 {t: v["score"] for t, v in results[label].items()},
                 floors(list(indices)),
             )
-    result = {"claim": claim, "scores": results}
+    result = {"claim": claim, "lock": read(root / "lock.json"), "scores": results}
     (out / "heldout.json").write_bytes(encode(result))
     vol.commit()
     vol.reload()
@@ -274,6 +273,15 @@ def dispatch(study: Path, action: str, value: str = "") -> Row:
     if action == "score":
         verify(study)
         binding = digest(study / "scorer_binding.json")
+        from uuid import UUID
+
+        require(
+            value.startswith("human:")
+            and str(UUID(value[6:])) == value[6:]
+            and UUID(value[6:]).version == 4,
+            "Invalid approval",
+        )
+        value = hashlib.sha256(value.encode()).hexdigest()
     app = modal.App("muat-qwen-compiler")
     vol = modal.Volume.from_name(VOLUME, create_if_missing=False)
     paths = [rel, str(HERE.relative_to(root)), *PACKAGES]

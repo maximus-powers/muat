@@ -382,19 +382,17 @@ def verify_claim(study: Path, claim: Row, binding: str) -> None:
             ),
             "Invalid worker",
         )
-    auth = claim["authorization"]
+    auth = claim["authorization_sha256"]
     owner = UUID(claim["owner_id"])
     require(
         owner.version == 4
         and str(owner) == claim["owner_id"]
         and claim["binding_sha256"] == binding
-        and claim["authorization_sha256"] == hashlib.sha256(auth.encode()).hexdigest(),
+        and "authorization" not in claim,
         "Invalid custody fields",
     )
     require(
-        auth.startswith("human:")
-        and str(UUID(auth[6:])) == auth[6:]
-        and UUID(auth[6:]).int != 0,
+        bool(re.fullmatch("[a-f0-9]{64}", auth)) and auth != "0" * 64,
         "Invalid authorization",
     )
 
@@ -402,7 +400,11 @@ def verify_claim(study: Path, claim: Row, binding: str) -> None:
 def reserve(study: Path, registry: Any, vol: Any, claim: Row, binding: str) -> None:
     verify_claim(study, claim, binding)
     k = key(study)
-    approval = {"binding": binding, "authorization": claim["authorization"]}
+    approval = {
+        "key": k,
+        "binding_sha256": binding,
+        "authorization_sha256": claim["authorization_sha256"],
+    }
     require(
         counts(study, registry) == SEALED and registry.get(k + ":approval") == approval,
         "Missing approval or spent",
@@ -434,6 +436,11 @@ def replay(study: Path, authority: str | None) -> None:
     require(
         authority is not None and commitment(export) == authority,
         "Missing or incorrect independent registry commitment",
+    )
+    require(
+        export["lock"]
+        == dict(export["claim"], claim_sha256=commitment(export["claim"])),
+        "Incorrect lock",
     )
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
 

@@ -60,7 +60,9 @@ def test_reservation(
     with pytest.raises(ValueError):
         reserve(HERE, store, vol, claim, approved["binding"])
     assert k not in store
-    store[k + ":approval"] = approved
+    store[k + ":approval"] = {
+        k: claim[k] for k in ("key", "binding_sha256", "authorization_sha256")
+    }
     if tamper:
         with pytest.raises(ValueError, match="reload"):
             reserve(HERE, store, vol, claim, approved["binding"])
@@ -137,7 +139,11 @@ def test_authenticated_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         "input": "in-GHI",
     }
     fields(claim)
-    data = {"claim": claim, "scores": {"0/base": {}}}
+    data = {
+        "claim": claim,
+        "lock": dict(claim, claim_sha256=custody.commitment(claim)),
+        "scores": {"0/base": {}},
+    }
     path = tmp_path / "results/heldout.json"
     path.write_bytes(custody.encode(data))
     authority = custody.commitment(data)
@@ -176,7 +182,7 @@ def fields(claim: Row) -> None:
     claim.update(
         owner_id=str(uuid4()),
         authorization_sha256=hashlib.sha256(
-            claim["authorization"].encode()
+            claim.pop("authorization").encode()
         ).hexdigest(),
         binding_sha256=claim["binding"],
     )
