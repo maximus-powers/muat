@@ -1,0 +1,491 @@
+{
+  "compile/Attention+SwiGLU": {
+    "arms": {
+      "1-Step Direct Jump": {
+        "agreement": 228,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0010001860900956672,
+        "strict_identity": true
+      },
+      "P-Diff + recurrent conditioning": {
+        "agreement": 207,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0020578085859597195,
+        "strict_identity": true
+      },
+      "S0 closed": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0007230017781694187,
+        "strict_identity": true
+      },
+      "S0 open": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0007424569284921745,
+        "strict_identity": true
+      },
+      "S1 closed": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0007470966684195446,
+        "strict_identity": true
+      },
+      "S1 hidden only": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0006712659687764244,
+        "strict_identity": true
+      },
+      "S1 open": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0007424549348797882,
+        "strict_identity": true
+      },
+      "S1 teacher forcing": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0007807708389009349,
+        "strict_identity": true
+      },
+      "S2 open": {
+        "agreement": 245,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0010945836147584487,
+        "strict_identity": false
+      },
+      "matched_flop_best_of_b_s1": {
+        "agreement": 230,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.00119516651466256,
+        "strict_identity": false
+      },
+      "matched_flop_multi_sweep_s1": {
+        "agreement": 229,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.001166602001831052,
+        "strict_identity": false
+      },
+      "tree": {
+        "agreement": 242,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0012046681131323567,
+        "strict_identity": false
+      }
+    },
+    "bounds": {
+      "S0": 0,
+      "S1": 0,
+      "S2": -12
+    },
+    "passed": [],
+    "tree_wins_counts": true
+  },
+  "compile/G_heldout_unseen": {
+    "arms": {
+      "1-Step Direct Jump": {
+        "agreement": 207,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.003789585316553712,
+        "strict_identity": true
+      },
+      "P-Diff + recurrent conditioning": {
+        "agreement": 215,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0049750461330404505,
+        "strict_identity": true
+      },
+      "S0 closed": {
+        "agreement": 220,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.003251606016419828,
+        "strict_identity": true
+      },
+      "S0 open": {
+        "agreement": 222,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0030368205189006403,
+        "strict_identity": true
+      },
+      "S1 closed": {
+        "agreement": 202,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0038896307814866304,
+        "strict_identity": true
+      },
+      "S1 hidden only": {
+        "agreement": 200,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.00451773036911618,
+        "strict_identity": true
+      },
+      "S1 open": {
+        "agreement": 222,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0030368170992005616,
+        "strict_identity": true
+      },
+      "S1 teacher forcing": {
+        "agreement": 222,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0030210696859285235,
+        "strict_identity": true
+      },
+      "S2 open": {
+        "agreement": 199,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004961058963090181,
+        "strict_identity": false
+      },
+      "matched_flop_best_of_b_s1": {
+        "agreement": 199,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004838952780119143,
+        "strict_identity": false
+      },
+      "matched_flop_multi_sweep_s1": {
+        "agreement": 199,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.00544642451859545,
+        "strict_identity": false
+      },
+      "tree": {
+        "agreement": 199,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004914461052976549,
+        "strict_identity": false
+      }
+    },
+    "bounds": {
+      "S0": -12,
+      "S1": -66,
+      "S2": 0
+    },
+    "passed": [],
+    "tree_wins_counts": false
+  },
+  "compile/SSM": {
+    "arms": {
+      "1-Step Direct Jump": {
+        "agreement": 188,
+        "correct": 20,
+        "eligible": false,
+        "mean_kl": 0.03632548201130703,
+        "strict_identity": true
+      },
+      "P-Diff + recurrent conditioning": {
+        "agreement": 202,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.012288082900340669,
+        "strict_identity": true
+      },
+      "S0 closed": {
+        "agreement": 176,
+        "correct": 2,
+        "eligible": false,
+        "mean_kl": 0.09647188667440787,
+        "strict_identity": true
+      },
+      "S0 open": {
+        "agreement": 185,
+        "correct": 21,
+        "eligible": false,
+        "mean_kl": 0.03689416176348459,
+        "strict_identity": true
+      },
+      "S1 closed": {
+        "agreement": 155,
+        "correct": 3,
+        "eligible": false,
+        "mean_kl": 0.0779636533698067,
+        "strict_identity": true
+      },
+      "S1 hidden only": {
+        "agreement": 156,
+        "correct": 2,
+        "eligible": false,
+        "mean_kl": 0.05021518835565075,
+        "strict_identity": false
+      },
+      "S1 open": {
+        "agreement": 185,
+        "correct": 21,
+        "eligible": false,
+        "mean_kl": 0.03689416451379657,
+        "strict_identity": true
+      },
+      "S1 teacher forcing": {
+        "agreement": 197,
+        "correct": 1,
+        "eligible": false,
+        "mean_kl": 0.03306239238008857,
+        "strict_identity": true
+      },
+      "S2 open": {
+        "agreement": 160,
+        "correct": 6,
+        "eligible": false,
+        "mean_kl": 0.033118825987912714,
+        "strict_identity": false
+      },
+      "matched_flop_best_of_b_s1": {
+        "agreement": 160,
+        "correct": 3,
+        "eligible": true,
+        "mean_kl": 0.03404564977972768,
+        "strict_identity": false
+      },
+      "matched_flop_multi_sweep_s1": {
+        "agreement": 143,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.03513776438194327,
+        "strict_identity": false
+      },
+      "tree": {
+        "agreement": 151,
+        "correct": 3,
+        "eligible": false,
+        "mean_kl": 0.03215028406702913,
+        "strict_identity": false
+      }
+    },
+    "bounds": {
+      "S0": -33,
+      "S1": -63,
+      "S2": -50
+    },
+    "passed": [],
+    "tree_wins_counts": false
+  },
+  "edit/Attention+SwiGLU": {
+    "arms": {
+      "S0 closed": {
+        "agreement": 212,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0017599663333385251,
+        "strict_identity": true
+      },
+      "S0 open": {
+        "agreement": 204,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0013238662322692107,
+        "strict_identity": true
+      },
+      "S1 closed": {
+        "agreement": 212,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0018599825270939618,
+        "strict_identity": true
+      },
+      "S1 hidden only": {
+        "agreement": 212,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0013515674545487855,
+        "strict_identity": true
+      },
+      "S1 open": {
+        "agreement": 204,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0013238682113296818,
+        "strict_identity": true
+      },
+      "S1 teacher forcing": {
+        "agreement": 204,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.0015110465719772037,
+        "strict_identity": true
+      },
+      "S2 open": {
+        "agreement": 178,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004134679496928584,
+        "strict_identity": false
+      },
+      "Shared-Prior + Polish": {
+        "agreement": 206,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004367470908618998,
+        "strict_identity": true
+      },
+      "Shuffled-Delta + Polish": {
+        "agreement": 76,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.028445105126593262,
+        "strict_identity": false
+      },
+      "Unedited Base": {
+        "agreement": 159,
+        "correct": 0,
+        "eligible": true,
+        "mean_kl": 0.011660636751912534,
+        "strict_identity": false
+      },
+      "matched_flop_best_of_b_s1": {
+        "agreement": 178,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004264468208930339,
+        "strict_identity": false
+      },
+      "matched_flop_multi_sweep_s1": {
+        "agreement": 186,
+        "correct": 1,
+        "eligible": false,
+        "mean_kl": 0.004529168443696108,
+        "strict_identity": false
+      },
+      "tree": {
+        "agreement": 178,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.004789122778674937,
+        "strict_identity": false
+      }
+    },
+    "bounds": {
+      "S0": 0,
+      "S1": 0,
+      "S2": 0
+    },
+    "passed": [],
+    "tree_wins_counts": false
+  },
+  "edit/SSM": {
+    "arms": {
+      "S0 closed": {
+        "agreement": 192,
+        "correct": 3,
+        "eligible": false,
+        "mean_kl": 0.025834247382590547,
+        "strict_identity": false
+      },
+      "S0 open": {
+        "agreement": 157,
+        "correct": 1,
+        "eligible": false,
+        "mean_kl": 0.021489389124326408,
+        "strict_identity": true
+      },
+      "S1 closed": {
+        "agreement": 160,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.03856705958605744,
+        "strict_identity": false
+      },
+      "S1 hidden only": {
+        "agreement": 161,
+        "correct": 2,
+        "eligible": false,
+        "mean_kl": 0.03294854631531052,
+        "strict_identity": false
+      },
+      "S1 open": {
+        "agreement": 157,
+        "correct": 1,
+        "eligible": false,
+        "mean_kl": 0.021489414939424023,
+        "strict_identity": true
+      },
+      "S1 teacher forcing": {
+        "agreement": 154,
+        "correct": 1,
+        "eligible": false,
+        "mean_kl": 0.02147146809147671,
+        "strict_identity": true
+      },
+      "S2 open": {
+        "agreement": 131,
+        "correct": 1,
+        "eligible": false,
+        "mean_kl": 0.02575856779003516,
+        "strict_identity": true
+      },
+      "Shared-Prior + Polish": {
+        "agreement": 145,
+        "correct": 14,
+        "eligible": false,
+        "mean_kl": 0.026457872008904815,
+        "strict_identity": true
+      },
+      "Shuffled-Delta + Polish": {
+        "agreement": 57,
+        "correct": 6,
+        "eligible": false,
+        "mean_kl": 0.22020210744813085,
+        "strict_identity": false
+      },
+      "Unedited Base": {
+        "agreement": 94,
+        "correct": 0,
+        "eligible": true,
+        "mean_kl": 0.07715794816613197,
+        "strict_identity": false
+      },
+      "matched_flop_best_of_b_s1": {
+        "agreement": 141,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.02471094290376641,
+        "strict_identity": true
+      },
+      "matched_flop_multi_sweep_s1": {
+        "agreement": 138,
+        "correct": 0,
+        "eligible": false,
+        "mean_kl": 0.03710262518143281,
+        "strict_identity": false
+      },
+      "tree": {
+        "agreement": 138,
+        "correct": 3,
+        "eligible": false,
+        "mean_kl": 0.03450859826989472,
+        "strict_identity": false
+      }
+    },
+    "bounds": {
+      "S0": -14,
+      "S1": -52,
+      "S2": -36
+    },
+    "passed": [],
+    "tree_wins_counts": false
+  }
+}

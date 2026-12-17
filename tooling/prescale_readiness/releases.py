@@ -11,7 +11,8 @@ from .replay import TOOL, check, digest
 FINGERPRINT = Path("02_behavioral_fingerprinting/behavioral-fingerprinting")
 ALGEBRA = Path("03_behavioral_algebra/behavioral-algebra")
 WEIGHTS = Path("04_weight_decoding/weight-decoding")
-# Only these new files are absent from the authenticated historical inventories.
+# The older studies hash entire source trees. Remove only known later additions.
+# Studies that bind individual modules and configs verify those bytes in place.
 RELEASES = {
     FINGERPRINT: (
         "0.6.0",
@@ -20,7 +21,9 @@ RELEASES = {
             "precision",
             "decontamination",
             "multimodal_rosetta_atlas",
+            "chart_calibration",
             "isotropic_rosetta_whitening",
+            "wild_10k_atlas_cartographer",
         ),
     ),
     ALGEBRA: (
@@ -31,6 +34,7 @@ RELEASES = {
             "atlas",
             "frontier_scale_cones",
             "wild_hub_ingestor",
+            "exposure",
             "vertex_champion_and_mink_gate",
         ),
     ),
@@ -47,7 +51,11 @@ RELEASES = {
             "functional_meta_kl_compiler",
             "second_order_block_compiler",
             "wire_equivariant_decoder",
+            "guarded_decoder",
             "gauss_seidel_multisweep_contract",
+            "fused_gauss_seidel_obs_compiler",
+            "superposition_custom_blueprint_compiler",
+            "unmodified_harness_track_a_compiler",
         ),
     ),
 }

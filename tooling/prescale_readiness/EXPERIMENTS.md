@@ -13,7 +13,9 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers 30 required studies and 269 historical entries. See the
+Replay covers 37 required held-out studies and 269 historical entries.
+[Seven held-out comparisons](#comparisons-and-open-validation)
+extend the earlier catalog. See the
 [six paired studies](#paired-studies-of-probes-growth-and-generation),
 [four tests of load, transfer and synthesis](#load-transfer-and-dense-synthesis) and
 [five held-out confirmations](#held-out-stage-2-results).
@@ -23,21 +25,37 @@ trees using current sources and [archived fixtures](fixtures/).
 
 ## Linux x86_64 replay verification
 
-Use `numpy>=2.2,<2.5` for historical replay. The Git-free checks below used
-CPython 3.12.16, SciPy 1.16.3, PyTorch 2.8.0+cpu and the SkylakeX OpenBLAS
-kernel. For the baseline run, set the NumPy SIMD mask before starting Python.
-Keep it for pytest to reproduce historical confidence bounds that require
-exact equality. With `-S`, supply the installed packages explicitly.
+Both commands below exited 0 in a Git-free tree with CPython 3.12.16,
+NumPy 2.4.6, SciPy 1.18.1 and PyTorch 2.16.0+cpu. With no domain packages installed,
+they verified 37/37 held-out studies and 269 historical entries. The
+stdout SHA-256 for both commands was
+`64ef26dcd571eb29738b69c009b5e4429543155ec9abe8d05fde8592534b6541`.
+
+The [historical package reconstruction](releases.py) restores pinned project
+metadata and removes known later modules in a temporary copy. The [comparison
+reader](comparisons.py) authenticates study inventories before importing
+the offline verifiers. They check the package sources and configurations
+bound at freeze time. A receipt records an authorization reference. Replay
+cannot establish who granted it.
+
+Use `numpy>=2.2,<2.5` for historical replay. These commands leave NumPy
+CPU dispatch at its default.
 
 ```sh
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-export NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR
-export PYTHONPATH="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+export NPY_DISABLE_CPU_FEATURES=""
 python -m tooling.prescale_readiness replay --verify
-python -S -m tooling.prescale_readiness replay --verify
+python -m tooling.prescale_readiness.replay --verify
 ```
 
-Both commands exited 0 with 30/30 studies and 269 verified historical entries.
+For the historical pytest suite, set
+`NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR` before starting
+Python. Those tests require exact equality for historical confidence bounds.
+
+### Earlier 30-study reference
+
+These historical hashes cover the earlier 30 studies and 269 entries with
+SciPy 1.16.3, PyTorch 2.8.0+cpu and the SkylakeX OpenBLAS kernel.
 For the default AVX-512 comparison, unset `NPY_DISABLE_CPU_FEATURES`.
 
 | NumPy | SIMD dispatch | Stdout SHA-256 |
@@ -53,6 +71,56 @@ Linux x86_64 replay with PyTorch 2.8.0+cpu and 2.14.0+cpu recorded
 Its NumPy and BLAS dispatch settings were unrecorded. The stdout digest can
 vary with those settings. NumPy 2.5.x can change BLAS rounding enough to fail
 the frozen design hash at [frozen_fit.py line 68](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/frozen_fit.py#L68).
+
+## Comparisons and open validation
+
+### [Wire-conditioned decoding](../../04_weight_decoding/D_reproduced_medium_experiments/wire_conditioned_equivariant_search_decoder/results/heldout_report.md)
+
+S1 identified the donor on 4/4 panels with 16/16 hits per panel and assignment gaps of 1.20M-1.28M. Paired superiority passed 0/4 and S2 passed 0/4. Four sequential S1 sweeps had the lowest mean KL on 4/4 panels. Teacher forcing also had lower KL than one S1 sweep throughout. The same 16 families recur across panels. Equal expansion counts and measured matrix FLOPs neither establish equal runtime nor isolate pruning.
+
+Polishing in the QR frame before inverse transport gave maximum S1 parameter drift of 6.55651e-7 in FP32 and 1.44329e-15 in FP64 on the tested orthogonal twins only. Zero-edit drift was exactly 0.0.
+
+### [Functional Meta-KL transfer](../../04_weight_decoding/D_reproduced_medium_experiments/functional_meta_kl_cross_species_compiler/results/heldout_report.md)
+
+**0/3 confirmatory targets passed.** Terminal S1 and Relational S1 each matched the teacher on 16/1,152 choices. Relational S1 retained 18/18. Positive gaps made the assignments unique, yet only 1/6 models per target strictly preferred their own teacher. S2 beat both matched controls on KL in 2/18 cases, a descriptive result. A separate synthetic zero edit gave 0.0 drift for S0 and unguarded drift of 0.004798 for S1 and 0.012535 for S2.
+
+### [Second-order streaming edits](../../04_weight_decoding/D_reproduced_medium_experiments/second_order_obs_streaming_tree_compiler/results/heldout_report.md)
+
+**0/17 joint gates passed.** Base and all 17 eligible arms always selected digit 1 and scored 8/32. Retention passed for 8/17. On custom receiver B, Tree had a 0.993417 PPL ratio and -1.53 pp repetition drift. Best of four had 0.989912 and -6.67 pp. Repetition measures repeated four-grams during forced 256-token generation. The custom causal stream was excluded before confirmation because its open ratio of 1.007373 exceeded 1.007.
+
+### [Multimodal relational charts](../../02_behavioral_fingerprinting/D_reproduced_medium_experiments/multimodal_rosetta_stone_and_relational_atlas/results/heldout_summary.json)
+
+**0/3 confirmation gates passed.** Audio-image and image-text ties (`min_gap == 0`) defeated uniqueness for A and B. Active differences scored 41.04% Recall@5 and 81.25% alignment. Paired lower counts for retrieval and alignment were +142/+63 against Relative (18.23% recall) and +158/+44 against Mutual-kNN (15.31%). Against random differences (38.33%) the bounds were -12 and -11. The data do not establish a benefit from active selection.
+
+C failed because text rank was 5.45 at width 896 versus audio and image ranks of 14.56 and 15.14 at width 768. Chart gauge drift was 1.07e-14. Denoising MSE drift was a separate 4.34e-19.
+
+### [Frontier readout transfer](../../03_behavioral_algebra/E_empirical_large_experiments/frontier_scale_deltas_and_cot_trajectory_cones/results/heldout_stage2/summary.json)
+
+**2/24 superiority comparisons passed.** Both concerned planted-error reversal at 3B. The count gain and paired lower bound were +35/+20 against Native and +37/+21 against Fuse. Gate B passed 0/12, the 1.5B receiver passed 0/12 and final-answer plus paired clean/error comparisons passed 0/16. Peak active VRAM reached 1.069 GB across 14 checkpoints up to 32B. The intervention changed only the answer readout on supplied traces. These measurements do not establish general self-correction.
+
+### [Wild donor screening and scale](../../03_behavioral_algebra/E_empirical_large_experiments/wild_hub_1k_stratified_ingestion_and_decontamination/results/heldout_report.md)
+
+The study measured 118/120 eligible reserved donors with 0 infrastructure failures. All 187 L4 LoRA swaps passed the 500 ms limit (33.3 ms median, 297.4 ms maximum). Only 232/237 probe gates ran in under 100 ms, failing the timing requirement.
+
+Shi et al. Min-K% paired with a renamed twin detected 237/237 planted exposures with 0 false alarms. The three-signal union failed with 12/237 false alarms (5.063%). Planted exposure does not establish pretraining membership. On this fixed roster, screened routing plateaued at 44/128 from 300 through 1,000 repositories. The best screened single scored 55/128, a paired difference of -11 with a 95% interval of [-24, 3].
+
+### [Behavioral flow and tree transport](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/heldout_audit_supplement.md)
+
+**0/5 settings passed the joint confirmation gate.** Only attention compilation gave the closed tree more agreements than both controls. Its 242 agreements still fell short of the open tree's 245. All five paired lower bounds were nonpositive. Every closed tree exceeded the 1.010 retention limit and failed strict assignment identity.
+
+Agreement counts are out of 256. The paired lower bound compares closed minus open tree counts. Max retention is the largest closed-tree perplexity ratio across the eight subjects.
+
+| Setting | Open tree | Closed tree | 4x S1 | Best of four | Lower bound | Max retention | Strict identity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Edit attention | 178 | 178 | 186 | 178 | 0 | 1.012790 | Fail |
+| Edit SSM | 131 | 138 | 138 | 141 | -36 | 1.030929 | Fail |
+| Compile attention | 245 | 242 | 229 | 230 | -12 | 1.018317 | Fail |
+| Compile SSM | 160 | 151 | 143 | 160 | -50 | 1.023709 | Fail |
+| Compile hybrid | 199 | 199 | 199 | 199 | 0 | 1.051689 | Fail |
+
+Strict identity requires exact permutation recovery with positive global and within-pair assignment gaps. Separate FP32 and FP64 checks returned the original receiver at `Delta_z == 0` with zero decoder calls. The results give no reason to replace four causal S1 sweeps with tree search. The decoder polishes in the canonical Iwasawa-QR frame before inverse transport.
+
+Attempt 1 stopped before persistence because the assignment checker compared a tuple of block gaps with a list. The original reservation remains spent and the abort record is unchanged. Separate human authorization permitted one `stage2_recovery` evaluation on an L4 ($0.0048, `retries=0`). Replay checks the [original freeze](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/dev_freeze_manifest.json), [recovery ledger](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/stage2_recovery/attempt1_abort_ledger.json), four exports and both audit files. It recomputes the decisions from [paired vectors](../../04_weight_decoding/D_reproduced_medium_experiments/behavioral_flow_matching_and_tree_transport/results/heldout_paired_vectors.json).
 
 ## Study index
 

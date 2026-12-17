@@ -1,0 +1,11 @@
+{
+  "generator": "wire",
+  "eps_zero": 0.0,
+  "damping": 2.0,
+  "schedules": ["one_shot", "causal_error_stream", "process_verified_tree", "matched_flop_multi_sweep_s1"],
+  "default": "matched_flop_multi_sweep_s1",
+  "sweeps": 4,
+  "order": ["identity_guard", "qr_section", "generate", "polish", "calibrate", "inverse_transport"],
+  "controls": ["teacher_forcing", "matched_flop_best_of_b_s1"],
+  "evidence": "Four sweeps minimized mean KL in 4/4 panels. S2 cleared 0/4 gates. Orthogonal twins alone bound the observed transport drift."
+}

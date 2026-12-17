@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Fit a separate regularized whitening transform and empirical mid-quantiles per chart using calibration rows only. Exclude NF4 as a parent surrogate. Only FP16 and int8 with unique retrieval and drift below 5% qualify. See [configuration](configs/chart_calibration.json).
+- NF4 met the 5% drift limit on 0/4 parents. The multimodal comparison failed all three gates, including two uniqueness checks. Calibration needs independent evaluation. See the [comparison records](../../tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation).
+
 ## 0.7.0
 
 - Add [precision](src/behavioral_fingerprinting/precision.py) for token-healed UTF-8 path contrasts, centered base/chat scores, dimensionless probe spectra and strict twin retrieval. See the [precision ablations](configs/precision.json).
