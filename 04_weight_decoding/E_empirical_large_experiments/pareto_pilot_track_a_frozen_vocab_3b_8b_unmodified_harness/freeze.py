@@ -15,6 +15,7 @@ from score_frozen import (
     MANIFEST,
     SIZES,
     canonical,
+    checksums,
     digest,
     get,
     summarize,
@@ -157,6 +158,7 @@ def freeze(here: Path) -> None:
     }
     put(here / BINDING, binding)
     verify(here, digest(here / BINDING))
+    (here / "SHA256SUMS").write_bytes(checksums(here, manifest))
     print("manifest", digest(here / MANIFEST), "binding", digest(here / BINDING))
     print("L4 seconds", gpu, "estimated USD", gpu * 0.80 / 3600)
 

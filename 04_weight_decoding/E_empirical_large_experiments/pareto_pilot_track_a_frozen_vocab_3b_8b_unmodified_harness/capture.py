@@ -12,6 +12,7 @@ from typing import Any
 import torch
 from behavioral_algebra.frontier_scale_cones import SingleLayerSafetensorsShardStreamer
 from behavioral_algebra.vertex_champion_and_mink_gate import mink_canary_quarantine_gate
+
 from panel import CANARIES, banks
 
 
@@ -68,8 +69,9 @@ def download(url: str, path: Path) -> None:
 
 def capture(key: str, root: Path, settings: dict[str, Any]) -> dict[str, Any]:
     import requests
-    from safetensors import safe_open
     from transformers import AutoConfig, PreTrainedTokenizerFast
+
+    from checkpoints import open_shard
 
     spec = json.loads(Path("/opt/study/models.json").read_text())[key]
     out = root / key
@@ -103,7 +105,7 @@ def capture(key: str, root: Path, settings: dict[str, Any]) -> dict[str, Any]:
 
             shutil.copyfile(path, folder / name)
         elif not key.startswith("large"):
-            with safe_open(path, framework="pt") as f:
+            with open_shard(path, "pt") as f:
                 for i in range(cfg.num_hidden_layers - 2, cfg.num_hidden_layers):
                     k = f"model.layers.{i}.self_attn.o_proj.weight"
                     if k in set(f.keys()):

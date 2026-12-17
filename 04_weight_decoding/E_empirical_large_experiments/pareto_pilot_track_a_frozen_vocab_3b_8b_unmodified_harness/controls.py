@@ -6,10 +6,11 @@ from collections.abc import Iterator
 from typing import Any
 
 import torch
-from receiver import Receiver
 from torch import Tensor
 from torch.nn import functional as F
 from weight_decoding.unmodified_harness_track_a_compiler import Weights, merge, orient
+
+from receiver import Receiver
 
 
 def choose(r: Receiver, name: str, proposals: Iterator[Weights]) -> Weights:

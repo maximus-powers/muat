@@ -1,6 +1,6 @@
 {
   "config": "ef7825700817a888d6fdc069297f2f70570d3a64b7857e1101972dad035aebdc",
-  "manifest": "23eb7254de22f3cd359570487250c43644d2ce9ef53552c0b766bc4e0d063091",
+  "manifest": "c9c210089bafb7e7eb99002317b75e50f10d43c5f756ce966b25d6fca1df6b03",
   "packages": {
     "behavioral_algebra/__init__.py": "5e8eb86d86c85fff31e0963c05b87764c79c65078161b5414b85f4784652b0e3",
     "behavioral_algebra/diagnostics.py": "a209a6042d1d92381aede192f0b6d0f671c00f25d6cc2a1e5f04666de10d6d6b",
@@ -45,12 +45,12 @@
     "weight_editing/woodbury.py": "f754dbe8f750a79131e783c3032a9625687a0475760b5897ba17f445e4a7cb88"
   },
   "study": {
-    "checkpoints.py": "79c7017b98cb27c8b36dc2873b3923aacf457b6f3cd15d2f5acbb5dd85e6e92e",
-    "confirmation.py": "dfab76e1e5ba76cc30e806fd551584162858b311beb6833e6cba4e532e2a2542",
-    "gates.py": "527d42e34bb06e421c56785a50467f04c711b137a38067689a418dbbb261a091",
-    "harness.py": "717e1815baccd76480ef24f284dea982e1985ea732efa8db5f93be5b36240fdf",
+    "checkpoints.py": "1950a077a4d70ef9bd18d234dad0d7472d2ee1454e9026878786c55365a990fa",
+    "confirmation.py": "8c36c16b09cb4af1b506c5d7376d1e91a8674d30e78731eb834d5a13ea789df3",
+    "gates.py": "fd726df244a6e4c32391e54b801cd116a06b058d392bd661e5152fa4ba77cb30",
+    "harness.py": "a8f52b9a63c70c973def08a5455fbf49fb7b323a996bf5b1413be37337e66602",
     "panel.py": "c4efff222501444651150f8f357a7b68cb6ded483a80ff711c2c5bb33d398e11",
     "runtime.py": "daa50930f292a2f9c9b9e0df5e04a77e5d039fd24319182c53b29bd6b676ca17",
-    "score_frozen.py": "7ed86ebc88b5c6e796e72ce962f480264a31b9bd8d706273303fbecf7f796cf8"
+    "score_frozen.py": "5c2c62b5f54b7c806864a843240c870a0d912f77fc0656f16aeee3866c7f16a3"
   }
 }

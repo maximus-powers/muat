@@ -7,19 +7,33 @@ import json
 from pathlib import Path
 from typing import Any
 
-from gates import LOCK, OUTPUT, mounted, owns, reserve, sealed
-from score_frozen import ARMS, SIZES, export, get, replay, verify
+from gates import LOCK, mounted, owns, reserve, sealed, verify_weights
+from score_frozen import (
+    ARMS,
+    OUTPUT,
+    RECEIPT,
+    SIZES,
+    export,
+    get,
+    identity,
+    replay,
+    verify,
+)
 
 
 def measure(study: Path, root: Path, cfg: dict[str, Any], check: Any) -> dict[str, Any]:
+    check()
+    verify_weights(study, root)
+
     import gc
     import shutil
     import tempfile
 
     import torch
     from behavioral_fingerprinting.decontamination import scan_overlap
-    from checkpoints import PATCH, copy_checked, guards, load
     from datasets import load_dataset  # type: ignore[import-untyped]
+
+    from checkpoints import PATCH, copy_checked, guards, load
     from harness import evaluate, prepare
     from panel import banks
     from score_frozen import digest
@@ -61,11 +75,28 @@ def measure(study: Path, root: Path, cfg: dict[str, Any], check: Any) -> dict[st
     return payload
 
 
+def recover(
+    root: Path,
+    claims: Any,
+    approvals: Any,
+    expected: str,
+    auth: str,
+    cfg: dict[str, Any],
+) -> dict[str, str]:
+    lock = get(root / LOCK)
+    record = identity(expected, auth, lock["owner"], lock["call_id"])
+    owns(
+        root, claims, approvals, record, lambda: lock["owner"], lambda: lock["call_id"]
+    )
+    files = replay(root / OUTPUT, expected, cfg, persisted=record)
+    return {name: data.decode() for name, data in files.items()}
+
+
 def execute(action: str, expected: str, auth: str) -> dict[str, Any]:
     import modal
     import torch
+
     from runtime import NAME
-    from score_frozen import KEY, canonical
 
     study = Path("/opt/study")
     root = Path("/vol")
@@ -82,27 +113,20 @@ def execute(action: str, expected: str, auth: str) -> dict[str, Any]:
         return {**sealed(root, claims), "binding": expected, "gpu": 0}
     approvals = modal.Dict.from_name(NAME + "-approvals")
     if action == "export":
-        record = get(root / LOCK)
-        if (
-            record["auth"] != auth
-            or record["binding"] != expected
-            or claims.get(KEY) != record
-            or (root / LOCK).read_bytes() != canonical(record)
-            or approvals.get(expected) != auth
-        ):
-            raise ValueError("Export authority")
-        replay(root / OUTPUT, expected, cfg)
-        return {p.name: p.read_text() for p in (root / OUTPUT).iterdir()}
+        return recover(root, claims, approvals, expected, auth, cfg)
     if action != "score":
         raise ValueError(action)
 
     def owner() -> str:
         return str(modal.current_input_id())
 
-    claim = reserve(root, vol, claims, approvals, expected, auth, owner)
+    def call_id() -> str:
+        return str(modal.current_function_call_id())
+
+    claim = reserve(root, vol, claims, approvals, expected, auth, owner, call_id)
 
     def check() -> None:
-        owns(root, claims, approvals, claim, owner)
+        owns(root, claims, approvals, claim, owner, call_id)
 
     payload = measure(study, root, cfg, check)
     check()
@@ -114,12 +138,14 @@ def execute(action: str, expected: str, auth: str) -> dict[str, Any]:
     vol.commit()
     vol.reload()
     check()
-    replay(root / OUTPUT, expected, cfg)
-    return {"persisted": sorted(files)}
+    commitment = json.loads(files[RECEIPT])["claim_commitment_sha256"]
+    replay(root / OUTPUT, expected, cfg, persisted=claim, commitment=commitment)
+    return {"persisted": sorted(files), "claim_commitment_sha256": commitment}
 
 
 def main() -> None:
     import modal
+
     from runtime import NAME, image
 
     parser = argparse.ArgumentParser(allow_abbrev=False)

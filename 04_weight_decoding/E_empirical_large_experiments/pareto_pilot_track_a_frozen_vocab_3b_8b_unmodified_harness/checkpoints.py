@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import torch
+from safetensors import safe_open
 from safetensors.torch import load_file, save_file
+
 from score_frozen import digest
+
+# Version 0.6.2 omits constructor annotations for safe_open.
+open_shard: Callable[[Path, str], safe_open] = safe_open
 
 PATCH = "attention.safetensors"
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -34,19 +35,29 @@ MANIFEST = "dev_freeze_manifest.json"
 VECTORS = "heldout_vectors.json"
 REPORT = "heldout_report.json"
 RECEIPT = "receipt.json"
+OUTPUT = "heldout_stage2"
 
 
 KEY = "confirmation"
 
 
-def identity(binding: str, auth: str, owner: str) -> dict[str, str]:
+def identity(binding: str, auth: str, owner: str, call_id: str) -> dict[str, Any]:
     if (
         not re.fullmatch("[a-f0-9]{64}", binding)
         or not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", owner)
-        or not re.fullmatch(r"approval/[A-Za-z0-9][A-Za-z0-9._-]{7,127}", auth)
+        or not re.fullmatch(r"fc-[A-Za-z0-9]+", call_id)
+        or not re.fullmatch(r"human:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", auth)
     ):
         raise ValueError("Invalid authority")
-    return {"key": KEY, "binding": binding, "auth": auth, "owner": owner}
+    return {
+        "key": KEY,
+        "binding": binding,
+        "authorization": auth,
+        "authorization_sha256": hashlib.sha256(auth.encode()).hexdigest(),
+        "owner": owner,
+        "call_id": call_id,
+        "retries": 0,
+    }
 
 
 def canonical(data: Any) -> bytes:
@@ -91,6 +102,20 @@ def verify(root: Path, expected: str) -> dict[str, Any]:
     if set(cfg["open_tasks"]) & set(cfg["confirmation_tasks"]):
         raise ValueError("Stage overlap")
     return manifest
+
+
+def checksums(root: Path, manifest: dict[str, Any]) -> bytes:
+    names = set(manifest["artifacts"]) | {
+        BINDING,
+        MANIFEST,
+        "README.md",
+        "mypy.ini",
+        "ruff.toml",
+        "preflight.json",
+    }
+    return "".join(
+        f"{digest(root / name)}  {name}\n" for name in sorted(names)
+    ).encode()
 
 
 def lower(diffs: list[int], width: int, draws: int = 10000) -> int:
@@ -195,51 +220,106 @@ def summarize(
     return report
 
 
+def receipt_for(claim: dict[str, Any], vectors: str, report: str) -> bytes:
+    expected = identity(
+        claim["binding"], claim["authorization"], claim["owner"], claim["call_id"]
+    )
+    if canonical(claim) != canonical(expected):
+        raise ValueError("Claim schema")
+    commitment = {
+        "owner": claim["owner"],
+        "authorization_sha256": claim["authorization_sha256"],
+        "binding": claim["binding"],
+        "lock_sha256": hashlib.sha256(canonical(claim)).hexdigest(),
+        "vectors_sha256": vectors,
+    }
+    return canonical(
+        {
+            "claim": claim,
+            "lock_sha256": commitment["lock_sha256"],
+            "hashes": {VECTORS: vectors, REPORT: report},
+            "claim_commitment_sha256": hashlib.sha256(
+                canonical(commitment)
+            ).hexdigest(),
+        }
+    )
+
+
 def export(
     payload: dict[str, Any], claim: dict[str, Any], cfg: dict[str, Any]
 ) -> dict[str, bytes]:
-    if claim != identity(claim["binding"], claim["auth"], claim["owner"]):
-        raise ValueError("Claim schema")
     normalized = json.loads(json.dumps(payload, allow_nan=False))
     summary = summarize(
         normalized, cfg["confirmation_tasks"], cfg["confirmation_items"], confirm=True
     )
     files = {VECTORS: canonical(normalized), REPORT: canonical(summary)}
-    files[RECEIPT] = canonical(
-        {
-            "claim": claim,
-            "hashes": {k: hashlib.sha256(v).hexdigest() for k, v in files.items()},
-        }
+    files[RECEIPT] = receipt_for(
+        claim,
+        hashlib.sha256(files[VECTORS]).hexdigest(),
+        hashlib.sha256(files[REPORT]).hexdigest(),
     )
     return files
 
 
-def replay(folder: Path, binding: str, cfg: dict[str, Any]) -> None:
-    receipt = get(folder / RECEIPT)
+def replay(
+    folder: Path,
+    binding: str,
+    cfg: dict[str, Any],
+    *,
+    persisted: dict[str, Any] | None = None,
+    commitment: str | None = None,
+) -> dict[str, bytes]:
+    if folder.is_symlink() or {p.name for p in folder.iterdir()} != {
+        VECTORS,
+        REPORT,
+        RECEIPT,
+    }:
+        raise ValueError("Incomplete export")
+    files = {}
+    for name in (RECEIPT, VECTORS, REPORT):
+        path = folder / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Invalid export file")
+        files[name] = path.read_bytes()
+    receipt = json.loads(files[RECEIPT])
+    if commitment is not None and receipt["claim_commitment_sha256"] != commitment:
+        raise ValueError("Claim differs from the scoring call")
     claim = receipt["claim"]
-    if claim != identity(binding, claim["auth"], claim["owner"]):
-        raise ValueError("Wrong binding")
-    expected = export(get(folder / VECTORS), claim, cfg)
-    if set(expected) != {p.name for p in folder.iterdir()} or any(
-        (folder / k).read_bytes() != v for k, v in expected.items()
+    if claim["binding"] != binding or (
+        persisted is not None and canonical(claim) != canonical(persisted)
     ):
+        raise ValueError("Receipt claim mismatch")
+    if files[RECEIPT] != receipt_for(
+        claim,
+        hashlib.sha256(files[VECTORS]).hexdigest(),
+        hashlib.sha256(files[REPORT]).hexdigest(),
+    ):
+        raise ValueError("Invalid claim commitment")
+    if files != export(json.loads(files[VECTORS]), claim, cfg):
         raise ValueError("Invalid export")
+    return files
 
 
 def main() -> None:
     root = Path(__file__).resolve().parent
     binding = digest(root / BINDING)
     manifest = verify(root, binding)
+    if (root / "SHA256SUMS").read_bytes() != checksums(root, manifest):
+        raise ValueError("Stage 1 checksums")
     cfg = manifest["settings"]
     payload = {k: get(root / f"results/validate_{k}.json")["arms"] for k in SIZES}
     summary = summarize(payload, cfg["open_tasks"], cfg["open_items"], confirm=False)
     if summary != get(root / "results/development.json"):
         raise ValueError("Development summary")
-    if sys.argv[1:] == ["replay", "--verify"]:
-        replay(root / "results/heldout_stage2", binding, cfg)
-    elif sys.argv[1:]:
+    if sys.argv[1:] not in ([], ["replay", "--verify"]):
         raise ValueError("Usage: python -S score_frozen.py [replay --verify]")
-    print("verified", binding)
+    folder = root / "results" / OUTPUT
+    commitment = os.environ.get("MUAT_CLAIM_COMMITMENT_SHA256")
+    if sys.argv[1:] or folder.exists() or folder.is_symlink() or commitment is not None:
+        replay(folder, binding, cfg, commitment=commitment)
+        print("Held-out replay verified.")
+    else:
+        print("Development freeze verified. Stage 2 remains sealed.")
 
 
 if __name__ == "__main__":

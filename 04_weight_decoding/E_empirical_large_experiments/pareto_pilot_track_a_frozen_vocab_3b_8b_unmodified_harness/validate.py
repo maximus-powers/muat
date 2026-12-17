@@ -11,14 +11,15 @@ from pathlib import Path
 from typing import Any
 
 import torch
+from safetensors.torch import save_file
+from weight_decoding.unmodified_harness_track_a_compiler import vertex
+
 from capture import digest
 from checkpoints import PATCH, copy_checked, guards, load, reindex
 from controls import arithmetic_controls, distill
 from harness import evaluate, prepare
 from panel import CANARIES, banks, items
 from receiver import Receiver
-from safetensors.torch import save_file
-from weight_decoding.unmodified_harness_track_a_compiler import vertex
 
 
 def compile_arms(

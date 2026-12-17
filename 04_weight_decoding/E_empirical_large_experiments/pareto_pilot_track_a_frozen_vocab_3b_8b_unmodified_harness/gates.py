@@ -10,6 +10,7 @@ from score_frozen import (
     ARMS,
     BINDING,
     KEY,
+    OUTPUT,
     SIZES,
     canonical,
     digest,
@@ -20,7 +21,6 @@ from score_frozen import (
 )
 
 LOCK = "reservation.json"
-OUTPUT = "heldout_stage2"
 
 
 def sealed(root: Path, claims: Any) -> dict[str, int]:
@@ -38,14 +38,15 @@ def owns(
     root: Path,
     claims: Any,
     approvals: Any,
-    record: dict[str, str],
+    record: dict[str, Any],
     owner: Callable[[], str],
+    call_id: Callable[[], str],
 ) -> None:
-    current = identity(record["binding"], record["auth"], owner())
+    current = identity(record["binding"], record["authorization"], owner(), call_id())
     if (
-        current != record
-        or claims.get(KEY) != current
-        or approvals.get(current["binding"]) != current["auth"]
+        canonical(current) != canonical(record)
+        or canonical(claims.get(KEY)) != canonical(current)
+        or approvals.get(current["binding"]) != current["authorization"]
         or (root / LOCK).read_bytes() != canonical(current)
     ):
         raise ValueError("Persisted reservation mismatch")
@@ -59,12 +60,13 @@ def reserve(
     binding: str,
     auth: str,
     owner: Callable[[], str],
-) -> dict[str, str]:
+    call_id: Callable[[], str],
+) -> dict[str, Any]:
     from weight_decoding.gauss_seidel_multisweep_contract import (
         verify_persisted_volume_lock_after_reload,
     )
 
-    record = identity(binding, auth, owner())
+    record = identity(binding, auth, owner(), call_id())
     if approvals.get(binding) != auth:
         raise ValueError("No independent approval")
     sealed(root, claims)
@@ -76,17 +78,35 @@ def reserve(
     verify_persisted_volume_lock_after_reload(
         vol, root / LOCK, record, binding, record["owner"]
     )
-    owns(root, claims, approvals, record, owner)
+    owns(root, claims, approvals, record, owner, call_id)
     return record
+
+
+def verify_weights(study: Path, volume: Path) -> None:
+    """Hash every receiver and alternative against the frozen open records."""
+    from checkpoints import PATCH
+    from checkpoints import verify as checkpoint
+
+    for size in SIZES:
+        root = volume / "open" / "transfer" / ("compiled_" + size)
+        info = get(study / f"results/validate_{size}.json")["info"]
+        if (
+            set(info["patches"]) != set(ARMS)
+            or info["checkpoint"][PATCH] != info["patches"]["vertex"]
+        ):
+            raise ValueError("Incomplete arm set")
+        checkpoint(root / "checkpoint", info["checkpoint"])
+        for name, sha in info["patches"].items():
+            if digest(root / (name + ".safetensors")) != sha:
+                raise ValueError(name)
 
 
 def mounted(study: Path, volume: Path, expected: str) -> dict[str, Any]:
     import importlib.metadata
 
-    from checkpoints import PATCH
-    from checkpoints import verify as checkpoint
-    from safetensors import safe_open
     from transformers import AutoConfig, AutoTokenizer
+
+    from checkpoints import open_shard
 
     manifest = verify(study, expected)
     binding = get(study / BINDING)
@@ -99,6 +119,7 @@ def mounted(study: Path, volume: Path, expected: str) -> dict[str, Any]:
         != manifest["lm_eval"]["sha256"]
     ):
         raise ValueError("Runtime changed")
+    verify_weights(study, volume)
     for size in SIZES:
         root = volume / "open" / "transfer" / ("compiled_" + size)
         validation = get(study / f"results/validate_{size}.json")
@@ -110,13 +131,7 @@ def mounted(study: Path, volume: Path, expected: str) -> dict[str, Any]:
         }:
             raise ValueError("Open results changed")
         info = saved["info"]
-        if (
-            set(info["patches"]) != set(ARMS)
-            or info["checkpoint"][PATCH] != info["patches"]["vertex"]
-        ):
-            raise ValueError("Incomplete arm set")
         folder = root / "checkpoint"
-        checkpoint(folder, info["checkpoint"])
         config = AutoConfig.from_pretrained(
             str(folder), local_files_only=True, trust_remote_code=False
         )
@@ -125,11 +140,9 @@ def mounted(study: Path, volume: Path, expected: str) -> dict[str, Any]:
         )
         if config.model_type != "qwen2" or len(tok) > config.vocab_size:
             raise ValueError("Architecture")
-        for name, sha in info["patches"].items():
+        for name in info["patches"]:
             p = root / (name + ".safetensors")
-            if digest(p) != sha:
-                raise ValueError(name)
-            with safe_open(p, framework="pt") as f:
+            with open_shard(p, "pt") as f:
                 if sorted(f.keys()) != sorted(info["names"]):
                     raise ValueError("Keys")
                 for k in sorted(f.keys()):

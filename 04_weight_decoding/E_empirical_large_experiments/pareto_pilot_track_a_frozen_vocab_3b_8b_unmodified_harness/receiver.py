@@ -5,13 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 import torch
-from panel import banks, items
 from torch import Tensor
 from weight_decoding.unmodified_harness_track_a_compiler import (
     Observation,
     Weights,
     compile_blocks,
 )
+
+from panel import banks, items
 
 
 class Receiver:

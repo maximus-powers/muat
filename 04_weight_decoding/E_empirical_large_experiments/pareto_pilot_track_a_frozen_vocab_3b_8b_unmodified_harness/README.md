@@ -70,18 +70,24 @@ ruff format --check .
 mypy --strict .
 ```
 
+The overlap screen uses all 84 prompts from the five development banks. After the same NFKC normalization, case folding and whitespace collapse as the screen, 54 prompts have an eight-character ASCII window. Of 316 distinct ASCII windows, 314 include digits. The other two are ` a)cedar` and ` b)cedar`. None contains the common English fragments ` of the ` or ` answer:`. ARC-Challenge is an open task here. An overlap on a reserved task remains possible and would stop the run after reservation.
+
 The read-only CPU preflight requires the independently recorded scorer binding digest. It rehashes both checkpoint directories and every alternative attention shard. It grants no scoring authority.
 
 ```sh
 python confirmation.py preflight --approved-binding "$BINDING_SHA256"
 ```
 
-An authorized future run requires an independent approval record keyed by the binding in the approvals dictionary. The reference and live input owner must match the persisted claim after a volume commit and reload. A reservation is single use even on failure. Only an already completed export can be recovered read-only. After an authorized export, run `python -S score_frozen.py replay --verify`.
+A future run requires an independent approval in the approvals dictionary keyed by the binding. The reference must be `human:<UUID>` with a lowercase, hyphenated UUID. A reservation is single use even on failure. After committing and reloading the lock, the worker checks the input owner, call ID, approval, binding and zero retries against the persisted claim. It rehashes both checkpoints and every alternative shard before preparing any reserved items.
+
+Only a completed export can be recovered read-only. Recovery compares the receipt with both the dictionary and the lock. The default offline command checks the development freeze first and automatically verifies any export under `results/heldout_stage2/`. The explicit `python -S score_frozen.py replay --verify` also requires that export to exist.
+
+Keep the scoring call's `claim_commitment_sha256` separately. Set `MUAT_CLAIM_COMMITMENT_SHA256` to that value for independent offline verification. Without an external copy, replay checks internal consistency but cannot authenticate a wholesale replacement of the export and its hashes.
 
 To reproduce development, provision fresh study storage, install the three editable domain packages described in the repository instructions and use Modal 1.7.0 with Python 3.12. Use the recorded model map unchanged. Run `python develop.py capture` followed by the model keys in [models.json](models.json), then `python develop.py validate 3 7`. The original records and checkpoints are protected from replacement. The image verifies the upstream lm-eval 0.4.13 wheel before installation. Rebuilding a freeze with `python freeze.py` on new observations produces a different binding.
 
 ## Verification record
 
-The [read-only preflight](preflight.json) found zero claims, locks and outputs after verifying the binding. Focused tests reported `24 passed in 0.85s`. Both Ruff 0.14.9 and 0.17.7 passed import checks and formatting on the Python sources. Strict mypy reported `Success: no issues found in 17 source files`. The workspace used Ruff 0.14.9. Both `pnpm check` and `pnpm lint` reported `3 successful, 3 total`.
+The [read-only preflight](preflight.json) found zero claims, locks and outputs after verifying the binding. The study and compiler tests reported `37 passed in 2.27s`. Both Ruff 0.14.9 and 0.17.7 passed import checks and formatting on the Python sources. Strict mypy reported `Success: no issues found in 15 source files` with both safetensors 0.6.2 and 0.8.0. The workspace used Ruff 0.14.9. Both `pnpm check` and `pnpm lint` reported `3 successful, 3 total`.
 
 The separate archived model-zoo suite reported `1 failed, 871 passed, 6 warnings in 455.81s` with its pinned dependencies. The historical billing assertion expects three allocation transfers and observes eleven. The same assertion failed on the unchanged starting revision.
