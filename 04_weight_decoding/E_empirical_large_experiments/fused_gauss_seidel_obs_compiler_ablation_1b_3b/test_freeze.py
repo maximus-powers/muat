@@ -260,3 +260,16 @@ def test_language_filters(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     path.write_text(path.read_text() + json.dumps(samples[-1]) + "\n")
     with pytest.raises(ValueError, match="Duplicate"):
         read_language(tmp_path, {task: [0, 1]}, task, task, {})
+
+
+def test_direct_solve_preserves_protected_span() -> None:
+    from experiment import DirectReadout
+
+    rng = torch.Generator().manual_seed(52)
+    x = torch.randn(48, 12, generator=rng, dtype=torch.float64)
+    g = torch.randn(3, 12, generator=rng, dtype=torch.float64)
+    error = torch.randn(48, 3, generator=rng, dtype=torch.float64)
+    head = torch.randn(3, 8, generator=rng, dtype=torch.float64)
+    result = DirectReadout().polish(x, g, error, head)
+    assert float((g @ result).abs().max()) < 1e-8
+    assert (error - x @ result @ head.T).norm() < error.norm()

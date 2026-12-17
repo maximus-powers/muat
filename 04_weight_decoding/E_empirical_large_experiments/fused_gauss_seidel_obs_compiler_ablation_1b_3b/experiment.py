@@ -12,6 +12,7 @@ from behavioral_algebra.vertex_champion_and_mink_gate import ClusterVertexChampi
 from weight_decoding.fused_gauss_seidel_obs_compiler import (
     FusedGaussSeidelOBSCompiler,
     Schedule,
+    signed_basis,
 )
 from weight_decoding.realistic_harness_contract import mergekit_yaml
 
@@ -34,11 +35,34 @@ class DirectReadout(FusedGaussSeidelOBSCompiler):
         *,
         cold: bool = False,
     ) -> torch.Tensor:
-        identity = torch.eye(len(readout), device=x.device, dtype=x.dtype)
-        changes = super().polish(x, g, error, identity, cold=cold)
-        lifted: torch.Tensor = (
-            changes.double() @ torch.linalg.pinv(readout.double().T)
-        ).to(x)
+        if cold:
+            raise ValueError("Direct readout requires the protected solve")
+        if error.abs().max() <= self.eps_zero:
+            return x.new_zeros((x.size(1), readout.size(1)))
+        # Match the protected solve, rounding and OBS compensation while
+        # retaining the original logit coordinates throughout the solve.
+        protected = g.double()
+        basis = signed_basis(protected.T @ protected)
+        keep = (protected @ basis).norm(dim=0) <= 1e-8 * protected.norm().clamp_min(
+            1e-12
+        )
+        free = basis[:, keep]
+        if not free.size(1):
+            raise ValueError("No free directions")
+        design = x.double() @ free
+        hessian = design.T @ design
+        hessian.diagonal().add_(
+            self.damping * hessian.diagonal().mean().clamp_min(1e-12)
+        )
+        inverse = torch.cholesky_inverse(torch.linalg.cholesky(hessian))
+        beta = inverse @ (design.T @ error.double())
+        n = len(beta) // 2
+        if n:
+            offset = beta[:n].bfloat16().double() - beta[:n]
+            beta = beta + inverse[:, :n] @ torch.linalg.solve(inverse[:n, :n], offset)
+        lifted: torch.Tensor = (free @ beta @ torch.linalg.pinv(readout.double().T)).to(
+            x
+        )
         return lifted
 
 
@@ -58,9 +82,9 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
             config=root / (arm + ".yaml"),
             output=root / (arm + "-merge"),
         )
-        receipt = replace(job, cli_argv=(*job.cli_argv, "--cuda")).run(
-            root / (arm + ".log")
-        )
+        receipt = replace(
+            job, cli_argv=(*job.cli_argv, "--cuda", "--random-seed", "132971")
+        ).run(root / (arm + ".log"))
         if receipt.upstream_version != "0.1.4":
             raise RuntimeError("Unexpected mergekit version")
         (root / (arm + ".receipt.json")).write_bytes(encode(asdict(receipt)))
@@ -99,7 +123,8 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
     delta = (diff - diff.mean(-1, keepdim=True)).clamp(-3, 3)
     delta[2::3, -1] = 2
     schedule = cast(
-        Schedule, arm if arm in ("parallel", "single", "greedy") else "fused"
+        Schedule,
+        arm if arm in ("parallel", "single", "greedy") else "fused",
     )
     blocks = list(range(len(net.layers)))
     compiler = DirectReadout() if arm == "no_qr" else FusedGaussSeidelOBSCompiler()

@@ -291,6 +291,22 @@ def validate(study: Path, results: Row) -> None:
         if study == HERE:
             cal = row["calibration"]
             require(
+                row["prose_sha256"] == digest(study / "prose.txt"),
+                "Wrong perplexity corpus",
+            )
+            if "initial_ppl" in row:
+                corrected = read(
+                    study / "results" / ("prose_" + label.replace("/", "_") + ".json")
+                )
+                require(
+                    arm == "base"
+                    and corrected["files"] == row["files"]
+                    and corrected["ppl"] == cal["ppl"]
+                    and corrected["prose_sha256"] == row["prose_sha256"]
+                    and corrected["evaluated_at_utc"] <= row["evaluated_at_utc"],
+                    "Unbound prose measurement",
+                )
+            require(
                 cal["count"] >= 64
                 and cal["ppl"] > 0
                 and 0 <= cal["eos_rate"] <= 1

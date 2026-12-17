@@ -116,7 +116,13 @@ def develop(study: Path, label: str, vol: Any) -> Row:
                 {k: v["score"] for k, v in base_row["scores"].items()},
                 floors(list(read(study / "splits.json")["open"]["indices"])),
             )
-            require(base_row["admitted"], "Stock retention failed")
+            cal = base_row["calibration"]
+            require(
+                base_row["admitted"]
+                and admitted(cal, cal)
+                and base_row["prose_sha256"] == digest(study / "prose.txt"),
+                "Stock retention failed",
+            )
     started = datetime.now(UTC).isoformat()
     index, arm = label.split("/")
     root = state(study) / "qwen"
@@ -192,6 +198,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
         )
         row.update(calibration=cal, admitted=admitted(base, cal))
         require(arm != "base" or row["admitted"], "Stock EOS collapse")
+    row["prose_sha256"] = digest(study / "prose.txt")
     row["evaluated_at_utc"] = datetime.now(UTC).isoformat()
     row.update(seconds=time.monotonic() - clock, call=modal.current_function_call_id())
     summary = previous.parent / (row["call"] + ".json")
