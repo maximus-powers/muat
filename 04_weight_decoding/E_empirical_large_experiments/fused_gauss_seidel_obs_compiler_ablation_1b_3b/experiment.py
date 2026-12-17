@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import cast
 
@@ -18,8 +18,8 @@ from weight_decoding.realistic_harness_contract import mergekit_yaml
 from qwen.custody import COMPILER as ARMS
 from qwen.custody import encode
 from qwen.diagnostics import canary, gauge
-from qwen.harness import export, load, source
 from receiver import HERE, Receiver, observations, rows
+from upstream.harness import export, load, source
 
 
 class DirectReadout(FusedGaussSeidelOBSCompiler):
@@ -58,7 +58,9 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
             config=root / (arm + ".yaml"),
             output=root / (arm + "-merge"),
         )
-        receipt = job.run(root / (arm + ".log"))
+        receipt = replace(job, cli_argv=(*job.cli_argv, "--cuda")).run(
+            root / (arm + ".log")
+        )
         if receipt.upstream_version != "0.1.4":
             raise RuntimeError("Unexpected mergekit version")
         (root / (arm + ".receipt.json")).write_bytes(encode(asdict(receipt)))
@@ -67,7 +69,7 @@ def compile_arm(index: int, arm: str, root: Path) -> dict[str, str]:
     if arm == "base":
         return export(*load(source(MODELS[index])), root / arm)
     if arm == "expanded":
-        from qwen.harness import inventory
+        from upstream.harness import inventory
 
         return inventory(root / arm)
     fit = rows("fit")

@@ -9,13 +9,13 @@ import requests
 from tokenizers import Tokenizer
 
 from .banks import blind
-from .custody import HERE, read, require
+from .custody import read, require
 
 
 def screen(study: Path, claims: int) -> None:
     require(claims == 0, "Spent evaluation")
     models = json.loads((study / "models.json").read_bytes())
-    ids = [2, 3, 9, 11] if study != HERE else [1, 2, 0, 3]
+    ids = [0, 1, 2, 3]
     encoders = []
     for index in ids:
         model = models[index]
@@ -25,7 +25,7 @@ def screen(study: Path, claims: int) -> None:
         )
         r.raise_for_status()
         encoders.append(Encoder(Tokenizer.from_str(r.content.decode("utf-8"))))
-    plan = blind(study != HERE, claims, encoders)
+    plan = blind(claims, encoders)
     expected = read(study / "splits.json")
     for name, row in plan.items():
         require(

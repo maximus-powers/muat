@@ -11,11 +11,7 @@ from typing import Any
 
 from weight_decoding import realistic_harness_contract as contract
 
-from upstream.harness import export as export
-from upstream.harness import inventory as inventory
-from upstream.harness import load as load
 from upstream.harness import sha
-from upstream.harness import source as source
 
 Row = dict[str, Any]
 

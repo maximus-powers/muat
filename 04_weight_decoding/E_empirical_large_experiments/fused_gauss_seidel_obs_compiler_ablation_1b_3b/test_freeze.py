@@ -194,4 +194,5 @@ def test_items() -> None:
 
 
 def test_packages() -> None:
-    assert len(custody.package_inventory(HERE)) == 102
+    assert len(custody.package_inventory(HERE)) == 93
+    assert len(custody.package_inventory(HERE, nested=True)) == 9

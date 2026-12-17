@@ -298,6 +298,7 @@ def manifest(study: Path) -> Row:
             rows[f"{i}/base"]["evaluated_at_utc"] for i in (1, 2)
         ),
         "packages": package_inventory(study),
+        "nested_modules": package_inventory(study, nested=True),
         "paired": comparisons(rows),
         "files": {label: r["files"] for label, r in rows.items()},
         "evidence": evidence,
@@ -388,14 +389,15 @@ def replay(study: Path, authority: str | None) -> None:
     require(set(export["scores"]) == set(layout(study)), "Missing reserved results")
 
 
-def package_inventory(study: Path) -> dict[str, str]:
+def package_inventory(study: Path, *, nested: bool = False) -> dict[str, str]:
     root = study.parents[2]
     inventory = {
         str(p.relative_to(root)): digest(p)
         for folder in PACKAGES
         for p in (root / folder).rglob("*.py")
+        if (len(p.relative_to(root / folder).parts) > 2) == nested
     }
-    require(len(inventory) == 102, "Incomplete package inventory")
+    require(len(inventory) == (9 if nested else 93), "Incomplete package inventory")
     return inventory
 
 

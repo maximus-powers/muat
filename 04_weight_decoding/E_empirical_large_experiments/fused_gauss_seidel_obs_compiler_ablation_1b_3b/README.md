@@ -10,6 +10,8 @@ Screen across panels before inference. Exact text, word eight-grams, tokenizer t
 
 ## Stock qualification
 
+The [Qwen2.5 Technical Report](https://arxiv.org/pdf/2412.15115), Tables 9 and 10, reports GSM8K accuracies of 73.2% and 86.7% for the 1.5B and 3B instruction models. The panels and scoring protocols here differ, particularly for MBPP+ and MATH-500.
+
 Use each receiver's native chat template. These small-panel floors are prespecified checks for collapse. They are study choices and should not be interpreted as published full-benchmark scores.
 
 | Task | Upstream measure | Minimum correct |

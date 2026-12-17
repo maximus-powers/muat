@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -15,6 +15,8 @@ from weight_decoding.detached_modal_runner import run_detached
 from weight_decoding.realistic_harness_contract import (
     assert_published_stock_sanity_floor,
 )
+
+from upstream.harness import inventory
 
 from .custody import (
     HERE,
@@ -35,7 +37,7 @@ from .custody import (
     state,
     verify,
 )
-from .harness import evaluate, inventory
+from .harness import evaluate
 
 VOLUME = "muat-refinement-vol"
 REGISTRY = "muat-refinement-unseal-claims"
@@ -113,7 +115,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
                 floors(list(read(study / "splits.json")["open"]["indices"])),
             )
             require(base_row["admitted"], "Stock retention failed")
-    started = datetime.now(timezone.utc).isoformat()
+    started = datetime.now(UTC).isoformat()
     index, arm = label.split("/")
     root = state(study)
     root = root / "qwen"
@@ -183,7 +185,7 @@ def develop(study: Path, label: str, vol: Any) -> Row:
         )
         row.update(calibration=cal, admitted=admitted(base, cal))
         require(arm != "base" or row["admitted"], "Stock EOS collapse")
-    row["evaluated_at_utc"] = datetime.now(timezone.utc).isoformat()
+    row["evaluated_at_utc"] = datetime.now(UTC).isoformat()
     row.update(seconds=time.monotonic() - clock, call=modal.current_function_call_id())
     vol.commit()
     return row

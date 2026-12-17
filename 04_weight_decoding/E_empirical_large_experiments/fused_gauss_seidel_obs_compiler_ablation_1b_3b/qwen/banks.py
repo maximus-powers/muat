@@ -85,10 +85,10 @@ def semantic(text: str) -> Any:
         return model(**batch).last_hidden_state.mean(1)[0].numpy()
 
 
-def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
+def blind(claims: int, tokenizers: list[Any]) -> Row:
     if claims != 0 or not tokenizers:
         raise RuntimeError("Screen requires fresh custody and tokenizers")
-    rng = random.Random(638210 if frontier else 132971)
+    rng = random.Random(132971)
     banks: dict[str, list[str]] = {}
     plan: Row = {}
     occupied: list[set[tuple[int, ...]]] = [set() for _ in tokenizers]
@@ -97,11 +97,7 @@ def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
         tasks = (
             ["train"]
             if split not in {"open", "reserved"}
-            else [
-                t
-                for t in SOURCES
-                if t != "train" and (not frontier or t in {"gsm8k_cot", "math_500"})
-            ]
+            else [t for t in SOURCES if t != "train"]
         )
         import numpy as np
         from behavioral_fingerprinting.decontamination import _normalize
@@ -115,22 +111,13 @@ def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
         chosen: list[str] = []
         for task in tasks:
             n = {
-                "fit": 64 if frontier else 256,
+                "fit": 256,
                 "selection": 16,
                 "covariance": 8,
                 "calibration": 64,
             }.get(
                 split,
-                (
-                    2
-                    if task.startswith("minerva")
-                    else 4
-                    if task.startswith("leaderboard")
-                    else 8
-                    if task == "mbpp"
-                    else 16
-                )
-                * (2 if split == "reserved" else 1),
+                (8 if task == "mbpp" else 16) * (2 if split == "reserved" else 1),
             )
             pool = records(task)
             order = list(range(len(pool)))
@@ -151,7 +138,7 @@ def blind(frontier: bool, claims: int, tokenizers: list[Any]) -> Row:
                 if (
                     task in ("train", "gsm8k_cot", "math_500")
                     and split != "fit"
-                    and (i % 2 == 0) != frontier
+                    and i % 2 == 0
                 ):
                     continue
                 if task == "train" and split in {"fit", "selection"}:

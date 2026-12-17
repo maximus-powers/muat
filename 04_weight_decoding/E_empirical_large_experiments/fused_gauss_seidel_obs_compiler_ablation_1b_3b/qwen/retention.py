@@ -11,7 +11,7 @@ import torch
 from behavioral_algebra.pareto import evaluate_natural_stop_rollouts
 from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
 
-from .harness import load
+from upstream.harness import load
 
 
 @torch.inference_mode()

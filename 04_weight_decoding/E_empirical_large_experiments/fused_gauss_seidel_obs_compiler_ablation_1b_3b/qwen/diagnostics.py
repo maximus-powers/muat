@@ -18,11 +18,13 @@ def canary(model: Any, tok: Any, prompts: list[str]) -> Row:
     original: list[float] = []
     twins: list[float] = []
     for text in prompts:
-        names = re.findall(r"\b[A-Z][a-z]+\b", text)
-        if len(set(names)) < 2:
+        match = re.search(
+            r"\b(?:John|Mary|Jim|James|Tom|Bob|Sam|Jane|Peter|Sarah|Jack|Joe|Alice|David|Mike|Susan|Michael|Anna|Lisa|Lucy|Paul|Jake|Jill|Mark|Molly|Ben|Alex|Emily|Amy|Tim|Sally|Dan|Jenny|Linda|Jessica|Jason|Adam|Robert|Frank|George|Billy|Thomas|Oliver|Daniel|Jacob|Harry|Charles|Kevin|Martha|Karen|Rachel|Jennifer|Julia|Liam)\b",
+            text,
+        )
+        if match is None or "Robin" in text:
             continue
-        a, b = names[0], next(x for x in names if x != names[0])
-        twin = re.sub(r"\b[A-Z][a-z]+\b", lambda m: {a: b, b: a}.get(m[0], m[0]), text)
+        twin = re.sub(r"\b" + match[0] + r"\b", "Robin", text)
         for item, bank in [(text, original), (twin, twins)]:
             x = tok(
                 item, return_tensors="pt", add_special_tokens=False
