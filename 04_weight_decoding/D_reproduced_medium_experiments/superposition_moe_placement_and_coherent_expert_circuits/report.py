@@ -1,0 +1,156 @@
+"""Derive the open comparison table and paired changes from signed-off inputs."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from pathlib import Path
+from statistics import mean
+from typing import Any
+
+from score_frozen import SUITES, verify
+
+Row = dict[str, Any]
+
+
+def counts(row: Row) -> list[int]:
+    return [row["items"][key]["count"] for key in SUITES]
+
+
+def line(arm: str, row: Row) -> str:
+    keep = row["retention"]
+    columns = [
+        arm,
+        *map(str, counts(row)),
+        str(round(128 * keep["eos_rate"])),
+        f"{100 * keep['repetition_rate']:.3f}",
+        f"{keep['ppl']:.3f}",
+    ]
+    if "routing" in row:
+        r = row["routing"]
+        columns.extend(
+            [
+                f"{r['mi_nats']:.5f}",
+                f"{100 * r['churn']:.3f}",
+                f"{r['active_expert_flops'] / 1e6:.3f}",
+                f"{r['dialogue_active_flops'] / 1e6:.3f}",
+            ]
+        )
+    else:
+        columns.extend(["n/a", "n/a", "0", "0"])
+    return "| " + " | ".join(columns) + " |"
+
+
+def paired(results: dict[str, Row]) -> list[str]:
+    """Average within receiver and width, over all levels of the other factors."""
+    pairs = [
+        ("high", "uniform", 2),
+        ("high", "low", 2),
+        ("high", "4401", 2),
+        ("high", "4402", 2),
+        ("high", "4403", 2),
+        ("live", "independent", 3),
+        ("momentum", "live", 3),
+        ("sink", "fixed", 4),
+        ("sink", "random", 4),
+    ]
+    output = [
+        "## Paired open differences",
+        "",
+        "Each entry is the mean change in the number correct out of 24,",
+        "computed as the first level minus the second. Average across every",
+        "combination of the two remaining factors within receiver and width.",
+        "Cells reuse the same prompts. They are dependent observations.",
+        "",
+        "| Receiver | Width | Contrast | Pairs | MATH | GSM | ARC | IF | HE+ | MB+ |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for a, b, index in pairs:
+        grouped: dict[tuple[str, str], list[list[int]]] = defaultdict(list)
+        for key, row in results.items():
+            parts = key.split("-")
+            if len(parts) != 5 or parts[index] != a:
+                continue
+            parts[index] = b
+            other = results["-".join(parts)]
+            grouped[(parts[0], parts[1])].append(
+                [x - y for x, y in zip(counts(row), counts(other), strict=True)]
+            )
+        for (size, width), deltas in sorted(grouped.items()):
+            cells = [
+                size,
+                width,
+                f"{a} - {b}",
+                str(len(deltas)),
+                *(f"{mean(x):+.2f}" for x in zip(*deltas, strict=True)),
+            ]
+            output.append("| " + " | ".join(cells) + " |")
+    return output
+
+
+def report(root: Path) -> str:
+    dev, freeze, binding = verify(root)
+    results = dev["results"]
+    ready = dev["status"] == "frozen"
+    output = [
+        "# Placement and routing on the open panels",
+        "",
+        f"{'Complete' if ready else 'Incomplete'} development comparison with {len(results) - 2} of 216 circuit conditions",
+        "and two stock receivers. **Stage 2 remains sealed.** No reserved",
+        "scores or worker outputs enter this report.",
+        "",
+        "## Stock check",
+        "",
+        "The initial 1.5B IFEval result is 8/24 (33.33%). Its 3.5 standard",
+        "error floor is 33.68%. This fails the prespecified check. The other",
+        "11 reference cells pass. In a separate 64-prompt diagnostic, the",
+        "1.5B and 3B models score 23/64 and 33/64. The original panel stays",
+        "in every comparison. Treat all differences as exploratory.",
+        "",
+        "## Item counts and routing",
+        "",
+        "Read each circuit name as receiver, atom width, placement, routing",
+        "and compute policy. Numeric placements are seeded random masks.",
+        "MATH-500, GSM8K, ARC-Challenge, strict IFEval, HumanEval+ and MBPP+",
+        "each have 24 items. Code successes require both base and extended",
+        "passes for the same task. EOS counts natural stops out of 128.",
+        "Rep is duplicate token four-grams in percent. PPL uses prose.",
+        "MI is adjacent-depth mutual information in nats. Churn is a percent.",
+        "Select and chat are millions of incremental nonzero expert FLOPs",
+        "per token on selection trajectories and calibration prompts.",
+        "",
+        "| Arm | MATH | GSM | ARC | IF | HE+ | MB+ | EOS | Rep | PPL | MI | Churn | Select | Chat |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        *(line(key, results[key]) for key in ("1.5B", "3B")),
+        *(
+            line(k, row)
+            for k, row in sorted(results.items())
+            if k not in ("1.5B", "3B")
+        ),
+        "",
+    ]
+    if ready:
+        output.extend([*paired(results), ""])
+    output.extend(
+        [
+            "## Limitations",
+            "",
+            "One canary pair per suite can miss memorization. Rare-template",
+            "sampling limits generalization. Non-benchmark reasoning traces are",
+            "short, and the fitted gates can send most unseen reasoning tokens to",
+            "sinks. Stored expert capacity does not measure actual use. Matching",
+            "expected dialogue activity does not ensure matched activity on every",
+            "suite. No timing or general capability claim follows from these data.",
+            "",
+            "## Verification",
+            "",
+            f"- Development manifest SHA-256 `{freeze}`",
+            f"- Scorer binding SHA-256 `{binding}`",
+            "",
+        ]
+    )
+    return "\n".join(output)
+
+
+if __name__ == "__main__":
+    folder = Path(__file__).resolve().parent
+    (folder / "RESULTS.md").write_text(report(folder))
