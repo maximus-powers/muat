@@ -175,7 +175,7 @@ def evaluate_group(arm: str, files: dict[str, str], subsets: dict[str, bytes]) -
     if not call_id:
         raise RuntimeError("Detached call required")
     payload = {}
-    with ThreadPoolExecutor(max_workers=2 if arm.startswith("7B") else 3) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         pending = {
             pool.submit(evaluate, arm, task, files, data, call_id): task
             for task, data in subsets.items()
@@ -202,6 +202,8 @@ def launch(
     checkpoints: dict[str, dict[str, str]] | None = None,
     limit: int = 2,
 ) -> None:
+    from overflow import code_gpu
+
     screen_complete(read(study / "results/prompt_screen.json"))
     if any(preflight(study.name).values()) or study.name != A or not 1 <= limit <= 8:
         raise PermissionError("Invalid study, custody or worker count")
@@ -215,14 +217,14 @@ def launch(
         fn = app.function(
             image=image.add_local_file(Path(spool.__file__), "/opt/packages/spool.py"),
             volumes={"/cache": volume.read_only(), "/spool": scratch},
-            gpu="L40S",
+            gpu=code_gpu(arms),
             block_network=True,
             restrict_modal_access=True,
             retries=0,
             single_use_containers=True,
             max_containers=limit,
             cpu=8,
-            memory=49152,
+            memory=65536,
             timeout=10800,
             serialized=True,
             include_source=False,
