@@ -136,7 +136,10 @@ def worker(
 
     from pilot.custody import canonical
 
+    from .canaries import verify
+
     screen_complete(report)
+    verify(twins)
     if any(preflight(study).values()):
         raise PermissionError("Custody changed")
     started = time.monotonic()
@@ -193,7 +196,10 @@ def launch_models(study: Path, canaries: Path) -> None:
 
     report = read(study / "results" / "prompt_screen.json")
     screen_complete(report)
+    from .canaries import verify
+
     twins = read(canaries)
+    verify(twins)
     if set(twins) != TASKS or any(
         not isinstance(pair, list)
         or len(pair) != 2

@@ -25,10 +25,22 @@ similarity, mean-pool nonpadding tokens from all-MiniLM-L6-v2, normalize
 each embedding and take the maximum across 256-token windows with 32 tokens
 of overlap. Preserve failed screens.
 
+The [original screen](results/original_prompt_screen.json) rejected
+seven task records. Even after extending the original two templates to
+2,048 examples, only 174 remained after the first eleven task records,
+before MMLU-Pro. A replacement generator uses ring-buffer and sensor
+indexing problems. The lexical cosine for sensor example 64 reached
+0.503537 on MATH-500 and Minerva-Math. Replace it with the next unused
+even example, 448, and rescreen all 448 trajectories. No benchmark
+questions are removed from the screen.
+
 Each donor also needs a verified isomorphic canary pair for each task.
 Compare the mean log probabilities of the lowest 20% of tokens under
 the same native instruction. Quarantine a donor if any gap exceeds two
-nats. A prompt screen cannot establish donor eligibility.
+nats. The shared canary register specifies one public index, the prompt
+digest and a reversible identifier or name substitution per task. These
+indices are for screening only. Exclude them from both scoring splits.
+A prompt screen cannot establish donor eligibility.
 
 ## Scoring and custody
 
