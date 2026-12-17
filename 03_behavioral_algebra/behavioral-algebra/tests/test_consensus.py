@@ -11,7 +11,7 @@ def test_admission_and_clone_quotient() -> None:
     b = (0.1, 0.7, 0.1, 0.1)
     assert reject([(math.nan,) * 4], [""]) == "invalid"
     assert reject([(0.25,) * 4], [""]) == "uniform"
-    assert reject([a, b], ["a" * 20] * 2) == "repeat"
+    assert reject([a, b], ["a " * 20] * 2) == "repeat"
     assert not reject([a, b], ["one", "two"])
     panel: list[list[tuple[float, ...]]] = [[a, a, b], [b, b, a]] * 5
     assert quotient(panel, [0, 1, 2]) == [[0, 1], [2]]

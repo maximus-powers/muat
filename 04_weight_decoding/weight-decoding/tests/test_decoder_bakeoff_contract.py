@@ -70,7 +70,7 @@ def test_disjoint_partition() -> None:
             replace(splits, **{right: getattr(splits, left)})
     for record in (
         SplitRecord.from_text("b", "distinct"),
-        SplitRecord.from_text("other", "B" * 8 + " suffix"),
+        SplitRecord.from_text("other", " " + "B" * 12 + "  "),
         replace(splits.G_cal[0], sha256=splits.P_fit[0].sha256),
     ):
         with pytest.raises(ValueError, match="overlap"):
@@ -175,3 +175,25 @@ def test_global_and_domain_identification_are_separate() -> None:
     report = unique_integer_hungarian_gap(costs, domain_ids=(0, 0, 1, 1))
     assert report.unique_global and not report.unique_within_domain
     assert report.assignment == (2, 3, 0, 1)
+
+
+@pytest.mark.parametrize("fragment", [" of the ", " answer:", " a)cedar"])
+def test_common_text_is_not_a_word_shingle(fragment: str) -> None:
+    a = SplitRecord.from_text("a", "north" + fragment + "pine")
+    b = SplitRecord.from_text("b", "south" + fragment + "oak")
+    assert not (a.ngram8_hashes or b.ngram13_hashes or a.verbatim50_hashes)
+    replace(_manifest(), P_core=(a,), P_fit=(b,))
+
+
+@pytest.mark.parametrize("width", [8, 13, 50])
+def test_split_fingerprints(width: int) -> None:
+    shared = "x" * width if width == 50 else " ".join(map(str, range(width)))
+    record = SplitRecord.from_text("left", shared)
+    assert len(record.ngram8_hashes) == (0 if width == 50 else width - 7)
+    assert len(record.ngram13_hashes) == int(width == 13)
+    assert len(record.verbatim50_hashes) == int(width == 50)
+    other = SplitRecord.from_text(
+        "right", "before " + shared.replace(" ", ", ") + " after"
+    )
+    with pytest.raises(ValueError, match="overlap"):
+        replace(_manifest(), P_core=(record,), P_select=(other,))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -129,19 +130,35 @@ class SplitRecord:
 
     item_id: str
     sha256: str
-    ngrams: frozenset[str]
+    normalized_sha256: str
+    ngram8_hashes: frozenset[str]
+    ngram13_hashes: frozenset[str]
+    verbatim50_hashes: frozenset[str]
 
     @classmethod
     def from_text(cls, item_id: str, text: str) -> SplitRecord:
         normalized = " ".join(unicodedata.normalize("NFKC", text).casefold().split())
         if not normalized:
             raise ValueError("Empty split text")
-        grams = frozenset(
-            _digest(normalized[i : i + n])
-            for n in (8, 13)
-            for i in range(max(1, len(normalized) - n + 1))
+        tokens = re.findall(r"[a-z0-9_]+", normalized)
+
+        def shingles(size: int) -> frozenset[str]:
+            return frozenset(
+                _digest(" ".join(tokens[i : i + size]))
+                for i in range(len(tokens) - size + 1)
+            )
+
+        windows = frozenset(
+            _digest(normalized[i : i + 50]) for i in range(len(normalized) - 49)
         )
-        return cls(item_id, _digest(text), grams)
+        return cls(
+            item_id,
+            _digest(text),
+            _digest(normalized),
+            shingles(8),
+            shingles(13),
+            windows,
+        )
 
 
 @dataclass(frozen=True)
@@ -171,14 +188,23 @@ class BakeoffSplitManifest:
                 raise ValueError("Expected seven frozen, nonempty splits")
             current: set[str] = set()
             for record in bank:
-                if (
-                    not record.item_id
-                    or not isinstance(record.ngrams, frozenset)
-                    or not record.ngrams
+                channels = (
+                    record.ngram8_hashes,
+                    record.ngram13_hashes,
+                    record.verbatim50_hashes,
+                )
+                if not record.item_id or not all(
+                    isinstance(c, frozenset) for c in channels
                 ):
-                    raise ValueError("Missing ID or n-gram fingerprints")
+                    raise ValueError("Missing ID or split fingerprints")
                 current.add("id:" + record.item_id)
-                for digest in (record.sha256, *record.ngrams):
+                for digest in (
+                    record.sha256,
+                    record.normalized_sha256,
+                    *record.ngram8_hashes,
+                    *record.ngram13_hashes,
+                    *record.verbatim50_hashes,
+                ):
                     if len(digest) != 64 or any(
                         c not in "0123456789abcdef" for c in digest
                     ):

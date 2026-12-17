@@ -1,10 +1,12 @@
 """Admission uses probe scores and generated probe strings alone."""
 
 import math
+import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 from random import Random
-from typing import TypedDict
+from typing import Protocol, TypedDict
 
 Row = tuple[float, ...]
 Panel = list[list[Row]]
@@ -14,9 +16,90 @@ def pick(p: Row) -> int:
     return max(range(4), key=p.__getitem__)
 
 
-def repetition(text: str) -> float:
-    grams = [text[i : i + 4] for i in range(len(text) - 3)]
-    return 1 - len(set(grams)) / len(grams) if grams else 0.0
+class Tokenizer(Protocol):
+    def encode(self, text: str, *, add_special_tokens: bool) -> Sequence[int]: ...
+
+
+def repetition(text: str | Sequence[int], tokenizer: Tokenizer | None = None) -> float:
+    """Fraction of token four-grams that duplicate a preceding occurrence."""
+    tokens: Sequence[int] | Sequence[str]
+    if isinstance(text, str):
+        tokens = (
+            re.findall(r"\w+|[^\w\s]", text)
+            if tokenizer is None
+            else tokenizer.encode(text, add_special_tokens=False)
+        )
+    else:
+        if any(type(t) is not int or t < 0 for t in text):
+            raise ValueError("Expected nonnegative integer token IDs")
+        tokens = text
+    grams = [tuple(tokens[i : i + 4]) for i in range(len(tokens) - 3)]
+    return (len(grams) - len(set(grams))) / len(grams) if grams else 0.0
+
+
+@dataclass(frozen=True)
+class NaturalStopMetrics:
+    count: int
+    eos_rate: float
+    repetition_rate: float
+    forced_post_eos_repetition: float | None = None
+
+
+def evaluate_natural_stop_rollouts(
+    rollouts: Sequence[Sequence[int]], *, eos_token_id: int
+) -> NaturalStopMetrics:
+    """Measure continuations up to first EOS. Capped generations count as incomplete."""
+    if len(rollouts) < 64 or type(eos_token_id) is not int or eos_token_id < 0:
+        raise ValueError("Expected at least 64 rollouts and a valid EOS token")
+    natural: list[float] = []
+    forced: list[float] = []
+    completed = 0
+    for row in rollouts:
+        if not row or any(type(t) is not int or t < 0 for t in row):
+            raise ValueError("Expected a nonempty sequence of token IDs")
+        if eos_token_id in row:
+            completed += 1
+            stop = row.index(eos_token_id)
+            if stop + 1 < len(row):
+                forced.append(repetition(row[stop + 1 :]))
+            row = row[:stop]
+        natural.append(repetition(row))
+    return NaturalStopMetrics(
+        len(natural),
+        completed / len(natural),
+        math.fsum(natural) / len(natural),
+        math.fsum(forced) / len(forced) if forced else None,
+    )
+
+
+def natural_stop_dual_veto(
+    *,
+    base_cal: NaturalStopMetrics,
+    candidate_cal: NaturalStopMetrics,
+    base_heldout: NaturalStopMetrics,
+    candidate_heldout: NaturalStopMetrics,
+    cal_ppl_ratio: float,
+    heldout_ppl_ratio: float,
+) -> bool:
+    """Return True if either split vetoes the candidate. Rates are fractions."""
+    for base, candidate, ratio, cap, drift in (
+        (base_cal, candidate_cal, cal_ppl_ratio, 1.005, 0.0),
+        (base_heldout, candidate_heldout, heldout_ppl_ratio, 1.010, 0.005),
+    ):
+        if (
+            base.count != candidate.count
+            or base.count < 64
+            or any(
+                not 0 <= rate <= 1
+                for panel in (base, candidate)
+                for rate in (panel.eos_rate, panel.repetition_rate)
+            )
+            or not 0 < ratio <= cap
+            or candidate.repetition_rate > base.repetition_rate + drift
+            or candidate.eos_rate < base.eos_rate - 0.01
+        ):
+            return True
+    return False
 
 
 def reject(values: Sequence[Row], strings: Sequence[str]) -> str:

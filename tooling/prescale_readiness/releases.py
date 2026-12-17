@@ -24,6 +24,7 @@ RELEASES = {
             "chart_calibration",
             "isotropic_rosetta_whitening",
             "wild_10k_atlas_cartographer",
+            "tikhonov_rosetta",
         ),
     ),
     ALGEBRA: (
@@ -56,6 +57,8 @@ RELEASES = {
             "fused_gauss_seidel_obs_compiler",
             "superposition_custom_blueprint_compiler",
             "unmodified_harness_track_a_compiler",
+            "realistic_harness_contract",
+            "detached_modal_runner",
         ),
     ),
 }
@@ -70,10 +73,34 @@ LIBRARIES = {
 # These initializers were part of the source inventories before promotion.
 # Reverse only the version declaration and authenticate every other byte.
 _VERSIONS = {
-    FINGERPRINT: ('__version__ = "0.9.0"\n\n', ""),
-    ALGEBRA: ('__version__ = "0.7.0"', '__version__ = "0.3.0"'),
-    WEIGHTS: ('__version__ = "1.0.0rc2"', '__version__ = "0.7.0"'),
+    FINGERPRINT: ('__version__ = "0.9.1"\n\n', ""),
+    ALGEBRA: ('__version__ = "0.7.1"', '__version__ = "0.3.0"'),
+    WEIGHTS: ('__version__ = "1.0.0rc3"', '__version__ = "0.7.0"'),
 }
+
+
+# Historical scorers authenticate these files individually. Keep the original
+# bytes outside import paths and restore them only in the temporary replay tree.
+_BOUND_FILES = (
+    (
+        FINGERPRINT,
+        "0.8.0",
+        "src/behavioral_fingerprinting/decontamination.py",
+        "a7da8aa12f95f155c34226d4de297d284ceca8fae350cfd0d0f7065df2e9c17d",
+    ),
+    (
+        WEIGHTS,
+        "1.0.0rc1",
+        "src/weight_decoding/decoder_bakeoff_contract.py",
+        "fb84351f120aff79e225ce649abe430d6de432af51464561e5d717dd4f9979dd",
+    ),
+    (
+        WEIGHTS,
+        "1.0.0rc1",
+        "configs/decontamination_certificate.json",
+        "c8a23005c629d7885d92c8173910919efeb70a0f4cd86d018a366c22ee9ea00c",
+    ),
+)
 
 
 def frozen_initializer(path: Path) -> bytes:
@@ -120,6 +147,17 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
             for name in additions:
                 (library / f"{name}.py").unlink(missing_ok=True)
             shutil.copyfile(meta, dest / package / meta.name)
+        if studies:
+            for package, version, relative, pin in _BOUND_FILES:
+                fixture = (
+                    root
+                    / TOOL
+                    / "fixtures"
+                    / f"{package.name}-{version}"
+                    / (Path(relative).name + ".txt")
+                )
+                check(digest(fixture), pin, str(fixture))
+                shutil.copyfile(fixture, dest / package / relative)
         for study in studies:
             shutil.copytree(root / study, dest / study, ignore=ignore)
         yield dest

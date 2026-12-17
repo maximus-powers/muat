@@ -3,16 +3,22 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from behavioral_fingerprinting.decontamination import (
     BENCHMARK_FORMATS,
+    BENCHMARKS,
+    _grams,
+    blinded_preclaim_cpu_decontamination_check,
     canary_gap,
     canonical_banks,
     certificate_json,
+    dense_projection,
     donor_quarantine,
     manifold_residual,
     min_k_percent_prob,
     oren_permutation_p_value,
+    per_benchmark_mink_eligibility_matrix,
     scan_overlap,
 )
 
@@ -22,12 +28,13 @@ def test_frozen_certificate() -> None:
     record = json.loads(result)
     assert record["passed"]
     assert len(record["format_sha256"]) == len(BENCHMARK_FORMATS) == 10
-    assert record["initial_format_ngram_overlap_count"] == 1
-    assert sum(map(len, record["excluded_sha256"].values())) == 3
+    assert record["initial_format_ngram_overlap_count"] == 0
+    assert sum(map(len, record["excluded_sha256"].values())) == 0
     assert record["max_sim"] < record["tau_decontam"]
     assert (
         record["exact_overlap_count"]
         == record["ngram_overlap_count"]
+        == record["verbatim50_overlap_count"]
         == record["ast_overlap_count"]
         == 0
     )
@@ -52,13 +59,69 @@ def test_verbatim_and_substring() -> None:
     exact = scan_overlap(
         {"P_fit": [" YOUR  FUNCTION\tmust satisfy, for example: "]}, {"MBPP+": [leak]}
     )
-    assert (
-        not exact.passed and exact.exact_overlap_count == exact.ngram_overlap_count == 1
-    )
+    assert not exact.passed and exact.exact_overlap_count == 1
+    assert exact.ngram_overlap_count == 0
     for n in (8, 13):
-        snippet = "abcdefghijklmnop"[:n]
-        report = scan_overlap({"G_cal": ["abc " + snippet]}, {"X": [snippet + " xyz"]})
-        assert report.ngram_overlap_count == 1 and not report.exact_overlap_count
+        snippet = " ".join(str(i) for i in range(n))
+        assert any(len(shingle) == n for shingle in _grams(snippet))
+        report = scan_overlap(
+            {"a": ["start " + snippet]}, {"b": [snippet.replace(" ", ", ") + " end"]}
+        )
+        assert report.ngram_overlap_count == 1 and not report.passed
+    for size in (49, 50):
+        text = "q" * size
+        report = scan_overlap({"a": ["start " + text]}, {"b": [text + " end"]})
+        assert report.verbatim50_overlap_count == int(size == 50)
+        assert report.ngram_overlap_count == 0
+        if size == 50:
+            with pytest.raises(RuntimeError):
+                blinded_preclaim_cpu_decontamination_check(
+                    {"a": ["start " + text]},
+                    {"b": [text + " end"]},
+                    claims=0,
+                    embed=lambda s: [1, 0] if s.startswith("start") else [0, 1],
+                )
+
+
+@pytest.mark.parametrize("fragment", [" of the ", " answer:", " a)cedar"])
+def test_no_character_shingles(fragment: str) -> None:
+    report = scan_overlap(
+        {"a": ["north" + fragment + "forest"]}, {"b": ["south" + fragment + "plains"]}
+    )
+    assert report.ngram_overlap_count == report.verbatim50_overlap_count == 0
+
+
+def test_math_and_blinded_screen() -> None:
+    check = blinded_preclaim_cpu_decontamination_check
+    a, b = {"a": ["Evaluate $x^2 + y$"]}, {"b": ["Compute $u**2 + v$"]}
+    assert scan_overlap(a, b).ast_overlap_count == 1
+    equation = {"task": [r"Find $x^{2} + y^2 = z^2$"]}
+    assert scan_overlap(equation, {"other": ["a**2+b**2=c**2"]}).ast_overlap_count == 1
+    repeated = {"other": ["a**2+a**2=c**2"]}
+    assert scan_overlap(equation, repeated).ast_overlap_count == 0
+    with pytest.raises(RuntimeError):
+        check(a, b, claims=0)
+    clean = {"c": ["unrelated mountains"]}
+    assert check(a, clean, claims=0).passed
+    with pytest.raises(RuntimeError):
+        check(a, clean, claims=1)
+    with pytest.raises(RuntimeError):
+        check(a, clean, claims=0, embed=lambda s: [2.0, 0.0])
+    with pytest.raises(ValueError):
+        check(a, clean, claims=0, embed=lambda s: [0.0])
+
+
+def test_canary_isolation() -> None:
+    clean = {key: ([-2.0], [-2.0]) for key in BENCHMARKS}
+    pairs = {**clean, "gsm8k": ([-1.0], [-8.0])}
+    matrix = per_benchmark_mink_eligibility_matrix({"first": pairs, "second": clean})
+    assert len(matrix["first"]) == 13
+    assert matrix["first"]["gsm8k"].gap == 7.0
+    assert not matrix["first"]["gsm8k"].eligible
+    assert all(row.eligible for name, row in matrix["first"].items() if name != "gsm8k")
+    assert all(row.eligible for row in matrix["second"].values())
+    with pytest.raises(ValueError):
+        per_benchmark_mink_eligibility_matrix({"first": {}})
 
 
 def test_renamed_ast_inside_markdown() -> None:
@@ -72,7 +135,10 @@ def test_renamed_ast_inside_markdown() -> None:
 def test_strict_cosine_without_shared_windows() -> None:
     a, b = {"a": ["red blue"]}, {"b": ["blue red"]}
     sim = scan_overlap(a, b).max_sim
-    assert sim == pytest.approx(1.0)
+    vector = dense_projection("red blue")
+    assert vector.shape == (256,) and np.linalg.norm(vector) == pytest.approx(1.0)
+    np.testing.assert_array_equal(vector, dense_projection(" RED  Blue "))
+    assert 0 < sim < 1
     assert not scan_overlap(a, b, sim).passed
     with pytest.raises(ValueError):
         scan_overlap(a, {})

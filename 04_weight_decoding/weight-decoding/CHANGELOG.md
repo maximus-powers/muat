@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0rc3
+
+- Fingerprint word shingles and normalized 50-character windows across splits. Build upstream evaluation and merge commands, check stock scores and persist detached Modal call handles.
+
 ## 1.0.0rc2
 
 - [Multiple Gauss-Seidel sweeps](src/weight_decoding/gauss_seidel_multisweep_contract.py). Add sequential block updates, [fused candidate selection](src/weight_decoding/fused_gauss_seidel_obs_compiler.py), [frozen-vocabulary compilation](src/weight_decoding/unmodified_harness_track_a_compiler.py) and [compensated block growth](src/weight_decoding/superposition_custom_blueprint_compiler.py).

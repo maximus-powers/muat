@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Measure four-token repetition through the first EOS. Require paired natural-stop panels to meet perplexity, repetition and completion limits on both splits.
+
 ## 0.7.0
 
 - [Vertex selection and Min-K% screening](src/behavioral_algebra/vertex_champion_and_mink_gate.py). Select one donor per prompt cluster on out-of-fold scores, screen paired Min-K% canaries and project edits onto receiver directions.
