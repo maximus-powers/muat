@@ -6,6 +6,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from .confirmation import floors
 from .custody import canonical, key, preflight, sha
 from .harness import PINS, stock_sanity
 from .open_run import job_id, package, require_stock
@@ -80,6 +81,7 @@ def freeze(study: Path) -> None:
     from .replay import package_hashes
 
     modules = package_hashes(root)
+    data["heldout_floors"] = floors(data["open"])
     manifest = canonical(data)
     binding = canonical(
         {

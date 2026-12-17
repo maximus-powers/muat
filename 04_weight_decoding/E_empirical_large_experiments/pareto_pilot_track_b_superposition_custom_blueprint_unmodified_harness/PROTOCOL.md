@@ -78,3 +78,22 @@ authorization and an atomic claim. After committing the lock, reload the
 volume, compare the claim, owner, authorization and binding, then verify
 the persisted shards before accessing reserved items. Development exposes
 only a read-only custody check.
+
+## Confirmation margins and replay
+
+Keep the published development floors separate. For each stock model
+and task, use the same item count on both splits. Given open accuracy
+`p` and count `n`, set the confirmation floor to zero through 24 items.
+For larger samples use `max(0, min(0.65*p, p - 3.5*sqrt(p*(1-p)/n)))`.
+A zero floor still requires complete, disjoint per-item observations.
+No threshold guarantees a zero false-alarm probability.
+
+After authorized confirmation, independently commit the SHA-256 of the
+canonical JSON map from each export filename to its SHA-256 in
+`heldout_commitment.sha256`. The export in `results/stage2` contains
+`claim.json`, `lock.json` and `measurements.json`. The last binds stage 2,
+the claim digest, checkpoint inventory and held-out measurements under
+`heldout`. Run `python -S score_frozen.py` without flags. Replay checks
+the development binding first, then the export, custody fields, item
+alignment, stock chronology, sampling margins and paired statistics.
+Only successful confirmation replay prints `Held-out replay verified.`.

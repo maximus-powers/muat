@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from .custody import A, commitment, key, sha
+from .confirmation import floors, verify_export
+from .custody import A, key, sha
 from .paired import paired
 
 BANK_SHA256 = "8e2a68cf4f5efab45c4e9926e6a6b94727d401577023f3569e47b9eec58c0354"
@@ -78,7 +78,7 @@ def screen_complete(report: dict[str, Any]) -> None:
             raise ValueError("Invalid screen for " + task)
 
 
-def verify(study: Path) -> None:
+def verify(study: Path) -> bool:
     screen = study / "results" / "prompt_screen.json"
     report = read(screen)
     screen_complete(report)
@@ -98,13 +98,18 @@ def verify(study: Path) -> None:
     if binding["files"] != source_hashes(study):
         raise ValueError("Scorer drift")
     check_measurements(study, data, report)
-    output = study / "results" / "stage2"
-    external = os.environ.get("MUAT_CLAIM_COMMITMENT_SHA256")
-    if output.exists() or output.is_symlink() or external is not None:
-        if not external or output.is_symlink():
-            raise PermissionError("Independent claim commitment required")
-        commitment(study.name, read(output / "claim.json"), sha(bound), external)
-        raise PermissionError("Confirmation replay is outside development")
+    if data["heldout_floors"] != floors(data["open"]):
+        raise ValueError("Confirmation floor drift")
+    held = verify_export(study, sha(bound), data)
+    if held is None:
+        return False
+    check_measurements(
+        study,
+        {**data, "open": held, "stock_floors": data["heldout_floors"]},
+        report,
+        confirmation=True,
+    )
+    return True
 
 
 def source_hashes(study: Path) -> dict[str, str]:
@@ -121,7 +126,11 @@ def source_hashes(study: Path) -> dict[str, str]:
 
 
 def check_measurements(
-    study: Path, data: dict[str, Any], report: dict[str, Any]
+    study: Path,
+    data: dict[str, Any],
+    report: dict[str, Any],
+    *,
+    confirmation: bool = False,
 ) -> None:
     exclusions = read(Path(__file__).with_name("quarantine.json"))
     if {"32B", "72B", "r1-32B"} & exclusions.keys():
@@ -183,9 +192,9 @@ def check_measurements(
                 or row["input_sha256"] != report[task]["input_sha256"]
             ):
                 raise ValueError("Invalid upstream measurement")
-            if (
-                arm in ("1.5B", "3B", "7B")
-                and not 0 < data["stock_floors"][arm][task] <= row["score"]
+            if arm in ("1.5B", "3B", "7B") and not (
+                0 <= data["stock_floors"][arm][task] <= row["score"]
+                and (confirmation or data["stock_floors"][arm][task] > 0)
             ):
                 raise ValueError("Stock sanity floor")
         guard = data["guards"][arm]

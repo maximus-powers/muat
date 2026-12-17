@@ -13,9 +13,11 @@ if __name__ == "__main__":
     from pilot.replay import verify
 
     try:
-        verify(STUDY)
+        heldout = verify(STUDY)
     except (ValueError, OSError, KeyError, TypeError) as exc:
-        raise SystemExit(
-            f"Development freeze unavailable. {exc}. Stage 2 remains sealed."
-        ) from exc
-    print("Development freeze verified. Stage 2 remains sealed.")
+        raise SystemExit(f"Verification failed. {exc}.") from exc
+    print(
+        "Held-out replay verified."
+        if heldout
+        else "Development freeze verified. Stage 2 remains sealed."
+    )

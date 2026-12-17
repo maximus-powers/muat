@@ -322,3 +322,64 @@ def test_canary_disjoint_open_indices() -> None:
     )
     with pytest.raises(ValueError):
         rename("ifeval", "Camilla and Daniela")
+
+
+def test_sampling_margins() -> None:
+    import math
+
+    from pilot.confirmation import margin_floor
+
+    for n in (8, 24):
+        assert margin_floor(0.75, n) == 0
+    for p in (79 / 192, 90 / 192, 101 / 192, 1.0):
+        limit = margin_floor(p, 192)
+        assert 0 < limit <= 0.65 * p
+        assert limit <= p - 3.5 * math.sqrt(p * (1 - p) / 192)
+    with pytest.raises(ValueError):
+        margin_floor(0.0, 192)
+
+
+def test_independent_export(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import hashlib
+
+    from pilot.confirmation import verify_export
+    from pilot.custody import A, canonical, key, sha
+
+    monkeypatch.delenv("MUAT_CLAIM_COMMITMENT_SHA256", raising=False)
+    study = tmp_path / A
+    binding = "a" * 64
+    assert verify_export(study, binding, {}) is None
+    folder = study / "results" / "stage2"
+    folder.mkdir(parents=True)
+    claim = {
+        "key": key(A),
+        "binding_sha256": binding,
+        "owner_id": "in-test",
+        "call_id": "fc-test",
+        "authorization_sha256": "e" * 64,
+    }
+    digest = hashlib.sha256(canonical(claim)).hexdigest()
+    (folder / "claim.json").write_bytes(canonical(claim))
+    (folder / "lock.json").write_bytes(canonical({**claim, "claim_sha256": digest}))
+    data = {"open": {"1.5B": {"aime24": {"items": {"first": 1}}}}, "checkpoints": {}}
+    held = {"1.5B": {"aime24": {"items": {"second": 0}}}}
+    path = folder / "measurements.json"
+    path.write_bytes(
+        canonical(
+            {"stage": 2, "checkpoints": {}, "heldout": held, "claim_sha256": digest}
+        )
+    )
+    with pytest.raises(PermissionError):
+        verify_export(study, binding, data)
+    anchor = study / "heldout_commitment.sha256"
+    anchor.write_text(
+        hashlib.sha256(
+            canonical({p.name: sha(p) for p in folder.iterdir()})
+        ).hexdigest()
+    )
+    assert verify_export(study, binding, data) == held
+    with pytest.raises(ValueError, match="reused"):
+        verify_export(study, binding, dict(data, open=held))
+    path.write_bytes(b"{}")
+    with pytest.raises(PermissionError, match="commitment"):
+        verify_export(study, binding, data)
