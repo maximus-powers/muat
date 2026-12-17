@@ -214,8 +214,12 @@ def _unit(vector: Vector) -> Vector:
     return vector / norm
 
 
-def dense_projection(text: str) -> Vector:
-    """Project word and character trigram counts using fixed SHA-256 sign columns."""
+def hashed_lexical_projection(text: str) -> Vector:
+    """Offline JL sign projection of words and character trigrams for lexical cosine.
+
+    SHA-256 supplies deterministic signs. Semantic screening requires a separate
+    dense encoder supplied to scan_overlap via embed.
+    """
     text = _normalize(text)
     features = Counter("w:" + word for word in re.findall(r"\w+|[^\w\s]", text))
     features.update("c:" + text[i : i + 3] for i in range(len(text) - 2))
@@ -229,6 +233,10 @@ def dense_projection(text: str) -> Vector:
     return _unit(vector)
 
 
+# Keep the original public name for callers replaying frozen certificates.
+dense_projection = hashed_lexical_projection
+
+
 def scan_overlap(
     banks: Bank,
     signatures: Bank,
@@ -236,7 +244,13 @@ def scan_overlap(
     *,
     embed: Embedding | None = None,
 ) -> OverlapReport:
-    """Count cross-bank document pairs once per channel, even for multiple hits."""
+    """Count hits per pair. Cosine defaults to the hashed lexical JL projection.
+
+    For semantic cosine pass a dense encoder of normalized text. Its vectors
+    must be finite, nonzero, one-dimensional and of constant width.
+    """
+    if embed is not None and not callable(embed):
+        raise ValueError("Expected a callable embedding encoder")
     if not 0 < tau_decontam <= 1:
         raise ValueError("Invalid cosine threshold")
     left, right = _documents(banks), _documents(signatures)
@@ -246,11 +260,13 @@ def scan_overlap(
     syntax = [_syntax(s) for s in docs]
     windows = [_windows(s) for s in normalized]
     vectors = [
-        dense_projection(s)
+        hashed_lexical_projection(s)
         if embed is None
         else _unit(np.asarray(embed(s), dtype=np.float64))
         for s in normalized
     ]
+    if any(v.shape != vectors[0].shape for v in vectors):
+        raise ValueError("Expected a consistent embedding dimension")
     exact = ngram = verbatim = ast_hits = 0
     maximum = -1.0
     for i in range(len(left)):

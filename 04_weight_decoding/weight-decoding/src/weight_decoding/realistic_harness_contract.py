@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
+import os
+import re
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import partial
 from hashlib import sha256
+from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 
@@ -52,6 +57,27 @@ class Receipt:
     cli_argv: tuple[str, ...]
     raw_output_sha256: str
     yaml_sha256: str | None = None
+    artifact_path: Path | None = None
+    artifact_sha256: str | None = None
+
+
+def _empty_root(root: Path) -> None:
+    if root.is_symlink() or (
+        root.exists() and (not root.is_dir() or any(root.iterdir()))
+    ):
+        raise ValueError("Expected an empty per-invocation output root")
+
+
+def _result(root: Path, package: str) -> tuple[Path, str]:
+    pattern = "*_eval.json" if package == "livecodebench" else "*_eval_results.json"
+    results = list(root.rglob(pattern))
+    if len(results) != 1 or not results[0].is_file() or results[0].is_symlink():
+        raise RuntimeError("Expected exactly one evaluation JSON artifact")
+    data = results[0].read_bytes()
+    result = json.loads(data)
+    if not isinstance(result, (dict, list)) or not result:
+        raise ValueError("Invalid evaluation JSON artifact")
+    return results[0], sha256(data).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -59,6 +85,7 @@ class Invocation:
     upstream_package: str
     cli_argv: tuple[str, ...]
     yaml_sha256: str | None = None
+    output_root: Path | None = None
 
     def run(self, raw_output: Path) -> Receipt:
         """Keep the complete upstream process log and bind it to the installed version."""
@@ -66,18 +93,39 @@ class Invocation:
             sha256(Path(self.cli_argv[1]).read_bytes()).hexdigest() != self.yaml_sha256
         ):
             raise RuntimeError("Merge configuration changed after planning")
+        root = self.output_root
+        if root is not None:
+            _empty_root(root.parent)
+            if raw_output.resolve().is_relative_to(root.parent):
+                raise ValueError("Keep the process log outside the evaluation root")
         installed = version(self.upstream_package)
+        if root is not None:
+            # Exclusive creation also excludes concurrent runs of this checkpoint.
+            root.mkdir(parents=True)
         with raw_output.open("xb") as log:
             subprocess.run(
                 self.cli_argv, check=True, stdout=log, stderr=subprocess.STDOUT
             )
+        artifact, digest = (
+            (None, None) if root is None else _result(root, self.upstream_package)
+        )
         return Receipt(
             self.upstream_package,
             installed,
             self.cli_argv,
             sha256(raw_output.read_bytes()).hexdigest(),
             self.yaml_sha256,
+            artifact,
+            digest,
         )
+
+
+def _budget(is_chat_or_instruct: bool, max_new_tokens: int) -> None:
+    if type(is_chat_or_instruct) is not bool:
+        raise ValueError("Specify the checkpoint type")
+    minimum = 1536 if is_chat_or_instruct else 1024
+    if type(max_new_tokens) is not int or max_new_tokens < minimum:
+        raise ValueError(f"Generation budget requires at least {minimum} tokens")
 
 
 def lm_eval(
@@ -111,10 +159,7 @@ def lm_eval(
         raise ValueError("Base evaluation requires positive few-shot context")
     if not is_chat_or_instruct and BASE_FEWSHOT.get(task) != num_fewshot:
         raise ValueError("Base task requires its positive upstream few-shot default")
-    if type(max_gen_toks) is not int or max_gen_toks < (
-        1536 if is_chat_or_instruct else 1024
-    ):
-        raise ValueError("Insufficient generation budget")
+    _budget(is_chat_or_instruct, max_gen_toks)
     if stop_strings:
         raise ValueError("Only upstream stopping rules are supported")
     args: tuple[str, ...] = (
@@ -138,72 +183,167 @@ def lm_eval(
 
 
 def lighteval(
-    checkpoint: Path, task: str, *, backend: str, is_chat_or_instruct: bool
+    checkpoint: Path,
+    task: str,
+    *,
+    backend: str,
+    is_chat_or_instruct: bool,
+    max_new_tokens: int,
+    custom_tasks: Path | None = None,
 ) -> Invocation:
-    """The installed upstream registry must provide the exact requested task."""
+    """Require suite|task|shots|0 and translate it to LightEval 0.13's task|shots."""
+    _budget(is_chat_or_instruct, max_new_tokens)
+    if "zebralogic" in task.casefold() and custom_tasks is None:
+        raise ValueError(
+            "LightEval 0.13 lacks zebralogic. Register a custom task file, "
+            "use lm_eval leaderboard_musr or use verified upstream ZeroEval"
+        )
+    spec = re.fullmatch(r"[\w.-]+\|([\w:]+)\|([0-9]+)\|0", task)
     if (
-        type(is_chat_or_instruct) is not bool
-        or task not in LIGHTEVAL_TASKS
+        not spec
+        or spec[1] not in LIGHTEVAL_TASKS
         or backend not in ("vllm", "accelerate")
     ):
-        raise ValueError("Unsupported LightEval task or backend")
-    model = f"model_name={_checkpoint(checkpoint)},override_chat_template={is_chat_or_instruct}"
-    return Invocation("lighteval", ("lighteval", backend, model, task))
+        raise ValueError(
+            "Expected LightEval suite|task|num_fewshot|0 and a supported backend"
+        )
+    shots = int(spec[2])
+    if not is_chat_or_instruct and shots == 0:
+        raise ValueError("Base evaluation requires positive few-shot context")
+    model = (
+        f"model_name={_checkpoint(checkpoint)},override_chat_template={is_chat_or_instruct},"
+        f"generation_parameters={{max_new_tokens:{max_new_tokens}}}"
+    )
+    args: tuple[str, ...] = ("lighteval", backend, model, f"{spec[1]}|{shots}")
+    if custom_tasks is not None:
+        if custom_tasks.suffix != ".py" or not custom_tasks.is_file():
+            raise ValueError("Expected a LightEval custom task Python file")
+        args += ("--custom-tasks", str(custom_tasks.resolve()))
+    return Invocation("lighteval", args)
 
 
-def evalplus(checkpoint: Path, dataset: str) -> Invocation:
+def _code_paths(checkpoint: Path, output_root: Path) -> tuple[str, Path]:
+    model = _checkpoint(checkpoint)
+    _empty_root(output_root)
+    # Use the entire canonical checkpoint path, including its run directory.
+    return model, output_root.resolve() / sha256(model.encode()).hexdigest()
+
+
+_ADAPTER = (sys.executable, "-m", "weight_decoding.realistic_harness_contract")
+
+
+def evalplus(
+    checkpoint: Path,
+    dataset: str,
+    *,
+    output_root: Path,
+    is_chat_or_instruct: bool,
+    max_new_tokens: int,
+) -> Invocation:
+    _budget(is_chat_or_instruct, max_new_tokens)
     if dataset not in ("humaneval", "mbpp"):
         raise ValueError("Unknown EvalPlus dataset")
+    model, root = _code_paths(checkpoint, output_root)
     return Invocation(
         "evalplus",
         (
-            sys.executable,
-            "-m",
-            "evalplus.evaluate",
+            *_ADAPTER,
+            "evalplus",
             "--dataset",
             dataset,
             "--model",
-            _checkpoint(checkpoint),
+            model,
             "--backend",
             "vllm",
             "--greedy",
-            "--resume=False",
+            "--root",
+            str(root),
+            "--max_new_tokens",
+            str(max_new_tokens),
         ),
+        output_root=root,
     )
 
 
 def livecodebench(
-    checkpoint: Path, *, model_name: str, release_version: str
+    checkpoint: Path,
+    *,
+    model_name: str,
+    release_version: str,
+    output_root: Path,
+    is_chat_or_instruct: bool,
+    max_new_tokens: int,
 ) -> Invocation:
-    """Use the original model's upstream style entry with the exported local weights."""
-    if (
-        not model_name.strip()
-        or not release_version.startswith("release_v")
-        or not release_version.removeprefix("release_v").isdigit()
-    ):
+    """Keep the registered prompt style and isolate each local checkpoint."""
+    _budget(is_chat_or_instruct, max_new_tokens)
+    if not model_name.strip() or not re.fullmatch(r"release_v[0-9]+", release_version):
         raise ValueError(
             "Expected a registered model name and pinned benchmark release"
         )
+    model, root = _code_paths(checkpoint, output_root)
     return Invocation(
         "livecodebench",
         (
-            sys.executable,
-            "-m",
-            "lcb_runner.runner.main",
+            *_ADAPTER,
+            "livecodebench",
             "--model",
             model_name,
             "--local_model_path",
-            _checkpoint(checkpoint),
+            model,
             "--scenario",
             "codegeneration",
             "--release_version",
             release_version,
+            "--max_tokens",
+            str(max_new_tokens),
             "--evaluate",
+            "--custom_output_path",
+            str(root),
+            "--model_repr",
+            root.name,
         ),
+        output_root=root,
     )
 
 
-def bigcodebench(checkpoint: Path, *, is_chat_or_instruct: bool) -> Invocation:
+def _run_adapter() -> None:
+    """Translate options missing from the upstream parsers in a fresh process."""
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    commands = parser.add_subparsers(dest="harness", required=True)
+    plus = commands.add_parser("evalplus", allow_abbrev=False)
+    plus.add_argument("--max_new_tokens", type=int, required=True)
+    live = commands.add_parser("livecodebench", allow_abbrev=False)
+    live.add_argument("--custom_output_path", required=True)
+    live.add_argument("--model_repr", required=True)
+    live.add_argument("--model", required=True)
+    args, remaining = parser.parse_known_args()
+    if args.harness == "evalplus":
+        # EvalPlus 0.3.1 exposes this setting on the decoder only.
+        sys.argv[1:] = remaining
+        provider = vars(import_module("evalplus.provider.vllm"))
+        provider["VllmDecoder"] = partial(
+            provider["VllmDecoder"], max_new_tokens=args.max_new_tokens
+        )
+        import_module("evalplus.evaluate").main()
+    else:
+        # LiveCodeBench writes relative to cwd using the registered model_repr.
+        sys.argv[1:] = ["--model", args.model, *remaining]
+        store = import_module("lcb_runner.lm_styles").LanguageModelStore
+        store[args.model].model_repr = args.model_repr
+        os.chdir(args.custom_output_path)
+        import_module("lcb_runner.runner.main").main()
+
+
+def bigcodebench(
+    checkpoint: Path,
+    *,
+    is_chat_or_instruct: bool,
+    max_new_tokens: int,
+    output_root: Path,
+) -> Invocation:
+    """An empty root makes the default resume safe even on the first generation."""
+    _budget(is_chat_or_instruct, max_new_tokens)
+    model, root = _code_paths(checkpoint, output_root)
     return Invocation(
         "bigcodebench",
         (
@@ -215,14 +355,18 @@ def bigcodebench(checkpoint: Path, *, is_chat_or_instruct: bool) -> Invocation:
             "--subset",
             "hard",
             "--model",
-            _checkpoint(checkpoint),
+            model,
             "--backend",
             "vllm",
             "--execution",
             "local",
             "--greedy",
-            "--resume=False",
+            "--root",
+            str(root),
+            "--max_new_tokens",
+            str(max_new_tokens),
         ),
+        output_root=root,
     )
 
 
@@ -288,3 +432,7 @@ def assert_published_stock_sanity_floor(
             raise RuntimeError(
                 f"{task} stock score {score} failed published floor {floor}"
             )
+
+
+if __name__ == "__main__":
+    _run_adapter()

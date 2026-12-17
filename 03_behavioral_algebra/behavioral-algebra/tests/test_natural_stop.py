@@ -54,3 +54,32 @@ def test_veto_boundaries() -> None:
     assert veto(held=replace(base, eos_rate=0.98))
     assert veto(c=1.00501) and veto(h=1.01001) and veto(h=float("nan"))
     assert veto(cal=replace(base, count=63))
+
+
+@pytest.mark.parametrize("completed,expected", [(0, True), (31, True), (32, False)])
+def test_absolute_eos_floor(completed: int, expected: bool) -> None:
+    panel = evaluate_natural_stop_rollouts(
+        [[1, 0]] * completed + [[1]] * (64 - completed), eos_token_id=0
+    )
+    good = NaturalStopMetrics(64, 1.0, 0.0)
+
+    def veto(
+        cal: NaturalStopMetrics, held: NaturalStopMetrics, floor: float = 0.5
+    ) -> bool:
+        return natural_stop_dual_veto(
+            base_cal=cal,
+            candidate_cal=cal,
+            base_heldout=held,
+            candidate_heldout=held,
+            cal_ppl_ratio=1,
+            heldout_ppl_ratio=1,
+            min_eos_rate=floor,
+        )
+
+    assert veto(panel, panel) is expected
+    assert veto(panel, good) is expected
+    assert veto(good, panel) is expected
+    assert veto(panel, panel, 0.51)
+    for invalid in (float("nan"), 0, 1.01):
+        with pytest.raises(ValueError):
+            veto(good, good, invalid)

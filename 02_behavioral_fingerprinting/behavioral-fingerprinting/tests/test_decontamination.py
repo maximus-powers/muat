@@ -15,6 +15,7 @@ from behavioral_fingerprinting.decontamination import (
     certificate_json,
     dense_projection,
     donor_quarantine,
+    hashed_lexical_projection,
     manifold_residual,
     min_k_percent_prob,
     oren_permutation_p_value,
@@ -191,3 +192,22 @@ def test_quarantine_flags_and_clean_controls() -> None:
     assert not any(
         screen(p=i / 100, gap=i % 4, residual=(i % 7) - 3) for i in range(2, 101)
     )
+
+
+def test_semantic_encoder_contract() -> None:
+    assert dense_projection is hashed_lexical_projection
+    left, right = {"a": ["First"]}, {"b": ["Second"]}
+    report = scan_overlap(
+        left, right, embed=lambda s: [3, 0] if s == "first" else [0, 4]
+    )
+    assert report.max_sim == 0 and report.passed
+    with pytest.raises(ValueError, match="dimension"):
+        scan_overlap(left, right, embed=lambda s: [1] if s == "first" else [0, 1])
+    with pytest.raises(ValueError, match="vector"):
+        scan_overlap(left, right, embed=lambda _: np.ones((2, 2)))
+
+
+@pytest.mark.parametrize("vector", [[], [0.0], [float("nan")], [float("inf")]])
+def test_invalid_semantic_vector(vector: list[float]) -> None:
+    with pytest.raises(ValueError, match="embedding"):
+        scan_overlap({"left": ["first"]}, {"right": ["second"]}, embed=lambda _: vector)

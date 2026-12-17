@@ -197,3 +197,38 @@ def test_split_fingerprints(width: int) -> None:
     )
     with pytest.raises(ValueError, match="overlap"):
         replace(_manifest(), P_core=(record,), P_select=(other,))
+
+
+@pytest.mark.parametrize(
+    "left,right",
+    [
+        (
+            "def square(x):\n    return x * x",
+            "Answer:\n```python\ndef product(value):\n    return value*value\n```",
+        ),
+        ("Solve $x^{2} + y^2 = z^2$", "a**2 + b**2 == c**2"),
+        (r"Find $\frac{x}{y} + x$", "u / v + u"),
+    ],
+)
+def test_structural_leak(left: str, right: str) -> None:
+    a = SplitRecord.from_text("source", left)
+    b = SplitRecord.from_text("target", right)
+    assert a.normalized_sha256 != b.normalized_sha256
+    assert not (
+        a.ngram8_hashes & b.ngram8_hashes
+        or a.ngram13_hashes & b.ngram13_hashes
+        or a.verbatim50_hashes & b.verbatim50_hashes
+    )
+    assert a.structural_hashes & b.structural_hashes
+    with pytest.raises(ValueError, match="overlap"):
+        replace(_manifest(), P_fit=(a,), X_heldout=(b,))
+    with pytest.raises(ValueError, match="SHA-256"):
+        replace(
+            _manifest(), G_cal=(replace(a, structural_hashes=frozenset({"invalid"})),)
+        )
+
+
+def test_distinct_variable_reuse_is_preserved() -> None:
+    a = SplitRecord.from_text("source", "x*x + 1")
+    b = SplitRecord.from_text("target", "a*b + 1")
+    replace(_manifest(), P_fit=(a,), G_heldout=(b,))

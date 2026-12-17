@@ -80,14 +80,19 @@ def natural_stop_dual_veto(
     candidate_heldout: NaturalStopMetrics,
     cal_ppl_ratio: float,
     heldout_ppl_ratio: float,
+    min_eos_rate: float = 0.50,
 ) -> bool:
     """Return True if either split vetoes the candidate. Rates are fractions."""
+    if not 0 < min_eos_rate <= 1:
+        raise ValueError("Expected a positive EOS completion floor at most one")
     for base, candidate, ratio, cap, drift in (
         (base_cal, candidate_cal, cal_ppl_ratio, 1.005, 0.0),
         (base_heldout, candidate_heldout, heldout_ppl_ratio, 1.010, 0.005),
     ):
         if (
-            base.count != candidate.count
+            type(base.count) is not int
+            or type(candidate.count) is not int
+            or base.count != candidate.count
             or base.count < 64
             or any(
                 not 0 <= rate <= 1
@@ -96,7 +101,7 @@ def natural_stop_dual_veto(
             )
             or not 0 < ratio <= cap
             or candidate.repetition_rate > base.repetition_rate + drift
-            or candidate.eos_rate < base.eos_rate - 0.01
+            or candidate.eos_rate < max(min_eos_rate, base.eos_rate - 0.01)
         ):
             return True
     return False

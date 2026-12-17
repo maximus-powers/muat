@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import ast
 import math
 import random
 import re
+import textwrap
 import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -124,6 +126,60 @@ def _digest(text: str) -> str:
     return sha256(text.encode()).hexdigest()
 
 
+def _structural_hashes(text: str) -> frozenset[str]:
+    """Parse code and simple symbolic notation without executing either."""
+    snippets = [
+        text,
+        *re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.IGNORECASE | re.DOTALL),
+    ]
+    expressions = re.findall(r"\$([^$\n]+)\$", text)
+    expressions.extend(re.findall(r"\\\((.+?)\\\)", text))
+    expressions.extend(re.findall(r"\\\[(.+?)\\\]", text, re.DOTALL))
+    if "\n" not in text.strip():
+        expressions.append(text)
+    for expr in expressions:
+        expr = expr.replace("^", "**").replace(r"\times", "*").replace(r"\cdot", "*")
+        expr = re.sub(r"\*\*\{([^{}]+)\}", r"**(\1)", expr)
+        expr = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1)/(\2))", expr)
+        snippets.append(re.sub(r"(?<![<>=!])=(?!=)", "==", expr))
+
+    hashes: set[str] = set()
+    for snippet in set(snippets):
+        try:
+            tree = ast.parse(
+                textwrap.dedent(unicodedata.normalize("NFKC", snippet)).strip()
+            )
+        except (SyntaxError, ValueError):
+            continue
+        # Avoid treating unrelated single-word prompts as equivalent identifiers.
+        if not any(
+            isinstance(
+                node,
+                (
+                    ast.FunctionDef,
+                    ast.AsyncFunctionDef,
+                    ast.Lambda,
+                    ast.Assign,
+                    ast.BinOp,
+                    ast.Call,
+                    ast.Compare,
+                ),
+            )
+            for node in ast.walk(tree)
+        ):
+            continue
+        names: dict[str, str] = {}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Name):
+                node.id = names.setdefault(node.id, str(len(names)))
+            elif isinstance(node, ast.arg):
+                node.arg = names.setdefault(node.arg, str(len(names)))
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                node.name = names.setdefault(node.name, str(len(names)))
+        hashes.add(_digest(ast.dump(tree)))
+    return frozenset(hashes)
+
+
 @dataclass(frozen=True)
 class SplitRecord:
     """Produce these fingerprints before sealing. Keep held-out text private."""
@@ -134,6 +190,7 @@ class SplitRecord:
     ngram8_hashes: frozenset[str]
     ngram13_hashes: frozenset[str]
     verbatim50_hashes: frozenset[str]
+    structural_hashes: frozenset[str]
 
     @classmethod
     def from_text(cls, item_id: str, text: str) -> SplitRecord:
@@ -158,6 +215,7 @@ class SplitRecord:
             shingles(8),
             shingles(13),
             windows,
+            _structural_hashes(text),
         )
 
 
@@ -192,6 +250,7 @@ class BakeoffSplitManifest:
                     record.ngram8_hashes,
                     record.ngram13_hashes,
                     record.verbatim50_hashes,
+                    record.structural_hashes,
                 )
                 if not record.item_id or not all(
                     isinstance(c, frozenset) for c in channels
@@ -201,9 +260,7 @@ class BakeoffSplitManifest:
                 for digest in (
                     record.sha256,
                     record.normalized_sha256,
-                    *record.ngram8_hashes,
-                    *record.ngram13_hashes,
-                    *record.verbatim50_hashes,
+                    *(value for channel in channels for value in channel),
                 ):
                     if len(digest) != 64 or any(
                         c not in "0123456789abcdef" for c in digest
@@ -211,7 +268,7 @@ class BakeoffSplitManifest:
                         raise ValueError("Invalid SHA-256")
                     current.add(digest)
             if not seen.isdisjoint(current):
-                raise ValueError("Cross-split ID, SHA-256 or normalized n-gram overlap")
+                raise ValueError("Cross-split ID, text or structural overlap")
             seen.update(current)
 
     @classmethod
