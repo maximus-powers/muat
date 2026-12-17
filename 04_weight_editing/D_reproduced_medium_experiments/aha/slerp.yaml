@@ -1,0 +1,8 @@
+merge_method: slerp
+base_model: ./code-1.5B
+models:
+  - model: ./code-1.5B
+  - model: ./math-1.5B
+parameters:
+  t: 0.5
+dtype: bfloat16

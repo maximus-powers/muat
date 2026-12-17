@@ -32,6 +32,16 @@ For the measured linearization $J$, the pullback form has kernel exactly $\ker J
 
 Freeze an estimation bank and keep an independent preservation bank, paraphrases and logically dependent questions. Replay the same edit sequence in multiple orders at the same rank and regularization. Compare frozen covariance, refreshed covariance and a batch refit. Measure solver residual, update norm, actual held-out drift and prior edit retention by lag and domain. Pooling across domains can hide the cost of preserving a less represented group.
 
+## Repetitive generation
+
+Ahmed Khaled Khamis, Rasul Tutunov and Haitham Bou Ammar (2026).
+[*Who Needs an LLM to Program an LLM? Self-Supervised Weight-Space Programming with AHA*](2026_Khamis_AHA_Self_Supervised_Weight_Space_Programming.pdf).
+AHA compares continuations that share a prefix but differ in whether they loop.
+A sparse linear program chooses which MLP units apply a rank-one correction.
+A continuation can avoid the repetition detector yet exhaust its token budget.
+The [Qwen2.5 merge experiment](../D_reproduced_medium_experiments/aha/) measures
+both effects separately. [Preprint and source code](https://github.com/Eppy-EpHard/AHA/tree/dea0e1afe31867c54bbd8f3de0c1a2919e90791a).
+
 ## Local reading copies
 
 - [Locating and Editing Factual Associations in GPT](2022_Meng_ROME_Locating_and_Editing_Factual_Associations_GPT.pdf)
