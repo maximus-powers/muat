@@ -34,6 +34,31 @@ COHORTS = ("full", "parent_deduplicated")
 TOL = 1e-10
 
 
+def historical_name(stem: str, version: int = 2) -> str:
+    """Original path component in the checksum lists, before the domain split."""
+    return f"{stem}_v{version}"
+
+
+COLLATERAL = historical_name("multiblock_collateral_hillclimb")
+PROBE_FIT = historical_name("probe_hillclimb")
+JOINT = Path(cards.JOINT).name
+SCRATCH_FIT = historical_name("from_scratch_hillclimb")
+LORA_FIT = historical_name("transformer_lora_hillclimb")
+REPORT_NAMES = {
+    PROBE_FIT: "probe_readout_selection",
+    JOINT: "probe_joint_readout",
+    SCRATCH_FIT: "scratch_decoder_selection",
+    LORA_FIT: "transformer_lora_selection",
+    COLLATERAL: "multiblock_collateral_selection",
+    historical_name("sha256sums").upper(): "selection_checksums",
+}
+
+
+def report_name(path: str) -> str:
+    """Use descriptive result keys while authenticating the original receipt paths."""
+    return "/".join(REPORT_NAMES.get(part, part) for part in path.split("/"))
+
+
 def read(path: Path) -> Record:
     return cast(Record, json.loads(path.read_bytes()))
 
@@ -120,7 +145,7 @@ def verify_files(root: Path) -> Record:
                 count += 1
             counts[manifest] = count
         return {
-            "verified_entries": counts,
+            "verified_entries": {report_name(k): v for k, v in counts.items()},
             "historical_versions": len(history.files),
             "fixture_manifest_sha256": FIXTURE_SHA,
         }
@@ -455,7 +480,7 @@ def reserved(
     joint = import_module("score_reserved_families")
     metrics = import_module("slice_metrics").metrics
 
-    prior = folder / "probe_multichannel_joint_v2"
+    prior = folder / JOINT
     relative = folder / "probe_relative_normalization_v3"
     expected = read(prior / "joint_results.json")["cohorts"]
     freeze = read(relative / "dev_2c_freeze_manifest.json")
@@ -531,8 +556,8 @@ def reserved(
 def fingerprinting(root: Path) -> Record:
     folder = root / PROBES
     src = folder.parent / "behavioral-fingerprinting/src"
-    first = read(folder / "probe_hillclimb_v2/dev_2a_freeze_manifest.json")
-    second = read(folder / "probe_multichannel_joint_v2/dev_2b_freeze_manifest.json")
+    first = read(folder / PROBE_FIT / "dev_2a_freeze_manifest.json")
+    second = read(folder / JOINT / "dev_2b_freeze_manifest.json")
     rows, loss, bank = responses(folder, first["protocol"])
     records, meta = multichannel(folder / "fixtures", rows, second["protocol"])
     summary = read(root / B1)
@@ -597,19 +622,19 @@ def fingerprinting(root: Path) -> Record:
             "evaluation": 32,
         },
         "probe_saturation": ranks,
-        "probe_hillclimb_v2": development,
-        "probe_multichannel_joint_v2": joint,
+        REPORT_NAMES[PROBE_FIT]: development,
+        REPORT_NAMES[JOINT]: joint,
         "probe_relative_normalization_v3": relative,
     }
 
 
 def scratch(root: Path) -> Record:
     folder = (root / study_path(A1)).parent
-    follow = folder.with_name("from_scratch_hillclimb_v2")
+    follow = folder.with_name(SCRATCH_FIT)
     original = read(root / study_path(A1))
     data = read(follow / "study_summary.json")
     check(
-        digest(follow / "frozen_v2_manifest.json"),
+        digest(follow / (historical_name("frozen") + "_manifest.json")),
         data["seal_sha256"],
         "decoder freeze",
     )
@@ -711,7 +736,7 @@ def scratch(root: Path) -> Record:
                 for k, v in sane["metrics"].items()
             },
         },
-        "from_scratch_hillclimb_v2": {
+        REPORT_NAMES[SCRATCH_FIT]: {
             "assignment": data["assignment"],
             "task_rows": count,
             "split1_vs_sane": test,
@@ -793,7 +818,13 @@ def decoding(root: Path) -> Record:
     result = scratch(root)
     base = root / study_path(cards.DECODING)
     for version, study in enumerate(
-        ("hillclimb_v2", "conic_multitoken_v3", "secant_kl_v4", "scale_gate_410m_v5"), 2
+        (
+            historical_name("hillclimb"),
+            "conic_multitoken_v3",
+            "secant_kl_v4",
+            "scale_gate_410m_v5",
+        ),
+        2,
     ):
         folder = base / ("transformer_lora_" + study)
         source = folder / "results" if version >= 4 else folder
@@ -810,7 +841,7 @@ def decoding(root: Path) -> Record:
                     k: geometry(v)
                     for k, v in read(source / "probe_separation_lmin.json").items()
                 }
-        result[folder.name] = panels
+        result[report_name(folder.name)] = panels
     return result
 
 
@@ -965,8 +996,8 @@ def editing(root: Path) -> Record:
     scale = folder / "scale_gate_paraphrase_v5"
     with study_imports(old, prior, scale):
         result = {
-            path.name: multiblock(path)
-            for path in (old, folder / "multiblock_collateral_hillclimb_v2")
+            report_name(path.name): multiblock(path)
+            for path in (old, folder / COLLATERAL)
         }
         for path in (prior, folder / "relation_frame_paraphrase_v4", scale):
             result[path.name] = routed(path, prior)
@@ -1097,9 +1128,7 @@ def fidelity(root: Path, required: bool) -> Record:
         return {"present": False}
     data = read(path)
     models = read(
-        root
-        / study_path(cards.EDITING)
-        / "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
+        root / study_path(cards.EDITING) / COLLATERAL / "frozen_track4b_manifest.json"
     )["models"]
     check(
         data["revisions"],
@@ -1913,11 +1942,11 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         REQUIRED_HISTORICAL_ENTRIES,
         "historical entries",
     )
+    optional = fidelity(root, require_fidelity)
     paired = paired_studies(root)
     frontier = frontier_studies(root)
-    check(len(studies) + len(frontier) + len(paired), 25, "required study count")
+    check(len(studies) + len(frontier) + len(paired), 30, "required study count")
     check(frontier[BRIDGE]["count"], 375, "required bridge observations")
-    optional = fidelity(root, require_fidelity)
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
         if optional["present"]:

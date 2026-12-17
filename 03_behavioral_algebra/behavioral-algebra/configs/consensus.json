@@ -1,0 +1,22 @@
+{
+  "quarantine": [
+    true,
+    false
+  ],
+  "clone_distance": 0.002,
+  "folds": 5,
+  "margin": 0,
+  "fallback": [
+    true,
+    false
+  ],
+  "atlas": {
+    "neighbors": 48,
+    "effort": 1300,
+    "candidates": 768,
+    "rescaled": [
+      true,
+      false
+    ]
+  }
+}

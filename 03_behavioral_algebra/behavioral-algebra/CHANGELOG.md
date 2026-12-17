@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Add [pareto](src/behavioral_algebra/pareto.py) for unlabeled admission, CLR clone components and labeled out-of-fold simplex selection with vertex fallback. The optional [atlas](src/behavioral_algebra/atlas.py) extra supports centered FAISS HNSW search followed by twin expansion and raw reranking. See [consensus ablations](configs/consensus.json).
+- The [synthetic confirmation](../D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) passed 3/3 contrasts. At 90% pollution the gain over the strongest donor was 0.000 pp, +5.139 pp over ClusterLCB and +67.639 pp over inverse entropy. Specialist routing gained +35.972 pp. All routes chose vertices. No interior mixing gain was demonstrated.
+- Strict Recall@10 reached 0.9927 on a single synthetic power-law atlas of 160,000 vectors. Median latency was 2.567 ms, p99 68.73 ms.
+
 ## 0.4.0
 
 - Add `behavioral_algebra.fusion` for cluster confidence scores, cross-seed
