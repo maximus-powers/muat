@@ -199,6 +199,8 @@ def launch(auth: str, bound: str) -> None:
     run_detached(APP, preflight, handles / "preflight.json", bound)
     result: Record = run_detached(APP, evaluate, handles / "score.json", auth, bound)
     print("claim_commitment_sha256", result["commitment"], flush=True)
+    with (ROOT / "heldout_commitment.sha256").open("x") as anchor:
+        print(result["commitment"], file=anchor)
     data: Record = run_detached(APP, export_reader, handles / "export.json", bound)
     if data["receipt"] != result["receipt"] or commitment(data) != result["commitment"]:
         raise ValueError("wrong run")

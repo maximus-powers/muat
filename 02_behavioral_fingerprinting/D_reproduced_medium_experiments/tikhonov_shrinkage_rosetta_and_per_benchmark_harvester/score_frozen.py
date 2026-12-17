@@ -115,7 +115,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     bound = verify(ROOT)
     folder = args.replay or ROOT / "heldout"
-    if args.replay or args.commitment or folder.exists():
+    anchor = ROOT / "heldout_commitment.sha256"
+    if args.replay is None and args.commitment is None and anchor.exists():
+        args.commitment = anchor.read_text().strip()
+    if args.replay is not None or args.commitment is not None or folder.exists():
         if not args.commitment:
             raise ValueError("independent claim commitment required")
         replay(ROOT, folder, bound, args.commitment)

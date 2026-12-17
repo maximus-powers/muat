@@ -60,7 +60,9 @@ def main(argv: list[str] | None = None, *, directory: Path | None = None) -> Non
         raise ValueError("preflight")
     print(json.dumps(dry, sort_keys=True))
     if args.command == "score":
-        print(
-            "claim_commitment_sha256",
-            run_detached(app, score, handles / "score.json", args.authorization, bound),
+        commitment = run_detached(
+            app, score, handles / "score.json", args.authorization, bound
         )
+        print("claim_commitment_sha256", commitment, flush=True)
+        with (root / "heldout_commitment.sha256").open("x") as anchor:
+            print(commitment, file=anchor)

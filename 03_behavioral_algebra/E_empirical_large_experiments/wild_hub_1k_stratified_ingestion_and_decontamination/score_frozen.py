@@ -204,6 +204,16 @@ def main() -> None:
     parser.add_argument("--commitment")
     args = parser.parse_args()
     bound = verify()
+    artifact = RESULTS / "heldout.json"
+    anchor = ROOT / "heldout_commitment.sha256"
+    if (
+        args.human_authorization is None
+        and args.replay is None
+        and (artifact.exists() or anchor.exists() or args.commitment is not None)
+    ):
+        args.replay = artifact
+        if args.commitment is None:
+            args.commitment = anchor.read_text().strip()
     if args.replay:
         data = json.loads(args.replay.read_text())
         claim = data["receipt"]

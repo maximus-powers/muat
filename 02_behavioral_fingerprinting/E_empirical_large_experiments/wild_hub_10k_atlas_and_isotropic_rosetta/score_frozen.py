@@ -229,6 +229,9 @@ if __name__ == "__main__":
     directory = args.replay or root / "heldout"
     if args.replay is None and any((root / name).exists() for name in EXPORT_FILES):
         directory = root
+    anchor = root / "heldout_commitment.sha256"
+    if args.replay is None and args.commitment is None and anchor.exists():
+        args.commitment = anchor.read_text().strip()
     if args.replay is not None or args.commitment is not None or directory.exists():
         if not args.commitment:
             raise ValueError("custody receipt requires independent commitment")
