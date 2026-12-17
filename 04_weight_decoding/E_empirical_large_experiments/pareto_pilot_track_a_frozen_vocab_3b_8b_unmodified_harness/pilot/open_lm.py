@@ -73,7 +73,7 @@ def stock(
             raise ValueError("Canary in open prefix")
         selected = {task: ids[:8]}
         argv = list(op.cli_argv)
-        argv[2] = "batch_size=4," + argv[2]
+        argv[2] = "batch_size=1,dtype=bfloat16,max_length=4096," + argv[2]
         op = replace(op, cli_argv=(*argv, "--max-samples", "8"))
     else:
         selected = indices(task)
