@@ -94,6 +94,10 @@ def lm_group(
     path = Path("/cache") / VERSION
     ckpt = path / ("candidates" if "/" in arm else "sources") / arm
     verify_checkpoint(ckpt, files)
+    # The upstream 7B linear export inherits a 4096-token context from its donor.
+    context = min(8192, int(read(ckpt / "config.json")["max_position_embeddings"]))
+    if context <= 2048:
+        raise ValueError("Checkpoint context cannot accommodate the generation budget")
     specs = read(Path(__file__).with_name("sources.json"))
     ids = {}
     for task in tasks:
@@ -116,7 +120,7 @@ def lm_group(
             "--model_args",
             f"pretrained={ckpt.resolve()}"
             if likelihood
-            else f"pretrained={ckpt.resolve()},dtype=bfloat16,max_model_len=8192,enforce_eager=True,gpu_memory_utilization=0.8,max_num_seqs=32",
+            else f"pretrained={ckpt.resolve()},dtype=bfloat16,max_model_len={context},enforce_eager=True,gpu_memory_utilization=0.8,max_num_seqs=32",
             "--tasks",
             ",".join(sorted(ids)),
             "--apply_chat_template",
