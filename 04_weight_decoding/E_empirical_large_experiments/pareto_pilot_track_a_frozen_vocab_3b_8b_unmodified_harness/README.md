@@ -1,6 +1,6 @@
 # Can compiled specialists improve an Instruct model without changing its vocabulary?
 
-Development is in progress. Confirmation remains sealed.
+The [development freeze](dev_freeze_manifest.json) contains item scores, paired comparisons, calibration and checkpoint hashes. Confirmation remains sealed.
 
 Each receiver has a stock control, seven upstream mergekit-yaml baselines
 (linear, slerp, task_arithmetic, ties, dare_ties, della and model_stock)
@@ -8,6 +8,21 @@ and five MUAT variants (same_size_champion, champion, global_convex,
 compiled and r1_only). Both receiver sizes use the same
 [protocol](PROTOCOL.md) and [question split](pilot/split.json).
 AIME counts as one of 11 suites with two annual results.
+
+## What changed on the open questions
+
+All five 7B MUAT variants passed the retention checks. Every 3B
+edited model increased repetition and failed retention. None of the 14
+mergekit exports passed. The [protocol](PROTOCOL.md) describes
+differences in generation backends and checkpoint configuration
+that limit conclusions about the cause of these failures.
+
+The 7B R1-only variant answered 42 of 56 Minerva questions correctly
+compared with 37 for stock. Six items changed from incorrect to correct
+and one changed in the opposite direction (two-sided sign test p = 0.125).
+On MMLU-Pro it answered 63 of 112 correctly compared with 67 for stock
+(five wins, nine losses, p = 0.424). The compiled arm has no clean
+Minerva comparison because its donor pool failed that screen.
 
 ## Question overlap and sample sizes
 
@@ -22,6 +37,14 @@ and normalized syntax overlaps were zero in both comparisons. Maximum
 MiniLM cosines were 0.849811 and 0.772306 respectively, below 0.85.
 The audit strips fixed templates only from the comparison text.
 All 500 MATH-500 problems are excluded from the Minerva sampling pool.
+
+For MBPP+, the cross-split comparison uses the Hugging Face question
+text. Upstream EvalPlus adds triple quotes and example assertions.
+The opening wrapper creates a shared eight-token prefix for open
+index 6 and reserved index 16. Removing just the wrapper breaks that
+match. EvalPlus keeps the complete prompts during scoring. The full
+378-prompt release also passed the [worked-example and retention
+screen](results/retention_screen.json).
 
 | Task | Open | Reserved |
 | --- | --- | --- |
@@ -113,6 +136,78 @@ The latter expects the phrase “Final Answer: The final answer is”.
 Both metrics are preserved. The two hard contest years can score zero
 without failing the stock gate.
 
+Values are correct counts with the denominators above. Q indicates a quarantined cell. EM is the Minerva exact_match diagnostic.
+
+### 3B results
+
+| Arm | BBH | MuSR | IFEval | MMLU-Pro | Minerva | MATH-500 | AIME 24 | AIME 25 | HumanEval+ | MBPP+ | LiveCodeBench | BigCodeBench-Hard | EM |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Stock | 39 | 7 | 4 | 49 | 29 | 5 | 0 | 0 | 5 | 3 | 4 | 2 | 0 |
+| same_size_champion | 39 | 7 | 4 | 50 | 31 | 6 | 0 | 2 | 5 | 4 | 3 | 2 | 0 |
+| champion | 38 | 7 | Q | 52 | 33 | 6 | 0 | 0 | 5 | 2 | 4 | 2 | 0 |
+| global_convex | 39 | 7 | Q | 50 | 31 | 6 | 1 | 1 | 5 | 4 | 3 | 2 | 0 |
+| compiled | 38 | 7 | Q | 49 | Q | Q | 0 | 0 | 5 | 4 | 4 | 2 | Q |
+| r1_only | 39 | 7 | Q | 51 | 31 | 6 | 0 | 1 | 5 | 2 | 3 | 2 | 0 |
+| linear | 35 | 7 | Q | 28 | 4 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 3 |
+| slerp | 33 | 9 | Q | 28 | 3 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 3 |
+| ties | 33 | 6 | Q | 6 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dare_ties | 34 | 7 | Q | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| della | 23 | 5 | Q | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| task_arithmetic | 35 | 7 | Q | 26 | 4 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 3 |
+| model_stock | 43 | 9 | Q | 30 | 18 | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
+
+| Arm | Perplexity | EOS / 64 | Repetition | Retention |
+| --- | --- | --- | --- | --- |
+| Stock | 32.81398 | 64 | 0.199539 | Stock |
+| same_size_champion | 32.75723 | 64 | 0.203084 | Veto |
+| champion | 32.59645 | 64 | 0.205135 | Veto |
+| global_convex | 32.78217 | 64 | 0.208682 | Veto |
+| compiled | 32.67950 | 64 | 0.204807 | Veto |
+| r1_only | 32.68942 | 64 | 0.205491 | Veto |
+| linear | 58.94354 | 0 | 0.847219 | Veto |
+| slerp | 59.07841 | 0 | 0.870500 | Veto |
+| ties | 234.24118 | 5 | 0.892827 | Veto |
+| dare_ties | 134936.31250 | 0 | 0.941909 | Veto |
+| della | 103274384.00000 | 0 | 0.825718 | Veto |
+| task_arithmetic | 58.73609 | 0 | 0.850940 | Veto |
+| model_stock | 39.24213 | 58 | 0.344905 | Veto |
+
+### 7B results
+
+| Arm | BBH | MuSR | IFEval | MMLU-Pro | Minerva | MATH-500 | AIME 24 | AIME 25 | HumanEval+ | MBPP+ | LiveCodeBench | BigCodeBench-Hard | EM |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Stock | 52 | 9 | 4 | 67 | 37 | 6 | 1 | 1 | 3 | 2 | 4 | 2 | 0 |
+| same_size_champion | 50 | 9 | 4 | 67 | 41 | 6 | 1 | 0 | 3 | 2 | 3 | 1 | 0 |
+| champion | 50 | 9 | Q | 64 | 41 | 5 | 0 | 1 | 4 | 2 | 3 | 1 | 0 |
+| global_convex | 50 | 9 | Q | 68 | 39 | 5 | 0 | 0 | 5 | 2 | 3 | 1 | 0 |
+| compiled | 50 | 9 | Q | 64 | Q | Q | 1 | 1 | 3 | 2 | 3 | 1 | Q |
+| r1_only | 50 | 9 | Q | 63 | 42 | 6 | 0 | 2 | 3 | 2 | 3 | 1 | 0 |
+| linear | 45 | 5 | Q | 11 | 9 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| slerp | 39 | 5 | Q | 7 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| ties | 19 | 7 | Q | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| dare_ties | 24 | 7 | Q | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| della | 21 | 7 | Q | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| task_arithmetic | 45 | 5 | Q | 9 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| model_stock | 29 | 8 | Q | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+| Arm | Perplexity | EOS / 64 | Repetition | Retention |
+| --- | --- | --- | --- | --- |
+| Stock | 30.15080 | 64 | 0.251396 | Stock |
+| same_size_champion | 30.26017 | 64 | 0.236132 | Pass |
+| champion | 30.10408 | 64 | 0.248277 | Pass |
+| global_convex | 30.12754 | 64 | 0.242165 | Pass |
+| compiled | 30.17755 | 64 | 0.246491 | Pass |
+| r1_only | 30.22054 | 64 | 0.247010 | Pass |
+| linear | 652.19733 | 12 | 0.774098 | Veto |
+| slerp | 414.22769 | 3 | 0.881647 | Veto |
+| ties | 7459.13916 | 0 | 0.913982 | Veto |
+| dare_ties | 893163.68750 | 0 | 0.413218 | Veto |
+| della | 11044483.00000 | 0 | 0.819025 | Veto |
+| task_arithmetic | 647.87677 | 12 | 0.777288 | Veto |
+| model_stock | 4347.87451 | 0 | 0.978790 | Veto |
+
+Vetoed arms are included as diagnostics. Only passing arms satisfy the retention constraints. No open comparison establishes a held-out improvement.
+
 ## Design
 
 The 3B and 7B Qwen2.5 Instruct receivers keep their embeddings, readout and
@@ -139,6 +234,20 @@ projections. Four sweeps refresh model predictions after each block.
 The local inverse uses a damped covariance, a protected subspace and EOS
 shrinkage. Averaging response-token readout rows approximates the local
 direction. Every saved model must reopen without remote code.
+
+## Confirmation safeguards
+
+The independent [retention bank](reserved_guard.py) contains four prose
+passages and 64 prompts. The [extra audit](reserved_screen.py) checks
+these against all 25,471 benchmark prompts. The largest semantic cosine
+was 0.462484 and the largest lexical cosine was 0.452361. The first draft failed the
+similarity check and was replaced before evaluating any models on it.
+[Reserved execution](reserved_launch.py) requires an external human
+approval bound to this scorer. The coordinator consumes a single-use
+marker before reading questions. A failed run still consumes it. Both
+stock checks precede any edited measurement. Code workers run without
+network access. The export retains token-level evidence for every
+held-out retention rollout.
 
 ## Reproduction
 

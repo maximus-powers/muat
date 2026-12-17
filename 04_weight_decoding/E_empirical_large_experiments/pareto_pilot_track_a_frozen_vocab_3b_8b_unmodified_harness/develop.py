@@ -37,7 +37,9 @@ if __name__ == "__main__":
         sys.exit(0)
     if args.freeze:
         from pilot.freeze import freeze
+        from reserved_screen import verify_screen
 
+        verify_screen(STUDY)
         freeze(STUDY)
         sys.exit(0)
     if args.evaluate:

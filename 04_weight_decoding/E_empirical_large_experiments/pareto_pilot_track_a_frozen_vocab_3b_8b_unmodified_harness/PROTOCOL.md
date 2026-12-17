@@ -143,9 +143,64 @@ The stock checks use Hugging Face for lm_eval and LightEval accelerate
 with batch size one. Grouped evaluation uses the same task definitions
 and item IDs, Hugging Face for BBH and MuSR likelihoods, and vLLM for
 generation. This backend change can affect near-tied token choices.
-Use L40S for grouped development calls and reserve the same grouped
-settings for confirmation. The native LiveCodeBench 7B context exceeded
+Use L40S for grouped language, math and 3B code calls. The 7B code
+panel also uses A100-80GB to run independent Hugging Face generators
+together. Keep the grouped settings for confirmation. The native
+LiveCodeBench 7B context exceeded
 the L4 cache, so the successful 7B stock call also used L40S. Preserve
 both the unsuccessful attempts and the successful receipts in the
 development volume when available. The seven upstream merge methods
 use the pinned YAML with CUDA. The 7B TIES sort required L40S memory.
+
+Grouped lm_eval generation caps the context at the smaller of 8,192
+and the exported maximum position count. For example, the 7B linear
+merge exports 4,096 positions, compared with 32,768 for stock. Preserve
+the upstream model configurations while restoring the stock tokenizer
+and chat template. The comparisons therefore include differences in
+exported configuration and runtime as well as the changes in weights.
+They cannot identify which factor caused a retention failure.
+
+## Single-use reserved execution
+
+An independent human must provision an approval digest in
+`muat-frozen-vocabulary-track-a-human-approvals` under the pair
+(study reservation key, scorer binding SHA-256). The launcher has no
+approval creation path. After approval, the confirmation command accepts
+the digest with `confirm --approval-sha256`. Its detached coordinator
+verifies the frozen inventory again, binds the Modal input and call IDs
+to the reservation, then commits a lock and checks it after reload.
+A second atomic insert consumes the execution before loading any reserved
+questions or starting any worker. The marker remains spent on failure.
+All functions disable retries. Capture the handle of every submitted
+call before waiting for any member of its batch.
+
+The [coordinator](reserved_coordinator.py) requires both reserved stock
+panels to pass admission before dispatching edits. Each of the five
+worker groups uses at most two single-use L40S containers with a six-hour
+timeout. The grouped [language and math adapters](reserved_language.py)
+retain native item identities and Minerva's two metrics. LightEval uses
+the registered question hashes, including just two AIME 2025 items.
+The [code adapters](reserved_code.py) verify upstream release identities
+and use exact case statuses. They have read-only access to checkpoints,
+no network access and a separate transfer volume. If a slow tokenizer
+needs missing vocabulary files, verify the stock tokenizer identity
+and copy only matching files into the private model directory.
+
+The fifth group measures [held-out retention](reserved_guard.py) on
+four new prose passages and 64 new prompts formed by crossing eight
+requests with eight activities. The first draft exceeded 0.50 on
+prompt similarity. Select replacements using only the question screen,
+then repeat the full checks for the final bank. Store each passage's
+token log probabilities and every continuation through its first EOS
+or token 2,048. Compute pooled token perplexity, EOS fraction and mean
+within-continuation repetition of four-token windows before EOS.
+Apply the development retention thresholds again relative to reserved
+stock. Report both gates separately. A confirmation pass cannot overturn
+a development veto.
+
+On authorized completion export just claim.json, lock.json and
+measurements.json under results/stage2 and the independent
+heldout_commitment.sha256 beside the scorer. Preserve the original
+receipts, launch IDs and raw artifacts on the volume. Offline replay
+also verifies the held-out retention calculations and each task's
+association with the worker and frozen checkpoint.

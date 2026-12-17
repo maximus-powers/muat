@@ -53,7 +53,7 @@ def subset(study: Path) -> bytes:
     return data
 
 
-def upstream() -> None:
+def upstream(source: Path = Path("/opt/open.json")) -> None:
     from lcb_runner.benchmarks import CodeGenerationProblem
     from lcb_runner.evaluation import extract_instance_results
     from lcb_runner.lm_styles import LanguageModelStore
@@ -64,7 +64,7 @@ def upstream() -> None:
 
     args = get_args()
     model = LanguageModelStore[args.model]
-    data = json.loads(Path("/opt/open.json").read_bytes())
+    data = json.loads(source.read_bytes())
     problems = sorted(
         [CodeGenerationProblem(**row) for row in data], key=lambda p: p.question_id
     )
@@ -169,8 +169,8 @@ def evaluate(arm: str, files: dict[str, str]) -> str:
         return spool.emit({n: gzip.compress(v, mtime=0) for n, v in payload.items()})
 
 
-def runtime(study: Path, source: Path) -> modal.Image:
-    return (
+def runtime(study: Path, source: Path | None) -> modal.Image:
+    image = (
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git", "build-essential")
         .pip_install(
@@ -197,8 +197,8 @@ def runtime(study: Path, source: Path) -> modal.Image:
             ignore=["**/__pycache__/**"],
         )
         .add_local_file(Path(__file__), "/opt/packages/live_open.py")
-        .add_local_file(source, "/opt/open.json")
     )
+    return image if source is None else image.add_local_file(source, "/opt/open.json")
 
 
 def launch(

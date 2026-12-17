@@ -11,9 +11,15 @@ sys.path.insert(
 
 if __name__ == "__main__":
     from pilot.replay import verify
+    from reserved_screen import verify_screen
 
     try:
+        verify_screen(STUDY)
         heldout = verify(STUDY)
+        if heldout:
+            from reserved_results import replay
+
+            replay(STUDY)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         raise SystemExit(f"Verification failed. {exc}.") from exc
     print(

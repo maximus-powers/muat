@@ -1,4 +1,4 @@
-"""Read-only inspection of the current reservation namespace."""
+"""Check custody or launch a separately approved single-use confirmation."""
 
 import argparse
 import json
@@ -14,9 +14,16 @@ if __name__ == "__main__":
     from pilot.custody import key, preflight
 
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("action", choices=["preflight"])
-    parser.parse_args()
+    parser.add_argument("action", choices=["preflight", "confirm"])
+    parser.add_argument("--approval-sha256")
+    args = parser.parse_args()
+    if (args.action == "confirm") != bool(args.approval_sha256):
+        parser.error("Only confirm requires an approval digest")
     state = preflight(STUDY.name)
     print(json.dumps({"key": key(STUDY.name), **state}, sort_keys=True))
     if any(state.values()):
         raise SystemExit("Existing confirmation state")
+    if args.action == "confirm":
+        from reserved_launch import launch
+
+        print(launch(STUDY, args.approval_sha256))
