@@ -1,0 +1,1 @@
+{"infrastructure":4,"measured":559,"paired":{"active":{"gain":-88,"interval":[-126,-50]},"contrast":{"gain":-13,"interval":[-47,20]},"isotropic":{"gain":0,"interval":[0,0]},"mutual_knn":{"gain":80,"interval":[48,111]},"random":{"gain":-83,"interval":[-118,-49]},"relative":{"gain":59,"interval":[27,90]}},"quarantined":3,"total":5000}
