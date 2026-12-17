@@ -1,218 +1,239 @@
-"""Standard-library integrity checks and paired bootstrap replay."""
+"""Verify an immutable open record or authenticate a separately exported result."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
-import re
-import sys
+import math
 from pathlib import Path
+from typing import Any
 
-from analysis_plan import ARMS, Record, summary
-from storage import HERE, PACKAGES, PINS, ROOT, canonical, digest
-
-RESULTS = HERE / "results"
-STAGE = HERE / "stage2_scorer"
-MANIFEST = RESULTS / "dev_freeze_manifest.json"
-BINDING = STAGE / "scorer_binding.json"
-SUMS = HERE / "SHA256SUMS"
-BOUND = STAGE / "SHA256SUMS_STAGE2"
-KEY = ROOT.name + ":stage2"
-LOCK = ROOT.parent / "unseal_claims" / (ROOT.name + ".lock")
-DEST = ROOT / "results"
+ROOT = Path(__file__).resolve().parent
+MANIFEST = ROOT / "results/dev_freeze_manifest.json"
+BINDING = ROOT / "stage2_scorer/scorer_binding.json"
+KEY = ROOT.name + ":upstream_v1:stage2"
+Row = dict[str, Any]
 
 
-def check(ok: bool, reason: str) -> None:
+def require(ok: bool, reason: str) -> None:
     if not ok:
         raise ValueError(reason)
 
 
-def read(p: Path) -> Record:
-    data: Record = json.loads(p.read_bytes())
-    return data
+def sha(path: Path) -> str:
+    require(path.is_file() and not path.is_symlink(), "Missing or indirect artifact")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def sources() -> list[Path]:
-    return [
-        *HERE.glob("*.py"),
-        HERE / "README.md",
-        HERE / "mypy.ini",
-        RESULTS / "training.json",
-        RESULTS / "durability.json",
-        *RESULTS.glob("validation_*"),
-    ]
+def read(path: Path) -> Row:
+    obj = json.loads(path.read_bytes())
+    require(isinstance(obj, dict), "Expected object")
+    return dict(obj)
 
 
-def hashes(files: list[Path]) -> dict[str, str]:
-    return {str(p.relative_to(HERE)): digest(p) for p in sorted(files)}
+def canonical(row: Row) -> bytes:
+    return (
+        json.dumps(row, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    ).encode()
 
 
-def checksums(files: list[Path]) -> str:
-    return "".join(f"{sha}  {name}\n" for name, sha in hashes(files).items())
+def commit(row: Row) -> str:
+    return hashlib.sha256(canonical(row)).hexdigest()
 
 
-def binding() -> Record:
-    return {
-        "key": KEY,
-        "manifest": digest(MANIFEST),
-        "scorer": hashes(list(STAGE.glob("*.py"))),
-        "retries": 0,
-        "python": "3.11",
-        "modal": "1.7.0",
-    }
-
-
-def stage_files() -> list[Path]:
-    return [*STAGE.glob("*.py"), BINDING]
-
-
-def all_files() -> list[Path]:
-    return [*sources(), MANIFEST, *stage_files(), BOUND]
-
-
-def report(stats: Record) -> str:
-    n = stats["pairs"]
-    lines = [
-        f"# {stats['split'].capitalize()} results",
-        "",
-        f"Selected on validation - {stats['selected']}.",
-        "",
-        f"Overall accuracy pools {2 * n} choices. First and final each cover {n} items. Both requires two correct predictions. Solve counts exact answers in 48 problem rollouts. Repeat drift is in percentage points over all 54 rollouts.",
-        "",
-        "| Arm | Overall | First | Final | Both | Solve | General PPL ratio | Technical ratio | Repeat | Drift (pp) | Distinct trigrams |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for name in ARMS:
-        m = stats["arms"][name]
-        lines.append(
-            f"| {name} | {m['accuracy']:.2%} | {m['single']:.2%} | {m['final']:.2%} | {m['both']} | {round(48 * m['solve'])}/48 | {m['general_ratio']:.6f} | {m['technical_ratio']:.6f} | {m['repeat']:.2%} | {100 * m['repeat_drift']:+.3f} | {m['distinct_trigram']:.2%} |"
+def validate(arms: Row, phase: str) -> None:
+    spec = read(ROOT / "splits.json")
+    tasks = spec["splits"][phase]["ids"]
+    require("stock" in arms and len(arms) > 1, "Missing comparison")
+    destinations: set[str] = set()
+    for arm, row in arms.items():
+        require(
+            set(row["scores"]) == set(tasks) - {"dialogue"} == set(row["receipts"]),
+            "Task coverage",
         )
-    lines += [
-        "",
-        "| Contrast | Gain | Paired 95% interval | One-sided 99% lower bound |",
-        "|---|---:|---:|---:|",
-    ]
-    for key, v in stats["paired"].items():
-        lo, hi = v["interval95"]
-        lines.append(
-            f"| {key} | {v['difference']:+.2%} | [{lo:+.2%}, {hi:+.2%}] | {v['lower99']:+.2%} |"
+        for task, value in row["scores"].items():
+            require(type(value) in (float, int) and 0 <= value <= 1, "Invalid score")
+            receipt = row["receipts"][task]["process"]
+            args = receipt["cli_argv"]
+            dest = args[args.index("--output_path") + 1]
+            require(
+                dest not in destinations and Path(dest).parent.name == task,
+                "Overlapping output",
+            )
+            destinations.add(dest)
+            require(
+                args[args.index("--model_args") + 1].split(",")[0]
+                == "pretrained=/tmp/exports/" + arm,
+                "Checkpoint substitution",
+            )
+            require(
+                receipt["upstream_package"] == "lm_eval"
+                and receipt["upstream_version"] == "0.4.13",
+                "Harness",
+            )
+            require(
+                args[args.index("--tasks") + 1] == task
+                and json.loads(args[args.index("--samples") + 1])
+                == {task: tasks[task]},
+                "Sample selection",
+            )
+            require(
+                "max_gen_toks=1536" in args
+                and ("--apply_chat_template" in args) == ("Instruct" in spec["model"]),
+                "Generation policy",
+            )
+            require(
+                args[args.index("--num_fewshot") + 1]
+                == ("0" if "dialogue" in tasks else "5"),
+                "Shots",
+            )
+            require(
+                bool(row["receipts"][task]["raw"])
+                and len(receipt["raw_output_sha256"]) == 64,
+                "Missing evidence",
+            )
+        if "dialogue" in tasks:
+            for bank in ("cal", "panel"):
+                metrics = row[bank]["metrics"]
+                require(
+                    metrics["count"] >= 64
+                    and all(
+                        0 <= metrics[k] <= 1 for k in ("eos_rate", "repetition_rate")
+                    ),
+                    "Retention",
+                )
+                require(
+                    math.isfinite(row[bank]["ppl"]) and row[bank]["ppl"] > 0,
+                    "Perplexity",
+                )
+            if arm != "stock":
+                require(type(row["veto"]) is bool, "Missing veto")
+                for bank in ("cal", "panel"):
+                    eos = row[bank]["metrics"]["eos_rate"]
+                    base = arms["stock"][bank]["metrics"]["eos_rate"]
+                    require(
+                        row["veto"] or (base >= 0.50 and eos >= max(0.50, base - 0.01)),
+                        "Invalid EOS admission",
+                    )
+
+
+def verify() -> Row:
+    binding = read(BINDING)
+    require(
+        binding
+        == {
+            "key": KEY,
+            "manifest": sha(MANIFEST),
+            "retries": 0,
+            "max_containers": 1,
+            "single_use_containers": True,
+        },
+        "Binding",
+    )
+    m = read(MANIFEST)
+    require(
+        m["key"] == KEY and m["preflight"] == {"claims": 0, "locks": 0, "outputs": 0},
+        "Custody",
+    )
+    require(
+        {
+            "score_frozen.py",
+            "stage2_cli.py",
+            "export_model.py",
+            "inputs.json",
+            "splits.json",
+            "results/development.json",
+            "results/compute.json",
+            "stage1.py",
+        }
+        <= m["files"].keys(),
+        "Incomplete manifest",
+    )
+    for name, value in m["files"].items():
+        require((ROOT / name).resolve().is_relative_to(ROOT), "Outside study")
+        require(sha(ROOT / name) == value, "Changed " + name)
+    dev = read(ROOT / "results/development.json")
+    require(
+        dev["study"] == ROOT.name
+        and dev["fc_id"].startswith("fc-")
+        and dev["checkpoints"] == m["checkpoints"]
+        and bool(dev["checkpoints"]),
+        "Checkpoint identity",
+    )
+    spec = read(ROOT / "splits.json")
+    require(
+        spec["revision"] == m["revision"]
+        and len(bytes.fromhex(spec["revision"])) == 20
+        and spec["model"] == m["model"]
+        and m["model_call"] == dev["export"].get("source_call", dev["fc_id"])
+        and m["screen"] == spec["screen"],
+        "Model or split identity",
+    )
+    audit = spec["screen"]
+    require(
+        spec["claims"] == spec["token_8gram_overlap"] == 0
+        and all(v == 0 for k, v in audit.items() if k.endswith("count"))
+        and audit["max_sim"] < audit["tau_decontam"],
+        "Split screening",
+    )
+    require(
+        set(dev["arms"])
+        == {p.split("/", 1)[0] for p in m["checkpoints"] if p.endswith("/config.json")},
+        "Missing checkpoint arm",
+    )
+    if spec["model"].endswith("135M-Instruct"):
+        require(
+            dev["export"]["trajectories"] >= 256
+            and math.fsum(dev["arms"]["stock"]["scores"].values()) / 2 >= 0.373,
+            "Stock sanity",
         )
-    if stats["split"] == "validation":
-        lines += [
-            "",
-            "These estimates are descriptive. Calibration prose was used to set step sizes. The reserved retention test remains sealed.",
-        ]
-    return "\n".join(lines) + "\n"
+    validate(dev["arms"], "open")
+    return m
 
 
-def verify() -> Record:
-    check(SUMS.read_text() == checksums(all_files()), "Development checksums")
-    check(
-        BOUND.read_text() == checksums(stage_files())
-        and BINDING.read_text() == canonical(binding()),
-        "Scorer changed",
+def replay(path: Path, expected: str) -> None:
+    row = read(path)
+    require(
+        path.read_bytes() == canonical(row) and commit(row) == expected,
+        "Claim commitment",
     )
-    manifest = read(MANIFEST)
-    check(
-        manifest["sources"] == hashes(sources())
-        and manifest["models"] == PINS
-        and set(manifest["packages"]) == set(PACKAGES),
-        "Source trees",
+    claim = row["claim"]
+    from uuid import UUID
+
+    uid = UUID(claim["approval"].removeprefix("human:"))
+    require(uid.version == 4 and claim["approval"] == "human:" + str(uid), "Approval")
+    require(
+        claim["binding"] == sha(BINDING)
+        and claim["key"] == KEY
+        and claim["call"].startswith("fc-")
+        and claim["input"].startswith("in-"),
+        "Claim identity",
     )
-    data = summary(read(RESULTS / "validation_paired_vectors.json"))
-    check(
-        canonical(data) == (RESULTS / "validation_summary.json").read_text()
-        and report(data) == (RESULTS / "validation_report.md").read_text()
-        and data["selected"] == manifest["selected"],
-        "Validation mismatch",
+    require(
+        set(row["arms"]) == set(read(ROOT / "results/development.json")["arms"]),
+        "Arm roster",
     )
-    files = manifest["volume"]
-    check(
-        {p for p in files if p.startswith("fits/")}
-        == {f"fits/{a}.pt" for a in (*ARMS[1:], "consensus")},
-        "Incomplete fits",
-    )
-    training = read(RESULTS / "training.json")
-    ledger = training["ledger"]
-    check(
-        set(ledger) == set(ARMS[1:])
-        and len({x["padded_tokens"] for x in ledger.values()}) == 1,
-        "Fit parity",
-    )
-    check(sorted(training["order"]) == list(range(24)), "Ranking")
-    for name, item in ledger.items():
-        size = 0 if name in ARMS[1:3] else 18874368
-        check(
-            item["drift"] <= 1e-5
-            and item["added_bytes"] == size == sum(item["widths"]) * 2048 * 6
-            and 0 <= item["alpha"] <= 1,
-            "Budget",
+    validate(row["arms"], "reserved")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--claim-commitment")
+    args = parser.parse_args()
+    verify()
+    files = list((ROOT / "results").glob("heldout*"))
+    if files or args.claim_commitment:
+        path = ROOT / "results/heldout_receipt.json"
+        require(
+            files == [path] and bool(args.claim_commitment),
+            "Expected one authenticated export",
         )
-    proof = read(RESULTS / "durability.json")
-    events = proof["events"]
-    value = hashlib.sha256(proof["nonce"].encode()).hexdigest()
-    check(
-        len({e["task"] for e in events}) == 4
-        and events[0]["sha256"] == events[1]["value"] == events[2]["sha256"] == value
-        and events[3]["value"] == "absent",
-        "Volume durability",
-    )
-    return manifest
-
-
-def identity(record: Record) -> None:
-    for key, pattern in [
-        ("task", r"ta-[A-Z0-9]{26}"),
-        ("call", r"fc-[A-Z0-9]{26}"),
-        ("input", r"in-[a-zA-Z0-9]{26}(?::[0-9]+-[0-9]+)?"),
-    ]:
-        check(bool(re.fullmatch(pattern, record[key])), "Modal identity")
-
-
-def authorization(human: str) -> None:
-    check(
-        bool(re.fullmatch(r"human:trust-region:[A-Za-z0-9._/-]{3,128}", human)),
-        "Separate human authorization required",
-    )
-
-
-def exported(data: Record, record: Record) -> dict[str, str]:
-    identity(record)
-    authorization(record["human"])
-    check(
-        record["binding"] == digest(BINDING) and record["key"] == KEY, "Foreign claim"
-    )
-    stats = summary(data, read(MANIFEST)["selected"])
-    out = {
-        "heldout_paired_vectors.json": canonical(data),
-        "heldout_summary.json": canonical(stats),
-        "heldout_report.md": report(stats),
-    }
-    receipt = {
-        "claim": record,
-        "manifest": digest(MANIFEST),
-        "files": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in out.items()},
-    }
-    return out | {"heldout_receipt.json": canonical(receipt)}
-
-
-def replay(folder: Path) -> Record:
-    claim: Record = read(folder / "heldout_receipt.json")["claim"]
-    files = exported(read(folder / "heldout_paired_vectors.json"), claim)
-    check(
-        {p.name: p.read_text() for p in folder.glob("heldout_*")} == files,
-        "Replay mismatch",
-    )
-    return claim
+        replay(path, args.claim_commitment)
+        print("Held-out replay verified.")
+    else:
+        print("Development freeze verified. Stage 2 remains sealed.")
 
 
 if __name__ == "__main__":
-    verify()
-    if sys.argv[1:] == ["replay", "--verify"]:
-        replay(RESULTS)
-        print("Held-out replay verified.")
-    elif len(sys.argv) == 1:
-        check(not list(RESULTS.glob("heldout_*")), "Already exported")
-        print("Development freeze verified. Stage 2 remains sealed.")
-    else:
-        raise SystemExit("Usage: python -S score_frozen.py [replay --verify]")
+    main()

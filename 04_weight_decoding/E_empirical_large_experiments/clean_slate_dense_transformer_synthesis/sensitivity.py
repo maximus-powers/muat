@@ -5,13 +5,12 @@ import math
 from typing import Any
 
 import torch
-from safetensors.torch import load_file
-from torch import Tensor
-
 from benchmark import tasks, tokens
 from generator import compile_model, create, nll, polish
 from observations import answers
+from safetensors.torch import load_file
 from teachers import STATE, make, observe, restore
+from torch import Tensor
 from validation import hits, losses, targets
 
 

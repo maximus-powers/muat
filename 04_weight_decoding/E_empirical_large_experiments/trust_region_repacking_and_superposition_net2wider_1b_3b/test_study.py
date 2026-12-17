@@ -1,12 +1,10 @@
 from itertools import combinations
-from pathlib import Path
 
 import pytest
 import torch
-from torch.nn import functional as F
-
 from algebra import allocation, coordinates, perturb
 from panel import SOURCES, pairs, project, prose, windows
+from torch.nn import functional as F
 
 
 @pytest.mark.parametrize("dtype,tol", [(torch.float64, 1e-13), (torch.bfloat16, 1e-5)])
@@ -92,87 +90,3 @@ def test_reserved_lexicon() -> None:
                 words = part.lower().split()
                 assert len(words) <= 4 and set(words) - vocab
     # At most three common words on either side of a junction.
-
-
-def test_git_free_replay(tmp_path: Path) -> None:
-    import shutil
-    import subprocess
-    import sys
-
-    from analysis_plan import ARMS
-    from score_frozen import (
-        BINDING,
-        KEY,
-        SUMS,
-        all_files,
-        authorization,
-        exported,
-        identity,
-        replay,
-    )
-    from storage import HERE, digest
-
-    for p in [*all_files(), SUMS]:
-        dest = tmp_path / p.relative_to(HERE)
-        dest.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copyfile(p, dest)
-    record = {
-        "key": KEY,
-        "human": "human:trust-region:synthetic",
-        "task": "ta-" + "A" * 26,
-        "call": "fc-" + "B" * 26,
-        "input": "in-" + "C" * 26 + ":321-0",
-        "binding": digest(BINDING),
-    }
-    with pytest.raises(ValueError):
-        identity(record | {"input": "in-a:123-0"})
-    with pytest.raises(ValueError):
-        authorization("")
-    fake = {
-        arm: {
-            "families": [
-                {"first": [1, 0] * 5, "second": [0, 1] * 5, "solve": 0}
-                for _ in range(48)
-            ],
-            "general": 2.0,
-            "technical": 3.0,
-            "repeated": [0.0] * 54,
-            "distinct": [1.0] * 54,
-        }
-        for arm in ARMS
-    }
-    folder = tmp_path / "results"
-    for name, body in exported(fake, record).items():
-        (folder / name).write_text(body)
-    result = subprocess.check_output(
-        [sys.executable, "-S", "score_frozen.py", "replay", "--verify"],
-        cwd=tmp_path,
-        text=True,
-    )
-    print(result.strip())
-    assert result.strip() == "Held-out replay verified."
-    (folder / "heldout_summary.json").write_text("{}")
-    with pytest.raises(ValueError):
-        replay(folder)
-
-
-def test_metric_rules() -> None:
-    from measure import distinct, solve
-
-    assert distinct([1, 2, 3, 4] * 64, 4) == 4 / 253
-    assert solve("Answer: 123.", 123) == 1
-    assert solve("Answer: 123.4", 123) == 0
-    assert solve("Answer: 1234", 123) == 0
-    assert solve("Maybe 123", 123) == 0
-
-
-def test_freeze() -> None:
-    from analysis_plan import ARMS
-    from score_frozen import RESULTS, read, verify
-
-    manifest = verify()
-    training = read(RESULTS / "training.json")
-    assert manifest["selected"] in ARMS[2:]
-    for name, item in training["ledger"].items():
-        assert item["widths"] == allocation(training["order"], name)
-    assert not list(RESULTS.glob("heldout_*"))

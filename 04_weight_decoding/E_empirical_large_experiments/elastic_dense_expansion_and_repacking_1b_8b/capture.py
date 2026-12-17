@@ -9,10 +9,10 @@ from pathlib import Path
 from typing import Any
 
 import torch
+from behavioral_fingerprinting.tikhonov_rosetta import format_probe_for_tokenizer
+from panel import OPEN, Question, generate
 from torch import Tensor
 from transformers import AutoModelForCausalLM, AutoTokenizer
-
-from panel import OPEN, Question, generate
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path("/vol/refinement_state/elastic_dense_expansion_and_repacking_1b_8b")
@@ -68,7 +68,13 @@ def continuation(
     model: Any, tok: Any, rows: list[Question], orbit: bool = False
 ) -> Tensor:
     prefixes = [("Work carefully. " if orbit else "") + r.prompt for r in rows]
-    ids, n = batch(tok, prefixes)
+    ids, n = batch(
+        tok,
+        [
+            format_probe_for_tokenizer(tok, p) if "Instruct" in tok.name_or_path else p
+            for p in prefixes
+        ],
+    )
     suffixes = [a for r in rows for a in r.options]
     # SentencePiece may insert its own leading space. Verify the boundary
     # on decoded token sequences before accepting any scores.

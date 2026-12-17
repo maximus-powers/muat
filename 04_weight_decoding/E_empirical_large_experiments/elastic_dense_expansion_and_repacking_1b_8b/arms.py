@@ -5,12 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 import torch
+from capture import batch
+from panel import generate, prose
 from torch import Tensor, nn
 from torch.nn import functional as F
 from weight_decoding.generation import ContrastiveRouter, ResidualExpansion, widen
-
-from capture import batch
-from panel import generate, prose
 
 D = 2048
 WINDOW = 12

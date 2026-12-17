@@ -1,18 +1,18 @@
 """Matched generation, paired evaluation and functional distillation."""
 
+import itertools
 import json
 import math
 from typing import Any
 
 import torch
-from safetensors.torch import load_file, save_file
-from torch import Tensor
-from torch.nn import functional as F
-
 from benchmark import tasks, tokens
 from generator import BUDGETS, STEPS, compile_model, create, nll, polish, train
 from observations import answers
+from safetensors.torch import load_file, save_file
 from teachers import CHOICES, STATE, forward, make, observe, restore, sha
+from torch import Tensor
+from torch.nn import functional as F
 
 
 def losses(y: Tensor, z: Tensor) -> Tensor:
@@ -172,3 +172,13 @@ def run(
 def observe_after_restore(m: Any, scale: int, k: str, d: int, x: Tensor) -> Tensor:
     restore(m, scale, k, d)
     return observe(m, x)
+
+
+def assignment(cost: list[list[float]]) -> dict[str, Any]:
+    perms = list(itertools.permutations(range(5)))
+    losses = [math.fsum(cost[i][j] for i, j in enumerate(p)) for p in perms]
+    if losses.count(min(losses)) != 1:
+        return {"accuracy": None, "p": 1.0}
+    hits = [sum(i == j for i, j in enumerate(p)) for p in perms]
+    best = hits[losses.index(min(losses))]
+    return {"accuracy": best / 5, "p": sum(h >= best for h in hits) / 120}

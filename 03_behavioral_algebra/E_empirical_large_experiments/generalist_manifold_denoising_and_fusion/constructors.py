@@ -1,12 +1,13 @@
 """Fitted targets and label-free decision rules."""
 
 from dataclasses import dataclass
+
 import torch
-from torch import Tensor, nn
-from behavioral_algebra import PromptClusters, fit_prompt_clusters
 from bank import BANK, SEEDS
+from behavioral_algebra import PromptClusters, fit_prompt_clusters
 from capture import Panel
 from panel import Query
+from torch import Tensor, nn
 
 CONSENSUS = "ClusterLCB-CrossSeed-OrbitConsensus"
 MANIFOLD = "BehavioralManifoldAutoencoder"

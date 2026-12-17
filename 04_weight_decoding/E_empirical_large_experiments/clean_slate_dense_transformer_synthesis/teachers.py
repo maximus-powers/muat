@@ -8,12 +8,11 @@ from typing import Any
 
 import torch
 from behavioral_fingerprinting.active import profile_silu_scale
+from benchmark import audit, tasks, tokens
 from safetensors.torch import load_file, save_file
 from torch import Tensor, nn
 from torch.nn import functional as F
 from transformers import AutoTokenizer, LlamaForCausalLM
-
-from benchmark import audit, tasks, tokens
 
 STATE = Path("/vol/refinement_state/clean_slate_dense_transformer_synthesis")
 MODEL = "HuggingFaceTB/SmolLM2-135M"
@@ -31,7 +30,7 @@ def setup(scale: int) -> tuple[Any, Any, Tensor]:
     if torch.cuda.get_device_name() != "NVIDIA L40S":
         raise RuntimeError("GPU mismatch")
     torch.set_float32_matmul_precision("high")
-    tk = AutoTokenizer.from_pretrained(MODEL, revision=REV, trust_remote_code=False)  # type: ignore[no-untyped-call]
+    tk = AutoTokenizer.from_pretrained(MODEL, revision=REV, trust_remote_code=False)
     if [tk.encode(c, add_special_tokens=False)[0] for c in "01"] != CHOICES:
         raise ValueError("token IDs")
     source = LlamaForCausalLM.from_pretrained(

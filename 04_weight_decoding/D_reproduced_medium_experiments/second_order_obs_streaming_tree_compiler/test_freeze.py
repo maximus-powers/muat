@@ -1,5 +1,9 @@
+"""Offline protocol tests. No call to a live claim service."""
+
 from __future__ import annotations
 
+import copy
+import json
 import shutil
 import subprocess
 import sys
@@ -7,106 +11,92 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-
-from analysis import report
-from common import BIND, HERE, KEY, RESULTS, Record, canonical, digest, read
-from panel import banks_open, manifest
-from score_frozen import eligible, authorization, exported, identity, replay, verify
+import score_frozen as frozen
 
 
-def test_auth() -> None:
-    for value in (
-        "",
-        "human:00000000-0000-0000-0000-000000000000",
-        "human:no",
-        "machine:" + str(uuid4()),
-    ):
-        with pytest.raises(ValueError):
-            authorization(value)
-    for value in ("in-ab12", "in-A123d:4-18"):
-        identity({"input": value, "task": "ta-ABC", "call": "fc-10"})
-    for value in ("in-", "in-abc:1-", "in-a:3-4/", "in-abc\n"):
-        with pytest.raises(ValueError):
-            identity({"input": value, "task": "ta-ABC", "call": "fc-10"})
-
-
-def test_certificate() -> None:
-    banks = banks_open()
-    # Synthetic fingerprints only, no call to the private generator.
-    manifest(banks | {"G_heldout": ("§" * 17,), "X_heldout": ("~" * 17,)})
-    with pytest.raises(ValueError):
-        manifest(banks | {"G_heldout": banks["P_fit"], "X_heldout": ("~" * 17,)})
-
-
-def test_replay(tmp_path: Path) -> None:
-    verify()
-    study = tmp_path / "copy"
-    shutil.copytree(
-        HERE, study, ignore=shutil.ignore_patterns(".git", ".*cache", "__pycache__")
+def test_partitions() -> None:
+    spec = frozen.read(frozen.ROOT / "splits.json")
+    assert spec["claims"] == spec["token_8gram_overlap"] == 0
+    assert spec["screen"]["max_sim"] < spec["screen"]["tau_decontam"]
+    assert not any(v for k, v in spec["screen"].items() if k.endswith("count"))
+    used: set[tuple[str, int]] = set()
+    for panel in spec["splits"].values():
+        for task, ids in panel["ids"].items():
+            assert len(set(ids)) == len(ids) >= 64
+            keys = {(task, i) for i in ids}
+            assert not used.intersection(keys)
+            used.update(keys)
+    assert (
+        spec["splits"]["open"]["ids"].keys() == spec["splits"]["reserved"]["ids"].keys()
     )
 
-    def run(*argv: str) -> str:
-        return subprocess.check_output(
-            [sys.executable, "-S", "score_frozen.py", *argv], text=True, cwd=study
-        ).strip()
 
-    assert run() == "Development freeze verified. Stage 2 remains sealed."
-    print(run())
-    human = "human:" + str(uuid4())
-    record = {
-        "key": KEY,
-        "binding": digest(BIND),
-        "task": "ta-abc",
-        "call": "fc-test",
-        "input": "in-Test:3-21",
-        "human": human,
-    }
-    labels = list(range(4)) * 8
-    base = {
-        "labels": labels,
-        "choice_logits": [[1, 0, 0, 0]] * 32,
-        "correct": [1, 0, 0, 0] * 8,
-        "unique_fourgrams": [150] * 8,
-        "ppl": 5.0,
-    }
-    right = base | {
-        "correct": [1] * 32,
-        "choice_logits": [[int(i == j) for j in range(4)] for i in labels],
-    }
-    data: Record = {
-        "base": base,
-        "modes": {
-            m: {a: right for a in eligible(m)}
-            for m, arms in read(RESULTS / "summary.json").items()
-        },
-    }
-    stats = report(data)
-    path = tmp_path / "synthetic.json"
-    path.write_text(canonical(exported(data, stats, record)))
-    answer = run("--replay", str(path), "--human-authorization", human)
-    print(answer)
-    assert answer == "Held-out replay verified."
+def test_sample_drift() -> None:
+    arms = frozen.read(frozen.ROOT / "results/development.json")["arms"]
+    frozen.validate(arms, "open")
     with pytest.raises(ValueError):
-        replay(path, "human:" + str(uuid4()))
-    stats["A"]["causal_error_stream"]["passes"] = False
-    path.write_text(canonical(exported(data, stats, record)))
-    with pytest.raises(ValueError, match="Decision"):
-        replay(path, human)
-    (study / "analysis.py").write_text("# changed\n")
-    with pytest.raises(subprocess.CalledProcessError):
-        run()
+        frozen.validate(arms, "reserved")
+    task = next(iter(arms["stock"]["scores"]))
+    arms["stock"]["scores"][task] = float("nan")
+    with pytest.raises(ValueError):
+        frozen.validate(arms, "open")
 
 
-def test_matched() -> None:
-    data = read(RESULTS / "validation.json")
-    assert 0 < data["peak_bytes"] < 2_000_000_000
-    for rows in data["modes"].values():
-        tree = rows["process_verified_tree"]
-        assert len(tree["trace"]) == 16
-        assert all(item["ratio"] <= 1.007 for item in tree["path"])
-        assert (
-            tree["flops"]
-            == rows["matched_flop_multi_sweep_s1"]["flops"]
-            == rows["matched_flop_best_of_b_s1"]["flops"]
-            > 0
+def test_authenticated_replay(tmp_path: Path) -> None:
+    # Substitute invented numbers and reserved indices in a temporary receipt.
+    arms = copy.deepcopy(frozen.read(frozen.ROOT / "results/development.json")["arms"])
+    ids = frozen.read(frozen.ROOT / "splits.json")["splits"]["reserved"]["ids"]
+    for row in arms.values():
+        for task, entry in row["receipts"].items():
+            args = entry["process"]["cli_argv"]
+            args[args.index("--samples") + 1] = json.dumps({task: ids[task]})
+            row["scores"][task] = 0.25
+    claim = {
+        "binding": frozen.sha(frozen.BINDING),
+        "call": "fc-example",
+        "input": "in-example",
+        "key": frozen.KEY,
+        "approval": "human:" + str(uuid4()),
+    }
+    receipt = {"claim": claim, "arms": arms}
+    path = tmp_path / "receipt.json"
+    path.write_bytes(frozen.canonical(receipt))
+    expected = frozen.commit(receipt)
+    frozen.replay(path, expected)
+    fixture = tmp_path / frozen.ROOT.name
+    for rel in frozen.verify()["files"]:
+        (fixture / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(frozen.ROOT / rel, fixture / rel)
+    for file in (frozen.MANIFEST, frozen.BINDING):
+        (fixture / file.relative_to(frozen.ROOT)).parent.mkdir(
+            parents=True, exist_ok=True
         )
+        shutil.copyfile(file, fixture / file.relative_to(frozen.ROOT))
+    shutil.copyfile(path, fixture / "results/heldout_receipt.json")
+    cmd = [sys.executable, "-S", "score_frozen.py"]
+    assert (
+        subprocess.run(cmd, cwd=fixture, capture_output=True, check=False).returncode
+        != 0
+    )
+    out = subprocess.check_output(
+        cmd + ["--claim-commitment", expected], cwd=fixture, text=True
+    )
+    assert out == "Held-out replay verified.\n"
+    claim["key"] = "incorrect"
+    path.write_bytes(frozen.canonical(receipt))
+    with pytest.raises(ValueError, match="commitment"):
+        frozen.replay(path, expected)
+    with pytest.raises(ValueError, match="identity"):
+        frozen.replay(path, frozen.commit(receipt))
+
+
+def test_portability() -> None:
+    assert not list((frozen.ROOT / "results").glob("heldout*"))
+    p = subprocess.run(
+        [sys.executable, "-S", "score_frozen.py"],
+        cwd=frozen.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert p.stdout == "Development freeze verified. Stage 2 remains sealed.\n"

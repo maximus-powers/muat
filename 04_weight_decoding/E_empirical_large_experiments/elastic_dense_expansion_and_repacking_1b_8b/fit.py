@@ -9,15 +9,14 @@ import random
 from typing import Any
 
 import torch
-from torch import Tensor
-from torch.nn import functional as F
-from weight_decoding.coupled_varpro import coupled_fit
-
 from arms import ARMS, Graph
 from capture import BASE, ROOT, continuation, load
 from fluency import fluency, losses
 from panel import Question, prose
 from routing import targets
+from torch import Tensor
+from torch.nn import functional as F
+from weight_decoding.coupled_varpro import coupled_fit
 
 
 def center(x: Tensor) -> Tensor:

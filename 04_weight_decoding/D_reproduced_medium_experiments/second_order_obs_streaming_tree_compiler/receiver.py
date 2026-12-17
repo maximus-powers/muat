@@ -6,10 +6,9 @@ import copy
 from typing import Any
 
 import torch
+from common import check
 from torch import Tensor, nn
 from weight_decoding.second_order_block_compiler import expand, spectral_basis
-
-from common import check
 
 
 class Slice(nn.Module):

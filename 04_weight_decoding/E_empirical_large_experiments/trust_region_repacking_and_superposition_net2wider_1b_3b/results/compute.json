@@ -1,0 +1,51 @@
+{
+  "basis": "Worker durations through evaluation, including failed calls. Cancelled export calls use 305 seconds each. Excludes container startup, CPU grading and storage. Identical stock transfer runs are counted once.",
+  "calls": {
+    "fc-01MA18E4H14CEBWYNYDPDDK8N9": {
+      "seconds": 10.1856,
+      "status": "error"
+    },
+    "fc-01MA18F9MPRCSZHCP6DAN5MC8Y": {
+      "seconds": 305,
+      "status": "cancelled after checkpoint export, estimated from elapsed time"
+    },
+    "fc-01MA1910YHAPRJWK4DJTNW13A0": {
+      "seconds": 603.6847,
+      "status": "completed"
+    },
+    "fc-01MA1AJN03PHNVSVX53JC7RVBV": {
+      "seconds": 145.5838,
+      "status": "completed"
+    },
+    "fc-01MA1AJNVFVBDVCYAACVFWN5NG": {
+      "seconds": 146.8964,
+      "status": "completed"
+    },
+    "fc-01MA1AMZRB4T4VTCN58AWDV115": {
+      "seconds": 127.0648,
+      "status": "error"
+    },
+    "fc-01MA1AN0Q8RRX0P166CK11FT7H": {
+      "seconds": 122.2235,
+      "status": "error"
+    },
+    "fc-01MA1BFSJNEY08DYTV7HPZST0K": {
+      "seconds": 157.0725,
+      "status": "error"
+    },
+    "fc-01MA1BFT9EHBKY521DF948MGFT": {
+      "seconds": 168.8524,
+      "status": "error"
+    },
+    "fc-01MA1BNSQXFCCMZ6Y2ZT4D2EC1": {
+      "seconds": 154.0519,
+      "status": "completed"
+    },
+    "fc-01MA1BNTQ2S1R8H2VB3SJDBBFV": {
+      "seconds": 157.2632,
+      "status": "completed"
+    }
+  },
+  "estimated_l4_usd": 0.466195,
+  "l4_usd_per_hour": 0.8
+}

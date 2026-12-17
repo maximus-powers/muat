@@ -5,13 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 import torch
-from torch import Tensor, nn
-from torch.nn import functional as F
-from weight_decoding.generation import widen
-
 from algebra import coordinates, perturb
 from measure import chat, likelihood, training_rows
 from panel import pairs, prose
+from torch import Tensor, nn
+from torch.nn import functional as F
+from weight_decoding.generation import widen
 
 WIDTH = 256
 

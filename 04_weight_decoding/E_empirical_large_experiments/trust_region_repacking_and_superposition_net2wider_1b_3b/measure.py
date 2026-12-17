@@ -1,17 +1,15 @@
-"""Causal suffix likelihoods and fixed horizon greedy decoding."""
+"""Training likelihoods and calibration perplexity."""
 
 from __future__ import annotations
 
 import math
-import re
 from typing import Any
 
 import torch
-from torch import Tensor
-from torch.nn import functional as F
-
 from panel import Pair, pairs, prose
 from storage import PINS, ROOT, load
+from torch import Tensor
+from torch.nn import functional as F
 
 
 def chat(tok: Any, text: str) -> str:
@@ -96,78 +94,3 @@ def ppl(model: Any, tok: Any, split: str, technical: bool = False) -> float:
     return math.exp(
         float(F.cross_entropy(logits.float().flatten(0, 1), labels.flatten()))
     )
-
-
-def distinct(ids: list[int], n: int) -> float:
-    grams = [tuple(ids[i : i + n]) for i in range(len(ids) - n + 1)]
-    return len(set(grams)) / len(grams)
-
-
-def solve(text: str, gold: int) -> int:
-    match = re.search(r"(?i)\banswer\s*:\s*([+-]?\d+)\b(?![.,]\d)", text)
-    return int(match is not None and int(match[1]) == gold)
-
-
-@torch.no_grad()
-def evaluate(model: Any, tok: Any, split: str) -> dict[str, Any]:
-    rows = pairs(split)
-
-    def score(inputs: list[tuple[str, tuple[int, ...]]]) -> list[int]:
-        result: list[int] = []
-        for j in range(0, len(inputs), 16):
-            block = inputs[j : j + 16]
-            ex = [
-                (chat(tok, prompt), str(x) + " units.")
-                for prompt, opts in block
-                for x in opts
-            ]
-            idx = likelihood(model, tok, ex)[0].view(-1, 4).argmax(1).tolist()
-            result.extend(opts[k] for (_, opts), k in zip(block, idx, strict=True))
-        return result
-
-    mid = score([(q.question, q.choices) for q in rows])
-    final = score([(q.branch(x), q.finals) for q, x in zip(rows, mid, strict=True)])
-    families: list[dict[str, Any]] = [
-        {"first": [], "second": [], "solve": 0} for _ in range(48)
-    ]
-    for q, x, y in zip(rows, mid, final, strict=True):
-        families[q.family]["first"].append(int(x == q.intermediate))
-        families[q.family]["second"].append(int(y == q.final))
-    subset = rows[:: len(rows) // 48]
-    seeds = (
-        [
-            "When the last train left the rural station that evening,",
-            "The museum had acquired a new collection of landscape paintings from",
-            "A wind from the valley carried the smell of fresh bread through",
-            "Across the lake, a narrow footpath led to an abandoned",
-            "Each week the small library hosted a conversation about",
-            "The first signs of spring appeared in the city when",
-        ]
-        if split == "validation"
-        else [" ".join(t.split()[:12]) for t in prose(split)]
-    )
-    prompts = [chat(tok, q.problem()) for q in subset] + seeds
-    tok.padding_side = "left"
-    batch = tok(
-        prompts, add_special_tokens=False, padding=True, return_tensors="pt"
-    ).to("cuda")
-    tokens = model.generate(
-        **batch,
-        do_sample=False,
-        min_new_tokens=256,
-        max_new_tokens=256,
-        use_cache=True,
-        pad_token_id=tok.pad_token_id,
-    )[:, -256:].tolist()
-    tok.padding_side = "right"
-    for i, q in enumerate(subset):
-        families[i]["solve"] = solve(
-            tok.decode(tokens[i], skip_special_tokens=True), q.final
-        )
-    return {
-        "families": families,
-        "repeated": [1 - distinct(t, 4) for t in tokens],
-        "distinct": [distinct(t, 3) for t in tokens],
-        "general": ppl(model, tok, "cal" if split == "validation" else split),
-        "technical": ppl(model, tok, "cal" if split == "validation" else split, True),
-    }

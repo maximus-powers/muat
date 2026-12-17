@@ -1,66 +1,35 @@
-# Can curvature protect stopping behavior during a block edit?
+# Second-order streaming edits
 
-An edit can improve a choice score and still make a language model repeat itself. This pilot measures both outcomes after editing SmolLM2-360M. Stage 2 is sealed. No held-out inputs or predictions are distributed.
+Fit two causal down-projection updates on 256 complete SmolTalk exchanges. The 56,211 response tokens contribute to each pass. Each response supplies one mean feature vector and one mean residual toward the next-token readout. The second-order solver uses the fit covariance and an EOS penalty. This arm measures a two-block streaming edit. It does not estimate the benefit of tree search.
 
-## Open result
+## Open results
 
-Base and all 18 variants predicted digit 1 on every selection row. Each scored 8/32. Every paired lower bound was zero. Neither tree beat both controls on selection cross entropy. Repetition fell in the in-place tree and rose in the custom tree. These eight forced generations per arm show that a small calibration shift does not ensure stable generation. They provide no evidence of improved choice behavior.
+The streaming arm gained one correct answer on ARC-Challenge and two on ARC-Easy. It lost one natural completion and increased open repetition by more than 0.5 percentage points. The retention gate rejected it. The stock mean of the two length-normalized ARC scores was 41.32%, above the [model card](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/README.md) reference of 37.3%. Differences in harness and item selection limit this sanity check.
 
-Ratios compare calibration perplexity with Base. Drift is the change in repeated four-grams in percentage points. The custom causal stream exceeded 1.007 and is excluded from future scoring. All failed outcomes stay in the [raw record](results/validation.json).
+| Checkpoint | ARC-Challenge | ARC-Easy | Natural EOS | Repeated 4-grams | Calibration PPL ratio | Retention |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| stock | 36.81% | 45.83% | 87.50% | 20.30% | 1.00000 | Reference |
+| stream | 37.50% | 46.53% | 85.94% | 21.17% | 1.00004 | Veto |
 
-| Solver | In-place ratio | Drift (pp) | Custom ratio | Drift (pp) |
-|---|---:|---:|---:|---:|
-| Ridge | 1.005657 | -7.11 | 1.002010 | +6.03 |
-| Curvature | 1.005022 | +3.21 | 1.004694 | -7.26 |
-| Curvature with projection | 1.004262 | -1.04 | 1.001402 | +2.32 |
-| Teacher forcing | 0.998025 | +5.19 | 1.003735 | +18.82 |
-| One shot | 1.002071 | -9.29 | 1.004033 | -5.24 |
-| Causal stream | 1.001853 | +8.35 | 1.007373 | -4.05 |
-| Tree | 1.003999 | -16.55 | 1.001736 | +18.48 |
-| Four sweeps | 1.002888 | +23.67 | 1.004694 | +15.66 |
-| Best of four | 1.001733 | -9.19 | 1.002104 | +11.46 |
+Each partition has 144 ARC-Challenge and 288 ARC-Easy questions. lm-eval 0.4.13 computes length-normalized accuracy using the checkpoint chat template. ARC scores candidate likelihoods. A separate generation test measures 64 calibration and 64 open dialogue continuations up to the first EOS or 1,536 new tokens. The table reports open generation metrics.
 
-Peak allocated GPU memory was 1,209,708,544 bytes. The tree and both controls each used 32,537,847,869,440 counted FLOPs in place and 33,737,430,115,840 on the custom graph. See the [open statistics](results/summary.json), [volume readback](results/durability.json), [mounted check](results/preflight.json) and [cost estimate](results/compute_cost_receipt.json).
+A candidate needs at least 50% natural completion on each panel and may lose at most one percentage point relative to stock. The calibration perplexity ratio must be at most 1.005 with no increase in repeated token four-grams. The comparison panel permits 1.010 and a 0.5 percentage point increase. Any failure vetoes the candidate.
 
-## What is being compared?
+The [split record](splits.json) binds the model and dataset revisions, item IDs and blinded screening report. The open and reserved panels passed exact, word and tokenizer n-gram, syntax, 50-character and similarity checks. These checks cannot rule out pretraining exposure. Selection removes similar examples, so the scores do not estimate full benchmark performance.
 
-The [earlier 1.7B evaluation](../../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) reported 42.50% for Base, 55.52% for Superposition-Net2Wider and 51.35% for ColdZero-Widening. Repeated four-grams increased by 10.108 and 5.790 percentage points respectively. That study used teacher consensus and gradient fitting. Calling the 13.02 point gain an identity-ridge or cold-noise result would misattribute it. We retain those published counts as context. Our first-order control fits the same residuals as our curvature solver. In the custom graph it perturbs cloned incoming rows by Gaussian noise with standard deviation 2% of the weight standard deviation.
+## Additional open benchmarks
 
-The following are adaptations of component methods. They do not reproduce the papers' quantization, pruning, editing or pretraining scores.
+EvalPlus 0.3.1 graded all 164 HumanEval+ tasks in isolated workers with networking disabled. Greedy generation used a 1,536-token ceiling. Instruct models used the native chat template. These descriptive checks are outside the reserved comparison.
 
-- [GPTQ](https://arxiv.org/abs/2210.17323) and [SparseGPT](https://arxiv.org/abs/2301.00774) motivate second moments and sequential compensation. [AlphaEdit](../../A_related_works/2025_Fang_AlphaEdit_Null_Space_Constrained_Knowledge_Editing.pdf) motivates protecting a covariance subspace.
-- [HyperCloning](https://arxiv.org/abs/2409.12903) motivates paired outgoing deviations whose sum is zero. The cloned SwiGLU channels have identical reads before fitting. In exact arithmetic their combined signal equals the parent signal. [LLaMA-Pro](https://arxiv.org/abs/2401.02415) motivates adding a residual block with zero attention and MLP outputs.
-- [SliceGPT](https://arxiv.org/abs/2401.15024) motivates folding normalization scales into the succeeding projections before rotating residual coordinates. Orthogonal rotation preserves RMS. Truncation can change it. The custom receiver drops the least energetic direction at the first edited block, preserves an external residual bypass, then restores the original interface. Widths vary by layer. The two edited MLPs have 8 or 16 active extra channels, padded to 16 for comparison.
-- [Snell et al.](https://arxiv.org/abs/2408.03314) motivate spending inference compute on alternative prefixes. Here the candidates are weights and the verifier observes only open scores.
-
-## Target and solver
-
-The receiver is the Apache-2.0 HuggingFaceTB/SmolLM2-360M base model at revision `f8027fd0eaeea54caa13c31d31b9fdc459c38b49`. The [manifest](results/dev_freeze_manifest.json) binds model files, configuration, sources and saved updates. The [certificate](../../weight-decoding/configs/decontamination_certificate.json) is regenerated byte for byte. Its scope is format overlap. It cannot establish absence of pretraining contamination.
-
-We turn the shared canonical banks into a four-way transfer probe. Read the last integer in the source text and predict its residue modulo four. The identical instruction suffix is added after source fingerprinting. Code prompts supply 32 fit rows and reasoning prompts supply 32 selection rows. This tests number extraction under a template change. It does not grade the underlying coding or reasoning questions. P_core is reserved for diagnostics. Covariance uses 14 time passages. Calibration uses 15 geometry passages. Neither bank supplies choice targets.
-
-The target shifts the final residual in the normalized direction of the correct digit readout minus the mean of four digit readouts. Its length is 2.5% of the reference norm. The planner learns a piecewise linear progress curve from cumulative residual path lengths on P_fit. The two layer targets add the corresponding fractions of this shift to the frozen depth slices. We solve 192 columns per down projection, including the new channels where present. The small BF16 backbone stays resident. Updates and factorizations are FP32. Peak allocated CUDA bytes include the model and generation.
-
-For row observations X, residual R and general features G, remove the four leading eigenvectors of C = G'G/n. In the remaining basis U form H = U'(C + lambda mean(diag(C)) I)U. Cholesky solves for H inverse times (XU)' without materializing a full inverse. A positive-diagonal thin QR solves the probe system XU H^-1 (XU)' + mI. The fitted update minimizes mean squared error plus the H norm in the retained coordinates. QR fixes signs on full rank systems. Orthogonal equivariance requires a separated spectral cutoff. Repeated eigenvalues across the cutoff can break it. The final proximal step scales motion along the normalized EOS readout by 1/33. This is a local linear surrogate. Later nonlinearities and RMS normalization can change the final EOS logit. The ablations remove that penalty, the subspace constraint and then covariance weighting.
-
-## Schedules and decisions
-
-S0 uses independent reference inputs and incremental targets. The runner executes the independent solves serially to cap memory. Teacher forcing also uses reference inputs but fits cumulative targets. S1 measures the current student's activations and subtracts its actual output. S2 proposes eight children total at each depth across up to four parents, varying damping and the allocation of extra channels. Selection minimizes four-choice cross entropy subject to calibration perplexity at most 1.007 times Base. The two controls use four sequential sweeps or four independent rollouts with two causal corrections per layer. Each spends 16 solves and verifier calls. Only independent rollouts select between final candidates. PyTorch FlopCounterMode counts supported matrix and attention work in search, excluding initialization, generation and unsupported operations. The contract rejects unequal counts.
-
-Greedy decoding forces 256 new tokens on every fourth choice prompt. The repetition statistic is one minus the number of unique four-grams divided by 253, averaged over eight generations. The +1 point drift limit is separate from the 1.010 held-out perplexity cap. Forced length tests post-answer drift and does not estimate natural stopping time. Open selection reuses one reasoning template. Eight consecutive four-item groups are descriptive bootstrap units only. The sealed protocol uses eight groups with four balanced items each. We require a strictly positive integer paired lower count, a unique correct minimum-cost digit assignment with positive within-parity gaps, and both retention limits. The 100th smallest of 10,000 paired sums uses seed 34881. These are pilot criteria without a multiple-comparison claim.
+- stock scored 0.104 on HumanEval+.
+- stream scored 0.110 on HumanEval+.
 
 ## Verification
 
-From this directory with the workspace packages installed, use Python 3.12, Modal 1.7.0 and Ruff 0.14.9.
+The [compute record](results/compute.json) includes unsuccessful runs. Run `python stage1.py` with Modal access to repeat the primary open tasks against the stored exports. The shared runtime in [the fusion directory](../../../03_behavioral_algebra/E_empirical_large_experiments/generalist_manifold_denoising_and_fusion/upstream) supplies the worker and the split checks. The manifest binds its Python files and the imported packages.
 
-```sh
-python -S score_frozen.py
-sha256sum -c SHA256SUMS
-sha256sum -c stage2_scorer/SHA256SUMS_STAGE2
-pytest -q
-ruff check .
-ruff format --check .
-mypy --strict .
-```
+[Open measurements](results/development.json) | [Development manifest](results/dev_freeze_manifest.json) | [Scorer binding](stage2_scorer/scorer_binding.json)
 
-On unused storage the development entry point is `python develop.py`. A separate reader reloads the committed volume. The freeze script binds those files. Run `python -m stage2_scorer.evaluate_heldout preflight` for the mounted CPU check, then refresh only accounting with the original driver start time. The reviewed binding excludes the subsequent timing receipt. A new scoring review requires a human UUID and the matching binding hash. An atomic dictionary reservation and an exclusive committed volume lock precede private construction. A failed scoring attempt consumes the reservation. The independent export reader reloads the volume and verifies ownership. Local replay reconstructs all decisions with the standard library.
+Run `python -S score_frozen.py` and `sha256sum -c SHA256SUMS` here for offline verification. The open measurements use the hashes of reloaded model exports. Earlier validation artifacts and [the previous protocol](https://github.com/maximus-powers/muat/tree/17a6179465d3b91e15715950adb2d8c3308815c8/04_weight_decoding/D_reproduced_medium_experiments/second_order_obs_streaming_tree_compiler) document the history of the fits. They contribute no scores to this comparison.
+
+Stage 2 is sealed. The immutable claim key is `second_order_obs_streaming_tree_compiler:upstream_v1:stage2`. Only a separately approved score invocation can reserve it. The worker commits and reloads the lock, then verifies the checkpoint inventory before processing the reserved panel. The read-only export requires the stored commitment. After an authorized export, run `python -S score_frozen.py --claim-commitment "$COMMITMENT"` with the digest returned by the scoring call.

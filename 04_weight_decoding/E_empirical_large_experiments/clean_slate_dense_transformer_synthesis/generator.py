@@ -3,13 +3,12 @@
 from typing import Any
 
 import torch
-from torch import Tensor, nn
-from torch.nn import functional as F
-from weight_decoding.coupled_varpro import varpro_basis  # type: ignore[import-untyped]
-from weight_decoding.generation import GraphTokenHypernet  # type: ignore[import-untyped]
-
 from benchmark import prose, tasks, tokens
 from teachers import CHOICES, forward, restore
+from torch import Tensor, nn
+from torch.nn import functional as F
+from weight_decoding.coupled_varpro import varpro_basis
+from weight_decoding.generation import GraphTokenHypernet
 
 WIDTHS = (32, 128, 512)
 BUDGETS = (8, 24, 48)

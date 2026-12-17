@@ -6,12 +6,11 @@ import math
 from typing import Any
 
 import torch
-from torch import Tensor
-from torch.nn import functional as F
-
 from arms import WINDOW, Graph
 from capture import batch
 from panel import prose
+from torch import Tensor
+from torch.nn import functional as F
 
 
 def losses(model: Any, tok: Any, strings: list[str]) -> Tensor:
@@ -26,11 +25,11 @@ def losses(model: Any, tok: Any, strings: list[str]) -> Tensor:
 
 @torch.no_grad()
 def fluency(
-    model: Any, tok: Any, split: str, g: Graph | None = None, *, claimed: bool = False
+    model: Any, tok: Any, split: str, g: Graph | None = None
 ) -> dict[str, float]:
     out = {}
     for technical, key in enumerate(("general", "technical")):
-        texts = prose(split, bool(technical), claimed=claimed)
+        texts = prose(split, bool(technical))
         parts = []
         fires = 0
         for i in range(0, len(texts), 16):

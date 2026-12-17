@@ -1,1 +1,7 @@
-{"key":"trust_region_repacking_and_superposition_net2wider_1b_3b:stage2","manifest":"92900b5f5126e533325e5926b1bb0ecd2d8fda78d913494fc91943607c6bb323","modal":"1.7.0","python":"3.11","retries":0,"scorer":{"stage2_scorer/__init__.py":"14e480eef7e431141defa3129cee931024855b9a4584e2ebd1c526353e48cf6c","stage2_scorer/evaluate_heldout.py":"2224a87c50cbf978280fc7e63a5d2a5198eaef2b1b26ca45b472dd45c655d9a8","stage2_scorer/gates.py":"39b18773cc871304c79a526f11532ae7dc0bf76ce90c329e3139d4f5e152c44b"}}
+{
+  "key": "trust_region_repacking_and_superposition_net2wider_1b_3b:upstream_v1:stage2",
+  "manifest": "ca9bda5369fd2ba4eeb7d726d24afa7b3b0316e7542600e36061e1f630c11e2a",
+  "max_containers": 1,
+  "retries": 0,
+  "single_use_containers": true
+}

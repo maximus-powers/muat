@@ -6,15 +6,9 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
-_active: Callable[[], bool] | None = None
-
-
-def authorized() -> bool:
-    return _active is not None and _active()
-
 
 def guard(split: str) -> None:
-    if split == "heldout" and not authorized():
+    if split == "heldout":
         raise PermissionError("Sealed")
 
 

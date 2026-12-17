@@ -1,10 +1,7 @@
 {
-  "key": "elastic_dense_expansion_and_repacking_1b_8b:stage2_v1",
-  "manifest": "e91f223867c4b9f72c8ca54db47066a7ed6a607bced39368acbab8f0d659d857",
+  "key": "elastic_dense_expansion_and_repacking_1b_8b:upstream_v1:stage2",
+  "manifest": "c7f322366d01d05313162a521d3676d3a99d293cf1ebc190c685c4a2e3339d52",
+  "max_containers": 1,
   "retries": 0,
-  "scorer": {
-    "__init__.py": "267cfd49663aefca1088551bf76e1f601ff84b12b74110d4e87e05b299b55dfc",
-    "evaluate_heldout.py": "ea67a9844c2acea42d10477b472cec50dd7739b8a041947780cca3701232d5fd",
-    "persistence.py": "f255f7fc8c718a5591019855c9d329c528198fe3be33f66d83c899cef0926512"
-  }
+  "single_use_containers": true
 }

@@ -1,0 +1,162 @@
+{
+  "arms": {
+    "conditioned": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/conditioned,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [4, 12, 15, 31, 35, 36, 38, 50, 58, 70, 76, 81, 84, 90, 94, 102, 111, 114, 115, 124, 133, 135, 139, 142, 149, 155, 174, 178, 181, 188, 189, 191, 195, 202, 211, 213, 217, 220, 232, 240, 241, 243, 256, 263, 272, 273, 280, 284, 296, 300, 302, 305, 306, 309, 314, 318, 319, 330, 338, 339, 341, 342, 349, 360, 365, 368, 371, 373, 381, 391, 394, 395, 400, 401, 403, 404, 410, 411, 430, 431, 436, 439, 449, 453, 456, 460, 463, 465, 469, 470, 473, 474, 480, 483, 485, 491, 498, 499, 500, 504, 505, 509, 510, 512, 516, 518, 519, 526, 533, 535, 539, 540, 541, 545, 547, 548, 557, 559, 561, 565, 567, 569, 577, 590, 593, 596, 598, 608, 612, 613, 614, 629, 646, 651, 655, 657, 670, 699, 700, 705, 710, 717, 730, 735, 736, 738, 745, 753, 755, 756, 763, 766, 772, 774, 780, 782, 783, 784, 790, 794, 795, 798, 802, 804, 805, 817, 820, 825, 826, 827, 829, 830, 831, 834, 839, 840, 844, 847, 848, 849, 854, 857, 864, 866, 869, 896, 898, 900, 917, 923, 926, 928, 935, 945, 947, 949, 957, 960, 970, 972, 983, 992, 993, 995, 1002, 1004, 1005, 1020, 1029, 1032, 1041, 1049, 1052, 1060, 1067, 1068, 1069, 1073, 1076, 1084, 1090, 1092, 1098, 1099, 1104, 1107, 1115, 1123, 1124, 1127, 1129, 1150, 1154, 1173, 1174, 1177, 1182, 1183, 1209, 1226, 1228, 1241, 1259, 1264, 1268, 1272, 1273, 1274, 1275, 1276, 1281, 1288, 1291, 1293, 1296, 1308]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/clean_slate_dense_transformer_synthesis/upstream_v1/development/fc-01MA1A8QMRQ951Y0BM4GNGYK27/logs/conditioned/gsm8k/raw"
+            ],
+            "raw_output_sha256": "5b934740e9265cabb75a0ccc8735df1a14bf5cd4c727809ecc5bc270f523f71f",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__conditioned/results_2026-12-17T06-18-55.961753.json": "da15c9402f249506824c2bc4d2f5d286a89417b4d4ab657b4670b9dbdf6df529",
+            "__tmp__exports__conditioned/samples_gsm8k_2026-12-17T06-18-55.961753.jsonl": "d7d5c801986d206f5d1fa0f1c5f286d91ceca360808f1f4db46a1a3f02567f59"
+          }
+        }
+      },
+      "scores": {
+        "gsm8k": 0.0
+      }
+    },
+    "prior": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/prior,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [4, 12, 15, 31, 35, 36, 38, 50, 58, 70, 76, 81, 84, 90, 94, 102, 111, 114, 115, 124, 133, 135, 139, 142, 149, 155, 174, 178, 181, 188, 189, 191, 195, 202, 211, 213, 217, 220, 232, 240, 241, 243, 256, 263, 272, 273, 280, 284, 296, 300, 302, 305, 306, 309, 314, 318, 319, 330, 338, 339, 341, 342, 349, 360, 365, 368, 371, 373, 381, 391, 394, 395, 400, 401, 403, 404, 410, 411, 430, 431, 436, 439, 449, 453, 456, 460, 463, 465, 469, 470, 473, 474, 480, 483, 485, 491, 498, 499, 500, 504, 505, 509, 510, 512, 516, 518, 519, 526, 533, 535, 539, 540, 541, 545, 547, 548, 557, 559, 561, 565, 567, 569, 577, 590, 593, 596, 598, 608, 612, 613, 614, 629, 646, 651, 655, 657, 670, 699, 700, 705, 710, 717, 730, 735, 736, 738, 745, 753, 755, 756, 763, 766, 772, 774, 780, 782, 783, 784, 790, 794, 795, 798, 802, 804, 805, 817, 820, 825, 826, 827, 829, 830, 831, 834, 839, 840, 844, 847, 848, 849, 854, 857, 864, 866, 869, 896, 898, 900, 917, 923, 926, 928, 935, 945, 947, 949, 957, 960, 970, 972, 983, 992, 993, 995, 1002, 1004, 1005, 1020, 1029, 1032, 1041, 1049, 1052, 1060, 1067, 1068, 1069, 1073, 1076, 1084, 1090, 1092, 1098, 1099, 1104, 1107, 1115, 1123, 1124, 1127, 1129, 1150, 1154, 1173, 1174, 1177, 1182, 1183, 1209, 1226, 1228, 1241, 1259, 1264, 1268, 1272, 1273, 1274, 1275, 1276, 1281, 1288, 1291, 1293, 1296, 1308]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/clean_slate_dense_transformer_synthesis/upstream_v1/development/fc-01MA1A8S607XE695VYMSG6M5D2/logs/prior/gsm8k/raw"
+            ],
+            "raw_output_sha256": "f0b72aa291b2c5f4d001aaa5678f6967521981327bdf6b72e313ee1736d0bfe8",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__prior/results_2026-12-17T06-18-55.854241.json": "fbf405856e204f0938c61f0b9f73bfdf9826be6cea485c7d0e8ce14a8118f7fb",
+            "__tmp__exports__prior/samples_gsm8k_2026-12-17T06-18-55.854241.jsonl": "76ec70459cc2146368ff2d3167188d54705811b762549709247864d319bab26e"
+          }
+        }
+      },
+      "scores": {
+        "gsm8k": 0.0
+      }
+    },
+    "stock": {
+      "receipts": {
+        "gsm8k": {
+          "process": {
+            "cli_argv": [
+              "lm_eval",
+              "run",
+              "--model",
+              "vllm",
+              "--model_args",
+              "pretrained=/tmp/exports/stock,enforce_eager=True,gpu_memory_utilization=0.80,trust_remote_code=False",
+              "--tasks",
+              "gsm8k",
+              "--num_fewshot",
+              "5",
+              "--gen_kwargs",
+              "max_gen_toks=1536",
+              "--batch_size",
+              "auto",
+              "--samples",
+              "{\"gsm8k\": [4, 12, 15, 31, 35, 36, 38, 50, 58, 70, 76, 81, 84, 90, 94, 102, 111, 114, 115, 124, 133, 135, 139, 142, 149, 155, 174, 178, 181, 188, 189, 191, 195, 202, 211, 213, 217, 220, 232, 240, 241, 243, 256, 263, 272, 273, 280, 284, 296, 300, 302, 305, 306, 309, 314, 318, 319, 330, 338, 339, 341, 342, 349, 360, 365, 368, 371, 373, 381, 391, 394, 395, 400, 401, 403, 404, 410, 411, 430, 431, 436, 439, 449, 453, 456, 460, 463, 465, 469, 470, 473, 474, 480, 483, 485, 491, 498, 499, 500, 504, 505, 509, 510, 512, 516, 518, 519, 526, 533, 535, 539, 540, 541, 545, 547, 548, 557, 559, 561, 565, 567, 569, 577, 590, 593, 596, 598, 608, 612, 613, 614, 629, 646, 651, 655, 657, 670, 699, 700, 705, 710, 717, 730, 735, 736, 738, 745, 753, 755, 756, 763, 766, 772, 774, 780, 782, 783, 784, 790, 794, 795, 798, 802, 804, 805, 817, 820, 825, 826, 827, 829, 830, 831, 834, 839, 840, 844, 847, 848, 849, 854, 857, 864, 866, 869, 896, 898, 900, 917, 923, 926, 928, 935, 945, 947, 949, 957, 960, 970, 972, 983, 992, 993, 995, 1002, 1004, 1005, 1020, 1029, 1032, 1041, 1049, 1052, 1060, 1067, 1068, 1069, 1073, 1076, 1084, 1090, 1092, 1098, 1099, 1104, 1107, 1115, 1123, 1124, 1127, 1129, 1150, 1154, 1173, 1174, 1177, 1182, 1183, 1209, 1226, 1228, 1241, 1259, 1264, 1268, 1272, 1273, 1274, 1275, 1276, 1281, 1288, 1291, 1293, 1296, 1308]}",
+              "--log_samples",
+              "--output_path",
+              "/vol/refinement_state/clean_slate_dense_transformer_synthesis/upstream_v1/development/fc-01MA190YNH6KZSF7CMR65GZSA9/logs/stock/gsm8k/raw"
+            ],
+            "raw_output_sha256": "427bcdf33eb1d59c953cdf4503d4e9a52c174e1a956de84616a1a0e217dc0c82",
+            "upstream_package": "lm_eval",
+            "upstream_version": "0.4.13",
+            "yaml_sha256": null
+          },
+          "raw": {
+            "__tmp__exports__stock/results_2026-12-17T05-59-33.044716.json": "e4c83b499306afd659629e760fcfd699f5e51ca225c8b547b7daa6518c09b1c5",
+            "__tmp__exports__stock/samples_gsm8k_2026-12-17T05-59-33.044716.jsonl": "44f7569a7602dbed0f328e2a62b6d071ed0175ddb72d0622f8b7f41bde142ee5"
+          },
+          "recovered_from_completed_log": true
+        }
+      },
+      "scores": {
+        "gsm8k": 0.01171875
+      }
+    }
+  },
+  "calls": {
+    "conditioned": "fc-01MA1A8QMRQ951Y0BM4GNGYK27",
+    "prior": "fc-01MA1A8S607XE695VYMSG6M5D2",
+    "stock": "fc-01MA190YNH6KZSF7CMR65GZSA9"
+  },
+  "checkpoints": {
+    "conditioned/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "conditioned/generation_config.json": "43d1f83d871a388f486b86713426772920fbe4bd59e2d16013b65ebc91760b4c",
+    "conditioned/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "conditioned/model.safetensors": "4100f634b986c9551f7b223ec100bddb0709880c06979a70e10e15c7ea9eef50",
+    "conditioned/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "conditioned/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "conditioned/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "conditioned/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "prior/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "prior/generation_config.json": "43d1f83d871a388f486b86713426772920fbe4bd59e2d16013b65ebc91760b4c",
+    "prior/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "prior/model.safetensors": "f4f7d056832b77f82928d769bcdc8fbe35dbb42d94da26f8a5661d27972b2f7f",
+    "prior/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "prior/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "prior/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "prior/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79",
+    "stock/config.json": "5564bc361047d38457c8c210610dbc529fa2fb6828c8ba759a7f632083807ac1",
+    "stock/generation_config.json": "43d1f83d871a388f486b86713426772920fbe4bd59e2d16013b65ebc91760b4c",
+    "stock/merges.txt": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510",
+    "stock/model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+    "stock/special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+    "stock/tokenizer.json": "7d27c493c729a66ecefc837280b05d948b1ed50d130eebdbf911b1b36cf38ed7",
+    "stock/tokenizer_config.json": "dc56f9ca2dd808c574d331a145e4e78b911eb1b53e2f7d95be284f2107ab8f70",
+    "stock/vocab.json": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+  },
+  "export": {
+    "source_call": "fc-01MA18F7YZAA37ZA53HZVTEVJ0"
+  },
+  "fc_id": "fc-01MA190YNH6KZSF7CMR65GZSA9",
+  "seconds": 541.605335884,
+  "study": "clean_slate_dense_transformer_synthesis"
+}
