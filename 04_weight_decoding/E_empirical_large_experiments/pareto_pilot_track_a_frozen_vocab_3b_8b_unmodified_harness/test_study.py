@@ -1,404 +1,202 @@
-"""No checkpoint, network, Modal account or protected item is needed."""
+"""Exercise the real compiler and streamer on a small randomly initialized Qwen2."""
 
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
-import sys
 from pathlib import Path
 from typing import Any
-from unittest.mock import Mock
 
 import pytest
+import torch
+from behavioral_algebra.pareto import NaturalStopMetrics
+from transformers import Qwen2Config, Qwen2ForCausalLM
+from weight_decoding.realistic_harness_contract import MERGE_METHODS, Receipt
 
-from confirmation import measure, recover
-from gates import LOCK, owns, reserve, verify_weights
-from score_frozen import (
-    ARMS,
-    BINDING,
-    KEY,
-    MANIFEST,
-    OUTPUT,
-    RECEIPT,
-    REPORT,
-    SIZES,
-    UNIT,
-    VECTORS,
-    canonical,
-    checksums,
-    digest,
-    export,
-    get,
-    identity,
-    lower,
-    summarize,
-)
+from pilot import harness
+from pilot.capture import admitted, batch, trace
+from pilot.compiler import fit, target
+from pilot.frontier import digest, streamed
+from pilot.panel import banks, screen, trajectory
+from pilot.replay import screen_complete
 
-B = "a" * 64
-AUTH = "human:17829cc0-bc52-4c83-b070-ab3a87202770"
-OTHER = "human:c1502836-7e8d-4f90-a207-a813c3b73df3"
-CALL = "fc-Synthetic"
-OWNER = "in-01abcZ:1711111111111-0"
+HERE = Path(__file__).resolve().parent
 
 
-class Store(dict[str, Any]):
-    def len(self) -> int:
-        return len(self)
+class Tokenizer:
+    eos_token_id = 1
+    pad_token_id = 0
+    chat_template = "native"
 
-    def put(self, key: str, value: Any, *, skip_if_exists: bool) -> bool:
-        if not skip_if_exists or key in self:
-            return False
-        self[key] = value
-        return True
+    def apply_chat_template(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        tokenize: bool,
+        add_generation_prompt: bool,
+    ) -> str:
+        assert not tokenize and add_generation_prompt and messages[0]["role"] == "user"
+        return "user " + messages[0]["content"] + " assistant"
 
-
-class Volume:
-    def __init__(
-        self, path: Path, claims: Store, skip_reload: bool = False, corrupt: str = ""
-    ):
-        self.path = path / LOCK
-        self.claims = claims
-        self.skip_reload = skip_reload
-        self.corrupt = corrupt
-        self.persistent = b""
-        self.calls: list[str] = []
-
-    def commit(self) -> None:
-        self.calls.append("commit")
-        self.persistent = self.path.read_bytes()
-        self.path.write_bytes(b"stale")
-
-    def reload(self) -> None:
-        self.calls.append("reload")
-        if self.skip_reload:
-            return
-        obj = json.loads(self.persistent)
-        if self.corrupt == "cas":
-            self.claims.clear()
-        elif self.corrupt:
-            obj[self.corrupt] = "different"
-        self.path.write_bytes(canonical(obj))
+    def encode(self, text: str, *, add_special_tokens: bool) -> list[int]:
+        assert not add_special_tokens
+        return [sum(map(ord, word)) % 61 + 2 for word in text.split()]
 
 
-@pytest.mark.parametrize(
-    "corrupt",
-    [
-        "cas",
-        "owner",
-        "authorization",
-        "authorization_sha256",
-        "binding",
-        "call_id",
-        "retries",
-        "skip",
-        "",
-    ],
-)
-def test_reserve(tmp_path: Path, corrupt: str) -> None:
-    claims = Store()
-    vol = Volume(tmp_path, claims, skip_reload=corrupt == "skip", corrupt=corrupt)
-
-    def claim() -> dict[str, Any]:
-        return reserve(
-            tmp_path, vol, claims, {B: AUTH}, B, AUTH, lambda: OWNER, lambda: CALL
+def tiny() -> Any:
+    torch.manual_seed(3)
+    return Qwen2ForCausalLM(
+        Qwen2Config(
+            hidden_size=32,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            intermediate_size=48,
+            vocab_size=64,
         )
-
-    if corrupt:
-        with pytest.raises(ValueError):
-            claim()
-    else:
-        assert claim() == identity(B, AUTH, OWNER, CALL)
-        with pytest.raises(ValueError):
-            claim()
-    assert vol.calls == ["commit", "reload"]
+    ).eval()
 
 
-def test_owner_and_ties() -> None:
-    assert identity(B, AUTH, "in-ABC123", CALL)["owner"] == "in-ABC123"
+def test_shards(tmp_path: Path) -> None:
+    model = tiny()
+    model.save_pretrained(tmp_path, max_shard_size="16KB")
+    hashes = {f.name: digest(f) for f in tmp_path.glob("*.safetensors")}
+    assert len(hashes) > 1
+    pairs = [trajectory(i) for i in range(5)]
+    ids, mask = batch(Tokenizer(), pairs)
+    result = streamed(tmp_path, hashes, model.config, ids, mask, "cpu")
+    expected = torch.tensor([sum(v) / len(v) for v in trace(model, Tokenizer(), pairs)])
+    torch.testing.assert_close(result, expected, atol=1e-5, rtol=1e-5)
+    hashes[next(iter(hashes))] = "0" * 64
+    with pytest.raises(ValueError, match="digest"):
+        streamed(tmp_path, hashes, model.config, ids, mask, "cpu")
+
+
+@pytest.mark.parametrize("blueprint", [True, False])
+def test_fit(blueprint: bool) -> None:
+    model = tiny()
+    vocab = model.model.embed_tokens.weight.clone()
+    layer = model.model.layers[-1]
+    module = layer.mlp.down_proj if blueprint else layer.self_attn.o_proj
+    old = module.weight.clone()
+    fit(model, Tokenizer(), torch.full((256,), -4.0), blueprint=blueprint)
+    assert torch.equal(model.model.embed_tokens.weight, vocab)
+    assert torch.isfinite(module.weight).all() and not torch.equal(module.weight, old)
+
+
+def test_targets() -> None:
+    donors = torch.stack([torch.full((320,), -4.0), torch.full((320,), -3.0)])
+    a, b = torch.full((320,), -1.0), torch.full((320,), -0.25)
+    assert target(donors, a, b, "compiled").eq(-2.25).all()
+    assert target(donors, a, b, "global_convex").eq(-3.5).all()
+    assert target(donors, a, b, "champion").eq(-3).all()
+
+
+def test_gates() -> None:
+    base = (1.0, NaturalStopMetrics(64, 0.8, 0.05))
+    assert admitted(base, (1.005, NaturalStopMetrics(64, 0.79, 0.05)))
+    for other in [
+        (1.006, base[1]),
+        (1.0, NaturalStopMetrics(64, 0.8, 0.051)),
+        (1.0, NaturalStopMetrics(64, 0.78, 0.05)),
+        (1.0, NaturalStopMetrics(63, 0.8, 0.05)),
+    ]:
+        assert not admitted(base, other)
+    low = (1.0, NaturalStopMetrics(64, 0.45, 0.0))
+    assert not admitted(low, low)
+    scores = dict.fromkeys(harness.TASKS, 0.1)
+    harness.stock_sanity(scores, scores.copy())
+    with pytest.raises(RuntimeError):
+        harness.stock_sanity({**scores, "aime25": 0}, scores)
+
+
+def test_banks() -> None:
+    assert len({v for group in banks().values() for v in group}) == 448
+    with pytest.raises(RuntimeError):
+        screen("gpqa:diamond", 1)
     with pytest.raises(ValueError):
-        identity(B, AUTH, "in-a:17", CALL)
-    assert lower([0] * 10, 2) == 0
-    assert lower([UNIT, -UNIT] * 5, 2, 200) < 0
-    assert lower([UNIT] * 10, 2, 200) > 0
+        screen_complete({})
+    pins = json.loads((HERE / "pilot/models.json").read_text())
+    assert len(pins) == 13
+    assert all(len(r["revision"]) == 40 and r["weights"] for r in pins.values())
 
 
-def fixture(tasks: list[str]) -> dict[str, Any]:
-    return {
-        k: {
-            a: {
-                "scores": {
-                    t: {
-                        "metric": "acc",
-                        "values": [0],
-                        "items": [("id", "q", "a")],
-                        "mean": 0.0,
-                    }
-                    for t in tasks
-                },
-                "guard": {
-                    "rollouts": [[0] * 256] * 4,
-                    "repeats": [252] * 4,
-                    "tokens": 4,
-                    "nll": 2.0,
-                },
-            }
-            for a in ARMS
-        }
-        for k in SIZES
-    }
-
-
-def test_git_free_export(tmp_path: Path) -> None:
-    cfg: dict[str, Any] = {
-        "open_tasks": list("abcde"),
-        "confirmation_tasks": list("uvwxy"),
-        "open_items": 1,
-        "confirmation_items": 1,
-    }
-    here = Path(__file__).resolve().parent
-    shutil.copyfile(here / "score_frozen.py", tmp_path / "score_frozen.py")
-    results = tmp_path / "results"
-    folder = results / "heldout_stage2"
-    results.mkdir()
-    development = fixture(cfg["open_tasks"])
-    for k, v in development.items():
-        (results / f"validate_{k}.json").write_bytes(canonical({"arms": v}))
-    (results / "development.json").write_bytes(
-        canonical(summarize(development, cfg["open_tasks"], 1, confirm=False))
-    )
-    (tmp_path / MANIFEST).write_bytes(canonical({"settings": cfg, "artifacts": {}}))
-    (tmp_path / BINDING).write_bytes(
-        canonical({"manifest": digest(tmp_path / MANIFEST), "study": {}})
-    )
-    for name in ("README.md", "mypy.ini", "ruff.toml", "preflight.json"):
-        (tmp_path / name).touch()
-    sums = tmp_path / "SHA256SUMS"
-    sums.write_bytes(checksums(tmp_path, get(tmp_path / MANIFEST)))
-
-    def run(*args: str, valid: bool = True, pin: str | None = None) -> str:
-        result = subprocess.run(
-            [sys.executable, "-S", "score_frozen.py", *args],
-            cwd=tmp_path,
-            env={} if pin is None else {"MUAT_CLAIM_COMMITMENT_SHA256": pin},
-            capture_output=True,
-            check=False,
-            text=True,
-        )
-        assert (result.returncode == 0) == valid, result.stderr
-        return result.stdout
-
-    assert run() == "Development freeze verified. Stage 2 remains sealed.\n"
-    run("replay", "--verify", valid=False)
-    folder.mkdir()
-    (folder / VECTORS).write_bytes(b"broken")
-    run(valid=False)
-    claim = identity(digest(tmp_path / BINDING), AUTH, OWNER, CALL)
-    files = export(fixture(cfg["confirmation_tasks"]), claim, cfg)
-    for name, data in files.items():
-        (folder / name).write_bytes(data)
-    assert not json.loads(files["heldout_report.json"])["3"]["passed"]
-    for args in ((), ("replay", "--verify")):
-        assert run(*args) == "Held-out replay verified.\n"
-        for name, original in files.items():
-            path = folder / name
-            path.unlink()
-            run(*args, valid=False)
-            path.write_bytes(b"{}")
-            run(*args, valid=False)
-            path.write_bytes(original)
-        for key, value in (
-            ("owner", "in-Other"),
-            ("authorization", OTHER),
-            ("call_id", "fc-Other"),
-            ("retries", False),
-        ):
-            receipt = json.loads(files[RECEIPT])
-            receipt["claim"][key] = value
-            (folder / RECEIPT).write_bytes(canonical(receipt))
-            run(*args, valid=False)
-        (folder / RECEIPT).write_bytes(files[RECEIPT])
-    pin = json.loads(files[RECEIPT])["claim_commitment_sha256"]
-    assert run(pin=pin) == "Held-out replay verified.\n"
-    replacement = identity(claim["binding"], OTHER, "in-Other", CALL)
-    forged = export(fixture(cfg["confirmation_tasks"]), replacement, cfg)
-    (folder / RECEIPT).write_bytes(forged[RECEIPT])
-    run(valid=False, pin=pin)
-    (folder / RECEIPT).write_bytes(files[RECEIPT])
-    sums.write_bytes(b"")
-    run(valid=False)
-
-
-@pytest.mark.parametrize(
-    "bad",
-    [
-        "approval/synthetic-only",
-        "human:1234",
-        AUTH.upper(),
-        AUTH + " ",
-        AUTH.replace("-", ""),
-    ],
-)
-def test_invalid_authority(bad: str) -> None:
-    with pytest.raises(ValueError, match="Invalid authority"):
-        identity(B, bad, OWNER, CALL)
-
-
-def test_recovery_requires_identical_claim(tmp_path: Path) -> None:
-    tasks = list("uvwxy")
-    cfg = {"confirmation_tasks": tasks, "confirmation_items": 1}
-    claim = identity(B, AUTH, OWNER, CALL)
-    folder = tmp_path / OUTPUT
-    folder.mkdir()
-
-    def save(record: dict[str, Any]) -> None:
-        for name, data in export(fixture(tasks), record, cfg).items():
-            (folder / name).write_bytes(data)
-
-    def recover_files() -> dict[str, str]:
-        return recover(tmp_path, claims, {B: AUTH}, B, AUTH, cfg)
-
-    for other in (
-        identity(B, AUTH, "in-Other", CALL),
-        identity(B, OTHER, OWNER, CALL),
-        identity(B, AUTH, OWNER, "fc-Other"),
-    ):
-        claims = Store({KEY: claim})
-        (tmp_path / LOCK).write_bytes(canonical(claim))
-        save(other)
-        with pytest.raises(ValueError, match="Receipt claim"):
-            recover_files()
-        save(claim)
-        assert set(recover_files()) == {RECEIPT, REPORT, VECTORS}
-        claims[KEY] = other
-        with pytest.raises(ValueError, match="Persisted reservation"):
-            recover_files()
-        claims[KEY] = claim
-        (tmp_path / LOCK).write_bytes(canonical(other))
-        with pytest.raises(ValueError, match="Persisted reservation"):
-            recover_files()
-
-
-@pytest.mark.parametrize("size", SIZES)
-@pytest.mark.parametrize(
-    "target", ["checkpoint/attention.safetensors", "svf.safetensors"]
-)
-def test_reload_mutation_precedes_prepare(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, size: str, target: str
-) -> None:
-    import harness
-
-    prepare = Mock(side_effect=AssertionError("Reserved task access"))
-    monkeypatch.setattr(harness, "prepare", prepare)
-    results = tmp_path / "results"
-    results.mkdir()
-    root = tmp_path / "open/transfer"
-    for k in SIZES:
-        folder = root / ("compiled_" + k)
-        (folder / "checkpoint").mkdir(parents=True)
-        checkpoint = folder / "checkpoint/attention.safetensors"
-        checkpoint.write_bytes(b"original")
-        for arm in ARMS:
-            (folder / (arm + ".safetensors")).write_bytes(b"original")
-        sha = digest(checkpoint)
-        info = {
-            "checkpoint": {checkpoint.name: sha},
-            "patches": dict.fromkeys(ARMS, sha),
-        }
-        (results / f"validate_{k}.json").write_bytes(canonical({"info": info}))
-
-    class MutatingVolume(Volume):
-        def reload(self) -> None:
-            super().reload()
-            (root / ("compiled_" + size) / target).write_bytes(b"changed")
-
-    verify_weights(tmp_path, tmp_path)
-    claims = Store()
-    vol = MutatingVolume(tmp_path, claims)
-    claim = reserve(
-        tmp_path, vol, claims, {B: AUTH}, B, AUTH, lambda: OWNER, lambda: CALL
-    )
-
-    def check() -> None:
-        owns(tmp_path, claims, {B: AUTH}, claim, lambda: OWNER, lambda: CALL)
-
-    with pytest.raises(ValueError, match="attention|svf"):
-        measure(tmp_path, tmp_path, {}, check)
-    assert vol.calls == ["commit", "reload"]
-    prepare.assert_not_called()
-
-
-def test_mounted_import(tmp_path: Path) -> None:
-    for name in ("gates.py", "confirmation.py", "score_frozen.py"):
-        shutil.copyfile(Path(__file__).with_name(name), tmp_path / name)
-    subprocess.run(
-        [sys.executable, "-S", "-c", "import confirmation, gates, score_frozen"],
-        cwd=tmp_path,
-        check=True,
-        env={},
-    )
-
-
-def test_no_approval_and_lost_cas(tmp_path: Path) -> None:
-    class Contended(Store):
-        def put(self, key: str, value: Any, *, skip_if_exists: bool) -> bool:
-            return False
-
-    claims = Contended()
-    volume = Volume(tmp_path, claims)
-    for approvals in ({}, {B: AUTH}):
-        with pytest.raises(ValueError):
-            reserve(
-                tmp_path,
-                volume,
-                claims,
-                approvals,
-                B,
-                AUTH,
-                lambda: OWNER,
-                lambda: CALL,
+def test_harness(tmp_path: Path) -> None:
+    tiny().save_pretrained(tmp_path)
+    assert len(harness.TASKS) == 12
+    for task in harness.TASKS:
+        argv = harness.plan(tmp_path, task, tmp_path / "out" / task).cli_argv
+        assert "--resume=False" not in argv and "\n\n" not in " ".join(argv)
+        if task in harness.SHOTS:
+            assert {"--apply_chat_template", "until=[]", "max_gen_toks=2048"} <= set(
+                argv
             )
-    assert not volume.calls
-    assert not (tmp_path / LOCK).exists()
+        elif task in ("humaneval", "mbpp"):
+            assert argv[2] == "evalplus.evaluate" and "--samples" in argv
+        elif task == "bigcodebench":
+            assert {"--root", "--max_new_tokens", "2048", "hard"} <= set(argv)
+        elif task == "livecodebench":
+            assert {
+                "--start_date",
+                "--end_date",
+                "--max_tokens",
+                "2048",
+                "--custom_output_path",
+                "--model_repr",
+            } <= set(argv)
+        else:
+            assert argv[3] == task + "|0" and "max_new_tokens:2048" in argv[2]
+    for size in ("3B", "7B"):
+        assert {
+            p.stem for p in (HERE / "mergekit" / size).glob("*.yaml")
+        } == MERGE_METHODS
 
 
-@pytest.mark.parametrize("change", ["swapped", "noninteger", "repetition", "short"])
-def test_reject_broken_pairs(change: str) -> None:
-    tasks = list("abcde")
-    data = fixture(tasks)
-    row = data["3"]["vertex"]
-    if change == "swapped":
-        row["scores"]["a"]["items"] = [("other", "q", "a")]
-    if change == "noninteger":
-        row["scores"]["a"]["values"] = [0.0]
-    if change == "repetition":
-        row["guard"]["repeats"][0] = 0
-    if change == "short":
-        row["guard"]["rollouts"][0] = [1]
-    with pytest.raises(ValueError):
-        summarize(data, tasks, 1, confirm=False)
+def test_distinct_workspaces(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    seen = []
+
+    def fake(op: Any, raw: Path) -> Receipt:
+        seen.append(Path.cwd())
+        return Receipt(op.upstream_package, "test", op.cli_argv, "0" * 64)
+
+    monkeypatch.setattr(harness, "execute", fake)
+    for arm in ("stock", "compiled"):
+        folder = tmp_path / arm / "model"
+        tiny().save_pretrained(folder)
+        harness.evaluate(folder, "livecodebench", tmp_path / (arm + ".log"))
+        with pytest.raises(FileExistsError):
+            harness.evaluate(folder, "livecodebench", tmp_path / (arm + ".log"))
+    assert len(set(seen)) == 2
 
 
-def test_binding_tampering(tmp_path: Path) -> None:
-    from score_frozen import verify
+def test_incomplete_screen_never_starts_work(tmp_path: Path) -> None:
+    from pilot.comparisons import launch_merges
+    from pilot.development import launch_models
+    from pilot.freeze import freeze
+    from pilot.open_run import launch_score
 
-    artifact = tmp_path / "raw.json"
-    artifact.write_bytes(canonical({"a": 1}))
-    (tmp_path / MANIFEST).write_bytes(
-        canonical(
-            {
-                "artifacts": {artifact.name: digest(artifact)},
-                "settings": {"open_tasks": ["a"], "confirmation_tasks": ["z"]},
-            }
-        )
-    )
-    (tmp_path / BINDING).write_bytes(
-        canonical({"manifest": digest(tmp_path / MANIFEST), "study": {}})
-    )
-    sha = digest(tmp_path / BINDING)
-    verify(tmp_path, sha)
-    with pytest.raises(ValueError):
-        verify(tmp_path, "0" * 64)
-    artifact.write_text("{}")
-    with pytest.raises(ValueError):
-        verify(tmp_path, sha)
+    study = tmp_path / HERE.name
+    (study / "results").mkdir(parents=True)
+    report = {
+        key: {
+            "count": 1,
+            "input_sha256": "0" * 64,
+            "max_sim": 0.1,
+            "claims": 0,
+            "overlaps": {
+                k + "_overlap_count": 0 for k in ("exact", "ngram", "verbatim50", "ast")
+            },
+        }
+        for key in harness.TASKS
+    }
+    report["gpqa:diamond"] = {"error": "GatedRepoError"}
+    (study / "results" / "prompt_screen.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="gpqa:diamond"):
+        launch_models(study, tmp_path / "canaries.json")
+    with pytest.raises(ValueError, match="gpqa:diamond"):
+        launch_merges(study)
+    with pytest.raises(ValueError, match="gpqa:diamond"):
+        launch_score(study, "3B", "math_500")
+    with pytest.raises(ValueError, match="gpqa:diamond"):
+        freeze(study)
+    assert not (study / "dev_freeze_manifest.json").exists()
+    assert not (study / "scorer_binding.json").exists()

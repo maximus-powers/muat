@@ -1,2 +1,2 @@
-# Resolve study modules consistently from the workspace and from this directory.
+target-version = "py312"
 src = ["."]

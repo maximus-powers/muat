@@ -1,0 +1,166 @@
+"""Offline admission checks. Refuse historical or incomplete development records."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+from .custody import A, commitment, key, sha
+
+BASELINES = {
+    "ties",
+    "dare_ties",
+    "della",
+    "model_stock",
+    "task_arithmetic",
+    "linear",
+    "slerp",
+    "global_convex",
+    "champion",
+    "evomerge",
+    "fusellm",
+    "loreft",
+    "svf",
+    "compiled",
+}
+
+
+def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Ambiguous record")
+    return obj
+
+
+def read(path: Path) -> dict[str, Any]:
+    if path.is_symlink():
+        raise ValueError("Linked evidence")
+    obj = json.loads(path.read_bytes(), object_pairs_hook=unique)
+    if not isinstance(obj, dict):
+        raise TypeError("Expected a record")
+    return obj
+
+
+def screen_complete(report: dict[str, Any]) -> None:
+    sources = read(Path(__file__).with_name("sources.json"))
+    if report.keys() != sources.keys():
+        raise ValueError("Incomplete benchmark matrix")
+    for task, row in report.items():
+        if "error" in row:
+            raise ValueError(f"{task} screening failed ({row['error']})")
+        if (
+            type(row["count"]) is not int
+            or row["count"] <= 0
+            or type(row["claims"]) is not int
+            or row["claims"] != 0
+            or not -1 <= row["max_sim"] < 0.5
+            or not re.fullmatch("[a-f0-9]{64}", row["input_sha256"])
+            or row["overlaps"]
+            != {
+                name + "_overlap_count": 0
+                for name in ("exact", "ngram", "ast", "verbatim50")
+            }
+        ):
+            raise ValueError("Invalid screen for " + task)
+
+
+def verify(study: Path) -> None:
+    screen = study / "results" / "prompt_screen.json"
+    report = read(screen)
+    screen_complete(report)
+    manifest = study / "dev_freeze_manifest.json"
+    bound = study / "scorer_binding.json"
+    binding = read(bound)
+    data = read(manifest)
+    if (
+        binding["manifest"] != sha(manifest)
+        or data["screen"] != sha(screen)
+        or data["key"] != key(study.name)
+        or data["stage"] != 1
+    ):
+        raise ValueError("Mismatched development identity")
+    if binding["files"] != source_hashes(study):
+        raise ValueError("Scorer drift")
+    check_measurements(study, data, report)
+    output = study / "results" / "stage2"
+    external = os.environ.get("MUAT_CLAIM_COMMITMENT_SHA256")
+    if output.exists() or output.is_symlink() or external is not None:
+        if not external or output.is_symlink():
+            raise PermissionError("Independent claim commitment required")
+        commitment(study.name, read(output / "claim.json"), sha(bound), external)
+        raise PermissionError("Confirmation replay is outside development")
+
+
+def source_hashes(study: Path) -> dict[str, str]:
+    files = {
+        **{p.name: p for p in study.glob("*.py")},
+        **{
+            "pilot/" + p.name: p
+            for p in Path(__file__).parent.iterdir()
+            if p.suffix in (".py", ".json")
+        },
+        **{str(p.relative_to(study)): p for p in study.glob("mergekit/*/*.yaml")},
+    }
+    return {k: sha(p) for k, p in files.items()}
+
+
+def check_measurements(
+    study: Path, data: dict[str, Any], report: dict[str, Any]
+) -> None:
+    sizes = ("3B", "7B") if study.name == A else ("1.5B",)
+    expected = {"1.5B", "3B", "7B"} | {
+        size + "/" + arm for size in sizes for arm in BASELINES
+    }
+    if set(data["open"]) != expected or set(data["checkpoints"]) != expected:
+        raise ValueError("Incomplete model panel")
+    for arm, rows in data["open"].items():
+        if rows.keys() != report.keys():
+            raise ValueError("Incomplete task coverage")
+        checkpoint = data["checkpoints"][arm]
+        if (
+            not {"config.json", "tokenizer.json"} <= checkpoint.keys()
+            or not any(n.endswith(".safetensors") for n in checkpoint)
+            or any(
+                Path(n).name != n or not re.fullmatch("[a-f0-9]{64}", v)
+                for n, v in checkpoint.items()
+            )
+        ):
+            raise ValueError("Incomplete checkpoint hashes")
+        for task, row in rows.items():
+            if (
+                type(row["score"]) not in (int, float)
+                or not 0 <= row["score"] <= 1
+                or not re.fullmatch("[a-f0-9]{64}", row["raw_output_sha256"])
+                or row["input_sha256"] != report[task]["input_sha256"]
+            ):
+                raise ValueError("Invalid upstream measurement")
+            if (
+                arm in ("1.5B", "3B", "7B")
+                and not 0 < data["stock_floors"][arm][task] <= row["score"]
+            ):
+                raise ValueError("Stock sanity floor")
+        guard = data["guards"][arm]
+        if (
+            type(guard["count"]) is not int
+            or guard["count"] < 64
+            or not 0 <= guard["eos_rate"] <= 1
+            or not 0 < guard["ppl"] < math.inf
+            or not 0 <= guard["repetition_rate"] <= 1
+        ):
+            raise ValueError("Incomplete calibration")
+
+        if "/" in arm:
+            base = data["guards"][arm.split("/")[0]]
+            passed = (
+                base["count"] == guard["count"]
+                and guard["ppl"] / base["ppl"] <= 1.005
+                and guard["repetition_rate"] <= base["repetition_rate"]
+                and base["eos_rate"] >= 0.5
+                and guard["eos_rate"] >= max(0.5, base["eos_rate"] - 0.01)
+            )
+            if guard["guard_pass"] is not passed:
+                raise ValueError("Inconsistent calibration decision")
