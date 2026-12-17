@@ -8,15 +8,13 @@ from pathlib import Path
 from typing import Any
 
 import modal
+
 from cloud import app, im, vol
 
 
 def validate() -> tuple[str, dict[str, Any]]:
-    from concurrent.futures import ThreadPoolExecutor
-
     from panel import check, digest, probes, rows
-    from score_frozen import sha
-    from seal import verify, verify_development
+    from seal import check_models, verify, verify_development
 
     root = Path("/opt/study")
     binding = verify(root, Path("/opt/packages"), Path("/opt/config.json"))
@@ -31,19 +29,7 @@ def validate() -> tuple[str, dict[str, Any]]:
     ):
         raise ValueError("Open artifact mismatch")
 
-    def check_model(key: str) -> None:
-        folder = (
-            Path("/cache") / ("sources" if key in cfg["models"] else "candidates") / key
-        )
-        files = manifest["models"][key]
-        names = {p.name for p in folder.iterdir() if p.name != "checksums.json"}
-        if set(files) != names or any(
-            sha(folder / name) != value for name, value in files.items()
-        ):
-            raise ValueError("Model artifact mismatch " + key)
-
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(check_model, manifest["models"]))
+    check_models(Path("/cache"), manifest)
     return binding, manifest
 
 
@@ -82,22 +68,25 @@ def evaluate_once(
     arm: str, panel: dict[str, Any], prose: list[str], claim: dict[str, str]
 ) -> dict[str, Any]:
     from harness import evaluate
-    from seal import verify
+    from score_frozen import valid_claim
+    from seal import check_model, verify
 
     root = Path("/opt/study")
+    cache = Path("/cache")
     binding = verify(root, Path("/opt/packages"), Path("/opt/config.json"))
+    lock = cache / "confirmation" / "exclusive.lock"
     if (
-        claim["binding"] != binding
-        or claim["authorization"] != "confirm:" + binding
-        or json.loads(Path("/cache/confirmation/exclusive.lock").read_text()) != claim
+        not valid_claim(claim, binding)
+        or lock.read_text()
+        != json.dumps(claim, sort_keys=True, separators=(",", ":")) + "\n"
     ):
         raise PermissionError("Invalid evaluation claim")
-    cfg = json.loads(Path("/opt/config.json").read_text())
+    manifest = json.loads((root / "dev_freeze_manifest.json").read_text())
+    cfg = manifest["config"]
     if arm not in cfg["arms"]:
         raise ValueError("Unbound arm")
-    folder = (
-        Path("/cache") / ("sources" if arm in cfg["models"] else "candidates") / arm
-    )
+    # This restricted, single-use worker has its own read-only snapshot.
+    folder = check_model(cache, manifest, arm)
     return evaluate(folder, cfg, panel, prose)
 
 
@@ -112,10 +101,11 @@ def evaluate_once(
 )
 def confirm(authorization: str) -> dict[str, Any]:
     from panel import check, rows
-    from score_frozen import canonical, summarize
-    from seal import confirmation_prose, reserve
+    from score_frozen import CONFIRMATION, receipt, summarize
+    from seal import check_models, confirmation_prose, reserve
 
-    folder = Path("/cache/confirmation")
+    cache = Path("/cache")
+    folder = cache / "confirmation"
     register = modal.Dict.from_name(
         "muat-blueprint-confirmation", create_if_missing=False
     )
@@ -130,6 +120,8 @@ def confirm(authorization: str) -> dict[str, Any]:
     if approvals.get(binding) != authorization:
         raise PermissionError("Approval changed")
     claim = {"owner": owner, "binding": binding, "authorization": authorization}
+    # reserve committed, reloaded and verified the lock and registry.
+    check_models(cache, manifest)
     panel = rows(cfg, confirmation=True)
     prose = confirmation_prose()
     overlap = check(manifest["banks"], {**panel, "prose": prose})
@@ -138,7 +130,7 @@ def confirm(authorization: str) -> dict[str, Any]:
         arms, [panel] * len(arms), [prose] * len(arms), [claim] * len(arms)
     )
     records = dict(zip(arms, results, strict=True))
-    payload = canonical(
+    payload = receipt(
         {
             "claim": claim,
             "records": records,
@@ -146,7 +138,7 @@ def confirm(authorization: str) -> dict[str, Any]:
             "summary": summarize(records, cfg, cfg["confirmation_count"]),
         }
     )
-    with (folder / "confirmation.json").open("x") as stream:
+    with (folder / CONFIRMATION).open("x") as stream:
         json.dump(payload, stream, sort_keys=True, allow_nan=False)
     vol.commit()
     return dict(payload["summary"])

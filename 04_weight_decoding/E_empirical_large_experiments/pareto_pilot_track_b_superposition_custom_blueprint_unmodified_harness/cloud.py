@@ -9,11 +9,15 @@ from pathlib import Path
 from typing import Any
 
 import modal
+
 from runtime import runtime
 
 
 def image() -> modal.Image:
     here = Path(__file__).resolve().parent
+    # A serialized function can import cloud again inside the mounted image.
+    if here.name == "study" and (here.parent / "config.json").is_file():
+        return runtime()
     repo = here.parents[2]
     src = repo / "04_weight_decoding/weight-decoding/src"
     im = runtime()

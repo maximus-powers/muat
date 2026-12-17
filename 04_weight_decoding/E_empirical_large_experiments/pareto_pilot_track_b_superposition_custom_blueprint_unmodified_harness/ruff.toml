@@ -1,0 +1,4 @@
+target-version = "py312"
+
+[lint.isort]
+known-first-party = ["cloud", "confirm", "develop", "harness", "panel", "runtime", "score_frozen", "seal"]

@@ -127,7 +127,12 @@ four-grams beyond their first occurrence among 1,012 windows. PPL must
 stay within 1.010 times baseline and repetition within +1.0 point.
 
 From this directory, replay needs only Python 3.12 and the four files
-named in the detached replay test.
+named in the detached replay test. For a later authorized run, copy the
+Volume receipt from `/cache/confirmation/confirmation.json` to
+`results/confirmation.json` beside the scorer. Replay checks the open
+freeze first, then the receipt checksum, claim, overlap screen and
+recomputed held-out statistics. The checksum detects changes to the
+record. Only the live register can establish who reserved the run.
 
 ```sh
 python -S score_frozen.py
@@ -152,5 +157,7 @@ python freeze.py /tmp/attempts.jsonl /tmp/weights
 Confirmation is outside development. Rows 100 through 131 and separate
 WikiText prose require a binding-specific external approval and an
 exclusive claim. The worker commits, reloads and checks the canonical lock,
-owner, authorization and claim before requesting those rows. Any overlap,
+owner, authorization and claim. It rehashes all checkpoints before
+requesting those rows. Each isolated evaluator checks the lock and hashes
+its own mounted model and tokenizer again before loading them. Any overlap,
 drift or failed check aborts. No confirmation score is reported.

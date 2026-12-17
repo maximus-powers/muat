@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Any
 
-from score_frozen import replay, sha
+from score_frozen import replay, sha, valid_claim
 
 
 def verify(root: Path, packages: Path, config: Path) -> str:
@@ -20,6 +19,37 @@ def verify(root: Path, packages: Path, config: Path) -> str:
     if sha(config) != binding["config"]:
         raise ValueError("Configuration drift")
     return sha(root / "scorer_binding.json")
+
+
+def check_model(cache: Path, manifest: dict[str, Any], key: str) -> Path:
+    source = key in manifest["config"]["models"]
+    parent = cache / ("sources" if source else "candidates")
+    folder = parent / key
+    files = manifest["models"][key]
+    if parent.is_symlink() or folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Model artifact directory missing or linked: " + key)
+    names = {p.name for p in folder.iterdir()}
+    if source:
+        names.discard("checksums.json")
+    if not files or set(files) != names:
+        raise ValueError("Model artifact inventory mismatch: " + key)
+    for name, expected in files.items():
+        path = folder / name
+        if path.is_symlink() or not path.is_file() or sha(path) != expected:
+            raise ValueError(f"Model artifact mismatch: {key}/{name}")
+    return folder
+
+
+def check_models(cache: Path, manifest: dict[str, Any]) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    cfg = manifest["config"]
+    if set(manifest["models"]) != set(cfg["arms"]) | set(cfg["models"]):
+        raise ValueError("Incomplete checkpoint set")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(
+            pool.map(lambda key: check_model(cache, manifest, key), manifest["models"])
+        )
 
 
 def inventory(store: Any, folder: Path) -> dict[str, int]:
@@ -42,16 +72,12 @@ def reserve(
     skip_reload: bool = False,
 ) -> None:
     """A stale mount never establishes authority, even after an exclusive create."""
-    if (
-        not re.fullmatch(r"in-[A-Za-z0-9]+(?::[0-9]+-[0-9]+)?", owner)
-        or not re.fullmatch("[0-9a-f]{64}", binding)
-        or authorization != "confirm:" + binding
-    ):
+    claim = {"binding": binding, "authorization": authorization, "owner": owner}
+    if not valid_claim(claim, binding):
         raise PermissionError("Invalid authorization or owner")
     key = "confirmation"
     if any(inventory(store, folder).values()):
         raise FileExistsError("Existing confirmation state")
-    claim = {"binding": binding, "authorization": authorization, "owner": owner}
     if not store.put(key, claim, skip_if_exists=True):
         raise FileExistsError("Previously reserved")
     folder.mkdir(exist_ok=True)
