@@ -1,0 +1,11 @@
+{
+  "design": "English synthesis prompts",
+  "status": "rejected before benchmark scoring",
+  "first_failed_task": "mmlu_elementary_mathematics",
+  "exact_overlap_count": 0,
+  "ngram_overlap_count": 1194,
+  "ast_overlap_count": 0,
+  "max_sim": 0.29294205742456053,
+  "tau_decontam": 0.5,
+  "reason": "Shared character sequences including the answer marker. The three early captures in this directory are excluded from fitting."
+}

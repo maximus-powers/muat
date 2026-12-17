@@ -1,0 +1,14 @@
+{
+  "models": {
+    "receiver": ["HuggingFaceTB/SmolLM2-1.7B-Instruct","31b70e2e869a7173562077fd711b654946d38674"],
+    "math": ["Qwen/Qwen2.5-Math-1.5B","4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2"],
+    "coder": ["Qwen/Qwen2.5-Coder-1.5B","df3ce67c0e24480f20468b6ef2894622d69eb73b"],
+    "ssm": ["state-spaces/mamba-1.4b-hf","6e46eae61c27280517feef46f536d16b91076f08"]
+  },
+  "width": 32,
+  "clusters": 2,
+  "eps_zero": 1e-12,
+  "arms": ["base","shallow","cold","global","leverage","parallel","single","greedy","four","fused","mamba_delta","terminal"],
+  "seed": 39179,
+  "bootstrap": 10000
+}

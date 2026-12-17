@@ -4,6 +4,16 @@ Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one 
 
 [Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
 
+## [weight-decoding 1.0.0rc2](weight-decoding/src/weight_decoding/gauss_seidel_multisweep_contract.py)
+
+Add sequential block updates, [fused candidate selection](weight-decoding/src/weight_decoding/fused_gauss_seidel_obs_compiler.py), [frozen-vocabulary compilation](weight-decoding/src/weight_decoding/unmodified_harness_track_a_compiler.py) and [compensated block growth](weight-decoding/src/weight_decoding/superposition_custom_blueprint_compiler.py).
+
+At 1.7B the [fused edit](E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/results/heldout_report.md) tied Base at 13/128 on the immediate next-token digit. Prose perplexity fell to 0.99372x Base. Repetition fell 2.35 pp with natural stopping but rose 2.87 pp under forced generation. The joint gate failed.
+
+The [frozen-vocabulary pilot](E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/heldout_report.md) stopped before a claim after negative open validation. The [growth pilot](E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/heldout_report.md) stopped after its claim when four pairs shared character 8-grams. No GPU worker started. Neither pilot has a held-out score.
+
+See the [41-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the evaluation rules and the status of each run.
+
 ## [weight-decoding 1.0.0rc1](weight-decoding/src/weight_decoding/guarded_decoder.py)
 
 Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` before generation. Default to exact zero and four sweeps. Polish and calibrate in the QR frame before inverse transport. See the [ablation settings](weight-decoding/configs/guarded_decoder.json).

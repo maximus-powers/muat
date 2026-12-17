@@ -4,6 +4,14 @@ A fingerprint records a subject's responses on a panel. What should one receiver
 
 Start with the [worked example](human-media/README.md), [prior work](A_related_works/README.md) and [conditional bounds](B_theory/README.md). The [Python package](behavioral-algebra/README.md) builds targets without loading a decoder. [Weight decoding](../04_weight_decoding/README.md) tests how closely executable weights can realize them.
 
+## [behavioral-algebra 0.7.0](behavioral-algebra/src/behavioral_algebra/vertex_champion_and_mink_gate.py)
+
+Select one donor per prompt cluster on out-of-fold scores, screen paired Min-K% canaries and project edits onto receiver directions.
+
+On the [open atlas](../02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/results/heldout_report.md), the screen caught 398/398 planted exposures and flagged 4/398 clean controls. These controls cannot establish pretraining membership. In the [frozen-vocabulary pilot](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/heldout_report.md), the champion plus projected contrast trailed stock at 3B (50/80 vs 51/80) and 7B (55/80 vs 57/80). Confirmation stayed permanently sealed before any claim.
+
+See the [41-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the evaluation rules and the status of each run.
+
 ## [behavioral-algebra 0.6.0](behavioral-algebra/src/behavioral_algebra/exposure.py)
 
 Install `behavioral-algebra[exposure]` for Shi et al. Min-K% with a renamed twin as the primary quarantine rule. Keep order and residual alerts separate. See the [ablation settings](behavioral-algebra/configs/exposure.json).

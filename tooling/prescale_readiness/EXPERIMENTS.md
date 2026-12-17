@@ -13,7 +13,9 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers 37 required held-out studies and 269 historical entries.
+Replay covers 41 required studies and 269 historical entries. Of these,
+38 include held-out results. The other three have a verified development
+freeze and a [record of why confirmation stopped](#atlas-and-compiler-results).
 [Seven held-out comparisons](#comparisons-and-open-validation)
 extend the earlier catalog. See the
 [six paired studies](#paired-studies-of-probes-growth-and-generation),
@@ -27,9 +29,9 @@ trees using current sources and [archived fixtures](fixtures/).
 
 Both commands below exited 0 in a Git-free tree with CPython 3.12.16,
 NumPy 2.4.6, SciPy 1.18.1 and PyTorch 2.16.0+cpu. With no domain packages installed,
-they verified 37/37 held-out studies and 269 historical entries. The
+they verified 41/41 studies and 269 historical entries. The
 stdout SHA-256 for both commands was
-`64ef26dcd571eb29738b69c009b5e4429543155ec9abe8d05fde8592534b6541`.
+`258b47eb7ac75723201c4920fbfe67275d1fd3937a9b5fec8c3f2274866f5615`.
 
 The [historical package reconstruction](releases.py) restores pinned project
 metadata and removes known later modules in a temporary copy. The [comparison
@@ -71,6 +73,22 @@ Linux x86_64 replay with PyTorch 2.8.0+cpu and 2.14.0+cpu recorded
 Its NumPy and BLAS dispatch settings were unrecorded. The stdout digest can
 vary with those settings. NumPy 2.5.x can change BLAS rounding enough to fail
 the frozen design hash at [frozen_fit.py line 68](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/frozen_fit.py#L68).
+
+## Atlas and compiler results
+
+These studies use methods now in behavioral-fingerprinting 0.9.0,
+behavioral-algebra 0.7.0 and weight-decoding 1.0.0rc2. Replay restores
+the original package initializers before checking source hashes. For runs
+without scores it verifies the development scorer, receipts and report.
+The scorer's sealed message alone cannot distinguish an unused reservation
+from a spent one.
+
+| Study | Evidence | Reservation and outcome |
+| --- | --- | --- |
+| [10,000-entry atlas](../../02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/results/heldout_report.md) | Open Recall@5 was 209/384 for active probes and 148/384 for uniform ZCA. Min-K% caught 398/398 planted cases with 4/398 false alarms. | The client disconnected from the ephemeral app after the claim. One claim, one lock, zero outputs. No held-out estimate. |
+| [Fused Gauss-Seidel edit](../../04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/results/heldout_report.md) | On held-out prose, perplexity was 0.99372x Base. Repeated four-grams changed by -2.35 pp with natural EOS and +2.87 pp at forced length. | The joint gate failed. Both models got the same 13/128 immediate bare digits right. Forced repetition exceeded the +1.00 pp limit. This tests the first token only. |
+| [Frozen vocabulary](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/heldout_report.md) | On open validation the champion plus projected contrast scored 50/80 vs 51/80 at 3B and 55/80 vs 57/80 at 7B. | Permanently sealed before reservation. Zero claims, locks or outputs. |
+| [Compensated block growth](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/heldout_report.md) | Open accuracy was 5/24 vs 4/24 for stock 3B. The paired lower bound was -2 items. Repetition rose by 2.77 pp against stock 1.5B. | Four probe and reserved text pairs shared character 8-grams. The screen stopped the run before GPU launch. One claim, one lock, zero outputs. Overlap alone does not establish leakage. |
 
 ## Comparisons and open validation
 

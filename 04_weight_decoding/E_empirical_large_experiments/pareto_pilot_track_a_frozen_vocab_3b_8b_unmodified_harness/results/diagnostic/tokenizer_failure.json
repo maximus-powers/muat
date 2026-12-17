@@ -1,0 +1,6 @@
+{
+  "call": "fc-01MA0WGV36J1TZBJRD4EF3CR02",
+  "error": "3_math",
+  "gpu_seconds": 1.9794838760000175,
+  "reason": "The newer tokenizer metadata used a list of extra special tokens. Read the pinned tokenizer JSON directly for capture and honor the stored rotary base."
+}

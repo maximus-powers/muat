@@ -1,0 +1,178 @@
+{
+  "3": {
+    "arms": {
+      "arithmetic": {
+        "guard_pass": false,
+        "mean": 0.6125,
+        "ppl_ratio": 0.9966160057984677,
+        "repetition_delta": 0.05434782608695652
+      },
+      "base": {
+        "guard_pass": true,
+        "mean": 0.6375,
+        "ppl_ratio": 1.0,
+        "repetition_delta": 0.0
+      },
+      "convex": {
+        "guard_pass": true,
+        "mean": 0.625,
+        "ppl_ratio": 0.9967874207906514,
+        "repetition_delta": -0.07114624505928854
+      },
+      "convex_cone": {
+        "guard_pass": false,
+        "mean": 0.6375,
+        "ppl_ratio": 0.9964327551309329,
+        "repetition_delta": 0.12154150197628459
+      },
+      "dare": {
+        "guard_pass": true,
+        "mean": 0.6375,
+        "ppl_ratio": 0.9981939654620194,
+        "repetition_delta": -0.040513833992094864
+      },
+      "della": {
+        "guard_pass": true,
+        "mean": 0.65,
+        "ppl_ratio": 0.9941986598290777,
+        "repetition_delta": -0.014822134387351778
+      },
+      "evolution": {
+        "guard_pass": true,
+        "mean": 0.6375,
+        "ppl_ratio": 1.0018224457304608,
+        "repetition_delta": -0.1225296442687747
+      },
+      "fuse": {
+        "guard_pass": true,
+        "mean": 0.6375,
+        "ppl_ratio": 1.0072730336218059,
+        "repetition_delta": -0.07707509881422925
+      },
+      "loreft": {
+        "guard_pass": true,
+        "mean": 0.6375,
+        "ppl_ratio": 1.0038884781125417,
+        "repetition_delta": -0.09288537549407115
+      },
+      "stock": {
+        "guard_pass": true,
+        "mean": 0.625,
+        "ppl_ratio": 0.9973430164368656,
+        "repetition_delta": -0.05237154150197629
+      },
+      "svf": {
+        "guard_pass": false,
+        "mean": 0.6375,
+        "ppl_ratio": 1.0042676374395973,
+        "repetition_delta": 0.06225296442687747
+      },
+      "ties": {
+        "guard_pass": true,
+        "mean": 0.6375,
+        "ppl_ratio": 1.0004957482760997,
+        "repetition_delta": -0.038537549407114624
+      },
+      "vertex": {
+        "guard_pass": true,
+        "mean": 0.625,
+        "ppl_ratio": 1.0020039012145596,
+        "repetition_delta": -0.0800395256916996
+      },
+      "vertex_only": {
+        "guard_pass": false,
+        "mean": 0.65,
+        "ppl_ratio": 1.0019728942881683,
+        "repetition_delta": 0.016798418972332016
+      }
+    }
+  },
+  "7": {
+    "arms": {
+      "arithmetic": {
+        "guard_pass": true,
+        "mean": 0.7,
+        "ppl_ratio": 1.0056820123754173,
+        "repetition_delta": 0.007905138339920948
+      },
+      "base": {
+        "guard_pass": true,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0,
+        "repetition_delta": 0.0
+      },
+      "convex": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0068948216478126,
+        "repetition_delta": 0.04743083003952569
+      },
+      "convex_cone": {
+        "guard_pass": false,
+        "mean": 0.7,
+        "ppl_ratio": 1.0070919882961227,
+        "repetition_delta": 0.058300395256917
+      },
+      "dare": {
+        "guard_pass": false,
+        "mean": 0.7,
+        "ppl_ratio": 0.9995685688342941,
+        "repetition_delta": 0.015810276679841896
+      },
+      "della": {
+        "guard_pass": true,
+        "mean": 0.7125,
+        "ppl_ratio": 0.9979061082372915,
+        "repetition_delta": -0.015810276679841896
+      },
+      "evolution": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0103099714324473,
+        "repetition_delta": 0.05632411067193676
+      },
+      "fuse": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.001505334750042,
+        "repetition_delta": 0.01383399209486166
+      },
+      "loreft": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0112563438245663,
+        "repetition_delta": 0.007905138339920948
+      },
+      "stock": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0029150327397514,
+        "repetition_delta": 0.023715415019762844
+      },
+      "svf": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0325029631314269,
+        "repetition_delta": -0.07312252964426877
+      },
+      "ties": {
+        "guard_pass": true,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0018518049995402,
+        "repetition_delta": -0.04841897233201581
+      },
+      "vertex": {
+        "guard_pass": false,
+        "mean": 0.6875,
+        "ppl_ratio": 1.0159129972701595,
+        "repetition_delta": -0.042490118577075096
+      },
+      "vertex_only": {
+        "guard_pass": false,
+        "mean": 0.7125,
+        "ppl_ratio": 1.0280407886384713,
+        "repetition_delta": 0.0266798418972332
+      }
+    }
+  }
+}

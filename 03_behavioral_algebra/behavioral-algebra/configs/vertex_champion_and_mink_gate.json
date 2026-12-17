@@ -1,0 +1,7 @@
+{
+  "canary": {"k_frac": 0.20, "threshold": 2.0},
+  "forensics": {"adjustment": "holm", "quarantine": false},
+  "field": {"k": 4, "z": 1.96},
+  "ablate_clusters": [1, 2, 4],
+  "ablate_cone_residual": [false, true]
+}

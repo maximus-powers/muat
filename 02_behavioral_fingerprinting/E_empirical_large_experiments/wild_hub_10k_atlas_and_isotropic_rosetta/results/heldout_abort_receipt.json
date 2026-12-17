@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "study_slug": "wild_hub_10k_atlas_and_isotropic_rosetta",
+  "disposition": "stage2_aborted_post_claim_ephemeral_app_disconnect",
+  "stage2_outputs_persisted": 0,
+  "retries_attempted": 0,
+  "authorization_reference": "human:80c6ac8f-ad49-43c4-9bce-db48f683a4e8",
+  "frozen_stage1_identity": {
+    "audited_commit": "9b4e6a9b0e34068c02f4b9efcc0b7f5290d9cf03",
+    "dev_freeze_manifest_sha256": "d1848bfdb88ca8bfbb347229388aabd66c16ccf5e317513ed6f8a62fb736bd2e",
+    "scorer_binding_sha256": "225a33dcb36b89707ebf3a1bd9ce81bdb525ba3d32fcaaec785bfdce170aa823"
+  },
+  "single_use_execution_trace": {
+    "preflight_call_id": "fc-01MA1378FTK7VCF33GD90DZXV9",
+    "internal_preflight_call_id": "fc-01MA138EYX6S0W74XKBJRZWX20",
+    "score_call_id": "fc-01MA138K8K9QXS096G46AMPDR4",
+    "modal_app_id": "ap-Czwy6kIGWLKwA0E865y1bW",
+    "modal_container_id": "ta-01MA138KHK6WVRM60F0WF253FR",
+    "claim_owner": "in-01MA138K8PX6YMV9S1MST9G4N7:1797480795414-0",
+    "claim_registry": "muat-refinement-unseal-claims",
+    "claim_key": "wild_hub_10k_atlas_and_isotropic_rosetta:stage2",
+    "claim_record_sha256": "c9739bc39802dbb88db18d18d54fd8586cac7753fff59c5b8c6838fe1ec24eb1",
+    "claim_record_encoding": "UTF-8 JSON, sorted keys, compact separators, no trailing newline",
+    "volume": "muat-refinement-vol",
+    "lock_path": "/refinement_state/wild_hub_10k_atlas_and_isotropic_rosetta/lock.json",
+    "lock_sha256": "d7a267a0d6be522dc55cf96063c40adda33aaaa8fcb9cd331403a394238437cd",
+    "lock_bytes": 238,
+    "claim_commitment_sha256": null,
+    "claim_commitment_unavailable_reason": "score_frozen.py make_receipt requires the SHA-256 of heldout_vectors.json. No vectors were persisted, so no export commitment exists.",
+    "claims": 1,
+    "locks": 1,
+    "outputs": 0,
+    "retries": 0,
+    "l4_start_utc": "2026-12-17T04:13:18.632548Z",
+    "l4_finish_utc": "2026-12-17T04:23:50.365115Z",
+    "elapsed_gpu_seconds": 631.732567,
+    "estimated_l4_gpu_usd": 0.140385,
+    "root_cause": "The host restarted at 2026-12-17T04:21:53Z. The local CLI driver received SIGTERM and exited with status 143. The ephemeral app.run() session ran without detach=True, so the client disconnect canceled the remote L4 input after the claim. The single-use reservation remains consumed. With retries=0, no retry ran and no held-out outputs were persisted or observed (claims=1, locks=1, outputs=0).",
+    "cancellation_log": "2026-12-17T04:23:41+0000 Received a cancellation signal while processing input ('in-01MA138K8PX6YMV9S1MST9G4N7:1797480795414-0',)",
+    "scheduled_remediation": "The study is scheduled for in-place remediation on a fresh, disjoint split. Use apply_chat_template for Instruct and Chat models, raw continuation for Base models, and app.run(detach=True). Do not reuse this reservation."
+  },
+  "open_validation_summary": {
+    "scope": "Stage-1 open validation only",
+    "confirmation": "confirmation remains unmeasured",
+    "sources": [
+      "manifest.json",
+      "results/open.json",
+      "results/development.json"
+    ],
+    "catalog_entries": 10000,
+    "open_entries": 5000,
+    "reserved_entries": 5000,
+    "full_scans": 798,
+    "probes_per_scan": 256,
+    "infrastructure_failures": 0,
+    "lora_swaps": {
+      "count": 624,
+      "median_ms": 27.9935724999838,
+      "median_ms_rounded": 27.99
+    },
+    "streamed_models": {
+      "Qwen/Qwen2.5-32B": {
+        "verified_shards": 17,
+        "peak_active_layer_bytes": 472271360,
+        "peak_active_layer_mb_rounded": 472
+      },
+      "Qwen/Qwen2.5-72B": {
+        "verified_shards": 37,
+        "peak_active_layer_bytes": 709446144,
+        "peak_active_layer_mb_rounded": 709
+      }
+    },
+    "min_k_percent": {
+      "planted_detected": 398,
+      "planted_total": 398,
+      "planted_recall": 1.0,
+      "clean_false_positives": 4,
+      "clean_total": 398,
+      "clean_fpr": 0.010050251256281407
+    },
+    "recall_at_5": {
+      "active_rosetta": {
+        "hits": 209,
+        "queries": 384,
+        "recall": 0.5442708333333334,
+        "percent": 54.43
+      },
+      "uniform_zca": {
+        "hits": 148,
+        "queries": 384,
+        "recall": 0.3854166666666667,
+        "percent": 38.54
+      }
+    },
+    "architecture_sizing": {
+      "within_tolerance": 120,
+      "recommendations": 122,
+      "abstentions": 55,
+      "percent": 98.36
+    },
+    "hnsw_observed_four_probe_blocks": {
+      "entries": 10000,
+      "queries": 128,
+      "recall_at_10": 1.0,
+      "median_ms": 1.247976,
+      "median_ms_rounded": 1.248
+    }
+  }
+}

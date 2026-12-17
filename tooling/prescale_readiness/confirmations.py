@@ -1,6 +1,7 @@
 """Recompute confirmation decisions from authenticated observations only."""
 
 import json
+import subprocess
 import sys
 from collections import Counter
 from dataclasses import asdict
@@ -11,8 +12,9 @@ from pathlib import Path
 from types import ModuleType
 
 from ._paired_pins import CONSENSUS, OBSERVABILITY, PINNING, PRECISION, TRUST
+from .comparisons import BLUEPRINT, FUSED, PILOTS, VOCABULARY, WILD_ATLAS, authenticate
 from .frontier import BINDING, MANIFEST
-from .releases import ALGEBRA, LIBRARIES
+from .releases import ALGEBRA, LIBRARIES, WEIGHTS
 from .replay import Record, check, digest, read, study_imports
 
 
@@ -164,3 +166,81 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
                 **summary,
             }
     raise ValueError(f"Unknown study {path}")
+
+
+def verify_pilot_packages(root: Path, folder: Path, path: Path) -> None:
+    """Check the mounted source files that the portable scorers cannot see."""
+    binding = read(folder / "scorer_binding.json")
+    manifest = read(folder / "dev_freeze_manifest.json")
+    for name, pin in binding["study"].items():
+        check(digest(folder / name), pin, name)
+    configs = root / WEIGHTS / "configs"
+    packages = [binding["packages"]]
+    if path == VOCABULARY:
+        config = configs / "unmodified_harness_track_a_compiler.json"
+        check(digest(config), manifest["config_sha256"], config.name)
+        packages.append(manifest["development_packages"])
+    else:
+        config = configs / "superposition_custom_blueprint_compiler.json"
+        check(digest(config), binding["config"], config.name)
+    for files in packages:
+        for name, pin in files.items():
+            package = LIBRARIES[Path(name).parts[0]]
+            check(digest(root / package / "src" / name), pin, name)
+
+
+def pilot_results(root: Path) -> dict[Path, Record]:
+    """Replay the scored export and distinguish a sealed hold from spent claims."""
+    results: dict[Path, Record] = {}
+    for path in PILOTS:
+        folder = authenticate(root, path)
+        if path in (VOCABULARY, BLUEPRINT):
+            verify_pilot_packages(root, folder, path)
+        output = subprocess.run(
+            [sys.executable, "-B", "-E", "-S", "score_frozen.py"],
+            cwd=folder,
+            check=True,
+            stdout=subprocess.PIPE,
+            text=True,
+        ).stdout
+        evidence = folder / "results"
+        if path == FUSED:
+            report = read(evidence / "heldout.json")["report"]
+            check(json.loads(output), report, "held-out replay")
+            results[path] = {"status": "scored", "report": report}
+            continue
+        check(
+            output, "Development freeze verified. Stage 2 remains sealed.\n", path.name
+        )
+        receipt = read(
+            evidence
+            / (
+                "stage2_realism_hold_receipt.json"
+                if path == VOCABULARY
+                else "heldout_abort_receipt.json"
+            )
+        )
+        identity = receipt.get("frozen_stage1_identity", receipt)
+        for key in ("dev_freeze_manifest", "scorer_binding"):
+            check(digest(folder / f"{key}.json"), identity[f"{key}_sha256"], key)
+        if path == WILD_ATLAS:
+            trace = receipt["single_use_execution_trace"]
+        elif path == VOCABULARY:
+            trace = receipt["live_custody_verification"]
+        else:
+            trace = receipt
+        spent = int(path != VOCABULARY)
+        counts = {key: trace[key] for key in ("claims", "locks", "outputs")}
+        check(counts, {"claims": spent, "locks": spent, "outputs": 0}, path.name)
+        results[path] = {
+            "status": "aborted_after_claim" if spent else "held_before_claim",
+            **counts,
+            "sha256": {
+                entry.name: digest(entry)
+                for entry in [
+                    *evidence.glob("*_receipt.json"),
+                    evidence / "heldout_report.md",
+                ]
+            },
+        }
+    return results

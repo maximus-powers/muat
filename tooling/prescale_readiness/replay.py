@@ -1931,9 +1931,11 @@ def bridge_recovery(folder: Path, runner: Path) -> Record:
 
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     from ._frontier_pins import BRIDGE
-    from .comparisons import HELD_OUT, held_out
+    from .comparisons import HELD_OUT, PILOTS, held_out
+    from .confirmations import pilot_results
     from .frontier import frontier_studies
     from .paired import paired_studies
+    from .releases import release_tree
 
     studies = behavioral_refinement(root)
     check(sorted(studies), sorted(REQUIRED_STUDIES), "required studies")
@@ -1946,9 +1948,11 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     optional = fidelity(root, require_fidelity)
     paired = paired_studies(root)
     frontier = frontier_studies(root)
-    comparisons = {path: held_out(root, path) for path in HELD_OUT}
+    with release_tree(root, studies=HELD_OUT + PILOTS) as repo:
+        comparisons = {path: held_out(repo, path) for path in HELD_OUT}
+        comparisons.update(pilot_results(repo))
     combined = frontier | paired | comparisons
-    check(len(set(studies) | {p.name for p in combined}), 37, "required study count")
+    check(len(set(studies) | {p.name for p in combined}), 41, "required study count")
     check(frontier[BRIDGE]["count"], 375, "required bridge observations")
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")

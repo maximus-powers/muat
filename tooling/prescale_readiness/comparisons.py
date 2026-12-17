@@ -27,7 +27,24 @@ WIRE = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/wire_conditioned_equivariant_search_decoder"
 )
 HELD_OUT = (WIRE, META, OBS, ATLAS, CONES, HUB, FLOW)
+WILD_ATLAS = Path(
+    "02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta"
+)
+FUSED = Path(
+    "04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b"
+)
+VOCABULARY = Path(
+    "04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness"
+)
+BLUEPRINT = Path(
+    "04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness"
+)
+PILOTS = (WILD_ATLAS, FUSED, VOCABULARY, BLUEPRINT)
 INVENTORIES = {
+    WILD_ATLAS: "000fd33e5681c84bd345eceb8af7254f2237d7a21b02bc130cf552d24652e966",
+    FUSED: "a561c5fd460b85a3124a7a3b87da66940c0f0e871a99970d50505d040f05617f",
+    VOCABULARY: "50b8f90a956f4f0d770e8a68cdf39402424d95064c7fde39e050addaae818c51",
+    BLUEPRINT: "ae0c50effcf63f36ded664f38328f9a0af1a321747e7ffb9c0e807955e0cf7bb",
     ATLAS: "791ed3b9621bb52c7e4427f0f8617f9c96b219e2093fbe0f17a32c7dcaf34645",
     CONES: "ffa35ba23c4f00621a532f6fb6269701773084185a18f90185f29d26ead9c779",
     HUB: "bcc926db24dcf8e3351553bfac73b272a9d2e6e5451f13bbe6340613fddaf79e",

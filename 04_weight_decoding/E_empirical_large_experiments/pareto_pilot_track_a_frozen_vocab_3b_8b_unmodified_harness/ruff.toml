@@ -1,0 +1,2 @@
+# Resolve study modules consistently from the workspace and from this directory.
+src = ["."]
