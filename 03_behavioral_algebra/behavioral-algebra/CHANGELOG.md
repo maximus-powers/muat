@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- [Vertex selection and Min-K% screening](src/behavioral_algebra/vertex_champion_and_mink_gate.py). Select one donor per prompt cluster on out-of-fold scores, screen paired Min-K% canaries and project edits onto receiver directions.
+- The [frozen-vocabulary pilot](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/heldout_report.md) scored below stock with the projected contrast at both sizes on open validation. Confirmation stayed sealed before any claim.
+
 ## 0.6.0
 
 - Install `behavioral-algebra[exposure]` for Shi et al. Min-K% with a renamed twin as the primary quarantine rule. Keep order and residual alerts separate. See [configuration](configs/exposure.json).

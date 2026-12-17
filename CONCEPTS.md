@@ -2,6 +2,14 @@
 
 Can you tell two models apart by asking them questions? If you can, can you write a third model that gives the answers you want? These are separate problems in **Meta Universal Approximation Theory**, the MUAT research program.
 
+## Does a closer match make a better model?
+
+The [41-study catalog](tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) separates three questions.
+
+1. **Can we find a match?** Behavioral fingerprinting 0.9.0 fits whitening on a separate bridge. Active probes found more matches than uniform ZCA on the [open atlas](02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/results/heldout_report.md). A disconnect after the claim left confirmation unmeasured.
+2. **Can we choose a better target?** Behavioral algebra 0.7.0 selects a donor for each prompt cluster. Adding a projected contrast trailed the stock receiver at both sizes in [open validation](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/heldout_report.md). The reserved panel stayed sealed.
+3. **Does the edit help?** Weight decoding 1.0.0rc2 supports sequential edits. [Fused selection](04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/results/heldout_report.md) reduced prose perplexity and natural-stop repetition, yet tied Base on 13/128 correct first digits and increased forced repetition. A [separate growth test](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/heldout_report.md) stopped at the overlap screen after its claim, before any held-out scoring.
+
 ## How to read this tree
 
 Start with a question you can test. Follow the arrows from Order 1 to Order 4, or trace a technical claim back through its parents. Some ideas need more than one parent.

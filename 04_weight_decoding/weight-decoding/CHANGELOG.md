@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0rc2
+
+- [Multiple Gauss-Seidel sweeps](src/weight_decoding/gauss_seidel_multisweep_contract.py). Add sequential block updates, [fused candidate selection](src/weight_decoding/fused_gauss_seidel_obs_compiler.py), [frozen-vocabulary compilation](src/weight_decoding/unmodified_harness_track_a_compiler.py) and [compensated block growth](src/weight_decoding/superposition_custom_blueprint_compiler.py).
+- The [fused edit](../E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/results/heldout_report.md) tied Base at 13/128. Lower prose perplexity and natural-stop repetition did not offset higher forced repetition. Neither pilot produced held-out scores.
+
 ## 1.0.0rc1
 
 - Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` before generation. Default to exact zero and four sweeps. Polish and calibrate in the QR frame before inverse transport. See [configuration](configs/guarded_decoder.json).

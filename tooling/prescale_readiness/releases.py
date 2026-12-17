@@ -67,11 +67,48 @@ LIBRARIES = {
 }
 
 
+# These initializers were part of the source inventories before promotion.
+# Reverse only the version declaration and authenticate every other byte.
+_VERSIONS = {
+    FINGERPRINT: ('__version__ = "0.9.0"\n\n', ""),
+    ALGEBRA: ('__version__ = "0.7.0"', '__version__ = "0.3.0"'),
+    WEIGHTS: ('__version__ = "1.0.0rc2"', '__version__ = "0.7.0"'),
+}
+
+
+def frozen_initializer(path: Path) -> bytes:
+    package = LIBRARIES[path.parent.name]
+    current, original = _VERSIONS[package]
+    data = path.read_bytes()
+    check(data.count(current.encode()), 1, str(path))
+    return data.replace(current.encode(), original.encode())
+
+
 @contextmanager
-def release_tree(root: Path) -> Iterator[Path]:
+def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path]:
+    """Restore full historical packages or the file-level bindings of later studies."""
+    ignore = shutil.ignore_patterns(
+        "__pycache__",
+        "*.pyc",
+        "*.egg-info",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+    )
     with TemporaryDirectory() as tmp:
         dest = Path(tmp)
         for package, (version, pin, additions) in RELEASES.items():
+            output = dest / package / "src"
+            shutil.copytree(root / package / "src", output, ignore=ignore)
+            library = output / package.name.replace("-", "_")
+            init = library / "__init__.py"
+            init.write_bytes(frozen_initializer(init))
+            if studies:
+                shutil.copytree(root / package / "configs", dest / package / "configs")
+                shutil.copytree(
+                    root / package / "tests", dest / package / "tests", ignore=ignore
+                )
+                continue
             meta = (
                 root
                 / TOOL
@@ -80,16 +117,9 @@ def release_tree(root: Path) -> Iterator[Path]:
                 / "pyproject.toml"
             )
             check(digest(meta), pin, str(meta))
-            source = root / package / "src"
-            output = dest / package / "src"
-            shutil.copytree(
-                source,
-                output,
-                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.egg-info"),
-            )
             for name in additions:
-                (output / package.name.replace("-", "_") / f"{name}.py").unlink(
-                    missing_ok=True
-                )
+                (library / f"{name}.py").unlink(missing_ok=True)
             shutil.copyfile(meta, dest / package / meta.name)
+        for study in studies:
+            shutil.copytree(root / study, dest / study, ignore=ignore)
         yield dest

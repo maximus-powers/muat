@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- [Isotropic Rosetta whitening](src/behavioral_fingerprinting/isotropic_rosetta_whitening.py). Fit ZCA whitening on bridge rows, remove dominant directions and check whether the best chart assignment is unique. Add [atlas search and sizing](src/behavioral_fingerprinting/wild_10k_atlas_cartographer.py).
+- On the [open atlas](../E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/results/heldout_report.md), active probes recovered 209/384 directed matches in the top five against 148/384 for uniform ZCA. A disconnect after the claim left no held-out outputs.
+
 ## 0.8.0
 
 - Fit a separate regularized whitening transform and empirical mid-quantiles per chart using calibration rows only. Exclude NF4 as a parent surrogate. Only FP16 and int8 with unique retrieval and drift below 5% qualify. See [configuration](configs/chart_calibration.json).

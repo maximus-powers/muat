@@ -27,7 +27,7 @@ from .targets import (
 )
 from .types import ClaimTier, DisjointSplitSpec
 
-__version__ = "0.3.0"
+__version__ = "0.7.0"
 __all__ = [
     "ClaimTier",
     "CompressionMetrics",

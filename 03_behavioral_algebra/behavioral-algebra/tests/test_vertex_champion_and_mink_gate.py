@@ -1,6 +1,5 @@
 import pytest
 import torch
-
 from behavioral_algebra.vertex_champion_and_mink_gate import (
     ClusterVertexChampionField,
     mink_canary_quarantine_gate,

@@ -30,6 +30,7 @@ from tooling.prescale_readiness.comparisons import (
     HELD_OUT,
     META,
     OBS,
+    PILOTS,
     WIRE,
 )
 
@@ -364,7 +365,10 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
         set(REQUIRED_STUDIES) | {p.name for p, _ in FRONTIER} | {p.name for p in PAIRED}
     )
     names.update(path.name for path in HELD_OUT)
-    assert len(names) == 37
+    names.update(path.name for path in PILOTS)
+    assert len(names) == 41
+    for path in PILOTS:
+        assert result[path.parts[0]][path.name] == saved[path.parts[0]][path.name]
     assert FLOW.name in names
     assert "open_validation" not in result
     flow = result[FLOW.parts[0]][FLOW.name]["summary"]
@@ -1460,3 +1464,38 @@ def test_flow_requires_frozen_and_recovered_evidence(
     (tmp_path / FLOW / filename).unlink()
     with pytest.raises(ValueError, match=FLOW.name):
         held_out(tmp_path, FLOW)
+
+
+@pytest.mark.parametrize(
+    "path,filename",
+    [
+        (path, file.name)
+        for path in PILOTS
+        for file in (ROOT / path / "results").iterdir()
+        if file.name.endswith("_receipt.json")
+        or file.name in {"heldout_report.md", "heldout.json"}
+    ],
+)
+def test_pilot_evidence_is_bound(tmp_path: Path, path: Path, filename: str) -> None:
+    from tooling.prescale_readiness.comparisons import authenticate
+
+    folder = tmp_path / path
+    shutil.copytree(ROOT / path, folder)
+    authenticate(tmp_path, path)
+    evidence = folder / "results" / filename
+    evidence.write_bytes(evidence.read_bytes() + b" ")
+    with pytest.raises(ValueError, match=path.name):
+        authenticate(tmp_path, path)
+
+
+def test_release_rejects_initializer_drift() -> None:
+    from tooling.prescale_readiness.comparisons import BLUEPRINT
+    from tooling.prescale_readiness.confirmations import verify_pilot_packages
+    from tooling.prescale_readiness.releases import ALGEBRA, release_tree
+
+    with release_tree(ROOT, studies=(BLUEPRINT,)) as repo:
+        verify_pilot_packages(repo, repo / BLUEPRINT, BLUEPRINT)
+        init = repo / ALGEBRA / "src/behavioral_algebra/__init__.py"
+        init.write_bytes(init.read_bytes() + b"\n")
+        with pytest.raises(ValueError, match="behavioral_algebra/__init__.py"):
+            verify_pilot_packages(repo, repo / BLUEPRINT, BLUEPRINT)

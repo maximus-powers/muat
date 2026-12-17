@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 import torch
 from torch import Tensor
-
 from weight_decoding.gauss_seidel_multisweep_contract import (
     canonical_pre_inverse_damped_polish,
     canonicalize_json_payload_for_replay,

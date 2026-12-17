@@ -19,6 +19,8 @@ from .probing_strategies import (
 from .rosetta_probes import BANK_VERSION, SEED, RosettaProbeBank, nats_per_byte
 from .streaming_accumulator import StreamingProbeAccumulator
 
+__version__ = "0.9.0"
+
 if TYPE_CHECKING:
     from .yoneda_encoder import (
         YonedaEncoder,

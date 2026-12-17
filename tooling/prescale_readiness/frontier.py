@@ -6,6 +6,7 @@ import json
 import random
 from collections import Counter
 from collections.abc import Callable
+from hashlib import sha256
 from importlib import import_module
 from itertools import product
 from pathlib import Path
@@ -28,6 +29,7 @@ from ._frontier_pins import (
     SCALING,
 )
 from .paths import study_path
+from .releases import LIBRARIES, frozen_initializer
 from .replay import Record, bridge_recovery, check, digest, entries, read, study_imports
 
 DRAWS = 10_000
@@ -44,6 +46,16 @@ _RELEASE_METADATA = {
 }
 
 
+def source_digest(path: Path) -> str:
+    if (
+        path.name == "__init__.py"
+        and path.parent.name in LIBRARIES
+        and path.parent.name != "weight_editing"
+    ):
+        return sha256(frozen_initializer(path)).hexdigest()
+    return digest(path)
+
+
 def checksum_list(path: Path, base: Path, pin: tuple[int, str]) -> Record:
     size, expected = pin
     check(digest(path), expected, path.name)
@@ -57,7 +69,7 @@ def checksum_list(path: Path, base: Path, pin: tuple[int, str]) -> Record:
                 / "tooling/prescale_readiness/fixtures"
                 / _RELEASE_METADATA[name]
             )
-        check(digest(source), sha, name)
+        check(source_digest(source), sha, name)
     return {"entries": size, "sha256": expected}
 
 
@@ -350,7 +362,7 @@ def gsvd(folder: Path, frozen: Record) -> Record:
     sources = frozen["sources"]
     check(len(sources), 104, "GSVD sources")
     for name, pin in sources.items():
-        check(digest(folder.parents[2] / study_path(name, pin)), pin, name)
+        check(source_digest(folder.parents[2] / study_path(name, pin)), pin, name)
     results = folder / "results"
     held = read(results / "heldout.json")
     scope = read(results / "panel_reuse_scope.json")
