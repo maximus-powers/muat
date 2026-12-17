@@ -62,7 +62,7 @@ def synthetic_export(study: Path, directory: Path) -> None:
         "binding": digest(scorer),
         "owner": "in-abc:123-0",
         "call_id": "fc-synthetic",
-        "authorization": "human:12345678-1234-1234-1234-123456789abc",
+        "authorization": "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     }
     charts = read(study / "results/development.json")["charts"]
     n = 96

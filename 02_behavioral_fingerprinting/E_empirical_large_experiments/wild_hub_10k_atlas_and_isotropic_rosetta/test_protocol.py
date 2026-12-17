@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -51,7 +52,7 @@ def test_reload(tmp_path: Path, skip_reload: bool) -> None:
             claims,
             volume,
             "key",
-            "human:12345678-1234-1234-1234-123456789abc",
+            "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
             "in-Abc7:123-0",
             "b" * 64,
             lambda: "b" * 64,
@@ -108,7 +109,7 @@ def test_replay_rechecks_coverage(tmp_path: Path) -> None:
     claim = {
         "binding": "a" * 64,
         "owner": "in-a:123-1",
-        "authorization": "human:12345678-1234-1234-1234-123456789abc",
+        "authorization": "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         "call_id": "fc-test",
     }
     lock = tmp_path / "lock.json"
@@ -170,7 +171,7 @@ def test_reloaded_claim_must_match(tmp_path: Path, field: str) -> None:
             claims,
             Drift(state / "lock.json", False),
             "key",
-            "human:12345678-1234-1234-1234-123456789abc",
+            "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
             "in-ABC:1-2",
             "a" * 64,
             lambda: "a" * 64,
@@ -187,7 +188,7 @@ def test_binding_rejected_before_claim(tmp_path: Path) -> None:
             claims,
             Volume(state / "lock.json", False),
             "key",
-            "human:12345678-1234-1234-1234-123456789abc",
+            "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
             "in-ABC:1-2",
             "a" * 64,
             lambda: "b" * 64,
@@ -427,7 +428,7 @@ def test_cli(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(cli, "__file__", str(study / "launch.py"))
     bound = digest(Path(__file__).with_name("scorer_binding.json"))
     args = ["--binding", bound]
-    auth = "human:12345678-1234-1234-1234-123456789abc"
+    auth = "human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
     assert (
         cli.parse_args(["score", *args, "--authorization", auth]).authorization == auth
     )
@@ -640,3 +641,44 @@ def test_raw_replay_provenance() -> None:
     assert row["chat_template_status"] == "missing_chat_template_raw_fallback"
     with pytest.raises(ValueError, match="template provenance"):
         check_decisions([dict(row, chat_template_status="native_chat_template")], 2.0)
+
+
+@pytest.fixture(autouse=True)
+def synthetic_authorization(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "barrier.AUTHORIZED_HUMAN_TOKEN_SHA256",
+        hashlib.sha256(b"human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa").hexdigest(),
+    )
+
+
+@pytest.mark.parametrize(
+    "groups",
+    [
+        "1aaa-8aaa",
+        "3aaa-8aaa",
+        "5aaa-8aaa",
+        "4aaa-0aaa",
+        "4aaa-caaa",
+        "4aaa-faaa",
+        "4AAA-8aaa",
+    ],
+)
+def test_invalid_uuid_even_with_matching_digest(
+    groups: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from barrier import authorization
+
+    token = f"human:aaaaaaaa-aaaa-{groups}-aaaaaaaaaaaa"
+    monkeypatch.setattr(
+        "barrier.AUTHORIZED_HUMAN_TOKEN_SHA256",
+        hashlib.sha256(token.encode()).hexdigest(),
+    )
+    with pytest.raises(ValueError):
+        authorization(token)
+
+
+def test_unapproved_uuid() -> None:
+    from barrier import authorization
+
+    with pytest.raises(ValueError):
+        authorization("human:bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb")

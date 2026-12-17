@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -439,3 +440,44 @@ def test_open_winners_require_native_templates() -> None:
         for arm in arms.values()
         for name in arm["winners"]
     )
+
+
+@pytest.fixture(autouse=True)
+def synthetic_authorization(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "score_frozen.AUTHORIZED_HUMAN_TOKEN_SHA256",
+        hashlib.sha256(b"human:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa").hexdigest(),
+    )
+
+
+@pytest.mark.parametrize(
+    "groups",
+    [
+        "1aaa-8aaa",
+        "3aaa-8aaa",
+        "5aaa-8aaa",
+        "4aaa-0aaa",
+        "4aaa-caaa",
+        "4aaa-faaa",
+        "4AAA-8aaa",
+    ],
+)
+def test_invalid_uuid_even_with_matching_digest(
+    groups: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from score_frozen import authorize
+
+    token = f"human:aaaaaaaa-aaaa-{groups}-aaaaaaaaaaaa"
+    monkeypatch.setattr(
+        "score_frozen.AUTHORIZED_HUMAN_TOKEN_SHA256",
+        hashlib.sha256(token.encode()).hexdigest(),
+    )
+    with pytest.raises(ValueError):
+        authorize(token)
+
+
+def test_unapproved_uuid() -> None:
+    from score_frozen import authorize
+
+    with pytest.raises(ValueError):
+        authorize("human:bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb")

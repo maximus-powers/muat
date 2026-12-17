@@ -180,7 +180,9 @@ def run(job: str) -> Row:
 
         def cost(b: Row) -> float:
             return float(b["size"]) / 55e6 + sum(
-                1.5 + r["size"] / 1e8 for r in eligible if r.get("base") == b["repo"]
+                1.5 + float(r["size"]) / 1e8
+                for r in eligible
+                if r.get("base") == b["repo"]
             )
 
         for base in sorted(bases, key=cost, reverse=True):

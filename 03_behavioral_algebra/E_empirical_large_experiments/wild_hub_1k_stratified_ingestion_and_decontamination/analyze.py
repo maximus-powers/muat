@@ -87,7 +87,7 @@ def irt(reference: list[Row], row: Row) -> float:
     ]
     difficulties = [math.log((1 - p) / p) for p in rates]
     idx = [i for i in range(64) if i % 16 < 4]
-    observed = sum(row["correct"][i] for i in idx)
+    observed: int = sum(row["correct"][i] for i in idx)
     lo, hi = -8.0, 8.0
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -106,7 +106,7 @@ def irt(reference: list[Row], row: Row) -> float:
 
 
 def atlas(reference: list[Row], row: Row) -> float:
-    distances = [
+    distances: list[float] = [
         sum(
             (x - y) ** 2
             for a, b in zip(row["fingerprint"], r["fingerprint"])
@@ -116,9 +116,9 @@ def atlas(reference: list[Row], row: Row) -> float:
         for r in reference
     ]
     weights = [1 / (0.1 + d) for d in distances]
-    return sum(w * mean(r["correct"][:64]) for w, r in zip(weights, reference)) / sum(
-        weights
-    )
+    return sum(
+        w * float(mean(r["correct"][:64])) for w, r in zip(weights, reference)
+    ) / sum(weights)
 
 
 def diagnose(reference: list[Row], rows: list[Row]) -> list[Row]:

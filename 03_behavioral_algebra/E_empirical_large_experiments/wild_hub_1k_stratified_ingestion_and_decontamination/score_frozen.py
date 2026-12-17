@@ -87,11 +87,22 @@ def binding() -> dict[str, Any]:
     }
 
 
-def authorize(value: str) -> None:
-    if (
-        not re.fullmatch(r"human:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", value)
-        or value.replace("-", "") == "human:" + "0" * 32
+AUTHORIZED_HUMAN_TOKEN_SHA256 = (
+    "a5474fbe8a1cc9f2479d922c38b902bfebdd14847f7018c90243fbcc83473f1e"
+)
+
+
+def validate_token_format(value: str) -> None:
+    if not re.fullmatch(
+        r"^human:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+        value,
     ):
+        raise ValueError("human authorization required")
+
+
+def authorize(value: str) -> None:
+    validate_token_format(value)
+    if hashlib.sha256(value.encode()).hexdigest() != AUTHORIZED_HUMAN_TOKEN_SHA256:
         raise ValueError("human authorization required")
 
 
@@ -217,7 +228,7 @@ def main() -> None:
     if args.replay:
         data = json.loads(args.replay.read_text())
         claim = data["receipt"]
-        authorize(claim["authorization"])
+        validate_token_format(claim["authorization"])
         if (
             not args.commitment
             or commitment(data) != args.commitment

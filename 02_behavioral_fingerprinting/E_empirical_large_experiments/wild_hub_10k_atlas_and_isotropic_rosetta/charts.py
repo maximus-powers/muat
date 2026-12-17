@@ -59,7 +59,7 @@ def extract(
     rows: list[Row], *, continuation: bool = False, study_seed: int = 928743
 ) -> Row:
     import numpy as np
-    from scipy.spatial.distance import cdist  # type: ignore[import-untyped]
+    from scipy.spatial.distance import cdist
 
     bank = fresh_pairs(continuation, study_seed)
     scenes = [render(c) for pair in bank for c in pair]
