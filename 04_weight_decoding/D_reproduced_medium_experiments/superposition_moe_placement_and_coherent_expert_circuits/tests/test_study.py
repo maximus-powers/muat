@@ -283,3 +283,46 @@ def test_mi_cancellation_bound() -> None:
     data["mi_nats"] = -1e-8
     with pytest.raises(ValueError, match="trajectory"):
         verify_routing(data, info)
+
+
+def test_fixed_controls_replay() -> None:
+    from score_frozen import verify_fixed
+
+    results = read(ROOT / "dev_freeze_manifest.json")["results"]
+    paired = "3B-256-high-live-"
+    sink = results[paired + "sink"]["routing"]
+    fixed = results[paired + "fixed"]["routing"]
+    verify_fixed(sink, fixed)
+    fixed["active_hist"][0] = [1] * 9
+    with pytest.raises(ValueError, match="budget"):
+        verify_fixed(sink, fixed)
+
+
+def test_modal_worker_settings() -> None:
+    from unittest.mock import MagicMock
+
+    from remote import register
+
+    app = MagicMock()
+    register(app, MagicMock(), MagicMock(), MagicMock(), MagicMock())
+    judge, gpu, leader = [entry.kwargs for entry in app.function.call_args_list]
+    assert all(
+        x["retries"] == 0 and x["single_use_containers"] for x in (judge, gpu, leader)
+    )
+    assert all(
+        x["nonpreemptible"] is True and x.get("gpu") is None for x in (judge, leader)
+    )
+    assert leader["max_containers"] == 1
+    assert judge["block_network"] and "volumes" not in judge
+    assert gpu["gpu"] == "L40S" and gpu["nonpreemptible"] is False
+    assert set(gpu["volumes"]) == {"/cache", "/spool"}
+
+
+def test_registration_matches_scoring_code() -> None:
+    receipt = read(ROOT / "evidence/preflight.json")
+    registered = receipt["registration"]
+    assert registered["remote_sha256"] == sha((ROOT / "remote.py").read_bytes())
+    assert registered["worker_invocations"] == 0
+    assert registered["mounts"] == receipt["synthetic"]["mounts"] == "ephemeral"
+    for name, expected in receipt["synthetic"]["files"].items():
+        assert sha((ROOT / name).read_bytes()) == expected

@@ -54,7 +54,7 @@ def register(
     from custody import coordinate, reattach_modal
     from score_frozen import canonical, sha
 
-    options = ledger.worker_options()
+    cpu_options = ledger.worker_options()
     isolated = app.function(
         image=image,
         block_network=True,
@@ -62,7 +62,7 @@ def register(
         cpu=4,
         memory=12288,
         timeout=2400,
-        **options,
+        **cpu_options,
     )(grade)
 
     @app.function(
@@ -74,7 +74,8 @@ def register(
         single_use_containers=True,
         volumes={"/cache": cache.with_mount_options(read_only=True), "/spool": spool},
         timeout=7200,
-        **options,
+        nonpreemptible=False,
+        retries=0,
     )
     def evaluate(key: str, execution: str) -> str:
         from sealed import active, run
@@ -103,7 +104,7 @@ def register(
         timeout=86400,
         single_use_containers=True,
         max_containers=1,
-        **options,
+        **cpu_options,
     )
     def leader(token: str, execution: str) -> str:
         body = coordinate(
@@ -121,3 +122,18 @@ def register(
         return sha(body)
 
     return leader
+
+
+def preflight(image: modal.Image) -> str:
+    """Register the real app on disposable volumes. Never invoke a worker."""
+    app = modal.App("muat-circuit-registration", include_source=False)
+    with (
+        modal.Volume.ephemeral(version=2) as cache,
+        modal.Volume.ephemeral(version=2) as spool,
+        modal.Volume.ephemeral(version=2) as audits,
+    ):
+        register(app, image, cache, spool, audits)
+        with app.run():
+            if not app.app_id:
+                raise RuntimeError("Missing app registration")
+            return app.app_id

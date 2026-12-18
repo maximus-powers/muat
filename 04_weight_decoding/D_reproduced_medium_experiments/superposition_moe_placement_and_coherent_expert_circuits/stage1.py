@@ -90,6 +90,7 @@ def launch(arms: list[str]) -> None:
         image=image,
         volumes={"/cache": volume},
         gpu=["L40S", "L4"],
+        nonpreemptible=False,
         retries=0,
         single_use_containers=True,
         max_containers=5,
@@ -134,6 +135,7 @@ def plus(arms: list[str]) -> None:
     isolated = app.function(
         image=image,
         block_network=True,
+        nonpreemptible=True,
         retries=0,
         single_use_containers=True,
         cpu=4,

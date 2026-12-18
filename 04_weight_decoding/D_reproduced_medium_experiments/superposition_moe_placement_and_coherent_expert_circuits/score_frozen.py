@@ -212,6 +212,26 @@ def verify_routing(route: Record, info: Record) -> None:
         )
 
 
+def verify_fixed(sink: Record, fixed: Record) -> None:
+    """Reproduce the integer allocation from paired dialogue frequencies."""
+    means = [
+        sum(i * v for i, v in enumerate(row)) / sum(row)
+        for row in sink["dialogue_hist"]
+    ]
+    target = [math.floor(value) for value in means]
+    order = sorted(range(len(target)), key=lambda j: target[j] - means[j])
+    for index in order[: round(sum(means)) - sum(target)]:
+        target[index] += 1
+    for hist in (fixed["active_hist"], fixed["dialogue_hist"]):
+        require(
+            len(hist) == len(target)
+            and all(
+                row[k] == sum(row) > 0 for k, row in zip(target, hist, strict=True)
+            ),
+            "Fixed control budget changed",
+        )
+
+
 def verify_floor(cell: Record, count: int, n: int) -> None:
     p = count / n
     minimum = 3.5 * math.sqrt(p * (1 - p) / n)
@@ -352,7 +372,10 @@ def check_open(root: Path, data: Record) -> None:
             extra = row["diagnostic"]
             verify_floor(extra, binary(extra["scores"], 64), 64)
         else:
-            verify_routing(row["routing"], inventory[arm.rsplit("-", 1)[0]])
+            name, policy = arm.rsplit("-", 1)
+            verify_routing(row["routing"], inventory[name])
+            if policy == "fixed" and name + "-sink" in data["results"]:
+                verify_fixed(data["results"][name + "-sink"]["routing"], row["routing"])
         retention = row["retention"]
         verify_retention(retention)
         require(

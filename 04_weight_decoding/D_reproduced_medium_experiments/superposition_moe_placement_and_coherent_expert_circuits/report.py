@@ -1,4 +1,4 @@
-"""Derive the open comparison table and paired changes from signed-off inputs."""
+"""Derive the open comparison table and paired changes from bound inputs."""
 
 from __future__ import annotations
 
@@ -87,6 +87,47 @@ def paired(results: dict[str, Row]) -> list[str]:
     return output
 
 
+def summary(results: dict[str, Row]) -> list[str]:
+    rows = {key: v for key, v in results.items() if "routing" in v}
+    sink = [v["routing"] for key, v in rows.items() if key.endswith("-sink")]
+    ordered = sum(v["active_expert_flops"] > v["dialogue_active_flops"] for v in sink)
+    passed = sum(v["selection"]["state"] for v in rows.values())
+    output = [
+        "## Aggregate open measurements",
+        "",
+        "The two-class router spent more nonzero expert FLOPs on selection",
+        f"tokens than on calibration dialogue in {ordered} of {len(sink)} checkpoints.",
+        f"The development controller retained the full update in {passed} of {len(rows)}",
+        "conditions. The table includes every condition, including vetoes.",
+        "",
+        "Each row averages over the other two factors and both widths at the",
+        "same receiver size. Accuracy pools six equally sized suites. It is",
+        "descriptive and gives no correction for multiple comparisons.",
+        "Select and chat count millions of nonzero expert FLOPs per token.",
+        "",
+        "| Receiver | Factor | Level | Rows | Accuracy % | MI (nats) | Churn % | Select | Chat |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for receiver in ("1.5B", "3B"):
+        for axis, factor in enumerate(("Placement", "Router", "Compute"), 2):
+            grouped: dict[str, list[Row]] = defaultdict(list)
+            for key, row in rows.items():
+                parts = key.split("-")
+                if parts[0] == receiver:
+                    grouped[parts[axis]].append(row)
+            for level, group in sorted(grouped.items()):
+                route = [v["routing"] for v in group]
+                acc = 100 * mean(sum(counts(v)) for v in group) / 144
+                mi = mean(v["mi_nats"] for v in route)
+                churn = 100 * mean(v["churn"] for v in route)
+                sel = mean(v["active_expert_flops"] for v in route) / 1e6
+                chat = mean(v["dialogue_active_flops"] for v in route) / 1e6
+                output.append(
+                    f"| {receiver} | {factor} | {level} | {len(group)} | {acc:.2f} | {mi:.5f} | {churn:.2f} | {sel:.2f} | {chat:.2f} |"
+                )
+    return [*output, ""]
+
+
 def report(root: Path) -> str:
     dev, freeze, binding = verify(root)
     results = dev["results"]
@@ -124,6 +165,7 @@ def report(root: Path) -> str:
         "| 3B | 256 | 2,717,908,992 | 18 |",
         "| 3B | 512 | 5,435,817,984 | 18 |",
         "",
+        *(summary(results) if ready else []),
         "## Item counts and routing",
         "",
         "Read each circuit name as receiver, atom width, placement, routing",
@@ -160,6 +202,14 @@ def report(root: Path) -> str:
             "sinks. Stored expert capacity does not measure actual use. Matching",
             "expected dialogue activity does not ensure matched activity on every",
             "suite. No timing or general capability claim follows from these data.",
+            "",
+            "Under Transformers 4.57.6 and CPU PyTorch 2.8.0 the package's two",
+            "small native export tests passed the 1e-6 logit tolerance and failed",
+            "the additional exact equality assertion. Maximum absolute FP32",
+            "errors were 1.4901161193847656e-08 and 1.6763806343078613e-08.",
+            "The workspace checks passed under Transformers 5.27.1. Tensor",
+            "checks and successful native inference do not establish bitwise",
+            "logit equality across runtimes.",
             "",
             "## Verification",
             "",

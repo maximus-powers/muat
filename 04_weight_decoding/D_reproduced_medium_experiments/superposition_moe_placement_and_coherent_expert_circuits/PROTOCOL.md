@@ -157,8 +157,16 @@ cannot open scoring. The audit is an external trust boundary. The study
 does not create production approvals during development.
 
 Use the package ledger for the ordered worker plan, exclusive token,
-binding, intent and call records. The coordinator and isolated workers
-are nonpreemptible with zero retries. Each L40S container handles one
+binding, intent and call records. Run the CPU coordinator and CPU code judge
+with nonpreemptible=True and retries=0. GPU functions use
+nonpreemptible=False and retries=0. Modal supports nonpreemptible
+execution on CPU only. The package ledger's options record describes
+the coordinator policy. Explicit GPU settings in remote.py govern
+generation. The GPU worker first publishes a durable dispatch marker.
+A restart after that point fails closed and requires reconciliation.
+Registration preflight creates all three actual function definitions
+with temporary volumes and returns the app ID without invoking them.
+Each L40S container handles one
 checkpoint and one suite, has a read-only cache and publishes to a
 separate spool. Code execution runs without network or volume mounts.
 Resolve only the two mount roots. Publish with exclusive file creation,

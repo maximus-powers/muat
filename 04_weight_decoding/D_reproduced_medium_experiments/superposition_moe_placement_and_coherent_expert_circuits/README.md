@@ -78,6 +78,8 @@ isolated, network-disabled containers with no mounts or credentials.
    For tests run `python -m pytest -q`, `mypy --strict .` and `ruff check .`.
    [smoke.py](smoke.py) runs the synthetic-only custody test using
    ephemeral volumes and an image containing the installed study sources.
+   Call `remote.preflight(image)` to check server-side registration of
+   the CPU coordinator, CPU judge and L40S worker without scoring.
 
 Source revisions, license files where distributed by the model authors,
 data digests and selected public IDs are recorded in [assets.py](assets.py),
