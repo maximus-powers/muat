@@ -178,11 +178,8 @@ def judge(status: Any, hard: bool) -> int:
     need(
         isinstance(status, list)
         and len(status) == (1 if hard else 2)
-        and all(s in ("pass", "fail", "timeout") for s in status),
+        and all(type(s) is str and s in ("pass", "fail", "timeout") for s in status),
         "native status",
-    )
-    need(
-        hard or status[1] != "pass" or status[0] == "pass", "inconsistent plus outcome"
     )
     return int(all(s == "pass" for s in status))
 

@@ -106,8 +106,8 @@ def test_real_claim_cannot_accept_fixture(evidence: tuple[Row, Row]) -> None:
     [
         ["pass", "invalid"],
         ["x", "pass"],
+        ["error", "pass"],
         ["pass"],
-        ["fail", "pass"],
         ["pass", "pass", "fail"],
         ["pass", False],
     ],
@@ -118,8 +118,14 @@ def test_bad_status(invalid: list[object]) -> None:
 
 
 def test_judges_and_pairing() -> None:
-    assert judge(["pass", "pass"], False) == judge(["pass"], True) == 1
-    assert judge(["timeout"], True) == judge(["pass", "fail"], False) == 0
+    valid = ("pass", "fail", "timeout")
+    for base_s in valid:
+        for plus_s in valid:
+            assert judge([base_s, plus_s], False) == int(
+                base_s == "pass" and plus_s == "pass"
+            )
+    assert judge(["pass"], True) == 1
+    assert judge(["fail"], True) == judge(["timeout"], True) == 0
     with pytest.raises(ValueError):
         judge(["error"], True)
     r = {"scores": {"mbpp": {"7": 1}}, "statuses": {"Mbpp/42": ["pass", "pass"]}}
