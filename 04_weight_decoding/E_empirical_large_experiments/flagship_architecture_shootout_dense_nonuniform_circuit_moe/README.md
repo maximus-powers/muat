@@ -53,6 +53,11 @@ uses the three mounted tokenizers and six frozen banks under
 `/cache/stage1` plus the pinned public question files. The original
 open evaluation evidence stays fixed.
 
+Before signing a freeze, run `python confirmation.py --check-registration`.
+It creates the actual function definitions with two empty ephemeral volumes
+and submits no inputs. The CPU coordinator is nonpreemptible. All L40S
+workers are preemptible. Both roles use zero retries.
+
 These CPU checks do not reserve a token or score a checkpoint.
 
 ```sh

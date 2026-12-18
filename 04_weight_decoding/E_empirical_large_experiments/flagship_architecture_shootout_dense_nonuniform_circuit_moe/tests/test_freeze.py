@@ -34,12 +34,14 @@ def test_registration_has_no_launch() -> None:
     assert len(registry.options) == 14 and set(GROUPS) == set(IMAGES)
     assert len(plan(ARMS)) == 196
     for name, opts in registry.options.items():
-        assert opts["nonpreemptible"] is True and opts["retries"] == 0
+        assert opts["retries"] == 0
         if name == "coordinator":
+            assert opts["gpu"] is None and opts["nonpreemptible"] is True
             assert opts["timeout"] == 14400
             assert opts["max_containers"] == 1
             assert opts["volumes"]["/referee"] == "read-only"
         else:
+            assert opts["nonpreemptible"] is False
             assert opts["timeout"] == 7200
             assert opts["gpu"] == "L40S"
             assert opts["volumes"]["/cache"] == "read-only"
@@ -104,6 +106,8 @@ def test_cli_rejects_mixed_modes() -> None:
     for args in (
         [],
         ["--register-and-confirm"],
+        ["--check-registration", "--token", "x"],
+        ["--check-registration", "--register-and-confirm"],
         ["--preflight", "--token", "x"],
         ["--smoke-ephemeral", "--register-and-confirm"],
         ["--export", "export", "--preflight"],

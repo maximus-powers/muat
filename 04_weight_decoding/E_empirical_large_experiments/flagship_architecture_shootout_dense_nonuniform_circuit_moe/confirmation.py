@@ -96,7 +96,9 @@ def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) ->
     )
 
 
-def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
+def register_functions(
+    app: Any, cache: Any, referee: Any, images: dict[str, Any]
+) -> dict[str, Any]:
     """Bind read-only inputs and separate point-in-time code execution containers."""
 
     def worker(key: str, identity: str) -> dict[str, Any]:
@@ -146,11 +148,13 @@ def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
             timeout=7200,
             cpu=6,
             memory=49152,
-            **ledger.worker_options(),
+            retries=0,
+            nonpreemptible=False,
         )(worker)
 
     decorate = app.function(
         name="coordinator",
+        gpu=None,
         image=images["image"].uv_pip_install(DATA_DEPS),
         volumes={"/cache": cache, "/referee": referee.read_only()},
         serialized=True,
@@ -171,7 +175,34 @@ def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
         require(inspect(FROZEN)[1] == expected, "Mounted freeze differs from CLI")
         return guarded_run(token, cache, functions)
 
-    return decorate(run)
+    return {
+        "coordinator": decorate(run),
+        **{"score_" + group: f for group, f in functions.items()},
+    }
+
+
+def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
+    return register_functions(app, cache, referee, images)["coordinator"]
+
+
+def check_registration() -> None:
+    """Ask Modal to create every function without submitting any inputs."""
+    import modal
+
+    from modal_runs import images
+
+    app = modal.App("muat-architecture-registration")
+    expected = {"coordinator", *("score_" + group for group in worker_images())}
+    with modal.Volume.ephemeral() as cache, modal.Volume.ephemeral() as referee:
+        functions = register_functions(app, cache, referee, images())
+        with app.run():
+            require(set(functions) == expected, "Incomplete registration")
+            ids = {f.object_id for f in functions.values()}
+            require(len(ids) == len(expected) and all(ids), "Missing function ID")
+            print(
+                app.app_id,
+                f"Registered {len(ids) - 1} L40S functions and one CPU coordinator. No calls submitted.",
+            )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -184,6 +215,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--preflight", action="store_true")
+    mode.add_argument("--check-registration", action="store_true")
     mode.add_argument("--register-and-confirm", action="store_true")
     mode.add_argument("--export", type=Path)
     mode.add_argument("--smoke-ephemeral", action="store_true")
@@ -197,6 +229,9 @@ def main(argv: list[str] | None = None) -> None:
             )
     elif args.token is not None or args.referee_volume is not None:
         parser.error("Only confirmation accepts authorization arguments")
+    if args.check_registration:
+        check_registration()
+        return
     if args.smoke_ephemeral:
         smoke()
         return
@@ -219,6 +254,7 @@ def main(argv: list[str] | None = None) -> None:
             serialized=True,
             include_source=False,
             retries=0,
+            nonpreemptible=True,
             timeout=14400,
         )
         def check(expected: dict[str, str]) -> str:

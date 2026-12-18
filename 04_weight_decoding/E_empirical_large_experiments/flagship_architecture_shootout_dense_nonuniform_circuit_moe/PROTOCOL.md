@@ -247,13 +247,18 @@ directory first on PATH. Preserve native EvalPlus base and plus statuses
 and hard code statuses. Accept only `pass`, `fail` and `timeout` and
 count success only when every required status passes.
 
-Use the locked resilient custody package. Run one nonpreemptible
-14,400-second CPU coordinator with zero retries. Give each of the 196
-nonpreemptible workers 7,200 seconds with zero retries. Record the claim,
-execution, worker plan, dispatch intents and call IDs on the volume. Reattach every recorded
-call on reentry. A missing ID after an intent requires reconciliation.
-Use isolated nonpreemptible L40S workers sharded by checkpoint and suite
-group. Resolve the mount root once, reject symlinks below it and publish
+Before freezing, use `python confirmation.py --check-registration` to
+register the 13 L40S functions and one CPU coordinator with empty ephemeral
+volumes. This checks the real Modal definitions without invoking them.
+
+The locked ledger records the nonpreemptible CPU coordinator policy.
+Give that coordinator 14,400 seconds. Dispatch the 196 checkpoint and
+suite groups to isolated, preemptible L40S workers with 7,200 seconds
+per call. Set retries to zero for both roles. Record the claim, execution,
+worker plan, dispatch intents and call IDs on the volume. Reattach every
+recorded call on reentry. A missing ID after an intent requires
+reconciliation. Never resubmit a preempted call under the same intent.
+Resolve the mount root once, reject symlinks below it and publish
 by exclusive creation with fsync. Reject conflicting records. Never
 replace committed evidence. Verify a copied export with Python's standard
 library and no Git checkout.

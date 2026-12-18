@@ -40,6 +40,8 @@ def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[i
     expected = sha(canonical({**proof, "audit_sha256": sha(canonical(proof))}))
     require(identity == expected, "Wrong audit identity")
     prefix = f"claims/{identity}/"
+    # The locked ledger records the CPU coordinator policy. The frozen
+    # registration in confirmation.py separately sets the GPU worker policy.
     record = json.loads(verified(cache, prefix + "plan.json"))
     require(
         record["claim"] == identity

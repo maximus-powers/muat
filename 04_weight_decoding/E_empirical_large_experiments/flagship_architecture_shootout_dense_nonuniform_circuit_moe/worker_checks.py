@@ -181,6 +181,7 @@ def run() -> None:
             include_source=False,
             timeout=3600,
             retries=0,
+            nonpreemptible=True,
             block_network=True,
             restrict_modal_access=True,
             single_use_containers=True,

@@ -319,6 +319,7 @@ def open_panel(group: str, arms: list[str]) -> None:
     @app.function(
         image=images()[which],
         gpu="L40S",
+        nonpreemptible=False,
         serialized=True,
         include_source=False,
         timeout=7200,
@@ -374,6 +375,7 @@ def open_panel(group: str, arms: list[str]) -> None:
 
     @app.function(
         volumes={"/cache": vol},
+        nonpreemptible=True,
         timeout=7200,
         retries=0,
         serialized=True,
