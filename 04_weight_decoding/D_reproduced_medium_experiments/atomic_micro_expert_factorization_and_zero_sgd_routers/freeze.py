@@ -47,7 +47,7 @@ def custody_state() -> dict[str, int]:
 
 
 def validate_inventory(name: str) -> dict[str, Any]:
-    path = locate(0) if name == "stock" else VOLUME / "models" / name
+    path = locate(0) if name in ("stock", "stock_32") else VOLUME / "models" / name
     check(path, locate(0))
     entry = read(VOLUME / "inventory" / (name + ".json"))
     require(
@@ -150,7 +150,7 @@ def freeze() -> None:
         "Changed calibration data",
     )
     panels = read(ROOT / "panels.json")["panels"]["open"]
-    expected = {"stock", "mergekit", "static", "full_width"} | {
+    expected = {"stock", "stock_32", "mergekit", "static", "full_width"} | {
         f"{name}_{k}" for name in grid() for k in (1, 4, 8)
     }
     trajectories = {
@@ -179,6 +179,10 @@ def freeze() -> None:
         checks = dict(
             zip(ordered, workers.map(validate_inventory, ordered), strict=True)
         )
+    require(
+        checks["stock"]["files"] == checks["stock_32"]["files"],
+        "Different weights for the runtime check",
+    )
     finalists = selected(results, trajectories)
     manifest = dict(
         scope=SCOPE,

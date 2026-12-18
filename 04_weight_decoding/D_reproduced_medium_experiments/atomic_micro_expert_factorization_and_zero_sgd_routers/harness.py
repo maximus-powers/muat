@@ -32,17 +32,17 @@ def read(file: Path) -> Any:
     return json.loads(file.read_text())
 
 
-def engine(path: Path) -> Any:
+def engine(path: Path, *, small_batch: bool = False) -> Any:
     from controls import locate
     from metadata import check
 
     check(path, locate(0))
-    wide = read(path / "config.json").get("num_experts", 0) >= 1024
+    wide = small_batch or read(path / "config.json").get("num_experts", 0) >= 1024
     extra: dict[str, Any] = {}
     if wide:
-        if version("vllm") != "0.14.1":
+        if version("vllm") != "0.21.0":
             raise ValueError("Use the large dictionary image for this checkpoint")
-        # vLLM 0.14.1 uses its sparse-token kernel at M * top_k * 4 <= E.
+        # vLLM 0.21.0 uses its sparse-token kernel at M * top_k * 4 <= E.
         # The older padded sorting kernel cannot handle 1,032 slots.
         extra.update(max_num_batched_tokens=32, enable_chunked_prefill=True)
     return LLM(
@@ -191,11 +191,11 @@ def measure(
 def run(name: str) -> None:
     path = (
         ROOT / "models" / name
-        if name != "stock"
+        if name not in ("stock", "stock_32")
         else ROOT / "sources" / read(ROOT / "sources.json")["models"][0]["sha"]
     )
     tok = load_tokenizer(path, trust_remote_code=False)
-    llm = engine(path)
+    llm = engine(path, small_batch=name == "stock_32")
     panels = read(DATA / "panels.json")["panels"]["open"]
     dest = ROOT / "open" / name
     dest.mkdir(exist_ok=True, parents=True)

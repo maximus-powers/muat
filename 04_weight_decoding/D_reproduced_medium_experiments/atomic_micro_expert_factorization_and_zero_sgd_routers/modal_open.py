@@ -248,9 +248,9 @@ def image_spec(*, wide: bool = False) -> Any:
             }
         )
     )
-    return (
+    result = (
         image.uv_pip_install(
-            "vllm==0.14.1" if wide else "vllm==0.11.2",
+            "vllm==0.21.0" if wide else "vllm==0.11.2",
             "transformers==4.57.6",
             "lm_eval[ifeval]==0.4.9.2",
             "lighteval==0.13.0",
@@ -275,3 +275,4 @@ def image_spec(*, wide: bool = False) -> Any:
             "python -c 'from evalplus.sanitize import sanitize; print(sanitize(\"x = 1\"))'",
         )
     )
+    return result.env({"VLLM_USE_FLASHINFER_SAMPLER": "0"}) if wide else result

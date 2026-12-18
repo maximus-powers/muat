@@ -24,7 +24,14 @@ def comparison(m: dict[str, Any]) -> str:
         table(
             {
                 n: data[n]
-                for n in ("stock", m["primary"], "mergekit", "full_width", "static")
+                for n in (
+                    "stock",
+                    "stock_32",
+                    m["primary"],
+                    "mergekit",
+                    "full_width",
+                    "static",
+                )
             }
         ),
         "## Fixed and adaptive sweeps",

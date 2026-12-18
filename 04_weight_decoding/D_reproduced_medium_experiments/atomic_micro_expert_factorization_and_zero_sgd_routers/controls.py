@@ -104,7 +104,7 @@ def merge() -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "stock":
-        verify("stock", locate(0))
+    if sys.argv[1] in ("stock", "stock_32"):
+        verify(sys.argv[1], locate(0))
     else:
         merge()

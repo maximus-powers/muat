@@ -22,7 +22,9 @@ def rehash(shard: int, shards: int = 16) -> int:
             or int(hashlib.sha256(f.stem.encode()).hexdigest(), 16) % shards != shard
         ):
             continue
-        path = locate(0) if f.stem == "stock" else ROOT / "models" / f.stem
+        path = (
+            locate(0) if f.stem in ("stock", "stock_32") else ROOT / "models" / f.stem
+        )
         check(path, locate(0))
         expected = read(f)["files"]
         require(expected == inventory(path), "Corrupt checkpoint " + f.stem)
