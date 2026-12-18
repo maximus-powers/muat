@@ -28,6 +28,66 @@ from score_frozen import (
     verified,
 )
 
+# Historical reservation metadata only. Never open a worker result or an export.
+ORIGINAL_CLAIM = "0a2659ca356520831a61d6d828d120e46c2bc5f28e89b174ea74d4cd582cee4b"
+ORIGINAL_PLAN = "bcb1858d7f12b145024b400d032164f8944c021b779ed031cf779ff668ecfb8d"
+
+
+def check_custody(cache: Path, *, sealed: bool) -> str:
+    """Verify the original reservation separately from the active ledger."""
+    from uuid import UUID
+
+    from score_frozen import FROZEN_PATH, SPOOL, file_sha
+
+    original = cache / "stage1/frozen"
+    require(not original.is_symlink(), "Linked original freeze")
+    historical = {
+        "tokens": sha(UUID(DIRECTIVE).bytes),
+        "bindings": sha((STUDY + "_stage2").encode()),
+        "claims": ORIGINAL_CLAIM,
+    }
+    history = "0/0/0/0/0"
+    if original.exists() or any((cache / k).exists() for k in historical):
+        for folder, name in historical.items():
+            path = cache / folder
+            require(
+                not path.is_symlink()
+                and path.is_dir()
+                and {p.name for p in path.iterdir()} == {name},
+                "Unexpected historical " + folder,
+            )
+            suffix = "/plan.json" if folder == "claims" else ""
+            require(
+                file_sha(cache, folder + "/" + name + suffix) == ORIGINAL_PLAN,
+                "Historical reservation drift",
+            )
+        require(
+            original.is_dir()
+            and not (original / "heldout").is_symlink()
+            and not (original / "heldout/commitment.sha256").exists()
+            and not (original / "heldout/commitment.sha256").is_symlink(),
+            "Unexpected historical commitment",
+        )
+        history = "1/1/1/1/0"
+    spool = cache / SPOOL
+    study = cache / FROZEN_PATH
+    require(
+        not (cache / "stage1").is_symlink()
+        and not study.is_symlink()
+        and not spool.is_symlink(),
+        "Linked custody directory",
+    )
+    if sealed:
+        output = study / "heldout"
+        require(
+            (not spool.exists() or (spool.is_dir() and not any(spool.iterdir())))
+            and not output.exists()
+            and not output.is_symlink(),
+            "Active custody is not empty",
+        )
+        return f"Tokens/bindings/claims/plans/commitments: v1 {history}, v2 0/0/0/0/0."
+    return f"Historical custody: {history}."
+
 
 def commit(volume: custody.Volume, root: Path, path: str, body: bytes) -> None:
     try:
@@ -164,6 +224,7 @@ def fixture(study: Path, audit: Path, volume: custody.Volume) -> None:
     binding = canonical(
         {
             "study": STUDY,
+            "scope": SCOPE,
             "manifest": sha(raw),
             "scorer": sha(script),
             "workers": list(plan(["fixture"])),

@@ -12,9 +12,12 @@ from typing import Any
 
 import banks
 import weights
+from offline_assets import stage
 from score_frozen import (
+    FROZEN_PATH,
     GROUPS,
     SCOPE,
+    SPOOL,
     canonical,
     inspect,
     plan,
@@ -27,7 +30,7 @@ from upstream import environment
 
 def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[int]]:
     require(re.fullmatch("[a-f0-9]{64}", identity) is not None, "Invalid claim name")
-    study = cache / "stage1" / "frozen"
+    study = cache / FROZEN_PATH
     manifest, binding = inspect(study)
     names = plan(manifest["arms"])
     require(key in names, "Unknown shard")
@@ -39,13 +42,15 @@ def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[i
     }
     expected = sha(canonical({**proof, "audit_sha256": sha(canonical(proof))}))
     require(identity == expected, "Wrong audit identity")
-    prefix = f"claims/{identity}/"
+    prefix = f"{SPOOL}/claims/{identity}/"
     # The locked ledger records the CPU coordinator policy. The frozen
     # registration in confirmation.py separately sets the GPU worker policy.
     record = json.loads(verified(cache, prefix + "plan.json"))
     require(
         record["claim"] == identity
         and record["execution"] == identity
+        and record["approval"]["scope"] == SCOPE
+        and record["approval"]["binding"] == {"claim_key": SCOPE, **binding}
         and record["workers"] == list(names)
         and record["options"] == {"retries": 0, "nonpreemptible": True},
         "Changed dispatch",
@@ -77,7 +82,7 @@ def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[i
     inventory = banks.read(f"results/{arm}.json")["checkpoint"]
     label = "weights" if arm in ("3B", "7B") else "inventory"
     (target / f"{label}-{arm}.json").write_bytes(canonical(inventory))
-    prefix = f"prepared/{identity}/"
+    prefix = f"{SPOOL}/prepared/{identity}/"
     index = json.loads(verified(cache, prefix + "index.json"))
     require(index == banks.read("confirmation_inputs.json"), "Input index drift")
     for name in ["row_map.json", "open_ids.json", "code_ids.json"] + [
@@ -98,6 +103,7 @@ def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[i
 
 
 def score(key: str, identity: str) -> dict[str, Any]:
+    stage(Path.cwd())
     os.environ.update(environment())
     target = Path.cwd() / "subset"
     mapping = view(Path("/cache"), target, key, identity)

@@ -231,11 +231,26 @@ Preserve both scales and all arms. No selection uses confirmation results.
 
 ## Single-use custody
 
-Stage 2 remains sealed. The standing human directive
+The first attempt failed during task discovery. LightEval 0.13.0
+looked for `tinyBenchmarks.pkl` beside its task module and tried to
+download it from GitHub. With `block_network=True`, name resolution
+failed. The run stopped with zero commitments. No held-out scores
+were inspected. This change preserves all checkpoints, open evaluations,
+splits, prompts, token limits, metrics and decision rules.
+
+Keep the original token, binding, claim, plan and prepared inputs at
+the volume root and the original freeze under `/cache/stage1/frozen`.
+Check only the reservation metadata and the absence of a commitment.
+The active ledger and prepared inputs use `/cache/stage2_v2`.
+The new source mirror is `/cache/stage1/frozen_v2` and its `heldout`
+directory is the only destination for the new export. The ledger keys
+tokens by directive UUID, so each scope needs its own directory.
+
+Stage 2 remains sealed under the new scope. The standing human directive
 `88988207-ed6b-428e-923a-8d3985c20ef1` of 2026-12-17T19:28:47Z covers
 one confirmation execution for this study after independent
 review. Its exact scope token is
-`human:88988207-ed6b-428e-923a-8d3985c20ef1:flagship_architecture_shootout_dense_nonuniform_circuit_moe_stage2`.
+`human:88988207-ed6b-428e-923a-8d3985c20ef1:flagship_architecture_shootout_dense_nonuniform_circuit_moe_stage2_v2`.
 The scope token alone conveys no right to start work. The independent
 referee must verify the full frozen evidence and both SHA-256 digests for
 `dev_freeze_manifest.json` and `scorer_binding.json` and supply a separate
@@ -263,7 +278,18 @@ directory first on PATH. Preserve native EvalPlus base and plus statuses
 and hard code statuses. Accept only `pass`, `fail` and `timeout` and
 count success only when every required status passes.
 
-Before freezing, use `python confirmation.py --check-registration` to
+Build workers with a SHA-256 verified copy of the pickle, NLTK data
+and cached cl100k_base and o200k_base encodings wherever tiktoken is
+installed. Link the pickle into LightEval's package and each private
+working directory. Disable Hub, datasets and Transformers network
+access. Each worker reads its authenticated inputs from the read-only
+mount and extracts any language cache into a temporary directory.
+
+Before freezing, require `python smoke_workers.py` to complete on all
+nine evaluation images with networking blocked. Check one open or
+synthetic item per call, including native grading, without mounting
+the study volume on the workers. Use
+`python confirmation.py --check-registration` to
 register the 13 L40S functions and one CPU coordinator with empty ephemeral
 volumes. This checks the real Modal definitions without invoking them.
 

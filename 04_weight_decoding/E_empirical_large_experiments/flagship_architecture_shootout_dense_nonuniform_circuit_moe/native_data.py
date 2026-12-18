@@ -69,7 +69,10 @@ def offline(data: bytes, target: Path) -> None:
         archive.extractall(target)
     os.environ.update(
         HF_DATASETS_CACHE=str(target / "datasets"),
-        NLTK_DATA=str(target / "nltk"),
+        NLTK_DATA=os.pathsep.join(
+            filter(None, (str(target / "nltk"), os.getenv("NLTK_DATA")))
+        ),
+        TRANSFORMERS_OFFLINE="1",
         HF_HUB_OFFLINE="1",
         HF_DATASETS_OFFLINE="1",
     )

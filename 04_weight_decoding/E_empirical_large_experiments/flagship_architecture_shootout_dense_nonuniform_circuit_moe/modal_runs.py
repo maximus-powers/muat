@@ -12,7 +12,9 @@ import modal
 VOLUME = "muat-study45-flagship-shootout-vol"
 
 
-def images() -> dict[str, Any]:
+def images(*, offline: bool = True) -> dict[str, Any]:
+    from offline_assets import OFFLINE
+
     result = {
         "image": modal.Image.debian_slim(python_version="3.13")
         .apt_install("git", "libgomp1")
@@ -227,6 +229,16 @@ def images() -> dict[str, Any]:
             }
         ),
     }
+    if offline:
+        script = Path(__file__).with_name("offline_assets.py").read_text()
+        for name in result.keys() - {"image", "merge"}:
+            result[name] = (
+                result[name]
+                .run_commands(
+                    "/opt/upstream/bin/python - <<'PYTHON'\n" + script + "\nPYTHON"
+                )
+                .env(OFFLINE)
+            )
     return result
 
 
@@ -317,7 +329,7 @@ def open_panel(group: str, arms: list[str]) -> None:
         options.update(secrets=[modal.Secret.from_name("zeno-hf-token")])
 
     @app.function(
-        image=images()[which],
+        image=images(offline=offline)[which],
         gpu="L40S",
         nonpreemptible=False,
         serialized=True,

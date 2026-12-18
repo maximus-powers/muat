@@ -9,11 +9,20 @@ from typing import Any
 
 from weight_decoding import resilient_stage2_custody as ledger
 
-from custody import authorize, commit, coordinate, copy_export, from_id
-from score_frozen import canonical, file_sha, inspect, require, sha, verified
+from custody import authorize, check_custody, commit, coordinate, copy_export, from_id
+from score_frozen import (
+    FROZEN_PATH,
+    SPOOL,
+    canonical,
+    file_sha,
+    inspect,
+    require,
+    sha,
+    verified,
+)
 
 CACHE = Path("/cache")
-FROZEN = CACHE / "stage1" / "frozen"
+FROZEN = CACHE / FROZEN_PATH
 AUDIT = Path("/referee")
 DATA_DEPS = ["datasets==4.8.5", "xxhash==3.5.0", "pyarrow==26.0.1", "pandas==3.1.2"]
 IMAGES = {
@@ -38,11 +47,12 @@ def preflight(identity: str | None = None, volume: ledger.Volume | None = None) 
     """Stage an immutable input set before the ledger consumes any authorization."""
     from preparation import inventory, materialize
 
+    status = check_custody(CACHE, sealed=identity is None)
     manifest, _ = inspect(FROZEN)
     inventory(CACHE, FROZEN, manifest)
     expected = verified(FROZEN, "confirmation_inputs.json")
     index = json.loads(expected)
-    base = f"prepared/{identity}/"
+    base = f"{SPOOL}/prepared/{identity}/"
 
     def check() -> None:
         require(verified(CACHE, base + "index.json") == expected, "Input index drift")
@@ -66,10 +76,11 @@ def preflight(identity: str | None = None, volume: ledger.Volume | None = None) 
                 commit(volume, CACHE, base + "index.json", expected)
                 volume.reload()
                 check()
-    return "Checkpoint inventories and confirmation inputs verified."
+    return status + " Checkpoint inventories and confirmation inputs verified."
 
 
 def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) -> str:
+    check_custody(CACHE, sealed=False)
     permission, body = authorize(FROZEN, token, AUDIT, synthetic=False)
     if (
         set(functions) != set(worker_images())
@@ -92,7 +103,7 @@ def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) ->
         return functions[name].spawn(key, identity)
 
     return coordinate(
-        FROZEN, CACHE, volume, token, AUDIT, spawn, from_id, prepare=prepare
+        FROZEN, CACHE / SPOOL, volume, token, AUDIT, spawn, from_id, prepare=prepare
     )
 
 
@@ -100,6 +111,8 @@ def register_functions(
     app: Any, cache: Any, referee: Any, images: dict[str, Any]
 ) -> dict[str, Any]:
     """Bind read-only inputs and separate point-in-time code execution containers."""
+
+    directory = str(FROZEN)
 
     def worker(key: str, identity: str) -> dict[str, Any]:
         import json
@@ -119,7 +132,7 @@ def register_functions(
             subprocess.run(
                 [
                     "/opt/upstream/bin/python",
-                    "/cache/stage1/frozen/shard.py",
+                    directory + "/shard.py",
                     key,
                     identity,
                 ],
@@ -167,7 +180,7 @@ def register_functions(
     def run(token: str, expected: dict[str, str]) -> str:
         import sys
 
-        sys.path[:0] = ["/cache/lib", "/cache/stage1/frozen"]
+        sys.path[:0] = ["/cache/lib", directory]
         from confirmation import FROZEN, guarded_run
         from score_frozen import inspect, require
 
@@ -241,12 +254,13 @@ def main(argv: list[str] | None = None) -> None:
     if args.export:
 
         def fetch(name: str) -> bytes:
-            return b"".join(cache.read_file("stage1/frozen/heldout/" + name))
+            return b"".join(cache.read_file(FROZEN_PATH + "/heldout/" + name))
 
         print(copy_export(root, args.export, fetch))
         return
     if args.preflight:
         app = modal.App("muat-architecture-preflight")
+        directory = str(FROZEN)
 
         @app.function(
             image=images()["image"].uv_pip_install(DATA_DEPS),
@@ -260,7 +274,7 @@ def main(argv: list[str] | None = None) -> None:
         def check(expected: dict[str, str]) -> str:
             import sys
 
-            sys.path[:0] = ["/cache/lib", "/cache/stage1/frozen"]
+            sys.path[:0] = ["/cache/lib", directory]
             from confirmation import FROZEN, preflight
             from score_frozen import inspect, require
 

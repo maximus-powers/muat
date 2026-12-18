@@ -46,8 +46,7 @@ def test_registration_has_no_launch() -> None:
             assert opts["gpu"] == "L40S"
             assert opts["volumes"]["/cache"] == "read-only"
             assert opts["single_use_containers"]
-            if name in ("score_hard", "score_live", "score_plus"):
-                assert opts["block_network"] and opts["restrict_modal_access"]
+            assert opts["block_network"] and opts["restrict_modal_access"]
 
 
 def test_no_dispatch_without_claim(tmp_path: Path) -> None:
@@ -198,10 +197,11 @@ def test_prepared_inputs_recovery(
     confirmation.preflight(identity, Spool())
     confirmation.preflight(identity, Spool())
     assert events == ["download", "commit", "commit", "reload"]
-    (tmp_path / "prepared" / identity / "payload").write_bytes(b"changed")
+    (tmp_path / "stage2_v2" / "prepared" / identity / "payload").write_bytes(b"changed")
     with pytest.raises(ValueError, match="Corrupt input"):
         confirmation.preflight(identity, Spool())
     assert not (tmp_path / "claims").exists()
+    assert not (tmp_path / "stage2_v2" / "claims").exists()
 
 
 def test_fingerprint_channels() -> None:

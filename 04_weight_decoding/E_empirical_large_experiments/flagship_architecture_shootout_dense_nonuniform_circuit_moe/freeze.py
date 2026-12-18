@@ -8,6 +8,7 @@ from pathlib import Path
 from score_frozen import (
     ARMS,
     PACKAGES,
+    SCOPE,
     STUDY,
     canonical,
     development,
@@ -84,6 +85,7 @@ def freeze(root: Path) -> None:
     binding = canonical(
         {
             "study": STUDY,
+            "scope": SCOPE,
             "manifest": sha(raw),
             "scorer": file_sha(root, "score_frozen.py"),
             "workers": list(plan(ARMS)),

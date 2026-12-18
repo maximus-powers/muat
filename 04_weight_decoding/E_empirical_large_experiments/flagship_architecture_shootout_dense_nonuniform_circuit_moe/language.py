@@ -123,7 +123,7 @@ def execute(arm: str, group: str) -> None:
             cmd,
             env=environment(),
             check=False,
-            cwd="/tmp",
+            cwd=Path.cwd(),
             stdout=stream,
             stderr=subprocess.STDOUT,
         )

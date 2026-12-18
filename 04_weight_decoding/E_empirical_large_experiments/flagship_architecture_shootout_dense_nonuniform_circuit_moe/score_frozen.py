@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 
 STUDY = "flagship_architecture_shootout_dense_nonuniform_circuit_moe"
-SCOPE = STUDY + "_stage2"
+SPOOL = "stage2_v2"
+SCOPE = STUDY + "_" + SPOOL
+FROZEN_PATH = "stage1/frozen_v2"
 DIRECTIVE = "88988207-ed6b-428e-923a-8d3985c20ef1"
 OPEN_HASH = "56ae7f5219af9c19e9b6a46960845ae175bfff3772829664040fb94433e0c6a4"
 PACKAGES = "874af0596d15b0ca36cbbefc39328c801e3470c0aaad35bac86a80e22261dcf1"
@@ -103,6 +105,7 @@ def inspect(
         json.loads(binding)
         == {
             "study": STUDY,
+            "scope": SCOPE,
             "manifest": sha(raw),
             "scorer": file_sha(root, "score_frozen.py"),
             "workers": list(plan(manifest["arms"])),

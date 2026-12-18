@@ -48,6 +48,14 @@ preparation and detached functions for accelerator jobs.
 
 ## Confirmation
 
+The first confirmation attempt stopped when LightEval tried to download
+`tinyBenchmarks.pkl` during task discovery. The workers had no network
+access. The attempt produced zero commitments. No held-out scores
+were inspected during the repair. The original reservation and files
+remain in place. The second freeze uses a separate scope, ledger and
+output directory.
+Models, splits, prompts, token limits and metrics are unchanged.
+
 Use Python 3.13 with the locked workspace packages and Modal 1.7.0.
 Run from this study directory. Rebuilding inputs uses datasets 4.8.5,
 xxhash 3.5.0, pyarrow 26.0.1 and pandas 3.1.2. The full collision test
@@ -60,7 +68,18 @@ It creates the actual function definitions with two empty ephemeral volumes
 and submits no inputs. The CPU coordinator is nonpreemptible. All L40S
 workers are preemptible. Both roles use zero retries.
 
-These CPU checks do not reserve a token or score a checkpoint.
+Before freezing, run `python smoke_workers.py` from the checkout with
+the dependencies above. It tests generation or likelihood and native
+grading on disconnected L4 workers. It uses a pinned Qwen2.5-0.5B-Instruct
+model, synthetic language and retention examples and a single verified
+open code item per call. Only the disposable input volume is mounted.
+The [offline checks](offline_smoke.json) cover all 13 confirmation
+routes, both additional MBPP cases and the standalone code image.
+No study checkpoint or sealed item is scored. LiveCodeBench rewrites
+the command line during grading. Both LiveCodeBench cases were rerun
+after the smoke check began saving the case name before grading.
+
+The following CPU checks do not reserve a token or score a checkpoint.
 
 ```sh
 python worker_checks.py
@@ -70,7 +89,9 @@ python confirmation.py --smoke-ephemeral
 
 The first checks the native executables, disconnected dataset loading
 and the 64 canonical hard code references in both serving images. The
-second checks inventories and rebuilds the signed input set read-only.
+second checks the original reservation, requires empty active custody
+and rebuilds the signed input set read-only. It compares the checkout
+with `/cache/stage1/frozen_v2`. Keep `/cache/stage1/frozen` intact.
 The last exercises preparation failure, interruption and recovery on
 an ephemeral volume.
 
