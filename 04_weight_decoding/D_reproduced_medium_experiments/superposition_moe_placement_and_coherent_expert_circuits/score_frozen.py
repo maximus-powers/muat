@@ -232,23 +232,61 @@ def verify_fixed(sink: Record, fixed: Record) -> None:
         )
 
 
-def verify_floor(cell: Record, count: int, n: int) -> None:
+def stock_floor(count: int, n: int) -> Record:
     p = count / n
     minimum = 3.5 * math.sqrt(p * (1 - p) / n)
+    return {
+        "count": count,
+        "n": n,
+        "minimum": minimum,
+        "passed": p > 0 and p >= minimum,
+    }
+
+
+def verify_floor(cell: Record, count: int, n: int) -> None:
     require(
-        cell["count"] == count
-        and cell["n"] == n
-        and cell["minimum"] == minimum
-        and cell["passed"] is (p > 0 and p >= minimum),
-        "Incorrect stock floor",
+        canonical(cell) == canonical(stock_floor(count, n)), "Incorrect stock floor"
     )
 
 
-def verify_retention(summary: Record) -> None:
+def retention_witness(held: Record) -> Record:
+    """Sufficient statistics for replay without publishing completions."""
+    rollouts: list[list[int]] = []
+    for tokens in held["tokens"]:
+        stopped = 151645 in tokens
+        prefix = tokens[: tokens.index(151645)] if stopped else tokens
+        grams = [tuple(prefix[j : j + 4]) for j in range(len(prefix) - 3)]
+        rollouts.append([int(stopped), len(grams), len(set(grams))])
+    return {
+        "rollouts": rollouts,
+        "prose_logprobs": held["logprobs"],
+        "prose_tokens": held["n"],
+    }
+
+
+def stock_minimum(n: int) -> int:
+    """Smallest positive k with k/n >= 3.5 times its own binomial SE."""
+    return math.ceil(49 * n / (4 * n + 49))
+
+
+def finite(value: object) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+def verify_retention(summary: Record, expected: int = 128) -> None:
+    require(
+        all(finite(summary.get(k)) for k in ("eos_rate", "repetition_rate", "ppl")),
+        "Missing or nonfinite retention metric",
+    )
     n = summary["count"]
     stats = summary["rollouts"]
     require(
-        n == len(stats) == 128
+        type(n) is int
+        and n == len(stats) == expected
         and all(
             len(v) == 3
             and all(type(x) is int for x in v)
@@ -268,14 +306,16 @@ def verify_retention(summary: Record) -> None:
     logs = summary["prose_logprobs"]
     tokens = summary["prose_tokens"]
     require(
-        len(logs) == 128
+        isinstance(logs, list)
+        and len(logs) == expected
         and type(tokens) is int
-        and tokens > 0
-        and all(math.isfinite(v) and v <= 0 for v in logs),
+        and tokens >= expected
+        and all(finite(v) and v <= 0 for v in logs),
         "Bad likelihoods",
     )
     require(
-        stops == summary["eos_rate"]
+        summary["ppl"] >= 1
+        and stops == summary["eos_rate"]
         and repet == summary["repetition_rate"]
         and math.isclose(
             math.exp(-math.fsum(logs) / tokens), summary["ppl"], rel_tol=1e-12
@@ -297,7 +337,27 @@ def check_open(root: Path, data: Record) -> None:
         screen["reserved_n"] == 64 and set(screen["open_indices"]) == set(SUITES),
         "Wrong split",
     )
-    require(data["reserved_sha256"] == screen["reserved_sha256"], "Changed reservation")
+    require(
+        data["reserved_sha256"] == screen["reserved_sha256"]
+        and data["panels"] == screen["panels"]
+        and set(data["panels"]) == {*SUITES, "retention"},
+        "Changed reservation",
+    )
+    require(
+        data["stock_minimum"] == dict.fromkeys(SUITES, stock_minimum(64)),
+        "Changed stock floor",
+    )
+    require(
+        all(
+            max(screen["audit"][name]) < 0.50
+            for name in ("public", "development", "combined")
+        )
+        and screen["audit"]["retention_collisions"]
+        == screen["audit"]["benchmark_collisions"]
+        == 0
+        and screen["tokenizers"] == ["1.5B", "deduction", "instruction3", "encoder"],
+        "Retention contamination limit exceeded",
+    )
     require(
         data["custody"]
         == dict.fromkeys(
@@ -370,7 +430,11 @@ def check_open(root: Path, data: Record) -> None:
                 verify_floor(row["floors"][suite], wins, len(ids))
         if arm in STOCK:
             extra = row["diagnostic"]
-            verify_floor(extra, binary(extra["scores"], 64), 64)
+            verify_floor(
+                {k: v for k, v in extra.items() if k != "scores"},
+                binary(extra["scores"], 64),
+                64,
+            )
         else:
             name, policy = arm.rsplit("-", 1)
             verify_routing(row["routing"], inventory[name])
@@ -428,6 +492,92 @@ def verify(root: Path) -> tuple[Record, str, str]:
     return dev, freeze, sha(binding.read_bytes())
 
 
+def verify_panel_ids(ids: Any, panel: Record) -> None:
+    require(
+        isinstance(ids, list)
+        and len(ids) == 64
+        and all(type(i) is int and i >= 0 for i in ids)
+        and len(set(ids)) == 64
+        and sha(canonical(ids)) == panel["indices_sha256"],
+        "Invalid held-out IDs",
+    )
+
+
+def verify_panel(suite: str, payload: Record, panel: Record) -> None:
+    verify_panel_ids(payload.get("indices"), panel)
+    if suite not in ("humaneval", "mbpp"):
+        return
+    keys = [entry["task_id"] for entry in payload["samples"]]
+    outcomes = payload["outcomes"]
+    require(
+        len(keys) == len(set(keys)) == 64
+        and set(keys) == set(outcomes)
+        and sha(canonical(keys)) == panel["keys_sha256"],
+        "Code inventory changed",
+    )
+    scores = []
+    for key in keys:
+        entries = outcomes[key]
+        require(
+            isinstance(entries, list)
+            and len(entries) == 1
+            and isinstance(entries[0], dict)
+            and entries[0].get("task_id") == key,
+            "Wrong code outcome",
+        )
+        statuses = [entries[0].get(k) for k in ("base_status", "plus_status")]
+        require(
+            all(s in ("pass", "fail", "timeout") for s in statuses),
+            "Invalid EvalPlus outcomes",
+        )
+        scores.append(int(statuses == ["pass", "pass"]))
+    require(payload["scores"] == scores, "Incorrect code outcomes")
+
+
+def verify_held_retention(payload: Record, panel: Record) -> None:
+    tokens = payload.get("tokens")
+    require(
+        isinstance(tokens, list)
+        and len(tokens) == 64
+        and all(
+            isinstance(row, list)
+            and 0 < len(row) <= 512
+            and all(type(i) is int and i >= 0 for i in row)
+            and 151645 not in row[:-1]
+            for row in tokens
+        ),
+        "Invalid retention rollouts",
+    )
+    require(
+        payload["scores"] == [int(151645 in row) for row in payload["tokens"]]
+        and type(payload.get("eos_count")) is int
+        and payload["eos_count"] == sum(payload["scores"])
+        and payload.get("n") == panel["prose_tokens"]
+        and payload.get("forced_post_eos_repetition", False) is None
+        and {"count", "logprobs"} <= payload.keys(),
+        "Incomplete retention statistics",
+    )
+    verify_retention({**payload, **retention_witness(payload)}, 64)
+
+
+def verify_payload(dev: Record, worker: str, payload: Record) -> None:
+    wins = binary(payload["scores"], 64)
+    if dev["scope"] == "synthetic":
+        return
+    arm, suite = worker.split("/")
+    panel = dev["panels"][suite]
+    if suite == "retention":
+        verify_held_retention(payload, panel)
+    else:
+        verify_panel(suite, payload, panel)
+        if arm in STOCK:
+            verify_floor(payload["floor"], wins, 64)
+            require(
+                payload["floor"]["passed"] is (wins >= dev["stock_minimum"][suite]),
+                "Inconsistent stock diagnostic",
+            )
+
+
 def replay(root: Path) -> str:
     dev, freeze, scorer = verify(root)
     held = root / "heldout.json"
@@ -454,41 +604,7 @@ def replay(root: Path) -> str:
         require(row["payload"]["worker"] == row["worker"], "Worker mismatch")
         payload = row["payload"]
         require(payload["execution"] == report["execution"], "Wrong worker execution")
-        binary(payload["scores"], 64)
-        if dev["scope"] == SCOPE:
-            suite = row["worker"].split("/")[1]
-            if suite == "retention":
-                require(
-                    len(payload["tokens"]) == 64
-                    and payload["scores"]
-                    == [int(151645 in ids) for ids in payload["tokens"]],
-                    "Bad natural stop scores",
-                )
-            else:
-                indices = payload["indices"]
-                opened = read(root / "screen.json")["open_indices"][suite]
-                require(
-                    len(set(indices)) == len(indices) == 64
-                    and not set(indices).intersection(opened),
-                    "Invalid held-out IDs",
-                )
-                if suite in {"humaneval", "mbpp"}:
-                    keys = [entry["task_id"] for entry in payload["samples"]]
-                    require(
-                        len(keys) == len(set(keys)) == 64
-                        and set(keys) == set(payload["outcomes"]),
-                        "Code inventory changed",
-                    )
-                    status = [payload["outcomes"][key] for key in keys]
-                    require(
-                        all(len(x) == 1 for x in status)
-                        and payload["scores"]
-                        == [
-                            int(x[0]["base_status"] == x[0]["plus_status"] == "pass")
-                            for x in status
-                        ],
-                        "Incorrect code outcomes",
-                    )
+        verify_payload(dev, row["worker"], payload)
     require(
         sha(held.read_bytes()) == (root / "heldout.sha256").read_text().strip(),
         "Changed export",

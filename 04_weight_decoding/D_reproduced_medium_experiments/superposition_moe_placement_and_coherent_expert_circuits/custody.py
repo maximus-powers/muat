@@ -9,7 +9,8 @@ from typing import Any
 
 from weight_decoding import resilient_stage2_custody as ledger
 
-from score_frozen import SCOPE, binary, canonical, read, require, sha, verify
+from inputs import verify_inputs
+from score_frozen import SCOPE, canonical, read, require, sha, verify, verify_payload
 
 STANDING = "human:88988207-ed6b-428e-923a-8d3985c20ef1:" + SCOPE
 TEST_TOKEN = "human:00000000-0000-4000-8000-000000000044:synthetic"
@@ -46,13 +47,15 @@ def coordinate(
     binding = ledger.Binding(scope, freeze, scorer)
     audit = read(registry / "referee.json")
     require(
-        audit
-        == {
-            "binding": asdict(binding),
-            "verdict": "pass",
-            "independent": True,
-            "preclaim": True,
-        },
+        canonical(audit)
+        == canonical(
+            {
+                "binding": asdict(binding),
+                "verdict": "pass",
+                "independent": True,
+                "preclaim": True,
+            }
+        ),
         "Missing independent preclaim decision",
     )
     approval = ledger.Authorization(scope, sha(expected.encode()), binding)
@@ -62,11 +65,13 @@ def coordinate(
     cache = cache.resolve(strict=True)
     spool = spool.resolve(strict=True)
     volume.reload()
+    transfers.reload()
+    workers = tuple(dev["workers"])
+    verify_inputs(study, cache, dev)
     exclusive(cache, "approvals/" + claim, canonical(audit))
     exclusive(cache, "executions/" + claim, canonical({"execution": execution}))
     exclusive(cache, "locks/" + claim, canonical(asdict(binding)))
     volume.commit()
-    workers = tuple(dev["workers"])
     receipts = ledger.CoordinatorLedger(cache, volume).coordinate(
         claim_sha256=claim,
         execution_id=execution,
@@ -93,7 +98,7 @@ def coordinate(
             and payload["execution"] == execution,
             "Worker mismatch",
         )
-        binary(payload["scores"], 64)
+        verify_payload(dev, worker, payload)
         results.append({"worker": worker, "payload": payload, "sha256": receipt})
     body = canonical(
         {
@@ -118,6 +123,9 @@ def fixture(root: Path) -> None:
             "files": {},
             "workers": ["fixture/a", "fixture/b"],
         }
+    )
+    (root / "inputs.json").write_bytes(
+        canonical({"workers": ["fixture/a", "fixture/b"]})
     )
     (root / "dev_freeze_manifest.json").write_bytes(dev)
     binding = canonical(

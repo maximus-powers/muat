@@ -76,6 +76,58 @@ spans, syntax and instances with lexical or semantic similarity at least
 This is an overlap-constrained convenience sample. It does not estimate
 the accuracy of the full benchmark under simple random sampling.
 
+## Reserved input audit
+
+Freeze the original fit, selection, calibration, open, diagnostic and
+canary rows before refining the draw. No model response or score enters
+this audit. Run the fingerprint screen on original text and on NFKC,
+case-folded, whitespace-collapsed text. Check eight-token windows without
+special tokens for Qwen, DeepSeek, Hermes and MiniLM. Keep the Python
+signatures, docstrings and whitespace intact.
+
+Compare each reserved benchmark prompt with all 352 development texts
+and the exposed public texts, including both canary variants and the
+diagnostic. Require zero hard collisions and retain the 0.85 lexical
+and semantic ceilings against exposed public texts. Four raw windows
+on each of Qwen and DeepSeek implicated three HumanEval+ prompts, one
+with two windows. Of 164 candidates, 93 survived. Preserve the positions
+of clean tasks and fill the three holes from a fresh seed 4419 permutation
+of the full suite, skipping ineligible or already selected tasks.
+
+For retention, try the original draw first, then the remaining odd
+WikiText-2 positions in the same seed 4401 order, keeping each role.
+Reject fingerprint collisions with any public prompt, canary twin or
+development text. Screen chat first and also exclude its fingerprints
+from prose. Require both cosines below 0.50 against the public bank and
+against the development bank with canary twins. Refit TF-IDF on the
+final 128 examples against the 352 development texts, the 4,074 public
+prompts and their union separately. Eight chat prompts and ten prose
+passages changed. The final maxima and rejection counts appear in
+[screen.json](screen.json) in TF-IDF, MiniLM order.
+
+The manifest binds SHA-256 of each ordered index list, and for each
+code suite the matching ordered list of release task keys. Hash compact,
+sorted-key JSON with a trailing newline. Require the exact order and one
+outcome per key, with both statuses in `pass`, `fail`, `timeout`. A
+success requires two passes. For each condition recompute the EOS count,
+rate and mean duplicate four-gram fraction from 64 natural rollouts,
+each ending at the first EOS or capped at 512 tokens. No forced suffix
+is generated. Require 64 finite nonpositive prose log likelihoods and the
+frozen count of predicted tokens. Recompute pooled perplexity from their
+sum and that count.
+
+## Reserved stock diagnostics
+
+For each receiver on MATH-500, GSM8K, ARC-Challenge, IFEval, HumanEval+
+and MBPP+, apply the original 3.5 standard error rule to that panel's
+own success fraction. With k successes from n items, the minimum positive
+count is the ceiling of 49n/(4n + 49). This gives 9/24 on the open panels
+and 11/64 on every reserved panel. The 24-item estimates and separate
+64-item IFEval diagnostic are noisy observations. Neither supplies a
+known population accuracy or a fixed reference probability for Stage 2.
+Record each pass or miss as an exploratory diagnostic. Keep every result
+regardless of a miss. The original 1.5B IFEval miss stands.
+
 ## Model construction
 
 The first four specialists each failed at least one canary. Retain their
@@ -156,6 +208,14 @@ through the separate read-only referee registry. The token on its own
 cannot open scoring. The audit is an external trust boundary. The study
 does not create production approvals during development.
 
+Before the first custody write, check both worker handles, the independent
+receipt, the token binding, both mounts, all benchmark files and rows,
+reserved commitments, native settings and every file in both stock and
+all 72 circuit inventories. Input failure leaves no spent token, intent
+or other custody record. Workers recheck their own read-only inputs to
+detect changes after admission. Once dispatch begins, an ambiguous
+submission must still be reconciled.
+
 Use the package ledger for the ordered worker plan, exclusive token,
 binding, intent and call records. Run the CPU coordinator and CPU code judge
 with nonpreemptible=True and retries=0. GPU functions use
@@ -164,6 +224,9 @@ execution on CPU only. The package ledger's options record describes
 the coordinator policy. Explicit GPU settings in remote.py govern
 generation. The GPU worker first publishes a durable dispatch marker.
 A restart after that point fails closed and requires reconciliation.
+Use Python 3.12 for the confirmation driver and images. Allow 3,600
+seconds for the isolated judge, 7,200 for the L40S evaluator and 86,400
+for the coordinator.
 Registration preflight creates all three actual function definitions
 with temporary volumes and returns the app ID without invoking them.
 Each L40S container handles one

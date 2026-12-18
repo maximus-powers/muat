@@ -73,16 +73,40 @@ isolated, network-disabled containers with no mounts or credentials.
    and result functions. A shared generation loop supplies the selected
    items. EvalPlus 0.3.1 runs its upstream evaluation CLI. Only exact task
    outcomes enter the table. Greedy decoding may vary with GPU and batch.
+   Keep the original diagnostic fixed. After completing the open runs,
+   run `python reservation.py` once on the initial draw from step 2.
+   Run `python reservation.py --verify` to check the resulting panels
+   against all exposures without redrawing them.
 6. From this directory in the workspace, run `python collect.py` and
    `python report.py`. Recompute the checksum file after verification.
    For tests run `python -m pytest -q`, `mypy --strict .` and `ruff check .`.
-   [smoke.py](smoke.py) runs the synthetic-only custody test using
-   ephemeral volumes and an image containing the installed study sources.
-   Call `remote.preflight(image)` to check server-side registration of
-   the CPU coordinator, CPU judge and L40S worker without scoring.
+   With Modal 1.7.0, run `python3.12 stage2.py smoke` for a synthetic
+   FUSE replay and pre-dispatch failure test. Run
+   `python3.12 stage2.py preflight` to register the real coordinator,
+   judge and evaluator on temporary volumes without invoking them.
 
 Source revisions, license files where distributed by the model authors,
 data digests and selected public IDs are recorded in [assets.py](assets.py),
 [evidence](evidence/) and [the screening report](screen.json).
 Weights, generated code, raw completions and future evaluation inputs stay
 off Git. The original models and benchmark releases retain their own terms.
+
+## Confirmation after independent approval
+
+Use Python 3.12 on the driver and workers. The development runtime
+retains its original Python 3.11 default. The command below starts
+paid evaluation and consumes the single-use authorization. Run it only
+after the independent registry contains a passing `referee.json` bound
+to the two current digests. Provide the standing token through
+`MUAT_CIRCUIT_TOKEN`. Set `SPOOL` and `AUDIT` to distinct existing
+Modal volume names for worker outputs and the read-only registry.
+Use one persistent `EXECUTION` identifier for the approved run.
+
+```sh
+python3.12 stage2.py launch --cache "$MUAT_CIRCUIT_VOLUME" \
+  --spool "$SPOOL" --audit "$AUDIT" --execution "$EXECUTION"
+```
+
+Set `MUAT_CIRCUIT_VOLUME` to the approved cache. Preserve the app
+and call IDs. Reattach to the original call if disconnected. Do not
+retry an unresolved dispatch.

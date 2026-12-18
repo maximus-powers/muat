@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from math import sqrt
 from pathlib import Path
 from typing import Any
 
@@ -16,37 +15,19 @@ from circuits import COMPUTE, matrix
 from integrity import read, require_native, sha, workspace
 from plus import reduce_tasks
 from pools import PLUS, digest, encode
-from score_frozen import SCOPE, binary, canonical, require
+from score_frozen import (
+    SCOPE,
+    binary,
+    canonical,
+    require,
+    retention_witness,
+    stock_floor,
+    stock_minimum,
+)
 
 LOCK = "874af0596d15b0ca36cbbefc39328c801e3470c0aaad35bac86a80e22261dcf1"
 COUNTERS = ("approvals", "claims", "executions", "locks", "commitments")
 Record = dict[str, Any]
-
-
-def stock_floor(count: int, n: int) -> Record:
-    p = count / n
-    minimum = 3.5 * sqrt(p * (1 - p) / n)
-    return {
-        "count": count,
-        "n": n,
-        "minimum": minimum,
-        "passed": p > 0 and p >= minimum,
-    }
-
-
-def retention_witness(held: Record) -> Record:
-    """Sufficient statistics for replay without publishing completions."""
-    rollouts: list[list[int]] = []
-    for tokens in held["tokens"]:
-        stopped = 151645 in tokens
-        prefix = tokens[: tokens.index(151645)] if stopped else tokens
-        grams = [tuple(prefix[j : j + 4]) for j in range(len(prefix) - 3)]
-        rollouts.append([int(stopped), len(grams), len(set(grams))])
-    return {
-        "rollouts": rollouts,
-        "prose_logprobs": held["logprobs"],
-        "prose_tokens": held["n"],
-    }
 
 
 def assemble(arm: str, screen: Record) -> Record:
@@ -226,6 +207,10 @@ def collect() -> Record:
         "models": MODELS,
         "donors": SPECIALISTS,
         "reserved_sha256": screen["reserved_sha256"],
+        "panels": screen["panels"],
+        "stock_minimum": {
+            suite: stock_minimum(screen["reserved_n"]) for suite in SUITES
+        },
         "custody": counters,
         "results": results,
     }

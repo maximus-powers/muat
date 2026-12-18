@@ -17,13 +17,12 @@ from weight_decoding import resilient_stage2_custody as ledger
 from assets import MODELS, RECEIVERS, SUITES
 from capture import SPECIALISTS, eligible
 from circuits import COMPUTE, matrix, residuals
-from collect import stock_floor
 from custody import STANDING, TEST_TOKEN, coordinate, fixture, synthetic_worker
 from integrity import FIELDS, require_native
 from plus import reduce_tasks
 from pools import CANARY, encode
 from routing import Router, fixed_budget, impose
-from score_frozen import SCOPE, canaries, read, sha
+from score_frozen import SCOPE, canaries, read, sha, stock_floor
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +30,16 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_screening() -> None:
     screen = read(ROOT / "screen.json")
     assert screen["reserved_n"] == 64
+    assert screen["tokenizers"] == ["1.5B", "deduction", "instruction3", "encoder"]
+    assert screen["humaneval"] == {"eligible": 93, "replaced": 3}
+    assert (
+        screen["audit"]["retention_collisions"]
+        == screen["audit"]["benchmark_collisions"]
+        == 0
+    )
+    for reference in ("public", "development", "combined"):
+        assert max(screen["audit"][reference]) < 0.50
+    assert screen["panels"] == read(ROOT / "dev_freeze_manifest.json")["panels"]
     assert len(screen["open_indices"]) == 6
     for suite, indices in screen["open_indices"].items():
         assert len(set(indices)) == 24 and CANARY[suite][0] not in indices
@@ -239,8 +248,7 @@ def test_retention_replay() -> None:
 
     from behavioral_algebra.pareto import evaluate_natural_stop_rollouts
 
-    from collect import retention_witness
-    from score_frozen import verify_retention
+    from score_frozen import retention_witness, verify_retention
 
     tokens = [[1, 2, 3, 4, 1, 2, 3, 4, 151645], [1, 2, 3]] * 64
     held = {"tokens": tokens, "n": 128, "logprobs": [-1.0] * 128}
@@ -313,6 +321,7 @@ def test_modal_worker_settings() -> None:
         x["nonpreemptible"] is True and x.get("gpu") is None for x in (judge, leader)
     )
     assert leader["max_containers"] == 1
+    assert (judge["timeout"], gpu["timeout"], leader["timeout"]) == (3600, 7200, 86400)
     assert judge["block_network"] and "volumes" not in judge
     assert gpu["gpu"] == "L40S" and gpu["nonpreemptible"] is False
     assert set(gpu["volumes"]) == {"/cache", "/spool"}
@@ -322,7 +331,11 @@ def test_registration_matches_scoring_code() -> None:
     receipt = read(ROOT / "evidence/preflight.json")
     registered = receipt["registration"]
     assert registered["remote_sha256"] == sha((ROOT / "remote.py").read_bytes())
-    assert registered["worker_invocations"] == 0
+    assert registered["worker_invocations"] == registered["containers"] == 0
+    assert set(registered["functions"]) == {"grade", "evaluate", "leader"}
+    assert registered["timeouts"] == {"grade": 3600, "evaluate": 7200, "leader": 86400}
+    assert registered["python"] == receipt["synthetic"]["python"] == "3.12"
+    assert receipt["synthetic"]["pre_spawn_custody_records"] == 0
     assert registered["mounts"] == receipt["synthetic"]["mounts"] == "ephemeral"
     for name, expected in receipt["synthetic"]["files"].items():
         assert sha((ROOT / name).read_bytes()) == expected

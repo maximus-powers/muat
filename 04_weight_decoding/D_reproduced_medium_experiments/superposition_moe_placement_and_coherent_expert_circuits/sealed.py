@@ -13,7 +13,16 @@ from assets import CACHE, RECEIVERS, checkpoint
 from integrity import inventory, require_native
 from plus import reduce_tasks
 from pools import PLUS
-from score_frozen import SCOPE, SUITES, canonical, read, require, sha, verify
+from score_frozen import (
+    SCOPE,
+    SUITES,
+    canonical,
+    read,
+    require,
+    sha,
+    stock_floor,
+    verify,
+)
 
 
 def active(study: Path, worker: str, execution: str) -> dict[str, Any]:
@@ -119,6 +128,7 @@ def run(study: Path, worker: str, execution: str, isolated: Any) -> dict[str, An
         result["scores"] = [
             int(tokenizer.eos_token_id in ids) for ids in result["tokens"]
         ]
+        result["eos_count"] = sum(result["scores"])
     else:
         ids = bank["indices"][suite]
         rows = records(suite, ids)
@@ -142,4 +152,6 @@ def run(study: Path, worker: str, execution: str, isolated: Any) -> dict[str, An
         else:
             result = light(engine, tokenizer, rows, suite)
         result["indices"] = ids
+        if arm in RECEIVERS:
+            result["floor"] = stock_floor(sum(result["scores"]), len(ids))
     return dict(worker=worker, execution=execution, **result)

@@ -51,7 +51,7 @@ def smoke(image: modal.Image) -> tuple[str, str]:
             with TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 shutil.copyfile(
-                    Path(__file__).with_name("score_frozen.py"),
+                    Path("/study/score_frozen.py"),
                     root / "score_frozen.py",
                 )
                 fixture(root)
@@ -91,6 +91,24 @@ def smoke(image: modal.Image) -> tuple[str, str]:
                         reattach_modal,
                     )
 
+                inputs = root / "inputs.json"
+                original = inputs.read_bytes()
+                inputs.unlink()
+                try:
+                    run(refuse)
+                except ValueError as exc:
+                    require(str(exc) == "Missing or linked artifact", str(exc))
+                else:
+                    raise AssertionError("Missing input accepted")
+                cache.reload()
+                spool.reload()
+                require(
+                    not any(Path("/cache").iterdir())
+                    and not any(Path("/spool").iterdir()),
+                    "Pre-spawn fault left custody records",
+                )
+                inputs.write_bytes(original)
+                print("Pre-spawn fault: 0 custody records", flush=True)
                 result = run(dispatch)
                 require(run(refuse) == result, "Reattachment drift")
                 (root / "heldout.json").write_bytes(result)
@@ -103,5 +121,5 @@ def smoke(image: modal.Image) -> tuple[str, str]:
 
         with app.run(detach=True):
             handle = leader.spawn()
-            print(handle.object_id)
+            print(app.app_id, handle.object_id, flush=True)
             return handle.get()

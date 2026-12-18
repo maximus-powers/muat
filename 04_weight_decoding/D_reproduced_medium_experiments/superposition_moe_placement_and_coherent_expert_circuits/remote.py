@@ -61,7 +61,7 @@ def register(
         single_use_containers=True,
         cpu=4,
         memory=12288,
-        timeout=2400,
+        timeout=3600,
         **cpu_options,
     )(grade)
 
@@ -107,6 +107,8 @@ def register(
         **cpu_options,
     )
     def leader(token: str, execution: str) -> str:
+        evaluate.hydrate()
+        isolated.hydrate()
         body = coordinate(
             Path("/study"),
             Path("/cache"),

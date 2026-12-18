@@ -31,9 +31,9 @@ PACKAGES = [
 ]
 
 
-def runtime() -> modal.Image:
+def runtime(python_version: str = "3.11") -> modal.Image:
     return (
-        modal.Image.debian_slim(python_version="3.11")
+        modal.Image.debian_slim(python_version=python_version)
         .apt_install("build-essential", "git", "libnuma1", "libgl1", "libglib2.0-0")
         .uv_pip_install(*PACKAGES)
         .run_commands("python -m nltk.downloader punkt_tab punkt")
