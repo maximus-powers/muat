@@ -270,3 +270,16 @@ def test_no_conflicting_dispatch(tmp_path: Path) -> None:
     exclusive(tmp_path, "approvals/a", b"first")
     with pytest.raises(ValueError):
         exclusive(tmp_path, "approvals/a", b"second")
+
+
+def test_mi_cancellation_bound() -> None:
+    from score_frozen import verify_routing
+
+    arm = "1.5B-256-high-live"
+    info = read(ROOT / "evidence/checkpoints.json")[arm]
+    data = read(ROOT / "dev_freeze_manifest.json")["results"][arm + "-sink"]["routing"]
+    data["mi_nats"] = -3.2653618371328133e-18
+    verify_routing(data, info)
+    data["mi_nats"] = -1e-8
+    with pytest.raises(ValueError, match="trajectory"):
+        verify_routing(data, info)

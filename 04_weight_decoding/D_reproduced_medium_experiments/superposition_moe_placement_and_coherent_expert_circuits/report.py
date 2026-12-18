@@ -29,7 +29,7 @@ def line(arm: str, row: Row) -> str:
         r = row["routing"]
         columns.extend(
             [
-                f"{r['mi_nats']:.5f}",
+                f"{max(0.0, r['mi_nats']):.5f}",
                 f"{100 * r['churn']:.3f}",
                 f"{r['active_expert_flops'] / 1e6:.3f}",
                 f"{r['dialogue_active_flops'] / 1e6:.3f}",
@@ -133,6 +133,8 @@ def report(root: Path) -> str:
         "passes for the same task. EOS counts natural stops out of 128.",
         "Rep is duplicate token four-grams in percent. PPL uses prose.",
         "MI is adjacent-depth mutual information in nats. Churn is a percent.",
+        "Values slightly below zero due to entropy subtraction display as zero.",
+        "The manifest keeps unrounded values.",
         "Select and chat are millions of incremental nonzero expert FLOPs",
         "per token on selection trajectories and calibration prompts.",
         "",

@@ -11,10 +11,6 @@ from pathlib import Path
 from typing import Any
 
 import modal
-from weight_decoding import resilient_stage2_custody as ledger
-
-from custody import coordinate, reattach_modal
-from score_frozen import canonical, sha
 
 
 def grade(name: str, problems: bytes, samples: bytes) -> bytes:
@@ -53,6 +49,11 @@ def register(
     audits: modal.Volume,
 ) -> Any:
     """The independent audit is mounted read-only and outside the study checkout."""
+    from weight_decoding import resilient_stage2_custody as ledger
+
+    from custody import coordinate, reattach_modal
+    from score_frozen import canonical, sha
+
     options = ledger.worker_options()
     isolated = app.function(
         image=image,

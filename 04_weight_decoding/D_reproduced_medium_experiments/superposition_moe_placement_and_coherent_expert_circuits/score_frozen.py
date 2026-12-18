@@ -173,8 +173,11 @@ def verify_designs(root: Path, data: Record) -> None:
 
 def verify_routing(route: Record, info: Record) -> None:
     n = len(info["depths"])
+    # H(left) + H(right) - H(pair) can cancel just below zero in float64.
+    cap = math.log(17 if info["plan"]["placement"] == "uniform" else 41)
+    rounding = 16 * math.ulp(cap)
     require(
-        0 <= route["mi_nats"] <= math.log(49) and 0 <= route["churn"] <= 1,
+        -rounding <= route["mi_nats"] <= cap + rounding and 0 <= route["churn"] <= 1,
         "Bad trajectory metric",
     )
     for series, field in [

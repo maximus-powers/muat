@@ -68,7 +68,6 @@ def prepare() -> None:
 
 
 def run_open(arm: str, controls: tuple[str, ...]) -> str:
-    prepare()
     env = {**os.environ, "PYTHONPATH": str(Path.cwd())}
     if (
         arm not in ("1.5B", "3B")
@@ -83,19 +82,44 @@ def launch(arms: list[str]) -> None:
     volume = modal.Volume.from_name(os.environ[VOLUME_KEY])
     image = runtime()
     app = modal.App("muat-circuit-open")
-    gpu_job = app.function(
+    if not arms or len(set(arms)) != len(arms):
+        raise ValueError("Pass unique checkpoints")
+
+    @app.function(
+        serialized=True,
         image=image,
         volumes={"/cache": volume},
         gpu=["L40S", "L4"],
         retries=0,
         single_use_containers=True,
-        max_containers=12,
+        max_containers=5,
         cpu=4,
         memory=32768,
-        timeout=10800,
-    )(run_open)
+        timeout=14400,
+    )
+    def gpu_job(keys: list[str]) -> list[str]:
+        prepare()
+        done = []
+        for arm in keys:
+            volume.reload()
+            controls = tuple(
+                control
+                for control in ("sink", "fixed", "random")
+                if not (
+                    Path("/cache/comparisons") / f"{arm}-{control}" / "retention.json"
+                ).exists()
+            )
+            if controls:
+                done.append(run_open(arm, controls))
+                volume.commit()
+        return done
+
+    # Inference stays in a separate process for each checkpoint.
+    batch = 1 if any(key in ("1.5B", "3B") for key in arms) else 5
     with app.run(detach=True):
-        handles = [gpu_job.spawn(arm, ("sink", "fixed", "random")) for arm in arms]
+        handles = [
+            gpu_job.spawn(arms[i : i + batch]) for i in range(0, len(arms), batch)
+        ]
         print(json.dumps([h.object_id for h in handles]), flush=True)
         for handle in handles:
             print(handle.get(), flush=True)
@@ -128,6 +152,7 @@ def plus(arms: list[str]) -> None:
         max_containers=12,
     )
     def submit(arm: str, suite: str) -> Any:
+        volume.reload()
         group = "open" if arm in ("1.5B", "3B") else "comparisons"
         dest = Path("/cache") / group / arm / f"{suite}-eval.json"
         if dest.is_file():
