@@ -1,0 +1,509 @@
+{
+  "32B": {
+    "arm": "32B",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/32B-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "e554c86b61bc9b1cb21fb904c339f8facf2eb9e927ffa9ddb0a5b893e17a15de",
+            "unmatched": 0
+          },
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/recovery/r2/32B-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "4a47625bef80413276fba5719f90ae906607bfb141b16fdfce46d395a316bdca",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "52aa13801ae55e4ba660d7d6facd99f2b1d420ba7511570a4adc71f7d05d51e0",
+        "selected_capture": "retention/32B-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 1.734723475976807e-18,
+            "file": "retention/32B-selection.json",
+            "identical_prose_logprobs": false,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0011044638701331877,
+              "repetition": 0.0
+            },
+            "sha256": "c0803574c50d426761dda6cb788b7a0b59abb2a0a1dd11d51c2a026e516b0383",
+            "unmatched": 0
+          },
+          {
+            "cpu_replay_error": 1.734723475976807e-18,
+            "file": "retention/recovery/r2/32B-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "0934285d4242c16873bf1e1acac202b3cae9bc4f224a41f55cf4b55d1bf00878",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "b9ce8a7adb7a0cf039e89c561ee41c8ffce9e8cafb77aa2f984e26674d5eb9f9",
+        "selected_capture": "retention/recovery/r2/32B-selection.json"
+      }
+    },
+    "max_cpu_split_error": 1.734723475976807e-18,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 1,
+      "perplexity": 12.979664301599218,
+      "prose_token_count": 13363,
+      "repetition": 0.0025786674149046555
+    },
+    "unmatched": []
+  },
+  "32B-moe": {
+    "arm": "32B-moe",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/32B-moe-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.00024557956777992995
+            },
+            "sha256": "031fbc4a1dce9d55873060169b0106eb5fdda8d5c72739c1d3cd1dabee9591c2",
+            "unmatched": 64
+          },
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/recovery/r2/32B-moe-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.00024557956777992995
+            },
+            "sha256": "d2b5e037e001a6e766a03fc8c466cfbb7a04ef63b71430de182988468d0ec5af",
+            "unmatched": 64
+          },
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/recovery/r3/32B-moe-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "eab13b74707ecde53e54bfa0527c2387d4d1218df977d7266d8e054e22d4350c",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "2079f22647703c78000441278ae2a69ea2313b26f4c0ab931fa35560c676dfd2",
+        "selected_capture": "retention/recovery/r3/32B-moe-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/32B-moe-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "cfba244992c336fd428fd616b2b49321be00440f9c0d48836e02b6f60c92d707",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "6d4a692031d0c02ee4b87919df0881ab2c69b328c26fda05bb613aac1c83233c",
+        "selected_capture": "retention/32B-moe-selection.json"
+      }
+    },
+    "max_cpu_split_error": 0.0,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 0,
+      "perplexity": 17601.57592066521,
+      "prose_token_count": 13363,
+      "repetition": 0.9836536100196464
+    },
+    "unmatched": []
+  },
+  "32B-ties": {
+    "arm": "32B-ties",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/32B-ties-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "2f87ff37b233b3097126a0fce57eb09abf10350615294beb10700102359ad538",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "cf82b2d57f8c0d8ed94487445a794cd5d45d55bd3df72895b2ee4af614d3e0af",
+        "selected_capture": "retention/32B-ties-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/32B-ties-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "19104a5ceddcf20c94b9f8e238251c2aea7f85201ac470cfca803fcd7181bf3d",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "d0f30e5ca83eb26c6b4d2513daf36c2ce0514fe72c820fd0f5a2167450a27436",
+        "selected_capture": "retention/32B-ties-selection.json"
+      }
+    },
+    "max_cpu_split_error": 0.0,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 0.0078125,
+      "perplexity": 39.52411033113678,
+      "prose_token_count": 13363,
+      "repetition": 0.2107766087791035
+    },
+    "unmatched": []
+  },
+  "3B": {
+    "arm": "3B",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 8.673617379884035e-19,
+            "file": "retention/3B-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "b8f0dd13023dcadae1202f426e6047016b169d71a8710e80ad159fb318f5ee1c",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "ac67c20f09bc6d50dd04219b6fc0994c778d2d1c6195f5af395f3a31b0dae4e6",
+        "selected_capture": "retention/3B-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 1.734723475976807e-18,
+            "file": "retention/3B-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "62bbfc703aae75b3e9edd9c53890942412b93ba04e59f8c05ec89a57c88765fe",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "4ab8453385f03c1479bf1075feebc848e46ac151b0b3db07fab7f246ae599432",
+        "selected_capture": "retention/3B-selection.json"
+      }
+    },
+    "max_cpu_split_error": 1.734723475976807e-18,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 1,
+      "perplexity": 18.503130958498264,
+      "prose_token_count": 13363,
+      "repetition": 0.004153637374183067
+    },
+    "unmatched": []
+  },
+  "3B-moe": {
+    "arm": "3B-moe",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 6.505213034913027e-19,
+            "file": "retention/3B-moe-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "cfa12f2f78fb6aa67b5c996ea7eb6301dc597fc26b64a6ae8099fd080250b256",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "68e64c871e156f474b3bc987fd406702d6d2564d442495c83f639592734c8e63",
+        "selected_capture": "retention/3B-moe-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 2.6020852139652106e-18,
+            "file": "retention/3B-moe-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "c47fbfbf0d5c113e3dc1b6f1ac9b2b896e8a7bf47803341767dde5a61a11c921",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "cc43daf55b249da9200d9e7bf3b76583e36ffce43922c524251c8e15eae24ca4",
+        "selected_capture": "retention/3B-moe-selection.json"
+      }
+    },
+    "max_cpu_split_error": 2.6020852139652106e-18,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 0.2578125,
+      "perplexity": 89.36968563421365,
+      "prose_token_count": 13363,
+      "repetition": 0.004054955911277623
+    },
+    "unmatched": []
+  },
+  "3B-ties": {
+    "arm": "3B-ties",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 2.168404344971009e-18,
+            "file": "retention/3B-ties-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "05ebde6cea2135345f603204e00a8ceba7d8a53d21281f4a5c565d9a45c53db7",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "7efcd77704bd94fde3e0d84564f724ddf4e354a33f53df1188b5429e27ccd1b2",
+        "selected_capture": "retention/3B-ties-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 3.469446951953614e-18,
+            "file": "retention/3B-ties-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "b0fa979172b25e30bcd13311cf1c69555310fbce0cf8b6fbe5c2c6c29698f006",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "eee3d00a963e60dcf2b7b6bbb456ae5edcbe746a2e62002ced3703069344ba5f",
+        "selected_capture": "retention/3B-ties-selection.json"
+      }
+    },
+    "max_cpu_split_error": 3.469446951953614e-18,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 1,
+      "perplexity": 18.533918620783368,
+      "prose_token_count": 13363,
+      "repetition": 0.004053467413234036
+    },
+    "unmatched": []
+  },
+  "7B": {
+    "arm": "7B",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 3.469446951953614e-18,
+            "file": "retention/7B-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "08f5d6ae30668266636038fdd229b09c9db3b7b6a20abf53a013bf2103c587ec",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "15b985cc4ff7afe9af6a1e7b9bbeb01b5f6282242f811459c919661827559fef",
+        "selected_capture": "retention/7B-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 1.734723475976807e-18,
+            "file": "retention/7B-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "30c2a71f65a911095a6f47f9a6afabd360188455586fe00654834dc08470c71c",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "e79074328caca32f366343e3abb72e4c338d63f1f1e02ec5fde16b3fbfd43f5f",
+        "selected_capture": "retention/7B-selection.json"
+      }
+    },
+    "max_cpu_split_error": 3.469446951953614e-18,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 0.9921875,
+      "perplexity": 16.839183813551674,
+      "prose_token_count": 13363,
+      "repetition": 0.005854457135403734
+    },
+    "unmatched": []
+  },
+  "7B-moe": {
+    "arm": "7B-moe",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 6.938893903907228e-18,
+            "file": "retention/7B-moe-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "5cde5107f545350228ccb8e27ef08fb46d641b9497ee21fe108294800d2aa62f",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "7de56621a167fd81d98e621ff817a64c0eddcab2bf570789e99c7bb4552d7258",
+        "selected_capture": "retention/7B-moe-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/7B-moe-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "cb0ffdf1ce7d0b7e8bec2edb34e16dbb9fed54568902f6d552caa9c97c088bbf",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "acc29d142b1f445d55221a1f7278d2f178178740b52c0c02d77fb015c86cb7bc",
+        "selected_capture": "retention/7B-moe-selection.json"
+      }
+    },
+    "max_cpu_split_error": 6.938893903907228e-18,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 0.015625,
+      "perplexity": 277505.2523640163,
+      "prose_token_count": 13363,
+      "repetition": 0.05757862383349705
+    },
+    "unmatched": []
+  },
+  "7B-ties": {
+    "arm": "7B-ties",
+    "bindings": {
+      "calibration": {
+        "captures": [
+          {
+            "cpu_replay_error": 0.0,
+            "file": "retention/7B-ties-calibration.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "0ed652707c00082eedb9ce7defd55e9af1404d389b414ed43894fd292a1ce0e7",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "69c5e644290c280b7068cdce6c6d9956d6f52e53fda1f7d74d67aa1b47ba821c",
+        "selected_capture": "retention/7B-ties-calibration.json"
+      },
+      "selection": {
+        "captures": [
+          {
+            "cpu_replay_error": 5.551115123125783e-17,
+            "file": "retention/7B-ties-selection.json",
+            "identical_prose_logprobs": true,
+            "rerun_minus_original": {
+              "eos": 0.0,
+              "perplexity": 0.0,
+              "repetition": 0.0
+            },
+            "sha256": "8ed98254e11c7b613440275d7a807a0d38262ee1a23387de9626ddc0ceefb282",
+            "unmatched": 0
+          }
+        ],
+        "prestage_sha256": "66dfaf0e79019ae56e3dce13c50717175c3cb9170cbc621d053c3c50242a0597",
+        "selected_capture": "retention/7B-ties-selection.json"
+      }
+    },
+    "max_cpu_split_error": 5.551115123125783e-17,
+    "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+    "original_metrics_with_matched_token_ids": 128,
+    "pooled": {
+      "eos": 0.328125,
+      "perplexity": 281.02810686095404,
+      "prose_token_count": 13363,
+      "repetition": 0.3516053370088819
+    },
+    "unmatched": []
+  }
+}

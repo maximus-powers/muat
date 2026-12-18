@@ -1,0 +1,71 @@
+{
+  "aime24": {
+    "data/train-00000-of-00001.parquet": "26139847601a5037c237d5928b195e7260ca8074cf4f264b794af42847f79ccf"
+  },
+  "aime25": {
+    "data/train-00000-of-00001-243207c6c994e1bd.parquet": "b74b507c1a4de7c9fafd2c83dfe2ef7b80579bcf0e0a754a1765db0f21c205fc"
+  },
+  "bigcodebench": {
+    "data/v0.1.4-00000-of-00001.parquet": "73a4270b43feb81abefad7bb1b592937c768ea45c3263bedc1cabd30a9a6ce79"
+  },
+  "humaneval": {
+    "data/test-00000-of-00001-5973903632b82d40.parquet": "4436f5c03d77c17e0cbc57543b90665b5c1266f55a43992a5ed7922cd34a7558"
+  },
+  "ifeval": {
+    "ifeval_input_data.jsonl": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2"
+  },
+  "leaderboard_bbh": {
+    "boolean_expressions/test-00000-of-00001.parquet": "201c5687b477440b4514781d0ed3d7ac5bd1d1da83032dc8f46abe3b7372fba3",
+    "causal_judgement/test-00000-of-00001.parquet": "8303a4e7ca108d20b4f851d8cbb1928cf3f681e9cf64500be42cf0bd7f6d403a",
+    "date_understanding/test-00000-of-00001.parquet": "13057dab7d002972cbea5f93e129fa72c29874c8444f6f788b1aa8c717f501a5",
+    "disambiguation_qa/test-00000-of-00001.parquet": "f41c3fb41f2ebd2b1fa78c230764ccd3ce707c0fb6051968ffc8ab989843a127",
+    "formal_fallacies/test-00000-of-00001.parquet": "61f2b73330e09b70734811d0361eebc430bfd540cecf4e77c571dacc52d46c3d",
+    "geometric_shapes/test-00000-of-00001.parquet": "144806462cd985593366d435d47371ac967b9764fd9c0cbc58edb36bbcd89463",
+    "hyperbaton/test-00000-of-00001.parquet": "71353c3b0f4a196ae5ce194e2d65601f00c4e8ca49356f8f4368d1edda81ca22",
+    "logical_deduction_five_objects/test-00000-of-00001.parquet": "78a5519d4249f2c06d406539b4fe0466d414cc0d83ce39d24411579677296474",
+    "logical_deduction_seven_objects/test-00000-of-00001.parquet": "8a008fb7f377e8ab032d1e54707dd02729759877cd1e61373bd8632faf5a004b",
+    "logical_deduction_three_objects/test-00000-of-00001.parquet": "7df536d0a2e7ec07bbd6f8944f2cb5913a94355a88a702bd13abb9f45aa20edf",
+    "movie_recommendation/test-00000-of-00001.parquet": "1dbff986f03b30934a2408a44fb619a45dbf7b3419b5718bb185ee503d1c9736",
+    "navigate/test-00000-of-00001.parquet": "fb8bae37cae108bfb02b54b74cd8d70f78347a97f51446fe3b9de14f7045a8fc",
+    "object_counting/test-00000-of-00001.parquet": "4a7079a593d4001c7a5123a9a465862c41b81dfbdabdc5d77728d0d8e847e238",
+    "penguins_in_a_table/test-00000-of-00001.parquet": "d5429dd894a26109a7162264b857328b23c2ea859ccaab040cb1657c7121e74c",
+    "reasoning_about_colored_objects/test-00000-of-00001.parquet": "c2e490bac1a33d408c83ca69caddcf728d15c762937b19de01f9cb107b770497",
+    "ruin_names/test-00000-of-00001.parquet": "ba14572899bbea239b5a5e29c22fb4bdf3460a37fdb8e3d24676b8398eef8900",
+    "salient_translation_error_detection/test-00000-of-00001.parquet": "1141db583ffd0ec807f9f467da4f4fc877c0a5a1549aea87c9f554a2f9772c5b",
+    "snarks/test-00000-of-00001.parquet": "c50521aa4a0aa005d88cfd151e1d5fe16d4244c394c480575aa3799b96907a64",
+    "sports_understanding/test-00000-of-00001.parquet": "6c68c3dd782e231475ef4826283ffae80ce778de7d238a5d0ebd518184d65b8d",
+    "temporal_sequences/test-00000-of-00001.parquet": "45eb94a2fd58fae89b2f2265b6a726bc8bea06df96e178c2d9c33cac697a0027",
+    "tracking_shuffled_objects_five_objects/test-00000-of-00001.parquet": "e3af3fa713cd1f44d19eab952c9ed358aec4535d0b47a1d64c206c70698e35a1",
+    "tracking_shuffled_objects_seven_objects/test-00000-of-00001.parquet": "92c0594b9f8b504bd64aa27c2ebf14d340bb69038bec12ed4c82d02ba27c3fae",
+    "tracking_shuffled_objects_three_objects/test-00000-of-00001.parquet": "4b652fd0759797c9cdb38ed7ce7422bf360a6f64c2391db9c91b8e9e16900e34",
+    "web_of_lies/test-00000-of-00001.parquet": "68feb3608d89adc4549f148edee776d4a0857231c97854551c1b4f77b6390462"
+  },
+  "leaderboard_musr": {
+    "murder_mystery.csv": "ce19b6dc0b953f698e79528c72705804bc97e772a4303734808971f63ce233a7",
+    "object_placements.csv": "98cd17d2c9ea53664e274365e901c90dfcaa40d17547dfbd369f1cd26fd2a81c",
+    "team_allocation.csv": "ddbef3bb61857a7cc3b73db62fac4605679e1b7ff4357d57fdfcf91f7caaa1f8"
+  },
+  "livecodebench": {
+    "test4.jsonl": "d711138ddaebfcf5f8ec6a4283ee677298c0f5c5d374a235af92aaf0584510da",
+    "test5.jsonl": "7f77571c2a6df0c2a72a3277650309f67e01e0008e18117e624633df53f81214",
+    "test6.jsonl": "bb4c364f71921c4495a6ad15abe1a927350b720009f4933e2e71f8af0f6fd1f5"
+  },
+  "math_500": {
+    "test.jsonl": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132"
+  },
+  "mbpp": {
+    "data/test-00000-of-00001-d5781c9c51e02795.parquet": "dc20030b3788fccf617444edcb34138ef13d7e4fafd17bfcb8c1279dbb12399b"
+  },
+  "minerva_math": {
+    "algebra/test-00000-of-00001.parquet": "0e04a850dac9cfc758eac0c80afd2d0cc65e29ea72f916c8ac1045b12af937f5",
+    "counting_and_probability/test-00000-of-00001.parquet": "c324818949c75a6227c0328a8499d58023cbbf6757cfc1736f5ab24cc8d87966",
+    "geometry/test-00000-of-00001.parquet": "98720f3a8134ad9784fd8951195245264495df03ffc5c9485a9a54ff5ae2431a",
+    "intermediate_algebra/test-00000-of-00001.parquet": "e859f72486c951c2017da880541ca729940eaa986b0364eb23e238983df9bfeb",
+    "number_theory/test-00000-of-00001.parquet": "ba156c9c9fa2040836ba12135fd964e6e67d6bccd8c469ec4a3ad941f8f6fbe9",
+    "prealgebra/test-00000-of-00001.parquet": "301e5d8ade5c7b5038032532e498bdc9dca799e7f1061a63f2e7d980803240cc",
+    "precalculus/test-00000-of-00001.parquet": "da37474ba3761ae5727af3844a7ba963a735bd6a14c65e6137593669a4fe3b9c"
+  },
+  "mmlu_pro": {
+    "data/test-00000-of-00001.parquet": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8"
+  }
+}

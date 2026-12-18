@@ -1,0 +1,127 @@
+{
+  "bank_sha256": {
+    "G_cal": "0bab2ff811b5a3c19d943efbf58d9ac5aae27faaf7891c2d04f72fe4e4a273a7",
+    "G_cov": "f0bf1db94885dff287629119a31aef472dbb840b0883bcc49915e6209a04a0ed",
+    "P_cal": "dedbad5f77a96966273cb6fb7c5848dd2fa646d4bfaf0a0bfc126153fc3d4c10",
+    "P_guard": "196caca2ba97ba2aa35afc22e10e474f59a5eda96500fdd7fa2cc2556bddefc2",
+    "P_select": "6d18fcd3ff1c86bd78ca867060712a368917d0e09fda6cc9d79043cf1c9a98eb",
+    "X_fit": "23868c32c6ebc209e301474cf61621655c8c55e5b110bf15cb38439eeb3483fd"
+  },
+  "by_panel": {
+    "aime24": {
+      "max_dense": 0.41657429933547974,
+      "sources": 30
+    },
+    "aime25": {
+      "max_dense": 0.4511414170265198,
+      "sources": 30
+    },
+    "bigcodebench": {
+      "max_dense": 0.39766111969947815,
+      "sources": 148
+    },
+    "humaneval": {
+      "max_dense": 0.4885512590408325,
+      "sources": 164
+    },
+    "ifeval": {
+      "max_dense": 0.49926429986953735,
+      "sources": 541
+    },
+    "leaderboard_bbh": {
+      "max_dense": 0.4968412518501282,
+      "sources": 5761
+    },
+    "leaderboard_musr": {
+      "max_dense": 0.4998853802680969,
+      "sources": 756
+    },
+    "livecodebench": {
+      "max_dense": 0.49539637565612793,
+      "sources": 131
+    },
+    "math_500": {
+      "max_dense": 0.4908443093299866,
+      "sources": 500
+    },
+    "mbpp": {
+      "max_dense": 0.49918901920318604,
+      "sources": 378
+    },
+    "minerva_math": {
+      "max_dense": 0.49881479144096375,
+      "sources": 5000
+    },
+    "mmlu_pro": {
+      "max_dense": 0.49995577335357666,
+      "sources": 12032
+    }
+  },
+  "candidate_rejections": {
+    "3B": 7,
+    "dense": 325,
+    "mistral": 7,
+    "tfidf": 0
+  },
+  "char_window": 50,
+  "counts": {
+    "G_cal": 64,
+    "G_cov": 64,
+    "P_cal": 64,
+    "P_guard": 64,
+    "P_select": 64,
+    "X_fit": 256
+  },
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "full_public_question_pool_sha256": "56e1694e84908ef7e6e70b01cf1cad2ddeb38d8ce7952ca9d836578a7c7710d3",
+  "heldout_generations": 0,
+  "heldout_path_opened": false,
+  "heldout_scores": 0,
+  "max_dense": 0.49995577335357666,
+  "max_tfidf": 0.3906318309678039,
+  "pillars": {
+    "algorithmic_code": 64,
+    "logical_deduction": 64,
+    "math_proofs": 64,
+    "verifiable_constraints": 64
+  },
+  "prompts": 25471,
+  "proof": "Every matching contiguous n-gram with n >= 8 contains a matching 8-gram. Full source corpus includes all partitions.",
+  "retained_hits": {
+    "3B": 0,
+    "char50": 0,
+    "dense": 0,
+    "exact": 0,
+    "llama": 0,
+    "mistral": 0,
+    "syntax": 0,
+    "tfidf": 0,
+    "word": 0
+  },
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "source_sha256": "edda2cea8640941de0e196b2ee8ce93b042c0f6b1bbcc2c7604da6a39cdbde18",
+  "split_sha256": "e2e02b5bef5f354fcf9178c51bbd5b43fed4cb61fd64cef23da773d25252f7c7",
+  "stride": 32,
+  "suites": 11,
+  "syntax": "behavioral_fingerprinting.decontamination._syntax (Python and symbolic math)",
+  "threshold": 0.5,
+  "tokenizers": {
+    "3B": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "llama": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+    "mistral": "e553af6fff7d7ad76e830608b218c5c0b0822998d5a1a96099a74cd3c1cb1a49"
+  },
+  "views": [
+    "prompt",
+    "answer",
+    "prompt newline answer"
+  ],
+  "window": 256,
+  "word_and_token_lengths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ]
+}
