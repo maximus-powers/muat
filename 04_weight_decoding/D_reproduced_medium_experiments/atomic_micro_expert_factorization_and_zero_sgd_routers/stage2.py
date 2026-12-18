@@ -16,16 +16,7 @@ VOLUME = "muat-study43-atomic-routers-vol"
 AUDIT = "muat-study43-independent-audit"
 
 
-def stage2(token: str) -> str:
-    # The referee provisions the audit volume separately, after inspection.
-    from score_frozen import digest, read, require
-
-    verify(ROOT)
-    for relative, expected in read(ROOT / "packages.json").items():
-        require(
-            digest(ROOT.parents[2] / relative) == expected,
-            "Workspace Python file changed",
-        )
+def _build_app() -> tuple[modal.App, modal.Function[[str], str, str]]:
     app = modal.App("study43-custody")
     cache = modal.Volume.from_name(VOLUME, create_if_missing=False)
     spool = modal.Volume.from_name(AUDIT, create_if_missing=False)
@@ -90,6 +81,9 @@ def stage2(token: str) -> str:
         return evaluation_worker(Path("/study"), job, claim, judge)
 
     def build_worker(image: Any, name: str) -> Any:
+        # Modal supports nonpreemptible execution only on CPU.
+        options = resilient.worker_options()
+        options["nonpreemptible"] = False
         return app.function(
             image=bundle(image),
             name=name,
@@ -100,7 +94,7 @@ def stage2(token: str) -> str:
             serialized=True,
             single_use_containers=True,
             timeout=3600,
-            **resilient.worker_options(),
+            **options,
         )(isolated_worker)
 
     small = build_worker(full, "evaluate_checkpoint")
@@ -128,7 +122,23 @@ def stage2(token: str) -> str:
 
         return coordinate(Path("/study"), cache, Dispatch, proof)
 
+    return app, coordinator
+
+
+app, _coordinator = _build_app()
+
+
+def stage2(token: str) -> str:
+    # The referee provisions the audit volume separately, after inspection.
+    from score_frozen import digest, read, require
+
+    verify(ROOT)
+    for relative, expected in read(ROOT / "packages.json").items():
+        require(
+            digest(ROOT.parents[2] / relative) == expected,
+            "Workspace Python file changed",
+        )
     with app.run(detach=True):
-        call = coordinator.spawn(token)
+        call = _coordinator.spawn(token)
         print(call.object_id, flush=True)
         return str(call.get())

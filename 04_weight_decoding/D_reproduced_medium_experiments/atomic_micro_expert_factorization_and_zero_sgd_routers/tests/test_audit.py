@@ -1,14 +1,15 @@
 from __future__ import annotations
 
-import ast
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import modal
 import pytest
-from weight_decoding import resilient_stage2_custody as resilient
 
 import custody
 import freeze
+import stage2
 from custody import TEST_TOKEN, TOKEN, audit_record, authorization, bind
 from freeze import grid, selected
 from score_frozen import ZERO, canonical
@@ -102,18 +103,28 @@ def test_selection_and_complete_contrasts() -> None:
     assert winner(values, list(reversed(values))) == "c"
 
 
-def test_all_modal_timeouts_and_retry_policy() -> None:
-    # Include the shared worker factory as well as decorated functions.
-    tree = ast.parse((Path(__file__).parents[1] / "stage2.py").read_text())
-    timeouts = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call) or ast.unparse(node.func) != "app.function":
-            continue
-        options = {kw.arg: kw.value for kw in node.keywords}
-        assert ast.unparse(options[None]) == "resilient.worker_options()"
-        assert resilient.worker_options() == {"retries": 0, "nonpreemptible": True}
-        timeout = ast.literal_eval(options["timeout"])
-        assert timeout >= 3600
-        assert timeout == (7200 if "max_containers" in options else 3600)
-        timeouts.append(timeout)
-    assert sorted(timeouts) == [3600, 3600, 7200]
+def test_modal_worker_policy(monkeypatch: pytest.MonkeyPatch) -> None:
+    policies: dict[str, tuple[str | None, int, int, bool]] = {}
+
+    def capture(app: modal.App, **options: Any) -> Callable[..., Any]:
+        def register(fn: Callable[..., Any]) -> Callable[..., Any]:
+            name = options.get("name", fn.__name__)
+            assert name not in policies
+            policies[name] = (
+                options.get("gpu"),
+                options["timeout"],
+                options["retries"],
+                options["nonpreemptible"],
+            )
+            return fn
+
+        return register
+
+    monkeypatch.setattr(modal.App, "function", capture)
+    stage2._build_app()
+    assert policies == {
+        "coordinator": (None, 7200, 0, True),
+        "judge": (None, 3600, 0, True),
+        "evaluate_checkpoint": ("L40S", 3600, 0, False),
+        "evaluate_large_dictionary": ("L40S", 3600, 0, False),
+    }
