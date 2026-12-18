@@ -544,6 +544,7 @@ def verify_held_retention(payload: Record, panel: Record) -> None:
             and 0 < len(row) <= 512
             and all(type(i) is int and i >= 0 for i in row)
             and 151645 not in row[:-1]
+            and (row[-1] == 151645 or len(row) == 512)
             for row in tokens
         ),
         "Invalid retention rollouts",

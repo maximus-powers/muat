@@ -6,6 +6,7 @@ import math
 import shutil
 import subprocess
 import sys
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -193,8 +194,6 @@ def example(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Record]:
     ],
 )
 def test_rehashed_tamper(example: tuple[Path, Record], fault: str) -> None:
-    from copy import deepcopy
-
     root, original = example
     report = dict(original, results=list(original["results"]))
     code = fault in ("base_status", "plus_status", "fictional")
@@ -233,3 +232,39 @@ def test_rehashed_tamper(example: tuple[Path, Record], fault: str) -> None:
     proc = run(root, report)
     assert proc.returncode == 1 and "ValueError:" in proc.stderr
     print(fault, proc.returncode, proc.stderr.splitlines()[-1])
+
+
+@pytest.mark.parametrize(("length", "expected"), [(1, 1), (511, 1), (512, 0)])
+def test_rehashed_rollout_without_eos(
+    example: tuple[Path, Record], length: int, expected: int
+) -> None:
+    root, original = example
+    results = list(original["results"])
+    pos = next(i for i, row in enumerate(results) if row["worker"] == "1.5B/retention")
+    row = results[pos]
+    payload = deepcopy(row["payload"])
+    # Distinct tokens keep repetition at zero even for a truncated rollout.
+    payload["tokens"][0] = list(range(length))
+    payload["scores"][0] = 0
+    payload.update(eos_count=63, eos_rate=63 / 64)
+    results[pos] = dict(row, payload=payload, sha256=sha(canonical(payload)))
+    proc = run(root, dict(original, results=results))
+    assert proc.returncode == expected, proc.stderr
+    if expected:
+        assert "ValueError: Invalid retention rollouts" in proc.stderr
+
+
+def test_rehashed_rollouts_ending_in_eos(example: tuple[Path, Record]) -> None:
+    root, original = example
+    results = list(original["results"])
+    # Cover every allowed length in eight 64-rollout panels in one replay.
+    panels = [
+        i for i, row in enumerate(results) if row["worker"].endswith("/retention")
+    ]
+    for start, pos in zip(range(0, 512, 64), panels[:8], strict=True):
+        row = results[pos]
+        tokens = [[*range(n), 151645] for n in range(start, start + 64)]
+        payload = dict(row["payload"], tokens=tokens)
+        results[pos] = dict(row, payload=payload, sha256=sha(canonical(payload)))
+    proc = run(root, dict(original, results=results))
+    assert proc.returncode == 0, proc.stderr

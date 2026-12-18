@@ -369,5 +369,5 @@ logit equality across runtimes.
 
 ## Verification
 
-- Development manifest SHA-256 `48b17a090dfdd91596ffba072571251545b358530c49bc02c91a4c47ca8e6ca8`
-- Scorer binding SHA-256 `c66b21932c04f2ee11f8cddda50e2375ead7b0531f3f8f441b4faba7cef91092`
+- Development manifest SHA-256 `6eab3cbc54138d5d9108f5cf559921c571859513566940f23e5eedf833dffd62`
+- Scorer binding SHA-256 `60022e75b722561e8a593cbae34f49febe9026692f8e0b0e5b689600d50268cc`
