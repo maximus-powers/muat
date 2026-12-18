@@ -113,7 +113,9 @@ def test_volume_archival_inventory() -> None:
             "checkpoints_and_commitment": "muat-study45-flagship-shootout-vol",
             "audit_v2": "muat-study45-independent-audit-v2",
             "audit_v2_recovery": "muat-study45-independent-audit-v2-recovery",
-            "recovery_spool": "muat-study45-stage2-v2-recovery-spool",
+            "recovery_spool": read(
+                ROOT / SHOOTOUT / "stage2_recovery/recovery_binding.json"
+            )["worker_entry_volume"],
         },
         "count_order": ["tokens", "bindings", "claims", "plans", "commitments"],
         "custody": {"v1": incomplete, "v2": incomplete, "v2_recovery": completed},

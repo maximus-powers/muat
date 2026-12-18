@@ -88,7 +88,7 @@
         "checkpoints_and_commitment": "muat-study45-flagship-shootout-vol",
         "audit_v2": "muat-study45-independent-audit-v2",
         "audit_v2_recovery": "muat-study45-independent-audit-v2-recovery",
-        "recovery_spool": "muat-study45-stage2-v2-recovery-spool"
+        "recovery_spool": "muat-study45-v2-recovery-spool"
       },
       "count_order": [
         "tokens",
