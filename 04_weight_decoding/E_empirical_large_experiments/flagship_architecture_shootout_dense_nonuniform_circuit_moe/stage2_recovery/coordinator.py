@@ -20,6 +20,7 @@ from stage2_recovery.assembly import (
     validate,
     verify,
 )
+from stage2_recovery.entry import EntrySpool
 from stage2_recovery.history import empty, entries, history, inputs
 from stage2_recovery.records import (
     AUDIT,
@@ -68,6 +69,7 @@ def coordinate(
     registry: Callable[[], Registry],
     spawn: Callable[[], Handle],
     attach: Callable[[str], Handle],
+    spool: EntrySpool,
 ) -> str:
     """The registry is opened lazily, after all read-only checks pass."""
     volume.reload()
@@ -76,9 +78,11 @@ def coordinate(
     empty(cache)
     inputs(cache)
     records = reservation(plan, owner)
-    lock = sha(records[f"claims/{plan.pin}/plan.json"])
+    authorization = records[f"claims/{plan.pin}/plan.json"]
+    lock = sha(authorization)
     authorize(plan, token, audit)
     empty(cache)
+    spool.empty()
     claims = registry()
     if claims.get(ANCHOR) is not None or not claims.put(KEY, lock, skip_if_exists=True):
         raise FileExistsError("Recovery already reserved")
@@ -114,19 +118,29 @@ def coordinate(
             require(handle.object_id == call, "Wrong reattached call")
             handles[i] = handle
     active()
+    spool.issue(authorization)
     replacement = spawn()
     call = replacement.object_id
     saved = dispatch(plan, owner, call)
     publish(cache, volume, saved)
     records.update(saved)
     active()
-    handles[INDEX] = replacement
-    scores = collect(plan, handles)
-    result = outputs(plan, owner, call, scores)
+    result_envelope = replacement.get()
+    require(
+        replacement.object_id == call
+        and isinstance(result_envelope, dict)
+        and set(result_envelope) == {"attempt_id", "payload"},
+        "Invalid replacement envelope",
+    )
+    attempt = result_envelope["attempt_id"]
+    spool.verify(authorization, plan.pin, call, attempt)
+    scores = collect(plan, handles, result_envelope["payload"])
+    result = outputs(plan, owner, call, attempt, scores)
     validate(plan, result)
     volume.reload()
     history(cache, plan)
     active()
+    spool.verify(authorization, plan.pin, call, attempt)
     checksum = result.pop(COMMITMENT)
     publish(cache, volume, result)
     records.update(result)

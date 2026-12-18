@@ -26,8 +26,9 @@ from score_frozen import (
     sha,
     verified,
 )
-from stage2_recovery.assembly import RECEIPT, REPLAY, export, verify_export
+from stage2_recovery.assembly import COMMITMENT, RECEIPT, REPLAY, export, verify_export
 from stage2_recovery.coordinator import ANCHOR, Registry, coordinate
+from stage2_recovery.entry import EntrySpool
 from stage2_recovery.history import DIRECTORY, TOKEN, history
 from stage2_recovery.records import (
     AUDIT,
@@ -43,6 +44,7 @@ from stage2_recovery.records import (
     Plan,
     Record,
 )
+from stage2_recovery.run_recovery import guarded_worker
 from stage2_recovery.runtime import cpu_image
 
 OWNER = "fc-" + "0" * 26
@@ -132,6 +134,9 @@ def exercise(
     audit: Path,
     review: ledger.Volume,
     registry: Registry,
+    entry: EntrySpool,
+    *,
+    interrupt: bool = False,
 ) -> str:
     checks = TestCase()
     manifest = json.loads(verified(STUDY, "dev_freeze_manifest.json"))
@@ -144,6 +149,15 @@ def exercise(
     spawned: list[str] = []
     opened: list[str] = []
 
+    launches: list[str] = []
+
+    def shard(worker: str, identity: str) -> Record:
+        checks.assertEqual((worker, identity), (NAMES[INDEX], CLAIM))
+        launches.append(worker)
+        if interrupt and len(launches) == 1:
+            raise InterruptedError("Preempted in the launcher")
+        return payload(worker, manifest)
+
     class MockCall:
         def __init__(self, call: str, worker: str) -> None:
             self.object_id = call
@@ -153,8 +167,21 @@ def exercise(
             checks.assertEqual(
                 json.loads(verified(spool, path + ".json"))[2], REPLACEMENT
             )
-            opened.append(self.object_id)
-            return payload(self.worker, manifest)
+            if self.object_id != REPLACEMENT:
+                opened.append(self.object_id)
+                return payload(self.worker, manifest)
+
+            def deliver() -> Record:
+                worker = guarded_worker(plan, entry.volume, shard, cache, entry.root)
+                with patch(
+                    "modal.current_function_call_id", return_value=self.object_id
+                ):
+                    return worker()
+
+            if interrupt:
+                with checks.assertRaises(InterruptedError):
+                    deliver()
+            return deliver()
 
     def attach(call: str) -> MockCall:
         checks.assertNotEqual(call, FAILED)
@@ -180,6 +207,7 @@ def exercise(
                 lambda: registry,
                 launch,
                 attach,
+                entry,
             )
 
     with checks.assertRaises(ValueError):
@@ -189,6 +217,29 @@ def exercise(
     ledger.publish_exclusive(audit, Path(AUDIT), plan.audit)
     review.commit()
     review.reload()
+    if interrupt:
+        with checks.assertRaisesRegex(
+            RuntimeError,
+            "^Worker execution authorization already consumed; refusing redelivered attempt$",
+        ):
+            attempt()
+        volume.reload()
+        history(cache, plan)
+        entry.volume.reload()
+        marker = json.loads(verified(entry.root, f"worker_entry/{plan.pin}.json"))
+        entry.verify(
+            verified(spool, f"claims/{plan.pin}/plan.json"),
+            plan.pin,
+            REPLACEMENT,
+            marker["attempt_id"],
+        )
+        checks.assertEqual(spawned, [REPLACEMENT])
+        checks.assertEqual(launches, [NAMES[INDEX]])
+        checks.assertEqual(attached, [c for c in plan.calls if c != FAILED])
+        checks.assertFalse(opened)
+        checks.assertFalse((spool / COMMITMENT).exists() or (spool / RECEIPT).exists())
+        checks.assertIsNone(registry.get(ANCHOR))
+        return "Same call ID redelivery rejected. Shard entries = 1, mock originals opened = 0, commitment = False."
     anchor = attempt()
     volume.reload()
     history(cache, plan)
@@ -200,8 +251,15 @@ def exercise(
     checks.assertEqual(file_sha(spool, RECEIPT), anchor)
     checks.assertEqual(attached, [c for c in plan.calls if c != FAILED])
     checks.assertEqual(spawned, [REPLACEMENT])
-    checks.assertEqual(opened[0], REPLACEMENT)
-    checks.assertCountEqual(opened, [*attached, REPLACEMENT])
+    checks.assertEqual(launches, [NAMES[INDEX]])
+    checks.assertCountEqual(opened, attached)
+    receipt = json.loads(verified(spool, RECEIPT))
+    entry.verify(
+        verified(spool, f"claims/{plan.pin}/plan.json"),
+        plan.pin,
+        REPLACEMENT,
+        receipt["attempt_id"],
+    )
     with TemporaryDirectory() as temp:
         dest = Path(temp) / "fixture"
         checks.assertEqual(
@@ -228,12 +286,18 @@ def exercise(
 
 
 def smoke(plan: Plan) -> None:
+    for interrupt in (True, False):
+        fixture(plan, interrupt)
+
+
+def fixture(plan: Plan, interrupt: bool) -> None:
     from modal_proto.api_pb2 import VOLUME_FS_VERSION_V2
 
     app = modal.App("muat-study45-recovery-fixture")
     with (
         modal.Volume.ephemeral(version=VOLUME_FS_VERSION_V2) as cache,
         modal.Volume.ephemeral(version=VOLUME_FS_VERSION_V2) as audit,
+        modal.Volume.ephemeral(version=VOLUME_FS_VERSION_V2) as spool,
         modal.Dict.ephemeral() as registry,
     ):
 
@@ -242,7 +306,7 @@ def smoke(plan: Plan) -> None:
             gpu=None,
             retries=0,
             nonpreemptible=True,
-            volumes={"/fixture": cache, "/review_fixture": audit},
+            volumes={"/fixture": cache, "/review_fixture": audit, "/spool": spool},
             timeout=900,
             serialized=True,
             include_source=False,
@@ -250,6 +314,7 @@ def smoke(plan: Plan) -> None:
         def test(pin: str) -> str:
             from pathlib import Path
 
+            from stage2_recovery.entry import EntrySpool
             from stage2_recovery.records import STUDY, Plan
             from stage2_recovery.runtime import mount
 
@@ -260,6 +325,8 @@ def smoke(plan: Plan) -> None:
                 mount(Path("/review_fixture"), audit),
                 audit,
                 registry,
+                EntrySpool(mount(Path("/spool"), spool), spool),
+                interrupt=interrupt,
             )
 
         with app.run():

@@ -12,6 +12,7 @@ from weight_decoding import resilient_stage2_custody as ledger
 
 from custody import copy_export
 from score_frozen import canonical, replay, require, sha, verified
+from stage2_recovery.entry import check_attempt
 from stage2_recovery.records import (
     AUDIT,
     CLAIM,
@@ -76,16 +77,18 @@ def dispatch(plan: Plan, owner: str, call: str) -> dict[str, bytes]:
     }
 
 
-def collect(plan: Plan, handles: dict[int, Handle]) -> bytes:
+def collect(plan: Plan, handles: dict[int, Handle], replacement: Record) -> bytes:
     """Leave old results unopened if the replacement fails or returns incomplete data."""
-    require(set(handles) == set(range(len(NAMES))), "Missing worker handles")
+    require(set(handles) == set(range(len(NAMES))) - {INDEX}, "Missing worker handles")
     rows = {}
     for i in [INDEX, *(j for j in range(len(NAMES)) if j != INDEX)]:
         worker = NAMES[i]
-        handle = handles[i]
-        if i != INDEX:
+        if i == INDEX:
+            result = replacement
+        else:
+            handle = handles[i]
             require(handle.object_id == plan.calls[i], "Changed handle")
-        result = handle.get()
+            result = handle.get()
         require(
             isinstance(result, dict)
             and set(result) == {"worker", "claim", "scores"}
@@ -115,7 +118,10 @@ def collect(plan: Plan, handles: dict[int, Handle]) -> bytes:
     return canonical(rows)
 
 
-def outputs(plan: Plan, owner: str, call: str, scores: bytes) -> dict[str, bytes]:
+def outputs(
+    plan: Plan, owner: str, call: str, attempt: str, scores: bytes
+) -> dict[str, bytes]:
+    check_attempt(attempt)
     checksum = sha(plan.claim + scores)
     rows = json.loads(scores)
     require(
@@ -130,6 +136,7 @@ def outputs(plan: Plan, owner: str, call: str, scores: bytes) -> dict[str, bytes
         "terminal_ledger_sha256": TERMINAL,
         "heldout_commitment": checksum,
         "replacement_call_id": call,
+        "attempt_id": attempt,
         "image_id": IMAGE,
         "gpu": GPU["gpu"],
         "workers": [
@@ -170,7 +177,7 @@ def verify(plan: Plan, read: Read, anchor: str) -> dict[str, bytes]:
     expected = {
         **reservation(plan, owner),
         **dispatch(plan, owner, call),
-        **outputs(plan, owner, call, read("heldout/scores.json")),
+        **outputs(plan, owner, call, record["attempt_id"], read("heldout/scores.json")),
     }
     for name, body in expected.items():
         require(read(name) == body, "Changed recovery evidence " + name)

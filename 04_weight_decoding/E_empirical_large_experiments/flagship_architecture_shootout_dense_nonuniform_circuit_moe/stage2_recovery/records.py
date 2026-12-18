@@ -34,6 +34,7 @@ REFEREE = "muat-study45-independent-audit-v2-recovery"
 AUDIT = "recovery_audit.json"
 REGISTRY = "muat-study45-stage2-v2-recovery-claims"
 VOLUME = "muat-study45-flagship-shootout-vol"
+ENTRY_VOLUME = "muat-study45-v2-recovery-spool"
 CLAIM = "dd07afd0a32c7c289c84f148944e0ec2cf4c7d6dee25bda173e4fcb7ae4c8e43"
 PLAN = "6ea6c9f0470c02fb759cb501ea5fb242ec0957e4969a86ff3be45b61553a11d4"
 TERMINAL = "53d6388559f797d6bbf37d89c8050dbf962e3d4c76b0ea2408123e6d6e0253eb"
@@ -55,6 +56,7 @@ GPU = {
     "restrict_modal_access": True,
     "single_use_containers": True,
     "timeout": 7200,
+    "max_containers": 1,
     "cpu": 6,
     "memory": 49152,
 }
@@ -132,6 +134,7 @@ def inventory(study: Path, terminal: Record) -> Record:
         "receipt": "/" + AUDIT,
         "authorization_sha256": TOKEN_HASH,
         "registry": REGISTRY,
+        "worker_entry_volume": ENTRY_VOLUME,
         "files": files,
         "study": FROZEN,
         "workspace_sha256": PACKAGES,

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import getpass
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import modal
+from weight_decoding import resilient_stage2_custody as ledger
 
 from confirmation import register_functions
 from modal_runs import images
@@ -19,6 +21,7 @@ from stage2_recovery.records import (
     BINDING,
     CLAIM,
     CPU,
+    ENTRY_VOLUME,
     FOLDER,
     GPU,
     IMAGE,
@@ -32,6 +35,7 @@ from stage2_recovery.records import (
     VOLUME,
     WORKER,
     Plan,
+    Record,
 )
 from stage2_recovery.runtime import check, cpu_image
 
@@ -43,43 +47,105 @@ class Undecorated:
         return lambda fn: fn
 
 
-def register(app: Any, cache: Any, referee: Any, plan: Plan) -> tuple[Any, Any, Any]:
+def guarded_worker(
+    plan: Plan,
+    spool: ledger.Volume,
+    original: Callable[[str, str], Record],
+    cache_root: Path = Path("/cache"),
+    spool_root: Path = Path("/spool"),
+) -> Callable[[], Record]:
+    """Serialize only the wrapper and frozen launcher into the unchanged live image."""
+    key, identity, pin = WORKER, CLAIM, plan.pin
+    claim = f"{PREFIX}/claims/{pin}/"
+    intent, expected = claim + f"{INDEX}.intent", canonical(key)
+    shard_hash = file_sha(STUDY, "shard.py")
+
+    def worker_body() -> dict[str, Any]:
+        import sys
+        from pathlib import Path
+        from uuid import uuid4
+
+        import modal
+
+        spool.reload()
+        root = spool_root.resolve(strict=True)
+        marker = "worker_entry/" + pin + ".json"
+        consumed = "Worker execution authorization already consumed; refusing redelivered attempt"
+        if (root / marker).exists() or (root / marker).is_symlink():
+            raise RuntimeError(consumed)
+
+        # The live image has no checkout. Import the verified helpers from /cache.
+        frozen = cache_root / "stage1/frozen_v2"
+        sys.path[:0] = [str(cache_root / "lib"), str(frozen)]
+        try:
+            from weight_decoding.resilient_stage2_custody import publish_exclusive
+
+            from score_frozen import canonical, file_sha, require, sha, verified
+        finally:
+            del sys.path[:2]
+
+        dispatch = verified(root, "dispatch.json")
+        require(
+            {p.name for p in root.iterdir()} == {"dispatch.json"}
+            and dispatch == verified(cache_root, claim + "plan.json")
+            and verified(cache_root, intent) == expected
+            and file_sha(frozen, "shard.py") == shard_hash,
+            "Missing recovery intent or altered shard",
+        )
+        call = modal.current_function_call_id()
+        require(bool(call), "Missing worker call ID")
+        attempt = str(uuid4())
+        body = canonical(
+            {
+                "attempt_id": attempt,
+                "binding": pin,
+                "call_id": call,
+                "dispatch_sha256": sha(dispatch),
+            }
+        )
+        witness = attempt + ".sha256"
+        try:
+            publish_exclusive(root, Path(marker), body)
+        except FileExistsError as exc:
+            raise RuntimeError(consumed) from exc
+        # Distinct filenames also expose overlapping writers across Volume snapshots.
+        publish_exclusive(root, Path(witness), sha(body).encode())
+        spool.commit()
+        spool.reload()
+        require(
+            {p.name for p in root.iterdir()}
+            == {"dispatch.json", "worker_entry", witness}
+            and {p.name for p in (root / "worker_entry").iterdir()} == {pin + ".json"}
+            and verified(root, marker) == body
+            and verified(root, witness) == sha(body).encode()
+            and verified(root, "dispatch.json") == dispatch,
+            "Ambiguous or missing worker entry",
+        )
+        return {"attempt_id": attempt, "payload": original(key, identity)}
+
+    return worker_body
+
+
+def register(
+    app: Any, cache: Any, referee: Any, spool: Any, plan: Plan
+) -> tuple[Any, Any, Any]:
     recipes = images()
     live = recipes["live"]
     original = register_functions(Undecorated(), cache, referee, recipes)["score_live"]
-    key, identity = WORKER, CLAIM
-    intent = f"/cache/{PREFIX}/claims/{plan.pin}/{INDEX}.intent"
-    expected = canonical(key)
-    shard_hash = file_sha(STUDY, "shard.py")
-
     decorate_worker = app.function(
         name="recover_live",
         image=live,
-        volumes={"/cache": cache.read_only()},
+        volumes={"/cache": cache.read_only(), "/spool": spool},
         serialized=True,
         include_source=False,
         **GPU,
     )
-
-    def worker_body() -> dict[str, Any]:
-        from hashlib import sha256
-        from pathlib import Path
-
-        shard = Path("/cache/stage1/frozen_v2/shard.py")
-        if (
-            Path(intent).read_bytes() != expected
-            or sha256(shard.read_bytes()).hexdigest() != shard_hash
-        ):
-            raise ValueError("Missing recovery intent or altered shard")
-        result: dict[str, Any] = original(key, identity)
-        return result
-
-    worker = decorate_worker(worker_body)
+    worker = decorate_worker(guarded_worker(plan, spool, original))
 
     decorate_cpu = app.function(
         name="coordinator",
         image=cpu_image(plan),
-        volumes={"/cache": cache, "/referee": referee.read_only()},
+        volumes={"/cache": cache, "/referee": referee.read_only(), "/spool": spool},
         serialized=True,
         include_source=False,
         **CPU,
@@ -93,15 +159,19 @@ def register(app: Any, cache: Any, referee: Any, plan: Plan) -> tuple[Any, Any, 
         from custody import from_id
         from score_frozen import require
         from stage2_recovery.coordinator import coordinate
+        from stage2_recovery.entry import EntrySpool
         from stage2_recovery.records import REGISTRY, STUDY, Plan
         from stage2_recovery.runtime import mount
 
         cache.reload()
         root = mount(Path("/cache"), cache)
         audit = mount(Path("/referee"), referee)
+        entry = mount(Path("/spool"), spool)
         owner = modal.current_function_call_id()
         require(
-            root != audit and bool(owner) and bool(modal.current_input_id()),
+            len({root, audit, entry}) == 3
+            and bool(owner)
+            and bool(modal.current_input_id()),
             "Detached coordinator and independent audit required",
         )
         return coordinate(
@@ -114,6 +184,7 @@ def register(app: Any, cache: Any, referee: Any, plan: Plan) -> tuple[Any, Any, 
             lambda: modal.Dict.from_name(REGISTRY, create_if_missing=True),
             worker.spawn,
             from_id,
+            EntrySpool(entry, spool),
         )
 
     return decorate_cpu(run), worker, live
@@ -126,8 +197,9 @@ def registration(plan: Plan) -> None:
     with (
         modal.Volume.ephemeral(version=VOLUME_FS_VERSION_V2) as cache,
         modal.Volume.ephemeral(version=VOLUME_FS_VERSION_V2) as referee,
+        modal.Volume.ephemeral(version=VOLUME_FS_VERSION_V2) as spool,
     ):
-        cpu, worker, live = register(app, cache, referee, plan)
+        cpu, worker, live = register(app, cache, referee, spool, plan)
         with app.run():
             require(
                 cpu.object_id
@@ -146,6 +218,8 @@ def registration(plan: Plan) -> None:
 
 
 def recover(plan: Plan) -> None:
+    from modal_proto.api_pb2 import VOLUME_FS_VERSION_V2
+
     token = getpass.getpass("Scoped human recovery token: ")
     if sha(token.encode()) != TOKEN_HASH:
         raise PermissionError("Wrong human recovery scope")
@@ -154,8 +228,11 @@ def recover(plan: Plan) -> None:
     require(
         b"".join(referee.read_file(AUDIT)) == plan.audit, "Incorrect recovery audit"
     )
+    spool = modal.Volume.from_name(
+        ENTRY_VOLUME, version=VOLUME_FS_VERSION_V2, create_if_missing=True
+    )
     app = modal.App("muat-study45-recovery")
-    coordinator, _, live = register(app, cache, referee, plan)
+    coordinator, _, live = register(app, cache, referee, spool, plan)
     with app.run(detach=True):
         require(live.object_id == IMAGE, "Changed live image")
         call = coordinator.spawn(plan.pin, token)
