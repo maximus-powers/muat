@@ -226,7 +226,7 @@ class OmniModalAtlasDonorHarvester:
         if not delta.count_nonzero():
             return base
         gate, up, down = base
-        features = base.features(x.to(gate)).double()
+        features = SwiGLU(gate.double(), up.double(), down.double()).features(x)
         if extra_width:
             load = features.norm(dim=0) * down.double().norm(dim=0)
             ids = load.argsort(descending=True, stable=True)[:extra_width]
@@ -252,15 +252,23 @@ class OmniModalAtlasDonorHarvester:
 
     def native_gate(self, hidden: Tensor, labels: Tensor) -> Tensor:
         """Materialize exact product keys or distill affine LDA to a native gate."""
-        _panel(hidden)
+        x64 = _panel(hidden)
+        x32 = x64.float()
+        out_dtype = (
+            hidden.dtype
+            if hidden.dtype in (torch.float32, torch.float64)
+            else torch.float32
+        )
         if self.router == "peer":
-            peer = PEERProductKeyRouter.fit(hidden, labels)
+            peer = PEERProductKeyRouter.fit(x32, labels)
             m = len(peer.left)
-            return torch.cat(
+            out = torch.cat(
                 (peer.left.repeat_interleave(m, 0), peer.right.repeat(m, 1)), dim=1
             )
-        lda = ShrinkageMahalanobisLDARouter.fit(hidden, labels, ridge=self.ridge)
-        return ridge_readout(hidden, lda.logits(hidden), self.ridge).to(hidden)
+            return out.to(dtype=out_dtype)
+        lda = ShrinkageMahalanobisLDARouter.fit(x32, labels, ridge=self.ridge)
+        readout = ridge_readout(x64, lda.logits(x32).double(), self.ridge)
+        return readout.to(dtype=out_dtype)
 
     @torch.no_grad()
     def compile_myopic(
@@ -281,27 +289,84 @@ class OmniModalAtlasDonorHarvester:
         layers: dict[int, CircuitLayer] = {}
         for index in self.placement(load, leverage).sparse_layers:
             panel = base_stream(index)
-            x, mix = panel.hidden, panel.mixture
-            if _panel(mix.response_delta).shape != _panel(x).shape:
-                raise ValueError("Expected a residual per fit row")
-            if not mix.response_delta.count_nonzero():
+            panel.base.validate()
+            x64 = _panel(panel.hidden)
+            delta64 = _panel(panel.mixture.response_delta)
+            boiler64 = _panel(panel.boilerplate)
+            if delta64.shape != x64.shape or boiler64.size(1) != x64.size(1):
+                raise ValueError(
+                    "Expected matching fit, residual and boilerplate widths"
+                )
+            if not delta64.count_nonzero():
                 continue
-            layer = LayerInputs(panel.base, torch.eye(x.size(1)), mix.specialists, x)
-            atoms = factorizer.factorize(layer).atoms
-            real = self.native_gate(x, panel.labels)
-            if len(real) != len(atoms):
-                raise ValueError("Router classes must index every atom")
-            gate = NullSinkDynamicKCalibrator(self.k_max).fit(
-                real, panel.boilerplate, x
+            target_dtype = panel.base.gate.dtype
+            x32 = x64.float()
+            delta32 = delta64.float()
+            boiler32 = boiler64.float()
+            base32 = SwiGLU(
+                panel.base.gate.float(),
+                panel.base.up.float(),
+                panel.base.down.float(),
             )
-            sparse = CircuitLayer(atoms, gate)
+            specialists32 = tuple(
+                SpecialistDelta(
+                    delta=(
+                        None
+                        if sp.delta is None
+                        else SwiGLU(
+                            sp.delta.gate.float(),
+                            sp.delta.up.float(),
+                            sp.delta.down.float(),
+                        )
+                    ),
+                    source=sp.source,
+                    mink_clean=sp.mink_clean,
+                    cone_projected=sp.cone_projected,
+                    response_delta=(
+                        None
+                        if sp.response_delta is None
+                        else _panel(sp.response_delta).float()
+                    ),
+                )
+                for sp in panel.mixture.specialists
+            )
+            layer_in = LayerInputs(
+                base32,
+                torch.eye(x32.size(1), dtype=torch.float32),
+                specialists32,
+                x32,
+            )
+            atoms32 = factorizer.factorize(layer_in).atoms
+            real32 = self.native_gate(x32, panel.labels).float()
+            if len(real32) != len(atoms32):
+                raise ValueError("Router classes must index every atom")
+            gate32 = (
+                NullSinkDynamicKCalibrator(self.k_max)
+                .fit(real32, boiler32, x32)
+                .float()
+            )
+            sparse32 = CircuitLayer(atoms32, gate32)
+
+            def _save(_i: int, calibrated: CircuitLayer) -> None:
+                cast_atoms = tuple(
+                    SwiGLU(
+                        a.gate.to(target_dtype),
+                        a.up.to(target_dtype),
+                        a.down.to(target_dtype),
+                    )
+                    for a in calibrated.atoms
+                )
+                layers[index] = CircuitLayer(
+                    cast_atoms, calibrated.gate.to(target_dtype)
+                )
+
             LiveRoutedCircuitCompiler(ridge=self.ridge).compile(
-                x,
+                x32,
                 1,
                 dense_step=lambda i, h: (h, h),
-                fit_layer=lambda i, h: sparse,
-                target_delta=lambda i, h: mix.response_delta,
-                save_layer=lambda i, layer: layers.__setitem__(index, layer),
+                fit_layer=lambda i, h: sparse32,
+                target_delta=lambda i, h: delta32,
+                save_layer=_save,
             )
         return layers
 

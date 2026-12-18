@@ -101,3 +101,81 @@ def test_clean_frontier_has_no_dominated_or_unknown_donors() -> None:
     )
     assert atlas.retrieve_clean_pareto_donors([0], "mathvista", mask, 1) == ("near",)
     assert atlas.retrieve_clean_pareto_donors([0], "mmmu", mask, 6) == ()
+
+
+def test_high_variance_nuisance_axes_preserve_recoverable_shared_coordinates() -> None:
+    anchors_1d = [
+        BridgeAnchorObservation(f"p_{i}", {"text": [s], "audio": [s, 10.0 * n]})
+        for i, (s, n) in enumerate(((1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)))
+    ]
+    atlas_1d = UniversalOmniLatentAtlas(
+        anchors_1d, d_z=1, reference_chart="text", ridge=1e-10
+    )
+    atlas_1d.register_donor("pos_donor", "text", [1.0], {"mmmu": 1.0})
+    atlas_1d.register_donor("neg_donor", "text", [-1.0], {"mmmu": 1.0})
+    mask = {"pos_donor": {"mmmu": True}, "neg_donor": {"mmmu": True}}
+    for s, n in ((1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)):
+        pred = atlas_1d.project_checkpoint("audio", [s, 10.0 * n])
+        assert pred[0] == pytest.approx(s, abs=1e-6)
+    pos_query = atlas_1d.project_checkpoint("audio", [1.0, -10.0])
+    neg_query = atlas_1d.project_checkpoint("audio", [-1.0, 10.0])
+    assert atlas_1d.retrieve_clean_pareto_donors(pos_query, "mmmu", mask, 1) == (
+        "pos_donor",
+    )
+    assert atlas_1d.retrieve_clean_pareto_donors(neg_query, "mmmu", mask, 1) == (
+        "neg_donor",
+    )
+
+    rng = np.random.default_rng(31415)
+    a_sig = rng.normal(size=(3, 12))
+    a_nuis = 10.0 * rng.normal(size=(5, 12))
+    v_sig = rng.normal(size=(3, 14))
+    v_nuis = 10.0 * rng.normal(size=(6, 14))
+    anchors_3d = []
+    for idx in range(72):
+        z = rng.normal(size=3)
+        eta_a = rng.normal(size=5)
+        eta_v = rng.normal(size=6)
+        anchors_3d.append(
+            BridgeAnchorObservation(
+                f"b_{idx}",
+                {
+                    "causal_text_llm": z,
+                    "audio_speech": z @ a_sig + eta_a @ a_nuis,
+                    "vision_encoder_diffusion": z @ v_sig + eta_v @ v_nuis,
+                },
+            )
+        )
+    atlas_3d = UniversalOmniLatentAtlas(anchors_3d, d_z=3, ridge=1e-8)
+    assert atlas_3d.rank_deficient_charts == ()
+    z_test = rng.normal(size=(24, 3))
+    audio_test = z_test @ a_sig + rng.normal(size=(24, 5)) @ a_nuis
+    vision_test = z_test @ v_sig + rng.normal(size=(24, 6)) @ v_nuis
+    audio_pred = np.stack(
+        [atlas_3d.project_checkpoint("audio_speech", row) for row in audio_test]
+    )
+    vision_pred = np.stack(
+        [
+            atlas_3d.project_checkpoint("vision_encoder_diffusion", row)
+            for row in vision_test
+        ]
+    )
+    assert float(np.mean((audio_pred - z_test) ** 2)) < 1e-8
+    assert float(np.mean((vision_pred - z_test) ** 2)) < 1e-8
+
+
+def test_narrow_and_rank_deficient_charts_are_flagged_or_rejected() -> None:
+    anchors = [
+        BridgeAnchorObservation(
+            f"n_{i}",
+            {"causal_text_llm": [x, y, x - y], "narrow_audio": [2.0 * x]},
+        )
+        for i, (x, y) in enumerate(
+            ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0))
+        )
+    ]
+    atlas = UniversalOmniLatentAtlas(anchors, d_z=2)
+    assert atlas.chart_ranks["narrow_audio"] == 1
+    assert "narrow_audio" in atlas.rank_deficient_charts
+    with pytest.raises(ValueError, match="Rank-deficient"):
+        UniversalOmniLatentAtlas(anchors, d_z=2, require_full_rank=True)

@@ -56,9 +56,11 @@ class UniversalOmniLatentAtlas:
 
     The reference fixes translation, rotation and scale. If it is wider
     than d_z, its centered principal coordinates define the gauge. Every
-    other chart has a floored, thin whitening map and an affine readout.
-    All observed pairs contribute jointly, including indirect bridges.
-    A floor bounds noise amplification but cannot identify missing axes.
+    other chart whitens its full supported bridge subspace with an eigenvalue
+    floor before fitting the supervised affine readout into d_z, so high-variance
+    chart-specific nuisance directions never discard lower-variance shared axes.
+    Rank-deficient or narrow (width < d_z) chart alignments are recorded in
+    chart_ranks and rank_deficient_charts, or rejected when require_full_rank=True.
     """
 
     def __init__(
@@ -69,27 +71,38 @@ class UniversalOmniLatentAtlas:
         reference_chart: str = "causal_text_llm",
         ridge: float = 1e-5,
         eigenvalue_floor: float = 1e-6,
+        require_full_rank: bool = False,
     ) -> None:
         if (
             type(d_z) is not int
             or d_z < 1
             or not 0 < ridge < math.inf
             or not 0 < eigenvalue_floor < math.inf
+            or type(require_full_rank) is not bool
             or not anchors
             or len({a.checkpoint for a in anchors}) != len(anchors)
         ):
             raise ValueError("Invalid alignment parameters or duplicate checkpoint")
-        self.d_z, self.reference_chart, self.ridge, self.eigenvalue_floor = (
+        (
+            self.d_z,
+            self.reference_chart,
+            self.ridge,
+            self.eigenvalue_floor,
+            self.require_full_rank,
+        ) = (
             d_z,
             reference_chart,
             ridge,
             eigenvalue_floor,
+            require_full_rank,
         )
         self._views = {
             a.checkpoint: {chart: _vector(x) for chart, x in a.views.items()}
             for a in sorted(anchors, key=lambda row: row.checkpoint)
         }
         self._donors: dict[str, tuple[Matrix, dict[str, float]]] = {}
+        self.chart_ranks: dict[str, int] = {}
+        self.rank_deficient_charts: tuple[str, ...] = ()
         self._charts = self._fit()
 
     def _fit(self) -> dict[str, _Chart]:
@@ -100,6 +113,8 @@ class UniversalOmniLatentAtlas:
                 samples[c].append(x)
                 neighbors[c].update(views)
         ref, d = self.reference_chart, self.d_z
+        if ref not in samples:
+            raise ValueError("All charts must connect to the reference")
         reached: set[str] = set()
         pending = {ref}
         while pending:
@@ -110,21 +125,25 @@ class UniversalOmniLatentAtlas:
             raise ValueError("All charts must connect to the reference")
         means: dict[str, Matrix] = {}
         axes: dict[str, Matrix] = {}
+        stacked: dict[str, Matrix] = {}
         for c, rows in samples.items():
             x = np.stack(rows)
-            if len(x) < 2 or x.shape[1] < d:
+            stacked[c] = x
+            if len(x) < 2 or (c == ref and x.shape[1] < d):
                 raise ValueError(
-                    "Need two bridge rows and at least d_z features per chart"
+                    "Need two bridge rows per chart and at least d_z reference features"
                 )
             means[c] = x.mean(axis=0)
-            _, s, vt = np.linalg.svd(x - means[c], full_matrices=False)
-            if not s[0] or (c == ref and np.linalg.matrix_rank(x - means[c]) < d):
+            centered = x - means[c]
+            _, s, vt = np.linalg.svd(centered, full_matrices=False)
+            if not s[0] or (c == ref and np.linalg.matrix_rank(centered) < d):
                 raise ValueError("No supported reference frame or constant chart")
             if c == ref:
                 axes[c] = np.eye(d) if x.shape[1] == d else vt[:d].T
             else:
-                eigenvalues = s[:d] ** 2 / (len(x) - 1)
-                axes[c] = vt[:d].T / np.sqrt(
+                k = min(len(x) - 1, len(s))
+                eigenvalues = s[:k] ** 2 / (len(x) - 1)
+                axes[c] = vt[:k].T / np.sqrt(
                     np.maximum(eigenvalues, self.eigenvalue_floor)
                 )
         charts = {
@@ -164,6 +183,21 @@ class UniversalOmniLatentAtlas:
         for c, sl in slices.items():
             block = solution[sl]
             charts[c] = _Chart(means[c], axes[c], block[:-1], block[-1])
+        tol = max(math.sqrt(self.eigenvalue_floor), 1e-4)
+        ranks: dict[str, int] = {}
+        for c, model in sorted(charts.items()):
+            x = stacked[c]
+            projected = np.stack([model.project(row) for row in x])
+            centered_proj = projected - projected.mean(axis=0)
+            sv = np.linalg.svd(centered_proj, compute_uv=False)
+            scale = math.sqrt(max(len(x) - 1, 1))
+            ranks[c] = int(np.sum((sv / scale) > tol))
+        self.chart_ranks = ranks
+        self.rank_deficient_charts = tuple(c for c, r in sorted(ranks.items()) if r < d)
+        if self.require_full_rank and self.rank_deficient_charts:
+            raise ValueError(
+                f"Rank-deficient chart alignments: {self.rank_deficient_charts}"
+            )
         return charts
 
     def project_checkpoint(self, chart: str, chart_coords: ArrayLike) -> Matrix:
@@ -212,6 +246,7 @@ class UniversalOmniLatentAtlas:
             reference_chart=self.reference_chart,
             ridge=self.ridge,
             eigenvalue_floor=self.eigenvalue_floor,
+            require_full_rank=False,
         )
 
     def register_donor(

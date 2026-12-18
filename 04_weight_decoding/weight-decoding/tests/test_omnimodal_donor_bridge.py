@@ -177,3 +177,60 @@ def test_retention_and_config() -> None:
         harvest(torch.zeros(4, 3))
     with pytest.raises(ValueError):
         harvest(torch.full((4, 2), float("nan")))
+
+
+def test_mixed_precision_bf16_receiver_and_fp32_activations_qwen25_15b_dims() -> None:
+    from weight_decoding.atomic_micro_expert_factorizer import (
+        AtomicMicroExpertFactorizer,
+    )
+
+    torch.manual_seed(2026)
+    d_model, d_ff = 1536, 8960
+    editor = OmniModalAtlasDonorHarvester(router="peer", k_max=8)
+    load = torch.tensor([0.2, 0.9], dtype=torch.float32)
+    leverage = torch.ones(2, dtype=torch.float32)
+
+    x_fp32 = torch.randn(64, d_model, dtype=torch.float32)
+    x_fp32[:, 0] = 1.5
+    boiler_fp32 = -x_fp32.clone()
+    labels = torch.arange(64)
+    residual_fp32 = 0.05 * torch.randn(64, d_model, dtype=torch.float32)
+
+    base_bf16 = SwiGLU(
+        (torch.randn(d_ff, d_model) * 0.02).to(torch.bfloat16),
+        (torch.randn(d_ff, d_model) * 0.02).to(torch.bfloat16),
+        (torch.randn(d_model, d_ff) * 0.02).to(torch.bfloat16),
+    )
+    donor = SpecialistDelta(
+        source="frontier",
+        mink_clean=True,
+        cone_projected=True,
+        response_delta=residual_fp32,
+    )
+    mixture = HarvestedMixture(("clean_donor",), (donor,), torch.ones(1), residual_fp32)
+
+    dense_a = editor.dense(base_bf16, x_fp32, mixture, extra_width=0)
+    dense_b1 = editor.dense(base_bf16, x_fp32, mixture, extra_width=128)
+    assert dense_a.gate.dtype == torch.bfloat16 and dense_a.down.dtype == torch.bfloat16
+    assert (
+        dense_b1.gate.shape == (d_ff + 128, d_model)
+        and dense_b1.down.dtype == torch.bfloat16
+    )
+
+    factorizer = AtomicMicroExpertFactorizer()
+    for router_kind in ("peer", "shrinkage"):
+        routed_editor = replace(editor, router=router_kind)
+        layers = routed_editor.compile_myopic(
+            load,
+            leverage,
+            lambda _idx: CircuitFit(base_bf16, x_fp32, mixture, labels, boiler_fp32),
+            factorizer=factorizer,
+        )
+        assert set(layers) == {1}
+        compiled = layers[1]
+        assert len(compiled.atoms) == 64
+        assert compiled.gate.dtype == torch.bfloat16
+        assert all(
+            a.gate.dtype == torch.bfloat16 and a.down.dtype == torch.bfloat16
+            for a in compiled.atoms
+        )
