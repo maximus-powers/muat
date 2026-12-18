@@ -1,5 +1,5 @@
-\section{The cost of storing learned behavior}\label{sec:storage}
-
+\section{Storing and indexing weight space by behavior}\label{sec:storage}
+\subsection{The cost of storing learned behavior}
 Suppose a weight rule used to see the full subject \(\theta\). How much
 can we lose across downstream uses by discarding \(\theta\) and storing
 only its fingerprint \(S(\theta)\)?
@@ -235,3 +235,76 @@ blocks \(h(P,u_i)-h(P,-u_i)\) on orthonormal \(s\)-frames forces
 (attained exactly by \(h(P,x)=Px\)).
 \end{proof}
 
+\subsection{Indexing and cross-modal comparison}\label{sec:calibration}
+
+\paragraph{Scores against labels and reference fingerprints.}
+Score the opening fingerprint \(s_u=(\alpha,\beta)\) by squared
+Euclidean distance to \(s_{e_1}=(1,1/2)\): the score is \(1-\alpha\),
+tying the \(\pm45^\circ\) lines even though their functions differ by
+one. Adding the score \(1-\beta\) against \(s_d=(1/2,1)\) recovers the
+entire function (while one-square continuous weight generation still
+costs one). More generally, by \eqref{eq:L}, for any continuous profile
+\(F:\Theta\to\BB\) with profile distance \(D_F(\theta,\phi)=\|F(\theta)-F(\phi)\|_\infty\),
+every \(D_F\)-nonexpanding scalar question admits an \(L\)-Lipschitz readout
+within \(\varepsilon\) from \(S\) if and only if
+\(D_F(\theta,\phi)\le2\varepsilon+L\,d_Y(S\theta,S\phi)\) for all pairs.
+
+Read a continuous response table \(a:\Theta\times K\to\R\) by rows
+\(F(\theta)=a(\theta,\cdot)\) to compare models and by columns
+\(d(x,x')=\max_\theta|a(\theta,x)-a(\theta,x')|\) to compare inputs.
+On a finite \(\delta\)-net \(P\subset K\) for \(d\), the fingerprint
+\(s_\theta=(a(\theta,x))_{x\in P}\) satisfies
+\[
+ \|s_\theta-s_\phi\|_\infty\le D_F(\theta,\phi)
+ \le\|s_\theta-s_\phi\|_\infty+2\delta .
+\]
+If we store only the index \(I(s)=(\|s-z\|_\infty)_{z\in Z}\) of
+distances to a finite set \(Z\subset\R^P\) of label vectors or reference
+fingerprints covering attainable fingerprints within \(\rho\), then
+\[
+ \|I(s_\theta)-I(s_\phi)\|_\infty\le D_F(\theta,\phi)
+ \le\|I(s_\theta)-I(s_\phi)\|_\infty+2(\delta+\rho),
+\]
+and the sum \(2(\delta+\rho)\) is sharp (test rows \(0\) and
+\(\pm(\rho,\rho+\delta)\) on the first coordinate with reference \(0\)).
+Any nearest neighbor in the index with margin above \(2(\delta+\rho)\)
+is therefore a true behavioral nearest neighbor on the full domain.
+
+\resultparagraph{cl:pairing}{Which probes correspond across modalities?}
+Can we index a speech model's responses \(K\) by written words \(U\)
+when the pairing \(\psi\in\Psi\subset C(U,K)\) is known only through
+finitely many continuous readings \(c_i(\psi)\) with coordinate errors
+at most \(\eta\)? Maximizing fiber gaps over shared responses \(f=a(\theta,\cdot)\)
+in \eqref{eq:fiber} gives the exact uniform prediction (and, under
+Theorem~\ref{thm:muat}(i), weight-generation) error on compact \(D\subseteq U\):
+\[
+ \boxed{\displaystyle
+ \Eo(D)=\tfrac12
+   \max_{\substack{\psi,\phi\in\Psi\\
+        \|c_i(\psi)-c_i(\phi)\|_\infty\le2\eta\ \text{for all }i}}
+     \max_{u\in D} d\bigl(\psi(u),\phi(u)\bigr).}
+\]
+Sampling \(f\) on the finite \(\delta\)-net \(P\) above adds at most \(\delta\).
+
+\resultparagraph{cl:rotation}{How many anchors determine an orthogonal map?}
+Suppose two encoders differ by an unknown orthogonal map
+\(A\in\mathrm{O}(h)\). Noiseless anchor images
+spanning a subspace \(L\subseteq\R^h\) transfer a linear score
+\(f_v(z)=v\Tp z\) on \(D\subseteq B_2^h\) with exact worst-case error
+\[
+ \underbrace{\|(I-\Pi_{AL})v\|_2}_{\text{unmatched part of the score}}
+ \ \cdot\
+ \underbrace{\max_{x\in D}\|(I-\Pi_L)x\|_2}_{\text{unmatched part of the input}} ,
+\]
+attained by \(v\Tp A\Pi_L x\) and antiparallel orthogonal extensions on
+\(L^\perp\). Over \(D=B(B_2^h)\) for a contraction \(B\), the optimal
+\(m<h\) anchors span the top \(m\) left singular directions of \(B\)
+with error \(\sigma_{m+1}(B)\), matching Theorem~\ref{thm:size}.
+
+\resultparagraph{cl:labels}{Which labels need names?}
+For permutations of \(p\) labels with scores in \([0,1]^p\), marking
+written labels by binary anchor vectors~\cite{anchors} read with bit
+error \(\eta<1/2\) identifies \(k\) requested scores (\(1\le k\le p\))
+using \(\lceil\log_2\min\{p,k+1\}\rceil\) anchors: give each requested
+label its own bit string and pool all unrequested labels onto one shared
+string~\cite{separation}.
