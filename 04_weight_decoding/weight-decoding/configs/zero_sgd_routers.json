@@ -1,0 +1,6 @@
+{
+  "beta": 6.0,
+  "seed": 43,
+  "ablate_k": [1, 4, 8],
+  "routers": ["cosine", "shuffled", "peer"]
+}

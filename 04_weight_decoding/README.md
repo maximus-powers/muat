@@ -4,6 +4,40 @@ Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one 
 
 [Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
 
+## [weight-decoding 1.0.0rc4](weight-decoding/src/weight_decoding/circuit_of_experts.py)
+
+### How much of the receiver should change?
+
+[Study 43](D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/HELDOUT_NOTES.md) tested a routed dictionary at every layer.
+Across 26 finalists and 340 paired items, the selected PEER circuit beat
+`mergekit-moe` by 41.12 percentage points and the static sum by 41.64 points.
+It still trailed 1.5B stock, 47.37% vs 50.75% across suites (p = 0.0146).
+The later retention witness reproduced all EOS and repetition rates and
+18 of 26 perplexities exactly. It is separate from the original receipt.
+
+[Study 44](D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/PROTOCOL.md) held expert storage fixed and varied placement,
+routing and compute. At 3B, High reached 65.15% vs 60.16% for all-layer
+routing. Inverse and random masks reached 64.81% to 65.15%. Preserving
+dense layers has stronger support than the proposed ranking rule. Momentum
+improved on Live by 0.832 points, mostly under all-layer placement. Myopic
+led at 64.92%. Null sinks skipped real experts on 78.8% to 81.8% of selection
+tokens. Physical speedup remains unmeasured. The 1.5B development IFEval
+floor miss and language detector sensitivity limit interpretation.
+
+[Study 45](E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/heldout/scores.json) evaluated 28 checkpoints on 942 items.
+Seven merge controls collapsed. The 3B non-uniform dense B1 and 7B PEER C+
+stayed close to stock. Their suite-mean gains of 0.825 and 1.053 points
+(p = 0.245 and 0.451) establish no superiority after selection. C+ used
+74.7% more parameter storage and a different LightEval backend. See the
+[paired results and evidence limits](../tooling/prescale_readiness/EXPERIMENTS.md#study-45-do-the-best-edits-beat-stock).
+
+The package examples vary [sweep budget](weight-decoding/configs/adaptive_sweep_controller.json),
+[alignment and static addition](weight-decoding/configs/atomic_micro_expert_factorizer.json),
+[gate and fan-out](weight-decoding/configs/zero_sgd_routers.json) and
+[layer placement and momentum](weight-decoding/configs/circuit_of_experts.json).
+They use synthetic test panels. The [offline replay](../tooling/prescale_readiness/EXPERIMENTS.md#replaying-the-circuit-studies)
+checks the frozen studies without running a model.
+
 ## [weight-decoding 1.0.0rc3](weight-decoding/src/weight_decoding/gauss_seidel_multisweep_contract.py)
 
 Add sequential block updates, [fused candidate selection](weight-decoding/src/weight_decoding/fused_gauss_seidel_obs_compiler.py), [frozen-vocabulary compilation](weight-decoding/src/weight_decoding/unmodified_harness_track_a_compiler.py) and [compensated block growth](weight-decoding/src/weight_decoding/superposition_custom_blueprint_compiler.py).
@@ -14,7 +48,7 @@ The [frozen-vocabulary comparison](E_empirical_large_experiments/pareto_pilot_tr
 
 Across 14 checkpoints on the same panel, the [2.013B blueprint](E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json) passed both retention checks for Compiled and Global convex. Both kept 64/64 natural stops with lower perplexity than 1.5B stock. All seven merge baselines stopped naturally on 0/64. Compiled showed no benchmark gain (p = 1.0 on each paired suite).
 
-See the [42-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
+See the [45-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
 
 ## [weight-decoding 1.0.0rc1](weight-decoding/src/weight_decoding/guarded_decoder.py)
 

@@ -1,0 +1,298 @@
+{
+  "1.5B": {
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "weights": {
+      "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+    }
+  },
+  "32B": {
+    "repo": "Qwen/Qwen2.5-32B-Instruct",
+    "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+    "weights": {
+      "model-00001-of-00017.safetensors": "fa006a0382517a4e9a8781d8e7d3405cd6bdd1b9100fb344d73f925b7da9341c",
+      "model-00002-of-00017.safetensors": "0d7f28a4ba7135c2c8365016170cfa25723f65ec41e32ec9a3c81746e4395615",
+      "model-00003-of-00017.safetensors": "8f4b7b811a7ecf117c179ac9413b7a746f2fc0707a41ae4b2efd0282e73bed85",
+      "model-00004-of-00017.safetensors": "de8ab9cb81e6798031d2cf9ef6d15a0034b77fceeba3d4e011647943c8b99afb",
+      "model-00005-of-00017.safetensors": "fa86494f0074cc36c610aa54e7bde03edefc57a9be7636216277bd5ed8b8bfda",
+      "model-00006-of-00017.safetensors": "c8fa152bd8a23bab2c0cfca43ff9f586bccd82b1cb67f2f84231f31d0f3cab47",
+      "model-00007-of-00017.safetensors": "5e33e16319d18d1e180187d9f858deddbbaf06d950abc88941bf027d1439c7bc",
+      "model-00008-of-00017.safetensors": "8561b86737884397772bb990b38c0efe896f66ed27815ca207ddc8ec7965ffe4",
+      "model-00009-of-00017.safetensors": "47f562bf77d986b53c5390b01a30a77576c3eed69191b484cf88b53bb64bce19",
+      "model-00010-of-00017.safetensors": "359450e2c9e261751b5803fcdd1d0a040029a6119a271dd8592d7bb37fa722b5",
+      "model-00011-of-00017.safetensors": "836f0570f5694ce1d55f505064190e2688926dad4f033384ae519d96faaad670",
+      "model-00012-of-00017.safetensors": "5307431e385a177375a5aa887eb1c546f3413dd2e2269c291672f11f752842b4",
+      "model-00013-of-00017.safetensors": "9b2657db02572dd4370186b35c0e0fa70218d7e2ec1190e4dc4a755c5cbd430e",
+      "model-00014-of-00017.safetensors": "b5f1f8af3b6bbf734790985590752fb815dd69566cf05ee578d70af74ace1d4c",
+      "model-00015-of-00017.safetensors": "8cdfcbf8913e10056c981db2db817f92c8601998deb9eabcae14fade98d76c14",
+      "model-00016-of-00017.safetensors": "977b3d2ca7f97dc3b518ed5087ddc43ccf7afb371190828f2334d7e4c81224ee",
+      "model-00017-of-00017.safetensors": "2853695483f9c61a8bd8b109025b3c591214a0362992fa844537f09acc81bd03"
+    }
+  },
+  "3B": {
+    "repo": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "weights": {
+      "model-00001-of-00002.safetensors": "67347b23fb4165b652eb6611f5e1f2a06dfcddba8e909df1b2b0b1857bee06c2",
+      "model-00002-of-00002.safetensors": "a40d941d0e7e0b966ad8b62bb6d6b7c88cce1299197b599d9d0a4ce59aabfc1d"
+    }
+  },
+  "72B": {
+    "repo": "Qwen/Qwen2.5-72B-Instruct",
+    "revision": "495f39366efef23836d0cfae4fbe635880d2be31",
+    "weights": {
+      "model-00001-of-00037.safetensors": "18d5d2b73010054d1c9fc4a1ba777d575e871b10f1155f3ae22481b7752bc425",
+      "model-00002-of-00037.safetensors": "802a3abf41ccdeb01931c5e40eb177ea114a1c47f68cb251d75c2de0fe196677",
+      "model-00003-of-00037.safetensors": "c3a2ab093723d4981dcc6b20c7f48c444ccd9d8572b59f0bf7caa632715b7d36",
+      "model-00004-of-00037.safetensors": "5f35d5475cc4730ca9a38f958f74b5322d28acbd4aec30560987ed12e2748d8f",
+      "model-00005-of-00037.safetensors": "b7f066aef57e0fe29b516ef743fec7a90518151bd5a9df19263dfdee214dfe4d",
+      "model-00006-of-00037.safetensors": "a1473de38b80322dae16603f76cf706509c0cf6bc4ef020b11f89272df89734c",
+      "model-00007-of-00037.safetensors": "e5ea29c1b8319f85b89aaa3ae801a6d291da8361dab5c6413a9d64b5970c960d",
+      "model-00008-of-00037.safetensors": "06550d13ac2049282536a364765f6f81855aa8b7d1cc9a0b1561675ddbbf1abc",
+      "model-00009-of-00037.safetensors": "e0a1998eb4c0d62c40858b96eaa9046c3af469cc8a7bd971a419a079b8ee67af",
+      "model-00010-of-00037.safetensors": "7efe4ecbd1f4368e3af4d0a1e02a731084948c928c1708b74e5ff62edd8e51b9",
+      "model-00011-of-00037.safetensors": "cf12aa8e041c69bc8edfb94e811582e9080342f3b7ef438005d95a6d2148f97f",
+      "model-00012-of-00037.safetensors": "896275467b140f9a3447f5c7e7661d53b875287a46e434f98035d95215a18e1a",
+      "model-00013-of-00037.safetensors": "091e0a428c3786c0fe75fb9f3445ea7173f0f6af35133a898bf817890d16bec3",
+      "model-00014-of-00037.safetensors": "cdb3585244781534f601d22fbba8e2583fe0fc08d46846df86788bb08a4f9b9b",
+      "model-00015-of-00037.safetensors": "8f6d40610c1470d4097c298a3ad6951ae06bf60458d743fb77be4b52753e0b9c",
+      "model-00016-of-00037.safetensors": "32b0cb30dcde0bd0a00c2191cd0ced6786aed1126b424e2827987d53cb412eb7",
+      "model-00017-of-00037.safetensors": "9116ecb031259f72c2085de9c71591a592fb4c9590bedad42ef6dd0c6ca02de0",
+      "model-00018-of-00037.safetensors": "50c3e64805aefc412a2e3c24c9684e60cdfad5042a5879e237ed28c00a4323cd",
+      "model-00019-of-00037.safetensors": "9275ea7913f9f70c62ba13245318a196f04f8494336bc24f93f315a0a3a3d5b5",
+      "model-00020-of-00037.safetensors": "087dd3463d133700f2da7e9d8eb6a752cb4c3a9fcf968b2031f7c0a578e632f2",
+      "model-00021-of-00037.safetensors": "cd59943f5e87c0ceb76cd5935d6ac5d37546a56ba922c6a0f32aef6ca69c2551",
+      "model-00022-of-00037.safetensors": "0e873a7920f6dc3cb7d77ea3461b5347f3cd4fd7d959d7031fd887cee774125d",
+      "model-00023-of-00037.safetensors": "6893234eee631eba0f2369a3662b06abbd6a3ffb3a071df270764b01cdece9d6",
+      "model-00024-of-00037.safetensors": "be18adbce7138854a03ce67c6d24b4b0335569469d75674d89a7c35bf1b1a94b",
+      "model-00025-of-00037.safetensors": "b49167af857270e82644d70b5cb15bcc16fff110cecdc002019b086881653795",
+      "model-00026-of-00037.safetensors": "5c31de1f4370b1f5f151e6f1a0bbc3916fbc1efbaed4086ed503e9c85876762f",
+      "model-00027-of-00037.safetensors": "9007ad8b748efd183aac5da812827af95ed06fb885aa986ed8d539d3f46c71b4",
+      "model-00028-of-00037.safetensors": "b66cf1a6d0017bb135f39062ff833f2e24fdf376ed4298e5cb866a1dc72803a0",
+      "model-00029-of-00037.safetensors": "9302f5f8a35c25dffe27e0a34ba50c41dd98f79c612e5012f321e4ca906fab0f",
+      "model-00030-of-00037.safetensors": "7b73b03e07b9d452b4728ae2ded5ad71f7f4c135fcb8d266286275852c68f3d4",
+      "model-00031-of-00037.safetensors": "c62718790b43c5f780502ea421adb5e70f9192a972713ca7e628eb5c4f1e759b",
+      "model-00032-of-00037.safetensors": "8b3e9f57b1e1a437ec54d9ef88ebd2b256b323f968f0de526fe4815a39e813f8",
+      "model-00033-of-00037.safetensors": "8972bac3d98c35003329d695b1867a2e87a7938918773eef7cd62bfe21331eeb",
+      "model-00034-of-00037.safetensors": "0762d964ad4abe025edfd986db3798c88c1199b1e8105fb027f765909dbb07b3",
+      "model-00035-of-00037.safetensors": "84b7078fc68cdb4992a6de10bfb666117a32a8f6e7aef7a132b7033d83ec1d05",
+      "model-00036-of-00037.safetensors": "ecfb653ff282bbde48fc27ec9680e82b4b4c51a9d5227a8a4c2c6797855110e8",
+      "model-00037-of-00037.safetensors": "d9e727663a5f18259d0cba4efaad8145732ea9f9c6794d5ef63a3ef1687768a1"
+    }
+  },
+  "7B": {
+    "repo": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "weights": {
+      "model-00001-of-00004.safetensors": "a1333e6293854747c481288ea83b348226af178dd565c49b6f9495ba1966aba7",
+      "model-00002-of-00004.safetensors": "f5d25a2772cb825164a2a2c0fb6d51a87e282abf21e4dd75bc5cfb3cd0ea6185",
+      "model-00003-of-00004.safetensors": "8efdec4c1bc12317ae1a38dc42b595ce777738a64deea3fcb8a0a91381bcdfd5",
+      "model-00004-of-00004.safetensors": "1a72d403cdf0c1ec3cb7f289f17b394a01e64394c2e9b3c0f94dbce3faf879bd"
+    }
+  },
+  "base-3B": {
+    "repo": "Qwen/Qwen2.5-3B",
+    "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+    "weights": {
+      "model-00001-of-00002.safetensors": "f9558df91d3b89b4826e4db37439edb52f1d62a4fd602685013e7ca6b9f60f8f",
+      "model-00002-of-00002.safetensors": "51410930d5cf19a998fdb17ef0c46e4d9ace72c97a975a3331395a8a500f5edb"
+    }
+  },
+  "base-7B": {
+    "repo": "Qwen/Qwen2.5-7B",
+    "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+    "weights": {
+      "model-00001-of-00004.safetensors": "b6d4b6e881d17e9235934419b1c17a8bb0f1108579404e0a468a6afdeae6e868",
+      "model-00002-of-00004.safetensors": "687e8d08dc82b5f7d69322f1d8691d49b59db9039b07e7ea71010fb6434d5274",
+      "model-00003-of-00004.safetensors": "32652eb23537597cca8c7a56ec85b5d5f1c7245b16269a904d57e85aa1aff30e",
+      "model-00004-of-00004.safetensors": "b5a2298dddcf228129975a9a271912a9f8dc817957deecde523e3154481ec3fb"
+    }
+  },
+  "cft-7B": {
+    "repo": "TIGER-Lab/Qwen2.5-Math-7B-CFT",
+    "revision": "070621bc59d17068cc9e86b7e9f3db3efb08c981",
+    "weights": {
+      "model-00001-of-00004.safetensors": "711abf6ea979456cc111064550efaa2d9d61a1805c80ab8909344194a6fd6734",
+      "model-00002-of-00004.safetensors": "4511a74db185be3ba9eefe3cc15c54c88c44897113f3a2da0aab8a7df74a611b",
+      "model-00003-of-00004.safetensors": "e18aee105fd700fcdb2eb0f63205d15939b7a37c25aa79e78d8aaa43ec839ab6",
+      "model-00004-of-00004.safetensors": "384f5ccf1a2f4d94576960db3f39a1861d5f6d4f6554fb787b44335901a7eb3e"
+    }
+  },
+  "code-3B": {
+    "repo": "Qwen/Qwen2.5-Coder-3B-Instruct",
+    "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+    "weights": {
+      "model-00001-of-00002.safetensors": "5b684409377e037e5ed75d680a070126e841dab17e8cb9a818868deadf01ab39",
+      "model-00002-of-00002.safetensors": "8bc5227aae6174eaf0b589fd4fbeb0de046a1fc951a67f2d2538acad811e1068"
+    }
+  },
+  "code-7B": {
+    "repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "weights": {
+      "model-00001-of-00004.safetensors": "0b6f069918b07c064cbba8ae4f00f529aa9bbf84b7cdfcb7fc2694a40f6aa8ef",
+      "model-00002-of-00004.safetensors": "c3d46733e7aa054ea7b063fbccd0a5a08446e7bd1814bef26936c5aa1331da62",
+      "model-00003-of-00004.safetensors": "9fe45dacee087385b3d2d6dd27a7413a8a56d95f145772facc148fa86fc73446",
+      "model-00004-of-00004.safetensors": "5aa6e5cbe642377fd441fb4e60e83cca96b2bcd9820e245b9ea06d94653f17f2"
+    }
+  },
+  "correct-7B": {
+    "repo": "BitStarWalkin/SuperCorrect-7B",
+    "revision": "fe7f5ee422123186cd526b2ebd30f3ad90408242",
+    "weights": {
+      "model-00001-of-00004.safetensors": "b91354bfa4bccec553323b89fd0ce98644203e3c08cbb9e3c0f5598bf7073137",
+      "model-00002-of-00004.safetensors": "248c18c529c58be64fc95f75a1441cbfd627ebb84107a7bb5dda28f7d622d125",
+      "model-00003-of-00004.safetensors": "a6e304b18086a58232d425b77ce86f8a1468d6d9f548711e40c10fa226424624",
+      "model-00004-of-00004.safetensors": "5d4d9bdc2d54f9303053805aecad08939156db6a279cdf9bb1c23d30a21935be"
+    }
+  },
+  "dra-3B": {
+    "repo": "LucyShashank/grpo-paper_dra_grpo-qwen2.5-3b-instruct-gsm8k",
+    "revision": "2241e60dc787d885d01600057ae8f6577f9d4004",
+    "weights": {
+      "model-00001-of-00003.safetensors": "684844a26490fb0345c907b5f512be2fb77a66f660f3ddef4cdc6ad9dc566d16",
+      "model-00002-of-00003.safetensors": "86752ccb63fbd76ebb82c5d6bb53531e3ccc6db9c9ccbb7a5bea90b6c1995f27",
+      "model-00003-of-00003.safetensors": "9253730fc668b8347b869ac21fe62d84e7667ae3d707e0c50cba632676915ba1"
+    }
+  },
+  "kimina-7B": {
+    "repo": "project-numina/Kimina-Prover-Preview-Distill-7B",
+    "revision": "64b15fe8a897293f396f9559efbb436fb39b8d26",
+    "weights": {
+      "model-00001-of-00004.safetensors": "ca6e89e411ee0b4b87f6832ca2b7fddebb7e8079dc7f944d91e40e9117bb1d50",
+      "model-00002-of-00004.safetensors": "ad4ddd4adfe419cc770989fe959b9d6a4a158159d2f13e6f1d71a2a7cfd0d5eb",
+      "model-00003-of-00004.safetensors": "ec1a3e4aae74572ebf4440f81b91be48555e68d1693c113ec01e5d7cf9d616ca",
+      "model-00004-of-00004.safetensors": "744ece41d87d6f346121d4b759567109f959ba52d96d2d21d22157eb1cafc2d8"
+    }
+  },
+  "llama": {
+    "repo": "meta-llama/Llama-3.2-3B-Instruct",
+    "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+    "weights": {
+      "model-00001-of-00002.safetensors": "13cbd6d16e927a0c5bad54102514e6e18b4a47b3a6eb911e39d678d328d19f55",
+      "model-00002-of-00002.safetensors": "7b770216613ac5c34d7c54bdff1fa616bc4e338a9d0b20af6303e48c295ee23c"
+    }
+  },
+  "math-7B": {
+    "repo": "Qwen/Qwen2.5-Math-7B-Instruct",
+    "revision": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+    "weights": {
+      "model-00001-of-00004.safetensors": "11f73294487dca1614bd7495e2c4e50372f5794f4cd175ce62d9ec2a8e97873a",
+      "model-00002-of-00004.safetensors": "2b992a00b09340ac3f8e54db70509b709e2eef9f601e679682e3a50b496a7b08",
+      "model-00003-of-00004.safetensors": "2460a589b1d606998574e0d84162e94307a15e2eea2aac6f4ea35f0361657660",
+      "model-00004-of-00004.safetensors": "9e7925045deba3bb6ac461f1c2e7eabbe2a189549156dff1ec08b6c750a82bc5"
+    }
+  },
+  "math-base-7B": {
+    "repo": "Qwen/Qwen2.5-Math-7B",
+    "revision": "b101308fe89651ea5ce025f25317fea6fc07e96e",
+    "weights": {
+      "model-00001-of-00004.safetensors": "568edbe0da275cc5d49d676d87363edc0148217b94b89cf4c49697b4355f44a3",
+      "model-00002-of-00004.safetensors": "0372acd5aae4090c693bfdeaa6858c09231c96d2e51614a9da73d90e0c153bf2",
+      "model-00003-of-00004.safetensors": "38e7eafd2d123e03b9797d42ebbacb8e4981eb6a410e2ce0d6c508130f78af90",
+      "model-00004-of-00004.safetensors": "3aa0cc3aab8aeb338e238e3569f5f7228f16afca3dd8609be6c859d953ac4f88"
+    }
+  },
+  "mistral": {
+    "repo": "mistralai/Mistral-7B-Instruct-v0.3",
+    "revision": "c170c708c41dac9275d15a8fff4eca08d52bab71",
+    "weights": {
+      "model-00001-of-00003.safetensors": "ce6fb6f6f4d0183f4813cbf4ece24109da629a08d4210da46f77e1d8b0bd5c19",
+      "model-00002-of-00003.safetensors": "8c0e72f148366b6a3709e002a98706a33d31aec8515090c856c95b2044f92ae0",
+      "model-00003-of-00003.safetensors": "905dd405363e43d95779c1c1155a2dbfd36155914ae95dbd934e12e490cfb4ca"
+    }
+  },
+  "nemotron-7B": {
+    "repo": "nvidia/OpenMath-Nemotron-7B",
+    "revision": "ae96272a10a973161ce1e9940d10b920ced87da1",
+    "weights": {
+      "model-00001-of-00002.safetensors": "d5ac758a75358ffa8a809297caec7966756c7893ef8ccb35e12654e1ec3b0da1",
+      "model-00002-of-00002.safetensors": "975e7aa98c50f84ce3e611f1c0c9f1b3eb7ba40d4324163cecf00e1504bb875c"
+    }
+  },
+  "prover-7B": {
+    "repo": "ByteDance-Seed/BFS-Prover-V1-7B",
+    "revision": "750e39030cf25f4af4fcdc81d358123659656cbe",
+    "weights": {
+      "model-00001-of-00004.safetensors": "2d1771aeb6868819f21ed3e750c6afe656df434451d2607040f2e960378bb2d3",
+      "model-00002-of-00004.safetensors": "815cb8f0698abfededf6953d22bff499344f4504265331016192bc0d3cae0084",
+      "model-00003-of-00004.safetensors": "6b48133602dd4af1d4bd4b593d5924872cedcc3d3c3c3ab26426d50bd5c472f5",
+      "model-00004-of-00004.safetensors": "9e5a5a090780b853c8862620a81ab69e440cf02c1b8479dd82068db117bfeb88"
+    }
+  },
+  "r1-32B": {
+    "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+    "revision": "711ad2ea6aa40cfca18895e8aca02ab92df1a746",
+    "weights": {
+      "model-00001-of-000008.safetensors": "52addd84f7e83b6f5b54edfbcd11a9dc71ced13e63967e0e551fcdd071a09cac",
+      "model-00002-of-000008.safetensors": "7401ea9ee01963efcae3bc43c34b17546236e30abfb356541e56df7ab2872d9a",
+      "model-00003-of-000008.safetensors": "38b7e1968565c4334bae24082c262a337838d6520b590d4d0c3806df060d7a26",
+      "model-00004-of-000008.safetensors": "88f4a70419dc6c41779a88416baa0f4bad155e30c23dd8e90502bd98a32c9a49",
+      "model-00005-of-000008.safetensors": "45aee647ad5c930eb73896d507f0694b14218616cbe14b3f499eaab0eb5f1558",
+      "model-00006-of-000008.safetensors": "bc3c1a143d5b7144a6cf58a1de95981562fe27354edb7bda87433b8da869740e",
+      "model-00007-of-000008.safetensors": "bb06d0ea82ab4a42820683158375e979a72bf3e88ebf0eb52080f4dabd9e54b6",
+      "model-00008-of-000008.safetensors": "1a6b6f41ddd7d1c07d4fdb9a626f66cb9a0fb3138c7d1116fc528255c6bb2b2b"
+    }
+  },
+  "reason-3B": {
+    "repo": "LucyShashank/grpo-paper_base_grpo-qwen2.5-3b-instruct-gsm8k",
+    "revision": "15e39bb5f34dd487ab379e0f076972e2c1325ed0",
+    "weights": {
+      "model-00001-of-00003.safetensors": "708372d9329e4d647a81c3c604382789ee174d57a4c36f269b50c2bc3634953b",
+      "model-00002-of-00003.safetensors": "69f2cc4222416f1384f352a4585bf036b9f3a566d219506a6ec4da66251a71b7",
+      "model-00003-of-00003.safetensors": "061c304bc1fe0c6425902499092cdc80545d3381ff96d4148c6da52480efe0e0"
+    }
+  },
+  "reason-7B": {
+    "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+    "weights": {
+      "model-00001-of-000002.safetensors": "8b27be8d43b81d0cd19b3113ef88caf1a61c2fc602de77e3cce97aedcec184b4",
+      "model-00002-of-000002.safetensors": "1780a9502f56f592cb4d6262c8c76ca8ad36a86b0257e052c672d87f49707e80"
+    }
+  },
+  "sft-7B": {
+    "repo": "Thomas-Chou/OpenR1-Qwen-7B-SFT",
+    "revision": "d1bdc21a1c6566a446bea226adea583ca4fbe372",
+    "weights": {
+      "model-00001-of-00004.safetensors": "636d3d930dab2f1378d44157dc185ab7ea3c1732b0758eb5202cb7b1931fb4aa",
+      "model-00002-of-00004.safetensors": "ab5b6c9e420b1cbb91204a7c84665a215a8b5be7b555a41fed96fde824d31ff8",
+      "model-00003-of-00004.safetensors": "a3464d048db4984ca614a9c088ff0493fa17135eb5c104697eb650042936c729",
+      "model-00004-of-00004.safetensors": "1bfa8564dc5d814a345b34f00407b4a2b9e660eca90c556631e976fc673eed51"
+    }
+  },
+  "small": {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "weights": {
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+    }
+  },
+  "stratos-7B": {
+    "repo": "bespokelabs/Bespoke-Stratos-7B",
+    "revision": "8fc949dadf3754b488b1d8405bc1a5537ba9f050",
+    "weights": {
+      "model-00001-of-00004.safetensors": "7562d655c52d8df7c6b454b0b9d658f7e775ee383d2e9e62fc36d9f346b00703",
+      "model-00002-of-00004.safetensors": "ac727eb597410b187dd138bf2ace3d7f52a9fcd65d8316d346ecfc2cbf211ca2",
+      "model-00003-of-00004.safetensors": "75e257bfae1c4838b6ca6280288fe8e30e22a7b203854a956914db03fb844de4",
+      "model-00004-of-00004.safetensors": "36275af91d7e4d7e3c4e27b851e0891911cebdf12b38c5f486af5209167f3844"
+    }
+  },
+  "think-7B": {
+    "repo": "open-thoughts/OpenThinker-7B",
+    "revision": "4ba9dee9b7e6e4796c6bccf6e15c2f5b60843e1e",
+    "weights": {
+      "model-00001-of-00004.safetensors": "e53b09f08a6887a59a577f8afe6a2e0e027b1c32e0cafeadac549e218398e14d",
+      "model-00002-of-00004.safetensors": "3b3b9c3e9ec4611628804638a0fc7a4459bb36aa3fd3ff39d0b8a5e89425f450",
+      "model-00003-of-00004.safetensors": "92e1ee7dcd624e64d28663eb776996e9f5f46623ec1f5ae24a2e8fb410bf3702",
+      "model-00004-of-00004.safetensors": "8ce8f2753272f4f02abce119af78fb4ec91c006b8c317577d077538164e8a6fe"
+    }
+  },
+  "tiny": {
+    "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+    "weights": {
+      "model.safetensors": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44"
+    }
+  }
+}

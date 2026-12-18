@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0rc4
+
+- Select damped sweeps on disjoint calibration panels. Factor aligned SwiGLU edits and compare closed-form routing controls on live hidden states. Install `weight-decoding[circuits]` for [native Qwen2 MoE export](src/weight_decoding/circuit_of_experts.py) and [benchmark screening and durable call records](src/weight_decoding/resilient_stage2_custody.py).
+
 ## 1.0.0rc3
 
 - Fingerprint word shingles and normalized 50-character windows across splits. Build upstream evaluation and merge commands, check stock scores and persist detached Modal call handles.

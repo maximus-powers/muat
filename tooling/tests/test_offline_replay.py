@@ -16,6 +16,12 @@ from typing import Any
 import numpy as np
 import pytest
 
+from tooling.prescale_readiness._circuit_pins import (
+    ATOMIC,
+    CIRCUITS,
+    PLACEMENT,
+    SHOOTOUT,
+)
 from tooling.prescale_readiness._export_pins import (
     BLUEPRINT,
     BRIDGE,
@@ -212,6 +218,8 @@ def copy_replay_tree(tmp_path: Path) -> None:
         WIRE,
         FLOW,
         META,
+        ATOMIC,
+        PLACEMENT,
         PAIRED[0],
         PAIRED[4],
         OBS,
@@ -373,8 +381,21 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     )
     names.update(path.name for path in HELD_OUT)
     names.update(path.name for path in EXPORTS)
-    assert len(names) == 42
-    for path in EXPORTS:
+    names.update(path.name for path in CIRCUITS)
+    assert len(names) == 45
+    rows = result["04_weight_decoding"]
+    atomic = rows[ATOMIC.name]["summary"]
+    assert (atomic["finalists"], atomic["outcomes"]) == (26, 8840)
+    assert (atomic["primary"]["wins"], atomic["primary"]["losses"]) == (6, 19)
+    placement = rows[PLACEMENT.name]["summary"]
+    assert placement["conditions"] == 218
+    assert placement["outcomes"] == 83712 and placement["natural_stops"] == 13952
+    assert not (tmp_path / PLACEMENT / "heldout.json").exists()
+    shootout = rows[SHOOTOUT.name]["summary"]
+    assert (shootout["checkpoints"], shootout["outcomes"]) == (28, 26376)
+    assert shootout["correct"]["3B-B1"] == 491
+    assert shootout["correct"]["7B-C1024x256"] == 548
+    for path in (*EXPORTS, *CIRCUITS):
         row = result[path.parts[0]][path.name]
         assert row["status"] == "scored"
         assert row == saved[path.parts[0]][path.name]
@@ -1107,7 +1128,9 @@ def test_flow_requires_frozen_and_recovered_evidence(
 
 def check_export_decisions(result: dict[str, Any]) -> None:
     def summary(path: Path) -> dict[str, Any]:
-        return result[path.parts[0]][path.name]["summary"]
+        row = result[path.parts[0]][path.name]["summary"]
+        assert isinstance(row, dict)
+        return row
 
     for path, correct in (
         (ROUTING, 36),
@@ -1265,3 +1288,60 @@ def test_blueprint_requires_current_packages_and_pilot(frontier_tree: Path) -> N
         init.write_bytes(init.read_bytes() + b"\n")
         with pytest.raises(ValueError, match="Workspace package drift"):
             verify_export(repo / BLUEPRINT, BLUEPRINT)
+
+
+@pytest.mark.parametrize(
+    ("study", "name"),
+    [(path, name) for path, pins in CIRCUITS.items() for name in pins]
+    + [(path, "score_frozen.py") for path in CIRCUITS]
+    + [(SHOOTOUT, "stage2_recovery/recovery_binding.json")],
+)
+def test_circuit_rejects_tampering(
+    frontier_tree: Path, tmp_path: Path, study: Path, name: str
+) -> None:
+    from tooling.prescale_readiness.circuits import stage
+
+    file = frontier_tree / study / name
+    saved = file.rename(tmp_path / "saved")
+    try:
+        with pytest.raises(FileNotFoundError):
+            stage(frontier_tree, study, tmp_path / "missing")
+        file.write_bytes(b"changed")
+        with pytest.raises(ValueError, match=name):
+            stage(frontier_tree, study, tmp_path / "changed")
+    finally:
+        saved.replace(file)
+
+
+def test_circuit_rejects_repacked_export(
+    frontier_tree: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import gzip
+
+    from tooling.prescale_readiness.circuits import stage
+    from tooling.prescale_readiness.replay import digest
+
+    # Even an independently updated gzip pin must agree with the original sidecar.
+    name = "heldout.json.gz"
+    file = frontier_tree / PLACEMENT / name
+    original = file.rename(tmp_path / "original")
+    try:
+        file.write_bytes(gzip.compress(b"{}"))
+        monkeypatch.setitem(CIRCUITS[PLACEMENT], name, digest(file))
+        with pytest.raises(ValueError, match="heldout.json"):
+            stage(frontier_tree, PLACEMENT, tmp_path / "replay")
+        assert not (file.parent / "heldout.json").exists()
+    finally:
+        original.replace(file)
+
+
+def test_shootout_rejects_extra_export(frontier_tree: Path, tmp_path: Path) -> None:
+    from tooling.prescale_readiness.circuits import stage
+
+    extra = frontier_tree / SHOOTOUT / "heldout/extra.json"
+    extra.write_text("{}")
+    try:
+        with pytest.raises(ValueError, match="shootout export"):
+            stage(frontier_tree, SHOOTOUT, tmp_path)
+    finally:
+        extra.unlink()

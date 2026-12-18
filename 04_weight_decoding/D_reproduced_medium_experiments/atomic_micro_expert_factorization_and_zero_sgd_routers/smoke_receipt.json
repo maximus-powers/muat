@@ -1,0 +1,18 @@
+{
+  "app_id": "ap-o1LKYwetY7lF9KEbBTVzj3",
+  "coordinator": "fc-01MA3K25CSR2YGMW4TN86460HA",
+  "synthetic_only": true,
+  "storage": "modal.Volume.ephemeral",
+  "binding": "a5c1b06019422be8ed330382d4e76facdcf0bbee67d76e7369b5227bcaf38a28",
+  "commitment": "d422e5d35e5205ea97e1099d44069a39f575953544fe8a4c08333e74d20f269f",
+  "workers": 14,
+  "coordinator_runs": 2,
+  "replay_exit": 0,
+  "tamper_exit": 1,
+  "reattached": true,
+  "cache_symlink": true,
+  "spool_symlink": true,
+  "tamper": "invalid-status",
+  "production_mounted": false,
+  "scope": "atomic_micro_expert_factorization_and_zero_sgd_routers_stage2_v2_synthetic"
+}

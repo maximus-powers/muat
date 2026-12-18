@@ -1,5 +1,6 @@
 """Reconstruct the pre-promotion package roots without Git or installed wheels."""
 
+import hashlib
 import shutil
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -13,6 +14,14 @@ ALGEBRA = Path("03_behavioral_algebra/behavioral-algebra")
 WEIGHTS = Path("04_weight_decoding/weight-decoding")
 # The older studies hash entire source trees. Remove only known later additions.
 # Studies that bind individual modules and configs verify those bytes in place.
+_ALGEBRA_ADDITIONS = ("base_family_headroom",)
+_WEIGHTS_ADDITIONS = (
+    "adaptive_sweep_controller",
+    "atomic_micro_expert_factorizer",
+    "zero_sgd_routers",
+    "circuit_of_experts",
+    "resilient_stage2_custody",
+)
 RELEASES = {
     FINGERPRINT: (
         "0.6.0",
@@ -37,6 +46,7 @@ RELEASES = {
             "wild_hub_ingestor",
             "exposure",
             "vertex_champion_and_mink_gate",
+            *_ALGEBRA_ADDITIONS,
         ),
     ),
     WEIGHTS: (
@@ -59,6 +69,7 @@ RELEASES = {
             "unmodified_harness_track_a_compiler",
             "realistic_harness_contract",
             "detached_modal_runner",
+            *_WEIGHTS_ADDITIONS,
         ),
     ),
 }
@@ -74,8 +85,8 @@ LIBRARIES = {
 # Reverse only the version declaration and authenticate every other byte.
 _VERSIONS = {
     FINGERPRINT: ('__version__ = "0.9.1"\n\n', ""),
-    ALGEBRA: ('__version__ = "0.7.1"', '__version__ = "0.3.0"'),
-    WEIGHTS: ('__version__ = "1.0.0rc3"', '__version__ = "0.7.0"'),
+    ALGEBRA: ('__version__ = "0.8.0"', '__version__ = "0.3.0"'),
+    WEIGHTS: ('__version__ = "1.0.0rc4"', '__version__ = "0.7.0"'),
 }
 
 
@@ -135,6 +146,7 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
                 shutil.copytree(
                     root / package / "tests", dest / package / "tests", ignore=ignore
                 )
+                _restore_previous_files(root, dest, package)
                 continue
             meta = (
                 root
@@ -144,6 +156,8 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
                 / "pyproject.toml"
             )
             check(digest(meta), pin, str(meta))
+            if package == WEIGHTS:
+                (library / "py.typed").unlink(missing_ok=True)
             for name in additions:
                 (library / f"{name}.py").unlink(missing_ok=True)
             shutil.copyfile(meta, dest / package / meta.name)
@@ -160,4 +174,87 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
                 shutil.copyfile(fixture, dest / package / relative)
         for study in studies:
             shutil.copytree(root / study, dest / study, ignore=ignore)
+        yield dest
+
+
+# Both replay paths need the original streamer and its tests.
+_ALGEBRA_SNAPSHOTS = (
+    (
+        "src/behavioral_algebra/frontier_scale_cones.py",
+        "cb3dca102661a95fac50183c523ce90bec1ab6707b7d69969fd4ab18bf25327f",
+    ),
+    (
+        "tests/test_frontier_scale_cones.py",
+        "b3403d8fdcd4884eaead9b78fc832035b55936e8f57d4fe0b4d387a846c74054",
+    ),
+)
+
+
+# Hash the complete package inventory, including tests and metadata.
+_PREVIOUS = {
+    ALGEBRA: (
+        "0.7.1",
+        _ALGEBRA_ADDITIONS,
+        "d0aaaf3c8a01106db77b55a7cbad6a8f24f2e3338f539f082e760e93c39ed57e",
+    ),
+    WEIGHTS: (
+        "1.0.0rc3",
+        _WEIGHTS_ADDITIONS,
+        "2bd20d6bd1f2ab5071c173f4faadcedc2daef608839bd635cd4510c642e2d472",
+    ),
+}
+
+
+def _restore_previous_files(root: Path, dest: Path, package: Path) -> None:
+    if package not in _PREVIOUS:
+        return
+    output = dest / package
+    library = output / "src" / package.name.replace("-", "_")
+    version, additions, _ = _PREVIOUS[package]
+    for name in additions:
+        (library / f"{name}.py").unlink(missing_ok=True)
+        (output / "tests" / f"test_{name}.py").unlink(missing_ok=True)
+        (output / "configs" / f"{name}.json").unlink(missing_ok=True)
+    if package == WEIGHTS:
+        (library / "py.typed").unlink(missing_ok=True)
+    if package == ALGEBRA:
+        fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
+        for relative, pin in _ALGEBRA_SNAPSHOTS:
+            source = fixture / (Path(relative).name + ".txt")
+            check(digest(source), pin, str(source))
+            shutil.copyfile(source, output / relative)
+
+
+@contextmanager
+def previous_release_tree(root: Path) -> Iterator[Path]:
+    """Authenticate the two preceding distributions without Git or a wheel."""
+    with TemporaryDirectory() as tmp:
+        dest = Path(tmp)
+        for package, (version, _, pin) in _PREVIOUS.items():
+            output = dest / package
+            ignore = shutil.ignore_patterns(
+                "__pycache__", "*.pyc", "*.egg-info", ".*", "build", "dist"
+            )
+            shutil.copytree(root / package, output, ignore=ignore)
+            library = output / "src" / package.name.replace("-", "_")
+            _restore_previous_files(root, dest, package)
+            init = library / "__init__.py"
+            current = _VERSIONS[package][0].encode()
+            check(init.read_bytes().count(current), 1, str(init))
+            init.write_bytes(
+                init.read_bytes().replace(
+                    current, f'__version__ = "{version}"'.encode()
+                )
+            )
+            log = output / "CHANGELOG.md"
+            start = log.read_bytes().index(f"## {version}\n".encode())
+            log.write_bytes(b"# Changelog\n\n" + log.read_bytes()[start:])
+            fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
+            shutil.copyfile(fixture / "pyproject.toml", output / "pyproject.toml")
+            inventory = hashlib.sha256()
+            for rel in sorted(
+                str(p.relative_to(output)) for p in output.rglob("*") if p.is_file()
+            ):
+                inventory.update(f"{digest(output / rel)}  {rel}\n".encode())
+            check(inventory.hexdigest(), pin, str(package))
         yield dest

@@ -1,5 +1,6 @@
 import hashlib
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,10 @@ from behavioral_algebra.frontier_scale_cones import SingleLayerSafetensorsShardS
 
 
 @pytest.mark.parametrize("tied", [True, False])
-def test_stream(tmp_path: Path, tied: bool) -> None:
+@pytest.mark.parametrize("without_shm", [False, True], ids=["native", "no-shm"])
+def test_stream(
+    tmp_path: Path, tied: bool, without_shm: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
     lib = pytest.importorskip("transformers")
     torch.manual_seed(57)
     cfg = lib.Qwen2Config(
@@ -26,6 +30,12 @@ def test_stream(tmp_path: Path, tied: bool) -> None:
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for p in tmp_path.glob("*.safetensors")
     }
+    shm = Path("/dev/shm")
+    if without_shm:
+        is_dir = Path.is_dir
+        monkeypatch.setattr(Path, "is_dir", lambda path: path != shm and is_dir(path))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    expected_parent = shm if shm.is_dir() else tmp_path
     seen: list[Path] = []
 
     def fetch(name: str, path: Path) -> None:
@@ -41,6 +51,7 @@ def test_stream(tmp_path: Path, tied: bool) -> None:
     expected = model(ids, use_cache=False).logits[[0, 1], [3, 1]].log_softmax(-1)
     torch.testing.assert_close(actual.label_logp, expected[:, labels])
     torch.testing.assert_close(actual.truth_logp, expected[:, labels].diag())
+    assert all(p.parent.parent == expected_parent for p in seen)
     assert len(seen) == len(hashes) and not any(p.exists() for p in seen)
     with pytest.raises(ValueError, match="digest"):
         SingleLayerSafetensorsShardStreamer(

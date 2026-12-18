@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "behavioral-algebra"
+version = "0.7.1"
+description = "Target construction and evaluation on shared behavioral coordinates"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.0", "numpy>=1.24"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+behavioral_algebra = ["py.typed"]
+
+[tool.setuptools.data-files]
+"share/behavioral-algebra/configs" = ["configs/*.json", "configs/*.yaml"]
+
+[tool.ruff]
+src = ["."]
+
+[project.optional-dependencies]
+exposure = ["behavioral-fingerprinting>=0.8.0,<0.10.0"]
+atlas = ["faiss-cpu>=1.8"]

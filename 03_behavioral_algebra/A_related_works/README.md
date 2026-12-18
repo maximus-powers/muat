@@ -102,3 +102,13 @@ Evolutionary search optimizes parameter mixing coefficients or the order of mode
 ## How the comparison uses prior work
 
 [HNSW](https://arxiv.org/abs/1603.09320) supplies the graph search implemented by [FAISS](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes). [Hubness](https://www.jmlr.org/papers/v11/radovanovic10a.html) concerns how frequently individual points appear as neighbors. The [power-law atlas](../D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) measures that skew and compares raw search with a bundle of centering, deduplication, adaptive expansion and raw cosine reranking. The comparison cannot isolate centering alone.
+
+## When should a specialist contribute?
+
+Static task arithmetic gives every token the same mixture. The following comparisons change where or how the mixture is chosen.
+
+- [MergeKit](2024_Goddard_MergeKit.pdf), Goddard et al. (EMNLP 2024). The `mergekit-moe` baseline assembles whole feed-forward networks after training. Compare its prompt-based gate with a fixed sum. [arXiv 2403.13257](https://arxiv.org/abs/2403.13257) | SHA-256 `f2525e013243da2f56ad3c3d24c1d065e68188a6171d4bc3925e1b4d6d450d53`
+- [PHATGOOSE](2024_Muqeeth_PHATGOOSE.pdf), Muqeeth, Liu, Liu and Raffel ([ICML 2024](https://proceedings.mlr.press/v235/muqeeth24a.html)). Each specialist learns a post-hoc gate for tokenwise adapter selection. An activation-centroid cosine gate isolates a simpler alternative without fitting those gates. [arXiv 2402.05859](https://arxiv.org/abs/2402.05859) | SHA-256 `b91118a2b5d9e82eae05a3130abad77123e4a9a499d1c5284b09d40caac3d343`
+- [Branch-Train-MiX](2024_Sukhbaatar_Branch_Train_MiX.pdf), Sukhbaatar et al. (COLM 2024). BTX trains branches separately, combines their FFNs and continues training the mixture. Charge the joint training budget separately. [arXiv 2403.07816](https://arxiv.org/abs/2403.07816) | SHA-256 `d62a19a34b4c1073c61c10d708b52b08f1f47172a965e893eaee7b6581efd195`
+
+The proposed [compilation comparison](../../04_weight_decoding/A_related_works/README.md#how-small-can-a-routed-edit-be) routes gauge-aligned, curvature-weighted residual atoms. Test whether pass-through null sinks protect unrelated prose at matched expert width, depth and token budget. A shuffled gate controls for incidental specialization.

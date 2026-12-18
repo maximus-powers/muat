@@ -1,0 +1,62 @@
+{
+  "aime24": [
+    0,
+    "Aya",
+    "Mira"
+  ],
+  "aime25": [
+    0,
+    "b",
+    "k"
+  ],
+  "bigcodebench": [
+    40,
+    "file_list",
+    "file_paths"
+  ],
+  "humaneval": [
+    0,
+    "threshold",
+    "tolerance"
+  ],
+  "ifeval": [
+    502,
+    "Camilla",
+    "Daniela"
+  ],
+  "leaderboard_bbh": [
+    4761,
+    "Alice",
+    "Nora"
+  ],
+  "leaderboard_musr": [
+    628,
+    "Atara",
+    "Kira"
+  ],
+  "livecodebench": [
+    43,
+    "S",
+    "T"
+  ],
+  "math_500": [
+    0,
+    "r",
+    "u"
+  ],
+  "mbpp": [
+    42,
+    "n",
+    "k"
+  ],
+  "minerva_math": [
+    0,
+    "x",
+    "z"
+  ],
+  "mmlu_pro": [
+    8826,
+    "x",
+    "t"
+  ]
+}

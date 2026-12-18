@@ -1754,6 +1754,7 @@ def behavioral_refinement(root: Path) -> Record:
 
 
 def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
+    from .circuits import replay_circuits
     from .comparisons import HELD_OUT, held_out
     from .exports import replay_exports
     from .frontier import frontier_studies
@@ -1773,8 +1774,10 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     frontier = frontier_studies(root)
     with release_tree(root, studies=HELD_OUT) as repo:
         comparisons = {path: held_out(repo, path) for path in HELD_OUT}
-    combined = frontier | paired | comparisons | replay_exports(root)
-    check(len(set(studies) | {p.name for p in combined}), 42, "required study count")
+    combined = (
+        frontier | paired | comparisons | replay_exports(root) | replay_circuits(root)
+    )
+    check(len(set(studies) | {p.name for p in combined}), 45, "required study count")
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
         if optional["present"]:

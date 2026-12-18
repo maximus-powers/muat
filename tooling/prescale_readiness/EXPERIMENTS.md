@@ -13,25 +13,26 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers **42/42 held-out studies and 269/269 historical checksums**.
+Replay covers **45/45 held-out studies and 269/269 historical checksums**.
 The [export table](_export_pins.py) pins 19 study inventories and their
-outputs independently of the saved report. The other 23 studies retain
-their historical checks. The [path mapping](replay.py) keeps the checksum
+outputs independently of the saved report. The [circuit studies](#expert-routing-placement-and-architecture)
+add three more exports. The other 23 studies retain their historical checks.
+The [path mapping](replay.py) keeps the checksum
 inputs for relocated files. The [legacy workspace](#historical-study-paths)
 reconstructs 81 files across three earlier packages.
 
 Start with the [atlas and compiler results](#atlas-and-compiler-results),
 the [upstream ARC comparisons](#arc-challenge-on-a-shared-panel) or the
 [study index](#study-index). The index also includes earlier experiments
-outside the 42 required studies.
+outside the 45 required studies.
 
 ## Linux x86_64 replay verification
 
 The reference environment uses CPython 3.12.16, NumPy 2.4.6, SciPy 1.18.1
 and PyTorch 2.16.0+cpu. The [historical package reconstruction](releases.py)
 restores earlier sources in a temporary directory. The [portable scorers](exports.py)
-use separate copies of the current workspace. They must verify a held-out
-export. A development freeze alone fails this check.
+use authenticated copies of behavioral-algebra 0.7.1 and weight-decoding
+1.0.0rc3. They must verify a held-out export. A development freeze alone fails this check.
 
 The [inventory reader](comparisons.py) authenticates sources before execution.
 Studies 20, 24, 25 and 28 receive the pinned receipt digest as
@@ -60,6 +61,151 @@ The command writes a JSON report to stdout. Floating-point dispatch can
 change the last digits of recomputed statistics. The saved input hashes
 remain exact. NumPy 2.5 can change the historical design matrix enough to
 fail its frozen hash.
+
+## Expert routing, placement and architecture
+
+### Study 43. Can routing preserve a dense receiver?
+
+The [development freeze](../../04_weight_decoding/D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/dev_freeze_manifest.json) records 163 runs.
+The [held-out receipt](../../04_weight_decoding/D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/heldout_receipt.json) covers 26 finalists on
+the same 340 items, giving 8,840 outcomes. The primary candidate,
+`aligned_512_256_peer_0.5`, uses 1,188 MiB of resident expert memory.
+With independent, open-loop factorization at every layer it beat both
+merge controls but lost to the original 1.5B receiver.
+
+| Comparison with the selected PEER circuit | Suite mean | Circuit minus comparator | Wins / losses | Exact two-sided p |
+| --- | ---: | ---: | ---: | ---: |
+| Stock 1.5B | 50.75% | -3.39 pp | 6 / 19 | 0.0146 |
+| `mergekit-moe` | 6.25% | +41.12 pp | 147 / 11 | 1.59e-31 |
+| Static sum | 5.73% | +41.64 pp | 147 / 9 | 2.78e-33 |
+
+The circuit averaged 47.37% across six suites. Pooled counts were 160/340
+versus 173/340 for stock. The tests use discordant items, and the two
+secondary p-values above are unadjusted. Both comparisons survive the
+scorer's Holm correction. The circuit kept prose perplexity close to stock
+(18.293 vs 18.243) and lowered repeated four-grams (15.92% vs 16.40%).
+
+The [retention witness](../../04_weight_decoding/D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/heldout_retention_witness.json) supplements
+the original commitment. It reproduced all 1,664 completion hashes and all
+26 repetition and EOS rates. Perplexity matched exactly for 18/26 finalists.
+The maximum relative difference among the other eight was 0.4964%
+(rounded). Re-encoding changed
+BPE boundaries in 210 sequences. The original passage scores are unavailable,
+so the cause of the perplexity differences remains unknown. All 32 static-sum
+stops were `<|endoftext|>`, distinct from the tokenizer EOS. The remaining
+32 hit the cap. See the [token-level checks](../../04_weight_decoding/D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/HELDOUT_NOTES.md).
+
+### Study 44. Which layers need experts?
+
+The [factorial study](../../04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/PROTOCOL.md) compared 216 circuit conditions
+and two stock receivers at 1.5B and 3B. Each answered 64 items per suite
+across six suites. The [export](../../04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/heldout.json.gz) contains 83,712
+benchmark outcomes and 13,952/13,952 natural EOS stops. Each paired sign
+test below averages matched condition differences per item before dropping
+ties. Repeated use of an item across conditions adds no independent samples.
+
+At 3B the High mask kept half the layers dense via `mlp_only_layers` and
+scored 65.15% versus 60.16% for uniform all-layer MoE. The +4.991 pp
+difference (95 wins, 33 losses, 256 ties, one-sided exact sign p = 1.91e-8)
+came mostly from HumanEval+ (+17.45 pp) and MBPP+ (+11.98 pp).
+Inverse reached 65.12% and three random masks reached 64.81% to 65.15%.
+The sparse masks did not separate reliably. The evidence favors preserving
+dense layers at matched expert storage. The experiment also changed experts
+per routed layer and does not establish a benefit from superposition ranking.
+
+| 3B compilation policy | Held-out accuracy | Selection-panel switch churn |
+| --- | ---: | ---: |
+| Myopic (independent) | 64.92% | 12.39% |
+| Live routing | 63.45% | 11.57% |
+| Persistent Circuit-Momentum Bus | 64.29% | 10.75% |
+
+Momentum gained +0.832 pp over Live (one-sided exact sign p = 0.00316).
+Almost all the gain came under uniform placement (+4.644 pp), with +0.069 pp
+under sparse placement. Myopic still led overall. On the selection panel,
+dynamic `k = 0..8` skipped real experts on 78.8% of tokens at 1.5B and 81.8%
+at 3B (mean k of 1.482 and 1.392). Held-out accuracy was comparable with
+fixed and random controls. Neither physical kernel speedup nor formal
+accuracy equivalence was measured.
+
+Keep these comparisons exploratory. [Development IFEval](../../04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/RESULTS.md)
+at 1.5B scored 8/24 (33.33%) below the 33.68% floor. The later 23/64
+diagnostic leaves that miss in place. At held-out IFEval item 368, upstream
+`langdetect` seed sensitivity gave identical text 22 passes and 15 failures.
+Assigning that response one consistent grade gives +5.006 to +5.035 pp for
+3B High over uniform. The committed results retain the original grades.
+
+### Study 45. Do the best edits beat stock?
+
+**Part A.** The [protected edit](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/ANALYSIS_PLAN.md) asked for a
+one-logit change on worked examples while preserving protected keys.
+No stock family stopped naturally at 128 tokens. In the exploratory
+[512-token repeat](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/RESULTS.md), Qwen2 alone cleared all retention
+gates (clean gain 0.09595 per billion parameters). Llama had the lowest
+residual but failed all three gates. Mistral had the most spectral headroom
+but increased repetition. With only one eligible family, rank concordance
+is undefined.
+
+**Part B.** The [paired scores](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/heldout/scores.json) cover 28
+checkpoints x 942 items, or 26,376 outcomes on 11 unmodified upstream suites.
+Each suite has equal weight, with half of AIME's weight assigned to each year.
+Pooled counts weight each item equally. Exact two-sided McNemar tests use
+discordant items against stock at the same size.
+
+| Checkpoint | Correct / 942 | Suite mean | Change | Wins / losses | p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3B stock | 481 | 46.11% | - | - | - |
+| 3B B1, HyperCloning non-uniform dense | 491 | 46.94% | +0.825 pp | 35 / 25 | 0.245 |
+| 7B stock | 542 | 51.14% | - | - | - |
+| 7B C+, 1,024 width-256 PEER product-key atoms | 548 | 52.20% | +1.053 pp | 25 / 19 | 0.451 |
+
+Seven controls collapsed. The 3B MoE averaged 8.19% and all six 7B
+`mergekit-yaml` or MoE controls averaged 6.91% to 23.48% (each p <= 2.14e-59).
+The other five 3B merge controls remained competitive. B1 and C+ avoided
+collapse. Neither established selection-adjusted superiority over stock.
+C+ scored 5/40 on AIME versus 1/40 for stock and used 74.7% more parameter
+storage. Its [runtime](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/PROTOCOL.md) used Transformers for LightEval
+and a newer vLLM for generation, code and retention. Small differences
+cannot be attributed to architecture alone.
+
+The [claim](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/heldout/claim.json) and [recovery receipt](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/recovery_receipt.json)
+bind the scored export to the original freeze. The retention evidence covers
+summary measurements, continuation hashes and NLL counts. Raw continuations
+and individual log probabilities are unavailable for independent regeneration.
+The [recovery tests](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/stage2_recovery/test_recovery.py) require
+a sealed fixture. With `heldout/` present, setup reports
+`Expected sealed v2 freeze`. Use a separate pre-export copy for that fixture
+and keep the complete scored tree for replay.
+
+### Replaying the circuit studies
+
+The [replay code](circuits.py) authenticates the [checksum lists and exports](_circuit_pins.py)
+before invoking each unmodified scorer with site packages disabled. It checks
+all 108 package source files, the extra retention witness and both Study 45
+checksum lists. Study 43 needs the receipt and its commitment as arguments
+to verify held-out outcomes. Without those arguments it verifies only the freeze.
+Study 44 needs decompression in a temporary copy. For a standalone check
+from the repository root on Linux or macOS, run
+
+```sh
+(
+  set -eu
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  cp -R 04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/. "$tmp/"
+  cd "$tmp"
+  gzip -dc heldout.json.gz > heldout.json
+  python3.12 -S score_frozen.py
+)
+```
+
+The scorer compares the decompressed bytes with `heldout.sha256`.
+Successful held-out verification ends with `Held-out replay verified.`
+The [archival inventory](volume_archival_inventory.json) records read-only
+volume names, historical custody counts and evidence for a future Hugging Face
+bundle. Its [integrity test](tests/test_archival_inventory.py) verifies local
+digests, including the canonical Study 44 claim and audit. Counts come from
+the independent inspections. Publication requires explicit human approval.
+
 ## Atlas and compiler results
 
 ### Retrieval and exposure
@@ -180,6 +326,9 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 
 | Controlled study | Version and nodes | Held-out finding or purpose | Replay |
 | --- | --- | --- | --- |
+| D [Atomic experts](../../04_weight_decoding/D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/HELDOUT_NOTES.md) | 1.0.0rc4, O3N O4M | Study 43. Routing beat merging and trailed stock by 3.39 pp. | Receipt and witness |
+| D [Placement and circuits](../../04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/heldout.json.gz) | 1.0.0rc4, O3N O4M | Study 44. High beat uniform by 4.991 pp at 3B. Sparse masks tied within uncertainty. | Compressed export |
+| E [Dense and routed architectures](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/heldout/scores.json) | 0.8.0 and 1.0.0rc4, O3N O4N | Study 45. No demonstrated superiority over stock. | Claim, scores and recovery receipt |
 | E [Trust-region repacking and widening](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) | O4I | Study 28. Both edits failed retention. | Committed receipt |
 | D [Procrustes pinning](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) | 0.8.0, O4J | Identification passed. Weight regression did not improve KL. | Full paired |
 | D [Probe observability](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) | 0.8.0, O4L | All four gates failed on a synthetic panel. | Full paired |

@@ -2954,6 +2954,36 @@
         }
       }
     },
+    "atomic_micro_expert_factorization_and_zero_sgd_routers": {
+      "integrity": {
+        "HELDOUT_NOTES.md": "a563e2a89063c3715cd81616d6ce9d31f4676e147ae25c5499e89b121fcb2d34",
+        "SHA256SUMS": "271821d8eebc352a144fbea93325c7de4dbeac217b60f01498816c4293cdbdd3",
+        "heldout_commitment.sha256": "a9083cf69de937fa4f56cbc917976c5266e3754a83989e26d962c68a29accb3a",
+        "heldout_receipt.json": "ee118d1492ac9388b849c157f9a9582dbf4dfb4dff46160f0e8778f1ecf9d48f",
+        "heldout_retention_witness.json": "aa47dded6134b9197020187059d61dd8b5857a35895709ee27cf01f46a6e0643"
+      },
+      "status": "scored",
+      "summary": {
+        "finalists": 26,
+        "outcomes": 8840,
+        "primary": {
+          "by_suite": {
+            "arc": 0.0,
+            "gsm8k": -0.109375,
+            "humaneval": 0.0,
+            "ifeval": 0.015625,
+            "math": -0.109375,
+            "mbpp": 0.0
+          },
+          "delta": -0.033854166666666664,
+          "first": "aligned_512_256_peer_0.5",
+          "losses": 19,
+          "p": 0.01463329792022705,
+          "second": "stock",
+          "wins": 6
+        }
+      }
+    },
     "behavioral_flow_matching_and_tree_transport": {
       "audit_sha256": {
         "heldout_audit_supplement.json": "bc28077e50ac7f9a2ec536043f684292ab1cf9bc8cd9e4b62b11f111bec9ef5c",
@@ -4908,6 +4938,51 @@
         }
       }
     },
+    "flagship_architecture_shootout_dense_nonuniform_circuit_moe": {
+      "integrity": {
+        "SHA256SUMS": "be17a5c62ff78977d232c441150837e11e33e861b6c8e547cd3e9b1ac60f0a37",
+        "heldout/claim.json": "dd07afd0a32c7c289c84f148944e0ec2cf4c7d6dee25bda173e4fcb7ae4c8e43",
+        "heldout/commitment.sha256": "adf1d29b68b02ea3a5be2737d2615609652c15177a559a8c1290535a87526d2f",
+        "heldout/scores.json": "38cbfe78f1ecc577d95de1a2961a309ee11073651cb3245538d60e9457753323",
+        "recovery_receipt.json": "f0c17a3f1e3470b3271a91d92d3691866261382b6ca6b52264d858443c35ac94",
+        "stage2_recovery/SHA256SUMS": "107ea452c1b5df8fc5cd175e13c5afbb68c271acf42c81d211345b4162bc9d6a"
+      },
+      "status": "scored",
+      "summary": {
+        "checkpoints": 28,
+        "correct": {
+          "3B": 481,
+          "3B-A": 481,
+          "3B-B1": 491,
+          "3B-B2": 481,
+          "3B-B3": 473,
+          "3B-C1024x256": 474,
+          "3B-C64x256": 490,
+          "3B-C64x512": 490,
+          "3B-dare_ties": 486,
+          "3B-della": 479,
+          "3B-model_stock": 484,
+          "3B-moe": 86,
+          "3B-slerp": 478,
+          "3B-ties": 483,
+          "7B": 542,
+          "7B-A": 541,
+          "7B-B1": 540,
+          "7B-B2": 541,
+          "7B-B3": 546,
+          "7B-C1024x256": 548,
+          "7B-C64x256": 543,
+          "7B-C64x512": 545,
+          "7B-dare_ties": 79,
+          "7B-della": 71,
+          "7B-model_stock": 246,
+          "7B-moe": 85,
+          "7B-slerp": 239,
+          "7B-ties": 124
+        },
+        "outcomes": 26376
+      }
+    },
     "from_scratch_bakeoff": {
       "assignment": {
         "assignments": 40320,
@@ -6071,6 +6146,20 @@
       "selection": {
         "dense": "widening",
         "routed": "contrastive"
+      }
+    },
+    "superposition_moe_placement_and_coherent_expert_circuits": {
+      "integrity": {
+        "SHA256SUMS": "fa9526579359d3d469075a603f6c871324f54c3484c77d885379539b8ff6dd79",
+        "heldout.json.gz": "d6143932baa562f7a5e5e21eb4c791971b6e1db07d925761d0404dbcfb3c0819",
+        "heldout.sha256": "1e35391d40802bee2de0a20ff20216c447cd68874538f1ddef3a782836c4b7df"
+      },
+      "status": "scored",
+      "summary": {
+        "commitment": "7d95aee2e8a53ea8cc3d683a9777ff5125e63a9d53ed881a6db7a9cd7df4dcf1",
+        "conditions": 218,
+        "natural_stops": 13952,
+        "outcomes": 83712
       }
     },
     "transformer_lora_conic_multitoken_v3": {
