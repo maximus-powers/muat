@@ -16,7 +16,7 @@ from compile_arms import gate
 from custody import TEST_TOKEN, TOKEN, bind, synthetic_worker
 from freeze import WORKSPACE, grid
 from metadata import check
-from score_frozen import SUITES, canonical, digest, read, validate, verify
+from score_frozen import RESERVED, SUITES, canonical, digest, read, validate, verify
 from smoke import fixture_files
 from summarize import compute, stock_sanity
 
@@ -98,6 +98,16 @@ def test_git_free_replay(tmp_path: Path) -> None:
         success.returncode == 0
         and success.stdout.strip() == "Held-out replay verified."
     )
+    # The first plus outcome already fails. A forged base would leave the
+    # binary score unchanged and gets a fresh export digest on each replay.
+    for field, invalid in (("base", "invalid-status"), ("plus", None)):
+        statuses = results["stock/humaneval"][field]
+        saved = statuses[0]
+        statuses[0] = invalid
+        rejected = run()
+        assert rejected.returncode == 1
+        assert f"Invalid EvalPlus {field} status" in rejected.stderr
+        statuses[0] = saved
     results["stock/math"]["scores"][0] = False
     assert run().returncode == 1
     del results["stock/math"]
@@ -153,15 +163,15 @@ def test_design() -> None:
             assert row["quarantine"] == (row["gap"] > 2)
         if i != "0" and not any(row["quarantine"] for row in item["screen"].values()):
             accepted.append(i)
-    assert len(accepted) >= 16 and "17" not in accepted
+    assert set(accepted) == {str(i) for i in range(2, 23) if i != 17}
     audit = read(ROOT / "panels.json")
     assert max(audit["max_tfidf"], audit["max_minilm"]) < 0.5
     for s in SUITES:
         a, b = [audit["panels"][p][s] for p in ("open", "held")]
         assert (
             len(a) == 24
-            and len(b) == 64
-            and len(set(a + b + audit["canaries"][s])) == 104
+            and len(b) == RESERVED[s]
+            and len(set(a + b + audit["canaries"][s])) == 40 + RESERVED[s]
         )
 
 
@@ -187,6 +197,16 @@ def test_evalplus_items() -> None:
     validate(row, "mbpp", [1, 4, 8], 3)
     with pytest.raises(ValueError):
         validate(dict(row, scores=[1, 0, 1]), "mbpp", [1, 4, 8], 3)
+
+
+@pytest.mark.parametrize("bad", ["invalid-status", "Pass", 1, None, [], {}])
+@pytest.mark.parametrize("field", ["base", "plus"])
+def test_evalplus_vocabulary(bad: Any, field: str) -> None:
+    row: dict[str, Any] = dict(indices=[5], scores=[0], base=["timeout"], plus=["fail"])
+    validate(row, "mbpp", [5], 1)
+    for value in ([bad], "pass", [], None):
+        with pytest.raises(ValueError, match="Invalid EvalPlus"):
+            validate({**row, field: value}, "mbpp", [5], 1)
 
 
 def test_cost_and_sanity() -> None:

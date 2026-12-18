@@ -69,4 +69,23 @@ if __name__ == "__main__":
     image = modal.Image.debian_slim(python_version="3.13").uv_pip_install(
         "torch==2.9.0", "scipy==1.16.3", "numpy==2.2.6", "uv"
     )
-    smoke_test(image, modal.Volume.from_name("muat-study43-atomic-routers-vol"))
+    # Exercise this checkout, even when the historical volume contains an
+    # older copy of the scorer. No production mount is needed.
+    root = Path(__file__).resolve().parent
+    with modal.Volume.ephemeral() as inputs:
+        with inputs.batch_upload() as batch:
+            for module in ("smoke.py", "score_frozen.py", "custody.py"):
+                batch.put_file(root / module, f"/stage1/smoke/{module}")
+            for dist in (
+                "02_behavioral_fingerprinting/behavioral-fingerprinting",
+                "03_behavioral_algebra/behavioral-algebra",
+                "04_weight_decoding/weight-decoding",
+            ):
+                target = f"/stage1/packages/{dist}"
+                for name in ("pyproject.toml", "README.md"):
+                    batch.put_file(root.parents[2] / dist / name, f"{target}/{name}")
+                for folder in ("configs", "src"):
+                    batch.put_directory(
+                        root.parents[2] / dist / folder, f"{target}/{folder}"
+                    )
+        smoke_test(image, inputs)

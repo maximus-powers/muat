@@ -5,17 +5,20 @@ from __future__ import annotations
 import json
 import random
 import re
+from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from behavioral_fingerprinting.decontamination import _normalize, _syntax
+from scipy.sparse import vstack
 from sentence_transformers import SentenceTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from banks import DATA
+from banks import DATA, twin
 from loader import load_tokenizer
+from score_frozen import RESERVED, canonical, require, sha
 from sources import SUITES
 
 
@@ -62,6 +65,71 @@ def signatures(text: str, tok: list[Any]) -> set[int]:
     return out
 
 
+def select_reserved(
+    order: list[int],
+    samples: list[tuple[str, int, str]],
+    texts: list[str],
+    references: dict[str, list[int]],
+    gram: list[set[int]],
+    lexical: Any,
+    semantic: Any,
+) -> tuple[dict[str, list[int]], list[int], dict[str, int], dict[str, dict[str, Any]]]:
+    """Screen the public pool against fixed references, then verify the final union."""
+    reference_ids = [i for ids in references.values() for i in ids]
+    forbidden = set(reference_ids)
+    hard = set().union(*(gram[i] for i in reference_ids))
+    candidates = [i for i in order if i not in forbidden and gram[i].isdisjoint(hard)]
+    clean = np.ones(len(candidates), dtype=bool)
+    similarities = {}
+    for part, ids in references.items():
+        lex = (lexical[candidates] @ lexical[ids].T).max(axis=1).toarray().ravel()
+        sim = (semantic[candidates] @ semantic[ids].T).max(axis=1)
+        similarities[part] = lex, sim
+        limit = 0.85 if part in ("open", "canaries", "twins") else 0.50
+        clean &= (lex < 0.50) & (sim < limit)
+
+    # IDF changes when the corpus is restricted to the final panels. Drop
+    # any additional conflicts permanently, refill in order and check again.
+    while True:
+        chosen: list[int] = []
+        available = {}
+        reserved = {}
+        for s, size in RESERVED.items():
+            eligible = [
+                j for j, i in enumerate(candidates) if samples[i][0] == s and clean[j]
+            ]
+            available[s] = len(eligible)
+            require(len(eligible) >= size, "Insufficient clean prompts for " + s)
+            chosen.extend(eligible[:size])
+            reserved[s] = [samples[candidates[j]][1] for j in eligible[:size]]
+        held_rows = [candidates[j] for j in chosen]
+        final = TfidfVectorizer(ngram_range=(1, 2)).fit_transform(
+            [texts[i] for i in held_rows + reference_ids]
+        )
+        n = len(held_rows)
+        pairwise = final[:n] @ final[n:].T
+        rejected = pairwise.max(axis=1).toarray().ravel() >= 0.50
+        if not rejected.any():
+            break
+        clean[np.asarray(chosen)[rejected]] = False
+
+    audit = {}
+    start = 0
+    for part, ids in references.items():
+        lex, sim = similarities[part]
+        stop = start + len(ids)
+        audit[part] = dict(
+            prompts=len(ids),
+            hard_conflicts=sum(
+                not gram[i].isdisjoint(gram[k]) for i in held_rows for k in ids
+            ),
+            max_tfidf=float(max(lex[chosen].max(), pairwise[:, start:stop].max())),
+            max_minilm=float(sim[chosen].max()),
+        )
+        start = stop
+    return reserved, held_rows, available, audit
+
+
 def build() -> None:
     import torch
 
@@ -74,10 +142,16 @@ def build() -> None:
     enc = SentenceTransformer(
         pair[1]["id"], revision=pair[1]["sha"], trust_remote_code=False
     )
-    blocks = {
-        s: {item[0] for item in items}
-        for s, items in json.loads((DATA / "canaries.json").read_text()).items()
-    }
+    # Before compilation, screen.py reads these pairs and retains only pooled
+    # donor decisions. The fit, sweep and open selection inputs are frozen
+    # separately below. Keep every original and twin out of confirmation.
+    canary_bytes = (DATA / "canaries.json").read_bytes()
+    require(
+        sha(canary_bytes)
+        == "9d2bd9eb6b6dfa59059a46f65d4f6e6e061ab6ff9d5131d5566c117aef6a5fec",
+        "Admission probes changed",
+    )
+    canaries = json.loads(canary_bytes)
     prose = json.loads((DATA / "prose.json").read_text())
     samples = [
         (s, i, row[spec[2]])
@@ -85,6 +159,17 @@ def build() -> None:
         for i, row in enumerate(json.loads((DATA / (s + ".json")).read_text()))
     ]
     first = len(samples)
+    public_ids = {(s, i): j for j, (s, i, _) in enumerate(samples)}
+    blocks = {s: {r[0] for r in canaries[s]} for s in SUITES}
+    originals = []
+    twins = []
+    for s in SUITES:
+        require(len(canaries[s]) == len(blocks[s]) == 16, "Incomplete canaries")
+        for i, text, variant in canaries[s]:
+            j = public_ids[s, i]
+            require((text, variant) == (samples[j][2], twin(text)), "Canary drift")
+            originals.append(j)
+            twins.append(variant)
     parts = ["fit", "select", "cal", "held", "prose", "prose_held"]
     counts = [32, 16, 32, 16, 128, 64]
     for j, part in enumerate(parts):
@@ -99,7 +184,8 @@ def build() -> None:
                 (part, 0, t) for t in prose[800 + (j - 4) * 300 : 1100 + (j - 4) * 300]
             )
     texts = [x[2] for x in samples]
-    X = TfidfVectorizer(ngram_range=(1, 2)).fit_transform(texts)
+    vectorizer = TfidfVectorizer(ngram_range=(1, 2))
+    X = vectorizer.fit_transform(texts)
     cached = Path(
         "/tmp/encoded_" + sha256(json.dumps(texts).encode()).hexdigest() + ".npy"
     )
@@ -176,11 +262,9 @@ def build() -> None:
     bank_hash = sha256(json.dumps(banks).encode()).hexdigest()
     order = list(range(first))
     random.Random(43).shuffle(order)
-    panels: dict[str, dict[str, list[int]]] = {}
-    previous = []
-    from collections import Counter
-
-    # Protect scarce code items. Optimize prompt availability without answer fields.
+    # Replay the original ID exclusion and boilerplate ordering for development.
+    # Some open prompts share syntax or text with admission probes. These
+    # historical measurements cannot be treated as independent confirmation.
     scarce = [
         i
         for i in order
@@ -191,29 +275,54 @@ def build() -> None:
     ranked = sorted(
         order, key=lambda i: sum(support[t] - 1 for t in gram[i] if support[t] > 1)
     )
-    for part, size in (("open", 24), ("held", 64)):
-        chosen = []
-        panels[part] = {}
-        for s in SUITES:
-            selected = []
-            for i in ranked if part == "open" and s in ("humaneval", "mbpp") else order:
-                name, index, _ = samples[i]
-                if s == name and index not in blocks[s] and not conflicts(i, previous):
-                    selected.append(index)
-                    chosen.append(i)
-                    if len(selected) == size:
-                        break
-            print(part, s, len(selected))
-            if len(selected) != size:
-                raise ValueError(s)
-            panels[part][s] = selected
-        previous += chosen
+    opened = {
+        s: [
+            i
+            for i in (ranked if s in ("humaneval", "mbpp") else order)
+            if samples[i][0] == s and samples[i][1] not in blocks[s]
+        ][:24]
+        for s in SUITES
+    }
+    open_ids = {s: [samples[i][1] for i in ids] for s, ids in opened.items()}
+    require(
+        sha(canonical(open_ids))
+        == "eff34983359741f685c9f8c26d2b866e928259f1b6e99b5c72473f3a12747c6f",
+        "Open panel changed",
+    )
+    require(
+        bank_hash == "fb30010d7033f0bd30e45ae10777b3a59c689a5fa91abfc3adca6c0a947d8366",
+        "Auxiliary bank changed",
+    )
+    open_rows = [i for ids in opened.values() for i in ids]
+    # Transform twins with the original vocabulary and IDF. Fitting again
+    # would change the historical auxiliary-bank screen.
+    X = vstack([X, vectorizer.transform(twins)], format="csr")
+    Y = np.vstack(
+        [
+            Y,
+            enc.encode(
+                twins, normalize_embeddings=True, batch_size=48, show_progress_bar=False
+            ),
+        ]
+    )
+    gram.extend(signatures(t, tok) for t in twins)
+    references = {part: [r["index"] for r in rows] for part, rows in banks.items()}
+    references.update(
+        open=open_rows, canaries=originals, twins=list(range(len(texts), len(gram)))
+    )
+    reserved, held_rows, available, audit = select_reserved(
+        order, samples, texts + twins, references, gram, X, Y
+    )
+    panels = dict(open=open_ids, held=reserved)
     receipt = dict(
         panels=panels,
         panels_sha256=sha256(
-            json.dumps([texts[i] for i in previous]).encode()
+            json.dumps([texts[i] for i in open_rows + held_rows]).encode()
         ).hexdigest(),
         bank_sha256=bank_hash,
+        canaries_sha256=sha(canary_bytes),
+        reserved_screen=audit,
+        eligible=available,
         max_tfidf=max(i[0] for i in maxima),
         max_minilm=max(i[1] for i in maxima),
         public=first,

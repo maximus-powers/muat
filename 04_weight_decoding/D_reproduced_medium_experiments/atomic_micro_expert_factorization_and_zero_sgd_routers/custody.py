@@ -152,7 +152,7 @@ def synthetic_worker(root: Path, job: str, claim: str) -> Record:
     result: Record = dict(indices=indices, scores=scores)
     if suite in ("humaneval", "mbpp"):
         result.update(
-            base=["pass"] * 64, plus=["pass" if x else "fail" for x in scores]
+            base=["pass"] * len(scores), plus=["pass" if x else "fail" for x in scores]
         )
     return result
 

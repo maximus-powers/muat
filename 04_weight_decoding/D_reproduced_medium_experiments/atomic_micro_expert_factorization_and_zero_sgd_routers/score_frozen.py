@@ -12,6 +12,10 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 SUITES = ("math", "gsm8k", "arc", "ifeval", "humaneval", "mbpp")
+RESERVED = dict(math=64, gsm8k=64, arc=64, ifeval=64, humaneval=36, mbpp=48)
+REFERENCE = dict(
+    math=0.552, gsm8k=0.732, arc=0.4676, ifeval=0.425, humaneval=0.616, mbpp=0.632
+)
 SCOPE = "atomic_micro_expert_factorization_and_zero_sgd_routers_stage2"
 ZERO = dict.fromkeys(("approvals", "claims", "executions", "locks", "commitments"), 0)
 Record = dict[str, Any]
@@ -43,6 +47,41 @@ def digest(path: Path) -> str:
     return sha(path.read_bytes())
 
 
+def reserved_plan(root: Path) -> Record:
+    minimum = {
+        s: math.ceil(
+            n * REFERENCE[s] - 3.5 * math.sqrt(n * REFERENCE[s] * (1 - REFERENCE[s]))
+        )
+        for s, n in RESERVED.items()
+    }
+    return dict(
+        panels_sha256=digest(root / "panels.json"),
+        counts=RESERVED,
+        stock_min_correct=minimum,
+    )
+
+
+def verify_screen(receipt: Record, data: Record) -> None:
+    auxiliary = dict(fit=128, select=64, cal=128, held=64, prose=128, prose_held=64)
+    counts = dict(auxiliary, open=144, canaries=96, twins=96)
+    screen = receipt["reserved_screen"]
+    require(
+        data["banks.json"] == receipt["bank_sha256"]
+        and data["canaries.json"] == receipt["canaries_sha256"]
+        and set(screen) == set(counts),
+        "Incomplete reference banks",
+    )
+    for part, n in counts.items():
+        row = screen[part]
+        require(
+            row["prompts"] == n
+            and row["hard_conflicts"] == 0
+            and 0 <= row["max_tfidf"] < 0.50
+            and 0 <= row["max_minilm"] < (0.50 if part in auxiliary else 0.85),
+            "Reserved prompt conflict: " + part,
+        )
+
+
 def validate(item: Record, suite: str, indices: list[int], n: int) -> None:
     if suite == "guard":
         require(item["count"] == n, "Rollout count")
@@ -63,6 +102,17 @@ def validate(item: Record, suite: str, indices: list[int], n: int) -> None:
             "Invalid paired items",
         )
         if suite in ("humaneval", "mbpp"):
+            for field in ("base", "plus"):
+                statuses = item.get(field)
+                require(
+                    isinstance(statuses, list)
+                    and len(statuses) == len(indices)
+                    and all(
+                        isinstance(v, str) and v in ("pass", "fail", "timeout")
+                        for v in statuses
+                    ),
+                    f"Invalid EvalPlus {field} status",
+                )
             require(
                 scores
                 == [
@@ -111,13 +161,24 @@ def verify(root: Path = HERE, *, fixture: bool = False) -> Record:
         and "stock" in m["finalists"],
         "Invalid finalists",
     )
-    panels = read(root / "panels.json")["panels"]
-    for s in SUITES:
+    receipt = read(root / "panels.json")
+    panels = receipt["panels"]
+    for s, n in RESERVED.items():
         a, h = panels["open"][s], panels["held"][s]
+        canaries = [] if fixture else receipt["canaries"][s]
         require(
-            len(a) == 24 and len(h) == 64 and len(set(a + h)) == 88, "Invalid split"
+            len(a) == 24
+            and len(h) == n
+            and len(canaries) == (0 if fixture else 16)
+            and all(type(i) is int and i >= 0 for i in a + h + canaries)
+            and len(set(a + h + canaries)) == 24 + n + len(canaries),
+            "Invalid split",
         )
     if not fixture:
+        verify_screen(receipt, m["data_sha256"])
+        require(
+            m["reserved"] == reserved_plan(root), "Reserved panel or stock floor drift"
+        )
         require(
             b["scope"] == SCOPE
             and all(
@@ -218,6 +279,12 @@ def replay(root: Path, export: Path, commitment: str, *, fixture: bool = False) 
         validate(item, suite, panels.get(suite, []), 64)
     if not fixture:
         from paired import analyze
+
+        for suite, minimum in m["reserved"]["stock_min_correct"].items():
+            require(
+                sum(data["outcomes"]["stock/" + suite]["scores"]) >= minimum,
+                "Stock alarm: " + suite,
+            )
 
         print(json.dumps(analyze(m, data["outcomes"], SUITES), sort_keys=True))
 

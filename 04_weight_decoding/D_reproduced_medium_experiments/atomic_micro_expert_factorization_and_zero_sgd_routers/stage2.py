@@ -70,6 +70,7 @@ def stage2(token: str) -> str:
     @app.function(
         image=bundle(full),
         block_network=True,
+        timeout=3600,
         cpu=4,
         memory=8192,
         serialized=True,
@@ -98,7 +99,7 @@ def stage2(token: str) -> str:
             memory=49152,
             serialized=True,
             single_use_containers=True,
-            timeout=7200,
+            timeout=3600,
             **resilient.worker_options(),
         )(isolated_worker)
 
@@ -117,7 +118,7 @@ def stage2(token: str) -> str:
         cpu=2,
         memory=8192,
         serialized=True,
-        timeout=21600,
+        timeout=7200,
         single_use_containers=True,
         max_containers=1,
         **resilient.worker_options(),

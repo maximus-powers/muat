@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 from typing import Any
 
 import pytest
+from weight_decoding import resilient_stage2_custody as resilient
 
 import custody
 import freeze
@@ -98,3 +100,20 @@ def test_selection_and_complete_contrasts() -> None:
         "d": result(0.50, 19, 100),
     }
     assert winner(values, list(reversed(values))) == "c"
+
+
+def test_all_modal_timeouts_and_retry_policy() -> None:
+    # Include the shared worker factory as well as decorated functions.
+    tree = ast.parse((Path(__file__).parents[1] / "stage2.py").read_text())
+    timeouts = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or ast.unparse(node.func) != "app.function":
+            continue
+        options = {kw.arg: kw.value for kw in node.keywords}
+        assert ast.unparse(options[None]) == "resilient.worker_options()"
+        assert resilient.worker_options() == {"retries": 0, "nonpreemptible": True}
+        timeout = ast.literal_eval(options["timeout"])
+        assert timeout >= 3600
+        assert timeout == (7200 if "max_containers" in options else 3600)
+        timeouts.append(timeout)
+    assert sorted(timeouts) == [3600, 3600, 7200]

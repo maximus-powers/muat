@@ -11,7 +11,7 @@ from typing import Any
 from weight_decoding.resilient_stage2_custody import publish_exclusive
 
 from custody import CACHE, SPOOL, TEST_TOKEN, audit_record, bind, coordinate
-from score_frozen import SCOPE, SUITES, ZERO, canonical, digest, read, require
+from score_frozen import RESERVED, SCOPE, SUITES, ZERO, canonical, digest, read, require
 
 
 def fixture_files(root: Path) -> None:
@@ -19,8 +19,8 @@ def fixture_files(root: Path) -> None:
         scope=SCOPE, synthetic=True, custody=ZERO, finalists=["stock", "synthetic"]
     )
     panels = {
-        part: {s: list(range(a, b)) for s in SUITES}
-        for part, a, b in (("open", 0, 24), ("held", 24, 88))
+        "open": {s: list(range(24)) for s in SUITES},
+        "held": {s: list(range(24, 24 + n)) for s, n in RESERVED.items()},
     }
     (root / "panels.json").write_bytes(canonical(dict(panels=panels)))
     (root / "dev_freeze_manifest.json").write_bytes(canonical(data))
@@ -66,7 +66,7 @@ def exercise(root: Path, volume: Any, spool: Any, worker: Any) -> dict[str, Any]
     else:
         raise ValueError("Exclusive publication failed")
     obj = read(exports[0])
-    obj["outcomes"]["stock/math"]["scores"][0] = 7
+    obj["outcomes"]["stock/humaneval"]["base"][0] = "invalid-status"
     bad = root / "modified.json"
     bad.write_text(json.dumps(obj))
     code = subprocess.run(

@@ -1,16 +1,17 @@
 {
-  "app_id": "ap-JIEJ0hq7F4kmjFGj8AnjnQ",
-  "coordinator": "fc-01MA35VFGAT72APAKV36N5559R",
+  "app_id": "ap-YK0cF4eQPqwr2r6MdjnB2s",
+  "coordinator": "fc-01MA3CNSXY95VR1TR9B3Q2HBVN",
   "synthetic_only": true,
-  "production_read_only": true,
   "storage": "modal.Volume.ephemeral",
-  "binding": "9284cf3dc4318beae6d0b16b6c5c0b4416b9adfaa488c8df1dea5b36974e61c6",
-  "commitment": "f888e3fd9f4a2670b1ae1a5afa08d84bb4c32676b850dd9c8885ab4ecd9ae2ae",
+  "binding": "9dce805225a4b491fd879494f59447a018d043077916966bc3aca95feb182a90",
+  "commitment": "167fc2151d5c08c91a4a22cb64f044e294228d39e486c4794d7644079841de50",
   "workers": 14,
   "coordinator_runs": 2,
   "replay_exit": 0,
   "tamper_exit": 1,
   "reattached": true,
   "cache_symlink": true,
-  "spool_symlink": true
+  "spool_symlink": true,
+  "tamper": "invalid-status",
+  "production_mounted": false
 }

@@ -11,7 +11,16 @@ from typing import Any
 from controls import locate
 from metadata import check
 from report import comparison
-from score_frozen import SCOPE, ZERO, canonical, digest, read, require, verify
+from score_frozen import (
+    SCOPE,
+    ZERO,
+    canonical,
+    digest,
+    read,
+    require,
+    reserved_plan,
+    verify,
+)
 from summarize import VOLUME, collect, complete, stock_sanity, winner
 
 ROOT = Path(__file__).resolve().parent
@@ -121,8 +130,16 @@ def write_binding(manifest: dict[str, Any]) -> None:
 
 def freeze() -> None:
     require(digest(ROOT / "packages.json") == WORKSPACE, "Unexpected package revision")
+    # The volume records the original development run. Only the bound study
+    # receipt supplies confirmation indices to the evaluation workers.
+    receipt = read(ROOT / "panels.json")
+    original = read(VOLUME / "data/panels.json")
     require(
-        read(ROOT / "panels.json") == read(VOLUME / "data/panels.json"), "Panel drift"
+        receipt["panels"]["open"] == original["panels"]["open"]
+        and receipt["canaries"] == original["canaries"]
+        and receipt["bank_sha256"] == original["bank_sha256"]
+        and receipt["canaries_sha256"] == digest(VOLUME / "data/canaries.json"),
+        "Development panel drift",
     )
     require(
         read(ROOT / "sources.json") == read(VOLUME / "sources.json"), "Source drift"
@@ -133,23 +150,21 @@ def freeze() -> None:
         all(v["claims"] == 0 for v in eligibility.values()),
         "Unexpected eligibility claim",
     )
+    admitted = {
+        k
+        for k, v in eligibility.items()
+        if k != "0" and not any(item["quarantine"] for item in v["screen"].values())
+    }
     require(
-        len(
-            [
-                k
-                for k, v in eligibility.items()
-                if k != "0"
-                and not any(item["quarantine"] for item in v["screen"].values())
-            ]
-        )
-        >= 16,
-        "Too few eligible donors",
+        admitted == {str(i) for i in range(2, 23) if i != 17}
+        and any(item["quarantine"] for item in eligibility["17"]["screen"].values()),
+        "Donor admission changed",
     )
     require(
-        digest(VOLUME / "data/banks.json") == read(ROOT / "panels.json")["bank_sha256"],
+        digest(VOLUME / "data/banks.json") == receipt["bank_sha256"],
         "Changed calibration data",
     )
-    panels = read(ROOT / "panels.json")["panels"]["open"]
+    panels = receipt["panels"]["open"]
     expected = {"stock", "stock_32", "mergekit", "static", "full_width"} | {
         f"{name}_{k}" for name in grid() for k in (1, 4, 8)
     }
@@ -189,6 +204,7 @@ def freeze() -> None:
         synthetic=False,
         workspace=WORKSPACE,
         custody=custody_state(),
+        reserved=reserved_plan(ROOT),
         checkpoints=checks,
         results=results,
         stock_standardized_differences=stock_sanity(results["stock"]),

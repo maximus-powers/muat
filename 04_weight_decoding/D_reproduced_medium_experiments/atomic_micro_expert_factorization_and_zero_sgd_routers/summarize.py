@@ -7,12 +7,9 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
-from score_frozen import SUITES, digest, read, require, validate
+from score_frozen import REFERENCE, SUITES, digest, read, require, validate
 
 VOLUME = Path("/cache/stage1")
-REFERENCE = dict(
-    math=0.552, gsm8k=0.732, arc=0.4676, ifeval=0.425, humaneval=0.616, mbpp=0.632
-)
 
 
 def stock_sanity(results: dict[str, Any]) -> dict[str, float]:
