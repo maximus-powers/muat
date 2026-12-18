@@ -1,0 +1,6 @@
+{
+  "sparse_count": 2,
+  "seed": 4401,
+  "ablate_placement": ["highest_load", "inverse_lowest_load", "random_mask", "uniform"],
+  "ablate_gamma": [0.0, 0.5]
+}

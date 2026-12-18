@@ -1,4 +1,6 @@
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 import torch
@@ -175,3 +177,20 @@ def test_functional_donor_contract() -> None:
         AtomicMicroExpertFactorizer(static_merged_sum=True).factorize(
             layer._replace(donors=(functional,))
         )
+
+
+def test_factorization_config_uses_one_donor_panel() -> None:
+    path = Path(__file__).parents[1] / "configs/atomic_micro_expert_factorizer.json"
+    settings = json.loads(path.read_text())
+    controls = settings.pop("controls")
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(43)
+        layer = make_layer()
+    sizes = {}
+    for mode, flags in controls.items():
+        factor = AtomicMicroExpertFactorizer(**settings, **flags)
+        assert factor.mode == mode
+        bank = factor.factorize(layer)
+        sizes[mode] = len(bank.atoms)
+        assert bank.coefficients.shape == (len(layer.donors), len(bank.atoms))
+    assert sizes == {"obs_svd": 64, "unaligned_raw_svd": 64, "static_merged_sum": 0}

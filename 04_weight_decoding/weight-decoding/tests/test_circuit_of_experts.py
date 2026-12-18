@@ -375,3 +375,29 @@ def test_routed_readouts_match_joint_primal_ridge() -> None:
     actual = torch.cat([a.down for a in saved[0].atoms], dim=1).T
     torch.testing.assert_close(actual, expected)
     torch.testing.assert_close(trace.hidden, design @ expected)
+
+
+def test_circuit_config_holds_depth_fixed_and_varies_memory() -> None:
+    path = Path(__file__).parents[1] / "configs/circuit_of_experts.json"
+    config = json.loads(path.read_text())
+    allocator = SuperpositionMoEDepthAllocator(config["sparse_count"])
+    load = torch.arange(1, 7, dtype=torch.float)
+    plans = {
+        mode: allocator.select(
+            load, torch.ones_like(load), mode=mode, seed=config["seed"]
+        )
+        for mode in config["ablate_placement"]
+    }
+    assert plans["highest_load"].sparse_layers == (4, 5)
+    assert plans["inverse_lowest_load"].sparse_layers == (0, 1)
+    assert plans["uniform"].sparse_layers == (1, 4)
+    assert len(plans["random_mask"].mlp_only_layers) == 4
+    for plan in plans.values():
+        assert sorted(plan.sparse_layers + plan.mlp_only_layers) == list(range(6))
+    logits = torch.tensor([[1.0, 0.0]])
+    responses = []
+    for gamma in config["ablate_gamma"]:
+        bus = PersistentCircuitMomentumBus(gamma)
+        bus.update(logits)
+        responses.append(bus.update(1 - logits).tolist()[0])
+    assert responses == [[0.0, 1.0], [0.25, 0.5]]

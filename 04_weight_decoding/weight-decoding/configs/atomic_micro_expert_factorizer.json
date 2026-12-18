@@ -1,0 +1,10 @@
+{
+  "num_experts": 64,
+  "r_atom": 128,
+  "damping": 0.001,
+  "controls": {
+    "obs_svd": {},
+    "unaligned_raw_svd": {"skip_iwasawa_alignment": true},
+    "static_merged_sum": {"static_merged_sum": true}
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "eps_conv": 0.001,
+  "max_ppl_ratio": 1.005,
+  "max_rep_delta_pp": 0.0,
+  "ablate_max_sweeps": [1, 4, 8]
+}

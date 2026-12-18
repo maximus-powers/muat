@@ -1,4 +1,6 @@
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 import torch
@@ -49,3 +51,30 @@ def test_spectrum_nullity_and_veto() -> None:
             residual_after=0.0,
             veto_clean=True,
         )
+
+
+def test_headroom_config_separates_rank_and_veto() -> None:
+    path = Path(__file__).parents[1] / "configs/base_family_headroom.json"
+    settings = json.loads(path.read_text())
+    ranks = settings.pop("ablate_protected_rank")
+    clean = settings.pop("ablate_veto_clean")
+    panel = torch.eye(4)
+    rows = [
+        BaseFamilySuperpositionHeadroom.measure(
+            f"rank-{rank}",
+            protected_keys=panel[:rank],
+            activations=panel,
+            veto_clean=passed,
+            **settings,
+        )
+        for rank in ranks
+        for passed in clean
+    ]
+    assert [r.nullity for r in rows] == [3, 3, 2, 2]
+    assert [r.gain_per_billion for r in rows] == [
+        pytest.approx(0.1),
+        None,
+        pytest.approx(0.1),
+        None,
+    ]
+    assert BaseFamilySuperpositionHeadroom.select(reversed(rows)) == rows[0]

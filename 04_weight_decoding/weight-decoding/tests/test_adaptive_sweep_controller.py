@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 from behavioral_algebra.pareto import NaturalStopMetrics, evaluate_natural_stop_rollouts
 from weight_decoding.adaptive_sweep_controller import AdaptiveSweepController, Guard
@@ -88,3 +91,25 @@ def test_exact_identity_when_all_trials_fail() -> None:
         ),
     )
     assert result.state is base and result.k == 0 and result.eta == 0.0
+
+
+def test_sweep_config_limits_clean_trajectory() -> None:
+    path = Path(__file__).parents[1] / "configs/adaptive_sweep_controller.json"
+    settings = json.loads(path.read_text())
+    budgets = settings.pop("ablate_max_sweeps")
+    residuals = []
+    for limit in budgets:
+        result = AdaptiveSweepController(max_sweeps=limit, **settings).run(
+            1.0,
+            fit=("fit",),
+            p_select=("selection",),
+            g_cal=("guard",),
+            step=lambda state, panel, eta: state * (1 - eta / 2),
+            residual=lambda state, panel: state,
+            guard=lambda state, panel: Guard(
+                10.0, NaturalStopMetrics(len(panel), 1.0, 0.0)
+            ),
+        )
+        assert result.schedule == (1.0,) * limit
+        residuals.append(result.residual)
+    assert residuals == [0.5, 1 / 16, 1 / 256]

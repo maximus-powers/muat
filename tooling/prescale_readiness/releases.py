@@ -214,6 +214,7 @@ def _restore_previous_files(root: Path, dest: Path, package: Path) -> None:
     for name in additions:
         (library / f"{name}.py").unlink(missing_ok=True)
         (output / "tests" / f"test_{name}.py").unlink(missing_ok=True)
+        (output / "configs" / f"{name}.json").unlink(missing_ok=True)
     if package == WEIGHTS:
         (library / "py.typed").unlink(missing_ok=True)
     if package == ALGEBRA:

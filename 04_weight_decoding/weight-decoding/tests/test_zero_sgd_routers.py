@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 import torch
 from torch.nn.functional import normalize
@@ -94,3 +97,26 @@ def test_temperature_accounts_for_sink_rows() -> None:
             CosinePromptGate.fit(x, torch.arange(4), beta=beta, k_max=8)
         with pytest.raises(ValueError, match="beta"):
             RidgeMixtureTargetRouter.fit(x, x, beta=beta, k_max=8)
+
+
+def test_router_config_on_product_grid() -> None:
+    path = Path(__file__).parents[1] / "configs/zero_sgd_routers.json"
+    config = json.loads(path.read_text())
+    labels = torch.arange(16)
+    grid = torch.eye(4)
+    x = torch.cat((grid[labels // 4], grid[labels % 4]), dim=1)
+    beta = config["beta"]
+    routers: dict[str, Router] = {
+        "cosine": CosinePromptGate.fit(x, labels, beta=beta),
+        "shuffled": ShuffledCentroidRouter.fit(
+            x, labels, beta=beta, seed=config["seed"]
+        ),
+        "peer": PEERProductKeyRouter.fit(x, labels, beta=beta),
+    }
+    assert config["routers"] == list(routers)
+    for key in config["routers"]:
+        for k in config["ablate_k"]:
+            route = routers[key].route(x, k)
+            assert route.indices.shape == (16, k)
+            assert torch.equal(route.indices[:, 0], labels) == (key != "shuffled")
+            assert torch.all(route.probabilities.sum(1) <= 1.0 + 1e-6)

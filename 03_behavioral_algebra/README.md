@@ -4,13 +4,36 @@ A fingerprint records a subject's responses on a panel. What should one receiver
 
 Start with the [worked example](human-media/README.md), [prior work](A_related_works/README.md) and [conditional bounds](B_theory/README.md). The [Python package](behavioral-algebra/README.md) builds targets without loading a decoder. [Weight decoding](../04_weight_decoding/README.md) tests how closely executable weights can realize them.
 
+## [behavioral-algebra 0.8.0](behavioral-algebra/src/behavioral_algebra/base_family_headroom.py)
+
+### Which receiver can absorb the target?
+
+Hold the requested edit fixed. [Study 45](../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/ANALYSIS_PLAN.md) asked for
+one extra logit on the first answer token while protecting a separate set of
+keys. The [headroom diagnostic](behavioral-algebra/configs/base_family_headroom.json)
+measures available directions and activation concentration. Selection uses
+the observed reduction in error per billion parameters among receivers that
+pass the prose, repetition and stopping checks.
+
+At 128 tokens no stock family stopped naturally. The exploratory
+[512-token repeat](../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/RESULTS.md) separated three possible answers.
+Llama had the lowest residual (0.5104) but failed all three checks. Mistral
+had the most spectral headroom (0.999812) but increased repetition. Only
+Qwen2 passed, with clean gain 0.09595 per billion parameters. One eligible
+family cannot validate a ranking rule.
+
+A related test asks where to apply the edit. In [Study 44](../tooling/prescale_readiness/EXPERIMENTS.md#study-44-which-layers-need-experts),
+the high-load mask gained 4.991 percentage points over all-layer routing at
+3B. Reversing the ranking cost just 0.029 points. Keeping dense layers helped,
+while evidence that the ranking identified uniquely useful layers was weak.
+
 ## [behavioral-algebra 0.7.1](behavioral-algebra/src/behavioral_algebra/vertex_champion_and_mink_gate.py)
 
 Select one donor per prompt cluster on out-of-fold scores, screen paired Min-K% canaries and project edits onto receiver directions.
 
 The [10,000-entry atlas](../02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing reserved donors. Min-K% caught 559/559 planted exposures and allowed 6,516/7,267 donor-benchmark pairs (89.67%). Neither metric identifies actual training membership.
 
-In the [3B and 7B comparison](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), only the 7B champion, global convex mixture and R1-only variant passed both retention checks. No static edit established a benchmark gain on the 293-item panel. See the [42-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results).
+In the [3B and 7B comparison](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), only the 7B champion, global convex mixture and R1-only variant passed both retention checks. No static edit established a benchmark gain on the 293-item panel. See the [45-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results).
 
 ## [behavioral-algebra 0.6.0](behavioral-algebra/src/behavioral_algebra/exposure.py)
 

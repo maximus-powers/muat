@@ -1,0 +1,8 @@
+{
+  "parameters": 3000000000,
+  "features": 12,
+  "residual_before": 1.0,
+  "residual_after": 0.7,
+  "ablate_protected_rank": [1, 2],
+  "ablate_veto_clean": [true, false]
+}

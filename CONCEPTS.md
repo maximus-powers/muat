@@ -4,7 +4,7 @@ Can you tell two models apart by asking them questions? If you can, can you writ
 
 ## Does a closer match make a better model?
 
-The [42-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
+The [45-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
 
 1. **Can we find a match?** The [10,000-entry atlas](02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing donors on its reserved half. Active Rosetta retrieved 42.36% of directed matches. On [a separate panel](02_behavioral_fingerprinting/D_reproduced_medium_experiments/tikhonov_shrinkage_rosetta_and_per_benchmark_harvester/heldout/heldout_summary.json), Tikhonov shrinkage reached 213/576 (36.98%), above isotropic whitening at 174/576 (30.21%) and below active probes at 257/576 (44.62%).
 2. **Does the receiver still generate usable text?** In the [3B and 7B comparison](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), all 10 MUAT edits stopped naturally on 64/64 prompts and reduced prose perplexity relative to stock. Only three 7B variants passed both retention checks. On the [2.013B blueprint](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json), Compiled and Global convex also passed both. None of the 14 or seven respective upstream mergekit-yaml baselines passed held-out retention.
@@ -51,6 +51,7 @@ flowchart TD
     O3K["Observable load"]
     O3L["Trajectory transfer"]
     O3M["Conditional generation and readout polish"]
+    O3N["Receiver headroom and sparse edits"]
     O4A["Compact fibers and gauges"]
     O4B["Odd tanh and CanonicalRoot"]
     O4C["Probe step gate (alpha_k*)"]
@@ -64,6 +65,9 @@ flowchart TD
     O4J["Assignment and polish controls"]
     O4K["Matched families and two-hop scoring"]
     O4L["Probe-observability gauge section"]
+
+    O4M["Placement and router controls"]
+    O4N["Paired architecture comparisons"]
 
     O1B --> O2A
     O1C --> O2A
@@ -104,6 +108,8 @@ flowchart TD
     O2E --> O3L
     O2A --> O3M
     O2F --> O3M
+    O2E --> O3N
+    O2F --> O3N
     O3A --> O4A
     O3B --> O4A
     O3B --> O4B
@@ -129,6 +135,10 @@ flowchart TD
     O3L --> O4K
     O3M --> O4L
     O3I --> O4L
+    O3K --> O4M
+    O3N --> O4M
+    O3B --> O4N
+    O3N --> O4N
 ```
 
 ## Order 1. Entry anchors
@@ -431,6 +441,25 @@ Forecast late answers from early and middle answers. Compare against leaving the
 
 A shared prior supplies common weights. A fingerprint modulates the trunk and disjoint fit probes adjust the readout. [Polish](04_weight_decoding/C_controlled_small_experiments/hypernet_prior_plus_analytic_readout_polish/results/heldout_report.md) improved all 32 controlled teachers. To measure the trunk's contribution, keep the polish target fixed while removing or shuffling modulation.
 
+### O3N. Receiver headroom and sparse edits
+
+**Parents** O2E, O2F
+
+**Bridge** If an edit works at one layer, should we repeat it everywhere?
+
+Start with an ensemble (O1F). Use behavioral algebra (O2E) to specify the
+desired change and decoding (O2F) to write it into one receiver. Ask two
+questions separately. Which receiver accepts the change while preserving
+other behavior? Which layers should retain their original dense computation?
+
+[Headroom](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/base_family_headroom.py)
+counts free directions and estimates activation concentration. In
+[Study 45](04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/RESULTS.md),
+only Qwen2 passed the exploratory 512-token retention checks. That leaves
+no clean pair for testing whether headroom predicts gain. Within a receiver,
+compare the proposed mask to its inverse and random masks before crediting
+the ordering (O4M). Compare the complete edited checkpoint to stock (O4N).
+
 ### What does a successful match establish?
 
 [Seven held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)
@@ -619,5 +648,45 @@ The [observability](04_weight_decoding/weight-decoding/src/weight_decoding/obser
 4. **Editing.** Alignment improved donor KL from 1.873678 to 1.838370 and accuracy from 32.62% to 33.89% against the unedited user. Upper bounds failed for donor KL versus raw editing (+0.007006), original-rule NLL retention (+8.268% against 2%) and prose versus replacement (+0.560275). Zero edits bypass computation. For nonzero edits, damped ridge polish after restoring native coordinates admits 0.0464 gauge drift. The package applies optional polish in canonical coordinates before undoing the frame.
 
 **Exploratory evidence.** Matched versus shuffled conditioning improved scarce KL before polish (upper bound -0.040101), but the advantage disappeared after polish (+0.003651). Neither unseen intervention cleared zero (+0.125237 before and +0.031003 after). Refinement changes compute, capacity and objectives together. The frozen bounds use 10,000 paired draws at one-sided alpha 0.0025.
+
+### O4M. Placement and router controls
+
+**Parents** O3K, O3N
+
+**Bridge** A mask can work because of how many dense layers it leaves alone.
+
+In [Study 43](tooling/prescale_readiness/EXPERIMENTS.md#study-43-can-routing-preserve-a-dense-receiver),
+PEER routed aligned SwiGLU atoms independently at every layer. It beat the
+static sum by 41.64 points yet lost 3.39 points to 1.5B stock. That comparison
+leaves placement and routing entangled.
+
+[Study 44](tooling/prescale_readiness/EXPERIMENTS.md#study-44-which-layers-need-experts)
+varied them separately. At 3B, preserving half the dense layers and spending
+the same storage on more experts per routed layer lifted High from the
+all-layer baseline of 60.16% to 65.15%. Inverse scored 65.12% and random
+masks scored 64.81% to 65.15%. These comparisons support sparse placement
+but leave the superposition ordering unresolved. The 1.5B development
+IFEval miss and held-out item 368 sensitivity warrant exploratory language.
+
+Smoothing logits reduced selection churn from 11.57% to 10.75% at 3B.
+Momentum gained 4.644 points over Live under uniform placement and only
+0.069 points under sparse placement. Myopic led in aggregate. A zero expert
+can still occupy a kernel slot, so skipping real experts gives no timing bound.
+
+### O4N. Paired architecture comparisons
+
+**Parents** O3B, O3N
+
+**Bridge** What would the unedited model have answered on the same items?
+
+[Study 45](tooling/prescale_readiness/EXPERIMENTS.md#study-45-do-the-best-edits-beat-stock)
+paired each checkpoint with same-size stock. Seven merge controls collapsed.
+B1 at 3B and C+ at 7B gained 0.825 and 1.053 points on the equal-suite mean.
+The item-level McNemar tests gave p = 0.245 and 0.451. Neither establishes
+superiority after selection. C+ also used 74.7% more parameter storage and a
+different LightEval backend. Retention hashes bind the summaries without
+supplying raw sequences. The recovery tests expect a sealed fixture, while
+the [scored replay](tooling/prescale_readiness/EXPERIMENTS.md#replaying-the-circuit-studies)
+requires the complete held-out export.
 
 [The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 0.7.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 0.5.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 0.9.0](04_weight_decoding/weight-decoding/CHANGELOG.md).
