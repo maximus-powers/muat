@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- Select four-view counterfactual probes and compare centered responses across six model families. Split by lineage and propagate suite-specific contamination through the parent graph.
+
 ## 0.9.1
 
 - Screen word shingles, verbatim windows, syntax and dense projections before claiming a split. Evaluate paired canaries per benchmark. Fit low-rank Ridge-CCA on bridge probes and format prompts with the tokenizer template.

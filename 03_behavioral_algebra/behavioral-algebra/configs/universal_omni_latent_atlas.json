@@ -1,0 +1,6 @@
+{
+  "d_z": 3,
+  "reference_chart": "causal_text_llm",
+  "ridge": 0.00001,
+  "eigenvalue_floor": 0.000001
+}

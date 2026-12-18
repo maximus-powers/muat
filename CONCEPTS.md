@@ -460,6 +460,22 @@ no clean pair for testing whether headroom predicts gain. Within a receiver,
 compare the proposed mask to its inverse and random masks before crediting
 the ordering (O4M). Compare the complete edited checkpoint to stock (O4N).
 
+### O3O. Overlapping behavioral charts
+
+**Parents** O2A, O2B, O2E
+
+**Bridge** Can a spoken number and the same number in a chart identify the same behavioral change?
+
+A [four-view probe](02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/omnimodal_bridge_panel.py)
+changes one fact across a chart, a transcript, a recording and a deduction.
+Shared checkpoints tie the resulting charts to a common text reference.
+[Planted tests](03_behavioral_algebra/behavioral-algebra/tests/test_universal_omni_latent_atlas.py)
+recover a vision chart through an intermediate chart. Shuffling the partners
+breaks recovery. A missing direction stays unidentified even with regularization.
+The [donor tests](04_weight_decoding/weight-decoding/tests/test_omnimodal_donor_bridge.py)
+check the resulting edits on synthetic responses. Transfer between real
+checkpoints remains an empirical question.
+
 ### What does a successful match establish?
 
 [Seven held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)

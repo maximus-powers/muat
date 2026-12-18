@@ -31,7 +31,7 @@ def test_backoff_restores_best_and_preserves_splits() -> None:
             10.0, NaturalStopMetrics(128, 1.0 if state == 0 else 127 / 128, 0.0)
         )
 
-    result = AdaptiveSweepController().run(
+    result = AdaptiveSweepController(step_grid=(1.0, 0.7, 0.5, 0.25)).run(
         0.0,
         fit=("fit",),
         p_select=("select",),
@@ -113,3 +113,43 @@ def test_sweep_config_limits_clean_trajectory() -> None:
         assert result.schedule == (1.0,) * limit
         residuals.append(result.residual)
     assert residuals == [0.5, 1 / 16, 1 / 256]
+
+
+@pytest.mark.parametrize(
+    ("stock", "delta", "allowance", "accepted"),
+    [
+        (0.0064, 0.0008, 0.0015, True),
+        (0.0064, 0.005, 0.0015, False),
+        (0.0064, 0.0008, 0.0, False),
+        (0.02, 0.0008, 0.0015, False),
+    ],
+)
+def test_low_baseline_backoff(
+    stock: float, delta: float, allowance: float, accepted: bool
+) -> None:
+    controller = AdaptiveSweepController(
+        max_sweeps=1, low_baseline_max_repetition_delta=allowance
+    )
+
+    def guard(state: float, panel: tuple[str, ...]) -> Guard:
+        drift = 0.0 if state == 0 else delta if state <= 0.12 else 0.005
+        return Guard(10.0, NaturalStopMetrics(len(panel), 1.0, stock + drift))
+
+    result = controller.run(
+        0.0,
+        fit=("fit",),
+        p_select=("select",),
+        g_cal=tuple(map(str, range(128))),
+        step=lambda s, p, e: s + e,
+        residual=lambda s, p: abs(0.12 - s),
+        guard=guard,
+    )
+    assert result.schedule == ((0.12,) if accepted else ())
+
+
+def test_invalid_damping_parameters() -> None:
+    for grid in ((), (0.5, 0.5), (0.2, 0.5), (0.0,), (float("nan"),)):
+        with pytest.raises(ValueError):
+            AdaptiveSweepController(step_grid=grid)
+    with pytest.raises(ValueError):
+        AdaptiveSweepController(low_baseline_max_repetition_delta=-0.01)

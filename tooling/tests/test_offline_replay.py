@@ -1345,3 +1345,52 @@ def test_shootout_rejects_extra_export(frontier_tree: Path, tmp_path: Path) -> N
             stage(frontier_tree, SHOOTOUT, tmp_path)
     finally:
         extra.unlink()
+
+
+def test_circuit_package_inventories(frontier_tree: Path) -> None:
+    import tomllib
+    from tooling.prescale_readiness.releases import (
+        ALGEBRA,
+        FINGERPRINT,
+        WEIGHTS,
+        circuit_release_tree,
+    )
+
+    with circuit_release_tree(frontier_tree) as restored:
+        for package, version in (
+            (FINGERPRINT, "0.9.1"),
+            (ALGEBRA, "0.8.0"),
+            (WEIGHTS, "1.0.0rc4"),
+        ):
+            for root, expected in ((frontier_tree, "1.0.0"), (restored, version)):
+                path = root / package
+                assert (
+                    tomllib.loads((path / "pyproject.toml").read_text())["project"][
+                        "version"
+                    ]
+                    == expected
+                )
+                init = path / "src" / package.name.replace("-", "_") / "__init__.py"
+                assert f'__version__ = "{expected}"' in init.read_text()
+                assert (
+                    (path / "CHANGELOG.md")
+                    .read_text()
+                    .startswith(f"# Changelog\n\n## {expected}\n")
+                )
+        assert len(list(restored.glob("0*/[a-z]*-*/src/**/*.py"))) == 108
+
+
+def test_circuit_inventory_rejects_drift(frontier_tree: Path) -> None:
+    from tooling.prescale_readiness.releases import FINGERPRINT, circuit_release_tree
+
+    path = frontier_tree / FINGERPRINT / "src/behavioral_fingerprinting/__init__.py"
+    original = path.read_bytes()
+    try:
+        path.write_bytes(original + b"\n")
+        with (
+            pytest.raises(ValueError, match=FINGERPRINT.name),
+            circuit_release_tree(frontier_tree),
+        ):
+            pytest.fail("Accepted a changed initializer")
+    finally:
+        path.write_bytes(original)

@@ -81,6 +81,67 @@ LIBRARIES = {
 }
 
 
+# Full inventories at the circuit studies' freeze, before the three new APIs.
+_CIRCUIT_RELEASES = {
+    FINGERPRINT: (
+        "0.9.1",
+        "omnimodal_bridge_panel",
+        "OmniModalProbeTuple OmniModalBridgePanel CheckpointLineage LineageDisjointSplitBuilder SuiteEvidence SuperpositionSpectrum FifteenSuiteCleanEligibilityMatrix".split(),
+        "35e4a1f35a83ce63af1ee3aae270186513e2591456018f215da943ba4be3578b",
+    ),
+    ALGEBRA: (
+        "0.8.0",
+        "universal_omni_latent_atlas",
+        "BridgeAnchorObservation UniversalOmniLatentAtlas".split(),
+        "2928bf683ce07929002bcf75831f4139c09445c611de279f9eaeeb654cda7615",
+    ),
+    WEIGHTS: (
+        "1.0.0rc4",
+        "omnimodal_donor_bridge",
+        "DonorResponse CircuitFit RetentionPanel HarvestedMixture OmniModalAtlasDonorHarvester".split(),
+        "f2e0cc5787f34de6c58bf85bd864bd2063d2a5a5f1e051f0f09d8eeb2f18fbf4",
+    ),
+}
+
+
+_SWEEP_SNAPSHOTS = (
+    (
+        "src/weight_decoding/adaptive_sweep_controller.py",
+        "322d976f8c57eb430941c7043c2f7ff1ed110585011e468b6c2ff8f2fd18329c",
+    ),
+    (
+        "tests/test_adaptive_sweep_controller.py",
+        "ed13b8a10b882f3050d0888e6041adc29a3d1939ac33608821198789afc249cc",
+    ),
+    (
+        "configs/adaptive_sweep_controller.json",
+        "c52f61cee26284b7cf3eefad3570dc6fc50ea58fc9e078f9d68ea4169eee3954",
+    ),
+)
+
+
+def _circuit_initializer(path: Path) -> bytes:
+    """Undo only the declared public imports, exports and version change."""
+    package = LIBRARIES[path.parent.name]
+    version, module, names, _ = _CIRCUIT_RELEASES[package]
+    indent = "    " if package == WEIGHTS else ""
+    imports = (
+        f"{indent}from .{module} import (\n"
+        + "".join(f"{indent}    {name},\n" for name in names)
+        + f"{indent})\n"
+    )
+    exports = "".join(f'    "{name}",\n' for name in names)
+    data = path.read_bytes()
+    for old, new in (
+        (imports, ""),
+        (exports, ""),
+        ('__version__ = "1.0.0"', f'__version__ = "{version}"'),
+    ):
+        check(data.count(old.encode()), 1, str(path))
+        data = data.replace(old.encode(), new.encode())
+    return data
+
+
 # These initializers were part of the source inventories before promotion.
 # Reverse only the version declaration and authenticate every other byte.
 _VERSIONS = {
@@ -117,7 +178,7 @@ _BOUND_FILES = (
 def frozen_initializer(path: Path) -> bytes:
     package = LIBRARIES[path.parent.name]
     current, original = _VERSIONS[package]
-    data = path.read_bytes()
+    data = _circuit_initializer(path)
     check(data.count(current.encode()), 1, str(path))
     return data.replace(current.encode(), original.encode())
 
@@ -141,11 +202,14 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
             library = output / package.name.replace("-", "_")
             init = library / "__init__.py"
             init.write_bytes(frozen_initializer(init))
+            module = _CIRCUIT_RELEASES[package][1]
+            (library / f"{module}.py").unlink(missing_ok=True)
             if studies:
                 shutil.copytree(root / package / "configs", dest / package / "configs")
                 shutil.copytree(
                     root / package / "tests", dest / package / "tests", ignore=ignore
                 )
+                _remove_companions(dest / package, module)
                 _restore_previous_files(root, dest, package)
                 continue
             meta = (
@@ -205,6 +269,11 @@ _PREVIOUS = {
 }
 
 
+def _remove_companions(output: Path, name: str) -> None:
+    (output / "tests" / f"test_{name}.py").unlink(missing_ok=True)
+    (output / "configs" / f"{name}.json").unlink(missing_ok=True)
+
+
 def _restore_previous_files(root: Path, dest: Path, package: Path) -> None:
     if package not in _PREVIOUS:
         return
@@ -213,8 +282,7 @@ def _restore_previous_files(root: Path, dest: Path, package: Path) -> None:
     version, additions, _ = _PREVIOUS[package]
     for name in additions:
         (library / f"{name}.py").unlink(missing_ok=True)
-        (output / "tests" / f"test_{name}.py").unlink(missing_ok=True)
-        (output / "configs" / f"{name}.json").unlink(missing_ok=True)
+        _remove_companions(output, name)
     if package == WEIGHTS:
         (library / "py.typed").unlink(missing_ok=True)
     if package == ALGEBRA:
@@ -225,20 +293,58 @@ def _restore_previous_files(root: Path, dest: Path, package: Path) -> None:
             shutil.copyfile(source, output / relative)
 
 
+def _verify_inventory(
+    root: Path, dest: Path, package: Path, version: str, pin: str
+) -> None:
+    output = dest / package
+    log = output / "CHANGELOG.md"
+    start = log.read_bytes().index(f"## {version}\n".encode())
+    log.write_bytes(b"# Changelog\n\n" + log.read_bytes()[start:])
+    fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
+    shutil.copyfile(fixture / "pyproject.toml", output / "pyproject.toml")
+    inventory = hashlib.sha256()
+    for rel in sorted(
+        str(p.relative_to(output)) for p in output.rglob("*") if p.is_file()
+    ):
+        inventory.update(f"{digest(output / rel)}  {rel}\n".encode())
+    check(inventory.hexdigest(), pin, str(package))
+
+
 @contextmanager
-def previous_release_tree(root: Path) -> Iterator[Path]:
-    """Authenticate the two preceding distributions without Git or a wheel."""
+def circuit_release_tree(root: Path) -> Iterator[Path]:
+    """Authenticate all three complete packages used by the circuit studies."""
+    ignore = shutil.ignore_patterns(
+        "__pycache__", "*.pyc", "*.egg-info", ".*", "build", "dist"
+    )
     with TemporaryDirectory() as tmp:
         dest = Path(tmp)
-        for package, (version, _, pin) in _PREVIOUS.items():
+        for package, (version, module, _, pin) in _CIRCUIT_RELEASES.items():
             output = dest / package
-            ignore = shutil.ignore_patterns(
-                "__pycache__", "*.pyc", "*.egg-info", ".*", "build", "dist"
-            )
             shutil.copytree(root / package, output, ignore=ignore)
             library = output / "src" / package.name.replace("-", "_")
-            _restore_previous_files(root, dest, package)
             init = library / "__init__.py"
+            init.write_bytes(_circuit_initializer(init))
+            (library / f"{module}.py").unlink(missing_ok=True)
+            _remove_companions(output, module)
+            if package == WEIGHTS:
+                fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
+                for relative, expected in _SWEEP_SNAPSHOTS:
+                    saved = fixture / (Path(relative).name + ".txt")
+                    check(digest(saved), expected, str(saved))
+                    shutil.copyfile(saved, output / relative)
+            _verify_inventory(root, dest, package, version, pin)
+        yield dest
+
+
+@contextmanager
+def previous_release_tree(root: Path) -> Iterator[Path]:
+    """Rewind algebra and decoding one more release for the earlier exports."""
+    with circuit_release_tree(root) as dest:
+        for package, (version, _, pin) in _PREVIOUS.items():
+            _restore_previous_files(root, dest, package)
+            init = (
+                dest / package / "src" / package.name.replace("-", "_") / "__init__.py"
+            )
             current = _VERSIONS[package][0].encode()
             check(init.read_bytes().count(current), 1, str(init))
             init.write_bytes(
@@ -246,15 +352,5 @@ def previous_release_tree(root: Path) -> Iterator[Path]:
                     current, f'__version__ = "{version}"'.encode()
                 )
             )
-            log = output / "CHANGELOG.md"
-            start = log.read_bytes().index(f"## {version}\n".encode())
-            log.write_bytes(b"# Changelog\n\n" + log.read_bytes()[start:])
-            fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
-            shutil.copyfile(fixture / "pyproject.toml", output / "pyproject.toml")
-            inventory = hashlib.sha256()
-            for rel in sorted(
-                str(p.relative_to(output)) for p in output.rglob("*") if p.is_file()
-            ):
-                inventory.update(f"{digest(output / rel)}  {rel}\n".encode())
-            check(inventory.hexdigest(), pin, str(package))
+            _verify_inventory(root, dest, package, version, pin)
         yield dest

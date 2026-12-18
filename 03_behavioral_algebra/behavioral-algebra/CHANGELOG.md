@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- Align overlapping charts with regularized low-rank maps. Measure round trips, shuffle bridge correspondences and retrieve eligible donors on the Pareto frontier.
+
 ## 0.8.0
 
 - Stream model shards through the system temporary directory when `/dev/shm` is absent, including on macOS.

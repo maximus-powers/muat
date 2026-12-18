@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "behavioral-algebra"
-version = "0.8.0"
+version = "1.0.0"
 description = "Target construction and evaluation on shared behavioral coordinates"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.0", "numpy>=1.24"]
+dependencies = ["torch>=2.0", "numpy>=1.24", "requests>=2.28"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -24,5 +24,5 @@ behavioral_algebra = ["py.typed"]
 src = ["."]
 
 [project.optional-dependencies]
-exposure = ["behavioral-fingerprinting>=0.8.0,<0.10.0"]
+exposure = ["behavioral-fingerprinting>=1.0.0,<2"]
 atlas = ["faiss-cpu>=1.8"]

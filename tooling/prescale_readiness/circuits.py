@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ._circuit_pins import ATOMIC, CIRCUITS, PLACEMENT, SHOOTOUT
-from .releases import LIBRARIES
+from .releases import LIBRARIES, circuit_release_tree
 from .replay import Record, check, digest, entries, read
 
 
@@ -41,11 +41,12 @@ def stage(root: Path, path: Path, target: Path) -> None:
             for pin, relative in entries(target / name):
                 copy(relative, pin)
     if path == ATOMIC:
-        files = {
-            file.relative_to(root).as_posix(): digest(file)
-            for package in set(LIBRARIES.values())
-            for file in (root / package / "src").rglob("*.py")
-        }
+        with circuit_release_tree(root) as repo:
+            files = {
+                file.relative_to(repo).as_posix(): digest(file)
+                for package in set(LIBRARIES.values())
+                for file in (repo / package / "src").rglob("*.py")
+            }
         check(files, read(target / "packages.json"), "circuit workspace")
     if path == PLACEMENT:
         export = target / "heldout.json"

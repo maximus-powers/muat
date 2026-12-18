@@ -85,6 +85,24 @@ Average the lowest fraction of conditional token log probabilities. A higher low
 - **Baseline.** Use the WikiMIA time split and report AUROC by length with k fixed at 20 percent, alongside mean log likelihood.
 - **MUAT test.** Pair verbatim items with renamed code twins. Calibrate both the tail score and likelihood gap on independent clean controls.
 
+### [Sigmoid Loss for Language Image Pre-Training](2023_Zhai_SigLIP_Sigmoid_Loss_Language_Image_PreTraining.pdf)
+
+Zhai et al., ICCV 2023 | [arXiv 2303.15343v4](https://arxiv.org/abs/2303.15343v4) | SHA-256 `2efade8de3baeffe9eba759aab9f510ea8f8ac3c365f02f0da75d9baf9ffa2db`
+
+SigLIP trains image and text encoders with a sigmoid loss on individual matched and mismatched pairs. A chart and two captions that differ by one number give a signed score gap. A common offset cancels in the gap, and a shared orthogonal change of basis preserves the inner products.
+
+- **Baseline.** Reproduce zero-shot image classification with the published encoders and prompts. Keep both towers fixed.
+- **MUAT test.** Use the two towers as a two-view Rosetta anchor. Match a vision-only encoder's image Gram matrix to the image chart and compare its projected neighborhood with the text chart. Shuffle the image partners while keeping the text probes fixed.
+
+### [Qwen2-Audio Technical Report](2024_Chu_Qwen2_Audio_Technical_Report.pdf)
+
+Chu et al., 2024 | [arXiv 2407.10759v1](https://arxiv.org/abs/2407.10759v1) | SHA-256 `4ddac6d6b779f567efffb06144a4a9030e8524168ca54e504e26c81767758826`
+
+Qwen2-Audio can generate text from spoken instructions and answer questions about audio. Read the same two captions aloud and score the answer alternatives given each recording. The transcript connects this audio-language pair to the text probes used with SigLIP.
+
+- **Baseline.** Reproduce the report's audio analysis evaluation on AIR-Bench with the published instruction format.
+- **MUAT test.** Add a deduction about the changed number as a third view where the checkpoint supports it. Fit maps $W_c$ so that centered responses $x_c W_c$ agree on overlapping anchors in $Z_{\mathrm{omni}}$. A speech-only checkpoint enters through the audio chart. Compare held-out retrieval and round-trip error against shuffled audio partners. Weak overlap or missing directions can leave the alignment unidentified.
+
 ## How the comparison uses prior work
 
 [Token healing](https://guidance.readthedocs.io/en/latest/example_notebooks/tutorials/token_healing.html) motivates backing up across a boundary. The [split test](../C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) subtracts two canonical path scores. Centering cancels the shared denominator. Only the finite pilot enumerates segmentations.

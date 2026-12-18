@@ -11,8 +11,13 @@ from .behavioral_probes import (
     extract_matched_passive_features,
 )
 
-__version__ = "1.0.0rc4"
+__version__ = "1.0.0"
 __all__ = [
+    "DonorResponse",
+    "CircuitFit",
+    "RetentionPanel",
+    "HarvestedMixture",
+    "OmniModalAtlasDonorHarvester",
     "MODES",
     "NEUTRAL",
     "SUFFIXES",
@@ -100,6 +105,13 @@ try:
     from weight_editing.projection import leakage, project, random_project
     from weight_editing.woodbury import WoodburyGramAccumulator
 
+    from .omnimodal_donor_bridge import (
+        DonorResponse,
+        CircuitFit,
+        RetentionPanel,
+        HarvestedMixture,
+        OmniModalAtlasDonorHarvester,
+    )
     from .atoms import WeightAtomEncoder
     from .beam_search import (
         BeamComparison,

@@ -2,5 +2,8 @@
   "eps_conv": 0.001,
   "max_ppl_ratio": 1.005,
   "max_rep_delta_pp": 0.0,
+  "step_grid": [1.0, 0.7, 0.5, 0.25, 0.12, 0.06, 0.03],
+  "low_baseline_repetition_cutoff": 0.02,
+  "low_baseline_max_repetition_delta": 0.0015,
   "ablate_max_sweeps": [1, 4, 8]
 }

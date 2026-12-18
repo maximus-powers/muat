@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+
+- Extend damping to 0.12, 0.06 and 0.03. The [sweep configuration](configs/adaptive_sweep_controller.json) allows up to 0.15 percentage points of extra repetition below a 2% baseline. This calibration allowance is configurable and leaves final retention limits unchanged.
+- Fit ridge mixtures of eligible functional donor responses in the receiver cone. Use the same fit panel for dense edits, non-uniform widening and native Qwen2 MoE circuits.
+
 ## 1.0.0rc4
 
 - Select damped sweeps on disjoint calibration panels. Factor aligned SwiGLU edits and compare closed-form routing controls on live hidden states. Install `weight-decoding[circuits]` for [native Qwen2 MoE export](src/weight_decoding/circuit_of_experts.py) and [benchmark screening and durable call records](src/weight_decoding/resilient_stage2_custody.py).
