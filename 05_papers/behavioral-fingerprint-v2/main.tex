@@ -79,11 +79,16 @@ we must ask what the fingerprint will be used for.
 \newcommand{\editexamples}{Proposition~\ref{prop:copy-edit}}
 \input{01_figure}
 
-\paragraph{Probes and storage.}
+\paragraph{Probes and indexing.}
 Under bounded measurement noise, which probes separate a model library,
-how many stored numbers survive compression before hitting an
-architectural floor, and when do landmark distances index a library
-faithfully (Section~\ref{sec:recovery})?
+how many probes are needed, and when do landmark distances index a
+library or pair probes across modalities faithfully
+(Section~\ref{sec:recovery})?
+
+\paragraph{Storage.}
+When a model is discarded and only its fingerprint is kept, how many
+stored coordinates survive compression before hitting an architectural
+floor (Section~\ref{sec:storage})?
 
 \paragraph{Interpretation.}
 The Platonic Representation Hypothesis~\cite{platonic} proposes that
@@ -211,7 +216,8 @@ gives \(\|R(h(x))-g(T_j)\|\le\|R(h(x))-g(A(x))\|+\|A(x)-T_j\|\), hence
  \underbrace{d_i(g\circ A,\RR)}_{\text{translation}} .
 \end{equation}
 
-\input{probes_storage}
+\input{probes_indexing}
+\input{storage}
 \input{geometry}
 \input{mixtures}
 \input{editing}

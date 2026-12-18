@@ -1,0 +1,237 @@
+\section{The cost of storing learned behavior}\label{sec:storage}
+
+Suppose a weight rule used to see the full subject \(\theta\). How much
+can we lose across downstream uses by discarding \(\theta\) and storing
+only its fingerprint \(S(\theta)\)?
+
+\begin{prop}[When a fingerprint can replace the subject]\label{prop:replace}
+Let \(S:\Theta\to Y\) be a continuous fingerprint onto a metric space
+and \(F:\Theta\to\BB\) a continuous profile on compact metric \(\Theta\),
+with \(\BB=C(K,\R^d)\). Over all output models \(R\) and requests
+\(T:\Theta\to\BB\) with \(\|T(\theta)-T(\phi)\|_\infty\le D_F(\theta,\phi)\),
+put \(\Delta_i(S,T;R)=e_i(S,T;R)-e_i(\mathrm{id}_\Theta,T;R)\). Then
+\[
+ \max_{T,R}\Delta_i(S,T;R)=e_i(S,F;F)=:C_i(S),
+ \qquad i\in\{\mathrm{obs},\mathrm{rep},\mathrm{sel}\}.
+\]
+\end{prop}
+\begin{proof}
+For prediction \eqref{eq:fiber} compares fiber gaps while \(\mathrm{id}_\Theta\)
+has zero error. For either weight rule \(T=g\circ F\) with nonexpanding
+\(g\) on \(F(\Theta)\). Apply \eqref{eq:substitute} in Section~\ref{sec:errors} with \(A=F\), problem \((S,F)\) and output model
+\(R\): the translation term is \(e_i(\mathrm{id}_\Theta,T;R)\), giving
+\(\Delta_i\le C_i\), with equality at \(T=R=F\).
+\end{proof}
+
+Because \(T=R=F\) maximizes the loss simultaneously for every panel,
+\[
+ \inf_P\max_{T,R}\Delta_i(S_P,T;R)
+ =\max_{T,R}\inf_P\Delta_i(S_P,T;R)
+ =\inf_P C_i(S_P).
+\]
+Knowing the downstream nonexpanding use beforehand can help on
+individual tasks, but leaves the minimax storage guarantee unchanged.
+
+\paragraph{Exact spectral sizing on a ball.}\label{sec:sizing}
+Can one generated weight require ninety-nine probes? Let the subject
+\(u\) range over the closed Euclidean unit ball \(J\subset\R^p\), take
+real \(p\)-column matrices \(A,B\), a target subspace \(V\), and \(r\ge0\)
+real code coordinates:
+\[
+        u\ \xrightarrow{\ A\ }\ Au\ \xrightarrow{\ H\ }\
+        w\in\R^r\ \xrightarrow{\ R\ }\
+        R(w)\in V\ \approx\ Bu .
+\]
+
+\begin{theorem}[Exact sizing on a ball]\label{thm:size}
+Among all continuous encoders \(H:A(J)\to\R^r\) and continuous decoders
+\(R:\R^r\to V\), linear maps attain the minimum uniform Euclidean error
+\begin{equation}\label{eq:size}
+ \boxed{\displaystyle
+ \max\left\{
+ \underbrace{\|B|_{\ker A}\|_{\op}}_{\text{unobserved}},
+ \quad\underbrace{\|(I-\Pi_V)B\|_{\op}}_{\text{outside the output span}},
+ \quad\underbrace{\sigma_{r+1}(B)}_{\text{beyond the code dimension}}
+ \right\}.}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Opposite points \(u,-u\in J\cap\ker A\) share probes and force error at
+least \(\|Bu\|\); distance to \(V\) forces the second term; and on the
+unit sphere of the leading \(r+1\) right singular directions of \(B\),
+Borsuk--Ulam~\cite{borsuk} gives \(H(Au)=H(-Au)\), forcing error at
+least \(\sigma_{r+1}(B)\) even for an arbitrary readout or deferred
+unit-ball linear query.
+
+Conversely, let \(e\) cover the first two terms and put \(P=\Pi_V\) and
+\(C=(e^2 I-B\Tp(I-P)B)^{1/2}\). On \(\ker A\), \(\|PBu\|\le\|Cu\|\), so
+\(Cu\mapsto PBu\) extends by zero on \(C(\ker A)^\perp\) to a linear
+contraction \(G\)~\cite{parrott,dkw}. Then \(M=PB-GC\) maps into \(V\),
+vanishes on \(\ker A\) (hence factors linearly through \(A\)), and obeys
+\(\|Bu-Mu\|^2=\|(I-P)Bu\|^2+\|GCu\|^2\le e^2\|u\|^2\)~\cite{sou,wei}.
+With the dimension limit, apply this completion once with temporary
+readings along the top \(\min(r,p)\) right singular vectors to obtain
+an \(r\)-dimensional subspace \(S\subset V\) with \(\|(I-\Pi_S)B\|\le e\),
+then a second time from the actual probes \(A\) into \(S\).
+\end{proof}
+
+When \(r\ge1\), the three terms \(a,b,c\) of \eqref{eq:size} give
+\((\Eo,\inf_R\Er(R),\inf_R\Es(R))=(a,\max\{a,b\},\max\{a,b,c\})\).
+For tolerance \(\varepsilon\ge\|(I-\Pi_V)B\|_{\op}\), exactly
+\(k=\#\{i:\sigma_i(B)>\varepsilon\}\) freely chosen linear probes and
+\(k\) code coordinates are necessary and sufficient. Deterministic
+adaptive choice from a linear probe catalog cannot reduce this count:
+following the zero-reply transcript leaves its entire common kernel
+indistinguishable. (By contrast, on discrete autoregressive prefix trees
+in~\cite{herrmann2024probing,gerbnerpath}, \(h\) sequential probes can
+replace \(2^h-1\) simultaneous prefix probes; see the companion storage
+and probing draft.) For \(Bu=(u_1+\cdots+u_{100})/10\) and \(V=\R\),
+reading \(m\) single coordinates leaves error \(\sqrt{1-m/100}\), so
+tolerance \(0.1\) for \emph{one} generated weight requires \(99\) probes.
+
+\paragraph{One missing coordinate on mixtures.}
+For \(m\ge2\) mixture columns \(Ap\mapsto Bp\) on \(p\in\Delta_m\), put
+\(D=\mathbf1^\perp\) and \(k=\operatorname{rank}(B|_D)\).
+
+\begin{prop}[Disjoint mixtures]\label{prop:mixture-size}
+Arbitrary accuracy with an \(r\)-coordinate continuous code requires
+\(\ker(A|_D)\subseteq\ker(B|_D)\) and \(r\ge k\), which allow exact
+affine reconstruction. Every uniform error \(e\), even with arbitrary
+readout, obeys
+\begin{equation}\label{eq:inscribed}
+ e\ge\max\left\{
+ \sup_{\substack{z\in D\cap\ker A\\\|z\|_1=1}}\|Bz\|_2,\quad
+ \sup_{\substack{L\subseteq D\\\dim L=r+1}}\,
+ \min_{\substack{z\in L\\\|z\|_1=1}}\|Bz\|_2
+ \right\}.
+\end{equation}
+\end{prop}
+\begin{proof}
+For \(z\in D\) with \(\|z\|_1=1\), the disjoint mixtures \(p(z)=2z_+\)
+and \(p(-z)=2z_-\) in \(\Delta_m\) have targets separated by
+\(2Bz\)~\cite{radon,guilbault}. They collide when \(Az=0\), and on any
+\((r+1)\)-plane \(L\subseteq D\) Borsuk--Ulam collides the continuous
+code of \(Ap(z)\) at an antipodal pair. Subtracting the reading at
+\(\mathbf1/m\) gives exact affine inversion when both conditions hold.
+\end{proof}
+
+\begin{corollary}[One coordinate short]\label{cor:one-short}
+If \(A|_D\) is injective and \(r=m-2\), an affine code and readout attain
+the exact minimum error \(\min_{z\in D,\,\|z\|_1=1}\|Bz\|_2\), half the
+simplex width~\cite[(1.9)]{gritzmannklee}.
+\end{corollary}
+\begin{proof}
+Take \(L=D\) in \eqref{eq:inscribed}. For a minimizer \(z\) and
+\(s_i=\operatorname{sign}(z_i)\), \(M=B-(Bz)s\Tp\) kills \(z\), so
+\(\operatorname{rank}(M|_D)\le m-2\); implementing \(Mp\) exactly leaves
+error \(\|Bz\|_2|s\Tp p|\le\|Bz\|_2\).
+\end{proof}
+
+\paragraph{How many measurements must survive noisy compression?}
+Suppose we process a compact family \(X\subset\BB\) into a stored
+fingerprint \(S(f)\in[0,1]^m\) continuously before additive corruption
+\(z=S(f)+e\) with \(\|e\|_\infty\le\eta\), \(0<\eta<1/2\). Put
+\(q=\lceil1/(2\eta)\rceil\) and
+\[
+ D_m(X;\RR)=\inf_{R\in\RR,\,S,H}\ \max_{f\in X,\,\|e\|_\infty\le\eta}
+       \|R(H(S(f)+e))-f\|,
+\]
+writing \(D_m(X)\) for free prediction. Splitting \([0,1]\) into \(q\)
+equal cells gives a shared noisy reading per cell, whereas the \(q\)
+levels \(k/(q-1)\) have disjoint noise boxes. Thus beating
+\(\varepsilon>0\) requires \(q^m\ge P_X(2\varepsilon)\), the
+\(2\varepsilon\)-packing number~\cite{kolmogorovtikhomirov}, and on
+finite \(X\) with fixed \(R\) the exact length is \(\lceil\log_q N\rceil\)
+for the \(\varepsilon\)-ball cover number \(N\) from \(R(W_R)\).
+
+For continuous \(S\) and \(H\), pulling back the \(q\) closed cells per
+slot covers \(X\) by closed sets \(C_{i0},\ldots,C_{i,q-1}\) with only
+consecutive sets meeting, assigning each \(x\) a grid face
+\(\Gamma(x)=\prod_{i=1}^m\operatorname{conv}\{k:x\in C_{ik}\}\).
+Evaluating \(H\) at \(((t_i+1/2)/q)_i\) gives one continuous
+\(G:\bigcup_x\Gamma(x)\to W_R\) valid on \(\Gamma(f)\); conversely,
+slightly enlarging \(C_{ik}\), encoding slot \(i\) by proximity-weighted
+averages of \(k/(q-1)\), and linearly interpolating across noise gaps
+decodes every corruption into the enlarged face, so \(D_m\) depends on
+\(\eta\) only through \(q\).
+
+For a finite list \(b=(b_1,\ldots,b_k)\) in \(\BB\), write \(\Delta_k=\{p\in[0,1]^k:\sum_i p_i=1\}\), \(M_b(p)=\sum_i p_i b_i\), and \(\mu(b)=\inf_{R\in\RR,\,H\in C(\Delta_k,W_R)}\max_{p\in\Delta_k}\|R(H(p))-M_b(p)\|\) for the family's irreducible continuous selection floor across blends of \(b\) (characterized in full in Section~\ref{sec:mixtures}).
+
+\begin{theorem}[Fingerprint length at fixed noise]\label{thm:length}
+For a prescribed family \(\RR\) and the convex hull \(X\) of a finite
+list \(b\) of affine dimension \(d>0\), constants \(c,C>0\) depending
+only on \(X,q\) satisfy
+\[
+ \max\{\mu(b),c q^{-m/d}\}\le D_m(X;\RR)\le\mu(b)+C q^{-m/d}
+ \qquad(m\ge0).
+\]
+Moreover, over all nonempty compact \(X\subset\BB\),
+\(\sup_{X,m}\{D_m(X;\RR)-D_m(X)\}=\sup_b\mu(b)\).
+\end{theorem}
+\begin{proof}
+For \(t\in[0,1]\) and \(\ell\ge0\) slots, divide \([0,1]\) into \(q^\ell\)
+equal bins ordered along a unit-step Hamiltonian grid walk, assign bin
+midpoints at vertices and interpolate along edges to achieve error
+\(1/(2q^\ell)\), matching the \((q^\ell+1)\)-point packing bound.
+Rescaling \(d\) affine coordinates of \(X\) into \([0,1]^d\), spending
+\(\lfloor m/d\rfloor\) slots per coordinate, projecting onto the
+coordinate polytope and applying a continuous generator on the hull
+gives \(\mu(b)+C q^{-m/d}\). Conversely, zero noise yields a continuous
+rule \(H\circ S\circ M_b\) on \(\Delta_m\), forcing \(\mu(b)\), while an
+inscribed affine cube packs \(\lfloor q^{m/d}\rfloor+1\) levels per axis
+at spacing \(2c q^{-m/d}\). Applying Theorem~\ref{thm:muat} (Section~\ref{sec:mixtures}) at fixed \(S\)
+and testing singleton or increasing-\(m\) hulls gives the supremum identity.
+\end{proof}
+
+*(General metric-entropy coding bounds \(m_X(\varepsilon)=\log_q
+P_X(2\varepsilon)+O(\log(2+\log_q P_X(2\varepsilon)))\) on doubling
+families and effective Jacobian rank scaling on ReLU weight boxes are
+developed in the companion noisy-storage paper.)*
+
+\paragraph{How future requests change the storage requirement.}
+Knowing the request before storage can dramatically compress the
+fingerprint:
+\begin{enumerate}
+\item \emph{Editing halves storage.} On the two rays of
+Section~\ref{sec:edit}, endpoint responses give the maximum-norm square
+\([0,1]^2\). At \(\eta=1/5\) (\(q=3\)), full reconstruction requires
+\(m=4\) stored numbers for infimum error \(1/(2\cdot 3^2)=1/18\), whereas
+an edit supplying \(q\) leaves one unknown coordinate and achieves
+\(1/18\) with \(m=2\) numbers.
+\item \emph{Deferred architecture selection multiplies storage.} On
+\(X=\{\pm1\}^n\) at \(\eta=1/4\) (\(q=2\)) and Euclidean tolerance
+\(\sqrt{n-1}<a<\sqrt n\), serving \(R_i(w)=w e_i\) (\(|w|\le1\)) needs
+only the sign \(x_i\): \(1\) stored number if \(i\) is known before
+storage, versus \(n\) numbers if \(i\) arrives afterward.
+\item \emph{Deferred linear queries force ambient coordinates.} Suppose
+both encoder and decoder see a reading \(y\in Y\) determining an
+orthogonal projector \(P_y\) on \(\R^N\), and let \(k\le N\) be the
+fewest continuous real coordinates on
+\(M=\{(y,u):P_yu=u,\ \|u\|_2=1\}\) separating \((y,u)\) from \((y,-u)\)
+(equivalently, admitting a continuous odd unit vector
+\(v(y,u)\in\R^k\)).
+\end{enumerate}
+
+\begin{prop}[A common representation for later queries]\label{prop:common}
+Encode a unit-ball input \(x\) continuously as \(h(y,x)\in\R^r\) before
+a unit-ball query \(a\) arrives. Given \(y,h(y,x),a\), the least code
+dimension permitting uniform error below one on \(a\Tp P_y x\) is \(k\),
+for arbitrary or continuous decoders. For one fixed rank-\(s\) projector,
+\(k=s\); across all rank-\(s\) projectors with \(y=P\) (\(1\le s\le N\)),
+\(k=N\).
+\end{prop}
+\begin{proof}
+For \(r<k\), some \((y,u)\in M\) has \(h(y,u)=h(y,-u)\), so query \(a=u\)
+faces targets \(\pm1\) and error at least one. At \(r\ge k\), sending
+\(h(y,x)=\|P_yx\|_2\,v(y,P_yx/\|P_yx\|_2)\) (zero at \(P_yx=0\)) is
+continuous and separates opposite unit projections, so
+Proposition~\ref{prop:recovery} gives a continuous decoder of uniform
+error strictly below one by compactness. One fixed rank-\(s\) projector
+has \(k=s\) by orthonormal coordinates and Borsuk--Ulam on its range.
+Across all rank-\(s\) projectors, applying the equivariant frame sphere
+theorem of Chan, Chen, Frick and Hull~\cite[Thm.~1.1]{framespheres} to
+blocks \(h(P,u_i)-h(P,-u_i)\) on orthonormal \(s\)-frames forces
+\(\min\{s,N-r\}\) orthogonal collisions whenever \(r<N\), so \(k=N\)
+(attained exactly by \(h(P,x)=Px\)).
+\end{proof}
+
