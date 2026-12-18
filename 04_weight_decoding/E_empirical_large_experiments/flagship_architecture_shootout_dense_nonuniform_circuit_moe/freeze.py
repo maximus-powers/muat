@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from comparison import stock_floors
 from score_frozen import (
     ARMS,
     PACKAGES,
@@ -17,6 +16,7 @@ from score_frozen import (
     replay,
     require,
     sha,
+    stock_floors,
 )
 
 

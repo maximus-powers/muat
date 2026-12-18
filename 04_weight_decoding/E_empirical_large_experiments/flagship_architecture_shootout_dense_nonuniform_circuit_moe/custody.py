@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from weight_decoding import resilient_stage2_custody as custody
@@ -21,6 +23,7 @@ from score_frozen import (
     inspect,
     plan,
     replay,
+    require,
     sha,
     verified,
 )
@@ -79,6 +82,7 @@ def coordinate(
     reattach: Callable[[str], Any],
     *,
     synthetic: bool = False,
+    prepare: Callable[[], None],
 ) -> str:
     permission, claim = authorize(study, token, audit, synthetic=synthetic)
     manifest, _ = inspect(study, synthetic=synthetic)
@@ -87,6 +91,7 @@ def coordinate(
         raise ValueError("Invalid export directory")
     if (study / "heldout" / "commitment.sha256").exists():
         return replay(study, synthetic=synthetic)
+    prepare()
     ledger = custody.CoordinatorLedger(spool, volume)
     identity = sha(claim)
     results = ledger.coordinate(
@@ -116,24 +121,33 @@ def coordinate(
     return replay(study, synthetic=synthetic)
 
 
-def register(
-    app: Any,
-    func: Any,
-    image: Any,
-    volumes: dict[str, Any],
+def copy_export(
+    root: Path,
+    destination: Path,
+    fetch: Callable[[str], bytes],
     *,
-    worker: bool,
     synthetic: bool = False,
-) -> Any:
-    return app.function(
-        image=image,
-        volumes=volumes,
-        serialized=True,
-        include_source=False,
-        timeout=7200,
-        gpu="L40S" if worker and not synthetic else None,
-        **custody.worker_options(),
-    )(func)
+) -> str:
+    """Copy only authenticated study files and the completed confirmation."""
+    manifest, binding = inspect(root, synthetic=synthetic)
+    with TemporaryDirectory(dir=destination.parent) as directory:
+        tmp = Path(directory)
+        for name in [
+            *manifest["files"],
+            "dev_freeze_manifest.json",
+            "scorer_binding.json",
+            "SHA256SUMS",
+        ]:
+            path = tmp / name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.write_bytes(verified(root, name))
+        (tmp / "heldout").mkdir()
+        for name in ("claim.json", "scores.json", "commitment.sha256"):
+            (tmp / "heldout" / name).write_bytes(fetch(name))
+        require(inspect(tmp, synthetic=synthetic)[1] == binding, "Different freeze")
+        message = replay(tmp, synthetic=synthetic)
+        shutil.copytree(tmp, destination)
+        return message
 
 
 def fixture(study: Path, audit: Path, volume: custody.Volume) -> None:
@@ -181,10 +195,17 @@ def fixture(study: Path, audit: Path, volume: custody.Volume) -> None:
 def synthetic_result(key: str, identity: str) -> dict[str, Any]:
     if key not in plan(["fixture"]):
         raise ValueError("Synthetic workers only")
-    scores = {
-        t: {str(i): i % 2 for i in (range(64) if t == "G_heldout" else (1, 2))}
-        for t in GROUPS[key.split("/")[1]]
-    }
+    group = key.split("/")[1]
+    scores: dict[str, Any] = {}
+    for task in GROUPS[group]:
+        if group == "plus":
+            scores[task] = {"1": ["pass", "pass"], "2": ["pass", "timeout"]}
+        elif group == "hard":
+            scores[task] = {"1": ["pass"], "2": ["fail"]}
+        else:
+            scores[task] = {
+                str(i): i % 2 for i in (range(64) if task == "G_heldout" else (1, 2))
+            }
     return {"worker": key, "claim": identity, "scores": scores}
 
 
@@ -218,15 +239,61 @@ def exercise(
 
         return Interrupted()
 
+    def fault() -> None:
+        raise ConnectionError("Synthetic download fault")
+
     try:
         coordinate(
-            study, root, volume, token, audit, interrupted, reattach, synthetic=True
+            study,
+            root,
+            volume,
+            token,
+            audit,
+            reject,
+            reattach,
+            synthetic=True,
+            prepare=fault,
+        )
+    except ConnectionError:
+        volume.reload()
+        if any(
+            (root / p).exists()
+            for p in ("tokens", "bindings", "claims", "export/heldout")
+        ):
+            raise AssertionError("Preflight consumed custody") from None
+    else:
+        raise AssertionError("Preparation did not precede reservation")
+
+    def ready() -> None:
+        inspect(study, synthetic=True)
+
+    try:
+        coordinate(
+            study,
+            root,
+            volume,
+            token,
+            audit,
+            interrupted,
+            reattach,
+            synthetic=True,
+            prepare=ready,
         )
     except InterruptedError:
         pass
     else:
         raise AssertionError("Interruption was not exercised")
-    coordinate(study, root, volume, token, audit, reject, reattach, synthetic=True)
+    coordinate(
+        study,
+        root,
+        volume,
+        token,
+        audit,
+        reject,
+        reattach,
+        synthetic=True,
+        prepare=ready,
+    )
     after = subprocess.check_output(script, cwd=study, text=True).strip()
     try:
         custody.publish_exclusive(
@@ -236,12 +303,16 @@ def exercise(
         pass
     else:
         raise AssertionError("Exclusive write failed")
-    import shutil
-    from tempfile import TemporaryDirectory
-
     with TemporaryDirectory() as temp:
         copy = Path(temp) / "replay"
-        shutil.copytree(study, copy)
+        copied = copy_export(
+            study, copy, lambda name: verified(study, "heldout/" + name), synthetic=True
+        )
+        if (
+            copied != after
+            or subprocess.check_output(script, cwd=copy, text=True).strip() != after
+        ):
+            raise AssertionError("Export replay changed")
         (copy / "heldout" / "scores.json").write_bytes(b"{}")
         if (
             subprocess.run(
@@ -253,5 +324,6 @@ def exercise(
     return [
         before,
         after,
+        "Input fault before spawn: 0 tokens, 0 bindings, 0 plans, 0 intents, 0 calls.",
         "Reattached all worker IDs. Duplicate publication and tampering rejected.",
     ]

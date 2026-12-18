@@ -12,6 +12,8 @@ from typing import Any
 
 from banks import read
 from language import checkpoint
+from score_frozen import code_score
+from upstream import environment, evaluator
 from weights import ROOT, digest
 
 PREFIX = "Please provide a self-contained Python script that solves the following problem in a markdown code block:"
@@ -28,11 +30,9 @@ def outcomes(
     for key in ids:
         (row,) = rows[key]
         states = [row["status"]] if hard else [row["base_status"], row["plus_status"]]
-        if row["task_id"] != key or any(
-            s not in ("pass", "fail", "timeout") for s in states
-        ):
-            raise ValueError("Unrecognized result")
-        values[key] = int(all(s == "pass" for s in states))
+        if row["task_id"] != key:
+            raise ValueError("Unpaired code item")
+        values[key] = code_score(states, hard=hard)
     return values
 
 
@@ -190,9 +190,7 @@ def run(task: str, arm: str) -> None:
             else ["--dataset", task]
         )
         command = [
-            sys.executable,
-            "-m",
-            package + ".evaluate",
+            evaluator(package + ".evaluate"),
             *args,
             "--samples",
             task + ".jsonl",
@@ -200,10 +198,10 @@ def run(task: str, arm: str) -> None:
             "2",
         ]
         if arm == "references" and hard:
-            subprocess.run([*command, "--check_gt_only"], check=True)
+            subprocess.run([*command, "--check_gt_only"], env=environment(), check=True)
             return
         native(task, str(checkpoint(arm)))
-        subprocess.run(command, check=True)
+        subprocess.run(command, env=environment(), check=True)
         if hard:
             report = json.loads((here / "bigcodebench_pass_at_k.json").read_text())
             if report["gt_pass_rate"] != 1 or report["failed_tasks"]:

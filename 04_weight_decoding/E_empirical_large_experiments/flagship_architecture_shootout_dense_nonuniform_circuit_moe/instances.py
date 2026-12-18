@@ -11,7 +11,7 @@ from banks import candidates, pools, read
 HEADERS = read("bbh_headers.json")
 
 
-def strip(task: str, group: str, text: str) -> str:
+def benchmark_instance(task: str, group: str, text: str) -> str:
     if task == "leaderboard_bbh":
         text = text.removeprefix(HEADERS.get("leaderboard_bbh_" + group, ""))
         if group == "navigate":
@@ -52,9 +52,41 @@ def texts() -> dict[str, list[str]]:
     data = pools()
     return {
         "benchmark": [t for group in data.values() for _, t in group],
-        "instances": [strip(k, g, t) for k, v in data.items() for g, t in v],
+        "instances": [
+            benchmark_instance(k, g, t) for k, v in data.items() for g, t in v
+        ],
         "candidates": [s for *_, p, a in candidates() for s in (p, a, p + "\n" + a)],
     }
+
+
+def strip(task: str, group: str, text: str) -> str:
+    """Keep instance content, removing shared task framing only for the draw."""
+    import ast
+
+    if task == "livecodebench":
+        # Compare the task statement before the appended I/O schema or examples.
+        text = re.split(r"(?m)^(?:Input|Example 1:)\s*$", text, maxsplit=1)[0]
+    text = benchmark_instance(task, group, text)
+    if task in ("leaderboard_musr", "mmlu_pro"):
+        stem, _, options = text.rpartition("\n")
+        if options.startswith("[") and options.endswith("]"):
+            choices = ast.literal_eval(options)
+            text = "\n".join([stem, *map(str, choices)])
+    if task == "leaderboard_bbh":
+        text = text.replace("\nOptions:\n- Yes\n- No", "").replace("\nOptions:\n", "\n")
+        text = re.sub(r"(?m)^\([A-Z]\) ", "", text).removesuffix("\nAmbiguous")
+    if task == "mbpp":
+        text = re.sub(r"(?i)^write a (?:python )?function (?:to |that )?", "", text)
+    if task in ("bigcodebench", "humaneval"):
+        text = re.sub(r"(?m)^(?:from \S+ import |import ).*$", "", text)
+        text = re.sub(r"(?m)^\s*```(?:python)?\s*$", "", text)
+        text = text.replace("def task_func(", "(").replace(
+            "The function should raise the exception for:", ""
+        )
+    result = "\n".join(line.strip() for line in text.splitlines() if line.strip())
+    if not result:
+        raise ValueError("Empty question")
+    return result
 
 
 if __name__ == "__main__":

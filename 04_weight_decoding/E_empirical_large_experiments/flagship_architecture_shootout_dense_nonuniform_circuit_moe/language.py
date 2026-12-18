@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from banks import read
 from config_check import verify_config
+from upstream import environment, evaluator
 from weights import ROOT, digest
 
 METRIC = {
@@ -63,7 +64,7 @@ def execute(arm: str, group: str) -> None:
         local = Path("/tmp") / work.name / "model"
         shutil.copytree(ckpt, local, ignore=shutil.ignore_patterns(".cache"))
         cmd = [
-            "lighteval",
+            evaluator("lighteval"),
             "vllm",
             (
                 f"model_name={local},override_chat_template=True,dtype=bfloat16,max_model_length=4096,max_num_batched_tokens=4096,gpu_memory_utilization={0.94 if extra_ram else 0.85},"
@@ -96,7 +97,7 @@ def execute(arm: str, group: str) -> None:
             if arm.endswith("-C1024x256"):
                 args += ",enable_chunked_prefill=True,max_num_batched_tokens=32"
         cmd = [
-            "lm_eval",
+            evaluator("lm_eval"),
             "run",
             "--model",
             "hf" if group == "likelihood" else "vllm",
@@ -119,7 +120,12 @@ def execute(arm: str, group: str) -> None:
     log = work / "upstream.log"
     with log.open("xb") as stream:
         result = subprocess.run(
-            cmd, check=False, cwd="/tmp", stdout=stream, stderr=subprocess.STDOUT
+            cmd,
+            env=environment(),
+            check=False,
+            cwd="/tmp",
+            stdout=stream,
+            stderr=subprocess.STDOUT,
         )
     if result.returncode:
         raise RuntimeError(log.read_text(errors="replace")[-2500:])

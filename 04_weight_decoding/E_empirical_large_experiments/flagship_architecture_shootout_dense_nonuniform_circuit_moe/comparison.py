@@ -56,19 +56,3 @@ def budget(rows: dict[str, Any]) -> list[list[str]]:
                 ]
             )
     return summary
-
-
-def stock_floors(
-    rows: dict[str, Any], panels: dict[str, Any]
-) -> dict[str, dict[str, float]]:
-    limits: dict[str, dict[str, float]] = {}
-    for arm in ("3B", "7B"):
-        limits[arm] = {}
-        for name in TASKS:
-            items = rows[arm]["scores"][name]
-            p = sum(items) / len(items)
-            error = math.sqrt(p * (1 - p) / len(panels[name]["heldout"]))
-            limits[arm][name] = (
-                0.0 if sum(items) <= 4 else max(0, min(0.65 * p, p - 3.5 * error))
-            )
-    return limits

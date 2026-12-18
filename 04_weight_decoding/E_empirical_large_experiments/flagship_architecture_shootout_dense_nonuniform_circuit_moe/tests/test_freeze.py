@@ -23,7 +23,7 @@ class Recorder:
     def read_only(self) -> str:
         return "read-only"
 
-    def uv_pip_install(self, dep: str) -> str:
+    def uv_pip_install(self, dep: list[str]) -> list[str]:
         return dep
 
 
@@ -36,9 +36,11 @@ def test_registration_has_no_launch() -> None:
     for name, opts in registry.options.items():
         assert opts["nonpreemptible"] is True and opts["retries"] == 0
         if name == "coordinator":
+            assert opts["timeout"] == 14400
             assert opts["max_containers"] == 1
             assert opts["volumes"]["/referee"] == "read-only"
         else:
+            assert opts["timeout"] == 7200
             assert opts["gpu"] == "L40S"
             assert opts["volumes"]["/cache"] == "read-only"
             assert opts["single_use_containers"]
@@ -94,3 +96,124 @@ def test_equal_suite_weight_and_pairing() -> None:
     assert result["paired_se_pp"] == pytest.approx(50 / 11)
     with pytest.raises(ValueError):
         paired({**row, "aime24": [0]}, base)
+
+
+def test_cli_rejects_mixed_modes() -> None:
+    from confirmation import main
+
+    for args in (
+        [],
+        ["--register-and-confirm"],
+        ["--preflight", "--token", "x"],
+        ["--smoke-ephemeral", "--register-and-confirm"],
+        ["--export", "export", "--preflight"],
+    ):
+        with pytest.raises(SystemExit) as error:
+            main(args)
+        assert error.value.code == 2
+
+
+def test_symlinked_virtual_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    import sys
+
+    from upstream import environment, evaluator
+
+    directory = tmp_path / "bin"
+    directory.mkdir()
+    (directory / "python").symlink_to(sys.executable)
+    monkeypatch.setattr(sys, "executable", str(directory / "python"))
+    monkeypatch.setattr(sys, "prefix", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin")
+    for name in ("lighteval", "lm_eval", "bigcodebench.evaluate", "evalplus.evaluate"):
+        binary = directory / name
+        binary.touch(mode=0o755)
+        assert evaluator(name) == str(binary)
+    assert environment()["PATH"].split(os.pathsep) == [str(directory), "/usr/bin"]
+    with pytest.raises(FileNotFoundError):
+        evaluator("missing")
+
+
+def test_preflight_input_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import confirmation
+    import preparation
+
+    class NoCommit:
+        def commit(self) -> None:
+            raise AssertionError("Committed before download")
+
+        def reload(self) -> None:
+            pass
+
+    def fail(*args: Any) -> None:
+        raise ConnectionError("Network unavailable")
+
+    monkeypatch.setattr(confirmation, "CACHE", tmp_path)
+    monkeypatch.setattr(confirmation, "FROZEN", Path(__file__).resolve().parents[1])
+    monkeypatch.setattr(preparation, "inventory", lambda *a: None)
+    monkeypatch.setattr(preparation, "materialize", fail)
+    with pytest.raises(ConnectionError):
+        confirmation.preflight("a" * 64, NoCommit())
+    assert not list(tmp_path.iterdir())
+
+
+def test_prepared_inputs_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import confirmation
+    import preparation
+    from score_frozen import canonical, sha
+
+    events: list[str] = []
+
+    class Spool:
+        def commit(self) -> None:
+            events.append("commit")
+
+        def reload(self) -> None:
+            events.append("reload")
+
+    def materialize(root: Path, panels: dict[str, Any]) -> dict[str, str]:
+        events.append("download")
+        (root / "payload").write_bytes(b"data")
+        return {"payload": sha(b"data")}
+
+    monkeypatch.setattr(confirmation, "CACHE", tmp_path)
+    monkeypatch.setattr(confirmation, "FROZEN", tmp_path)
+    monkeypatch.setattr(confirmation, "inspect", lambda root: ({"panels": {}}, {}))
+    monkeypatch.setattr(preparation, "inventory", lambda *a: None)
+    monkeypatch.setattr(preparation, "materialize", materialize)
+    (tmp_path / "confirmation_inputs.json").write_bytes(
+        canonical({"payload": sha(b"data")})
+    )
+    identity = "a" * 64
+    confirmation.preflight(identity, Spool())
+    confirmation.preflight(identity, Spool())
+    assert events == ["download", "commit", "commit", "reload"]
+    (tmp_path / "prepared" / identity / "payload").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Corrupt input"):
+        confirmation.preflight(identity, Spool())
+    assert not (tmp_path / "claims").exists()
+
+
+def test_fingerprint_channels() -> None:
+    from screen import features
+
+    class Tokens:
+        def encode(self, text: str, *, add_special_tokens: bool) -> list[int]:
+            return list(range(len(text)))
+
+    text = "def distance(first, second):\n    return (first - second) ** 2 + 1"
+    assert {kind for kind, _ in features([Tokens()] * 3, text)} == {
+        "full",
+        "ast",
+        "50",
+        "word",
+        0,
+        1,
+        2,
+    }

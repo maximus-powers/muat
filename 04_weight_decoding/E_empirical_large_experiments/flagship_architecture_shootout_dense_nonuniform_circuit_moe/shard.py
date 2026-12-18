@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import sys
@@ -21,6 +22,7 @@ from score_frozen import (
     sha,
     verified,
 )
+from upstream import environment
 
 
 def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[int]]:
@@ -73,19 +75,28 @@ def view(cache: Path, target: Path, key: str, identity: str) -> dict[str, list[i
     inventory = banks.read(f"results/{arm}.json")["checkpoint"]
     label = "weights" if arm in ("3B", "7B") else "inventory"
     (target / f"{label}-{arm}.json").write_bytes(canonical(inventory))
-    index = json.loads(verified(cache, prefix + "inputs/index.json"))
+    prefix = f"prepared/{identity}/"
+    index = json.loads(verified(cache, prefix + "index.json"))
+    require(index == banks.read("confirmation_inputs.json"), "Input index drift")
     for name in ["row_map.json", "open_ids.json", "code_ids.json"] + [
         t + "-open.jsonl"
         for t in GROUPS[group]
         if t in ("livecodebench", "humaneval", "mbpp", "bigcodebench")
     ]:
-        data = verified(cache, prefix + "inputs/" + name)
+        data = verified(cache, prefix + name)
         require(sha(data) == index[name], "Unbound data")
         (target / name).write_bytes(data)
+    if group in ("math", "generation", "likelihood"):
+        from native_data import offline
+
+        data = verified(cache, prefix + "language.zip")
+        require(sha(data) == index["language.zip"], "Dataset cache drift")
+        offline(data, target)
     return mapping
 
 
 def score(key: str, identity: str) -> dict[str, Any]:
+    os.environ.update(environment())
     target = Path.cwd() / "subset"
     mapping = view(Path("/cache"), target, key, identity)
     banks.HERE = target
@@ -123,7 +134,10 @@ def score(key: str, identity: str) -> dict[str, Any]:
             batch_code.run(arm, GROUPS[group])
             records = json.loads(Path("receipt.json").read_bytes())["code"]
         values = {
-            t: [r["scores"][i] for i in banks.read("code_ids.json")[t]["ids"]]
+            t: [
+                r["scores"][i] if group == "live" else r["statuses"][i]
+                for i in banks.read("code_ids.json")[t]["ids"]
+            ]
             for t, r in records.items()
         }
     return {

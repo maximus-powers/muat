@@ -1,4 +1,4 @@
-"""Seeded, outcome-blind sampling with a global cross-panel exclusion set."""
+"""Outcome-blind selection against the complete frozen exposure set."""
 
 from __future__ import annotations
 
@@ -9,10 +9,14 @@ from pathlib import Path
 from typing import Any
 
 import torch
+from sklearn.feature_extraction.text import TfidfVectorizer
+from transformers import AutoModel, AutoTokenizer
 
-from banks import TARGETS, pools, read, sha
+from banks import TARGETS, pools, read, sha, twins
 from instances import strip
+from score_frozen import OPEN_HASH
 from screen import features, tokenizers
+from semantic import ENCODER, REVISION, vectors
 from weights import ROOT
 
 BBH = (
@@ -23,131 +27,133 @@ BBH = (
     "snarks",
     "sports_understanding",
 )
-AIME = ("aime24", "aime25")
+Pools = dict[str, list[tuple[str, str]]]
+Key = tuple[str, int]
+
+
+def exposure(data: Pools) -> tuple[dict[Key, str], set[Key], list[str], list[str]]:
+    screen = read("screen.json")
+    if (
+        sha(json.dumps([t for rows in data.values() for _, t in rows]))
+        != screen["corpus_sha256"]
+    ):
+        raise ValueError("Unscreened question inventory")
+    opened = {k: v["open"] for k, v in read("split.json")["panels"].items()}
+    if sha(json.dumps(opened, sort_keys=True)) != OPEN_HASH:
+        raise ValueError("Changed open questions")
+    instances = {
+        (task, i): strip(task, g, t)
+        for task, rows in data.items()
+        for i, (g, t) in enumerate(rows)
+    }
+    excluded = {(k, i) for k in opened for i in opened[k]}
+    public = [instances[key] for key in sorted(excluded)]
+    indices = read("renames.json")
+    for task, pair in twins(data).items():
+        idx = indices[task][0]
+        excluded.add((task, idx))
+        public.extend(strip(task, data[task][idx][0], text) for text in pair)
+    synthetic: list[str] = []
+    for name, expected in sorted(screen["bank_sha256"].items()):
+        pairs = json.loads((ROOT / f"{name}.json").read_bytes())
+        if sha(json.dumps(pairs)) != expected:
+            raise ValueError("Changed bank " + name)
+        synthetic.extend(s for _, _, p, a in pairs for s in (p, a, p + "\n" + a))
+    return instances, excluded, public, synthetic
+
+
+def lexical(
+    corpus: list[str], references: list[str], queries: list[str]
+) -> tuple[list[bool], list[float]]:
+    tok = tokenizers()
+    anchors = {f for text in references for f in features(tok, text)}
+    hits = [not anchors.isdisjoint(features(tok, text)) for text in queries]
+    vectorizer = TfidfVectorizer(sublinear_tf=True).fit(corpus)
+    similarity = vectorizer.transform(queries) @ vectorizer.transform(references).T
+    return hits, similarity.max(axis=1).toarray().ravel().tolist()
+
+
+@torch.inference_mode()
+def similarities(
+    queries: list[str], public: list[str], synthetic: list[str]
+) -> tuple[list[float], list[float]]:
+    model = AutoModel.from_pretrained(
+        ENCODER, revision=REVISION, trust_remote_code=False
+    ).eval()
+    tok = AutoTokenizer.from_pretrained(
+        ENCODER, revision=REVISION, trust_remote_code=False
+    )  # type: ignore[no-untyped-call]
+    anchors = [vectors(group, model, tok)[0] for group in (public, synthetic)]
+    scores = [torch.full((len(queries),), -torch.inf) for _ in anchors]
+    # Length buckets avoid padding short questions to the longest passages.
+    order = sorted(range(len(queries)), key=lambda i: len(queries[i]))
+    for offset in range(0, len(order), 256):
+        ids = order[offset : offset + 256]
+        block, mapping = vectors([queries[i] for i in ids], model, tok)
+        for result, reference in zip(scores, anchors, strict=True):
+            result.scatter_reduce_(
+                0, torch.tensor(ids)[mapping], (block @ reference.T).amax(1), "amax"
+            )
+    if not all(torch.isfinite(v).all() for v in scores):
+        raise ValueError("Missing or nonfinite similarity")
+    return scores[0].tolist(), scores[1].tolist()
+
+
+def candidates(data: Pools, excluded: set[Key]) -> dict[Key, str]:
+    base = {sha(text) for _, text in data["math_500"]}
+    return {
+        (k, i): label
+        for k, rows in data.items()
+        for i, (label, text) in enumerate(rows)
+        if (k, i) not in excluded
+        and (k != "minerva_math" or sha(text) not in base)
+        and (k != "leaderboard_bbh" or label in BBH)
+        and (k != "bigcodebench" or i not in {12, 22, 29, 62, 80, 88, 132})
+    }
 
 
 def split() -> dict[str, Any]:
     data = pools()
-    if (
-        sha(json.dumps([t for rows in data.values() for _, t in rows]))
-        != read("screen.json")["corpus_sha256"]
-    ):
-        raise ValueError("Unscreened question inventory")
-    vectors, mapping, _, identity = torch.load(ROOT / "encoded.pt", weights_only=True)
-    if identity != sha((ROOT / "texts.json").read_text()):
-        raise ValueError("Unexpected semantic screen")
-    tok = tokenizers()
-    offsets = {}
-    offset = 0
-    for task, pool in data.items():
-        offsets[task] = offset
-        offset += len(pool)
-    canaries = read("renames.json")
-    base = {sha(text) for _, text in data["math_500"]}
-    rng = random.Random(452026)
-    selected: dict[str, dict[str, list[int]]] = {}
-    strata: dict[str, dict[str, list[int]]] = {}
-    # Repeated contest answer formats form large connected components.
-    # Keep those components together and draw open items from isolated nodes.
-    contest = {
-        (k, i): set(features(tok, strip(k, g, t)))
-        for k in AIME
-        for i, (g, t) in enumerate(data[k])
-    }
-    reserved = set()
-    for key, nodes in contest.items():
-        if any(
-            not nodes.isdisjoint(other) for pos, other in contest.items() if pos != key
+    texts, excluded, public, synthetic = exposure(data)
+    groups = candidates(data, excluded)
+    keys = list(groups)
+    queries = [texts[k] for k in keys]
+    hits, lexical_max = lexical(list(texts.values()), public + synthetic, queries)
+    public_max, bank_max = similarities(queries, public, synthetic)
+    clean: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
+    metrics = {}
+    for i, (task, idx) in enumerate(keys):
+        group = clean[task][groups[(task, idx)]]
+        if (
+            not hits[i]
+            and lexical_max[i] < 0.50
+            and public_max[i] < 0.85
+            and bank_max[i] < 0.50
         ):
-            reserved.add(key)
-    print("contest groups", sorted(reserved))
-    for task, rows in data.items():
-        groups: dict[str, list[int]] = defaultdict(list)
-        for i, (label, text) in enumerate(rows):
-            if i == canaries[task][0] or (task == "minerva_math" and sha(text) in base):
-                continue
-            if task == "leaderboard_bbh" and label not in BBH:
-                continue
-            groups[label].append(i)
-        strata[task] = groups
-        ids = []
-        for group in groups.values():
-            rng.shuffle(group)
-            if task == "bigcodebench":
-                group[:] = [i for i in group if i not in {12, 22, 29, 62, 80, 88, 132}]
-            n = (
-                9
-                if task in AIME
-                else (
-                    4
-                    if task == "leaderboard_bbh"
-                    else (21 if task == "minerva_math" else 24) // len(groups)
-                )
-            )
-            if task in AIME:
-                required = [16, 1, 15] if task == "aime25" else []
-                open_ids = required + [i for i in group if (task, i) not in reserved]
-            else:
-                open_ids = []
-                for i in group:
-                    f = set(features(tok, strip(task, *rows[i])))
-                    if all(f.isdisjoint(nodes) for nodes in contest.values()):
-                        open_ids.append(i)
-                    if len(open_ids) == n:
-                        break
-            if len(open_ids) < n:
-                raise ValueError(f"Not enough open items in {task}")
-            ids.extend(open_ids[:n])
-        if task in AIME:
-            ids.append(canaries[task][0])
-        selected[task] = {"open": sorted(ids), "heldout": []}
-    exposed = set()
-    reference = []
-    for task, panels in selected.items():
-        for idx in set(panels["open"]) | {canaries[task][0]}:
-            reference.append(set(features(tok, strip(task, *data[task][idx]))))
-            exposed.add(offsets[task] + idx)
-    anchors = vectors[torch.isin(mapping, torch.tensor(sorted(exposed)))]
-    maxima = torch.full((offset,), -1.0)
-    for block, ids_chunk in zip(vectors.split(1024), mapping.split(1024), strict=True):
-        maxima.scatter_reduce_(0, ids_chunk, (block @ anchors.T).amax(dim=1), "amax")
+            group.append(idx)
+            metrics[task, idx] = (lexical_max[i], public_max[i], bank_max[i])
+    rng = random.Random(452026)
+    panels = read("split.json")["panels"]
     audit = {}
-    for task, panels in selected.items():
-        groups = strata[task]
-        per_group = TARGETS[task] // len(groups)
-        for name, items in groups.items():
-            accepted = []
-            for idx in items:
-                pos = offsets[task] + idx
-                if pos in exposed or not -1.0001 <= maxima[pos] < 0.85:
-                    continue
-                current = set(features(tok, strip(task, *data[task][idx])))
-                if all(
-                    4 * len(current.intersection(other)) < min(len(current), len(other))
-                    for other in reference
-                ):
-                    accepted.append(idx)
-                if len(accepted) == per_group:
-                    break
-            if len(accepted) != per_group:
-                raise ValueError(
-                    f"Insufficient clean instances: {task} {name} {len(accepted)}/{per_group}"
-                )
-            panels["heldout"].extend(accepted)
-        panels["heldout"].sort()
-        if len(panels["heldout"]) != TARGETS[task]:
-            raise ValueError(task)
+    for task, rows in data.items():
+        strata = clean[task]
+        selected: list[int] = []
+        for items in strata.values():
+            rng.shuffle(items)
+            selected.extend(items[: TARGETS[task] // len(strata)])
+        panels[task]["heldout"] = sorted(selected)
+        tfidf, cosine, bank = zip(*(metrics[task, i] for i in selected), strict=True)
         audit[task] = {
-            "total": len(data[task]),
-            "max_cosine": max(
-                float(maxima[offsets[task] + i]) for i in panels["heldout"]
-            ),
-            "prompt_sha256": sha(json.dumps(data[task])),
+            "total": len(rows),
+            "candidate_count": sum(k == task for k, _ in keys),
+            "survivors": {label: len(items) for label, items in strata.items()},
+            "max_tfidf": max(tfidf),
+            "max_cosine": max(cosine),
+            "max_bank_cosine": max(bank),
+            "prompt_sha256": sha(json.dumps(rows)),
         }
-        print(
-            task, len(panels["open"]), len(panels["heldout"]), audit[task]["max_cosine"]
-        )
-    return {"panels": selected, "audit": audit}
+        print(task, len(selected), audit[task], flush=True)
+    return {"panels": panels, "audit": audit}
 
 
 if __name__ == "__main__":

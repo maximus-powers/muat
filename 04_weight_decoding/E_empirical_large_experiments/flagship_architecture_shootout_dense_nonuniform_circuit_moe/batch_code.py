@@ -13,6 +13,7 @@ from typing import Any
 from banks import read
 from code_tasks import PREFIX, RESPONSE, outcomes
 from language import checkpoint
+from upstream import environment, evaluator
 from weights import ROOT, digest
 
 
@@ -92,7 +93,7 @@ def run(
                 )
         cli = (
             [
-                "bigcodebench.evaluate",
+                evaluator("bigcodebench.evaluate"),
                 "--split",
                 "instruct",
                 "--subset",
@@ -101,10 +102,11 @@ def run(
                 "local",
             ]
             if hard
-            else ["evalplus.evaluate", "--dataset", task]
+            else [evaluator("evalplus.evaluate"), "--dataset", task]
         )
         subprocess.run(
-            [sys.executable, "-m", *cli, "--samples", target.name, "--parallel", "2"],
+            [*cli, "--samples", target.name, "--parallel", "2"],
+            env=environment(),
             check=True,
         )
         if hard:
@@ -112,13 +114,18 @@ def run(
             if report["gt_pass_rate"] != 1 or report["failed_tasks"]:
                 raise ValueError("Invalid ground truth")
         path = Path(task + "_eval_results.json")
+        native = json.loads(path.read_text())["eval"]
         values = outcomes(
-            json.loads(path.read_text())["eval"],
+            native,
             read("code_ids.json")[task]["ids"],
             hard,
         )
         result[task] = {
             "scores": values,
+            "statuses": {
+                k: [row["status"]] if hard else [row["base_status"], row["plus_status"]]
+                for k, (row,) in native.items()
+            },
             "outcomes_sha256": digest(path),
             "samples_sha256": digest(target),
         }

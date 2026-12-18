@@ -24,7 +24,8 @@ preparation and detached functions for accelerator jobs.
 1. Download each non-frontier model in `models.json` with `weights.py KEY`.
    Prepare the canaries and screening texts with `banks.py` and
    `instances.py`. Run `semantic.py` on L4, then `screen.py`,
-   `partition.py`, `upstream_ids.py` and `code_inputs.py` on CPU.
+   `partition.py`, `upstream_ids.py`, `code_inputs.py` and `preparation.py` on CPU.
+   Keep the shipped open IDs in `split.json` when rebuilding the sealed draw.
 2. Run `donors.py KEY` for every new candidate, then `capture.py` to
    verify the full roster. Run `capture.py KEY` for the six specialists
    and both receivers. Run `headroom.py KEY CAP` for 3B, llama and mistral
@@ -42,4 +43,43 @@ preparation and detached functions for accelerator jobs.
    in the CPU sandbox. Run `report.py`, `pytest -q`, `mypy --strict .` and both Ruff versions there.
    `freeze.py` checks the source lock and rejects incomplete evidence.
    Verify the portable export with `python -S score_frozen.py`.
-   Run `python modal_runs.py smoke` to exercise synthetic recovery.
+
+## Confirmation
+
+Use Python 3.13 with the locked workspace packages and Modal 1.7.0.
+Run from this study directory. Rebuilding inputs uses datasets 4.8.5,
+xxhash 3.5.0, pyarrow 26.0.1 and pandas 3.1.2. The full collision test
+uses the three mounted tokenizers and six frozen banks under
+`/cache/stage1` plus the pinned public question files. The original
+open evaluation evidence stays fixed.
+
+These CPU checks do not reserve a token or score a checkpoint.
+
+```sh
+python worker_checks.py
+python confirmation.py --preflight
+python confirmation.py --smoke-ephemeral
+```
+
+The first checks the native executables, disconnected dataset loading
+and the 64 canonical hard code references in both serving images. The
+second checks inventories and rebuilds the signed input set read-only.
+The last exercises preparation failure, interruption and recovery on
+an ephemeral volume.
+
+Only after the [independent review](PROTOCOL.md#single-use-custody),
+set `TOKEN` to the authorized scope and `REFEREE_VOLUME` to the existing
+audit volume containing `audit.json`. The following command starts the
+single production confirmation and incurs GPU cost.
+
+```sh
+python confirmation.py --register-and-confirm --token "$TOKEN" --referee-volume "$REFEREE_VOLUME"
+```
+
+Use the same command and binding for recovery. Never retry an unresolved
+intent. After completion, copy to a new directory and verify offline.
+
+```sh
+python confirmation.py --export /tmp/confirmation
+(cd /tmp/confirmation && python -S score_frozen.py)
+```

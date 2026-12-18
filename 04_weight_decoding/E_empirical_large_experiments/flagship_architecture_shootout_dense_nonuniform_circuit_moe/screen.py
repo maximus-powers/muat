@@ -26,27 +26,30 @@ def tokenizers() -> list[Any]:
     ]
 
 
-def features(tok: list[Any], text: str) -> Iterator[int]:
+Fingerprint = tuple[str | int, object]
+
+
+def features(tok: list[Any], text: str) -> Iterator[Fingerprint]:
     s = _normalize(text)
-    yield hash(("full", s))
+    yield ("full", s)
     for tree in _syntax(text):
-        yield hash(("ast", tree))
+        yield ("ast", tree)
     for i in range(len(s) - 49):
-        yield hash(("50", s[i : i + 50]))
+        yield ("50", s[i : i + 50])
     words = re.findall("[a-z0-9_]+", s)
     for i in range(len(words) - 7):
-        yield hash(("word", tuple(words[i : i + 8])))
+        yield ("word", tuple(words[i : i + 8]))
     for j, t in enumerate(tok):
         ids = t.encode(text, add_special_tokens=False)
         for i in range(len(ids) - 7):
-            yield hash((j, tuple(ids[i : i + 8])))
+            yield (j, tuple(ids[i : i + 8]))
 
 
 def lexical(data: dict[str, list[str]], target: Path) -> None:
     tok = tokenizers()
     docs = data["candidates"]
     bench = data["benchmark"]
-    index: dict[int, set[int]] = defaultdict(set)
+    index: dict[Fingerprint, set[int]] = defaultdict(set)
     for i, text in enumerate(docs):
         for f in features(tok, text):
             index[f].add(i)

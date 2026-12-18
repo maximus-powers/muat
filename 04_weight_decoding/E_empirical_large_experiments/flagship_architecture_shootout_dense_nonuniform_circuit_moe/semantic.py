@@ -28,12 +28,12 @@ def vectors(texts: list[str], model: Any, tok: Any) -> tuple[Tensor, Tensor]:
             return_tensors="pt",
         )
         indices.append(offset + batch.pop("overflow_to_sample_mapping"))
-        batch = batch.to("cuda")
+        batch = batch.to(model.device)
         mask = batch.attention_mask.unsqueeze(-1)
         parts.append(
             normalize((model(**batch).last_hidden_state * mask).sum(1) / mask.sum(1))
         )
-    return torch.cat(parts), torch.cat(indices).cuda()
+    return torch.cat(parts), torch.cat(indices).to(model.device)
 
 
 @torch.inference_mode()

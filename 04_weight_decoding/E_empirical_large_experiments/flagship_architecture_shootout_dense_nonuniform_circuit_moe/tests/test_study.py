@@ -80,8 +80,10 @@ def test_screen_and_draw() -> None:
     assert set(data["panels"]) == set(TARGETS)
     for key, number in TARGETS.items():
         opened, held = [data["panels"][key][part] for part in ("open", "heldout")]
-        assert len(held) == number
-        assert len(set(opened + held)) == len(opened) + number
+        audit = data["audit"][key]
+        assert len(held) == min(number, sum(audit["survivors"].values()))
+        assert len(set(opened + held)) == len(opened) + len(held)
+        assert audit["max_tfidf"] < 0.5 and audit["max_bank_cosine"] < 0.5
         if key.startswith("aime"):
             assert set(opened + held) == set(range(30)) and len(opened) == 10
         else:
@@ -161,3 +163,101 @@ def test_protected_projection() -> None:
     delta = projected(x, p, y)
     assert (p @ delta.T).abs().max() < 1e-5
     assert (x @ delta.T - y).norm() < y.norm()
+
+
+@pytest.mark.parametrize("field", ["base_status", "plus_status", "status"])
+def test_native_vocabulary(field: str) -> None:
+    row = {
+        "task_id": "a",
+        "base_status": "pass",
+        "plus_status": "pass",
+        "status": "pass",
+    }
+    for value in ("pass", "fail", "timeout"):
+        row[field] = value
+        assert outcomes({"a": [row]}, ["a"], hard=field == "status") == {
+            "a": int(value == "pass")
+        }
+    row[field] = "crashed"
+    with pytest.raises(ValueError, match="Unrecognized"):
+        outcomes({"a": [row]}, ["a"], hard=field == "status")
+
+
+def test_portable_tampering(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    from score_frozen import canonical, sha
+
+    workers = Workers()
+    exercise(tmp_path, Volume(), workers, workers.calls.__getitem__)
+    root = tmp_path / "export"
+    script = [sys.executable, "-S", "score_frozen.py"]
+    assert (
+        subprocess.check_output(script, cwd=root, text=True).strip()
+        == "Held-out replay verified."
+    )
+    for name in (
+        "SYNTHETIC",
+        "dev_freeze_manifest.json",
+        "scorer_binding.json",
+        "SHA256SUMS",
+        "heldout/claim.json",
+        "heldout/scores.json",
+        "heldout/commitment.sha256",
+    ):
+        path = root / name
+        original = path.read_bytes()
+        path.write_bytes(original + b" ")
+        assert (
+            subprocess.run(
+                script, cwd=root, capture_output=True, check=False
+            ).returncode
+            == 1
+        )
+        path.write_bytes(original)
+    scores = root / "heldout/scores.json"
+    claim = (root / "heldout/claim.json").read_bytes()
+    original = scores.read_bytes()
+    for group, task, slot in (
+        ("plus", "humaneval", 0),
+        ("plus", "mbpp", 1),
+        ("hard", "bigcodebench", 0),
+    ):
+        rows = json.loads(original)
+        rows["fixture/" + group][task]["2"][slot] = "invalid"
+        scores.write_bytes(canonical(rows))
+        (root / "heldout/commitment.sha256").write_text(
+            sha(claim + scores.read_bytes()) + "\n"
+        )
+        result = subprocess.run(script, cwd=root, capture_output=True, check=False)
+        assert result.returncode == 1 and b"Unrecognized result" in result.stderr
+
+
+def test_sealed_instances() -> None:
+    from banks import pools
+    from partition import candidates, exposure, lexical
+    from weights import ROOT
+
+    if not (ROOT / "weights").is_dir():
+        pytest.skip(
+            "Full comparison requires the three study tokenizers and six frozen banks"
+        )
+    data = pools()
+    texts, excluded, public, banks = exposure(data)
+    draw = read("split.json")
+    selected = [(k, i) for k, p in draw["panels"].items() for i in p["heldout"]]
+    assert len(public) == 257 + 2 * 12 and len(banks) == 3 * 640
+    assert len(selected) == len(set(selected)) == 942
+    assert set(selected).isdisjoint(excluded)
+    assert set(selected) <= candidates(data, excluded).keys()
+    hits, maxima = lexical(
+        list(texts.values()), public + banks, [texts[key] for key in selected]
+    )
+    assert not any(hits)
+    assert all(0 <= v < 0.5 for v in maxima)
+    for task in draw["panels"]:
+        maximum = max(
+            v for (k, _), v in zip(selected, maxima, strict=True) if k == task
+        )
+        assert maximum == pytest.approx(draw["audit"][task]["max_tfidf"], abs=1e-10)

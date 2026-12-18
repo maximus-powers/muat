@@ -29,34 +29,59 @@ Of 1,280 candidates, retain 640. The largest accepted similarities were
 | G_cal | Prose calibration | 128 |
 | G_heldout | Sealed prose | 64 |
 
-Seed the public draw with 452026. Remove common headers for comparisons
-between public panels. Exclude a confirmation instance if its maximum
-MiniLM cosine to the open draw is at least 0.85 or its shared fingerprint
-count reaches 25% of the smaller fingerprint set. The public threshold
-allows common phrasing within a task. Keep contest collisions together and
-put the AIME donor canaries on the open side. Exclude the remaining
-canaries from both panels. Remove seven known failing reference programs
-from the hard code pool before sampling. Restrict LiveCodeBench to the
-February through May 2025 release window. Balance BBH over six subtasks,
-Minerva over seven subject areas and MuSR over three subtasks.
-The exact IDs and maximum cosines are in `split.json`. These are selected
-subsets, so an observed difference need not generalize to an entire suite.
+Keep the original 257 open questions fixed by their joint ID digest.
+Use only question fields for the confirmation draw. Exclude open IDs,
+donor canary IDs, duplicate MATH-500 questions in Minerva, seven known
+failing hard code references and BBH subtasks outside the six registered
+ones. Restrict LiveCodeBench to February through May 2025. The candidate
+column below counts the remaining rows before comparing their content.
 
-| Task | Open | Sealed |
-|---|---:|---:|
-| MATH-500 | 24 | 96 |
-| AIME 2024 | 10 | 20 |
-| AIME 2025 | 10 | 20 |
-| Minerva-Math | 21 | 98 |
-| LiveCodeBench | 24 | 64 |
-| HumanEval+ | 24 | 112 |
-| MBPP+ | 24 | 112 |
-| BigCodeBench-Hard | 24 | 64 |
-| Big-Bench Hard | 24 | 120 |
-| MMLU-Pro | 24 | 126 |
-| MuSR | 24 | 66 |
-| IFEval | 24 | 96 |
-| Total | 257 | 994 |
+Compare the instance text from `instances.strip` on both sides. Remove
+shared instructions, option labels, code import and signature framing
+and blank lines. Keep substantive answer choices. For LiveCodeBench use
+the problem statement preceding the input format or first example.
+Repeated constraints, sample I/O and starter code in the appendix are
+outside this comparison. Evaluation uses the original unmodified rows.
+
+Reject any shared normalized text, syntax fingerprint, normalized
+50-character span, eight-word sequence or eight-token sequence in any
+of the three tokenizers. The reference set contains all open questions,
+both members of the twelve donor canary pairs, and prompts, replies and
+joined texts from all 640 retained synthetic pairs. Fit sublinear-TF
+TF-IDF on all 25,471 instance texts. Require maximum cosine below
+0.50 against the full reference set. Take the maximum MiniLM cosine
+over overlapping windows with the same encoder revision and pooling
+as the bank screen. Require less than 0.85 against public references
+and less than 0.50 against synthetic references. The selected maxima
+were 0.493169 for TF-IDF, 0.839699 for public MiniLM and 0.499264
+for synthetic MiniLM. No hard match survived.
+
+Shuffle survivors with seed 452026 in source order within each stratum.
+Use the original target or all survivors if fewer remain. Balance BBH
+over six subtasks, Minerva over seven subject areas and MuSR over three.
+All remaining AIME items passed. HumanEval+ and LiveCodeBench have
+fewer observations than planned and correspondingly less precision.
+Use 79 and 45 respectively for their confirmation rates. The two
+receiver floors for every row use the exact sealed denominator and the
+unchanged 3.5 standard error rule in [the analysis plan](ANALYSIS_PLAN.md).
+The IDs, stratum counts and similarity maxima are in `split.json`.
+These subsets need not represent their full suites.
+
+| Task | Open | Candidates | Clean | Sealed |
+|---|---:|---:|---:|---:|
+| MATH-500 | 24 | 475 | 362 | 96 |
+| AIME 2024 | 10 | 20 | 20 | 20 |
+| AIME 2025 | 10 | 20 | 20 | 20 |
+| Minerva-Math | 21 | 4,478 | 3,436 | 98 |
+| LiveCodeBench | 24 | 106 | 45 | 45 |
+| HumanEval+ | 24 | 139 | 79 | 79 |
+| MBPP+ | 24 | 353 | 319 | 112 |
+| BigCodeBench-Hard | 24 | 116 | 68 | 64 |
+| Big-Bench Hard | 24 | 1,341 | 1,152 | 120 |
+| MMLU-Pro | 24 | 12,007 | 11,518 | 126 |
+| MuSR | 24 | 731 | 421 | 66 |
+| IFEval | 24 | 516 | 411 | 96 |
+| Total | 257 | 20,302 | 17,851 | 942 |
 
 ## Donor inclusion
 
@@ -192,7 +217,7 @@ Preserve both scales and all arms. No selection uses confirmation results.
 
 Stage 2 remains sealed. The standing human directive
 `88988207-ed6b-428e-923a-8d3985c20ef1` of 2026-12-17T19:28:47Z covers
-one confirmation execution for this study after independent pre-claim
+one confirmation execution for this study after independent
 review. Its exact scope token is
 `human:88988207-ed6b-428e-923a-8d3985c20ef1:flagship_architecture_shootout_dense_nonuniform_circuit_moe_stage2`.
 The scope token alone conveys no right to start work. The independent
@@ -202,9 +227,30 @@ read-only `/referee/audit.json` with the matching binding, scope,
 `independent-pass` status and a false synthetic flag. The development
 runner has no path to provision an approval.
 
+The read-only command `python confirmation.py --preflight` checks the
+local binding against the frozen volume, verifies the package and bank
+hashes and every checkpoint inventory, checks that every shard exists
+and materializes all inputs into temporary space. It verifies native
+dataset caches, Punkt data, row maps and selected code subsets against
+`confirmation_inputs.json`. Workers also hash every checkpoint file
+before use. Launch only after independent approval, with the exact scope
+above in `TOKEN` and the separate audit volume in `REFEREE_VOLUME`.
+
+```sh
+python confirmation.py --register-and-confirm --token "$TOKEN" --referee-volume "$REFEREE_VOLUME"
+```
+
+After validating the audit, prepare and verify immutable inputs outside
+the ledger before reserving the token. On reentry verify and reuse the
+staged files. Workers run offline with the interpreter's own executable
+directory first on PATH. Preserve native EvalPlus base and plus statuses
+and hard code statuses. Accept only `pass`, `fail` and `timeout` and
+count success only when every required status passes.
+
 Use the locked resilient custody package. Run one nonpreemptible
-coordinator with zero retries. Record the claim, execution, worker plan,
-dispatch intents and call IDs on the volume. Reattach every recorded
+14,400-second CPU coordinator with zero retries. Give each of the 196
+nonpreemptible workers 7,200 seconds with zero retries. Record the claim,
+execution, worker plan, dispatch intents and call IDs on the volume. Reattach every recorded
 call on reentry. A missing ID after an intent requires reconciliation.
 Use isolated nonpreemptible L40S workers sharded by checkpoint and suite
 group. Resolve the mount root once, reject symlinks below it and publish
@@ -212,7 +258,13 @@ by exclusive creation with fsync. Reject conflicting records. Never
 replace committed evidence. Verify a copied export with Python's standard
 library and no Git checkout.
 
-The smoke exercise runs a synthetic fixture entirely on an ephemeral
-volume. It interrupts the coordinator after dispatch, checks reattachment
+After a completed run, `python confirmation.py --export DEST` verifies
+and copies the export to a new directory. Use `python -S score_frozen.py`
+there for independent replay.
+
+The command `python confirmation.py --smoke-ephemeral` uses a synthetic
+fixture on a new ephemeral volume. A download fault must leave no token,
+binding, plan, intent or worker call. The exercise then interrupts the
+coordinator after dispatch, checks reattachment, replays a copied export
 and rejects duplicate publication and altered evidence. Its audit and
 scores are synthetic and cannot validate a production claim.

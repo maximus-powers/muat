@@ -234,6 +234,10 @@ def smoke() -> None:
     app = modal.App("muat-architecture-synthetic-recovery")
     source = modal.Volume.from_name(VOLUME).read_only()
     image = images()["image"]
+    for name in ("custody.py", "score_frozen.py"):
+        image = image.add_local_file(
+            Path(__file__).with_name(name), "/exercise/" + name
+        )
     with modal.Volume.ephemeral() as spool:
 
         @app.function(
@@ -242,14 +246,14 @@ def smoke() -> None:
             include_source=False,
             retries=0,
             nonpreemptible=True,
-            timeout=1200,
+            timeout=3600,
             volumes={"/cache": source},
             scaledown_window=5,
         )
         def fake(key: str, identity: str) -> dict[str, Any]:
             import sys
 
-            sys.path[:0] = ["/cache/lib", "/cache/stage1"]
+            sys.path[:0] = ["/exercise", "/cache/lib"]
             from custody import synthetic_result
 
             return synthetic_result(key, identity)
@@ -260,14 +264,14 @@ def smoke() -> None:
             include_source=False,
             retries=0,
             nonpreemptible=True,
-            timeout=1800,
+            timeout=14400,
             volumes={"/cache": source, "/spool": spool},
         )
         def run() -> list[str]:
             import sys
             from pathlib import Path
 
-            sys.path[:0] = ["/cache/lib", "/cache/stage1"]
+            sys.path[:0] = ["/exercise", "/cache/lib"]
             from custody import exercise, from_id
 
             return exercise(Path("/spool"), spool, fake, from_id)
@@ -341,7 +345,11 @@ def open_panel(group: str, arms: list[str]) -> None:
                 else ["language.py", arm, group]
             )
         with tempfile.TemporaryDirectory() as work:
-            env = {**os.environ, "PYTHONPATH": "/cache/stage1:/cache/lib:/opt/lcb"}
+            env = {
+                **os.environ,
+                "PATH": "/opt/upstream/bin:" + os.environ["PATH"],
+                "PYTHONPATH": "/cache/stage1:/cache/lib:/opt/lcb",
+            }
             if offline:
                 env.update(
                     HF_HUB_OFFLINE="1", MPLBACKEND="Agg", OPENBLAS_NUM_THREADS="1"

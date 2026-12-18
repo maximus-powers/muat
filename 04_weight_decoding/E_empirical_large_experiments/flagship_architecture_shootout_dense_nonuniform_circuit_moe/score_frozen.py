@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from typing import Any
 STUDY = "flagship_architecture_shootout_dense_nonuniform_circuit_moe"
 SCOPE = STUDY + "_stage2"
 DIRECTIVE = "88988207-ed6b-428e-923a-8d3985c20ef1"
+OPEN_HASH = "56ae7f5219af9c19e9b6a46960845ae175bfff3772829664040fb94433e0c6a4"
 PACKAGES = "874af0596d15b0ca36cbbefc39328c801e3470c0aaad35bac86a80e22261dcf1"
 ARMS = [
     tier + suffix
@@ -132,7 +134,7 @@ def inspect(
             floor = {
                 "leaderboard_bbh": 96,
                 "mmlu_pro": 112,
-                "livecodebench": 48,
+                "livecodebench": 45,
                 "leaderboard_musr": 48,
                 "bigcodebench": 48,
             }.get(task, 64)
@@ -172,6 +174,16 @@ INFERENCE = (
     "eos_token_id",
     "bos_token_id",
 )
+
+
+def code_score(states: list[str], *, hard: bool) -> int:
+    require(
+        isinstance(states, list)
+        and len(states) == (1 if hard else 2)
+        and all(s in ("pass", "fail", "timeout") for s in states),
+        "Unrecognized result",
+    )
+    return int(all(s == "pass" for s in states))
 
 
 def validate_open(rows: dict[str, Any], panels: dict[str, Any]) -> None:
@@ -235,6 +247,22 @@ def validate_open(rows: dict[str, Any], panels: dict[str, Any]) -> None:
             require(entry["resources"] == stock["resources"], "Same-shape arm grew")
 
 
+def stock_floors(
+    rows: dict[str, Any], panels: dict[str, Any]
+) -> dict[str, dict[str, float]]:
+    limits: dict[str, dict[str, float]] = {}
+    for arm in ("3B", "7B"):
+        limits[arm] = {}
+        for name in TASKS:
+            items = rows[arm]["scores"][name]
+            p = sum(items) / len(items)
+            error = math.sqrt(p * (1 - p) / len(panels[name]["heldout"]))
+            limits[arm][name] = (
+                0.0 if sum(items) <= 4 else max(0, min(0.65 * p, p - 3.5 * error))
+            )
+    return limits
+
+
 def development(root: Path, manifest: dict[str, Any]) -> None:
     def bound(name: str) -> Any:
         require(name in manifest["files"], "Unbound data")
@@ -251,7 +279,42 @@ def development(root: Path, manifest: dict[str, Any]) -> None:
         and manifest["package_sha256"] == PACKAGES,
         "Package drift",
     )
-    require(manifest["panels"] == bound("split.json")["panels"], "Question drift")
+    split = bound("split.json")
+    require(manifest["panels"] == split["panels"], "Question drift")
+    opened = {k: v["open"] for k, v in split["panels"].items()}
+    require(
+        sha(json.dumps(opened, sort_keys=True).encode()) == OPEN_HASH,
+        "Open panel changed",
+    )
+    canaries = bound("renames.json")
+    for task, panel in split["panels"].items():
+        audit = split["audit"][task]
+        require(
+            0 <= audit["max_tfidf"] < 0.50
+            and -1.0001 <= audit["max_bank_cosine"] < 0.50
+            and -1.0001 <= audit["max_cosine"] < 0.85
+            and len(panel["heldout"])
+            <= sum(audit["survivors"].values())
+            <= audit["candidate_count"]
+            and canaries[task][0] not in panel["heldout"],
+            "Invalid confirmation panel",
+        )
+    index = bound("confirmation_inputs.json")
+    require(
+        set(index)
+        == {
+            "open_ids.json",
+            "code_ids.json",
+            "row_map.json",
+            "language.zip",
+            "mbpp-open.jsonl",
+            "humaneval-open.jsonl",
+            "bigcodebench-open.jsonl",
+            "livecodebench-open.jsonl",
+        }
+        and all(re.fullmatch("[a-f0-9]{64}", digest) for digest in index.values()),
+        "Incomplete confirmation inputs",
+    )
     screen = bound("screen.json")
     require(
         screen["counts"]
@@ -293,7 +356,12 @@ def development(root: Path, manifest: dict[str, Any]) -> None:
             and evidence["base"]["natural"]["count"] == 128,
             "Missing family data",
         )
-    validate_open({a: bound(f"results/{a}.json") for a in ARMS}, manifest["panels"])
+    rows = {a: bound(f"results/{a}.json") for a in ARMS}
+    validate_open(rows, manifest["panels"])
+    require(
+        stock_floors(rows, manifest["panels"]) == manifest["stock_floors"],
+        "Stock floor drift",
+    )
 
 
 def replay(root: Path, *, synthetic: bool = False) -> str:
@@ -357,6 +425,10 @@ def replay(root: Path, *, synthetic: bool = False) -> str:
                 else manifest["panels"][task]["heldout"]
             )
             require(set(items) == {str(i) for i in expected}, "Unpaired scores")
+            if group in ("plus", "hard"):
+                items = {
+                    i: code_score(v, hard=group == "hard") for i, v in items.items()
+                }
             require(
                 all(type(v) is int and v in (0, 1) for v in items.values()),
                 "Invalid item outcomes",

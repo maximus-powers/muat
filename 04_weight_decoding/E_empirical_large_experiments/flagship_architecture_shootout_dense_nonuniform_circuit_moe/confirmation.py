@@ -1,4 +1,4 @@
-"""Register the audited coordinator and workers without starting a claim."""
+"""Check inputs, run the synthetic exercise, confirm with an audit, or export."""
 
 from __future__ import annotations
 
@@ -9,12 +9,13 @@ from typing import Any
 
 from weight_decoding import resilient_stage2_custody as ledger
 
-from custody import authorize, commit, coordinate, from_id
-from score_frozen import canonical, inspect, sha
+from custody import authorize, commit, coordinate, copy_export, from_id
+from score_frozen import canonical, file_sha, inspect, require, sha, verified
 
 CACHE = Path("/cache")
 FROZEN = CACHE / "stage1" / "frozen"
 AUDIT = Path("/referee")
+DATA_DEPS = ["datasets==4.8.5", "xxhash==3.5.0", "pyarrow==26.0.1", "pandas==3.1.2"]
 IMAGES = {
     "math": "light",
     "likelihood": "lm",
@@ -33,49 +34,55 @@ def worker_images() -> dict[str, str]:
     }
 
 
-def prepared_inputs(identity: str, volume: ledger.Volume) -> None:
-    """The coordinator calls this only from an authorized, committed dispatch intent."""
-    from code_inputs import extract
-    from upstream_ids import generate
+def preflight(identity: str | None = None, volume: ledger.Volume | None = None) -> str:
+    """Stage an immutable input set before the ledger consumes any authorization."""
+    from preparation import inventory, materialize
 
     manifest, _ = inspect(FROZEN)
-    plan = CACHE / "claims" / identity
-    if not (plan / "plan.json").is_file() or not (plan / "0.intent").is_file():
-        raise PermissionError("No committed dispatch")
-    base = f"claims/{identity}/inputs/"
-    with TemporaryDirectory() as directory:
-        root = Path(directory)
-        generate(root, part="heldout")
-        records = {}
-        for task in ("livecodebench", "mbpp", "humaneval", "bigcodebench"):
-            selected = extract(task, selection=manifest["panels"][task]["heldout"])
-            data = "".join(
-                json.dumps(r, sort_keys=True) + "\n" for r in selected
-            ).encode()
-            (root / f"{task}-open.jsonl").write_bytes(data)
-            records[task] = {
-                "ids": [r.get("task_id", r.get("question_id")) for r in selected],
-                "sha256": sha(data),
-            }
-        (root / "code_ids.json").write_bytes(canonical(records))
-        files = {p.name: sha(p.read_bytes()) for p in root.iterdir()}
-        for name in sorted(files):
-            commit(volume, CACHE, base + name, (root / name).read_bytes())
-        commit(volume, CACHE, base + "index.json", canonical(files))
+    inventory(CACHE, FROZEN, manifest)
+    expected = verified(FROZEN, "confirmation_inputs.json")
+    index = json.loads(expected)
+    base = f"prepared/{identity}/"
+
+    def check() -> None:
+        require(verified(CACHE, base + "index.json") == expected, "Input index drift")
+        for name, digest in index.items():
+            require(file_sha(CACHE, base + name) == digest, "Corrupt input " + name)
+
+    if identity is not None and (CACHE / base / "index.json").exists():
+        check()
+    else:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            require(
+                canonical(materialize(root, manifest["panels"])) == expected,
+                "Input drift",
+            )
+            if identity is not None:
+                if volume is None:
+                    raise ValueError("Missing staging volume")
+                for name in sorted(index):
+                    commit(volume, CACHE, base + name, verified(root, name))
+                commit(volume, CACHE, base + "index.json", expected)
+                volume.reload()
+                check()
+    return "Checkpoint inventories and confirmation inputs verified."
 
 
 def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) -> str:
     permission, body = authorize(FROZEN, token, AUDIT, synthetic=False)
     if (
         set(functions) != set(worker_images())
+        or any(not callable(getattr(f, "spawn", None)) for f in functions.values())
         or permission.binding.claim_key != json.loads(body)["scope"]
     ):
         raise ValueError("Worker set or delegation changed")
     identity = sha(body)
 
+    def prepare() -> None:
+        preflight(identity, volume)
+
     def spawn(key: str) -> Any:
-        if not (CACHE / "claims" / identity / "inputs" / "index.json").is_file():
-            prepared_inputs(identity, volume)
         arm, group = key.split("/")
         name = (
             "large_" + group
@@ -84,7 +91,9 @@ def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) ->
         )
         return functions[name].spawn(key, identity)
 
-    return coordinate(FROZEN, CACHE, volume, token, AUDIT, spawn, from_id)
+    return coordinate(
+        FROZEN, CACHE, volume, token, AUDIT, spawn, from_id, prepare=prepare
+    )
 
 
 def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
@@ -100,6 +109,7 @@ def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
         with tempfile.TemporaryDirectory() as work:
             env = {
                 **os.environ,
+                "PATH": "/opt/upstream/bin:" + os.environ.get("PATH", ""),
                 "PYTHONPATH": "/cache/lib:/opt/lcb",
                 "MPLBACKEND": "Agg",
                 "OPENBLAS_NUM_THREADS": "1",
@@ -123,14 +133,13 @@ def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
 
     functions = {}
     for group, name in worker_images().items():
-        offline = group.removeprefix("large_") in ("live", "plus", "hard", "retention")
         functions[group] = app.function(
             name="score_" + group,
             image=images[name],
             gpu="L40S",
             volumes={"/cache": cache.read_only()},
-            block_network=offline,
-            restrict_modal_access=offline,
+            block_network=True,
+            restrict_modal_access=True,
             single_use_containers=True,
             serialized=True,
             include_source=False,
@@ -142,21 +151,98 @@ def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
 
     decorate = app.function(
         name="coordinator",
-        image=images["image"].uv_pip_install("pyarrow"),
+        image=images["image"].uv_pip_install(DATA_DEPS),
         volumes={"/cache": cache, "/referee": referee.read_only()},
         serialized=True,
         include_source=False,
         max_containers=1,
-        timeout=7200,
+        timeout=14400,
         **ledger.worker_options(),
     )
 
-    def run(token: str) -> str:
+    def run(token: str, expected: dict[str, str]) -> str:
         import sys
 
         sys.path[:0] = ["/cache/lib", "/cache/stage1/frozen"]
-        from confirmation import guarded_run
+        from confirmation import FROZEN, guarded_run
+        from score_frozen import inspect, require
 
+        cache.reload()
+        require(inspect(FROZEN)[1] == expected, "Mounted freeze differs from CLI")
         return guarded_run(token, cache, functions)
 
     return decorate(run)
+
+
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    import modal
+
+    from modal_runs import VOLUME, images, smoke
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--preflight", action="store_true")
+    mode.add_argument("--register-and-confirm", action="store_true")
+    mode.add_argument("--export", type=Path)
+    mode.add_argument("--smoke-ephemeral", action="store_true")
+    parser.add_argument("--token")
+    parser.add_argument("--referee-volume")
+    args = parser.parse_args(argv)
+    if args.register_and_confirm:
+        if not args.token or not args.referee_volume or args.referee_volume == VOLUME:
+            parser.error(
+                "Confirmation requires --token and a separate --referee-volume"
+            )
+    elif args.token is not None or args.referee_volume is not None:
+        parser.error("Only confirmation accepts authorization arguments")
+    if args.smoke_ephemeral:
+        smoke()
+        return
+    root = Path(__file__).resolve().parent
+    _, binding = inspect(root)
+    cache = modal.Volume.from_name(VOLUME)
+    if args.export:
+
+        def fetch(name: str) -> bytes:
+            return b"".join(cache.read_file("stage1/frozen/heldout/" + name))
+
+        print(copy_export(root, args.export, fetch))
+        return
+    if args.preflight:
+        app = modal.App("muat-architecture-preflight")
+
+        @app.function(
+            image=images()["image"].uv_pip_install(DATA_DEPS),
+            volumes={"/cache": cache.read_only()},
+            serialized=True,
+            include_source=False,
+            retries=0,
+            timeout=14400,
+        )
+        def check(expected: dict[str, str]) -> str:
+            import sys
+
+            sys.path[:0] = ["/cache/lib", "/cache/stage1/frozen"]
+            from confirmation import FROZEN, preflight
+            from score_frozen import inspect, require
+
+            require(inspect(FROZEN)[1] == expected, "Mounted freeze differs from CLI")
+            return preflight()
+
+        with app.run():
+            print(check.remote(binding))
+        return
+
+    app = modal.App("muat-architecture-confirmation")
+    referee = modal.Volume.from_name(str(args.referee_volume))
+    coordinator = setup(app, cache, referee, images())
+    with app.run(detach=True):
+        call = coordinator.spawn(args.token, binding)
+        print(app.app_id, call.object_id, flush=True)
+        print(call.get())
+
+
+if __name__ == "__main__":
+    main()
