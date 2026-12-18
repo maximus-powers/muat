@@ -232,3 +232,42 @@ def test_conjunctive_decision(evidence: tuple[Row, Row]) -> None:
     invalid = compare(scores, guards, dev["floors"], fresh)
     assert invalid["stock_failures"] == [("3B", "math_500")]
     assert not any(invalid["arms"][name]["confirmed"] for name in PRIMARY)
+
+
+def test_two_review_scopes(evidence: tuple[Row, Row], tmp_path: Path) -> None:
+    from stage2_recovery import records
+
+    _, pin = evidence
+    source = pin["production"]
+    assert source["binding"]["scope"] == score.SCOPE
+    assert pin["scope"] == score.SCOPE + "_recovery"
+    assert len(source["records"]) == 119
+    assert records.BINDING not in pin["files"]
+    assert pin["recovery_binding_sha256"] == sha(
+        (score.ROOT / records.BINDING).read_bytes()
+    )
+    assert pin["checksums"] == sha((score.ROOT / "SHA256SUMS").read_bytes())
+    assert (
+        pin["workspace_files"] == 111 and pin["workspace_sha256"] == development.LOCKED
+    )
+    assert (
+        sha(
+            canonical(
+                dict(
+                    binding=source["binding"],
+                    scope=score.SCOPE,
+                    status="independent-pass",
+                )
+            )
+        )
+        == records.OLD_REFEREE
+    )
+    folder = tmp_path / "plain"
+    shutil.copytree(
+        score.ROOT, folder, ignore=shutil.ignore_patterns(*score.CACHES, *score.EXTRA)
+    )
+    # Regenerating a local checksum list cannot change the reviewed protocol.
+    (folder / "PROTOCOL.md").open("ab").write(b"changed")
+    (folder / "SHA256SUMS").write_bytes(score.lines(score.hashes(folder)))
+    with pytest.raises(ValueError, match="recovery binding"):
+        score.inspect(folder)

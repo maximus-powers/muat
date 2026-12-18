@@ -26,7 +26,7 @@ env -u PYTHONPATH python3 -S score_frozen.py --verify
 ```
 
 The sealed state prints one line. After confirmation, add only
-`heldout.json.gz` and `heldout.sha256` from the committed production
+`heldout.json.gz` and `heldout.sha256` from the committed recovery
 volume. The same command emits JSON with paired results, vetoes, floors
 and family-wise decisions. A missing half, mismatched digest or malformed
 record fails verification. For tests, the only accepted simulation is
@@ -44,20 +44,17 @@ ruff check .
 ruff format --check .
 ```
 
-## Single-use confirmation
+## Confirmation status
 
-Only an independent reviewer may provide the audit decision. Use the
-exact reviewed checkout with the three workspace packages installed.
-The coordinator needs Modal credentials and the scoped Hub secret.
-The review file must be the JSON object described in the
-[protocol](PROTOCOL.md). With that decision and the standing human token
-available, the authorized operator can launch once.
+All 119 evaluation jobs finished. The scorer stopped before commitment
+when it checked a continuation at the token limit. The original claim is
+spent. Leave the production volume at `1/1/1/1/0` and never relaunch
+`confirmation.py`. No held-out result is reported here.
 
-```sh
-python confirmation.py --token "$STUDY47_AUTHORIZATION"
-```
-
-The detached call ID identifies the invocation. Read its result and the
-commitment before copying the two exports. Never resubmit to recover a
-partial execution. Failed jobs retain their custody records. A separately
-reviewed recovery decision is required if a claim has been consumed.
+The [recovery protocol](stage2_recovery/PROTOCOL.md) describes the
+independent review and the single authorized CPU replay. It reuses the
+original records without generating any new answers. The recovery review,
+claim and commitment are separate from the original evaluation. Only the
+two export files may be added to this directory. Preserve the historical
+manifests, the [recovery binding](stage2_recovery/recovery_binding.json)
+and `SHA256SUMS` unchanged after export.

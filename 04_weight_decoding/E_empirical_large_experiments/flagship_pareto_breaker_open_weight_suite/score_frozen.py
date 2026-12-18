@@ -29,10 +29,11 @@ from metrics import (
     validate_panel,
 )
 from panels import CODE, PANELS
+from stage2_recovery import records
 
 require = need  # Historical native_data imports this validation function.
 ROOT = Path(__file__).resolve().parent
-SCOPE = "flagship_pareto_breaker_open_weight_suite_stage2"
+SCOPE = records.ORIGINAL
 MANIFEST = "dev_freeze_manifest.json"
 BINDING = "scorer_binding.json"
 EXPORT = "heldout.json.gz"
@@ -97,19 +98,32 @@ def inspect(root: Path) -> tuple[Row, Row]:
     files = hashes(root)
     need((root / "SHA256SUMS").read_bytes() == lines(files), "SHA256SUMS")
     dev = development.verify(root)
-    body = {k: v for k, v in files.items() if k not in (MANIFEST, BINDING)}
+    # Replay the historical manifests against the original file list. Only
+    # the documented amendment and the separate recovery package may differ.
+    body = load(root / MANIFEST)["files"]
+    legacy = {**body, MANIFEST: files[MANIFEST], BINDING: files[BINDING]}
+    need(sha(lines(legacy)) == records.OLD_CHECKSUMS, "original checksums")
+    amended = {
+        "metrics.py",
+        "score_frozen.py",
+        "PROTOCOL.md",
+        "README.md",
+        "tests/test_replay.py",
+    }
     need(
-        (root / MANIFEST).read_bytes() == canonical(freeze(body, dev)),
+        {k for k in files if not k.startswith("stage2_recovery/")} == set(legacy)
+        and all(files[k] == v for k, v in legacy.items() if k not in amended)
+        and (root / MANIFEST).read_bytes() == canonical(freeze(body, dev)),
         "development freeze",
     )
-    need((root / BINDING).read_bytes() == canonical(binding(files)), "scorer binding")
-    identity = dict(
+    need((root / BINDING).read_bytes() == canonical(binding(legacy)), "scorer binding")
+    original = dict(
         scope=SCOPE,
         manifest=files[MANIFEST],
         scorer_binding=files[BINDING],
-        checksums=sha(lines(files)),
+        checksums=records.OLD_CHECKSUMS,
     )
-    return dev, identity
+    return dev, records.identity(root, files, original)
 
 
 def partition(
@@ -146,11 +160,9 @@ def partition(
 
 
 def heldout(root: Path, receipt: Row, dev: Row, pin: Row) -> Row:
-    need(
-        receipt["binding"] == pin and receipt["kind"] in ("synthetic", "production"),
-        "export binding",
-    )
+    need(receipt["kind"] in ("synthetic", "production"), "export kind")
     synthetic = receipt["kind"] == "synthetic"
+    evidence: Row = {}
     if synthetic:
         from synthetic import fixture
 
@@ -158,12 +170,7 @@ def heldout(root: Path, receipt: Row, dev: Row, pin: Row) -> Row:
             canonical(receipt) == canonical(fixture(root, dev, pin)), "fixture mismatch"
         )
     else:
-        need(
-            receipt["execution"].startswith("in-")
-            and receipt["referee"]
-            == {"binding": pin, "status": "independent-pass", "scope": SCOPE},
-            "referee",
-        )
+        evidence["provenance"] = records.provenance(receipt, pin)
     ids, fresh = partition(root, dev, receipt["index"], synthetic)
     extra = receipt["supplement"]
     need(
@@ -253,6 +260,7 @@ def heldout(root: Path, receipt: Row, dev: Row, pin: Row) -> Row:
     return dict(
         kind=receipt["kind"],
         binding=pin,
+        **evidence,
         **compare(scores, guards, dev["floors"], fresh),
     )
 

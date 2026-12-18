@@ -122,10 +122,13 @@ def retention(witnesses: list[Row], ids: list[int]) -> Row:
             "token IDs",
         )
         stop = tokens[-1] in EOS
+        at_cap = len(tokens) == 512
         need(
-            w["finish_reason"] == ("stop" if stop else "length")
-            and w["stopped_on_eos"] is stop
-            and (stop or len(tokens) == 512),
+            type(w["stopped_on_eos"]) is bool
+            and w["finish_reason"] == ("stop" if w["stopped_on_eos"] else "length")
+            and (
+                (w["stopped_on_eos"] and stop) or (not w["stopped_on_eos"] and at_cap)
+            ),
             "natural EOS",
         )
         core = tokens[:-1] if stop else tokens

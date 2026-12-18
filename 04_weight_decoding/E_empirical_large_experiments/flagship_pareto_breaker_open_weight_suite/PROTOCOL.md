@@ -195,3 +195,29 @@ A separate atomic start ticket belongs to each worker call. A duplicate
 delivery fails before the evaluator starts. The coordinator checks the
 returned input ID against this ticket and joins native code IDs to the
 same flat indices across arms.
+
+## Post-claim amendment for the completed evaluation
+
+The original claim at `be867e089340781da84dd548a6ff422ff4a46bfe`
+reached outputs after all 17 arms completed seven jobs each. Scoring
+stopped at the natural stop check before commitment. The original
+production volume stays read-only at `1/1/1/1/0`. The original decision
+covers the historical manifest, scorer binding and checksum list only.
+
+The frozen worker uses two observations. The finish reason determines
+the natural stop indicator. A terminal 151645 or 151643 is removed before
+four-gram counting, independently of that reason. At exactly 512 tokens
+the engine can report length even when the final token is one of those
+two IDs. Accept that witness with a Boolean false indicator and count
+zero natural stops for it. A stop always requires a true indicator and a
+terminal stop token. A length finish always requires 512 tokens and a
+false indicator. Interior stop tokens remain invalid. All estimators,
+thresholds, partitions, contrasts and decision rules above are unchanged.
+
+The [recovery protocol](stage2_recovery/PROTOCOL.md) binds the original
+four custody files and all 119 worker hashes to one separately reviewed
+CPU replay. The reviewer checks digests only while the results are
+sealed. A distinct human authorization and independent decision are
+required before the new claim. The replay uses no GPU workers, retries,
+new draws or replacement evaluations. A separate volume receives the
+commitment. Preserve null results and all partial custody records.
