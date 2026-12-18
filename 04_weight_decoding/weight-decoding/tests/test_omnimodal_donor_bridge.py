@@ -179,58 +179,134 @@ def test_retention_and_config() -> None:
         harvest(torch.full((4, 2), float("nan")))
 
 
-def test_mixed_precision_bf16_receiver_and_fp32_activations_qwen25_15b_dims() -> None:
+@pytest.mark.parametrize(
+    ("d_model", "d_ff", "seed", "weight_dtype", "act_dtype", "router_kind"),
+    [
+        (1536, 8960, 2026, torch.bfloat16, torch.float32, "peer"),
+        (1536, 8960, 2026, torch.bfloat16, torch.float32, "shrinkage"),
+        (1536, 8960, 2026, torch.float16, torch.float32, "shrinkage"),
+        (1536, 8960, 1831, torch.float16, torch.float64, "shrinkage"),
+        (3584, 18944, 2026, torch.bfloat16, torch.float32, "shrinkage"),
+        (3584, 18944, 2026, torch.float16, torch.float64, "shrinkage"),
+        (3584, 18944, 2026, torch.bfloat16, torch.float64, "peer"),
+    ],
+)
+def test_mixed_precision_compilation_and_native_routing(
+    d_model: int,
+    d_ff: int,
+    seed: int,
+    weight_dtype: torch.dtype,
+    act_dtype: torch.dtype,
+    router_kind: str,
+) -> None:
     from weight_decoding.atomic_micro_expert_factorizer import (
         AtomicMicroExpertFactorizer,
     )
 
-    torch.manual_seed(2026)
-    d_model, d_ff = 1536, 8960
-    editor = OmniModalAtlasDonorHarvester(router="peer", k_max=8)
+    torch.manual_seed(seed)
+    editor = OmniModalAtlasDonorHarvester(
+        router=router_kind,  # type: ignore[arg-type]
+        k_max=8,
+    )
     load = torch.tensor([0.2, 0.9], dtype=torch.float32)
     leverage = torch.ones(2, dtype=torch.float32)
 
-    x_fp32 = torch.randn(64, d_model, dtype=torch.float32)
-    x_fp32[:, 0] = 1.5
-    boiler_fp32 = -x_fp32.clone()
+    x = torch.randn(64, d_model, dtype=act_dtype)
+    x[:, 0] = 1.5
+    boiler = -x.clone()
     labels = torch.arange(64)
-    residual_fp32 = 0.05 * torch.randn(64, d_model, dtype=torch.float32)
+    residual = 0.05 * torch.randn(64, d_model, dtype=act_dtype)
 
-    base_bf16 = SwiGLU(
-        (torch.randn(d_ff, d_model) * 0.02).to(torch.bfloat16),
-        (torch.randn(d_ff, d_model) * 0.02).to(torch.bfloat16),
-        (torch.randn(d_model, d_ff) * 0.02).to(torch.bfloat16),
+    base = SwiGLU(
+        (torch.randn(d_ff, d_model) * 0.02).to(weight_dtype),
+        (torch.randn(d_ff, d_model) * 0.02).to(weight_dtype),
+        (torch.randn(d_model, d_ff) * 0.02).to(weight_dtype),
     )
     donor = SpecialistDelta(
         source="frontier",
         mink_clean=True,
         cone_projected=True,
-        response_delta=residual_fp32,
+        response_delta=residual,
     )
-    mixture = HarvestedMixture(("clean_donor",), (donor,), torch.ones(1), residual_fp32)
+    mixture = HarvestedMixture(("clean_donor",), (donor,), torch.ones(1), residual)
 
-    dense_a = editor.dense(base_bf16, x_fp32, mixture, extra_width=0)
-    dense_b1 = editor.dense(base_bf16, x_fp32, mixture, extra_width=128)
-    assert dense_a.gate.dtype == torch.bfloat16 and dense_a.down.dtype == torch.bfloat16
-    assert (
-        dense_b1.gate.shape == (d_ff + 128, d_model)
-        and dense_b1.down.dtype == torch.bfloat16
+    if d_model == 1536 and seed == 2026 and router_kind == "peer":
+        dense_a = editor.dense(base, x, mixture, extra_width=0)
+        dense_b1 = editor.dense(base, x, mixture, extra_width=128)
+        assert dense_a.gate.dtype == weight_dtype and dense_a.down.dtype == weight_dtype
+        assert (
+            dense_b1.gate.shape == (d_ff + 128, d_model)
+            and dense_b1.down.dtype == weight_dtype
+        )
+
+    layers = editor.compile_myopic(
+        load,
+        leverage,
+        lambda _idx: CircuitFit(base, x, mixture, labels, boiler),
+        factorizer=AtomicMicroExpertFactorizer(),
+    )
+    assert set(layers) == {1}
+    compiled = layers[1]
+    assert len(compiled.atoms) == 64
+    assert compiled.gate.dtype == weight_dtype
+    assert all(
+        a.gate.dtype == weight_dtype and a.down.dtype == weight_dtype
+        for a in compiled.atoms
     )
 
-    factorizer = AtomicMicroExpertFactorizer()
-    for router_kind in ("peer", "shrinkage"):
-        routed_editor = replace(editor, router=router_kind)
-        layers = routed_editor.compile_myopic(
-            load,
-            leverage,
-            lambda _idx: CircuitFit(base_bf16, x_fp32, mixture, labels, boiler_fp32),
-            factorizer=factorizer,
-        )
-        assert set(layers) == {1}
-        compiled = layers[1]
-        assert len(compiled.atoms) == 64
-        assert compiled.gate.dtype == torch.bfloat16
-        assert all(
-            a.gate.dtype == torch.bfloat16 and a.down.dtype == torch.bfloat16
-            for a in compiled.atoms
-        )
+    # Verify exact native Qwen2MoeTopKRouter semantics in receiver precision
+    xb = boiler.to(weight_dtype)
+    xs = x.to(weight_dtype)
+    logits_b = xb @ compiled.gate.T
+    logits_s = xs @ compiled.gate.T
+    assert torch.isfinite(logits_b).all() and torch.isfinite(logits_s).all()
+    top_b = logits_b.float().softmax(-1).topk(8, dim=-1)
+    top_s = logits_s.float().softmax(-1).topk(8, dim=-1)
+    assert torch.isfinite(top_b.values).all() and torch.isfinite(top_s.values).all()
+    wins_b = logits_b[:, -1] > logits_b[:, :64].amax(dim=1)
+    skip = float(((top_b.indices >= 64).all(dim=1) & wins_b).double().mean())
+    capture = float((top_s.indices >= 64).any(dim=1).double().mean())
+    assert skip >= 0.65
+    assert capture <= 0.25
+
+
+def test_anchored_weight_delta_donor_preserved_across_mixed_precision() -> None:
+    torch.manual_seed(77)
+    d_model, d_ff = 64, 8192
+    editor = OmniModalAtlasDonorHarvester(router="shrinkage", k_max=8)
+    load = torch.tensor([0.1, 0.8])
+    leverage = torch.ones(2)
+    x = torch.randn(64, d_model, dtype=torch.float32)
+    x[:, 0] = 1.5
+    boiler = -x.clone()
+    labels = torch.arange(64)
+
+    base_bf16 = SwiGLU(
+        (torch.randn(d_ff, d_model) * 0.05).to(torch.bfloat16),
+        (torch.randn(d_ff, d_model) * 0.05).to(torch.bfloat16),
+        (torch.randn(d_model, d_ff) * 0.05).to(torch.bfloat16),
+    )
+    weight_delta = SwiGLU(
+        torch.randn(d_ff, d_model) * 0.01,
+        torch.randn(d_ff, d_model) * 0.01,
+        torch.randn(d_model, d_ff) * 0.01,
+    )
+    anchored_donor = SpecialistDelta(
+        delta=weight_delta,
+        anchor=torch.eye(d_model, dtype=torch.float32),
+        source="wild",
+        mink_clean=True,
+        cone_projected=False,
+    )
+    residual = 0.02 * torch.randn(64, d_model, dtype=torch.float32)
+    mixture = HarvestedMixture(
+        ("anchored_wild_donor",), (anchored_donor,), torch.ones(1), residual
+    )
+    layers = editor.compile_myopic(
+        load,
+        leverage,
+        lambda _idx: CircuitFit(base_bf16, x, mixture, labels, boiler),
+    )
+    assert set(layers) == {1}
+    assert len(layers[1].atoms) == 64
+    assert layers[1].gate.dtype == torch.bfloat16

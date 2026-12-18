@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
@@ -52,6 +52,50 @@ def _panel(x: Tensor) -> Tensor:
     ):
         raise ValueError("Expected a finite floating-point CPU panel")
     return x.double()
+
+
+def _validate_receiver_routing(
+    gate: Tensor,
+    boilerplate: Tensor,
+    specialist: Tensor,
+    *,
+    n_atoms: int,
+    k_max: int,
+    min_skip_rate: float = 0.65,
+    max_specialist_sink_rate: float = 0.25,
+) -> None:
+    """Verify native Qwen2MoeTopKRouter finiteness, skip rate and capture in gate.dtype."""
+    if not torch.isfinite(gate).all():
+        raise ValueError("Nonfinite gate weights in receiver precision")
+    xb = boilerplate.to(dtype=gate.dtype)
+    xs = specialist.to(dtype=gate.dtype)
+    for panel in (xb, xs):
+        if not torch.isfinite(panel).all():
+            raise ValueError("Panel overflows receiver precision")
+    # Native Qwen2MoeTopKRouter executes F.linear(hidden_states, weight) in gate.dtype,
+    # followed by F.softmax(router_logits, dtype=torch.float, dim=-1) and torch.topk.
+    logits_b = xb @ gate.T
+    logits_s = xs @ gate.T
+    if not torch.isfinite(logits_b).all() or not torch.isfinite(logits_s).all():
+        raise ValueError("Nonfinite router logits in receiver precision")
+    probs_b = logits_b.float().softmax(dim=-1)
+    probs_s = logits_s.float().softmax(dim=-1)
+    top_b = probs_b.topk(k_max, dim=-1)
+    top_s = probs_s.topk(k_max, dim=-1)
+    if not torch.isfinite(top_b.values).all() or not torch.isfinite(top_s.values).all():
+        raise ValueError("Nonfinite top-k routing scores in receiver precision")
+    sinks_b = top_b.indices >= n_atoms
+    wins_b = logits_b[:, -1] > logits_b[:, :n_atoms].amax(dim=1)
+    skip = float((sinks_b.all(dim=1) & wins_b).double().mean())
+    if skip < min_skip_rate:
+        raise ValueError(
+            f"Receiver-precision boilerplate skip rate {skip:.4f} < {min_skip_rate}"
+        )
+    capture = float((top_s.indices >= n_atoms).any(dim=1).double().mean())
+    if capture > max_specialist_sink_rate:
+        raise ValueError(
+            f"Receiver-precision specialist sink capture {capture:.4f} > {max_specialist_sink_rate}"
+        )
 
 
 @dataclass(frozen=True)
@@ -251,7 +295,7 @@ class OmniModalAtlasDonorHarvester:
         return SuperpositionMoEDepthAllocator(count).select(load, leverage)
 
     def native_gate(self, hidden: Tensor, labels: Tensor) -> Tensor:
-        """Materialize exact product keys or distill affine LDA to a native gate."""
+        """Materialize exact product keys or distill scale-bounded LDA to a native gate."""
         x64 = _panel(hidden)
         x32 = x64.float()
         out_dtype = (
@@ -267,7 +311,16 @@ class OmniModalAtlasDonorHarvester:
             )
             return out.to(dtype=out_dtype)
         lda = ShrinkageMahalanobisLDARouter.fit(x32, labels, ridge=self.ridge)
-        readout = ridge_readout(x64, lda.logits(x32).double(), self.ridge)
+        # Center per-token logits (softmax-invariant) and bound maximum logit magnitude
+        # to the natural log-partition scale so BF16/FP16 sink calibration and native
+        # Qwen2MoeTopKRouter inference never overflow FP16 or suffer BF16 cancellation.
+        logits = lda.logits(x32).double()
+        logits = logits - logits.mean(dim=1, keepdim=True)
+        scale_cap = math.log(max(logits.size(1), 2)) + 2.0
+        peak = float(logits.abs().amax())
+        if peak > scale_cap:
+            logits = logits * (scale_cap / peak)
+        readout = ridge_readout(x64, logits, self.ridge)
         return readout.to(dtype=out_dtype)
 
     @torch.no_grad()
@@ -309,7 +362,8 @@ class OmniModalAtlasDonorHarvester:
                 panel.base.down.float(),
             )
             specialists32 = tuple(
-                SpecialistDelta(
+                replace(
+                    sp,
                     delta=(
                         None
                         if sp.delta is None
@@ -319,9 +373,7 @@ class OmniModalAtlasDonorHarvester:
                             sp.delta.down.float(),
                         )
                     ),
-                    source=sp.source,
-                    mink_clean=sp.mink_clean,
-                    cone_projected=sp.cone_projected,
+                    anchor=(None if sp.anchor is None else _panel(sp.anchor).float()),
                     response_delta=(
                         None
                         if sp.response_delta is None
@@ -340,12 +392,29 @@ class OmniModalAtlasDonorHarvester:
             real32 = self.native_gate(x32, panel.labels).float()
             if len(real32) != len(atoms32):
                 raise ValueError("Router classes must index every atom")
-            gate32 = (
-                NullSinkDynamicKCalibrator(self.k_max)
-                .fit(real32, boiler32, x32)
-                .float()
+
+            # Calibrate null-sink rows directly in target_dtype (using an increased
+            # margin for 16-bit floating-point formats so post-rounding BF16/FP16
+            # logits clear the top-k real boundary cleanly), and validate native
+            # Qwen2MoeTopKRouter routing in target_dtype before readout fitting.
+            sink_margin = (
+                1.5 if target_dtype in (torch.bfloat16, torch.float16) else 1.0
             )
-            sparse32 = CircuitLayer(atoms32, gate32)
+            real_dt = real32.to(target_dtype)
+            boiler_dt = boiler32.to(target_dtype)
+            x_dt = x32.to(target_dtype)
+            gate_dt = NullSinkDynamicKCalibrator(self.k_max, margin=sink_margin).fit(
+                real_dt, boiler_dt, x_dt
+            )
+            _validate_receiver_routing(
+                gate_dt,
+                boiler_dt,
+                x_dt,
+                n_atoms=len(atoms32),
+                k_max=self.k_max,
+            )
+
+            sparse32 = CircuitLayer(atoms32, gate_dt.float())
 
             def _save(_i: int, calibrated: CircuitLayer) -> None:
                 cast_atoms = tuple(
@@ -356,9 +425,14 @@ class OmniModalAtlasDonorHarvester:
                     )
                     for a in calibrated.atoms
                 )
-                layers[index] = CircuitLayer(
-                    cast_atoms, calibrated.gate.to(target_dtype)
+                _validate_receiver_routing(
+                    gate_dt,
+                    boiler_dt,
+                    x_dt,
+                    n_atoms=len(cast_atoms),
+                    k_max=self.k_max,
                 )
+                layers[index] = CircuitLayer(cast_atoms, gate_dt)
 
             LiveRoutedCircuitCompiler(ridge=self.ridge).compile(
                 x32,
