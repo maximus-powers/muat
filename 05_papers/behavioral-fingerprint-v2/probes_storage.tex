@@ -1,8 +1,8 @@
 \section{Probes, storage and indexing}\label{sec:recovery}
 \subsection{Probe selection under noise}\label{sec:pairs}
-Three lines defeated a generator that could handle every pair.
-If we only have to \emph{predict}, when can pairs settle the whole
-question? At a given reading, each scalar task permits an interval of
+When can checking tasks two at a time settle the whole observation
+question? (Section~\ref{sec:orient} will show that continuous weight
+selection is not pairwise, even on three lines.) At a given reading, each scalar task permits an interval of
 answers. If every two intervals meet, a common answer exists. The same
 argument works at every input and in every output coordinate.
 
@@ -144,7 +144,7 @@ separating nominal readings by at least
 finite catalog is therefore set cover, and a probe is redundant in a
 feasible panel precisely when every pair it covers remains covered.
 A violating pair rules out every larger problem containing it; under
-Theorem~\ref{thm:muat}(i), \eqref{eq:fiber} also gives the weight
+Theorem~\ref{thm:muat}\textup{(i)} (Section~\ref{sec:mixtures}), \eqref{eq:fiber} also gives the weight
 generation infimum, whereas transferring \eqref{eq:L} requires control
 of realized weight slope.
 
@@ -156,7 +156,7 @@ for a specified use? Let \(q:J\to Q\) be a continuous request and write
 agree.
 
 \begin{corollary}[The information left after all finite panels]\label{cor:panels}
-For an output family satisfying Theorem~\ref{thm:muat}(i),
+For an output family satisfying the finite mixture criterion of Theorem~\ref{thm:muat}\textup{(i)} (Section~\ref{sec:mixtures}),
 \[
   \inf_{P\ {\rm finite}}\sel(O_P,T)
               =\tfrac12\max_{j\sim k}\|T_j-T_k\|_\infty,
@@ -170,7 +170,7 @@ Equivalent tasks share every prediction, giving the lower bound.
 Conversely, for \(e\) above the right side, equal-request pairs with
 \(\|T_j-T_k\|_\infty\ge2e\) form a compact set; each is separated on a
 neighborhood by some probe, a finite subcover gives \(P\), and
-\eqref{eq:fiber} with Theorem~\ref{thm:muat} completes the proof.
+\eqref{eq:fiber} with Theorem~\ref{thm:muat} (Section~\ref{sec:mixtures}) completes the proof.
 \end{proof}
 
 \subsection{The cost of storing learned behavior}\label{sec:storage}
@@ -193,8 +193,7 @@ put \(\Delta_i(S,T;R)=e_i(S,T;R)-e_i(\mathrm{id}_\Theta,T;R)\). Then
 \begin{proof}
 For prediction \eqref{eq:fiber} compares fiber gaps while \(\mathrm{id}_\Theta\)
 has zero error. For either weight rule \(T=g\circ F\) with nonexpanding
-\(g\) on \(F(\Theta)\). Apply \eqref{eq:substitute} in the proof of
-Theorem~\ref{thm:muat} with \(A=F\), problem \((S,F)\) and output model
+\(g\) on \(F(\Theta)\). Apply \eqref{eq:substitute} in Section~\ref{sec:errors} with \(A=F\), problem \((S,F)\) and output model
 \(R\): the translation term is \(e_i(\mathrm{id}_\Theta,T;R)\), giving
 \(\Delta_i\le C_i\), with equality at \(T=R=F\).
 \end{proof}
@@ -331,6 +330,8 @@ averages of \(k/(q-1)\), and linearly interpolating across noise gaps
 decodes every corruption into the enlarged face, so \(D_m\) depends on
 \(\eta\) only through \(q\).
 
+For a finite list \(b=(b_1,\ldots,b_k)\) in \(\BB\), write \(\Delta_k=\{p\in[0,1]^k:\sum_i p_i=1\}\), \(M_b(p)=\sum_i p_i b_i\), and \(\mu(b)=\inf_{R\in\RR,\,H\in C(\Delta_k,W_R)}\max_{p\in\Delta_k}\|R(H(p))-M_b(p)\|\) for the family's irreducible continuous selection floor across blends of \(b\) (characterized in full in Section~\ref{sec:mixtures}).
+
 \begin{theorem}[Fingerprint length at fixed noise]\label{thm:length}
 For a prescribed family \(\RR\) and the convex hull \(X\) of a finite
 list \(b\) of affine dimension \(d>0\), constants \(c,C>0\) depending
@@ -353,7 +354,7 @@ coordinate polytope and applying a continuous generator on the hull
 gives \(\mu(b)+C q^{-m/d}\). Conversely, zero noise yields a continuous
 rule \(H\circ S\circ M_b\) on \(\Delta_m\), forcing \(\mu(b)\), while an
 inscribed affine cube packs \(\lfloor q^{m/d}\rfloor+1\) levels per axis
-at spacing \(2c q^{-m/d}\). Applying Theorem~\ref{thm:muat} at fixed \(S\)
+at spacing \(2c q^{-m/d}\). Applying Theorem~\ref{thm:muat} (Section~\ref{sec:mixtures}) at fixed \(S\)
 and testing singleton or increasing-\(m\) hulls gives the supremum identity.
 \end{proof}
 

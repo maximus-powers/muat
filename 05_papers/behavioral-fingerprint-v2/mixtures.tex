@@ -86,23 +86,9 @@ blend behaviors with loss \(\|c-T_j\|\). The choices supply a
 finite list \(b\) with \(\Eo\le E_b<a\), so \(\inf_b E_b=\Eo\).
 
 \emph{What does it cost to use a substitute?}
-To replace \(M_b\), consider any continuous \(A:X\to\BB\) on nonempty
-compact metric \(X\) and nonexpanding \(g:T(J)\cup A(X)\to\BB\). Write \(e_i(O,T;\RR)\) for the infimum
-over \(\RR\) of error \(i\) in \eqref{eq:three},
-abbreviating singletons by their model. For \(i=\mathrm{rep},\mathrm{sel}\)
-put \(d_i(A,\RR)=e_i(\mathrm{id}_X,A;\RR)\) and \(d=d_{\mathrm{sel}}\).
-Then
-\begin{equation}\label{eq:substitute}
- e_i(O,g\circ T;\RR)\le
- \underbrace{e_i(O,T;A)}_{\text{reconstruction}}+
- \underbrace{d_i(g\circ A,\RR)}_{\text{translation}} .
-\end{equation}
-Compose the weight rules \(H:Y\to X\) and \(h:X\to W_R\), both
-continuous for selection. At \(x=H(Oj)\),
-\[
- \|R(h(x))-g(T_j)\|\le\|R(h(x))-g(A(x))\|+\|A(x)-T_j\|.
-\]
-Take suprema and then infima. Either term can be isolated exactly.
+Apply the substitution bound \eqref{eq:substitute} from Section~\ref{sec:errors}
+with \(g=\mathrm{id}\) to any continuous \(A:X\to\BB\) on nonempty compact
+metric \(X\). Either term in \eqref{eq:substitute} can be isolated exactly.
 Fix the original problem and take \(g=\mathrm{id},\ \RR=\{A\}\)
 to make translation free. Fix the translation and take
 \(J=X,\ O=\mathrm{id}_X,\ T=A\) to make reconstruction free.
@@ -200,7 +186,7 @@ scaled final coefficients within \(\varepsilon/3\)~\cite{chen,lu}.
 
 \subsection{Why two at a time is insufficient and the exact cost of mixing squares}\label{sec:orient}
 
-Low-loss paths between checkpoints~\cite{garipov,ainsworth2023gitrebasin}
+Observation and noisy probe recovery were settled two tasks at a time (Proposition~\ref{prop:recovery} in Section~\ref{sec:pairs}). Low-loss paths between checkpoints~\cite{garipov,ainsworth2023gitrebasin}
 test models two at a time. Could every pair pass while a three-way
 mixture fails?
 
@@ -342,5 +328,4 @@ continuous square with \(\Es=0\). Yet \(\inf_b(E_b+\mu(b))=1/2\):
 any list within \(E_b\) of both endpoints includes their midpoint
 \(1/2\) within \(E_b\) in its hull, forcing \(\mu(b)\ge1/2-E_b\), while
 fine arc lists have diameter \(\sqrt2\) and \(\mu(b)=1/2\).
-The universal test charges for an unused chord. How do we measure the
-exact cost on one specified task?
+The universal test charges for an unused chord (whereas Lemma~\ref{lem:task} in Section~\ref{sec:pairs} isolates a single task under coordinate maximum loss). When the output weights themselves form a convex set, or when we retain a running base model and learn only an additive update, how does this blending barrier change?
