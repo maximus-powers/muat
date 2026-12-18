@@ -7,7 +7,15 @@ from pathlib import Path
 from statistics import mean
 from typing import Any
 
-from score_frozen import REFERENCE, SUITES, digest, read, require, validate
+from score_frozen import (
+    REFERENCE,
+    SUITES,
+    digest,
+    read,
+    require,
+    separate_transcripts,
+    validate,
+)
 
 VOLUME = Path("/cache/stage1")
 
@@ -45,7 +53,10 @@ def collect(name: str, panels: dict[str, Any]) -> dict[str, Any]:
     row: dict[str, Any] = {}
     for s in SUITES:
         code = s in ("humaneval", "mbpp")
-        item = read(folder / (s + ("_outcomes" if code else "") + ".json"))
+        source = VOLUME / "v2/open" / name if s == "gsm8k" else folder
+        item = read(source / (s + ("_outcomes" if code else "") + ".json"))
+        if s == "gsm8k":
+            separate_transcripts(item, s, len(panels[s]))
         validate(item, s, panels[s], 128)
         if code:
             item["samples_sha256"] = digest(folder / (s + ".json"))
@@ -64,7 +75,9 @@ def complete() -> list[str]:
         d.name
         for d in (VOLUME / "open").iterdir()
         if all(
-            (d / (s + ".json")).is_file()
+            (
+                (VOLUME / "v2/open" / d.name if s == "gsm8k" else d) / (s + ".json")
+            ).is_file()
             for s in (*SUITES, "guard", "humaneval_outcomes", "mbpp_outcomes")
         )
     )

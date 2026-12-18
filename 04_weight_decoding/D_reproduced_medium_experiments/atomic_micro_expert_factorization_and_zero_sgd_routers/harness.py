@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sys
@@ -82,6 +83,21 @@ def likelihood(llm: Any, ids: list[list[int]], starts: list[int]) -> list[float]
     ]
 
 
+def diagnostics(rows: list[Any], predictions: list[Any]) -> dict[str, Any]:
+    return dict(
+        transcripts=[row.text for row in rows],
+        diagnostics=[
+            dict(
+                completion_sha256=hashlib.sha256(row.text.encode()).hexdigest(),
+                generated_tokens=len(row.token_ids),
+                finish_reason=row.finish_reason,
+                extracted_prediction=prediction,
+            )
+            for row, prediction in zip(rows, predictions, strict=True)
+        ],
+    )
+
+
 def measure(
     llm: Any, tok: Any, suite: str, indices: list[int], held: bool = False
 ) -> dict[str, Any]:
@@ -101,24 +117,30 @@ def measure(
         natural = evaluate_natural_stop_rollouts(
             [list(row.token_ids) for row in rows], eos_token_id=tok.eos_token_id
         )
-        ids = [
-            tok.encode(r["text"], add_special_tokens=False)
-            for r in bank["prose_held" if held else "prose"]
-        ]
+        if held:
+            prose = read(DATA / "prose.json")
+            reserved = read(Path(__file__).with_name("panels.json"))["retention"]
+            passages = [prose[i] for i in reserved["prose_indices"]]
+        else:
+            passages = [r["text"] for r in bank["prose"]]
+        ids = [tok.encode(text, add_special_tokens=False) for text in passages]
         logp = likelihood(llm, ids, [1] * len(ids))
         return dict(
-            **asdict(natural), ppl=math.exp(-sum(logp) / sum(len(t) - 1 for t in ids))
+            **asdict(natural),
+            **(diagnostics(rows, [None] * len(rows)) if held else {}),
+            ppl=math.exp(-sum(logp) / sum(len(t) - 1 for t in ids)),
         )
     data = read(DATA / (suite + ".json"))
     items = [data[i] for i in indices]
     scores: list[int] = []
+    details: dict[str, Any] = {}
     if suite in ("math", "gsm8k"):
         task = math_500 if suite == "math" else gsm8k
         docs = [task.prompt_function(row, task.name) for row in items]
         rows = generate(
             llm,
             [chat(doc.query) for doc in docs],
-            1536 if suite == "math" else 256,
+            1536,
             list(task.stop_sequence) or None,
         )
         for doc, completion in zip(docs, rows, strict=True):
@@ -126,12 +148,29 @@ def measure(
                 doc=doc, model_response=ModelResponse(text=[completion.text])
             )
             scores.append(int(next(iter(outcome.values()))))
+            if held and suite == "math":
+                # PassAtK scores a temporary Doc, so its extraction is lost.
+                # Repeat only its inner extractor on our Doc for the audit.
+                metric = task.metrics[0].sample_level_fn
+                metric.compute_score(
+                    doc=doc,
+                    model_response=ModelResponse(
+                        text=[metric.preprocess(completion.text)]
+                    ),
+                )
+        details = diagnostics(
+            rows,
+            [(doc.specific or {}).get("extracted_predictions", []) for doc in docs],
+        )
+        details["max_new_tokens"] = 1536
     elif suite == "ifeval":
         rows = generate(llm, [chat(row["prompt"]) for row in items], 1280)
         scores = [
             int(process_results(doc, [out.text])["prompt_level_strict_acc"])
             for doc, out in zip(items, rows, strict=True)
         ]
+        if held:
+            details = diagnostics(rows, [None] * len(rows))
     elif suite == "arc":
         cfg = utils.load_yaml_config(
             str(Path(lm_eval.__file__).parent / "tasks/arc/arc_challenge.yaml")
@@ -157,9 +196,24 @@ def measure(
                 )
                 starts.append(len(prefix))
         values = iter(likelihood(llm, sequences, starts))
+        choices = []
         for item in items:
             decisions = [(next(values), False) for _ in arc.doc_to_choice(item)]
             scores.append(int(arc.process_results(item, decisions)["acc_norm"]))
+            options = arc.doc_to_choice(item)
+            chosen = max(
+                range(len(options)), key=lambda i: decisions[i][0] / len(options[i])
+            )
+            choices.append(
+                dict(
+                    completion_sha256=None,
+                    generated_tokens=0,
+                    finish_reason="likelihood",
+                    extracted_prediction=chosen,
+                )
+            )
+        if held:
+            details = dict(diagnostics=choices, transcripts=[])
     elif suite in ("humaneval", "mbpp"):
         prompts = [
             make_raw_chat_prompt(
@@ -171,7 +225,7 @@ def measure(
             for doc in items
         ]
         rows = generate(llm, prompts, 768, EOS + ["\n```\n"])
-        return dict(
+        batch: dict[str, Any] = dict(
             indices=indices,
             samples=[
                 dict(
@@ -183,12 +237,17 @@ def measure(
                 for doc, out in zip(items, rows, strict=True)
             ],
         )
+        if held:
+            details = diagnostics(
+                rows, [sample["solution"] for sample in batch["samples"]]
+            )
+        return {**batch, **details}
     else:
         raise ValueError("Unknown suite")
-    return dict(indices=indices, scores=scores)
+    return dict(indices=indices, scores=scores, **details)
 
 
-def run(name: str) -> None:
+def run(name: str, *, gsm_only: bool = False) -> None:
     path = (
         ROOT / "models" / name
         if name not in ("stock", "stock_32")
@@ -197,10 +256,16 @@ def run(name: str) -> None:
     tok = load_tokenizer(path, trust_remote_code=False)
     llm = engine(path, small_batch=name == "stock_32")
     panels = read(DATA / "panels.json")["panels"]["open"]
+    if gsm_only:
+        outcome = measure(llm, tok, "gsm8k", panels["gsm8k"])
+        Path("/tmp/gsm8k.json").write_text(json.dumps(outcome))
+        return
     dest = ROOT / "open" / name
     dest.mkdir(exist_ok=True, parents=True)
     for suite, indices in {"guard": [], **panels}.items():
-        file = dest / (suite + ".json")
+        folder = ROOT / "v2/open" / name if suite == "gsm8k" else dest
+        folder.mkdir(exist_ok=True, parents=True)
+        file = folder / (suite + ".json")
         if not file.exists():
             outcome = measure(llm, tok, suite, indices)
             file.write_text(json.dumps(outcome))
@@ -214,4 +279,4 @@ def run(name: str) -> None:
 
 
 if __name__ == "__main__":
-    run(sys.argv[1])
+    run(sys.argv[1], gsm_only=sys.argv[2:] == ["--gsm-only"])

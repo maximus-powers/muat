@@ -17,7 +17,7 @@ def comparison(m: dict[str, Any]) -> str:
     rows = [
         "# Development panel",
         "",
-        "Each suite column counts correct items out of 24. Mean accuracy gives each of the six suites equal weight. EOS and repetition use 128 prompts. Perplexity uses 128 prose passages. MiB counts routed weights, including sinks, and excludes the shared receiver. Linear GFLOP are per token. Stage 2 remains sealed.",
+        "Each suite column counts correct items out of 24. GSM8K uses the 1,536-token rerun on the same prompts. The other five suites retain their original measurements. Mean accuracy gives each of the six suites equal weight. EOS and repetition use 128 prompts. Perplexity uses 128 prose passages. MiB counts routed weights, including sinks, and excludes the shared receiver. Linear GFLOP are per token. Stage 2 remains sealed.",
         "",
         "## Selected checkpoint and baselines",
         "",

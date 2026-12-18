@@ -16,7 +16,16 @@ from compile_arms import gate
 from custody import TEST_TOKEN, TOKEN, bind, synthetic_worker
 from freeze import WORKSPACE, grid
 from metadata import check
-from score_frozen import RESERVED, SUITES, canonical, digest, read, validate, verify
+from score_frozen import (
+    RESERVED,
+    SUITES,
+    canonical,
+    digest,
+    read,
+    separate_transcripts,
+    validate,
+    verify,
+)
 from smoke import fixture_files
 from summarize import compute, stock_sanity
 
@@ -108,6 +117,29 @@ def test_git_free_replay(tmp_path: Path) -> None:
         assert rejected.returncode == 1
         assert f"Invalid EvalPlus {field} status" in rejected.stderr
         statuses[0] = saved
+    gsm = results["stock/gsm8k"]
+    for key, invalid_value in (("max_new_tokens", 256), ("diagnostics", [])):
+        saved = gsm[key]
+        gsm[key] = invalid_value
+        assert run().returncode == 1
+        gsm[key] = saved
+    row = gsm["diagnostics"][0]
+    for key, bad in (
+        ("generated_tokens", -1),
+        ("generated_tokens", True),
+        ("generated_tokens", 1537),
+        ("finish_reason", "aborted"),
+        ("completion_sha256", "x"),
+        ("extracted_prediction", None),
+        ("extracted_prediction", [1]),
+    ):
+        saved = row[key]
+        row[key] = bad
+        assert run().returncode == 1
+        row[key] = saved
+    gsm["transcripts"][0] = "changed"
+    with pytest.raises(ValueError, match="Transcript digest"):
+        separate_transcripts(dict(gsm), "gsm8k", 64)
     results["stock/math"]["scores"][0] = False
     assert run().returncode == 1
     del results["stock/math"]

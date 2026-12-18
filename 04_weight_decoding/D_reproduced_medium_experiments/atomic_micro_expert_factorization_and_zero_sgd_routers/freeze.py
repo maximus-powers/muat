@@ -37,7 +37,7 @@ def grid() -> list[str]:
     ]
 
 
-def custody_state() -> dict[str, int]:
+def count_records(root: Path) -> dict[str, int]:
     counts = {}
     for key, paths in dict(
         approvals=["approvals", "tokens"],
@@ -47,10 +47,13 @@ def custody_state() -> dict[str, int]:
         commitments=["commitments"],
     ).items():
         counts[key] = sum(
-            len(list((VOLUME.parent / p).iterdir()))
-            for p in paths
-            if (VOLUME.parent / p).exists()
+            len(list((root / p).iterdir())) for p in paths if (root / p).exists()
         )
+    return counts
+
+
+def custody_state() -> dict[str, int]:
+    counts = count_records(VOLUME.parent / "v2")
     require(counts == ZERO, "Production custody is not empty")
     return counts
 
@@ -105,10 +108,12 @@ def write_binding(manifest: dict[str, Any]) -> None:
             k: digest(ROOT / k)
             for k in (
                 "panels.json",
+                "panels_v1.json",
                 "sources.json",
                 "eligibility.json",
                 "packages.json",
                 "PROTOCOL.md",
+                "RESULTS.md",
                 "smoke_receipt.json",
                 "comparison.md",
             )

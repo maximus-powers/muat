@@ -44,6 +44,14 @@ def test_matching_independent_audit(
         with pytest.raises(ValueError):
             authorization(bundle, TOKEN, False)
     target.write_bytes(canonical(row))
+    assert (
+        binding.claim_key
+        == "atomic_micro_expert_factorization_and_zero_sgd_routers_stage2_v2"
+    )
+    assert TOKEN == "human:88988207-ed6b-428e-923a-8d3985c20ef1:" + binding.claim_key
+    assert authorization(bundle, TOKEN, False)[0] == binding
+    with pytest.raises(ValueError):
+        authorization(bundle, TOKEN.removesuffix("_v2"), False)
     with pytest.raises(ValueError):
         authorization(bundle, TEST_TOKEN, False)
     with pytest.raises(ValueError):
@@ -62,8 +70,12 @@ def test_nonempty_storage(
 ) -> None:
     monkeypatch.setattr(freeze, "VOLUME", tmp_path / "stage1")
     assert freeze.custody_state() == ZERO
-    (tmp_path / folder).mkdir()
-    (tmp_path / folder / "record").touch()
+    old = tmp_path / folder / "record"
+    old.parent.mkdir()
+    old.write_bytes(b"historical")
+    assert freeze.custody_state() == ZERO
+    (tmp_path / "v2" / folder).mkdir(parents=True)
+    (tmp_path / "v2" / folder / "record").touch()
     with pytest.raises(ValueError):
         freeze.custody_state()
 

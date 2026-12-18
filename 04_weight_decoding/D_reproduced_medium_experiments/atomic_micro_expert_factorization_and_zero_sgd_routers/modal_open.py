@@ -88,7 +88,8 @@ def collect_open(
         return json.loads(path.read_bytes())
 
     def ready(name: str, suite: str) -> bool:
-        return (root / "open" / name / (suite + ".json")).exists()
+        base = root / ("v2/open" if suite == "gsm8k" else "open")
+        return (base / name / (suite + ".json")).exists()
 
     source = (root / "code_scores.py").read_text()
     data = {s: read(root / "data" / (s + ".json")) for s in ("humaneval", "mbpp")}

@@ -57,7 +57,7 @@ def exercise(root: Path, volume: Any, spool: Any, worker: Any) -> dict[str, Any]
     key = coordinate(root, volume, worker, TEST_TOKEN, fixture=True)
     second = coordinate(root, volume, worker, TEST_TOKEN, fixture=True)
     require(key == second, "Reattachment changed the export")
-    exports = list((CACHE / "exports").glob("*.json"))
+    exports = list((CACHE / "v2/exports").glob("*.json"))
     require(len(exports) == 1, "Duplicate publication")
     try:
         publish_exclusive(CACHE, exports[0].relative_to(CACHE), b"tamper")
@@ -66,6 +66,12 @@ def exercise(root: Path, volume: Any, spool: Any, worker: Any) -> dict[str, Any]
     else:
         raise ValueError("Exclusive publication failed")
     obj = read(exports[0])
+    files = list((CACHE / "v2/artifacts").glob("*/transcripts.json"))
+    require(
+        len(files) == 1 and digest(files[0]) == obj["transcripts_sha256"],
+        "Transcript custody",
+    )
+    require(set(read(files[0])) == set(obj["outcomes"]), "Incomplete transcripts")
     obj["outcomes"]["stock/humaneval"]["base"][0] = "invalid-status"
     bad = root / "modified.json"
     bad.write_text(json.dumps(obj))

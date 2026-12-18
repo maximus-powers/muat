@@ -13,6 +13,7 @@ import modal
 from weight_decoding import resilient_stage2_custody as custody
 
 from score_frozen import (
+    RESERVED,
     SCOPE,
     Record,
     canonical,
@@ -20,6 +21,7 @@ from score_frozen import (
     jobs,
     read,
     require,
+    separate_transcripts,
     sha,
     verify,
 )
@@ -41,7 +43,7 @@ def bind(root: Path, fixture: bool) -> custody.Binding:
 def audit_record(root: Path, b: custody.Binding, fixture: bool) -> Record:
     return dict(
         binding=asdict(b),
-        verdict="approved",
+        verdict="approved" if fixture else "# SCIENTIFIC SCORING PASS",
         independent=True,
         synthetic=fixture,
         referee="fixture" if fixture else "independent",
@@ -111,7 +113,12 @@ def coordinate(
         call.hydrate()
         return call
 
-    ledger = custody.CoordinatorLedger(CACHE, volume)
+    # The ledger keys spent approvals by UUID, independent of the scope.
+    # Keep the entire namespace separate, including worker plans and intents.
+    ledger_root = CACHE / "v2"
+    require(not ledger_root.is_symlink(), "Invalid custody directory")
+    ledger_root.mkdir(exist_ok=True)
+    ledger = custody.CoordinatorLedger(ledger_root, volume)
     outcomes = ledger.coordinate(
         claim_sha256=claim,
         execution_id=run,
@@ -123,33 +130,64 @@ def coordinate(
         spawn=spawn,
         from_id=attach,
     )
+    items = dict(zip(ordered, outcomes, strict=True))
+    transcripts = {}
+    for job, item in items.items():
+        suite = job.split("/")[1]
+        transcripts[job] = separate_transcripts(item, suite, RESERVED.get(suite, 64))
+    raw = canonical(transcripts)
+    publish(Path("v2/artifacts") / claim / "transcripts.json", raw, volume)
     record = canonical(
         dict(
             manifest=binding.freeze_manifest_sha256,
             binding=binding.scorer_binding_sha256,
             synthetic=fixture,
-            outcomes=dict(zip(ordered, outcomes, strict=True)),
+            outcomes=items,
+            transcripts_sha256=sha(raw),
         )
     )
-    dest = Path("exports") / (claim + ".json")
+    dest = Path("v2/exports") / (claim + ".json")
     publish(dest, record, volume)
     checksum = sha(record)
     replay = [sys.executable, "-S", str(root / "score_frozen.py")]
     if fixture:
         replay.append("--synthetic")
     subprocess.run([*replay, str(CACHE / dest), checksum], check=True)
-    publish(Path("commitments") / claim, checksum.encode(), volume)
+    publish(Path("v2/commitments") / claim, checksum.encode(), volume)
     return checksum
 
 
 def synthetic_worker(root: Path, job: str, claim: str) -> Record:
     require(claim == sha(canonical(asdict(bind(root, True)))), "Fixture claim mismatch")
     suite = job.split("/")[1]
+    arc = suite == "arc"
+    prediction: Any = None
+    if suite in ("math", "gsm8k"):
+        prediction = ["1"]
+    elif suite in ("humaneval", "mbpp"):
+        prediction = "pass"
+    elif arc:
+        prediction = 0
+    n = RESERVED.get(suite, 64)
+    details: Record = dict(
+        transcripts=[] if arc else ["1"] * n,
+        diagnostics=[
+            dict(
+                completion_sha256=None if arc else sha(b"1"),
+                generated_tokens=0 if arc else 1,
+                finish_reason="likelihood" if arc else "stop",
+                extracted_prediction=prediction,
+            )
+            for _ in range(n)
+        ],
+    )
+    if suite in ("math", "gsm8k"):
+        details["max_new_tokens"] = 1536
     if suite == "guard":
-        return dict(count=64, eos_rate=0.75, repetition_rate=0.01, ppl=11.0)
+        return dict(count=64, eos_rate=0.75, repetition_rate=0.01, ppl=11.0, **details)
     indices = read(root / "panels.json")["panels"]["held"][suite]
     scores = [i % 2 for i in indices]
-    result: Record = dict(indices=indices, scores=scores)
+    result: Record = dict(indices=indices, scores=scores, **details)
     if suite in ("humaneval", "mbpp"):
         result.update(
             base=["pass"] * len(scores), plus=["pass" if x else "fail" for x in scores]
@@ -167,7 +205,9 @@ def evaluation_worker(root: Path, job: str, claim: str, judge: Any) -> Record:
         claim == sha(canonical(asdict(bind(root, False)))) and job in jobs(m),
         "Unknown worker or binding",
     )
-    require((CACHE / "claims" / claim / "plan.json").is_file(), "Unclaimed execution")
+    require(
+        (CACHE / "v2/claims" / claim / "plan.json").is_file(), "Unclaimed execution"
+    )
     for filename, expected in m["data_sha256"].items():
         require(digest(DATA / filename) == expected, "Changed scoring bank")
     arm, suite = job.split("/")
@@ -180,6 +220,10 @@ def evaluation_worker(root: Path, job: str, claim: str, judge: Any) -> Record:
     outcome = measure(engine(path), load_tokenizer(path), suite, indices, held=True)
     if suite in ("humaneval", "mbpp"):
         data = json.loads((DATA / (suite + ".json")).read_text())
-        result: Record = judge.remote(suite, [data[i] for i in indices], outcome)
+        batch = dict(indices=indices, samples=outcome["samples"])
+        result: Record = judge.remote(suite, [data[i] for i in indices], batch)
+        result.update(
+            diagnostics=outcome["diagnostics"], transcripts=outcome["transcripts"]
+        )
         return result
     return outcome

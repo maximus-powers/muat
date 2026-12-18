@@ -18,7 +18,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from banks import DATA, twin
 from loader import load_tokenizer
-from score_frozen import RESERVED, canonical, require, sha
+from score_frozen import RESERVED, V1_PANELS, canonical, digest, read, require, sha
 from sources import SUITES
 
 
@@ -73,19 +73,33 @@ def select_reserved(
     gram: list[set[int]],
     lexical: Any,
     semantic: Any,
+    code: list[int],
 ) -> tuple[dict[str, list[int]], list[int], dict[str, int], dict[str, dict[str, Any]]]:
     """Screen the public pool against fixed references, then verify the final union."""
     reference_ids = [i for ids in references.values() for i in ids]
     forbidden = set(reference_ids)
     hard = set().union(*(gram[i] for i in reference_ids))
-    candidates = [i for i in order if i not in forbidden and gram[i].isdisjoint(hard)]
+    # Retain the two code panels in order. Screen every new prompt against
+    # those panels too, without comparing a retained item with itself.
+    code_hard = set().union(*(gram[i] for i in code))
+    candidates = [
+        i
+        for i in order
+        if i not in forbidden
+        and gram[i].isdisjoint(hard)
+        and (samples[i][0] in ("humaneval", "mbpp") or gram[i].isdisjoint(code_hard))
+    ]
     clean = np.ones(len(candidates), dtype=bool)
+    fresh = np.array([samples[i][0] not in ("humaneval", "mbpp") for i in candidates])
+    code_lex = (lexical[candidates] @ lexical[code].T).max(axis=1).toarray().ravel()
+    code_sim = (semantic[candidates] @ semantic[code].T).max(axis=1)
+    clean[fresh] &= (code_lex[fresh] < 0.50) & (code_sim[fresh] < 0.85)
     similarities = {}
     for part, ids in references.items():
         lex = (lexical[candidates] @ lexical[ids].T).max(axis=1).toarray().ravel()
         sim = (semantic[candidates] @ semantic[ids].T).max(axis=1)
         similarities[part] = lex, sim
-        limit = 0.85 if part in ("open", "canaries", "twins") else 0.50
+        limit = 0.85 if part in ("open", "canaries", "twins", "previous") else 0.50
         clean &= (lex < 0.50) & (sim < limit)
 
     # IDF changes when the corpus is restricted to the final panels. Drop
@@ -109,6 +123,10 @@ def select_reserved(
         n = len(held_rows)
         pairwise = final[:n] @ final[n:].T
         rejected = pairwise.max(axis=1).toarray().ravel() >= 0.50
+        split = n - len(code)
+        require(held_rows[split:] == code, "Retained code panel drift")
+        cross = final[:split] @ final[split:n].T
+        rejected[:split] |= cross.max(axis=1).toarray().ravel() >= 0.50
         if not rejected.any():
             break
         clean[np.asarray(chosen)[rejected]] = False
@@ -127,7 +145,66 @@ def select_reserved(
             max_minilm=float(sim[chosen].max()),
         )
         start = stop
+    audit["retained_code"] = dict(
+        prompts=len(code),
+        hard_conflicts=sum(
+            not gram[i].isdisjoint(code_hard) for i in held_rows[:split]
+        ),
+        max_tfidf=float(max(code_lex[chosen[:split]].max(), cross.max())),
+        max_minilm=float(code_sim[chosen[:split]].max()),
+    )
     return reserved, held_rows, available, audit
+
+
+def retention(
+    references: dict[str, list[int]],
+    texts: list[str],
+    gram: list[set[int]],
+    lexical: Any,
+    semantic: Any,
+    candidates: list[int],
+    prose: list[str],
+) -> dict[str, Any]:
+    """Refill from the original prose pool without changing any historical bank."""
+    previous = {k: references[k] for k in ("fit", "select", "cal", "prose")}
+    ids = [i for bank in previous.values() for i in bank]
+    hard = set().union(*(gram[i] for i in ids))
+    rows = [
+        i
+        for i in candidates
+        if gram[i].isdisjoint(hard)
+        and (lexical[ids] @ lexical[i].T).max() < 0.5
+        and (semantic[ids] @ semantic[i]).max() < 0.5
+    ][:64]
+    require(len(rows) == 64, "Insufficient disjoint prose")
+    selected = {"held": references["held"], "prose_reserved": rows}
+    audit: dict[str, Any] = {}
+    for key, panel in selected.items():
+        features = TfidfVectorizer(ngram_range=(1, 2)).fit_transform(
+            [texts[i] for i in panel + ids]
+        )
+        audit[key] = {}
+        start = len(panel)
+        for name, group in previous.items():
+            stop = start + len(group)
+            pairwise = features[: len(panel)] @ features[start:stop].T
+            lex = max((lexical[panel] @ lexical[group].T).max(), pairwise.max())
+            sim = (semantic[panel] @ semantic[group].T).max()
+            require(
+                set(panel).isdisjoint(group)
+                and all(gram[i].isdisjoint(hard) for i in panel)
+                and max(lex, sim) < 0.5,
+                "Retention overlap",
+            )
+            audit[key][name] = dict(
+                prompts=len(group),
+                hard_conflicts=0,
+                max_tfidf=float(lex),
+                max_minilm=float(sim),
+            )
+            start = stop
+    references["prose_reserved"] = rows
+    return dict(prose_indices=[prose.index(texts[i]) for i in rows], screen=audit)
 
 
 def build() -> None:
@@ -204,6 +281,7 @@ def build() -> None:
     banks: dict[str, list[dict[str, Any]]] = {}
     maxima: list[tuple[float, float]] = []
     previous: list[int] = []
+    prose_candidates = []
 
     def conflicts(i: int, others: list[int]) -> bool:
         return bool(
@@ -228,7 +306,10 @@ def build() -> None:
                 and sim[i - first] < 0.5
                 and not gram[i] & public
                 and not conflicts(i, previous)
-            ][: counts[j]]
+            ]
+            if part == "prose_held":
+                prose_candidates = ids
+            ids = ids[: counts[j]]
             print(part, p, len(ids), flush=True)
             if len(ids) < counts[j]:
                 candidate = [
@@ -310,8 +391,16 @@ def build() -> None:
     references.update(
         open=open_rows, canaries=originals, twins=list(range(len(texts), len(gram)))
     )
+    prior = Path("panels_v1.json")
+    require(digest(prior) == V1_PANELS, "Historical panel drift")
+    old = read(prior)["panels"]["held"]
+    references["previous"] = [
+        public_ids[s, i] for s in ("math", "gsm8k", "arc", "ifeval") for i in old[s]
+    ]
+    code = [public_ids[s, i] for s in ("humaneval", "mbpp") for i in old[s]]
+    retained = retention(references, texts, gram, X, Y, prose_candidates, prose)
     reserved, held_rows, available, audit = select_reserved(
-        order, samples, texts + twins, references, gram, X, Y
+        order, samples, texts + twins, references, gram, X, Y, code
     )
     panels = dict(open=open_ids, held=reserved)
     receipt = dict(
@@ -322,6 +411,7 @@ def build() -> None:
         bank_sha256=bank_hash,
         canaries_sha256=sha(canary_bytes),
         reserved_screen=audit,
+        retention=retained,
         eligible=available,
         max_tfidf=max(i[0] for i in maxima),
         max_minilm=max(i[1] for i in maxima),
@@ -329,8 +419,11 @@ def build() -> None:
         canaries={s: sorted(ids) for s, ids in blocks.items()},
     )
     Path("panels.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    (DATA / "banks.json").write_text(json.dumps(banks))
-    (DATA / "panels.json").write_text(json.dumps(receipt))
+    # Reproduction may provision a fresh volume. Never replace earlier inputs.
+    if not (DATA / "banks.json").exists():
+        (DATA / "banks.json").write_text(json.dumps(banks))
+    if not (DATA / "panels.json").exists():
+        (DATA / "panels.json").write_text(json.dumps(receipt))
 
 
 if __name__ == "__main__":

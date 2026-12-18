@@ -40,7 +40,11 @@ def test_reserved_screen() -> None:
     hashes = read(STUDY / "dev_freeze_manifest.json")["data_sha256"]
     verify_screen(receipt, hashes)
     for name, row in receipt["reserved_screen"].items():
-        semantic = 0.85 if name in ("open", "canaries", "twins") else 0.50
+        semantic = (
+            0.85
+            if name in ("open", "canaries", "twins", "previous", "retained_code")
+            else 0.50
+        )
         for key, bad in (
             ("hard_conflicts", 1),
             ("max_tfidf", 0.50),
@@ -96,25 +100,65 @@ def test_reserved_against_every_prompt_bank() -> None:
     references = {
         s: [r["text"] for r in rows] for s, rows in read(DATA / "banks.json").items()
     }
-    references.update(open=[], canaries=[], twins=[])
+    references.update(open=[], canaries=[], twins=[], previous=[])
+    original = read(STUDY / "panels_v1.json")["panels"]
+    assert original["open"] == receipt["panels"]["open"]
+    prose = json.loads((DATA / "prose.json").read_bytes())
+    references["prose_reserved"] = [
+        prose[i] for i in receipt["retention"]["prose_indices"]
+    ]
+    assert len(set(references["prose_reserved"]) & set(references["prose_held"])) == 53
+    previous = [t for k in ("fit", "select", "cal", "prose") for t in references[k]]
+    for k in ("held", "prose_reserved"):
+        rows = references[k]
+        features = TfidfVectorizer(ngram_range=(1, 2)).fit_transform(rows + previous)
+        assert (features[:64] @ features[64:].T).max() < 0.50
+        hard = collect(rows)
+        for kind, values in collect(previous).items():
+            assert hard[kind].isdisjoint(values), (k, kind)
     canaries = read(DATA / "canaries.json")
     reserved: list[str] = []
     for s, (_, _, field) in SUITES.items():
         prompts = [r[field] for r in json.loads((DATA / (s + ".json")).read_bytes())]
         opened, held = (receipt["panels"][part][s] for part in ("open", "held"))
         assert set(held).isdisjoint(opened + [i for i, _, _ in canaries[s]])
+        old = original["held"][s]
+        if s in ("humaneval", "mbpp"):
+            assert held == old
+        else:
+            assert set(held).isdisjoint(old)
+            references["previous"].extend(prompts[i] for i in old)
         references["open"].extend(prompts[i] for i in opened)
         references["canaries"].extend(t for _, t, _ in canaries[s])
         references["twins"].extend(t for _, _, t in canaries[s])
         reserved.extend(prompts[i] for i in held)
     assert len(reserved) == sum(RESERVED.values())
-    assert set(references) == set(receipt["reserved_screen"])
+    assert set(references) | {"retained_code"} == set(receipt["reserved_screen"])
     union = reserved + [t for rows in references.values() for t in rows]
     features = TfidfVectorizer(ngram_range=(1, 2)).fit_transform(union)
     n = len(reserved)
     assert (features[:n] @ features[n:].T).max() < 0.50
+    assert (features[:256] @ features[256:n].T).max() < 0.50
+    new = collect(reserved[:256])
+    for kind, values in collect(reserved[256:]).items():
+        assert new[kind].isdisjoint(values), kind
     signatures = collect(reserved)
     for bank, texts in references.items():
         assert len(texts) == receipt["reserved_screen"][bank]["prompts"]
         for kind, values in collect(texts).items():
             assert signatures[kind].isdisjoint(values), (bank, kind)
+
+
+@pytest.mark.parametrize(
+    "field,invalid", [("max_tfidf", 0.5), ("max_minilm", 0.5), ("hard_conflicts", 1)]
+)
+def test_invalid_retention(field: str, invalid: float) -> None:
+    receipt = read(STUDY / "panels.json")
+    hashes = read(STUDY / "dev_freeze_manifest.json")["data_sha256"]
+    for key in ("held", "prose_reserved"):
+        record = receipt["retention"]["screen"][key]["prose"]
+        original = record[field]
+        record[field] = invalid
+        with pytest.raises(ValueError, match="Retention conflict"):
+            verify_screen(receipt, hashes)
+        record[field] = original
