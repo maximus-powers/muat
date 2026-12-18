@@ -24,6 +24,11 @@ def measurements(model: str, rows: list[list[Any]]) -> dict[str, Any]:
         dtype="bfloat16",
         max_model_len=1024,
         max_num_seqs=32,
+        **(
+            {"enable_chunked_prefill": True, "max_num_batched_tokens": 32}
+            if model.endswith("-C1024x256")
+            else {}
+        ),
         enforce_eager=True,
         gpu_memory_utilization=0.94,
         enable_prefix_caching=False,

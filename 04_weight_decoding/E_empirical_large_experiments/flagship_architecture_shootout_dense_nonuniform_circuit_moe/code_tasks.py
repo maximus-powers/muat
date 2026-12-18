@@ -122,7 +122,36 @@ def live(data: Path, model: str) -> dict[str, int]:
         ],
         key=lambda p: p.question_id,
     )
-    outputs = build_runner(args, style).run_main(problems, format_prompt_generation)
+    if model.endswith("-C1024x256"):
+        from vllm import LLM, SamplingParams
+
+        engine = LLM(
+            model=model,
+            tokenizer=model,
+            dtype=args.dtype,
+            trust_remote_code=False,
+            enforce_eager=True,
+            enable_prefix_caching=args.enable_prefix_caching,
+            enable_chunked_prefill=True,
+            max_num_batched_tokens=32,
+            max_num_seqs=24,
+            max_model_len=16384,
+        )
+        params = SamplingParams(
+            n=args.n,
+            max_tokens=args.max_tokens,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            frequency_penalty=0,
+            presence_penalty=0,
+            stop=args.stop,
+        )
+        prompts = [format_prompt_generation(p, style.model_style) for p in problems]
+        outputs = [
+            [s.text for s in row.outputs] for row in engine.generate(prompts, params)
+        ]
+    else:
+        outputs = build_runner(args, style).run_main(problems, format_prompt_generation)
     results = combine_results(args.scenario, outputs, style, args.cot_code_execution)
     metrics = get_metrics(args.scenario, args, problems, results)
     values = {

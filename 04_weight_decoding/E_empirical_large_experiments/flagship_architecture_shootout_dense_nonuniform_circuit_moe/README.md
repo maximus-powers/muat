@@ -8,7 +8,7 @@ an exploratory open comparison from a sealed confirmation panel.
 
 ## Reproduction
 
-The source files in this directory are independent of other experiments.
+The study imports only workspace packages and external dependencies. The three frontier gap records and public canary definitions come from an earlier pinned pilot.
 Use the workspace packages at the source lock verified by `freeze.py`.
 The study volume is `muat-study45-flagship-shootout-vol`. Its `stage1`
 directory contains download inventories, fit banks, captures, models and

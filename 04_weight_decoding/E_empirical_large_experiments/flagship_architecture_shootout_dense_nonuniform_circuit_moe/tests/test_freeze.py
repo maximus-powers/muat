@@ -7,7 +7,7 @@ import pytest
 
 from banks import read
 from collect import resources
-from confirmation import IMAGES, setup
+from confirmation import IMAGES, setup, worker_images
 from score_frozen import ARMS, GROUPS, plan, validate_open
 from shard import view
 
@@ -29,9 +29,9 @@ class Recorder:
 
 def test_registration_has_no_launch() -> None:
     registry = Recorder()
-    functions = {name: registry for name in [*IMAGES.values(), "image"]}
+    functions = {name: registry for name in [*worker_images().values(), "image"]}
     setup(registry, registry, registry, functions)
-    assert len(registry.options) == 8 and set(GROUPS) == set(IMAGES)
+    assert len(registry.options) == 14 and set(GROUPS) == set(IMAGES)
     assert len(plan(ARMS)) == 196
     for name, opts in registry.options.items():
         assert opts["nonpreemptible"] is True and opts["retries"] == 0

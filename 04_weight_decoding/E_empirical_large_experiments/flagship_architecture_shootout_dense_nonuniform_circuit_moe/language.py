@@ -76,6 +76,12 @@ def execute(arm: str, group: str) -> None:
             "--custom-tasks",
             str(ROOT / "light_filter.py"),
         ]
+        if arm.endswith("-C1024x256"):
+            cmd[1] = "accelerate"
+            cmd[2] = (
+                f"model_name={local},override_chat_template=True,dtype=bfloat16,max_length=4096,batch_size=6,"
+                "generation_parameters={max_new_tokens:2048,temperature:0}"
+            )
     else:
         samples = {k: v for task in tasks for k, v in ids[task].items()}
         args = f"pretrained={ckpt.resolve()}"
@@ -87,6 +93,8 @@ def execute(arm: str, group: str) -> None:
                 ],
             )
             args += f",dtype=bfloat16,max_model_len={context},enforce_eager=True,gpu_memory_utilization={0.94 if extra_ram else 0.80},max_num_seqs={8 if extra_ram else 24}"
+            if arm.endswith("-C1024x256"):
+                args += ",enable_chunked_prefill=True,max_num_batched_tokens=32"
         cmd = [
             "lm_eval",
             "run",

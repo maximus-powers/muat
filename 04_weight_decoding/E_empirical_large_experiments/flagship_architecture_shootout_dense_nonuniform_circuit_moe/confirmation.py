@@ -10,7 +10,7 @@ from typing import Any
 from weight_decoding import resilient_stage2_custody as ledger
 
 from custody import authorize, commit, coordinate, from_id
-from score_frozen import GROUPS, canonical, inspect, sha
+from score_frozen import canonical, inspect, sha
 
 CACHE = Path("/cache")
 FROZEN = CACHE / "stage1" / "frozen"
@@ -24,6 +24,13 @@ IMAGES = {
     "hard": "fast",
     "retention": "fast",
 }
+
+
+def worker_images() -> dict[str, str]:
+    return {
+        **IMAGES,
+        **{"large_" + g: "large_" + v for g, v in IMAGES.items() if g != "likelihood"},
+    }
 
 
 def prepared_inputs(identity: str, volume: ledger.Volume) -> None:
@@ -60,7 +67,7 @@ def prepared_inputs(identity: str, volume: ledger.Volume) -> None:
 def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) -> str:
     permission, body = authorize(FROZEN, token, AUDIT, synthetic=False)
     if (
-        set(functions) != set(GROUPS)
+        set(functions) != set(worker_images())
         or permission.binding.claim_key != json.loads(body)["scope"]
     ):
         raise ValueError("Worker set or delegation changed")
@@ -69,7 +76,13 @@ def guarded_run(token: str, volume: ledger.Volume, functions: dict[str, Any]) ->
     def spawn(key: str) -> Any:
         if not (CACHE / "claims" / identity / "inputs" / "index.json").is_file():
             prepared_inputs(identity, volume)
-        return functions[key.split("/")[1]].spawn(key, identity)
+        arm, group = key.split("/")
+        name = (
+            "large_" + group
+            if arm.endswith("-C1024x256") and group != "likelihood"
+            else group
+        )
+        return functions[name].spawn(key, identity)
 
     return coordinate(FROZEN, CACHE, volume, token, AUDIT, spawn, from_id)
 
@@ -109,8 +122,8 @@ def setup(app: Any, cache: Any, referee: Any, images: dict[str, Any]) -> Any:
             return record
 
     functions = {}
-    for group, name in IMAGES.items():
-        offline = group in ("live", "plus", "hard", "retention")
+    for group, name in worker_images().items():
+        offline = group.removeprefix("large_") in ("live", "plus", "hard", "retention")
         functions[group] = app.function(
             name="score_" + group,
             image=images[name],

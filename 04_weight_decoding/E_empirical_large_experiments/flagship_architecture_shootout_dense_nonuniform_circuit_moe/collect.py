@@ -164,6 +164,26 @@ def summary() -> None:
         )
         for p in sorted(ROOT.glob(pattern))
     }
+    failures = {}
+    for path in sorted((ROOT / "open").glob("*/*/*/upstream.log")):
+        if (path.parent / "receipt.json").exists() or path.parts[-4] == "references":
+            continue
+        log = path.read_bytes()[-5000:].decode(errors="replace")
+        if "padded_num_experts" in log:
+            reason = "expert alignment limit"
+        elif "vllm<0.10.2" in log:
+            reason = "LightEval version constraint"
+        elif "FileNotFoundError" in log:
+            reason = "missing LiveCodeBench prompt resources"
+        elif "Error:" in log:
+            reason = "failed upstream invocation"
+        else:
+            continue
+        failures[str(path.relative_to(ROOT))] = {
+            "reason": reason,
+            "sha256": digest(path),
+        }
+    Path("results/attempts.json").write_bytes(canonical(failures))
     Path("results/data_inventory.json").write_bytes(canonical(files))
 
 

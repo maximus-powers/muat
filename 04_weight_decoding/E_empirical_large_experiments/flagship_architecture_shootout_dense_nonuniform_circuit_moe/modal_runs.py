@@ -13,7 +13,7 @@ VOLUME = "muat-study45-flagship-shootout-vol"
 
 
 def images() -> dict[str, Any]:
-    return {
+    result = {
         "image": modal.Image.debian_slim(python_version="3.13")
         .apt_install("git", "libgomp1")
         .uv_pip_install(
@@ -125,6 +125,81 @@ def images() -> dict[str, Any]:
                 "HF_HUB_DISABLE_XET": "1",
             }
         ),
+        "large_lm": modal.Image.debian_slim(python_version="3.13")
+        .apt_install("git", "build-essential", "libgomp1")
+        .pip_install("uv")
+        .run_commands(
+            "uv venv --python 3.12 /opt/upstream && uv pip install --python /opt/upstream/bin/python vllm==0.20.0 transformers==4.57.6 datasets==4.8.5 lm-eval[hf,ifeval,math]==0.4.13 xxhash==3.5.0 scipy more-itertools"
+        )
+        .env(
+            {
+                "HF_HUB_DISABLE_PROGRESS_BARS": "1",
+                "VLLM_NO_USAGE_STATS": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "OMP_NUM_THREADS": "2",
+                "VLLM_USE_V1": "1",
+                "HF_HUB_DISABLE_XET": "1",
+            }
+        ),
+        "large_light": modal.Image.debian_slim(python_version="3.13")
+        .apt_install("git", "build-essential", "libgomp1")
+        .pip_install("uv")
+        .run_commands(
+            "uv venv --python 3.12 /opt/upstream && uv pip install --python /opt/upstream/bin/python vllm==0.14.1 transformers==4.57.6 datasets==4.8.5 lighteval==0.13.0 xxhash==3.5.0 scipy more-itertools"
+        )
+        .env(
+            {
+                "HF_HUB_DISABLE_PROGRESS_BARS": "1",
+                "VLLM_NO_USAGE_STATS": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "OMP_NUM_THREADS": "2",
+                "VLLM_USE_V1": "1",
+                "HF_HUB_DISABLE_XET": "1",
+            }
+        )
+        .env({"VLLM_FUSED_MOE_CHUNK_SIZE": "32"}),
+        "large_live": modal.Image.debian_slim(python_version="3.13")
+        .apt_install("git", "build-essential", "libgomp1")
+        .pip_install("uv")
+        .run_commands(
+            "uv venv --python 3.12 /opt/upstream && uv pip install --python /opt/upstream/bin/python vllm==0.20.0 transformers==4.57.6 datasets==3.6.0 pebble attrs anthropic==0.71.0 && git init /opt/lcb && cd /opt/lcb && git fetch --depth=1 https://github.com/LiveCodeBench/LiveCodeBench.git 28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24 && git checkout --detach FETCH_HEAD && git rev-parse HEAD >/opt/revision"
+        )
+        .env(
+            {
+                "HF_HUB_DISABLE_PROGRESS_BARS": "1",
+                "VLLM_NO_USAGE_STATS": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "OMP_NUM_THREADS": "2",
+                "VLLM_USE_V1": "1",
+                "HF_HUB_DISABLE_XET": "1",
+            }
+        ),
+        "large_fast": modal.Image.debian_slim(python_version="3.13")
+        .apt_install(
+            "git",
+            "build-essential",
+            "libgomp1",
+            "procps",
+            "zip",
+            "unzip",
+            "fonts-dejavu-core",
+            "tesseract-ocr",
+            "libsndfile1",
+        )
+        .pip_install("uv")
+        .run_commands(
+            "uv venv --python 3.12 /opt/upstream && uv pip install --python /opt/upstream/bin/python appdirs fire multipledispatch pqdm tempdir termcolor tqdm tree-sitter==0.24.0 tree-sitter-python==0.23.6 wget transformers==4.57.6 datasets==4.4.1 gradio-client==1.13.3 e2b==1.11.1 numpy==2.2.6 rich accelerate==1.12.0 vllm==0.20.0 stop-sequencer scipy==1.15.3 scikit-learn==1.6.1 seaborn matplotlib==3.10.3 pandas==2.2.3 flask flask-login flask-wtf wtforms wordcloud psutil Faker==37.4.0 beautifulsoup4==4.13.4 lxml==5.4.0 python-docx==1.2.0 pyquery==2.0.1 pycryptodome==3.23.0 cryptography==45.0.5 rsa==4.9.1 chardet==5.2.0 Flask-Mail==0.10.0 Levenshtein==0.27.1 geopandas==1.1.1 shapely==2.1.1 gensim==4.4.0 nltk==3.9.2 librosa==0.11.0 soundfile==0.13.1 opencv-python-headless openpyxl==3.1.5 xlwt==1.3.0 pytesseract==0.3.13 statsmodels==0.14.5 tensorflow-cpu==2.20.0 && uv pip install --python /opt/upstream/bin/python --no-deps bigcodebench==0.2.5 evalplus==0.3.1"
+        )
+        .env(
+            {
+                "HF_HUB_DISABLE_PROGRESS_BARS": "1",
+                "VLLM_NO_USAGE_STATS": "1",
+                "TOKENIZERS_PARALLELISM": "false",
+                "OMP_NUM_THREADS": "2",
+                "VLLM_USE_V1": "1",
+                "HF_HUB_DISABLE_XET": "1",
+            }
+        ),
         "code": modal.Image.debian_slim(python_version="3.13")
         .apt_install(
             "git",
@@ -152,6 +227,7 @@ def images() -> dict[str, Any]:
             }
         ),
     }
+    return result
 
 
 def smoke() -> None:
@@ -216,6 +292,14 @@ def open_panel(group: str, arms: list[str]) -> None:
         "math": "light",
         "retention": "fast",
     }[group]
+    if group != "likelihood":
+        large = [a for a in arms if a.endswith("-C1024x256")]
+        if large and len(large) != len(arms):
+            open_panel(group, large)
+            open_panel(group, [a for a in arms if a not in large])
+            return
+        if large:
+            which = "large_" + which
     app = modal.App("muat-architecture-development")
     vol = modal.Volume.from_name(VOLUME)
     options: dict[str, Any] = {

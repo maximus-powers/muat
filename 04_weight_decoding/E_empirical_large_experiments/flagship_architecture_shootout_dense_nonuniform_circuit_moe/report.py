@@ -185,6 +185,7 @@ def render(rows: dict[str, Any]) -> str:
     lines.extend(
         [
             "## Interpretation limits",
+            "The 1,032-row product-key gates required a newer inference runtime and the native Transformers backend for LightEval. Backend variation is a possible confound.",
             "The 7B width expansion accepted two updates at 0.7 and 0.25. Its selection residual fell from 0.98034 to 0.70581. The seven remaining dense controllers retained their starting states. The two same-shape controls therefore measure reproducibility after serialization. Architecture growth can still change the expanded initial states.",
             "Every fitted sparse layer selected eight real slots on 256 fit endpoints and zero real slots on 64 boilerplate examples. These are in-sample diagnostics. They do not establish out-of-sample routing accuracy or reduced runtime. Native Qwen2MoE dispatches eight slots and scores all gate rows.",
             "All 24 open hard-code references passed. The initial Hugging Face smoke run passed one item at each scale. The main comparison uses batched vLLM prompts across all arms. Differences between the two paths limit cross-engine interpretation.",

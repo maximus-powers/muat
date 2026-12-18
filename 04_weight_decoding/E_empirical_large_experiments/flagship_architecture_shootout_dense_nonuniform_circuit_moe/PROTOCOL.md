@@ -154,7 +154,34 @@ Use 128 greedy continuations capped at 512 tokens for the common retention
 comparison, score EOS before padding and average the duplicate fraction
 of token four-grams. Compute teacher-forced perplexity over all noninitial
 prose tokens. The sweep veto uses Transformers. The common comparison
-uses vLLM 0.14.1. Small changes across backends can affect greedy paths.
+uses vLLM 0.14.1 for the standard arms and 0.20.0 for C+. Small changes
+across backends can affect greedy paths.
+
+### Backend exception for the product-key architecture
+
+The 1,024 real experts and eight null slots exceed the expert-alignment
+limit in the earlier vLLM builds. A 32-token kernel chunk in 0.14.1
+still called the unsupported modular alignment routine. Retain the
+original checkpoints and record these failures as attempts without
+outcomes. Use vLLM 0.20.0 with chunked prefill and a scheduler maximum of
+32 batched tokens for C+ generation, retention and code. This makes the
+native sparse assignment path available. For LiveCodeBench the adapter
+uses the upstream prompt formatter and evaluator and supplies the same
+decoding parameters to the vLLM API with that scheduler limit. For
+LightEval, use its Transformers backend with a batch size of six because
+its pinned vLLM range excludes the newer runtime. The likelihood harness
+uses Transformers across all arms. These backend differences preclude
+attributing every small score change to architecture alone.
+
+### Descriptive cost comparison
+
+Average the eleven suite rates with equal weights, assigning one half of
+the AIME weight to each year. Within each task use the sample variance of
+paired item differences divided by sample size. Sum the variances using
+squared suite weights and report the square root in percentage points.
+The common RAM and FLOP ceilings are 1.00, 1.15 and 2.60 times each
+receiver's budget. These summaries were added after preliminary outcomes
+and serve only to describe the open comparison.
 
 Require all open item outcomes and the stock admission thresholds in
 `ANALYSIS_PLAN.md` before freezing. Precommit the stock confirmation floor

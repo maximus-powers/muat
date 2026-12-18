@@ -61,6 +61,11 @@ def run(
         dtype="bfloat16",
         max_model_len=6144,
         max_num_seqs=24,
+        **(
+            {"enable_chunked_prefill": True, "max_num_batched_tokens": 32}
+            if model.endswith("-C1024x256")
+            else {}
+        ),
         enforce_eager=True,
         gpu_memory_utilization=0.94 if arm == "7B-moe" else 0.88,
     )
