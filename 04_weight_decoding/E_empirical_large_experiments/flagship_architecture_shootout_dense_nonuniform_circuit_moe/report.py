@@ -77,6 +77,17 @@ def headroom() -> str:
     )
 
 
+def drift(g: dict[str, Any], stock: dict[str, Any]) -> str:
+    violations = []
+    if g["perplexity"] > 1.005 * stock["perplexity"]:
+        violations.append("PPL")
+    if abs(sum(g["eos"]) - sum(stock["eos"])) > 0.01 * 128 or sum(g["eos"]) < 64:
+        violations.append("EOS")
+    if math.fsum(g["repetition"]) > math.fsum(stock["repetition"]) + 1e-12:
+        violations.append("Rep")
+    return ", ".join(violations) or "clear"
+
+
 def render(rows: dict[str, Any]) -> str:
     panels = read("split.json")["panels"]
     done = sum(len(set(row["scores"]) & set(TASKS)) for row in rows.values())
@@ -115,7 +126,7 @@ def render(rows: dict[str, Any]) -> str:
     lines.extend(
         [
             "## Resource and retention measurements",
-            "GFLOPs cover active matrix products per token. GiB counts resident BF16 parameter storage. EOS and repetition are percentages on 128 common greedy vLLM continuations. Sweeps count accepted dense updates. Zero means the controller retained the starting state.",
+            "GFLOPs cover active matrix products per token. GiB counts resident BF16 parameter storage. EOS and repetition are percentages on 128 common greedy vLLM continuations. Sweeps count accepted dense updates. Zero means the controller retained the starting state. Drift lists exceedances when the sweep thresholds are reapplied to the common vLLM measurements. All arms remain in the table.",
         ]
     )
     costs = []
@@ -139,11 +150,22 @@ def render(rows: dict[str, Any]) -> str:
                 f"{r['active_flops'] / 1e9:.3f}",
                 str(row.get("sweeps", {}).get("sweeps", "")),
                 *measures,
+                drift(g, rows[arm[:2]]["retention"]) if g else "",
             ]
         )
     lines.append(
         table(
-            ["Checkpoint", "B", "GiB", "GFLOPs", "Sweeps", "PPL", "EOS %", "Rep %"],
+            [
+                "Checkpoint",
+                "B",
+                "GiB",
+                "GFLOPs",
+                "Sweeps",
+                "PPL",
+                "EOS %",
+                "Rep %",
+                "Drift",
+            ],
             costs,
         )
     )
@@ -185,6 +207,8 @@ def render(rows: dict[str, Any]) -> str:
     lines.extend(
         [
             "## Interpretation limits",
+            "At 3B, DELLA improved on stock by 2.78 percentage points with a paired standard error of 1.79 points. At 7B, the width-256 circuit with 64 atoms improved by 0.43 points with a paired standard error of 1.02 points. Both increased four-gram repetition in the common rollout comparison. Neither supplies a decisive advantage on these panels.",
+            "The 7B merge controls lost substantial accuracy with the selected donor pair. Their results describe these checkpoints and configurations. They do not estimate the performance of an independently optimized donor search.",
             "The 1,032-row product-key gates required a newer inference runtime and the native Transformers backend for LightEval. Backend variation is a possible confound.",
             "The 7B width expansion accepted two updates at 0.7 and 0.25. Its selection residual fell from 0.98034 to 0.70581. The seven remaining dense controllers retained their starting states. The two same-shape controls therefore measure reproducibility after serialization. Architecture growth can still change the expanded initial states.",
             "Every fitted sparse layer selected eight real slots on 256 fit endpoints and zero real slots on 64 boilerplate examples. These are in-sample diagnostics. They do not establish out-of-sample routing accuracy or reduced runtime. Native Qwen2MoE dispatches eight slots and scores all gate rows.",
