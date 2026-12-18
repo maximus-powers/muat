@@ -45,6 +45,56 @@ def features(tok: list[Any], text: str) -> Iterator[Fingerprint]:
             yield (j, tuple(ids[i : i + 8]))
 
 
+Pair = tuple[str, int, str, str]
+
+
+def forms(rows: list[Pair]) -> list[str]:
+    return [s for _, _, p, a in rows for s in (p, a, p + "\n" + a)]
+
+
+def check_retention(
+    held: list[Pair],
+    exposed: list[Pair],
+    public_ids: set[tuple[str, int]],
+    questions: list[str],
+) -> None:
+    """Index all three views together, allowing overlap only inside one item."""
+    ids = {(pillar, i) for pillar, i, _, _ in held}
+    if (
+        len(held) != SIZES["G_heldout"]
+        or len(ids) != len(held)
+        or ids.intersection(public_ids)
+        or ids.intersection((pillar, i) for pillar, i, _, _ in exposed)
+    ):
+        raise ValueError("Overlapping or incomplete retention IDs")
+    tok = tokenizers()
+    owners: dict[Fingerprint, int] = {}
+    for i, text in enumerate(forms(held)):
+        for feature in features(tok, text):
+            if owners.setdefault(feature, i // 3) != i // 3:
+                raise ValueError(f"Within retention collision ({feature[0]})")
+    for text in forms(exposed) + questions:
+        for feature in features(tok, text):
+            if feature in owners:
+                raise ValueError(f"Exposed retention collision ({feature[0]})")
+
+
+def retention_tfidf(
+    held: list[str], exposed: list[str], corpus: list[str], canaries: list[str]
+) -> tuple[float, float, float]:
+    """Use the public vocabulary and exclude just the same item's three views."""
+    vectorizer = TfidfVectorizer(sublinear_tf=True).fit(corpus)
+    query = vectorizer.transform(held)
+    within = (query @ query.T).toarray()
+    for i in range(0, len(held), 3):
+        within[i : i + 3, i : i + 3] = 0
+    return (
+        float((query @ vectorizer.transform(exposed).T).max()),
+        float((query @ vectorizer.transform(corpus + canaries).T).max()),
+        float(within.max()),
+    )
+
+
 def lexical(data: dict[str, list[str]], target: Path) -> None:
     tok = tokenizers()
     docs = data["candidates"]
@@ -72,7 +122,7 @@ def retain(data: dict[str, list[str]], cosine: list[float], report: Path) -> Non
     hits, tfidf = json.loads(report.read_text())
     if len(tfidf) != len(cosine) or len(tfidf) != len(data["candidates"]):
         raise ValueError("Invalid screen length")
-    result: dict[str, list[tuple[str, int, str, str]]] = defaultdict(list)
+    result: dict[str, list[Pair]] = defaultdict(list)
     kept: list[int] = []
     rejected = []
     counts: dict[tuple[str, str], int] = defaultdict(int)

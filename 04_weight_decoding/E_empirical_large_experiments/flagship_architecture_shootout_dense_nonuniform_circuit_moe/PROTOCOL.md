@@ -17,7 +17,7 @@ window in the Qwen, Llama or Mistral tokenizations, or cosine similarity at
 least 0.50 by either TF-IDF or MiniLM. Every longer matching window through
 length 13 contains an eight-token match. Compare all overlapping MiniLM
 windows and use the maximum. Select by construction order within pillar.
-Of 1,280 candidates, retain 640. The largest accepted similarities were
+Of 1,216 candidates, retain 640. The largest accepted similarities were
 0.478834 and 0.499885. The thresholds apply to the synthetic screen.
 
 | Bank | Purpose | Pairs |
@@ -28,6 +28,18 @@ Of 1,280 candidates, retain 640. The largest accepted similarities were
 | P_cal | Independent edit response | 64 |
 | G_cal | Prose calibration | 128 |
 | G_heldout | Sealed prose | 64 |
+
+Use independently written prompts and continuations for sealed prose.
+For each of the 64 items, test the prompt, continuation and joined text
+against all 576 development pairs, both versions of each donor canary
+and every benchmark question. Compare all 2,016 distinct prose pairs,
+excluding only comparisons between views of the same item. Reject a
+shared identifier or any hard match above. Require both similarities
+below 0.50 for every comparison. Fit TF-IDF separately on the raw
+questions and on the stripped instances and report the larger maximum.
+The [screening record](screen.json) includes these maxima and the
+largest MiniLM similarity across both views. Keep the original draw
+fixed when checking the prose.
 
 Keep the original 257 open questions fixed by their joint ID digest.
 Use only question fields for the confirmation draw. Exclude open IDs,
@@ -64,7 +76,11 @@ fewer observations than planned and correspondingly less precision.
 Use 79 and 45 respectively for their confirmation rates. The two
 receiver floors for every row use the exact sealed denominator and the
 unchanged 3.5 standard error rule in [the analysis plan](ANALYSIS_PLAN.md).
-The IDs, stratum counts and similarity maxima are in `split.json`.
+The IDs, stratum counts and original draw maxima are in `split.json`.
+Rechecking the same questions against the independent retention prose
+changed three task maxima for MiniLM against synthetic texts. They are
+0.386979 for AIME 2025, 0.421592 for BBH and 0.462818 for MMLU-Pro.
+The overall maxima above are unchanged.
 These subsets need not represent their full suites.
 
 | Task | Open | Candidates | Clean | Sealed |

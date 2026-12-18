@@ -12,10 +12,10 @@ import torch
 from sklearn.feature_extraction.text import TfidfVectorizer
 from transformers import AutoModel, AutoTokenizer
 
-from banks import TARGETS, pools, read, sha, twins
+from banks import HELDOUT_PROSE, SIZES, TARGETS, pools, read, sha, twins
 from instances import strip
 from score_frozen import OPEN_HASH
-from screen import features, tokenizers
+from screen import Pair, check_retention, features, forms, retention_tfidf, tokenizers
 from semantic import ENCODER, REVISION, vectors
 from weights import ROOT
 
@@ -31,34 +31,104 @@ Pools = dict[str, list[tuple[str, str]]]
 Key = tuple[str, int]
 
 
-def exposure(data: Pools) -> tuple[dict[Key, str], set[Key], list[str], list[str]]:
-    screen = read("screen.json")
+def bank_rows() -> dict[str, list[Pair]]:
+    hashes = read("screen.json")["bank_sha256"]
+    if set(hashes) != set(SIZES):
+        raise ValueError("Incomplete bank inventory")
+    banks = {}
+    for name, expected in sorted(hashes.items()):
+        pairs = json.loads((ROOT / f"{name}.json").read_bytes())
+        if sha(json.dumps(pairs)) != expected:
+            raise ValueError("Changed bank " + name)
+        banks[name] = [(pillar, i, p, a) for pillar, i, p, a in pairs]
+    if banks["G_heldout"] != [("prose", i, p, a) for i, p, a in HELDOUT_PROSE]:
+        raise ValueError("Retention passages differ from the frozen source")
+    return banks
+
+
+@torch.inference_mode()
+def retention_cosines(
+    held: list[str], exposed: list[str], questions: list[str]
+) -> tuple[float, float, float]:
+    model, tok = encoder()
+    query, mapping = vectors(held, model, tok)
+    # Each prompt, continuation and join may have several overlapping windows.
+    owner = mapping // 3
+    within = (query @ query.T).masked_fill(owner[:, None] == owner[None, :], -torch.inf)
+
+    def maximum(texts: list[str]) -> float:
+        ordered = sorted(texts, key=len)
+        best = torch.tensor(-torch.inf)
+        for i in range(0, len(ordered), 256):
+            block, _ = vectors(ordered[i : i + 256], model, tok)
+            best = torch.maximum(best, (block @ query.T).amax())
+        return float(best)
+
+    return maximum(exposed), maximum(questions), float(within.amax())
+
+
+def question_views(
+    data: Pools,
+) -> tuple[list[str], dict[Key, str], list[str], list[str]]:
+    raw = [t for rows in data.values() for _, t in rows]
     if (
-        sha(json.dumps([t for rows in data.values() for _, t in rows]))
-        != screen["corpus_sha256"]
+        len(raw) != 25471
+        or sha(json.dumps(raw)) != read("screen.json")["corpus_sha256"]
     ):
         raise ValueError("Unscreened question inventory")
-    opened = {k: v["open"] for k, v in read("split.json")["panels"].items()}
-    if sha(json.dumps(opened, sort_keys=True)) != OPEN_HASH:
-        raise ValueError("Changed open questions")
     instances = {
         (task, i): strip(task, g, t)
         for task, rows in data.items()
         for i, (g, t) in enumerate(rows)
     }
+    indices = read("renames.json")
+    pairs = twins(data)
+    canaries = [t for pair in pairs.values() for t in pair]
+    stripped = [
+        strip(task, data[task][indices[task][0]][0], text)
+        for task, pair in pairs.items()
+        for text in pair
+    ]
+    if len(canaries) != 24:
+        raise ValueError("Incomplete donor canaries")
+    return raw, instances, canaries, stripped
+
+
+def retention_audit(data: Pools) -> dict[str, dict[str, float]]:
+    """Compare unopened prose to every public row, every exposed pair and its peers."""
+    raw, instances, canaries, stripped = question_views(data)
+    banks = bank_rows()
+    held = banks.pop("G_heldout")
+    exposed = [row for bank in banks.values() for row in bank]
+    clean = list(instances.values())
+    questions = list(dict.fromkeys(raw + clean + canaries + stripped))
+    check_retention(held, exposed, set(instances), questions)
+    queries, references = forms(held), forms(exposed)
+    original = retention_tfidf(queries, references, raw, canaries)
+    normalized = retention_tfidf(queries, references, clean, stripped)
+    cosine = retention_cosines(queries, references, questions)
+    report = {}
+    for name, a, b, c in zip(
+        ("stage1", "public", "within"), original, normalized, cosine, strict=True
+    ):
+        if not (0 <= a < 0.50 and 0 <= b < 0.50 and -1.0001 <= c < 0.50):
+            raise ValueError(
+                f"Retention similarity too high against {name}: {a}, {b}, {c}"
+            )
+        report[name] = {"max_tfidf": max(a, b), "max_minilm": c}
+    return report
+
+
+def exposure(data: Pools) -> tuple[dict[Key, str], set[Key], list[str], list[str]]:
+    _, instances, _, canaries = question_views(data)
+    opened = {k: v["open"] for k, v in read("split.json")["panels"].items()}
+    if sha(json.dumps(opened, sort_keys=True)) != OPEN_HASH:
+        raise ValueError("Changed open questions")
     excluded = {(k, i) for k in opened for i in opened[k]}
     public = [instances[key] for key in sorted(excluded)]
-    indices = read("renames.json")
-    for task, pair in twins(data).items():
-        idx = indices[task][0]
-        excluded.add((task, idx))
-        public.extend(strip(task, data[task][idx][0], text) for text in pair)
-    synthetic: list[str] = []
-    for name, expected in sorted(screen["bank_sha256"].items()):
-        pairs = json.loads((ROOT / f"{name}.json").read_bytes())
-        if sha(json.dumps(pairs)) != expected:
-            raise ValueError("Changed bank " + name)
-        synthetic.extend(s for _, _, p, a in pairs for s in (p, a, p + "\n" + a))
+    excluded.update((task, row[0]) for task, row in read("renames.json").items())
+    public.extend(canaries)
+    synthetic = [s for bank in bank_rows().values() for s in forms(bank)]
     return instances, excluded, public, synthetic
 
 
@@ -73,16 +143,21 @@ def lexical(
     return hits, similarity.max(axis=1).toarray().ravel().tolist()
 
 
-@torch.inference_mode()
-def similarities(
-    queries: list[str], public: list[str], synthetic: list[str]
-) -> tuple[list[float], list[float]]:
+def encoder() -> tuple[Any, Any]:
     model = AutoModel.from_pretrained(
         ENCODER, revision=REVISION, trust_remote_code=False
     ).eval()
     tok = AutoTokenizer.from_pretrained(
         ENCODER, revision=REVISION, trust_remote_code=False
     )  # type: ignore[no-untyped-call]
+    return model, tok
+
+
+@torch.inference_mode()
+def similarities(
+    queries: list[str], public: list[str], synthetic: list[str]
+) -> tuple[list[float], list[float]]:
+    model, tok = encoder()
     anchors = [vectors(group, model, tok)[0] for group in (public, synthetic)]
     scores = [torch.full((len(queries),), -torch.inf) for _ in anchors]
     # Length buckets avoid padding short questions to the longest passages.
@@ -113,6 +188,7 @@ def candidates(data: Pools, excluded: set[Key]) -> dict[Key, str]:
 
 
 def split() -> dict[str, Any]:
+    """Draw a new panel only for a new study, never to replace frozen IDs."""
     data = pools()
     texts, excluded, public, synthetic = exposure(data)
     groups = candidates(data, excluded)
@@ -157,4 +233,7 @@ def split() -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    Path("split.json").write_text(json.dumps(split(), indent=2, sort_keys=True) + "\n")
+    # The draw predates this audit. Changing the prose cannot change the draw.
+    screen = read("screen.json")
+    screen["retention"] = retention_audit(pools())
+    Path("screen.json").write_text(json.dumps(screen, indent=2) + "\n")

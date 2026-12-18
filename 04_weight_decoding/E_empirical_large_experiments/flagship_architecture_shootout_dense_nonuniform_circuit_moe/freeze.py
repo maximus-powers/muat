@@ -70,6 +70,15 @@ def freeze(root: Path) -> None:
     manifest["stock_floors"] = stock_floors(
         rows, json.loads((root / "split.json").read_bytes())["panels"]
     )
+    retention = json.loads((root / "screen.json").read_bytes())["retention"]
+    require(
+        set(retention) == {"stage1", "public", "within"}
+        and all(
+            0 <= row["max_tfidf"] < 0.50 and -1 <= row["max_minilm"] < 0.50
+            for row in retention.values()
+        ),
+        "Incomplete or contaminated retention screen",
+    )
     development(root, manifest)
     raw = canonical(manifest)
     binding = canonical(

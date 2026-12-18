@@ -25,7 +25,9 @@ preparation and detached functions for accelerator jobs.
    Prepare the canaries and screening texts with `banks.py` and
    `instances.py`. Run `semantic.py` on L4, then `screen.py`,
    `partition.py`, `upstream_ids.py`, `code_inputs.py` and `preparation.py` on CPU.
-   Keep the shipped open IDs in `split.json` when rebuilding the sealed draw.
+   Keep both panels in `split.json` fixed. The partition script checks the
+   sealed prose and records the maxima in `screen.json` without redrawing
+   questions.
 2. Run `donors.py KEY` for every new candidate, then `capture.py` to
    verify the full roster. Run `capture.py KEY` for the six specialists
    and both receivers. Run `headroom.py KEY CAP` for 3B, llama and mistral
@@ -50,8 +52,8 @@ Use Python 3.13 with the locked workspace packages and Modal 1.7.0.
 Run from this study directory. Rebuilding inputs uses datasets 4.8.5,
 xxhash 3.5.0, pyarrow 26.0.1 and pandas 3.1.2. The full collision test
 uses the three mounted tokenizers and six frozen banks under
-`/cache/stage1` plus the pinned public question files. The original
-open evaluation evidence stays fixed.
+`/cache/stage1` plus the pinned public question files and MiniLM
+revision in `semantic.py`. The original open evaluation evidence stays fixed.
 
 Before signing a freeze, run `python confirmation.py --check-registration`.
 It creates the actual function definitions with two empty ephemeral volumes
