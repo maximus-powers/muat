@@ -1,4 +1,4 @@
-"""Check repository links, including fragments, in the four study overviews."""
+"""Check repository links, including fragments, in the study overviews and release notes."""
 
 import re
 from pathlib import Path
@@ -14,6 +14,10 @@ ROOT = Path(__file__).resolve().parents[3]
     [
         "CONCEPTS.md",
         "tooling/prescale_readiness/EXPERIMENTS.md",
+        "02_behavioral_fingerprinting/README.md",
+        "02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md",
+        "03_behavioral_algebra/behavioral-algebra/CHANGELOG.md",
+        "04_weight_decoding/weight-decoding/CHANGELOG.md",
         "03_behavioral_algebra/README.md",
         "04_weight_decoding/README.md",
     ],
@@ -38,3 +42,18 @@ def test_local_links(name: str) -> None:
                 re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
                 for heading in headings
             }, (name, link)
+
+
+def test_concept_parents_match_diagram() -> None:
+    text = (ROOT / "CONCEPTS.md").read_text()
+    edges = set(re.findall(r"(O\d[A-Z]) --> (O\d[A-Z])", text))
+    parents = {
+        (parent, child)
+        for child, links in re.findall(
+            r"^### (O\d[A-Z])\..+\n\n\*\*Parents\*\* (.+)", text, re.MULTILINE
+        )
+        for parent in re.findall(r"\[(O\d[A-Z])\]", links)
+    }
+    children = set(re.findall(r"^### (O[234][A-Z])\.", text, re.MULTILINE))
+    assert {child for _, child in parents} == children
+    assert parents == edges

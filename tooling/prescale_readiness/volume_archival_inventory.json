@@ -123,6 +123,122 @@
       "commitment_sha256": "cfa7d58ecc5c79be6fe46d41a1bd08eaa7023b689d203493bde9c9755724c5e0",
       "audit_v2_sha256": "7e48a688089504c2e314d3e6d5f01be93b0e03350f2d48a4953d3adb1a6faa67",
       "audit_v2_recovery_sha256": "edde2c13e859c373c3beb3e7bb249dc70088651f3dfc9f5b3e5191d4f51d1a4c"
+    },
+    "46": {
+      "path": "02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas",
+      "volumes": {
+        "atlas": "muat-study46-omnimodal-160k-atlas-vol",
+        "worker_outputs": "muat-study46-stage2-spool",
+        "dispatch": "muat-study46-stage2-dispatch",
+        "audit": "muat-study46-independent-audit"
+      },
+      "roots": {
+        "atlas": [
+          "/bundle",
+          "/freeze",
+          "/confirmation"
+        ],
+        "worker_outputs": [
+          "/confirmation"
+        ],
+        "dispatch": [
+          "/"
+        ],
+        "audit": [
+          "/"
+        ]
+      },
+      "count_order": [
+        "claims",
+        "intents",
+        "entries",
+        "outputs",
+        "exports"
+      ],
+      "custody": {
+        "confirmation": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "manifest_sha256": "299f5111098bc7b9cbe4ca3898de4b8b069f32b11bf7a9011558ee9d05e2fe58",
+      "checksums_sha256": "d448efae07243ecda95e1758f36e7471e1fb9fde47aef5d383902521f626fbd2",
+      "claim_sha256": "327e2329392e6f30f3c6e7755034241d2049a721c33fd6c01827fc019613e46a",
+      "audit_sha256": "304c0430d53444dd18f64eefed897fe982cc64d032bd45d7f05741d30a8792b5",
+      "commitment_sha256": "cb264e873d6e20195158c1dd646555ff7dc021a6bb390701ee54ae01919e2fe9"
+    },
+    "47": {
+      "path": "04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite",
+      "volumes": {
+        "prestage": "muat-study47-clean-flagship-vol",
+        "compiled": "muat-study47-stage1-muat-vol",
+        "production": "muat-study47-stage2-prod-vol",
+        "audit": "muat-study47-independent-audit",
+        "recovery": "muat-study47-stage2-recovery-vol",
+        "recovery_audit": "muat-study47-independent-audit-recovery"
+      },
+      "roots": {
+        "prestage": [
+          "/prestage_v1"
+        ],
+        "compiled": [
+          "/muat_v1"
+        ],
+        "production": [
+          "/"
+        ],
+        "audit": [
+          "/"
+        ],
+        "recovery": [
+          "/"
+        ],
+        "recovery_audit": [
+          "/"
+        ]
+      },
+      "count_order": [
+        "claim",
+        "reservation",
+        "run",
+        "outputs",
+        "commitment"
+      ],
+      "custody": {
+        "production": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "recovery": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "prestage_sha256": "5ef04609c949d2827c111e23fc501d1478dce0a1668f314da7f4c404600ab196",
+      "compiled_sha256": "2c7c8f189435841cb4a70209af4681cf1456864eff074d5c6acf0e4dfed9f234",
+      "records_sha256": "647277d9a69d052472f65973d44577a1ba71d8269f3bdd80c0672ca0c3c6f873",
+      "audit_sha256": "491164a7c22cb8be6340b773cdf05cdd8e5a74776a8b9bbf0711ec066d36e9cc",
+      "recovery_audit_sha256": "72abe8c37b8661006c05021bc5b5f570beda3cd9c1f54a042aa93a9d6b1611a1",
+      "commitment_sha256": "518832b14e2d1eec99627f4cff745f33372a6d7549cdf8b9133cc483a18230e4",
+      "commitment_file_sha256": "cb6a1a9747ae730a5a591bc13380e0e2b10fb98557096e4fcd3d11a482063f45"
     }
+  },
+  "archive_ledger": {
+    "volume": "muat-hf-private-vault-ledger-vol",
+    "source_list": "/source_volumes.json",
+    "source_list_sha256": "dd72c8a0aced05d740809d247dc54d3afe3c4eab8996bb450c28f746c04f92d4",
+    "listed_sources": [
+      "muat-study46-omnimodal-160k-atlas-vol",
+      "muat-study47-stage1-muat-vol"
+    ]
   }
 }

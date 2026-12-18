@@ -44,6 +44,7 @@ from tooling.prescale_readiness._export_pins import (
     VOCABULARY,
     WILD_ATLAS,
 )
+from tooling.prescale_readiness._omnimodal_pins import FLAGSHIP, HUB_ATLAS, OMNIMODAL
 from tooling.prescale_readiness._paired_pins import (
     CONFIRMATIONS,
     CONSENSUS,
@@ -382,7 +383,23 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     names.update(path.name for path in HELD_OUT)
     names.update(path.name for path in EXPORTS)
     names.update(path.name for path in CIRCUITS)
-    assert len(names) == 45
+    names.update(path.name for path in OMNIMODAL)
+    assert len(names) == 47
+    atlas = result[HUB_ATLAS.parts[0]][HUB_ATLAS.name]["summary"]
+    assert (atlas["repositories"], atlas["live"]) == (160_000, 158)
+    assert (atlas["fit_donors"], atlas["fit_lineages"]) == (48, 20)
+    charts = atlas["arms"]
+    assert charts["stitched"]["mse"] < charts["shuffled"]["mse"]
+    assert charts["stitched"]["r2"] < 0
+    assert charts["stitched"]["mean_utility"] < charts["shuffled"]["mean_utility"]
+    flagship = result[FLAGSHIP.parts[0]][FLAGSHIP.name]["summary"]
+    assert flagship["stock_floors"] == 36 and not flagship["stock_failures"]
+    assert flagship["rollouts"] == 17 * 128
+    assert list(flagship["holm_p"].values()) == [1.0] * 8
+    assert flagship["confirmed"] == []
+    arms = flagship["arms"]
+    assert arms["3B-B1"]["veto"] == ["perplexity"]
+    assert sum(not v["veto"] for k, v in arms.items() if "-C-" in k) == 5
     rows = result["04_weight_decoding"]
     atomic = rows[ATOMIC.name]["summary"]
     assert (atomic["finalists"], atomic["outcomes"]) == (26, 8840)
@@ -395,7 +412,7 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     assert (shootout["checkpoints"], shootout["outcomes"]) == (28, 26376)
     assert shootout["correct"]["3B-B1"] == 491
     assert shootout["correct"]["7B-C1024x256"] == 548
-    for path in (*EXPORTS, *CIRCUITS):
+    for path in (*EXPORTS, *CIRCUITS, *OMNIMODAL):
         row = result[path.parts[0]][path.name]
         assert row["status"] == "scored"
         assert row == saved[path.parts[0]][path.name]

@@ -299,7 +299,26 @@ def _verify_inventory(
     output = dest / package
     log = output / "CHANGELOG.md"
     start = log.read_bytes().index(f"## {version}\n".encode())
-    log.write_bytes(b"# Changelog\n\n" + log.read_bytes()[start:])
+    # Historical inventories include four links to reports that no longer exist.
+    # Restore only their original targets inside the temporary package copy.
+    body = log.read_bytes()[start:]
+    for study, target in (
+        ("wild_hub_10k_atlas_and_isotropic_rosetta", "results/open.json"),
+        (
+            "pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness",
+            "results/development_runs.json",
+        ),
+        ("fused_gauss_seidel_obs_compiler_ablation_1b_3b", "RESULTS.md"),
+        (
+            "trust_region_repacking_and_superposition_net2wider_1b_3b",
+            "results/heldout_receipt.json",
+        ),
+    ):
+        body = body.replace(
+            f"{study}/{target})".encode(),
+            f"{study}/results/heldout_report.md)".encode(),
+        )
+    log.write_bytes(b"# Changelog\n\n" + body)
     fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"
     shutil.copyfile(fixture / "pyproject.toml", output / "pyproject.toml")
     inventory = hashlib.sha256()

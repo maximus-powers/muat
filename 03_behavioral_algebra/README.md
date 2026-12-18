@@ -4,6 +4,21 @@ A fingerprint records a subject's responses on a panel. What should one receiver
 
 Start with the [worked example](human-media/README.md), [prior work](A_related_works/README.md) and [conditional bounds](B_theory/README.md). The [Python package](behavioral-algebra/README.md) builds targets without loading a decoder. [Weight decoding](../04_weight_decoding/README.md) tests how closely executable weights can realize them.
 
+## [behavioral-algebra 1.0.0](behavioral-algebra/src/behavioral_algebra/universal_omni_latent_atlas.py)
+
+Does predicting another view also find better donors?
+[Study 46](../tooling/prescale_readiness/EXPERIMENTS.md#study-46-do-paired-views-predict-another-chart)
+aligned six charts using 47 fit bridges, then scored 28 directed pairs
+from ten new checkpoints. The rank-2 linear map beat both specified MSE
+controls. Carrying the two coordinates across unchanged did better.
+Donor utility measures third-excerpt log likelihood in nats per source
+byte. A higher value means better prompt prediction.
+
+[Study 47](../tooling/prescale_readiness/EXPERIMENTS.md#study-47-do-eligible-donors-improve-the-receiver)
+required a common donor set. Applying the ten-suite screen and size rule
+to 48 fit donors from 20 lineages left Mistral-7B-v0.3 and its Instruct
+variant. The experiment cannot isolate the effect of donor diversity.
+
 ## [behavioral-algebra 0.8.0](behavioral-algebra/src/behavioral_algebra/base_family_headroom.py)
 
 ### Which receiver can absorb the target?
@@ -33,7 +48,7 @@ Select one donor per prompt cluster on out-of-fold scores, screen paired Min-K% 
 
 The [10,000-entry atlas](../02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing reserved donors. Min-K% caught 559/559 planted exposures and allowed 6,516/7,267 donor-benchmark pairs (89.67%). Neither metric identifies actual training membership.
 
-In the [3B and 7B comparison](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), only the 7B champion, global convex mixture and R1-only variant passed both retention checks. No static edit established a benchmark gain on the 293-item panel. See the [45-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results).
+In the [3B and 7B comparison](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), only the 7B champion, global convex mixture and R1-only variant passed both retention checks. No static edit established a benchmark gain on the 293-item panel. See the [47-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results).
 
 ## [behavioral-algebra 0.6.0](behavioral-algebra/src/behavioral_algebra/exposure.py)
 
@@ -45,6 +60,8 @@ On the [1,000-entry panel](E_empirical_large_experiments/wild_hub_1k_stratified_
 
 | Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |
 |---|---|---|
+| [Paired views](../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/heldout.json) reduced MSE to 601.25 vs 1,111.83 shuffled and 4,718.15 variance-truncated. | Lower error against those controls would imply useful transfer. | Stitched R² = -44.66. Independent charts scored 24.52 MSE. Mean utility was -0.76279 vs -0.73990 shuffled. |
+| The [ten-suite intersection](../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/donor_provenance.json) preserved two eligible checkpoints. | Screened targets alone would establish a gain. | One lineage, 256 probes, no primary success in eight paired comparisons. |
 | [Family-wise routing](D_reproduced_medium_experiments/non_diluting_pareto_consensus_under_wild_pollution/results/heldout_report.md) passed 3/3 tests. | The gain required interior mixtures. | All 12 routes used vertices. At 90% pollution the strongest donor tied at 487/720. Specialist routing gained 259/720. Labeled fit precedes prompt-only inference. |
 | Centered search followed by raw reranking retrieved 9,927/10,000 IDs. | Median latency describes slow queries. | One synthetic graph, 160,000 rows, 2.567 ms median and 68.73 ms p99. Ranks 10 and 11 tied on identical vectors in 43/1,000 queries. |
 

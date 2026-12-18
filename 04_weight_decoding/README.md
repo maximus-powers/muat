@@ -4,6 +4,24 @@ Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one 
 
 [Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
 
+## [weight-decoding 1.0.0](weight-decoding/src/weight_decoding/omnimodal_donor_bridge.py)
+
+[Study 47](../tooling/prescale_readiness/EXPERIMENTS.md#study-47-do-eligible-donors-improve-the-receiver)
+tested 17 arms at Qwen2.5-Instruct 3B, 7B and 32B with vLLM 0.10.1.1
+and 11 unmodified upstream suites. Of 48 fit donors, two Mistral-7B-v0.3
+checkpoints from one lineage qualified across ten suites. The compiler
+fit their responses on 256 probes. The [protocol](E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/PROTOCOL.md)
+defines 511 clean items (375 fresh) and 575 including auxiliary MBPP+
+(439 fresh). Fresh excludes Study 45 confirmation items.
+
+All 36 Stock sanity checks passed. Across 2,176 natural-stop rollouts
+(17 x 128), all five Track C arms passed retention. These native
+`Qwen2MoeForCausalLM` edits kept 50% of layers dense (`mlp_only_layers`)
+with Null-Sink routing. At 32B, C PEER scored 64.97% vs 64.77% clean
+full and 73.07% vs 72.80% clean fresh with PPL 13.806 vs 13.807. At 7B,
+the C shrinkage ablation scored 61.64% vs 61.25% clean full with PPL
+17.538 vs 17.549. It tied Stock on fresh items.
+
 ## [weight-decoding 1.0.0rc4](weight-decoding/src/weight_decoding/circuit_of_experts.py)
 
 ### How much of the receiver should change?
@@ -48,7 +66,7 @@ The [frozen-vocabulary comparison](E_empirical_large_experiments/pareto_pilot_tr
 
 Across 14 checkpoints on the same panel, the [2.013B blueprint](E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json) passed both retention checks for Compiled and Global convex. Both kept 64/64 natural stops with lower perplexity than 1.5B stock. All seven merge baselines stopped naturally on 0/64. Compiled showed no benchmark gain (p = 1.0 on each paired suite).
 
-See the [45-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
+See the [47-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
 
 ## [weight-decoding 1.0.0rc1](weight-decoding/src/weight_decoding/guarded_decoder.py)
 
@@ -62,6 +80,9 @@ Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` be
 
 | Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |
 |---|---|---|
+| [Study 47](E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/heldout.json.gz) retained 5/5 Track C edits through 32B. | Retention would establish a capability gain. | 0/8 primary comparisons confirmed improvement. Every Holm p = 1.000. The 32B PEER advantage was one answer on each clean panel. |
+| 3B B1 (HyperCloning) gained 2.35 pp on clean full (51.86% vs 49.51%, one-sided p = 0.0519). | The wider model would stay within the prose budget. | PPL rose 1.167% against a 0.5% cap. |
+| 3B TIES retained prose quality. | The other three external controls would also retain it. | Both `mergekit-moe` controls and 7B TIES failed retention and scored 10.18% to 13.11% clean full. Method and donor provenance differ. |
 | [Superposition widening](E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) gained 2.09 and 4.17 percentage points on ARC-Challenge and ARC-Easy using displayed rates. | Accuracy gains alone would justify the edit. | Both widening and trust-region repacking failed retention. The reported ARC-Easy p = 0.0042 concerns accuracy alone. |
 | [Pinned generation](D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) beat the polished prior in KL (1.0801 vs 4.0348). | Alignment would beat raw weight regression at 512 teachers. | Mode B KL 1.0562 vs Unpinned 1.0224. Mode A and Prior matched 64/64 with 21 vs 2 strict row wins. |
 | [Probe observability](D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) preserved FP64 readout within 1.279e-13. | Conditioning would identify donors beyond a polished shape prior. | 0/4 gates passed. Pooled and Mean returned identical assignments. |

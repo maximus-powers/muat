@@ -13,18 +13,20 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers **45/45 held-out studies and 269/269 historical checksums**.
+Replay covers **47/47 held-out studies and 269/269 historical checksums**.
 The [export table](_export_pins.py) pins 19 study inventories and their
 outputs independently of the saved report. The [circuit studies](#expert-routing-placement-and-architecture)
-add three more exports. The other 23 studies retain their historical checks.
+add three exports and the [atlas and receiver comparisons](#from-six-charts-to-one-receiver)
+add two. The other 23 studies retain their historical checks.
 The [path mapping](replay.py) keeps the checksum
 inputs for relocated files. The [legacy workspace](#historical-study-paths)
 reconstructs 81 files across three earlier packages.
 
-Start with the [atlas and compiler results](#atlas-and-compiler-results),
+Start with the [six-chart atlas and receiver tests](#from-six-charts-to-one-receiver),
+the earlier [atlas and compiler results](#atlas-and-compiler-results),
 the [upstream ARC comparisons](#arc-challenge-on-a-shared-panel) or the
 [study index](#study-index). The index also includes earlier experiments
-outside the 45 required studies.
+outside the 47 required studies.
 
 ## Linux x86_64 replay verification
 
@@ -43,17 +45,18 @@ from revision `04e7abc7eea9` after both hashes pass. Study 38 uses its own
 current helpers. Local checks cannot establish who granted an authorization
 or inspect a remote claim store.
 
-Use `numpy>=2.2,<2.5` for historical replay. These commands leave NumPy
-CPU dispatch at its default.
+A second verified environment uses Python 3.12, NumPy 1.26.4, SciPy 1.14.1
+and PyTorch 2.6.0+cpu. For a plain archive with network sockets blocked,
+use the following settings.
 
 ```sh
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-export NPY_DISABLE_CPU_FEATURES=""
+export NPY_DISABLE_CPU_FEATURES="AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL"
 python -m tooling.prescale_readiness replay --verify
 python -m tooling.prescale_readiness.replay --verify
 ```
 
-For the historical pytest suite, set
+For the NumPy 2.4.6 historical pytest suite, set
 `NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL,AVX512_SPR` before starting
 Python. Those tests require exact equality for historical confidence bounds.
 
@@ -61,6 +64,145 @@ The command writes a JSON report to stdout. Floating-point dispatch can
 change the last digits of recomputed statistics. The saved input hashes
 remain exact. NumPy 2.5 can change the historical design matrix enough to
 fail its frozen hash.
+
+## From six charts to one receiver
+
+### Study 46. Do paired views predict another chart?
+
+The [protocol](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/PROTOCOL.md) sampled 160,000 Hugging Face
+repositories at pinned commit SHAs. The [manifest](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/manifest.json)
+assigns each repository to one primary chart. Only 158 checkpoints supplied
+direct observations. The remaining rows comprise 145,665 predictions from
+headers, 14,163 weight aliases and 14 NF4 parent surrogates.
+
+| Chart | Repositories | Direct observations |
+| --- | ---: | ---: |
+| Causal text LLM | 73,235 | 89 |
+| Bidirectional encoder | 40,917 | 15 |
+| Vision encoder or diffusion | 18,858 | 20 |
+| Audio or speech | 14,694 | 13 |
+| Vision-language model | 11,554 | 10 |
+| State-space or recurrent | 742 | 11 |
+
+Fit, validation and held-out sets contained 115,060, 22,390 and 22,550
+repositories. No recorded ancestry component or weight alias crossed a
+split. Unreported parentage remains possible. Fit data selected 256
+counterfactual pairs. The [analysis plan](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/ANALYSIS_PLAN.md)
+fits a shared rank-2 reference on 47 multi-view checkpoints and evaluates
+two principal coordinates of the destination chart. The [held-out export](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/heldout.json)
+has 28 directed pairs from ten checkpoints. Pairs sharing a checkpoint
+are dependent. The [nine validation bridges](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/RESULTS.md)
+belong to a different split.
+
+| Held-out mapping | Coordinate MSE | R² | Mean donor utility |
+| --- | ---: | ---: | ---: |
+| Stitched | 601.25 | -44.66 | -0.76279 |
+| Shuffled partners | 1,111.83 | -83.44 | -0.73990 |
+| Variance-truncated | 4,718.15 | -357.32 | -0.73846 |
+| Independent charts | 24.52 | -0.86 | -0.71974 |
+| Random fit observation | 68.96 | -4.24 | -0.86082 |
+
+**Stitching beat both prespecified error controls.** It still lost to a
+constant predictor and to carrying the coordinates across directly. Even
+the nearly reversible truncated map (cycle RMSE 0.00026) predicted poorly.
+The two-dimensional linear bridge failed as an absolute predictor on
+these views. Higher ranks and nonlinear maps remain untested.
+
+The 160,000 x 15 eligibility matrix contains 2,400,000 decisions. The
+Min-K% gap on the least likely fifth of tokens, syntax-tree and token
+overlap checks, and lineage exclusions yielded 777 eligible cells. Only
+129 checkpoints had direct screening evidence. Missing evidence also
+makes a cell ineligible. The [fit export](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/clean_donors_manifest.json)
+has 48 donors across 20 lineages with eligibility on at least one suite.
+Utility averages third-excerpt log likelihood in nats per source byte
+across suites. Higher is better. Shuffling improved utility over stitching.
+This diagnostic measures prompt prediction and cannot certify unseen
+training data or downstream answer quality.
+
+### Study 47. Do eligible donors improve the receiver?
+
+**None of eight primary comparisons confirmed a gain.** The
+[protocol](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/PROTOCOL.md) paired 17 arms at Qwen2.5-Instruct
+3B, 7B and 32B using vLLM 0.10.1.1 for all 11 unmodified upstream suites.
+The [donor intersection](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/donor_provenance.json) across all
+ten `S_clean` suites and the size rule left two of the 48 fit donors,
+Mistral-7B-v0.3 and its Instruct variant, from one lineage. The compiler
+used 256 fit probes. No eligible donor at or above 0.5B cleared MBPP+,
+so `mbpp` remained auxiliary. Clean provenance describes the screened
+donors only. A broader donor pool was never tested here.
+
+The [held-out records](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/heldout.json.gz) cover 511 clean
+items and 575 including MBPP+. Removing the 136 items shared with Study 45
+leaves 375 clean items across six represented suites, or 439 with MBPP+.
+Fresh denotes this exclusion. The two panels overlap and differ in suite
+mix. All 36 Stock sanity floors passed across three sizes and 12 native
+panels, counting AIME years separately. Some floors were zero.
+
+The [scorer](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/score_frozen.py) takes the larger of the two
+one-sided paired exact p-values for full and fresh clean accuracy. Holm
+correction across eight primaries gave **p = 1.000 for every comparison**.
+Confirmation also required positive equal-suite macro differences on both
+panels and all retention checks. The two router ablations and four
+unscreened external controls are descriptive.
+
+The table reports correct answers and natural stops as counts. PPL is
+pooled prose perplexity. The 2,176 rollouts used 64 original passages and
+64 disjoint supplements per arm. A passing arm stopped naturally at least
+50% of the time, lost at most one percentage point of stops against Stock
+and raised PPL by at most 0.5%. With Stock repetition below 2%, duplicate
+four-grams could increase by at most 0.15 percentage points.
+
+| Size and arm | Clean /511 | Fresh /375 | All /575 | Fresh with MBPP+ /439 | Stops /128 | PPL | Retention |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 3B Stock | 253 | 211 | 293 | 251 | 128 | 19.501 | Reference |
+| 3B A | 247 | 208 | 291 | 252 | 128 | 19.499 | Pass |
+| 3B B1 | 265 | 218 | 308 | 261 | 128 | 19.729 | Fail |
+| 3B C PEER (ablation) | 251 | 211 | 293 | 253 | 128 | 19.511 | Pass |
+| 3B C shrinkage | 248 | 207 | 289 | 248 | 128 | 19.504 | Pass |
+| 3B mergekit-moe | 61 | 61 | 61 | 61 | 39 | 92.541 | Fail |
+| 3B TIES | 256 | 216 | 300 | 260 | 128 | 19.536 | Pass |
+| 7B Stock | 313 | 264 | 359 | 310 | 128 | 17.549 | Reference |
+| 7B A | 310 | 262 | 356 | 308 | 128 | 17.854 | Fail |
+| 7B B1 | 304 | 254 | 350 | 300 | 125 | 17.711 | Fail |
+| 7B C PEER | 307 | 258 | 354 | 305 | 127 | 17.542 | Pass |
+| 7B C shrinkage (ablation) | 315 | 264 | 362 | 311 | 127 | 17.538 | Pass |
+| 7B mergekit-moe | 52 | 52 | 52 | 52 | 0 | 291,958.959 | Fail |
+| 7B TIES | 67 | 66 | 71 | 70 | 42 | 281.239 | Fail |
+| 32B Stock | 331 | 273 | 383 | 325 | 128 | 13.807 | Reference |
+| 32B A | 323 | 268 | 375 | 320 | 128 | 13.820 | Pass |
+| 32B C PEER | 332 | 274 | 384 | 326 | 128 | 13.806 | Pass |
+
+Track C kept half of the layers dense (`mlp_only_layers`) and used
+`Qwen2MoeForCausalLM` with Null-Sink routing. All five C arms passed
+retention. At 32B, PEER gained one answer on both panels (64.97% vs
+64.77% and 73.07% vs 72.80%) with PPL 13.806 vs 13.807. The 7B shrinkage
+ablation scored 61.64% vs 61.25% with PPL 17.538 vs 17.549, tying Stock
+on fresh items. It cannot replace the primary 7B PEER arm.
+
+At 3B, B1 (HyperCloning) gained 2.35 percentage points on clean full
+accuracy (51.86% vs 49.51%, 29 wins and 17 losses, one-sided p = 0.0519).
+Its 1.167% PPL increase exceeded the cap. Both `mergekit-moe` controls
+and 7B TIES collapsed to 10.18% to 13.11% clean accuracy and failed
+retention. The 3B TIES control passed. Donor provenance and method both
+differ here. The [development comparison](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/RESULTS.md)
+explains why neither 32B external control advanced.
+
+### Replaying the atlas and receiver comparisons
+
+The [independent pins](_omnimodal_pins.py) authenticate both checksum
+lists, exports and sidecars before either scorer runs in a temporary
+directory. [Replay](confirmations.py) checks all 111 Python sources and
+joins donor revisions, lineages and suite eligibility across studies.
+For a standalone check run `python3 -S score_frozen.py --verify` inside
+each complete study directory. The atlas must report held-out replay
+and the receiver scorer must return production evidence.
+
+The [inventory](volume_archival_inventory.json) distinguishes the
+original 119 completed evaluations from the [CPU recovery](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/stage2_recovery/PROTOCOL.md).
+The original coordinator stopped before commitment. Recovery validated
+a 512-token boundary case and reused the original records. Offline checks
+reconstruct the custody records from the exports. The shared archive
+ledger lists two source volumes and makes no claim of publication.
 
 ## Expert routing, placement and architecture
 
@@ -235,7 +377,7 @@ Studies 40 and 41 shared 293 questions across ten suites. No eligible questions 
 
 **Study 40.** All 10/10 MUAT variants reached natural `<EOS>` on 64/64 held-out rollouts and had lower perplexity than the corresponding stock model. Only the 7B `champion`, `global_convex` and `r1_only` passed both panels. Static dense compilation without routing yielded **0/214 positive paired 99% lower bounds**. This supplementary count uses the first percentile of the same 2,000 paired draws (seed 41017) as the [frozen 95% intervals](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/pilot/paired.py). The 214 comparisons cover available arm-task pairs.
 
-The [incident ledger](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/stage2_recovery/incident_ledger.json) records a coordinator interruption. CPU assembly used the original 104 completed worker calls. Replay connects the [recovery binding](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/stage2_recovery/recovery_binding.json), transfer hashes, original claim and lock to the exported measurements. It never runs the recovery worker.
+The [incident ledger](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/stage2_recovery/incident_ledger.json) records a coordinator interruption. CPU assembly used the original 104 completed worker calls. Replay connects the [recovery binding](../../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/stage2_recovery/recovery_binding.json), transfer hashes, original claim and reservation to the exported measurements. It never runs the recovery worker.
 
 **Study 41.** Compiled and Global convex both reached natural `<EOS>` on 64/64 rollouts and reduced perplexity relative to 1.5B stock. All seven upstream merges reached 0/64. Compiled showed no benchmark improvement (two-sided exact sign p = 1.0 for each of its seven paired suites). The retention result alone establishes no accuracy advantage.
 
@@ -307,6 +449,7 @@ Each row links to the study under its pillar. C denotes a controlled test, D a r
 | E [Relative normalization](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_relative_normalization_v3/) | 0.4.0, O3E O4E | Reused families. Selected R² 0.927344 / 0.860239 vs raw 0.918144 / 0.887027. No consistent advantage. | Nine readouts per cohort |
 | E [Shared lexical observations](../../02_behavioral_fingerprinting/E_empirical_large_experiments/cross_tokenizer_dense_observables/results/heldout.md) | 0.5.0, O3I O4G O4H | Study 3. Rank 8, +0.046875, interval crosses zero. | Full paired, 256 items |
 | C [Superposition load](../../02_behavioral_fingerprinting/C_controlled_small_experiments/behavioral_superposition_load_meter/) | 0.6.0, O3K | 2/3 passed. Lower error and drift on planted teachers, ceiling tie on separation. | 8 matched seeds |
+| E [Six-chart atlas](../../02_behavioral_fingerprinting/E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/heldout.json) | 1.0.0, O3O O4O | Study 46. Lower MSE than both named controls, negative R² and weaker retrieval than shuffling. | 28 directed pairs |
 
 The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_experiments/README.md) gives the ProbeX driver. The [original panel](../../02_behavioral_fingerprinting/E_empirical_large_experiments/probe_saturation/panel.json) gives each collection attempt's repository and 40-character revision. The [weight-free fixtures](../../02_behavioral_fingerprinting/E_empirical_large_experiments/fixtures/) retain the data needed for the historical calculations. The [open-text bank](../../02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/open_texts.json) has SHA-256 `dc40b484de506309f66f9f3e483a105dbed9508dca41179e6184768b4be112ef`. The [completion manifest](../../02_behavioral_fingerprinting/E_empirical_large_experiments/fixtures/multichannel_200_manifest.json) records `complete_2b.json` SHA-256 `2f55793135c02bbf8f46819cd6ca8308304314c7016f562fc7b247a5c6accf14`.
 
@@ -329,6 +472,7 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 | D [Atomic experts](../../04_weight_decoding/D_reproduced_medium_experiments/atomic_micro_expert_factorization_and_zero_sgd_routers/HELDOUT_NOTES.md) | 1.0.0rc4, O3N O4M | Study 43. Routing beat merging and trailed stock by 3.39 pp. | Receipt and witness |
 | D [Placement and circuits](../../04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/heldout.json.gz) | 1.0.0rc4, O3N O4M | Study 44. High beat uniform by 4.991 pp at 3B. Sparse masks tied within uncertainty. | Compressed export |
 | E [Dense and routed architectures](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/heldout/scores.json) | 0.8.0 and 1.0.0rc4, O3N O4N | Study 45. No demonstrated superiority over stock. | Claim, scores and recovery receipt |
+| E [Open-weight confirmation](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/heldout.json.gz) | 1.0.0, O3N O4P | Study 47. All five C arms passed retention. No primary improvement survived correction. | 17 arms, 2,176 rollouts |
 | E [Trust-region repacking and widening](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) | O4I | Study 28. Both edits failed retention. | Committed receipt |
 | D [Procrustes pinning](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) | 0.8.0, O4J | Identification passed. Weight regression did not improve KL. | Full paired |
 | D [Probe observability](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) | 0.8.0, O4L | All four gates failed on a synthetic panel. | Full paired |
@@ -897,7 +1041,7 @@ Widening gained +2.09 and +4.17 percentage points using displayed rates. The rep
 - B failed. Mode B KL 1.056159 exceeded Unpinned 1.022438 (paired difference +0.033721, upper +0.051905). The 16, 64 and 256 fit sizes forecast 1.016546 at 512. The three-point crossover N* = 2.13 lies below the measured range and remains descriptive.
 - C failed. A solved 440/1,024 against Unpinned 1,008/1,024 and B 1,020/1,024. Selection for KL did not select the best solver. The external prose audit covered open teachers only. All 544/544 exceeded 1.8 nats/byte, so low in-generator NLL supplies no external fluency evidence.
 
-The hierarchical bootstrap resamples eight domains then teachers 10,000 times. The receipt links binding, paired vectors and derived files. The binding fixes zero retries. The public receipt alone does not identify the approving person or prove external lock state.
+The hierarchical bootstrap resamples eight domains then teachers 10,000 times. The receipt links binding, paired vectors and derived files. The binding fixes zero retries. The public receipt alone does not identify the approving person or prove the external reservation state.
 
 ### Probe observability and shape-conditioned decoding
 

@@ -147,6 +147,58 @@
         "seed": 571
       }
     },
+    "full_hub_160k_behavioral_and_superposition_atlas": {
+      "integrity": {
+        "SHA256SUMS": "d448efae07243ecda95e1758f36e7471e1fb9fde47aef5d383902521f626fbd2",
+        "heldout.json": "cb264e873d6e20195158c1dd646555ff7dc021a6bb390701ee54ae01919e2fe9",
+        "heldout.sha256": "28437dce01b569f355bff283857cf9c2ad974f55ade878d760488121110de178"
+      },
+      "status": "scored",
+      "summary": {
+        "arms": {
+          "random": {
+            "mean_utility": -0.8608243515467818,
+            "mse": 68.96329981307726,
+            "pairs": 28,
+            "r2": -4.237385771868376
+          },
+          "shuffled": {
+            "mean_utility": -0.7399026170884776,
+            "mse": 1111.8304711831827,
+            "pairs": 28,
+            "r2": -83.43744870514887
+          },
+          "stitched": {
+            "mean_utility": -0.7627864317141082,
+            "mse": 601.2495785472041,
+            "pairs": 28,
+            "r2": -44.66161997120468
+          },
+          "truncated": {
+            "mean_utility": -0.7384575755796866,
+            "mse": 4718.149156647787,
+            "pairs": 28,
+            "r2": -357.31764619091047
+          },
+          "unstitched": {
+            "mean_utility": -0.7197360597210856,
+            "mse": 24.522745067344083,
+            "pairs": 28,
+            "r2": -0.8623684836859942
+          }
+        },
+        "fit_donors": 48,
+        "fit_lineages": 20,
+        "live": 158,
+        "repositories": 160000,
+        "reserved_bridges": 10,
+        "split": {
+          "fit": 115060,
+          "heldout": 22550,
+          "val": 22390
+        }
+      }
+    },
     "multimodal_rosetta_stone_and_relational_atlas": {
       "inventory": "791ed3b9621bb52c7e4427f0f8617f9c96b219e2093fbe0f17a32c7dcaf34645",
       "summary": {
@@ -4981,6 +5033,155 @@
           "7B-ties": 124
         },
         "outcomes": 26376
+      }
+    },
+    "flagship_pareto_breaker_open_weight_suite": {
+      "integrity": {
+        "SHA256SUMS": "2593741b78cba0216883a370d9d4263e5edd68cfc4877c50ebc922176fb8f5f0",
+        "heldout.json.gz": "518832b14e2d1eec99627f4cff745f33372a6d7549cdf8b9133cc483a18230e4",
+        "heldout.sha256": "860168e8d45957b02dd978cc01873e43d3301a186de8d44c4b97f8874b31e20c"
+      },
+      "status": "scored",
+      "summary": {
+        "arms": {
+          "32B": {
+            "clean_hits": 331,
+            "fresh_clean_hits": 273,
+            "perplexity": 13.80656075268058,
+            "veto": []
+          },
+          "32B-A": {
+            "clean_hits": 323,
+            "fresh_clean_hits": 268,
+            "perplexity": 13.820310850864077,
+            "veto": []
+          },
+          "32B-C-peer": {
+            "clean_hits": 332,
+            "fresh_clean_hits": 274,
+            "perplexity": 13.805636111443516,
+            "veto": []
+          },
+          "3B": {
+            "clean_hits": 253,
+            "fresh_clean_hits": 211,
+            "perplexity": 19.501322531824528,
+            "veto": []
+          },
+          "3B-A": {
+            "clean_hits": 247,
+            "fresh_clean_hits": 208,
+            "perplexity": 19.499200180685406,
+            "veto": []
+          },
+          "3B-B1": {
+            "clean_hits": 265,
+            "fresh_clean_hits": 218,
+            "perplexity": 19.728878539983363,
+            "veto": [
+              "perplexity"
+            ]
+          },
+          "3B-C-peer": {
+            "clean_hits": 251,
+            "fresh_clean_hits": 211,
+            "perplexity": 19.5111794036075,
+            "veto": []
+          },
+          "3B-C-shrinkage": {
+            "clean_hits": 248,
+            "fresh_clean_hits": 207,
+            "perplexity": 19.504369429074725,
+            "veto": []
+          },
+          "3B-moe": {
+            "clean_hits": 61,
+            "fresh_clean_hits": 61,
+            "perplexity": 92.5410891774806,
+            "veto": [
+              "absolute EOS",
+              "relative EOS",
+              "perplexity"
+            ]
+          },
+          "3B-ties": {
+            "clean_hits": 256,
+            "fresh_clean_hits": 216,
+            "perplexity": 19.53587208391472,
+            "veto": []
+          },
+          "7B": {
+            "clean_hits": 313,
+            "fresh_clean_hits": 264,
+            "perplexity": 17.549207575253483,
+            "veto": []
+          },
+          "7B-A": {
+            "clean_hits": 310,
+            "fresh_clean_hits": 262,
+            "perplexity": 17.854397099931635,
+            "veto": [
+              "perplexity"
+            ]
+          },
+          "7B-B1": {
+            "clean_hits": 304,
+            "fresh_clean_hits": 254,
+            "perplexity": 17.711465887233942,
+            "veto": [
+              "relative EOS",
+              "perplexity"
+            ]
+          },
+          "7B-C-peer": {
+            "clean_hits": 307,
+            "fresh_clean_hits": 258,
+            "perplexity": 17.54242365307693,
+            "veto": []
+          },
+          "7B-C-shrinkage": {
+            "clean_hits": 315,
+            "fresh_clean_hits": 264,
+            "perplexity": 17.538245273418887,
+            "veto": []
+          },
+          "7B-moe": {
+            "clean_hits": 52,
+            "fresh_clean_hits": 52,
+            "perplexity": 291958.95857461786,
+            "veto": [
+              "absolute EOS",
+              "relative EOS",
+              "repetition",
+              "perplexity"
+            ]
+          },
+          "7B-ties": {
+            "clean_hits": 67,
+            "fresh_clean_hits": 66,
+            "perplexity": 281.2391618069441,
+            "veto": [
+              "absolute EOS",
+              "relative EOS",
+              "repetition",
+              "perplexity"
+            ]
+          }
+        },
+        "confirmed": [],
+        "holm_p": {
+          "32B-A": 1.0,
+          "32B-C-peer": 1.0,
+          "3B-A": 1.0,
+          "3B-B1": 1.0,
+          "3B-C-shrinkage": 1.0,
+          "7B-A": 1.0,
+          "7B-B1": 1.0,
+          "7B-C-peer": 1.0
+        },
+        "rollouts": 2176,
+        "stock_failures": [],
+        "stock_floors": 36
       }
     },
     "from_scratch_bakeoff": {

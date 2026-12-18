@@ -1,6 +1,7 @@
 """Common layout and deterministic export for paired study figures."""
 
 from pathlib import Path
+from typing import Literal
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -40,7 +41,11 @@ def canvas(left: str, right: str, note: str) -> Figure:
     return fig
 
 
-def axes(fig: Figure, rect: tuple[float, float, float, float], grid: str) -> Axes:
+def axes(
+    fig: Figure,
+    rect: tuple[float, float, float, float],
+    grid: Literal["x", "y", "both"],
+) -> Axes:
     ax = fig.add_axes(rect)
     ax.spines[:].set_visible(False)
     ax.tick_params(which="both", length=0, pad=7, labelsize=10)
