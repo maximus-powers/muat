@@ -1,0 +1,7 @@
+{
+  "d_latent": 128,
+  "modes": ["nonlinear_cross_attention", "rank2_linear_stitch_bottleneck", "shuffled_modality_bridge", "direct_obs_svd_retrieval"],
+  "charts": ["causal_text_llm", "bidirectional_encoder", "vision_encoder_diffusion", "audio_speech", "vision_language_vlm", "ssm_recurrent"],
+  "strata": ["full_vocab_lexical", "rope_phase_induction", "counterfactual_prefix_and_null_sink"],
+  "damping": [0.001, 0.01, 0.1]
+}

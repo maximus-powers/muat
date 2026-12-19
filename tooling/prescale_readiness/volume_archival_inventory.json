@@ -230,6 +230,148 @@
       "recovery_audit_sha256": "72abe8c37b8661006c05021bc5b5f570beda3cd9c1f54a042aa93a9d6b1611a1",
       "commitment_sha256": "518832b14e2d1eec99627f4cff745f33372a6d7549cdf8b9133cc483a18230e4",
       "commitment_file_sha256": "cb6a1a9747ae730a5a591bc13380e0e2b10fb98557096e4fcd3d11a482063f45"
+    },
+    "48": {
+      "path": "04_weight_decoding/E_empirical_large_experiments/triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin",
+      "volumes": {
+        "development": "muat-study48-ultra-circuit-engine-vol",
+        "audit": "muat-study48-independent-audit",
+        "production": "muat-study48-stage2-prod-vol",
+        "recovery_audit": "muat-study48-independent-audit-v2",
+        "transport": "muat-study48-stage2-transport-v2",
+        "recovery": "muat-study48-stage2-recovery-vol"
+      },
+      "roots": {
+        "development": [
+          "/"
+        ],
+        "audit": [
+          "/"
+        ],
+        "production": [
+          "/"
+        ],
+        "recovery_audit": [
+          "/"
+        ],
+        "transport": [
+          "/"
+        ],
+        "recovery": [
+          "/"
+        ]
+      },
+      "count_order": [
+        "claim",
+        "reservation",
+        "run",
+        "outputs",
+        "commitment"
+      ],
+      "custody": {
+        "production": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "recovery": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "checksums_sha256": "7af214a4e0349b3fc1129e1c5b372ddd59e2e721945d457e711e17f8e3e2af67",
+      "development_manifest_sha256": "558f6ced6306a3a09bec282cc8da151fb4c406cf4a857ec685aa12b1b98e86dc",
+      "audit_sha256": "a2416e2de1c8f6c7cb7577dbc57215fbd667a0a42f57f0df5791c816c11ea709",
+      "production_claim_sha256": "123c5b0a5d6ce12f6302b43fd5d5db19d7182defcb504ca88cd7f4cfa4341004",
+      "recovery_audit_sha256": "28f769bdafc998c18cc41df9bf5c56a8d6f450f185eec3d13e5de8ffa6c86069",
+      "recovery_claim_sha256": "db9856a3b71f1dac921d28432ead48df046f71793501a5be799e708612b7704e",
+      "commitment_file_sha256": "d49d14c755feac6d43c16e796a77ad4089b60b5e017fb66a37c1ea33ff78feac",
+      "commitment_sha256": "c0bb8bc6580b20da23d49d04fd97076b351aaf73bd9ce918fffe193c2d6f87f8",
+      "export_checksum_sha256": "65acc83d868a3ab01a65ab4302679adc8b620ba2ae80a817f80212d40dbf9036"
+    },
+    "49": {
+      "path": "04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork",
+      "volumes": {
+        "development": "muat-study49-omnimodal-160k-hypernet-vol",
+        "audit": "muat-study49-independent-audit",
+        "production": "muat-study49-stage2-prod-vol"
+      },
+      "roots": {
+        "development": [
+          "/"
+        ],
+        "audit": [
+          "/"
+        ],
+        "production": [
+          "/"
+        ]
+      },
+      "count_order": [
+        "claim",
+        "reservation",
+        "run",
+        "outputs",
+        "commitment"
+      ],
+      "custody": {
+        "production": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "checksums_sha256": "270957c532eafe5df4ae9240b1c7e88486334a2a3da0c958817f0848d08ceb4d",
+      "development_manifest_sha256": "35f9259b8f8547d766fe6b3977663ae0e3d03c4d9bd515796676329975495df7",
+      "audit_sha256": "7e1a73e602fd58a88e4bf2c18e295334d3765ef32eb059307ececcd2bd5219e9",
+      "production_claim_sha256": "ab10eca03024e9231a7498fc9677dc9d543f292f92b948975bf9447fa9adf92e",
+      "commitment_file_sha256": "61290fab2ad5baadbf5c16c25f7b7ee13a3a902ee7c52f94ca269ee2a17d8893",
+      "commitment_sha256": "1ca00b84f2130a33febd4bcfa8378b7afdb625ed10fb06cab4f646e6680b9c8e",
+      "export_checksum_sha256": "a1e22ce8548d0edad7371e625058081020cb8a737f818f63ac007463477f2ae0"
+    },
+    "50": {
+      "path": "04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws",
+      "volumes": {
+        "development": "muat-study51-from-scratch-truth-test-vol"
+      },
+      "roots": {
+        "development": [
+          "/",
+          "/frozen",
+          "/native1536/frozen"
+        ]
+      },
+      "count_order": [
+        "claims",
+        "dispatches",
+        "reads",
+        "evaluations",
+        "exports"
+      ],
+      "custody": {
+        "stage2": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "checksums_sha256": "47c0308ad6925f469feacbfc8a29ca755c5ef2fbb0927b7faa107f8541a90317",
+      "eligible": false,
+      "stage2": "permanently closed",
+      "manifests_sha256": {
+        "native1536/frozen/SHA256SUMS": "e7052c5cce0784c09efe50c9f8afd4c785c190e427bcb2e24b73bd664e668a62",
+        "frozen/SHA256SUMS": "d069458b30711866dffedbbab3012bf4e7a8ad54353f43552d76cd55820526f0",
+        "SHA256SUMS": "216b86433c6de957fdc9a0fe64c75ce1322cc9ec4a697f121c6eb54ea57e9314"
+      }
     }
   },
   "archive_ledger": {

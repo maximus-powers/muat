@@ -5212,6 +5212,54 @@
       "sign_flip_count": 74,
       "sign_flips": 256
     },
+    "from_scratch_multiresolution_whole_model_scaling_laws": {
+      "integrity": {
+        "SHA256SUMS": "47c0308ad6925f469feacbfc8a29ca755c5ef2fbb0927b7faa107f8541a90317"
+      },
+      "status": "development_falsification",
+      "summary": {
+        "blank_ppl": 207356.38712404828,
+        "blank_primary": {
+          "correct": 6,
+          "n": 74
+        },
+        "counts": {
+          "claims": 0,
+          "dispatches": 0,
+          "evaluations": 0,
+          "exports": 0,
+          "reads": 0
+        },
+        "eligible": false,
+        "full_probe_ppl": 151163.48761181202,
+        "previous_prints": 44,
+        "stage2": "permanently closed",
+        "status": "blocked_before_synthesis",
+        "teacher_ppl_limit": 25,
+        "teachers": {
+          "falcon": {
+            "energy": 0.9715304713964688,
+            "native_ppl": 16.68320559095162,
+            "projected_ppl": 48963.83466627815
+          },
+          "phi": {
+            "energy": 0.9773623803943613,
+            "native_ppl": 12.045799673858735,
+            "projected_ppl": 42786.354186102006
+          },
+          "qwen": {
+            "energy": 0.9780327059806706,
+            "native_ppl": 15.582848201749893,
+            "projected_ppl": 2813.7331788586594
+          },
+          "smollm": {
+            "energy": 0.9782154772102124,
+            "native_ppl": 18.90776826741901,
+            "projected_ppl": 39281.37076887752
+          }
+        }
+      }
+    },
     "functional_meta_kl_cross_species_compiler": {
       "inventory": "5ed908845466d342f73001e0b657f8935e993218ae1a55d4a6751894376dc551",
       "summary": {
@@ -5363,6 +5411,60 @@
       "seed": 390,
       "swaps": 65536,
       "teachers": 32
+    },
+    "omnimodal_160k_universal_behavioral_hypernetwork": {
+      "integrity": {
+        "SHA256SUMS": "270957c532eafe5df4ae9240b1c7e88486334a2a3da0c958817f0848d08ceb4d",
+        "heldout.json.gz": "1ca00b84f2130a33febd4bcfa8378b7afdb625ed10fb06cab4f646e6680b9c8e",
+        "heldout.sha256": "a1e22ce8548d0edad7371e625058081020cb8a737f818f63ac007463477f2ae0"
+      },
+      "status": "scored",
+      "summary": {
+        "atlas": {
+          "n": 22550,
+          "r2": {
+            "all_architecture_text_only": 0.1960948235734724,
+            "direct_obs_svd_retrieval": 0.4837697805258009,
+            "omnimodal_10k_subset": 0.4847323907863683,
+            "omnimodal_160k_nonlinear_full": 0.4440420045778928,
+            "rank2_linear_stitch_bottleneck": 0.14330688289904603,
+            "same_family_text_only": -0.2562364310379832,
+            "shuffled_modality_bridge": 0.32577407170495465
+          }
+        },
+        "bridge": {
+          "n": 28,
+          "r2": {
+            "all_architecture_text_only": -4.897752071624752,
+            "direct_obs_svd_retrieval": -0.6787067950654775,
+            "omnimodal_10k_subset": -1.1880707837925435,
+            "omnimodal_160k_nonlinear_full": -1.4592371743991,
+            "rank2_linear_stitch_bottleneck": -0.0859579366077079,
+            "same_family_text_only": -0.2759906302444419,
+            "shuffled_modality_bridge": -1.9531526991744426
+          }
+        },
+        "bridge_confirmations": [],
+        "bridge_holm_p": {
+          "direct_obs_svd_retrieval": 1.0,
+          "rank2_linear_stitch_bottleneck": 1.0,
+          "shuffled_modality_bridge": 0.76171875
+        },
+        "confirmed_transfer": false,
+        "operator": "unmeasured",
+        "response": {
+          "n": 24,
+          "r2": {
+            "all_architecture_text_only": 0.5133283588513743,
+            "direct_obs_svd_retrieval": 0.9584189938214632,
+            "omnimodal_10k_subset": 0.8989544335430981,
+            "omnimodal_160k_nonlinear_full": 0.8781601415933864,
+            "rank2_linear_stitch_bottleneck": 0.7398692736384298,
+            "same_family_text_only": 0.31019406295021545,
+            "shuffled_modality_bridge": 0.8810446584108003
+          }
+        }
+      }
     },
     "orthogonal_1b_8b_bridge_gate": {
       "integrity": {
@@ -7120,6 +7222,44 @@
         }
       }
     },
+    "triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin": {
+      "integrity": {
+        "SHA256SUMS": "7af214a4e0349b3fc1129e1c5b372ddd59e2e721945d457e711e17f8e3e2af67",
+        "heldout.json.gz": "c0bb8bc6580b20da23d49d04fd97076b351aaf73bd9ce918fffe193c2d6f87f8",
+        "heldout.sha256": "65acc83d868a3ab01a65ab4302679adc8b620ba2ae80a817f80212d40dbf9036"
+      },
+      "status": "scored",
+      "summary": {
+        "cells": 6750,
+        "exact_slots": 12344400,
+        "graph_parity": true,
+        "greedy_tokens": 24,
+        "hardware": {
+          "A100-80GB": {
+            "crossover": false,
+            "dense70_over_ultra": 1.3445565288672334,
+            "linear_over_product_65536": 2.7736098263287836,
+            "ultra_over_14": 2.7697540057590753
+          },
+          "L4": {
+            "crossover": false,
+            "dense70_over_ultra": 3.329079683178643,
+            "linear_over_product_65536": 2.3301172283212974,
+            "ultra_over_14": 1.3843976950717027
+          },
+          "L40S": {
+            "crossover": false,
+            "dense70_over_ultra": 3.0487157415070913,
+            "linear_over_product_65536": 2.2222223038828037,
+            "ultra_over_14": 1.4909594620844748
+          }
+        },
+        "linear_mismatches": 52,
+        "parity": true,
+        "product_key_slots": 12344400,
+        "vllm": "0.16.0"
+      }
+    },
     "trust_region_repacking_and_superposition_net2wider_1b_3b": {
       "integrity": {
         "inventory": "2fdcd6f0c749f40f13c1730344cfaa6a83f6cf77fd6da9da8a2489f452a12ea3",
@@ -7328,6 +7468,13 @@
         "rmse": 0.8416317200522834
       }
     }
+  },
+  "coverage": {
+    "closed_confirmation_development_falsifications": 1,
+    "description": "50/50 replayed studies (49 held-out studies and 1 closed-confirmation development falsification, 269/269 historical checksums)",
+    "held_out_studies": 49,
+    "historical_checksums": 269,
+    "replayed_studies": 50
   },
   "fidelity": {
     "decoding": true,

@@ -15,7 +15,13 @@ from ._omnimodal_pins import FLAGSHIP, HUB_ATLAS, OMNIMODAL
 from ._paired_pins import CONSENSUS, OBSERVABILITY, PINNING, PRECISION
 from .circuits import score, stage_pinned
 from .frontier import BINDING, MANIFEST
-from .releases import ALGEBRA, LIBRARIES
+from .releases import (
+    ALGEBRA,
+    LIBRARIES,
+    WEIGHTS,
+    decoding_initializer,
+    decoding_source_additions,
+)
 from .replay import Record, check, digest, read, study_imports
 
 
@@ -149,15 +155,26 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
     raise ValueError(f"Unknown study {path}")
 
 
-def verify_package_sources(root: Path, spec: Record) -> None:
-    """Compare the actual workspace with the inventory checked by both scorers."""
+def verify_package_sources(
+    root: Path, spec: Record, *, historical: bool = True
+) -> None:
+    """Reconstruct only the earlier inventory when verifying the 1.0.0 studies."""
     root = root.resolve()
     files = {}
+    additions = decoding_source_additions()
+    initializer = WEIGHTS / "src/weight_decoding/__init__.py"
     for file in root.glob("0*/[a-z]*-*/src/**/*.py"):
         if file.resolve() != file:
             raise ValueError(f"Linked package source: {file}")
-        files[str(file.relative_to(root))] = digest(file)
-    check(len(files), 111, "package source count")
+        path = file.relative_to(root)
+        if historical and path in additions:
+            continue
+        files[str(path)] = (
+            sha256(decoding_initializer(file)).hexdigest()
+            if historical and path == initializer
+            else digest(file)
+        )
+    check(len(files), 111 if historical else 115, "package source count")
     check(files, spec["files"], "package sources")
 
 

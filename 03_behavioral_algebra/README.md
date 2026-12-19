@@ -19,6 +19,11 @@ required a common donor set. Applying the ten-suite screen and size rule
 to 48 fit donors from 20 lineages left Mistral-7B-v0.3 and its Instruct
 variant. The experiment cannot isolate the effect of donor diversity.
 
+[Study 49](../tooling/prescale_readiness/EXPERIMENTS.md#study-49-does-response-prediction-cross-modalities) compared within-chart prediction with transfer
+across charts. The full nonlinear model scored R² = 0.4440 on atlas
+coordinates and -1.4592 on 28 directed bridges. Grouping the bridges by
+nine lineages yielded no confirmed gain in three primary comparisons.
+
 ## [behavioral-algebra 0.8.0](behavioral-algebra/src/behavioral_algebra/base_family_headroom.py)
 
 ### Which receiver can absorb the target?
@@ -48,7 +53,7 @@ Select one donor per prompt cluster on out-of-fold scores, screen paired Min-K% 
 
 The [10,000-entry atlas](../02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing reserved donors. Min-K% caught 559/559 planted exposures and allowed 6,516/7,267 donor-benchmark pairs (89.67%). Neither metric identifies actual training membership.
 
-In the [3B and 7B comparison](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), only the 7B champion, global convex mixture and R1-only variant passed both retention checks. No static edit established a benchmark gain on the 293-item panel. See the [47-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results).
+In the [3B and 7B comparison](../04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), only the 7B champion, global convex mixture and R1-only variant passed both retention checks. No static edit established a benchmark gain on the 293-item panel. See the [50-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results).
 
 ## [behavioral-algebra 0.6.0](behavioral-algebra/src/behavioral_algebra/exposure.py)
 

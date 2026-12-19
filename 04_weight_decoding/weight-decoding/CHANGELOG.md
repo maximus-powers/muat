@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Route additive [product keys](src/weight_decoding/ultra_circuit_kernels.py) with a factorized momentum state and compact sink assignments before SwiGLU. Install `weight-decoding[cuda]` for Triton inference or `weight-decoding[vllm]` for the [optional registry plugin](src/weight_decoding/vllm_ultra_circuit_plugin.py). The default path uses PyTorch. See [Study 48](../../tooling/prescale_readiness/EXPERIMENTS.md#study-48-does-faster-routing-lower-decode-cost).
+- Fit FP64 probe statistics in bounded expert blocks and [condition atom banks](src/weight_decoding/omnimodal_hypernetwork.py) on tagged operators. Record eligibility separately for each suite. See [Study 49](../../tooling/prescale_readiness/EXPERIMENTS.md#study-49-does-response-prediction-cross-modalities).
+- [Print causal models](src/weight_decoding/from_scratch_model_printer.py) from fingerprints, compare constrained transport with unaligned averaging, and audit tensor similarity and lineage attribution. The planted tests check these mechanisms on small models. They do not establish transfer to large checkpoints. See [Study 50](../../tooling/prescale_readiness/EXPERIMENTS.md#study-50-can-a-fingerprint-produce-a-fluent-model).
+
 ## 1.0.0
 
 - Extend damping to 0.12, 0.06 and 0.03. The [sweep configuration](configs/adaptive_sweep_controller.json) allows up to 0.15 percentage points of extra repetition below a 2% baseline. This calibration allowance is configurable and leaves final retention limits unchanged.

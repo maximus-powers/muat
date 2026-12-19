@@ -1,0 +1,7 @@
+{
+  "depths": [16, 32, 48, 64, 80, 96],
+  "modes": ["pure_neural_bottleneck", "closed_loop_operator_circuit", "blank_init_floor", "constant_mean_fingerprint", "cross_species_blind_holdout", "open_loop_one_shot", "unaligned_naive_average"],
+  "sweeps": [1, 2, 4],
+  "max_allowed_cosine": 0.9999,
+  "probe_counts": [256, 262144, 1048576]
+}

@@ -4,7 +4,7 @@ Can you tell two models apart by asking them questions? If you can, can you writ
 
 ## Does a closer match make a better model?
 
-The [47-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
+The [50-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
 
 1. **Can we find a match?** The [10,000-entry atlas](02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing donors on its reserved half. Active Rosetta retrieved 42.36% of directed matches. On [a separate panel](02_behavioral_fingerprinting/D_reproduced_medium_experiments/tikhonov_shrinkage_rosetta_and_per_benchmark_harvester/heldout/heldout_summary.json), Tikhonov shrinkage reached 213/576 (36.98%), above isotropic whitening at 174/576 (30.21%) and below active probes at 257/576 (44.62%).
 2. **Does the receiver still generate usable text?** In the [3B and 7B comparison](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), all 10 MUAT edits stopped naturally on 64/64 prompts and reduced prose perplexity relative to stock. Only three 7B variants passed both retention checks. On the [2.013B blueprint](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json), Compiled and Global convex also passed both. None of the 14 or seven respective upstream mergekit-yaml baselines passed held-out retention.
@@ -15,6 +15,13 @@ fourth question. Does a match still help when the receiver must use the same
 donors across ten suites? [Only two checkpoints](#o4p-clean-donor-intersection-and-retention)
 qualified. They came from one lineage. All five routed edits met the
 retention limits, but none of the eight primary tests established a gain.
+
+What happens if the decoder must supply **every** weight? A good
+[within-chart prediction](#o4r-within-chart-response-and-open-loop-transfer)
+can coexist with a poor prediction across charts. A [projected teacher](#o4s-teacher-fluency-before-mixing)
+can retain most of its measured activation energy and lose fluency before
+the first edit. A [faster router](#o4q-routing-parity-and-decode-cost)
+addresses a separate question about the cost of running those weights.
 
 ## How to read this tree
 
@@ -59,6 +66,8 @@ flowchart TD
     O3M["Conditional generation and readout polish"]
     O3N["Receiver headroom and sparse edits"]
     O3O["Overlapping behavioral charts"]
+    O3P["Product-key routing and null-sink compaction"]
+    O3Q["Whole-model synthesis without target training"]
     O4A["Compact fibers and gauges"]
     O4B["Odd tanh and CanonicalRoot"]
     O4C["Probe step gate (alpha_k*)"]
@@ -77,6 +86,10 @@ flowchart TD
     O4N["Paired architecture comparisons"]
     O4O["Cross-modal prediction and retrieval"]
     O4P["Clean donor intersection and retention"]
+
+    O4Q["Routing parity and decode cost"]
+    O4R["Within-chart response and open-loop transfer"]
+    O4S["Teacher fluency before mixing"]
 
     O1B --> O2A
     O1C --> O2A
@@ -122,6 +135,10 @@ flowchart TD
     O2A --> O3O
     O2B --> O3O
     O2E --> O3O
+    O2E --> O3P
+    O2F --> O3P
+    O2A --> O3Q
+    O2F --> O3Q
     O3A --> O4A
     O3B --> O4A
     O3B --> O4B
@@ -155,6 +172,12 @@ flowchart TD
     O3K --> O4O
     O3N --> O4P
     O3O --> O4P
+    O3N --> O4Q
+    O3P --> O4Q
+    O3D --> O4R
+    O3O --> O4R
+    O3M --> O4S
+    O3Q --> O4S
 ```
 
 ## Order 1. Entry anchors
@@ -177,7 +200,7 @@ An encoder summarizes examples in a code. A decoder uses the code to produce a r
 
 ### O1E. Hypernetworks and weight-space learning
 
-A hypernetwork produces another network's parameters. A weight-space learner may also read parameters to predict something about their owner.
+A hypernetwork produces another network's parameters. Can the resulting model finish a sentence on its own? A weight-space learner may also read parameters to predict something about their owner.
 
 ### O1F. Fine-tuning, LoRA adapters and model ensembles
 
@@ -495,6 +518,38 @@ check the resulting edits on synthetic responses. On real checkpoints,
 test [prediction and retrieval](#o4o-cross-modal-prediction-and-retrieval)
 before testing [the resulting model](#o4p-clean-donor-intersection-and-retention).
 
+### O3P. Product-key routing and null-sink compaction
+
+**Parents** [O2E](#o2e-behavioral-algebra-yn-to-y), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
+
+**Canonical name** Product-key routing and null-sink compaction
+
+**Bridge** When the target combines a few experts, the decoder can search two short lists for their addresses and skip empty assignments.
+
+The [router](04_weight_decoding/weight-decoding/src/weight_decoding/ultra_circuit_kernels.py)
+scores pairs by adding two subkey scores. With fixed selection count and
+a square array of E experts, each subkey projection has width sqrt(E).
+Compaction removes null slots before the expert computation. Sorting
+and building E + 1 offsets still cost work across the layer.
+
+**Avoid** sublinear forward pass, free sparsity
+
+### O3Q. Whole-model synthesis without target training
+
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
+
+**Canonical name** Zero-SGD whole-model synthesis
+
+**Bridge** If a fingerprint specifies an entire model, its decoder must supply every layer needed to generate text.
+
+The [printer](04_weight_decoding/weight-decoding/src/weight_decoding/from_scratch_model_printer.py)
+can learn from other models while taking zero gradient steps on the
+target. Compare the output with a blank of the same width and depth.
+A neural bottleneck can lose information during generation. Projecting
+a teacher into a new geometry can already lose it before generation.
+
+**Avoid** training-free learning, guaranteed reconstruction
+
 ### What does a successful match establish?
 
 [Seven held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)
@@ -767,4 +822,56 @@ retention. The 3B widened model gained twelve but exceeded the perplexity
 limit. All eight Holm-adjusted p-values were 1.000. The experiment leaves
 the effect of broader donor diversity unresolved.
 
-[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.0.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.0.0](04_weight_decoding/weight-decoding/CHANGELOG.md).
+### O4Q. Routing parity and decode cost
+
+**Parents** [O3N](#o3n-receiver-headroom-and-sparse-edits), [O3P](#o3p-product-key-routing-and-null-sink-compaction)
+
+**Canonical name** Paired decode cost
+
+**Bridge** Once a sparse layer selects the right experts, time the whole decoder on the same hardware to see what the selection saves.
+
+[Study 48](tooling/prescale_readiness/EXPERIMENTS.md#study-48-does-faster-routing-lower-decode-cost)
+matched every product-key slot and all 24 greedy plugin tokens.
+At 65,536 experts the router was 2.222 to 2.774 times faster. The full
+stack still exceeded 1.25 times dense 14B cost and saved less than
+a factor of four against dense 70B on each device class.
+
+**Avoid** active parameter count as latency, token parity as a quality test
+
+### O4R. Within-chart response and open-loop transfer
+
+**Parents** [O3D](#o3d-variable-projection-and-ridge-svd), [O3O](#o3o-overlapping-behavioral-charts)
+
+**Canonical name** Open-loop cross-modal prediction
+
+**Bridge** A receiver can reveal half its probe answers within one chart, while a bridge must predict another chart from the source alone.
+
+[Study 49](tooling/prescale_readiness/EXPERIMENTS.md#study-49-does-response-prediction-cross-modalities)
+separated atlas coordinates, measured responses and directed bridges.
+The 10,000-repository fit led on atlas coordinates. Analytical OBS-SVD
+retrieval led within charts (R² = 0.9584). Every bridge R² was negative,
+including that of the full nonlinear predictor. Repeated directions
+on one lineage share evidence.
+
+**Avoid** universal representation, independent bridge directions
+
+### O4S. Teacher fluency before mixing
+
+**Parents** [O3M](#o3m-conditional-generation-and-readout-polish), [O3Q](#o3q-whole-model-synthesis-without-target-training)
+
+**Canonical name** Projected teacher fluency
+
+**Bridge** Before combining teachers, check whether each can still generate prose in the proposed target geometry.
+
+In [Study 50](tooling/prescale_readiness/EXPERIMENTS.md#study-50-can-a-fingerprint-produce-a-fluent-model),
+the width-64 circuit and its matched blank both exceeded 150,000
+perplexity. At width 1,536, four cross-family activation-subspace
+projections preserved over 97% of calibration energy. All four missed
+the perplexity limit of 25 before mixing. Changes in attention layout
+and rotary frequencies confound attribution to projection alone.
+This development result closed confirmation and leaves the proposed
+mixture untested.
+
+**Avoid** retained energy as a fluency certificate, impossibility of synthesis
+
+[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.0.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.1.0](04_weight_decoding/weight-decoding/CHANGELOG.md).

@@ -4,6 +4,12 @@ Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one 
 
 [Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
 
+## [weight-decoding 1.1.0](weight-decoding/CHANGELOG.md#110)
+
+- [Study 48](../tooling/prescale_readiness/EXPERIMENTS.md#study-48-does-faster-routing-lower-decode-cost) measured faster product-key routing at 65,536 experts. The full sparse stack missed both decode cost targets on L4, L40S and A100.
+- [Study 49](../tooling/prescale_readiness/EXPERIMENTS.md#study-49-does-response-prediction-cross-modalities) found that direct OBS-SVD retrieval best predicted responses within a chart. None of seven methods beat the mean on held-out cross-modal bridges.
+- [Study 50](../tooling/prescale_readiness/EXPERIMENTS.md#study-50-can-a-fingerprint-produce-a-fluent-model) stopped at development. Four projected teachers retained over 97% of activation energy, yet all failed the perplexity test before mixing. Confirmation remains closed.
+
 ## [weight-decoding 1.0.0](weight-decoding/src/weight_decoding/omnimodal_donor_bridge.py)
 
 [Study 47](../tooling/prescale_readiness/EXPERIMENTS.md#study-47-do-eligible-donors-improve-the-receiver)
@@ -66,7 +72,7 @@ The [frozen-vocabulary comparison](E_empirical_large_experiments/pareto_pilot_tr
 
 Across 14 checkpoints on the same panel, the [2.013B blueprint](E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json) passed both retention checks for Compiled and Global convex. Both kept 64/64 natural stops with lower perplexity than 1.5B stock. All seven merge baselines stopped naturally on 0/64. Compiled showed no benchmark gain (p = 1.0 on each paired suite).
 
-See the [47-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
+See the [50-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
 
 ## [weight-decoding 1.0.0rc1](weight-decoding/src/weight_decoding/guarded_decoder.py)
 

@@ -20,6 +20,11 @@ supplied 28 directed comparisons. The [screen](E_empirical_large_experiments/ful
 combined Min-K%, syntax-tree (AST), token and ancestry checks. Missing
 evidence counted as ineligible. It cannot establish contamination.
 
+[Study 49](../tooling/prescale_readiness/EXPERIMENTS.md#study-49-does-response-prediction-cross-modalities) tested how much a fingerprint predicts.
+Direct OBS-SVD retrieval reached R² = 0.9584 on alternating probe
+responses for 24 held-out receivers. Predicting another modality from
+the source alone gave negative R² for all seven methods.
+
 ## [behavioral-fingerprinting 0.9.1](behavioral-fingerprinting/src/behavioral_fingerprinting/tikhonov_rosetta.py)
 
 Fit ZCA whitening on bridge rows, remove dominant directions and check whether the best chart assignment is unique. Add [atlas search and sizing](behavioral-fingerprinting/src/behavioral_fingerprinting/wild_10k_atlas_cartographer.py).

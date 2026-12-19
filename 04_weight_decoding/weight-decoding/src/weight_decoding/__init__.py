@@ -11,8 +11,23 @@ from .behavioral_probes import (
     extract_matched_passive_features,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
+    "product_key_null_sink_route",
+    "compacted_ultra_circuit_swiglu",
+    "naive_gather_scatter_peer_swiglu",
+    "subkey_momentum_bus_step",
+    "StreamingProbeSketchAccumulator",
+    "DomainScopedCleanDonorRouter",
+    "OmniModalUniversalHypernetwork",
+    "AtomProvenance",
+    "count_gradient_active_parameters",
+    "UltraCircuitArchitectureSpec",
+    "UltraCircuitLayer",
+    "validate_vllm_retention_witness",
+    "RoPEOptimalTransportSynthesizer",
+    "ClosedLoopFromScratchModelPrinter",
+    "AntiCopyLineageAuditor",
     "DonorResponse",
     "CircuitFit",
     "RetentionPanel",
@@ -105,6 +120,29 @@ try:
     from weight_editing.projection import leakage, project, random_project
     from weight_editing.woodbury import WoodburyGramAccumulator
 
+    from .ultra_circuit_kernels import (
+        product_key_null_sink_route,
+        compacted_ultra_circuit_swiglu,
+        naive_gather_scatter_peer_swiglu,
+        subkey_momentum_bus_step,
+    )
+    from .omnimodal_hypernetwork import (
+        StreamingProbeSketchAccumulator,
+        DomainScopedCleanDonorRouter,
+        OmniModalUniversalHypernetwork,
+        AtomProvenance,
+        count_gradient_active_parameters,
+    )
+    from .vllm_ultra_circuit_plugin import (
+        UltraCircuitArchitectureSpec,
+        UltraCircuitLayer,
+        validate_vllm_retention_witness,
+    )
+    from .from_scratch_model_printer import (
+        RoPEOptimalTransportSynthesizer,
+        ClosedLoopFromScratchModelPrinter,
+        AntiCopyLineageAuditor,
+    )
     from .omnimodal_donor_bridge import (
         DonorResponse,
         CircuitFit,

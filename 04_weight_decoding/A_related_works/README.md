@@ -290,7 +290,7 @@ A process verifier scores partial solutions so beam search can allocate further 
 
 ## How the comparison uses prior work
 
-[Net2WiderNet](https://arxiv.org/abs/1511.05641) duplicates channels while preserving the function. The [SwiGLU adaptation](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) reuses parent preactivations and breaks symmetry in the difference channel. [Orthogonal Procrustes](https://web.stanford.edu/class/cs273/refs/procrustes.pdf) supplies the least-squares rotation in [sequential anchor matching](../D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md). Head and neuron assignments are separate steps.
+[Net2WiderNet](https://arxiv.org/abs/1511.05641) duplicates channels while preserving the function. The [SwiGLU adaptation](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) reuses parent preactivations and breaks symmetry in the difference channel. [Orthogonal Procrustes](https://web.stanford.edu/class/cs273/refs/procrustes.pdf) supplies the least-squares rotation in [sequential anchor matching](../D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md). Head and neuron assignments are separate steps.
 
 [RMSNorm](https://arxiv.org/abs/1910.07467) permits a common orthogonal residual frame after folding gains. The [observability comparison](../D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) uses [Iwasawa-QR](https://webhome.auburn.edu/~tamtiny/iwasawaasy2-jlt.pdf) with positive diagonal to fix that frame. The [local proof](../B_theory/WeightDecoding/ProbeSection.lean) assumes the factorization and a covariant square cross-matrix. It cannot certify precision after storage or donor identity after polish.
 
@@ -303,3 +303,23 @@ A process verifier scores partial solutions so beam search can allocate further 
 - [Mixture of A Million Experts](2024_He_PEER.pdf), He (2024). PEER uses product keys to retrieve tiny learned experts. Measure lookup cost separately from the cost of evaluating selected channels. [arXiv 2407.04153](https://arxiv.org/abs/2407.04153) | SHA-256 `6bb96d43a38051780cbb6fa58944ef1c0653a28cf7b2668ca77ad24a050bb2c2`
 
 The proposed compiler preserves the dense trunk and decomposes gauge-aligned changes under a curvature metric without SGD. Zero-output sinks can absorb any number of routing slots. Test retention against raw SVD and a static sum. The native gate keeps full-softmax probabilities, so sinks still compete for probability mass and consume dispatch slots.
+
+## Product keys, sparse execution and rotary transport
+
+- Lample et al., [Large Memory Layers with Product Keys](2019_Lample_Large_Memory_Layers_Product_Keys.pdf), NeurIPS 2019, [arXiv 1907.05242](https://arxiv.org/abs/1907.05242). SHA-256 `2bad22167b6d5f46424ea4fd9434d012ac4be88d58edfdefb3dfa14b344377f7`.
+- Gale et al., [MegaBlocks](2023_Gale_MegaBlocks_Efficient_Sparse_MoE.pdf), MLSys 2023, [arXiv 2211.15841](https://arxiv.org/abs/2211.15841). SHA-256 `70f79f9ee4fb2f3b46ebd071613a55b3124a2a665c49ae79415b3657797db045`.
+- Su et al., [RoFormer](2021_Su_RoFormer_Rotary_Position_Embedding.pdf), 2021 preprint, [arXiv 2104.09864](https://arxiv.org/abs/2104.09864). SHA-256 `e9a481fbe1c8a20b7b1fa566b13102a1896c7829fa9a8b4c80528452a5ddaf79`.
+
+### Exact additive addressing
+
+Lample et al. split the query and concatenate two sub-keys. The [circuit router](../weight-decoding/src/weight_decoding/ultra_circuit_kernels.py) uses two full-width projections of the same query. Both give $a_i+b_j$ for pair $(i,j)$. With $E=S^2$, the projections cost $2S$ dot products plus one per sink. If $i$ falls outside the first $k$ left scores, holding $j$ fixed gives $k$ earlier pairs. The same argument holds on the right. Order equal sub-key scores by index and equal pair scores by $iS+j$. Adding sinks can only displace pairs. Thus $k^2$ pair candidates suffice, at most 256 for $k\le16$. The proof concerns real sums. Floating-point rounding can introduce ties.
+
+The full softmax denominator is $(\sum_i e^{\beta a_i})(\sum_j e^{\beta b_j})+\sum_t e^{\beta z_t}$ for sink scores $z_t$. A unique winner with gap $g$ has probability at least $1/(1+(E+N-1)e^{-\beta g})$ with $N$ sinks. Choosing $\beta\ge\log(E+N)+c$ controls dilution for $g\ge1$. Equal logits still split the mass equally.
+
+MUAT carries $s_l=\gamma_l s_{l-1}+(1-\gamma_l)a_l$ and a second stream for $b_l$ between sparse layers. This costs $2S$ floats per token and assumes consistent addresses. Forty layers with $S=64$ contain 163,840 experts. The default 3,584-wide rank-32 banks account for 56,371,445,760 parameters, about 70 billion together with a 13.6 billion parameter highway before router overhead. These are design counts.
+
+### Sparse dispatch and phase
+
+MegaBlocks expresses dropless mixtures as block-sparse products. MUAT sorts assignments by expert and places zeros and sinks beyond the last CSR offset. Grouped products evaluate $D_e(\mathrm{SiLU}(G_e x)\odot U_e x)$ only for live rows. An all-sink token reads no expert weights and contributes exactly zero. Routing, offset construction, output initialization and the shared highway still have costs.
+
+RoFormer uses $R_m^T R_n=R_{n-m}$. A shared planar rotation $A$ of Q and K commutes with each $R_n$, so $A^T R_{n-m} A=R_{n-m}$. The [model printer](../weight-decoding/src/weight_decoding/from_scratch_model_printer.py) combines this $SO(2)^{d_h/2}$ action with balanced assignment of whole grouped-query attention groups, following the alignment problem in [Imfeld et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/7e0af0d1bc0ec2a90fc294be2e00447e-Abstract-Conference.html). Transport V and output columns together. A general orthogonal change across distinct frequencies can alter relative logits. Positive-diagonal QR fixes a separate residual frame using a nonsingular lexical anchor. Neither assignment nor averaging guarantees behavioral transfer.

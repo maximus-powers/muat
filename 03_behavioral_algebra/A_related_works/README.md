@@ -19,7 +19,7 @@ For population steering, define tokenizer-agnostic coordinates by prompt bytes, 
 
 ## Scaling trajectories
 
-A scaling law for aggregate loss leaves individual preferences undetermined. A secant treats changes in aligned responses as a local vector field along the observed size trajectory. The [secant bound](../B_theory/README.md) requires alignment with the unknown remaining displacement. The [held-out comparison](../E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.md) tests a validation-based forecast against temperature scaling.
+A scaling law for aggregate loss leaves individual preferences undetermined. A secant treats changes in aligned responses as a local vector field along the observed size trajectory. The [secant bound](../B_theory/README.md) requires alignment with the unknown remaining displacement. The [held-out comparison](../E_empirical_large_experiments/cross_family_llm_synthesis/results/heldout.json) tests a validation-based forecast against temperature scaling.
 
 ## Baselines and boundary tests
 
