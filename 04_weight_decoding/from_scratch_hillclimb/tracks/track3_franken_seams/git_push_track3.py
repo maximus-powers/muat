@@ -81,7 +81,7 @@ def main() -> int:
             run_git(["commit", "-m", msg])
 
         for attempt in range(1, 5):
-            pull_proc = run_git(["pull", "--rebase", "origin", BRANCH], check=False)
+            pull_proc = run_git(["pull", "--rebase", "--autostash", "origin", BRANCH], check=False)
             if pull_proc.returncode != 0:
                 sys.stderr.write(f"pull --rebase attempt {attempt} failed:\n{pull_proc.stderr}\n")
                 time.sleep(1.5 * attempt)
