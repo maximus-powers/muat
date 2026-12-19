@@ -1,0 +1,205 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T22:27:50.178933+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track6_basisbank_hypernet",
+  "category": "A",
+  "round": 5,
+  "run_id": "zero_wire_tomographic_basisbank_r512_seq512",
+  "model_type": "llama",
+  "num_parameters": 88093184,
+  "device_evaluated": "cuda",
+  "wall_clock_eval_sec": 40.231,
+  "weight_file_sha256": {
+    "model.safetensors": "37c3c286e5c50e320e40b5368d988203cb75df97a0cf99136d0748f76322f428"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 228.392,
+    "exit": 228.556
+  },
+  "anticheat": {
+    "category": "A",
+    "anti_cheat_passed": true,
+    "proven_freshly_generated": true,
+    "max_donor_sv_cosine": 0.0,
+    "max_donor_sv_pair": ""
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "generator_family": "basisbank_hypernet",
+    "proven_freshly_generated": true,
+    "hypernet_phi_sha256": "bf942a762cd6305b27d528c8645e61b080ee90b6115326a378b06948f948d5ba",
+    "fresh_kl_sequences_disjoint": true,
+    "hypernet_num_parameters": 33551361,
+    "emitted_llama_num_parameters": 88093184,
+    "parameter_compression_ratio": 2.6256,
+    "export_fp32_max_abs_logit_diff": 1.3e-05,
+    "export_fp32_logit_cosine": 1.0000012,
+    "basisbank_config": {
+      "vocab_size": 49152,
+      "hidden_size": 512,
+      "intermediate_size": 1536,
+      "num_hidden_layers": 12,
+      "num_attention_heads": 8,
+      "num_key_value_heads": 4,
+      "max_position_embeddings": 2048,
+      "rms_norm_eps": 1e-05,
+      "rope_theta": 10000.0,
+      "lexical_rank": 512,
+      "num_templates": 16,
+      "template_subrank": 32,
+      "coord_dim": 32,
+      "controller_dim": 256,
+      "checkpoint_segment_size": 6,
+      "init_seed": 20261205
+    },
+    "behavioral_coordinate_z_norm": 0.826922,
+    "wall_clock_train_sec": 900.081,
+    "matched_wall_clock_random_init_receipt": "04_weight_decoding/from_scratch_hillclimb/tracks/track6_basisbank_hypernet/receipts/round_001_matched_wallclock_random_init_control.json",
+    "gradient_steps": 2341,
+    "trained_tokens": 10605056,
+    "seq_len": 512,
+    "lexical_synthesis": "65536_pos_blackbox_logit_pca_zero_dc_wire_r512",
+    "kl_formulation": "tau1p0_exact_65bucket_partitioned_kl_plus_streaming_ce",
+    "behavioral_coordinate_id": "z_star_pareto_extrapolated",
+    "pareto_barycentric_weights": {
+      "z1_prose_base": -0.15,
+      "z2_math_instruct": 0.58,
+      "z3_code_v1_instruct": 0.57
+    },
+    "behavioral_signature_sha256": {
+      "z1_prose_base": "c90baae0942b8c3ae7d539a8787f19f36d26ec1900d25b3fc68417d313fbc0f2",
+      "z2_math_instruct": "5388a21eb5d79e81e6ae65247c57cebbea065f1df6e15e5bcf65cf639ce1b226",
+      "z3_code_v1_instruct": "22b2ba15c9b8ee6aaa44cc68663c2cc730d458710d8263c8e5b05b98cbe7ffe3"
+    },
+    "teacher_oracles": [
+      "HuggingFaceTB/SmolLM2-360M",
+      "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "HuggingFaceTB/SmolLM-360M-Instruct"
+    ],
+    "teacher_audit": [
+      {
+        "oracle_id": "z1_prose_base",
+        "repo_id": "HuggingFaceTB/SmolLM2-360M",
+        "query_calls": 192,
+        "queried_tokens": 1572864,
+        "weights_accessed": false
+      },
+      {
+        "oracle_id": "z2_math_instruct",
+        "repo_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "query_calls": 80,
+        "queried_tokens": 655360,
+        "weights_accessed": false
+      },
+      {
+        "oracle_id": "z3_code_v1_instruct",
+        "repo_id": "HuggingFaceTB/SmolLM-360M-Instruct",
+        "query_calls": 80,
+        "queried_tokens": 655360,
+        "weights_accessed": false
+      }
+    ],
+    "disjoint_corpus_audit": {
+      "fresh_kl_sequences_disjoint": true,
+      "p_cond_num_prompts": 48,
+      "p_cond_num_8grams": 590,
+      "p_cond_sha256": "bcd1933607e1e28f0ff7f922047e6ec48ac33ed7872a3792568273d3b625a601",
+      "x_fresh_sample_sha256": "1814972f597d04e2685efb1bf2d4bf04bddde8992bbe4096461fa9ba281dcdff",
+      "x_fresh_p_cond_8gram_overlap_count": 0,
+      "wikipedia_urls_excluded": true,
+      "wikitext_c4_benchmarks_excluded": true,
+      "sources_used": [
+        "HuggingFaceFW/fineweb-edu:sample-10BT",
+        "HuggingFaceTB/smollm-corpus:cosmopedia-v2",
+        "roneneldan/TinyStories:default"
+      ],
+      "prose_docs_count": 7268,
+      "prose_tokens_count": 3600094,
+      "math_tokens_count": 309834,
+      "code_tokens_count": 250296,
+      "rejected_documents_count": 18286,
+      "extra_streamed_fineweb_tokens": 2200412,
+      "tomography_probe_tokens_excluded_from_x_fresh": 65536
+    }
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 644.0964,
+      "bits_per_byte": 2.11885,
+      "byte_normalized_ppl": 355.9211,
+      "evaluated_tokens": 5700,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 328.6006,
+      "bits_per_byte": 1.87626,
+      "byte_normalized_ppl": 181.6543,
+      "evaluated_tokens": 5878,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.0,
+    "rep_4gram_rate": 0.92019,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": "\n\n\nAnswer: Let's say the answer is 97.\n\n\nAnswer: 17\nAnswer: 175\nAnswer: 175\nAnswer: 175\nAnswer: 175\nAnswer: 175\nAnswer: 175\nAnswer: 175\n\nAnswer: 185\nAnswer: 185\nAnswer: 185\nAnswer",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": "\n\n\nAnswer: Let's say you're a step in the journey to get the next step\nAnswer: Let's break down the step of the journey.\n\nAnswer: Let's break down the step of the journey.\n\nAnswer: Let's break down the journey to the next step.\n\nAnswer: Let's break down the journey to the next step.\n\nAnswer: Let's break down the journey\nAnswer: Let's break down the journey",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": true,
+    "gsm8k_25_acc": 0.0,
+    "math_dev_20_acc": 0.0,
+    "code_exec_20_pass_at_1": 0.0,
+    "arc_challenge_25_acc": 0.2,
+    "bbh_25_acc": 0.12,
+    "combined_math_plus_code": 0.0,
+    "category_b_promotion_eligible": true
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}
