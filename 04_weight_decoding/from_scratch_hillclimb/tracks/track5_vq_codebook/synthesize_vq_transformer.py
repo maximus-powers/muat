@@ -346,26 +346,41 @@ def build_layer_qkv_atoms(
             wk[r0 : r0 + 64, :512] = dk @ c0
             wv[r0 : r0 + 64, :512] = dv @ c0
     elif layer_idx == n_layers - 1 and full_512_induction:
-        # Final Layer (l_idx = 11): Heads 0..7 (8 * 64 = FULL 512 DIMENSIONS!) perform exact zero-shot 49152-vocab
-        # 2-token RoPE Copy Induction ([A B C ... A B -> C]) with high QK selectivity so non-matches average to ~0!
-        g1 = 4.60  # Sharp match: current token[t] [544:576] == prev token[s-1] [576:608] on low-freq j=16..31
-        g2 = 1.80  # 2-gram tie-breaker: prev token[t-1] [576:608] == prev2 token[s-2] [608:640] on j=10..15
-        for h_ind in range(8):
-            r0 = h_ind * head_dim
-            wq[r0 + 16 : r0 + 32, 544:560] = torch.eye(16, dtype=torch.float32) * g1
-            wq[r0 + 48 : r0 + 64, 560:576] = torch.eye(16, dtype=torch.float32) * g1
-            wk[r0 + 16 : r0 + 32, 576:592] = torch.eye(16, dtype=torch.float32) * g1
-            wk[r0 + 48 : r0 + 64, 592:608] = torch.eye(16, dtype=torch.float32) * g1
+        # Final Layer (l_idx = 11): Differential RoPE Copy Induction Circuit!
+        # Heads 0..3 (256 dims): Sharp low-frequency RoPE prefix-match induction heads!
+        # Heads 4..7 (256 dims): Uniform prefix-average baseline heads with IDENTICAL v_proj (wq~0, wk~0)!
+        # Subtracting Heads 4..7 from Heads 0..3 in o_proj cancels diffuse background to ~0 on normal prose
+        # while firing full +c_gain * L_nat(C) whenever an exact repeated prefix [A B ... A B -> C] occurs!
+        g1 = 6.60
+        g2 = 2.40
+        # Top-256 singular subspace of m_copy_544 [512, 544] via dual_proj_128 / SVD
+        u_mc, s_mc, vt_mc = torch.linalg.svd(m_copy_544.to(torch.float64), full_matrices=False)
+        # Project m_copy_544 onto its top-256 output singular vectors: [256, 544]
+        v_top256 = (torch.diag(s_mc[:256]) @ vt_mc[:256]).to(torch.float32)  # [256, 544]
+        pool_info["diff_ind_u256"] = u_mc[:, :256].to(torch.float32)  # [512, 256] readout basis!
 
-            wq[r0 + 10 : r0 + 16, 576:582] = torch.eye(6, dtype=torch.float32) * g2
-            wq[r0 + 42 : r0 + 48, 582:588] = torch.eye(6, dtype=torch.float32) * g2
-            wk[r0 + 10 : r0 + 16, 608:614] = torch.eye(6, dtype=torch.float32) * g2
-            wk[r0 + 42 : r0 + 48, 614:620] = torch.eye(6, dtype=torch.float32) * g2
+        for h_ind in range(4):
+            r_sharp = h_ind * head_dim
+            r_unif = (4 + h_ind) * head_dim
+            wq[r_sharp + 16 : r_sharp + 32, 544:560] = torch.eye(16, dtype=torch.float32) * g1
+            wq[r_sharp + 48 : r_sharp + 64, 560:576] = torch.eye(16, dtype=torch.float32) * g1
+            wk[r_sharp + 16 : r_sharp + 32, 576:592] = torch.eye(16, dtype=torch.float32) * g1
+            wk[r_sharp + 48 : r_sharp + 64, 592:608] = torch.eye(16, dtype=torch.float32) * g1
 
-            # Read both [:512] semantic embedding AND pristine [544:576] signature via m_copy_544 [512, 544]!
-            slice_64 = m_copy_544[h_ind * 64 : (h_ind + 1) * 64, :]  # [64, 544]
-            wv[r0 : r0 + 64, :512] = slice_64[:, :512]
-            wv[r0 : r0 + 64, 544:576] = slice_64[:, 512:544]
+            wq[r_sharp + 10 : r_sharp + 16, 576:582] = torch.eye(6, dtype=torch.float32) * g2
+            wq[r_sharp + 42 : r_sharp + 48, 582:588] = torch.eye(6, dtype=torch.float32) * g2
+            wk[r_sharp + 10 : r_sharp + 16, 608:614] = torch.eye(6, dtype=torch.float32) * g2
+            wk[r_sharp + 42 : r_sharp + 48, 614:620] = torch.eye(6, dtype=torch.float32) * g2
+
+            # Tiny deterministic wq/wk on uniform baseline heads so VQ quantizer sees non-degenerate blocks while scores stay ~0.001
+            wq[r_unif : r_unif + 64, 512] = 1e-3
+            wk[r_unif : r_unif + 64, 512] = 1e-3
+
+            slice_64 = v_top256[h_ind * 64 : (h_ind + 1) * 64, :]
+            wv[r_sharp : r_sharp + 64, :512] = slice_64[:, :512]
+            wv[r_sharp : r_sharp + 64, 544:576] = slice_64[:, 512:544]
+            wv[r_unif : r_unif + 64, :512] = slice_64[:, :512]
+            wv[r_unif : r_unif + 64, 544:576] = slice_64[:, 512:544]
 
         set_rope_lag_head(8, lag_tau=1.0, sharpness=3.4, window_decay=0.20, v_source="dual_hi")
         set_rope_lag_head(9, lag_tau=8.0, sharpness=2.0, window_decay=1.80, v_source="dual_lo")
@@ -712,14 +727,14 @@ def synthesize_round_model(
             "use_fisher": True,
             "closed_loop": True,
             "full_512_induction": True,
-            "induction_copy_ratio": 0.72,
+            "induction_copy_ratio": 1.95,
             "num_boost_passes": 1,
-            "n_cond_seqs": 576,
-            "step_eta_attn": 0.155,
-            "step_eta_mlp": 0.195,
-            "ridge_o": 2.40,
-            "ridge_d": 3.60,
-            "residual_damping": 0.46,
+            "n_cond_seqs": 480,
+            "step_eta_attn": 0.145,
+            "step_eta_mlp": 0.185,
+            "ridge_o": 3.20,
+            "ridge_d": 4.80,
+            "residual_damping": 0.56,
         },
     }
     if preset not in configs:
@@ -1056,12 +1071,15 @@ def synthesize_round_model(
                 wo_cont[576:608, 0:32] = torch.eye(32, dtype=torch.float32) * h0_rms_ratio
                 wo_cont[608:640, 64:96] = torch.eye(32, dtype=torch.float32) * h0_rms_ratio
             elif l_idx == n_layers - 1 and bool(hp.get("full_512_induction", False)):
-                # Scale exact 512-dim induction copy readout relative to running residual norm vs 99th-percentile match norm!
+                # Differential Induction Readout: +c_gain * U_256 on Sharp Match Heads 0..3, -c_gain * U_256 on Uniform Heads 4..7!
+                u256 = pool_info["diff_ind_u256"]  # [512, 256]
+                diff_act = a_flat[:, :256] - a_flat[:, 256:512]  # ~0 on non-repeating prose, huge on exact prefix repeat!
                 h_sem_norm = float(h_cur.reshape(-1, d_target)[:, :512].norm(dim=-1).mean().item())
-                a_match_norm = float(torch.quantile(a_flat[:, :512].norm(dim=-1), 0.98).item()) + 1e-6
-                c_ratio = float(hp.get("induction_copy_ratio", 0.62))
-                c_gain = c_ratio * (h_sem_norm / a_match_norm)
-                wo_cont[:512, :512] = 0.85 * wo_cont[:512, :512] + c_gain * torch.eye(512, dtype=torch.float32)
+                diff_match_norm = float(torch.quantile(diff_act.norm(dim=-1), 0.99).item()) + 1e-6
+                c_ratio = float(hp.get("induction_copy_ratio", 1.65))
+                c_gain = c_ratio * (h_sem_norm / diff_match_norm)
+                wo_cont[:512, :256] = 0.75 * wo_cont[:512, :256] + c_gain * u256
+                wo_cont[:512, 256:512] = 0.75 * wo_cont[:512, 256:512] - c_gain * u256
                 wo_cont[576:640, :] = 0.0
             else:
                 wo_cont[576:640, :] = 0.0

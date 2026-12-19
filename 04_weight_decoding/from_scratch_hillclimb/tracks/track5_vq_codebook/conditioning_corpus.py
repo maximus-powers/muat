@@ -333,10 +333,25 @@ def _build_induction_sequences(rng: random.Random) -> list[str]:
     return seqs
 
 
+def _clean_prose_text(raw: str) -> str:
+    """Strip reStructuredText +===+ / +---+ ASCII tables and repetitive # banner lines."""
+    kept: list[str] = []
+    for ln in raw.splitlines():
+        s = ln.strip()
+        if any(pat in s for pat in ("+===", "+---", "|===", "----", "====")):
+            continue
+        if s.startswith("#") and (len(s) < 12 or any(ch in s for ch in "+=|")):
+            continue
+        kept.append(ln)
+    text = "\n".join(kept)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
 def _collect_stdlib_prose_and_code() -> list[str]:
     chunks: list[str] = []
     for text in list(pydoc_data.topics.topics.values()):
-        cleaned = text.strip()
+        cleaned = _clean_prose_text(text)
         if len(cleaned) > 200:
             for start in range(0, min(len(cleaned), 7200), 1800):
                 seg = cleaned[start : start + 1800].strip()
@@ -353,13 +368,17 @@ def _collect_stdlib_prose_and_code() -> list[str]:
     ]
     for mod in modules:
         doc = getattr(mod, "__doc__", None)
-        if isinstance(doc, str) and len(doc.strip()) > 120:
-            chunks.append(doc.strip()[:2800] + "<|endoftext|>")
+        if isinstance(doc, str):
+            cdoc = _clean_prose_text(doc)
+            if len(cdoc) > 120:
+                chunks.append(cdoc[:2800] + "<|endoftext|>")
         try:
             src = inspect.getsource(mod)
-            if len(src) > 400:
-                # Extract clean docstrings and function definitions without giant symbol tables
-                chunks.append(src[:2800] + "\n<|endoftext|>")
+            # Keep clean def/class blocks, skip top license/comment walls
+            src_lines = [ln for ln in src.splitlines() if not ln.lstrip().startswith("#")]
+            csrc = _clean_prose_text("\n".join(src_lines))
+            if len(csrc) > 400:
+                chunks.append(csrc[:2400] + "\n<|endoftext|>")
         except (OSError, TypeError):
             pass
     return chunks
