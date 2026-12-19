@@ -1,0 +1,328 @@
+{
+  "protocol_version": "1.0.0",
+  "study_id": "zero_gradient_circuit_synthesis_and_seams",
+  "single_use_confirmatory_lock": true,
+  "feedback_into_models_or_configs_permitted": false,
+  "harness": {
+    "lm_eval_version": "0.4.13",
+    "model_backend": "hf",
+    "device": "mps",
+    "modify_upstream_tasks": false,
+    "official_tasks": [
+      {
+        "task": "wikitext",
+        "split": "test",
+        "num_docs": 62,
+        "primary_metric": "byte_perplexity",
+        "secondary_metrics": ["word_perplexity", "bits_per_byte"]
+      },
+      {
+        "task": "arc_challenge",
+        "split": "test",
+        "num_items": 1172,
+        "primary_metric": "acc_norm",
+        "secondary_metrics": ["acc"],
+        "chance_baseline": "item_specific_exact_choice_reciprocal_mean"
+      },
+      {
+        "task": "arc_easy",
+        "split": "test",
+        "num_items": 2376,
+        "primary_metric": "acc_norm",
+        "secondary_metrics": ["acc"],
+        "chance_baseline": "item_specific_exact_choice_reciprocal_mean"
+      },
+      {
+        "task": "piqa",
+        "split": "validation",
+        "num_items": 1838,
+        "primary_metric": "acc_norm",
+        "secondary_metrics": ["acc"],
+        "chance_baseline": 0.5
+      },
+      {
+        "task": "hellaswag",
+        "split": "validation",
+        "num_items": 10042,
+        "primary_metric": "acc_norm",
+        "secondary_metrics": ["acc"],
+        "chance_baseline": 0.25
+      },
+      {
+        "task": "gsm8k",
+        "split": "test",
+        "num_items": 1319,
+        "primary_metric": "exact_match,flexible-extract",
+        "secondary_metrics": ["exact_match,strict-match"],
+        "chance_baseline": 0.0,
+        "initial_batch_size": 64,
+        "all_models_wallclock_threshold_sec": 150.0,
+        "repetition_skip_wallclock_ceiling_sec": 180.0
+      }
+    ],
+    "variable_offset_induction_suite": {
+      "num_unique_sequences": 256,
+      "allow_duplicate_prompts": false,
+      "offset_delta_min": 11,
+      "offset_delta_max": 47,
+      "fixed_offset_forbidden": -8,
+      "require_conflicting_single_token_a_foil": true,
+      "require_conflicting_single_token_b_foil_half_split": true,
+      "seed": 20261220
+    },
+    "open_ended_generation_gate": {
+      "num_unseen_prompts": 64,
+      "distinct_non_overlapping_topics": 64,
+      "max_new_tokens": 128,
+      "do_sample": false,
+      "premature_eos_min_tokens": 8,
+      "rep_4gram_collapse_threshold": 0.25
+    }
+  },
+  "statistical_plan": {
+    "binomial_ci_methods": ["wilson_95", "clopper_pearson_95"],
+    "paired_binary_test": "exact_two_sided_mcnemar",
+    "multiplicity_correction": "holm_step_down",
+    "familywise_alpha": 0.05,
+    "wikitext_document_bootstrap_resamples": 2000,
+    "wikitext_bootstrap_seed": 20261221
+  },
+  "disk_safety": {
+    "ephemeral_checkpoint_root": "/private/tmp/muat-stage2-ckpt",
+    "min_free_ssd_gib": 165.0,
+    "delete_checkpoint_immediately_after_model": true
+  },
+  "taxonomy": {
+    "scrambled_gauge_multi_donor_compilation": [
+      {
+        "model_id": "progressive_block_booster",
+        "architecture": "LlamaForCausalLM",
+        "nominal_params_m": 492.4,
+        "exact_params": 492390912,
+        "hidden_size": 756,
+        "intermediate_size": 4608,
+        "num_hidden_layers": 30,
+        "num_attention_heads": 27,
+        "num_key_value_heads": 9,
+        "vocab_size": 49152,
+        "gauge_alignment_gradient_steps": 1440,
+        "post_compile_weight_gradient_steps": 0,
+        "donor_weights": {
+          "donor_01_smollm_v1_instruct": 0.34,
+          "donor_02_smollm2_base": 0.33,
+          "donor_03_smollm2_step240k": 0.33
+        }
+      },
+      {
+        "model_id": "disjoint_circuit_council",
+        "architecture": "LlamaForCausalLM",
+        "nominal_params_m": 562.7,
+        "exact_params": 562679808,
+        "hidden_size": 864,
+        "intermediate_size": 4608,
+        "num_hidden_layers": 30,
+        "num_attention_heads": 27,
+        "num_key_value_heads": 9,
+        "vocab_size": 49152,
+        "gauge_alignment_gradient_steps": 0,
+        "post_compile_weight_gradient_steps": 0,
+        "donor_weights": {
+          "donor_01_smollm_v1_instruct": 0.34,
+          "donor_02_smollm2_base": 0.33,
+          "donor_03_smollm2_step240k": 0.33
+        }
+      },
+      {
+        "model_id": "nonlinear_silu_seams",
+        "architecture": "LlamaForCausalLM",
+        "nominal_params_m": 302.0,
+        "exact_params": 302045952,
+        "hidden_size": 768,
+        "intermediate_size": 2048,
+        "num_hidden_layers": 36,
+        "num_seam_layers": 6,
+        "num_attention_heads": 12,
+        "num_key_value_heads": 4,
+        "vocab_size": 49152,
+        "gauge_alignment_gradient_steps": 0,
+        "post_compile_weight_gradient_steps": 0,
+        "donor_weights": {
+          "donor_01_smollm_v1_instruct": 0.34,
+          "donor_02_smollm2_base": 0.33,
+          "donor_03_smollm2_step240k": 0.33
+        }
+      }
+    ],
+    "cross_species_trajectory_compilation": [
+      {
+        "model_id": "ssm_to_transformer_zero_sgd",
+        "architecture": "LlamaForCausalLM",
+        "source_teacher": "state-spaces/mamba-370m-hf",
+        "nominal_params_m": 606.8,
+        "exact_params": 606831616,
+        "hidden_size": 1024,
+        "intermediate_size": 2048,
+        "num_hidden_layers": 48,
+        "layer_mapping": "1:1",
+        "num_attention_heads": 16,
+        "num_key_value_heads": 16,
+        "vocab_size": 50280,
+        "gauge_alignment_gradient_steps": 0,
+        "post_compile_weight_gradient_steps": 0
+      },
+      {
+        "model_id": "ssm_to_transformer_functional_kl_240s",
+        "architecture": "LlamaForCausalLM",
+        "source_teacher": "state-spaces/mamba-130m-hf",
+        "nominal_params_m": 304.0,
+        "exact_params": 303999744,
+        "hidden_size": 768,
+        "intermediate_size": 3072,
+        "num_hidden_layers": 24,
+        "layer_mapping": "1:1",
+        "num_attention_heads": 12,
+        "num_key_value_heads": 12,
+        "vocab_size": 50280,
+        "gauge_alignment_gradient_steps": 0,
+        "post_compile_weight_gradient_steps_budget_sec": 240.3,
+        "paired_control": "matched_random_init_sgd_240s"
+      }
+    ],
+    "donor_derived_vq_circuit_resynthesis": [
+      {
+        "model_id": "fisher_rvq_6bit_resynthesis",
+        "architecture": "LlamaForCausalLM",
+        "nominal_params_m": 123.88,
+        "exact_params": 123879040,
+        "hidden_size": 640,
+        "intermediate_size": 1792,
+        "num_hidden_layers": 12,
+        "num_attention_heads": 10,
+        "num_key_value_heads": 10,
+        "vocab_size": 49152,
+        "signed_donor_coordinates": [0.32, 0.95, -0.27],
+        "num_vq_stages": 2,
+        "subvector_dim": 2,
+        "centroids_per_subspace": 64,
+        "requires_packed_bytes_round_trip": true,
+        "gauge_alignment_gradient_steps": 0,
+        "post_compile_weight_gradient_steps": 0,
+        "paired_control": "fisher_rvq_unquantized_target"
+      }
+    ],
+    "teacher_conditioned_hypernetwork_generation": [
+      {
+        "model_id": "basisbank_hypernetwork",
+        "status": "reserved_pending_remote_completion",
+        "precommitted_selection_rule": "lowest_stage1_development_c4_byte_normalized_ppl_prior_to_stage2"
+      }
+    ]
+  },
+  "controls": [
+    {
+      "model_id": "arch_matched_random_init",
+      "architecture": "LlamaForCausalLM",
+      "vocab_size": 49152,
+      "hidden_size": 576,
+      "intermediate_size": 1536,
+      "num_hidden_layers": 30,
+      "seed": 20261219
+    },
+    {
+      "model_id": "scrambled_naive_donor_average",
+      "architecture": "LlamaForCausalLM",
+      "vocab_size": 49152,
+      "hidden_size": 576,
+      "intermediate_size": 1536,
+      "num_hidden_layers": 30,
+      "donor_weights": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333]
+    },
+    {
+      "model_id": "oracle_unscrambled_single_donor",
+      "architecture": "LlamaForCausalLM",
+      "source_repo": "HuggingFaceTB/SmolLM2-135M",
+      "commit_sha": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+    },
+    {
+      "model_id": "mamba_370m_ssm_reference",
+      "architecture": "MambaForCausalLM",
+      "source_repo": "state-spaces/mamba-370m-hf"
+    },
+    {
+      "model_id": "mamba_130m_ssm_reference",
+      "architecture": "MambaForCausalLM",
+      "source_repo": "state-spaces/mamba-130m-hf",
+      "commit_sha": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1"
+    },
+    {
+      "model_id": "fisher_rvq_unquantized_target",
+      "architecture": "LlamaForCausalLM",
+      "vocab_size": 49152,
+      "hidden_size": 640,
+      "intermediate_size": 1792,
+      "num_hidden_layers": 12
+    },
+    {
+      "model_id": "matched_random_init_sgd_240s",
+      "architecture": "LlamaForCausalLM",
+      "vocab_size": 50280,
+      "hidden_size": 768,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 24,
+      "seed": 20261219,
+      "wall_clock_budget_sec": 240.4
+    }
+  ],
+  "primary_hypothesis_contrasts": [
+    {
+      "contrast_id": "booster_vs_scrambled_average",
+      "candidate": "progressive_block_booster",
+      "control": "scrambled_naive_donor_average"
+    },
+    {
+      "contrast_id": "booster_vs_random_init",
+      "candidate": "progressive_block_booster",
+      "control": "arch_matched_random_init"
+    },
+    {
+      "contrast_id": "council_vs_scrambled_average",
+      "candidate": "disjoint_circuit_council",
+      "control": "scrambled_naive_donor_average"
+    },
+    {
+      "contrast_id": "council_vs_random_init",
+      "candidate": "disjoint_circuit_council",
+      "control": "arch_matched_random_init"
+    },
+    {
+      "contrast_id": "seams_vs_scrambled_average",
+      "candidate": "nonlinear_silu_seams",
+      "control": "scrambled_naive_donor_average"
+    },
+    {
+      "contrast_id": "seams_vs_random_init",
+      "candidate": "nonlinear_silu_seams",
+      "control": "arch_matched_random_init"
+    },
+    {
+      "contrast_id": "ssm_zero_sgd_vs_matched_random_sgd",
+      "candidate": "ssm_to_transformer_zero_sgd",
+      "control": "matched_random_init_sgd_240s"
+    },
+    {
+      "contrast_id": "ssm_functional_kl_vs_matched_random_sgd",
+      "candidate": "ssm_to_transformer_functional_kl_240s",
+      "control": "matched_random_init_sgd_240s"
+    },
+    {
+      "contrast_id": "fisher_rvq_vs_random_init",
+      "candidate": "fisher_rvq_6bit_resynthesis",
+      "control": "arch_matched_random_init"
+    },
+    {
+      "contrast_id": "fisher_rvq_vs_unquantized_target",
+      "candidate": "fisher_rvq_6bit_resynthesis",
+      "control": "fisher_rvq_unquantized_target"
+    }
+  ]
+}
