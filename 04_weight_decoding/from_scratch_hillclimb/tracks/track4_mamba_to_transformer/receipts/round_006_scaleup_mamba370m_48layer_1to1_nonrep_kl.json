@@ -1,0 +1,187 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T18:41:14.310060+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track4_mamba_to_transformer",
+  "category": "A",
+  "round": 6,
+  "run_id": "scaleup_mamba370m_48layer_1to1_nonrep_kl",
+  "model_type": "llama",
+  "num_parameters": 606831616,
+  "device_evaluated": "cuda",
+  "wall_clock_eval_sec": 196.085,
+  "weight_file_sha256": {
+    "model.safetensors": "0682290d2a2e66b24036c1a5a4f03971047e66feb6e91f1c1100033a9ec4212a"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 225.487,
+    "exit": 226.617
+  },
+  "anticheat": {
+    "category": "A",
+    "anti_cheat_passed": true,
+    "proven_freshly_generated": true,
+    "max_donor_sv_cosine": 0.0,
+    "max_donor_sv_pair": ""
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "source_family": "mamba_ssm",
+    "mamba_sources": [
+      "state-spaces/mamba-370m-hf"
+    ],
+    "compiler_stage": "round4_scaleup_mamba_to_llama",
+    "proven_freshly_generated": true,
+    "random_seed": 20260404,
+    "zero_transformer_donors_accessed": true,
+    "conditioning_sequences_strictly_disjoint": true,
+    "conditioning_corpus_meta": {
+      "compile": {
+        "seq_len": 192,
+        "compile_shape": [
+          320,
+          192
+        ],
+        "polish_shape": [
+          1536,
+          192
+        ],
+        "dev_prose_shape": [
+          32,
+          192
+        ],
+        "compile_sha256": "7600b518abb0058b915f0cb8a5f66fa9bd3ba48cae2b5cec7ef99f7cf8ff6ee7",
+        "polish_sha256": "39b4a91f5bfb1f2fa016f61481d039eafacadd630f096c5f2c375595e97c3c72",
+        "dev_prose_sha256": "195780b7925f741e2ea7f54b38e89299501128dba57b4d1e286e3f3c530832c4",
+        "provenance_rule": "post2023_non_wiki_fineweb_edu + mamba_cached_self_samples + synthetic_random_vocab_repeats"
+      },
+      "polish512": {
+        "shape": [
+          6144,
+          512
+        ],
+        "sha256": "8a2fdf2aa48537a9be9e22717e94282f955ca71be470b38c23d97ec2f08bb651",
+        "provenance_rule": "post2023_non_wiki_fineweb_edu_offset2600 + short_paragraph_eos_packs + synthetic_512_induction",
+        "clean_natural_and_word_induction_filtered": true,
+        "clean_shape": [
+          5747,
+          512
+        ]
+      }
+    },
+    "post_compile_gradient_steps": 770,
+    "teacher_extraction_wall_clock_sec": 515.367,
+    "compile_summary": {
+      "mode": "round2_clean",
+      "mamba_source": "state-spaces/mamba-370m-hf",
+      "num_student_layers": 48,
+      "blocks_per_layer": 1,
+      "hidden_size": 1024,
+      "intermediate_size": 2048,
+      "num_attention_heads": 16,
+      "compile_wall_clock_sec": 1072.788,
+      "post_compile_gradient_steps": 0,
+      "norm_temperature_tau": 0.69494,
+      "oof_calib_obj_before_tau": 7.13606,
+      "oof_calib_obj_after_tau": 6.53588,
+      "final_layer_state_cosine": 0.88076,
+      "mean_layer_delta_r2": 0.3458
+    },
+    "zero_sgd_local_dev_metrics": {
+      "local_disjoint_dev_ppl_192": 375.172,
+      "local_disjoint_dev_ppl_512": 324.553,
+      "local_disjoint_dev_induction_acc": 0.0
+    },
+    "polish_stats": {
+      "optimizer_steps": 770,
+      "skipped_overflow_steps": 1,
+      "micro_batches": 771,
+      "tokens_processed": 787998,
+      "wall_clock_polish_sec": 450.168,
+      "initial_kl_obj": 4.63807,
+      "final_rolling_kl_obj": 3.34989,
+      "freeze_embeddings_and_head": true,
+      "peak_lr": 0.00045,
+      "qk_lr": 0.001
+    },
+    "local_disjoint_dev_metrics": {
+      "local_disjoint_dev_ppl_192": 292.1909,
+      "local_disjoint_dev_ppl_512": 286.4863,
+      "local_disjoint_dev_induction_acc": 0.0417
+    }
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 1016.0896,
+      "bits_per_byte": 2.21646,
+      "byte_normalized_ppl": 466.5398,
+      "evaluated_tokens": 5570,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 575.921,
+      "bits_per_byte": 2.02609,
+      "byte_normalized_ppl": 275.2012,
+      "evaluated_tokens": 5787,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.0,
+    "rep_4gram_rate": 0.73421,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "The first step in the first step, the first step is the first step in the first place.\n\n\n\n\nThe first step in the first step, the first step is the first step.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "The most common factors of the human body is the most common way to be the same. The fact is the most common reason for the same time, but it is not a good idea of the same.\nThe most common reason for the same time is the most common thing that is the same thing that is the same thing.\n\nThe most common thing is that the person is not a person who is not a person.\n\n\nThe first thing is the first thing",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": " First, let's say that the first step is to get the first step.\n\n\n\n\n\n\n\n\nThe first step by step.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": " First, total containers = 2 + 3 = 6. The final answer is the total distance traveled from the second shift.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "    for item in tokens:\n        if item % 1 == 0.append(b)\n            if arr[mid] == target:\n            if arr[mid] == target:\n            lo = mid + 1\n            else:\n            lo = mid + 1\n            else:\n            lo = mid - 1\n            else:\n            lo = mid - 1\n        else:\n            lo = mid - 1\n        else:\n            ",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "    return out\n        if arr[mid] == target:\n            if arr[mid] == target:\n            lo = mid + 1\n            else:\n            lo = mid - 1\n            else:\n            lo = mid - 1\n        else:\n            if arr[mid] == target:\n            lo = mid + 1\n            else:\n            lo = mid - 1\n            else:\n            lo = mid - 1\n",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": false,
+    "gate_min_token_ppl": 575.921,
+    "required_ppl_below": 35.0
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}
