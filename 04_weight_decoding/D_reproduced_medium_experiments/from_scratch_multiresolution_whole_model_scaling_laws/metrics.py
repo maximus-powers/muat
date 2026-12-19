@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from pathlib import Path
 import random
 from typing import Any
 
@@ -409,7 +410,7 @@ def replay_controls(dev: Row, split: Row) -> Row:
     )
 
 
-def replay(dev: Row, split: Row) -> Row:
+def replay(dev: Row, split: Row, root: Path | None = None) -> Row:
     from validation import replay_fitted, provenance, contrasts, origin_checks
     from design import RETRIEVAL
 
@@ -417,7 +418,7 @@ def replay(dev: Row, split: Row) -> Row:
         dev.get("status") == "frozen" and "fitted" in dev,
         "Unsupported completion claim",
     )
-    original = {k: v for k, v in dev.items() if k != "fitted"}
+    original = {k: v for k, v in dev.items() if k not in {"fitted", "full1536"}}
     original["status"] = "incomplete"
     result = replay_controls(original, split)
     fitted = replay_fitted(dev, split, result["models"])
@@ -432,7 +433,7 @@ def replay(dev: Row, split: Row) -> Row:
         )
         and all(len(fitted[n]["audit"].get("shares", {})) >= 10 for n in RETRIEVAL)
     )
-    return dict(
+    board = dict(
         result,
         status="frozen",
         eligible=eligible,
@@ -440,3 +441,10 @@ def replay(dev: Row, split: Row) -> Row:
         development_peak=active,
         **contrasts(fitted),
     )
+    if "full1536" in dev:
+        from full_replay import replay_full
+
+        full = replay_full(dev, split, root or Path(__file__).resolve().parent)
+        board["full1536"] = full
+        board["eligible"] = eligible and full["eligible"]
+    return board

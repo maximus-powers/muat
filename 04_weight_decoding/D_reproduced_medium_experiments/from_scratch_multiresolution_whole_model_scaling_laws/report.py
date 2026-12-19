@@ -17,6 +17,95 @@ def table(headers: list[str], rows: list[list[str]]) -> str:
     )
 
 
+def full_report(data: Row) -> str:
+    rows = []
+    for key in ("smollm", "falcon", "qwen", "phi"):
+        item = data["teachers"][key]
+        rows.append(
+            [
+                item["repo"],
+                str(item["source_width"]),
+                str(item["layers"]),
+                f"{item['native_ppl']:.2f}",
+                f"{item['energy']:.2%}",
+                f"{item['transformers_ppl']:,.2f}",
+                f"{item['projected_ppl']:,.2f}",
+            ]
+        )
+    teachers = table(
+        [
+            "Fit checkpoint",
+            "Width",
+            "Layers",
+            "Native PPL",
+            "Energy retained",
+            "Projected PPL (Transformers)",
+            "Projected PPL (vLLM)",
+        ],
+        rows,
+    )
+    blank = data["models"]["full1536-blank"]
+    prose = blank["retention"]
+
+    def score(task: str) -> str:
+        return f"{blank[task]['correct']}/{blank[task]['n']}"
+
+    tasks = table(
+        [
+            "MMLU-Pro",
+            "BBH",
+            "Minerva",
+            "GSM8K",
+            "IFEval",
+            "MATH-500",
+            "HumanEval+",
+            "MBPP+",
+        ],
+        [[score(k) for k in SUITES]],
+    )
+    return f"""## Width 1,536 before mixing
+
+**None of the four projected teachers passed the required PPL below 25.**
+All four source checkpoints passed on the same 128 WikiText-2 suffixes.
+Each source used its own tokenizer. The projected checkpoints used the
+same 13,854 scored tokens as the original development panel.
+
+{teachers}
+
+Energy measures the fraction of squared length retained on normalized
+calibration activations. It did not predict whether the projected model
+could continue prose. Even Qwen, which shared the evaluation tokenizer,
+lost fluency. The projection also changed the attention layout and rotary
+frequencies. These results do not isolate the cause of the loss.
+
+### Independent blank
+
+The 16-layer random control has {blank["parameters"]:,} parameters. It scored
+**{prose["ppl"]:,.2f} PPL**, stopped naturally on {prose["eos_count"]}/128 prompts and recovered
+{sum(blank["induction"].values())}/32 induction tokens across eight offsets. It answered {score("primary")} primary items.
+
+{tasks}
+
+### What remains unmeasured
+
+The teacher prerequisite stopped the naive average, static transport,
+four-sweep compiler, code, math, mean and two blind transfers before
+mixing. There are no sweep residuals, specialization scores, similarity
+peaks, deletion shares or certificates for those candidates. The
+experiment cannot establish whether transport or the compiler works.
+
+The two Validation fingerprints share one component outside Fit. The
+math input is a reasoning proxy. Both recurrent fingerprints are held
+out. All eight masks assigned zero weight to excluded addresses. This
+checks routing only. The four teacher checkpoints do not cover the
+20 operator lineages. GSM8K admits no retrieved donor and MBPP+ admits
+one lineage. Confirmation remains closed.
+
+## Earlier width-64 and width-1,024 cohorts
+
+"""
+
+
 def results(board: Row) -> str:
     models = board["models"]
 
@@ -148,7 +237,7 @@ def results(board: Row) -> str:
 
 **Development measurements frozen. Certification failed. Confirmation closed.**
 
-The full-probe 16-layer circuit answered {score("closed", "primary")} primary items.
+{full_report(board["full1536"]) if "full1536" in board else ""}The full-probe 16-layer circuit answered {score("closed", "primary")} primary items.
 Its perplexity was {closed["retention"]["ppl"]:,.2f}, compared with
 {models["matched-blank"]["retention"]["ppl"]:,.2f} for the width-matched blank.
 Across {len(ROSTER)} new prints, {stops} of {128 * len(ROSTER)} continuations stopped naturally

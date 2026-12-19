@@ -30,6 +30,208 @@
     "mmlu_pro": 19
   },
   "flip": false,
+  "full1536": {
+    "eligible": false,
+    "heads": 24,
+    "intermediate": 11008,
+    "models": {
+      "full1536-blank": {
+        "checkpoint": "36d0ae8e7aafdf5100402e6e13f8a0b8627b81fb0f5ab21a2ed33c3496d95c01",
+        "gsm8k": {
+          "correct": 0,
+          "n": 12
+        },
+        "humaneval": {
+          "correct": 0,
+          "n": 12
+        },
+        "ifeval": {
+          "correct": 1,
+          "n": 12
+        },
+        "induction": {
+          "1024": 0,
+          "128": 0,
+          "2048": 0,
+          "256": 0,
+          "4096": 0,
+          "512": 0,
+          "64": 0,
+          "8192": 0
+        },
+        "leaderboard_bbh": {
+          "correct": 5,
+          "n": 12
+        },
+        "math_500": {
+          "correct": 0,
+          "n": 12
+        },
+        "mbpp": {
+          "correct": 0,
+          "n": 12
+        },
+        "minerva_math": {
+          "correct": 0,
+          "n": 14
+        },
+        "mmlu_pro": {
+          "correct": 0,
+          "n": 12
+        },
+        "parameters": 1429882368,
+        "primary": {
+          "correct": 6,
+          "n": 74
+        },
+        "retention": {
+          "eos_count": 0,
+          "passages": 128,
+          "ppl": 207356.38712404828,
+          "repetition": 1.5348722986247357e-05,
+          "tokens": 13854
+        }
+      }
+    },
+    "scope": {
+      "fit_overlap": [],
+      "hyper": "b6b9c0874a7aa7bd9c2f1a14bad5be50602208dbb6bfd94cedc5b0964ee1fb63",
+      "masks": {
+        "gsm8k": {
+          "addresses": 0,
+          "excluded_mass": 0.0
+        },
+        "humaneval": {
+          "addresses": 201,
+          "excluded_mass": 0.0
+        },
+        "ifeval": {
+          "addresses": 251,
+          "excluded_mass": 0.0
+        },
+        "leaderboard_bbh": {
+          "addresses": 31,
+          "excluded_mass": 0.0
+        },
+        "math_500": {
+          "addresses": 52,
+          "excluded_mass": 0.0
+        },
+        "mbpp": {
+          "addresses": 6,
+          "excluded_mass": 0.0
+        },
+        "minerva_math": {
+          "addresses": 187,
+          "excluded_mass": 0.0
+        },
+        "mmlu_pro": {
+          "addresses": 250,
+          "excluded_mass": 0.0
+        }
+      },
+      "targets": {
+        "code": {
+          "component": "17lab/qwen14b-tool-routing-full-sft-s11",
+          "repo": "Qwen/Qwen2.5-Coder-14B-Instruct",
+          "revision": "aedcc2d42b622764e023cf882b6652e646b95671",
+          "split": "val"
+        },
+        "mamba-1.4b": {
+          "attention_tensors": 0,
+          "component": "mlx-community/mamba-1.4b-hf-f16",
+          "repo": "state-spaces/mamba-1.4b-hf",
+          "revision": "6e46eae61c27280517feef46f536d16b91076f08",
+          "split": "heldout"
+        },
+        "mamba-2.8b": {
+          "attention_tensors": 0,
+          "component": "state-spaces/mamba-2.8b-hf",
+          "repo": "state-spaces/mamba-2.8b-hf",
+          "revision": "96c48e0292b63f5346b6d30061af2551f7101e26",
+          "split": "heldout"
+        },
+        "math": {
+          "component": "17lab/qwen14b-tool-routing-full-sft-s11",
+          "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+          "revision": "1df8507178afcc1bef68cd8c393f61a886323761",
+          "split": "val"
+        }
+      }
+    },
+    "status": "blocked_before_synthesis",
+    "teacher_ppl_limit": 25,
+    "teachers": {
+      "falcon": {
+        "checkpoint": "9ab83d3164b18cd271a32d6e55521a71d0c5fb9eedff728760bcc813e87ed9de",
+        "component": "abdulvajid/falcon_sql_model_10950",
+        "energy": 0.9715304713964688,
+        "layers": 18,
+        "native_ppl": 16.68320559095162,
+        "native_tokens": 15176,
+        "projected_ppl": 48963.83466627815,
+        "projected_tokens": 13854,
+        "repo": "tiiuae/Falcon3-1B-Base",
+        "revision": "cb37ef3559b157b5c9d9226296ba01a5162da1f7",
+        "source_width": 2048,
+        "transformers_ppl": 48799.736135326144
+      },
+      "phi": {
+        "checkpoint": "014d5272f9550636f1cf2f9762227930cb3eca772044ad11c537ef6a8cdc2ab8",
+        "component": "3mei/phi_3_5_instruct_mini_4bit_reflection_405_v2_8k_gsm8k_3e_qkvogud_mlab_instr_resp",
+        "energy": 0.9773623803943613,
+        "layers": 32,
+        "native_ppl": 12.045799673858735,
+        "native_tokens": 15277,
+        "projected_ppl": 42786.354186102006,
+        "projected_tokens": 13854,
+        "repo": "microsoft/Phi-3.5-mini-instruct",
+        "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+        "source_width": 3072,
+        "transformers_ppl": 42441.13579019876
+      },
+      "qwen": {
+        "checkpoint": "295a27a90b7242d0acba4b6bbd49742219466c0e75653ea88b71bc3e09541709",
+        "component": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "energy": 0.9780327059806706,
+        "layers": 36,
+        "native_ppl": 15.582848201749893,
+        "native_tokens": 13854,
+        "projected_ppl": 2813.7331788586594,
+        "projected_tokens": 13854,
+        "repo": "Qwen/Qwen2.5-3B",
+        "revision": "3aab1f1954e9cc14eb9509a215f9e5ca08227a9b",
+        "source_width": 2048,
+        "transformers_ppl": 2814.226828506176
+      },
+      "smollm": {
+        "checkpoint": "067b2cc78895b4a7f4c26b34f07d41a922597c57437d568ffe8062889c02cf55",
+        "component": "ericlewis/smollm-1.7b-instruct-kto",
+        "energy": 0.9782154772102124,
+        "layers": 24,
+        "native_ppl": 18.90776826741901,
+        "native_tokens": 14171,
+        "projected_ppl": 39281.37076887752,
+        "projected_tokens": 13854,
+        "repo": "HuggingFaceTB/SmolLM-1.7B",
+        "revision": "d7449ff7241c863f3e8accc475155f0f97afa011",
+        "source_width": 2048,
+        "transformers_ppl": 39247.83906186435
+      }
+    },
+    "teachers_healthy": false,
+    "unmeasured": [
+      "full1536-naive-average",
+      "full1536-static-rope-ot",
+      "full1536-closed-loop-compiler",
+      "full1536-code",
+      "full1536-math",
+      "full1536-mean",
+      "full1536-blind-mamba-1.4b",
+      "full1536-blind-mamba-2.8b"
+    ],
+    "width": 1536
+  },
   "lexical": [
     {
       "distinct": 256,

@@ -315,17 +315,42 @@ def verified_payload(root: Path, bundle: bytes) -> None:
     check(found == expected and study == scripts, "Worker source mismatch")
 
 
+def fetch_record(
+    volume: Any, receipt: str, task: str, panel: str, checkpoint: str
+) -> Row:
+    """Read a content-addressed record only in the networked coordinator."""
+    check(
+        isinstance(receipt, str)
+        and len(receipt) == 64
+        and all(c in "0123456789abcdef" for c in receipt),
+        "Invalid transport receipt",
+    )
+    raw = b"".join(volume.read_file(receipt + ".json"))
+    check(hmac.compare_digest(sha(raw), receipt), "Transport digest mismatch")
+    record: Row = json.loads(raw)
+    check(
+        isinstance(record, dict)
+        and record.get("task") == task
+        and record.get("panel_sha256") == panel
+        and record.get("checkpoint") == checkpoint
+        and canonical(record) == raw,
+        "Transport binding mismatch",
+    )
+    return record
+
+
 def confirm(root: Path, grant: str, bundle: bytes) -> Row:
     """Run inside the coordinator with /audit read-only and /production writable."""
     from concurrent.futures import ThreadPoolExecutor
-    from dispatch import VOLUME, register
-    import modal
 
     binding = binding_for(root)
     check(binding["eligible"] is True, "Stage 2 closed")
     review = json.loads(Path("/audit/referee.json").read_bytes())
     authorize(grant, review, binding)
     verified_payload(root, bundle)
+    import modal
+    from dispatch import TRANSPORT, VOLUME, register
+
     output = modal.Volume.from_name(PRODUCTION)
     registry = modal.Dict.from_name("muat-study51-single-use", create_if_missing=True)
     split = json.loads((root / "splits_manifest.json").read_bytes())
@@ -336,9 +361,16 @@ def confirm(root: Path, grant: str, bundle: bytes) -> Row:
 
     def evaluate_once(panel: Row, n: int) -> Row:
         app = modal.App("muat-study51-confirmation")
-        volume = modal.Volume.from_name(VOLUME)
+        transport = modal.Volume.from_name(TRANSPORT, create_if_missing=True)
+        mounts = {
+            "/out": modal.Volume.from_name(VOLUME).with_mount_options(read_only=True),
+            "/audit": modal.Volume.from_name(
+                REFEREE.partition(":")[0]
+            ).with_mount_options(read_only=True),
+            "/transport": transport,
+        }
         workers = {
-            image: register(app, image, volume, sealed=True)
+            image: register(app, image, mounts, sealed=True)
             for image in ("lm", "light", "code")
         }
 
@@ -353,7 +385,9 @@ def confirm(root: Path, grant: str, bundle: bytes) -> Row:
             result = (
                 workers[key].spawn(bundle, task, "closed", review["panel_sha256"]).get()
             )
-            return task, result
+            return task, fetch_record(
+                transport, result, task, review["panel_sha256"], binding["checkpoint"]
+            )
 
         with app.run(detach=True), ThreadPoolExecutor(n) as pool:
             records = dict(pool.map(execute, [*sorted(panel["ids"]), "retention"]))

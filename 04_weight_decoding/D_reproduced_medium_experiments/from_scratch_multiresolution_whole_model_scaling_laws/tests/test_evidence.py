@@ -8,6 +8,8 @@ import math
 import socket
 import subprocess
 import sys
+from copy import deepcopy
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -18,11 +20,24 @@ from metrics import benchmark, grams, replay, retention, routes, validate_print
 from score_frozen import ROOT, packages, verify
 
 
-def development() -> dict[str, Any]:
+@cache
+def frozen_data() -> dict[str, Any]:
     data: dict[str, Any] = json.loads(
         gzip.decompress((ROOT / "development.json.gz").read_bytes())
     )
     return data
+
+
+def development() -> dict[str, Any]:
+    # Mutation tests edit only the small control records. Share read-only witnesses.
+    data = frozen_data()
+    return dict(
+        data,
+        atlas=deepcopy(data["atlas"]),
+        prints=deepcopy(data["prints"]),
+        installations=deepcopy(data["installations"]),
+        measurements={k: dict(v) for k, v in data["measurements"].items()},
+    )
 
 
 def split() -> dict[str, Any]:
@@ -203,7 +218,7 @@ def test_induction_schedule() -> None:
 
 
 def test_mixed_upstream_items() -> None:
-    rec = development()["measurements"]["dense-16"]["leaderboard_bbh"]
+    rec = deepcopy(development()["measurements"]["dense-16"]["leaderboard_bbh"])
     assert benchmark("leaderboard_bbh", rec, split()) == {"correct": 4, "n": 12}
     rec["scores"].pop(next(iter(rec["scores"])))
     with pytest.raises(ValueError, match="Item coverage"):

@@ -58,7 +58,15 @@ def verify(root: Path = ROOT) -> Row:
         == json.loads((root / "inventory.json").read_bytes()),
         "Header record",
     )
-    prior = {k: v for k, v in dev.items() if k != "fitted"}
+    from full_replay import PREVIOUS_DATA, commitment
+
+    legacy = {k: v for k, v in dev.items() if k != "full1536"}
+    check(sha(canonical(legacy)) == PREVIOUS_DATA, "Previous 44 prints changed")
+    check(
+        (root / "full_volume.sha256").read_text() == commitment(dev["full1536"]),
+        "Full-width volume commitment",
+    )
+    prior = {k: v for k, v in legacy.items() if k != "fitted"}
     prior["status"] = "incomplete"
     check(
         sha(canonical(prior))
@@ -72,7 +80,7 @@ def verify(root: Path = ROOT) -> Row:
         "Volume commitment",
     )
     check_files(dev["fitted"])
-    board = replay(dev, split)
+    board = replay(dev, split, root)
     check(board == json.loads((root / "scoreboard.json").read_bytes()), "Score drift")
     check((root / "RESULTS.md").read_text() == results(board), "Report drift")
     return board
@@ -89,5 +97,5 @@ if __name__ == "__main__":
         else "Certification failed. Stage 2 closed."
     )
     print(
-        f"Verified {len(report['models'])} development prints. Stage 1 measurements frozen. {decision}"
+        f"Verified {len(report['models'])} previous prints, four projected teachers and the independent width-1536 blank. Stage 1 measurements frozen. {decision}"
     )

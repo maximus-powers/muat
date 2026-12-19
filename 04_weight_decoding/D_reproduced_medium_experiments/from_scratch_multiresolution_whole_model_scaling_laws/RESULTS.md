@@ -2,6 +2,53 @@
 
 **Development measurements frozen. Certification failed. Confirmation closed.**
 
+## Width 1,536 before mixing
+
+**None of the four projected teachers passed the required PPL below 25.**
+All four source checkpoints passed on the same 128 WikiText-2 suffixes.
+Each source used its own tokenizer. The projected checkpoints used the
+same 13,854 scored tokens as the original development panel.
+
+| Fit checkpoint | Width | Layers | Native PPL | Energy retained | Projected PPL (Transformers) | Projected PPL (vLLM) |
+| --- | --- | --- | --- | --- | --- | --- |
+| HuggingFaceTB/SmolLM-1.7B | 2048 | 24 | 18.91 | 97.82% | 39,247.84 | 39,281.37 |
+| tiiuae/Falcon3-1B-Base | 2048 | 18 | 16.68 | 97.15% | 48,799.74 | 48,963.83 |
+| Qwen/Qwen2.5-3B | 2048 | 36 | 15.58 | 97.80% | 2,814.23 | 2,813.73 |
+| microsoft/Phi-3.5-mini-instruct | 3072 | 32 | 12.05 | 97.74% | 42,441.14 | 42,786.35 |
+
+Energy measures the fraction of squared length retained on normalized
+calibration activations. It did not predict whether the projected model
+could continue prose. Even Qwen, which shared the evaluation tokenizer,
+lost fluency. The projection also changed the attention layout and rotary
+frequencies. These results do not isolate the cause of the loss.
+
+### Independent blank
+
+The 16-layer random control has 1,429,882,368 parameters. It scored
+**207,356.39 PPL**, stopped naturally on 0/128 prompts and recovered
+0/32 induction tokens across eight offsets. It answered 6/74 primary items.
+
+| MMLU-Pro | BBH | Minerva | GSM8K | IFEval | MATH-500 | HumanEval+ | MBPP+ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0/12 | 5/12 | 0/14 | 0/12 | 1/12 | 0/12 | 0/12 | 0/12 |
+
+### What remains unmeasured
+
+The teacher prerequisite stopped the naive average, static transport,
+four-sweep compiler, code, math, mean and two blind transfers before
+mixing. There are no sweep residuals, specialization scores, similarity
+peaks, deletion shares or certificates for those candidates. The
+experiment cannot establish whether transport or the compiler works.
+
+The two Validation fingerprints share one component outside Fit. The
+math input is a reasoning proxy. Both recurrent fingerprints are held
+out. All eight masks assigned zero weight to excluded addresses. This
+checks routing only. The four teacher checkpoints do not cover the
+20 operator lineages. GSM8K admits no retrieved donor and MBPP+ admits
+one lineage. Confirmation remains closed.
+
+## Earlier width-64 and width-1,024 cohorts
+
 The full-probe 16-layer circuit answered 5/74 primary items.
 Its perplexity was 151,163.49, compared with
 154,272.23 for the width-matched blank.

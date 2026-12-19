@@ -8,6 +8,8 @@ from typing import Any
 
 import modal
 
+TRANSPORT_ROOT = "/transport"
+TRANSPORT = "muat-study51-confirmation-transport"
 VOLUME = "muat-study51-from-scratch-truth-test-vol"
 IMAGES = {
     "lm": "im-fQI58kak3cVLYMdxRjll02",
@@ -30,26 +32,10 @@ tar czf - 0*/[a-z]*-*/src/ 04_weight_decoding/D_reproduced_medium_experiments/fr
     return data
 
 
-def register(app: Any, image: str, volume: Any, *, sealed: bool = False) -> Any:
-    if sealed:
-        from confirmation import REFEREE
-
-        mounts: dict[str, Any] = {
-            "/out": volume.with_mount_options(read_only=True),
-            "/audit": modal.Volume.from_name(
-                REFEREE.partition(":")[0]
-            ).with_mount_options(read_only=True),
-        }
-    else:
-        mounts = {
-            "/out": volume,
-            "/atlas": modal.Volume.from_name(
-                "muat-study46-omnimodal-160k-atlas-vol"
-            ).with_mount_options(read_only=True),
-            "/hyper": modal.Volume.from_name(
-                "muat-study49-omnimodal-160k-hypernet-vol"
-            ).with_mount_options(read_only=True),
-        }
+def register(
+    app: Any, image: str, mounts: dict[str, Any], *, sealed: bool = False
+) -> Any:
+    """Mount handles belong to the function specification, never the serialized job."""
 
     @app.function(  # type: ignore[untyped-decorator]
         name="measure_" + image,
@@ -69,7 +55,7 @@ def register(app: Any, image: str, volume: Any, *, sealed: bool = False) -> Any:
     )
     def job(
         bundle: bytes, task: str, name: str, expected_panel: str = ""
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | str:
         import hashlib
         import io
         import os
@@ -80,7 +66,10 @@ def register(app: Any, image: str, volume: Any, *, sealed: bool = False) -> Any:
 
         import modal
 
-        root = Path("/tmp") / modal.current_input_id().replace(":", "-")
+        input_id = modal.current_input_id()
+        if not input_id:
+            raise RuntimeError("Missing worker input identity")
+        root = Path("/tmp") / input_id.replace(":", "-")
         root.mkdir()
         with tarfile.open(fileobj=io.BytesIO(bundle)) as archive:
             archive.extractall(root, filter="data")
@@ -114,7 +103,7 @@ def register(app: Any, image: str, volume: Any, *, sealed: bool = False) -> Any:
         )
         work = root / "results" if sealed else Path("/out/logs") / name / task
         work.mkdir(parents=True, exist_ok=True)
-        logfile = work / (modal.current_input_id() + ".log")
+        logfile = work / (input_id + ".log")
         start = time.time()
         script = {
             "print": "synthesis.py",
@@ -146,13 +135,16 @@ def register(app: Any, image: str, volume: Any, *, sealed: bool = False) -> Any:
             ).returncode
             f.write(f"\nexit={rc} finish={time.time()}\n")
         if sealed:
-            import json
-
             if rc:
                 raise RuntimeError("Confirmation worker failed")
-            record: dict[str, Any] = json.loads((work / "receipt.json").read_bytes())
-            return record
-        volume.commit()
+            # This worker cannot use object storage. Only a digest crosses the RPC.
+            raw = (work / "receipt.json").read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            with (Path(TRANSPORT_ROOT) / (digest + ".json")).open("xb") as stream:
+                stream.write(raw)
+            modal.Volume.from_name(TRANSPORT).commit()
+            return digest
+        modal.Volume.from_name(VOLUME).commit()
         return dict(
             task=task,
             arm=name,
@@ -168,7 +160,15 @@ def main(sandbox: str, jobs: list[str], window: int = 6) -> None:
     if not 1 <= window <= 6:
         raise ValueError("Worker window")
     app = modal.App("muat-s51-development")
-    volume = modal.Volume.from_name(VOLUME)
+    mounts = {
+        "/out": modal.Volume.from_name(VOLUME),
+        "/atlas": modal.Volume.from_name(
+            "muat-study46-omnimodal-160k-atlas-vol"
+        ).with_mount_options(read_only=True),
+        "/hyper": modal.Volume.from_name(
+            "muat-study49-omnimodal-160k-hypernet-vol"
+        ).with_mount_options(read_only=True),
+    }
     bundle = payload(sandbox)
     if not 1 <= len(jobs) or len(set(jobs)) != len(jobs):
         raise ValueError("Use unique jobs")
@@ -209,7 +209,7 @@ def main(sandbox: str, jobs: list[str], window: int = 6) -> None:
         )
         requests.append((engine, task, name))
     functions = {
-        key: register(app, key, volume) for key in sorted({r[0] for r in requests})
+        key: register(app, key, mounts) for key in sorted({r[0] for r in requests})
     }
     with app.run(detach=True):
         print(app.app_id, [f.object_id for f in functions.values()], flush=True)

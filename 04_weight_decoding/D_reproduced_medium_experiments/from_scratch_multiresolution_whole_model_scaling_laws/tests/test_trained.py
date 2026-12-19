@@ -51,7 +51,11 @@ def test_scaling() -> None:
 
 
 def test_immutable_controls(dev: Row) -> None:
-    old = {k: v for k, v in dev.items() if k != "fitted"}
+    from full_replay import PREVIOUS_DATA
+
+    previous = {k: v for k, v in dev.items() if k != "full1536"}
+    assert sha(canonical(previous)) == PREVIOUS_DATA
+    old = {k: v for k, v in previous.items() if k != "fitted"}
     old["status"] = "incomplete"
     assert (
         sha(canonical(old))

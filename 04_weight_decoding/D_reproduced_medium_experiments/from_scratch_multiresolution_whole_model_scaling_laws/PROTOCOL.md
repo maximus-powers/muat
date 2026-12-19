@@ -1,5 +1,100 @@
 # Whole-model printing protocol
 
+## Width 1,536 teacher prerequisite
+
+Before combining families, require **every** projected teacher to score
+below 25 perplexity on the same 128 open WikiText-2 suffixes. Keep
+failed projections. Do not replace a teacher after observing scores.
+The independent blank has no teacher inputs and can be scored separately.
+The width-64 and width-1,024 data, including all 342 evaluator receipts,
+remain in the earlier cohort.
+
+### Sources and controls
+
+Use SmolLM-1.7B, Falcon3-1B-Base, Qwen2.5-3B and Phi-3.5-mini-instruct.
+These are four distinct Fit components. Check the Atlas catalogue,
+direct screens, exact revisions, configuration hashes and safetensor
+shards before loading any weights. Disable remote code. The four
+share direct clearance on MMLU-Pro, Minerva and HumanEval+. Clearance
+is suite-specific. No benchmark item is a calibration target.
+The earlier two small Qwen anchors have no clean donor designation.
+
+Initialize the blank from seed 51 with 16 dense layers. Use 24 attention
+heads of width 64, 11,008 SwiGLU channels, unit RMSNorm and untied
+152,064-row lexical matrices. Run the original ten open tasks with
+the pinned images, evaluator CLIs, item IDs and scoring rules. A context
+window of 16,384 accommodates the longest induction prompt.
+
+### What the projection preserves
+
+Keep the source depth for each health check. Map shared vocabulary
+pieces with equal decodings directly. Otherwise average the source
+segmentation of the decoded piece. Leave absent padding zero.
+Use the screened Study 49 bank. With seed 5101536 sample 4,096 lexical,
+512 induction and 512 counterfactual or null queries without replacement
+within stratum, preserving prefixes, repeats and rotary positions.
+
+Accumulate the uncentered Gram of unit-length residuals at the query
+positions before each source layer. Use its top 1,536 eigenvectors
+and a common seeded Haar rotation from sign-corrected Gaussian QR.
+This is the leading right singular subspace of those activation rows.
+The resulting map has orthonormal columns. A projection from 2,048 or
+3,072 dimensions cannot preserve every vector's length. Report the
+measured fraction of calibration energy retained. No raw residual
+coordinates are selected.
+
+Fold the input and post-attention gains into the incoming projections
+and the final gain into the vocabulary readout. Verify all saved gains
+are one. Expand grouped keys and values to query heads. Resample heads
+and rotary pair indices by normalized interval overlap with matching
+maps on both halves. Use rotary base 10,000. Zero-pad narrower SwiGLU
+banks. These changes need not preserve source attention, particularly
+for long-context scaling or different head sizes. This single-model
+conversion precedes any cross-family optimal transport.
+
+With the live projected prefix, refit attention output and then
+feed-forward output to the projected native residual deltas. Solve
+the smaller primal or dual normal equations by Cholesky. The objective
+is squared error plus a squared Frobenius penalty around the transported
+weight. Damping is 0.1 times the mean diagonal of the feature Gram.
+For the final logit solve, factor out the fixed gain-folded lexical
+matrix on the right. The recorded readout residual is measured before
+that multiplication. No target gradient or benchmark label enters
+the solves. Export bfloat16 weights and reload before scoring.
+
+Use Transformers 4.55.4 for the native baseline with the source
+tokenizer and for a separate projected check. Use vLLM 0.10.1.1
+prompt log probabilities on the saved projection for the decision.
+Sum log probabilities after the first token of each independent suffix,
+divide by the total scored tokens, negate and exponentiate. Only the
+common-tokenizer measurements share the same token denominator.
+
+### Conditional design and stop rule
+
+Use the live Validation charts of Qwen2.5-Coder-14B-Instruct and
+DeepSeek-R1-Distill-Qwen-14B as the code and math inputs. The second
+is a reasoning proxy. Both share a Validation component outside Fit.
+Pool each 33,408-coordinate chart into 128 means and scale by the
+per-coordinate RMS of 36 causal-text Fit charts. Form the midpoint
+and the constant Fit mean in these units. Use the two frozen held-out
+Mamba entropy sketches without target attention tensors. Check the
+seed-49 nonlinear hypernetwork and retain all six encoded inputs.
+Verify the package router over all 256 addresses for each suite.
+A mask check does not establish positive lineage influence.
+
+If any projected teacher fails, stop before averaging, static rotary
+alignment or the four closed-loop sweeps. The specialization and blind
+prints inherit this stop. A future synthesis needs four distinct
+families, each with weight at most 0.40, and complete checkpoint
+ancestry. Require raw, aligned and gauge similarities below 0.95 for
+two-dimensional operators and below 0.9999 for all learned tensors.
+Fixed unit gains carry no learned parameters. Require an actual package
+certificate, at least ten clean Fit lineages with positive deletion
+shares, zero excluded mass and zero target overlap. Absent evidence
+cannot pass. A candidate must also produce fluent prose with natural
+stops and beat the blank, naive average and mean. None of these
+conditions can be inferred from single-teacher perplexity.
+
 ## Original calibration
 
 This is a development record. The experiment asks whether the output of
@@ -313,3 +408,12 @@ of pass, fail and timeout on EvalPlus. Only two passes earn credit.
 The synthetic export test has no Modal access. The failed eligibility
 gate prevents a live confirmation launch. All five production counters
 in the development manifest remain zero.
+
+
+After authorization, the coordinator creates the dedicated
+`muat-study51-confirmation-transport` volume. The worker receives
+only mount specifications and primitive settings. It commits the
+canonical evaluator record under its SHA-256 digest and returns only
+the 64 ASCII digest bytes. The coordinator verifies the digest, task,
+panel and checkpoint before export. Synthetic tests exercise the
+transport with no production access.

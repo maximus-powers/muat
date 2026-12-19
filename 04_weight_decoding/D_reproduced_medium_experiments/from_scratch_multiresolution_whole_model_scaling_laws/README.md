@@ -2,6 +2,17 @@
 
 **Stage 1 measurements are frozen. The promotion test failed. Stage 2 is closed.**
 
+Four independent Fit teachers scored 12.05 to 18.91 perplexity in
+their source models. At width 1,536 the best projected teacher scored
+**2,813.73** on the same 128 suffixes. The activation projection
+retained over 97% of measured calibration energy in every case.
+None reached the required perplexity below 25. Mixing stopped here.
+The independent width-1,536 blank scored 207,356.39 and stopped
+naturally on zero prompts. These results leave the proposed
+cross-family comparison unmeasured.
+
+## Earlier measurements
+
 The full-probe circuit scored **151,163.49 perplexity** on 13,854 prose
 tokens. Its matched blank scored 154,272.23. Neither stopped naturally
 on any of 128 prompts. The same problem persisted across five probe
@@ -61,7 +72,35 @@ case-level native scores, token witnesses, masks and audit results.
 files. The offline replay checks the archived manifest. The checkout
 test also reads the actual package sources when present.
 
-## Reproduce the development run
+## Reproduce the width-1,536 measurements
+
+The new cohort is stored separately under `full1536` in the portable
+evidence and scoreboard. [full_volume.sha256](full_volume.sha256)
+binds the additional manifest. Keep the original volume snapshots
+read-only when preparing a fresh working copy.
+
+1. Mount the working copy at `/out`, the original Atlas at `/atlas`
+   and the hypernetwork source at `/hyper`. Reuse the two original
+   eligible teachers. Stage the Qwen and Phi tokenizer and safetensor
+   files at the pinned revisions in [teacher_inputs.py](teacher_inputs.py)
+   using the corresponding Atlas pins. Use the pinned language image
+   from [dispatch.py](dispatch.py) with networking disabled.
+2. Run `python teacher_health.py NAME` and then
+   `python teacher_prose.py NAME /out/native1536/prose/NAME/receipt.json`
+   for `smollm`, `falcon`, `qwen` and `phi`. Create each output directory
+   for prose first. Keep both logs as `run.log` beside their receipts.
+3. Run `python full_scope.py` with the locked package sources on the
+   import path. Run `python full_blank.py` once. Run the original
+   `evaluate.py full1536-blank TASK` for each open task in its pinned
+   image from a new `/out/native1536/blank/TASK` directory. Save each
+   log there. Only the random control enters the upstream panel.
+4. Run `python full_freeze.py` to check both earlier manifests, rehash
+   all 342 prior receipts, read the native outputs and freeze the new
+   evidence under `native1536/frozen/`. The projected checkpoints and
+   the original upstream outputs stay on the working volume. The
+   portable replay requires neither model files nor network access.
+
+## Reproduce the earlier development run
 
 Use a fresh copy of the original development inputs. Preserve
 `muat-study51-from-scratch-truth-test-vol` and its original

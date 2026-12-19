@@ -263,3 +263,112 @@ def test_interrupted_registry(tmp_path: Path) -> None:
             lambda p, n: records,
         )
     assert state(tmp_path) == [0] * 5
+
+
+def test_transport_binding() -> None:
+    from confirmation import fetch_record
+
+    raw = canonical(
+        dict(
+            task="retention",
+            panel_sha256="a" * 64,
+            checkpoint="b" * 64,
+            items=["word"] * 5000,
+        )
+    )
+    digest = sha(raw)
+    assert len(raw) > 8192 and len(digest.encode()) < 256
+
+    class Transport:
+        data = raw
+
+        def read_file(self, path: str) -> list[bytes]:
+            assert path == digest + ".json"
+            return [self.data[:19], self.data[19:]]
+
+    store = Transport()
+
+    def fetch(
+        value: str = digest,
+        task: str = "retention",
+        panel: str = "a" * 64,
+        model: str = "b" * 64,
+    ) -> Row:
+        return fetch_record(store, value, task, panel, model)
+
+    assert fetch() == json.loads(raw)
+    for invalid in ("/" * 64, "a" * 65, "", raw.decode()):
+        with pytest.raises(ValueError, match="receipt"):
+            fetch(invalid)
+    for key in ("task", "panel", "model"):
+        with pytest.raises(ValueError, match="binding"):
+            fetch(**{key: "other"})
+    store.data = raw[:-1]
+    with pytest.raises(ValueError, match="digest"):
+        fetch()
+
+
+def test_offline_worker_digest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the serialized worker body with a synthetic evaluator and no cloud access."""
+    import inspect
+    import io
+    import runpy
+    import subprocess
+    import sys
+    import tarfile
+    from types import SimpleNamespace
+
+    writes = []
+
+    def lookup(key: str) -> Any:
+        writes.append(key)
+        return SimpleNamespace(commit=lambda: writes.append("commit"))
+
+    fake = SimpleNamespace(
+        Image=SimpleNamespace(from_id=lambda value: value),
+        Volume=SimpleNamespace(from_name=lookup),
+        current_input_id=lambda: str(tmp_path / "worker"),
+    )
+    monkeypatch.setitem(sys.modules, "modal", fake)
+    module = runpy.run_path(str(ROOT / "dispatch.py"))
+
+    def decorator(**options: Any) -> Any:
+        assert (
+            options["serialized"]
+            and options["block_network"]
+            and options["retries"] == 0
+        )
+        return lambda fn: fn
+
+    worker = module["register"](
+        SimpleNamespace(function=decorator), "lm", {"/transport": object()}, sealed=True
+    )
+    assert inspect.getclosurevars(worker).nonlocals == dict(image="lm", sealed=True)
+    monkeypatch.setitem(worker.__globals__, "TRANSPORT_ROOT", str(tmp_path))
+    monkeypatch.setenv("MODAL_IMAGE_ID", "synthetic")
+    assert not writes
+    raw = canonical(
+        dict(
+            task="retention",
+            panel_sha256="a" * 64,
+            checkpoint="b" * 64,
+            payload="x" * 20000,
+        )
+    )
+
+    def pretend(args: list[str], **kwargs: Any) -> Any:
+        if args[0] != "nvidia-smi":
+            (kwargs["cwd"] / "receipt.json").write_bytes(raw)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(subprocess, "run", pretend)
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        item = tarfile.TarInfo(
+            "04_domain/D_studies/from_scratch_multiresolution_test/sealed.py"
+        )
+        tar.addfile(item, io.BytesIO())
+    receipt = worker(buffer.getvalue(), "retention", "closed", "a" * 64)
+    assert receipt == sha(raw) and len(receipt.encode()) < 256
+    assert (tmp_path / (receipt + ".json")).read_bytes() == raw
+    assert writes == [module["TRANSPORT"], "commit"]
