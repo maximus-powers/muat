@@ -1,0 +1,243 @@
+[
+  {
+    "id": "1.37",
+    "draw": "wave.37",
+    "start": 288.1666666666667,
+    "speech": 288.24999999999994,
+    "stop": 305.35999999999996,
+    "end": 306.75,
+    "text": "So far, the only thing that went wrong was a missing measurement. So let's be generous. Suppose the fingerprint pins down the subject model's whole curve, its answer to every possible input. A neural network can follow any curve. Surely a hypernetwork can follow any network.",
+    "stillFrame": 7331
+  },
+  {
+    "id": "1.38",
+    "draw": "wave.38",
+    "start": 306.75,
+    "speech": 306.8333333333333,
+    "stop": 316.4633333333333,
+    "end": 316.875,
+    "text": "Here's a subject model that says no. Its input is an angle, and its curve is a wave. Up to one, down to zero, twice in every full turn."
+  },
+  {
+    "id": "1.39",
+    "draw": "wave.39",
+    "start": 316.875,
+    "speech": 316.9583333333333,
+    "stop": 327.6483333333333,
+    "end": 328.04166666666663,
+    "text": "Every model in this family draws the same wave. All that changes from one model to the next is where the wave sits. Slide it along, and you have a different subject model."
+  },
+  {
+    "id": "1.40",
+    "draw": "wave.40",
+    "start": 328.0416666666667,
+    "speech": 328.125,
+    "stop": 348.445,
+    "end": 349.8333333333333,
+    "text": "Now fix two probes, forty-five degrees apart, and record the height of the curve at each. One height leaves two candidate waves, mirror images of each other, and the second picks between them. So these two numbers tell us exactly where the wave sits. That's its fingerprint, and it settles every answer.",
+    "stillFrame": 8365
+  },
+  {
+    "id": "1.41",
+    "draw": "wave.41",
+    "start": 349.8333333333333,
+    "speech": 349.91666666666663,
+    "stop": 358.7466666666666,
+    "end": 359.125,
+    "text": "Notice that the wave repeats. Slide it over by exactly one hump, half a turn, and it's the same curve, with the same fingerprint."
+  },
+  {
+    "id": "1.42",
+    "draw": "wave.42",
+    "start": 359.125,
+    "speech": 359.2083333333333,
+    "stop": 379.37833333333333,
+    "end": 379.79166666666663,
+    "text": "The output model can draw this same wave, and here's how it does it. Inside, a hidden unit turns the input into a hidden curve, a slower wave that is positive for half the turn and negative for the other half. The output is the hidden value, squared. So one hump comes from the positive half, and the other from the negative half."
+  },
+  {
+    "id": "1.43",
+    "draw": "wave.43",
+    "start": 379.7916666666667,
+    "speech": 379.875,
+    "stop": 390.845,
+    "end": 391.25,
+    "text": "For any single subject model that's no trouble. Either hump can be the positive one. Both choices give a perfect copy, and the hypernetwork only has to pick one."
+  },
+  {
+    "id": "1.44",
+    "draw": "wave.44",
+    "start": 391.25,
+    "speech": 391.3333333333333,
+    "stop": 408.4633333333333,
+    "end": 410.125,
+    "text": "Now slide the subject's wave slowly along. A hypernetwork is a neural network, and a neural network can't jump. A small change in the fingerprint means a small change in the weights, so the hidden curve can only move a little at a time. Where will it be once the wave has moved over by one hump?"
+  },
+  {
+    "id": "1.45",
+    "draw": "wave.45",
+    "start": 410.125,
+    "speech": 410.2083333333333,
+    "stop": 417.68833333333333,
+    "end": 418.0833333333333,
+    "text": "The subject's curve is back where it started. Same fingerprint, so the hypernetwork must hand us the very same weights."
+  },
+  {
+    "id": "1.46",
+    "draw": "wave.46",
+    "start": 418.0833333333333,
+    "speech": 418.16666666666663,
+    "stop": 423.64666666666665,
+    "end": 424.04166666666663,
+    "text": "But a hidden curve that followed the wave is now upside down. It can't do both."
+  },
+  {
+    "id": "1.47",
+    "draw": "wave.47",
+    "start": 424.0416666666667,
+    "speech": 424.125,
+    "stop": 443.305,
+    "end": 443.7083333333333,
+    "text": "Something has to give. Mark one peak of the subject's curve, and follow it as it slides. Under the mark, the hidden curve starts at plus one. The mark ends up on the other hump, and there the very same hidden curve reads minus one. With no jump allowed, it has to cross zero on the way."
+  },
+  {
+    "id": "1.48",
+    "draw": "wave.48",
+    "start": 443.7083333333333,
+    "speech": 443.79166666666663,
+    "stop": 452.1316666666666,
+    "end": 452.54166666666663,
+    "text": "At that moment, the hidden curve reads zero under the mark. So right where the subject model answers one, the output model answers zero."
+  },
+  {
+    "id": "1.49",
+    "draw": "wave.49",
+    "start": 452.5416666666667,
+    "speech": 452.625,
+    "stop": 466.275,
+    "end": 467.66666666666663,
+    "text": "That's a miss of one, the whole answer. No better than an output model that always answers zero. Every wave has perfect weights, the fingerprint tells us which wave we have, and still no continuous rule can choose them all.",
+    "stillFrame": 11193
+  },
+  {
+    "id": "1.50",
+    "draw": "wave.50",
+    "start": 467.6666666666667,
+    "speech": 467.75,
+    "stop": 476.05,
+    "end": 476.4583333333333,
+    "text": "There are two ways to repair this. The first is a bigger output model. Give it two hidden units, and let it add up their two squares."
+  },
+  {
+    "id": "1.51",
+    "draw": "wave.51",
+    "start": 476.4583333333333,
+    "speech": 476.54166666666663,
+    "stop": 489.3616666666666,
+    "end": 489.75,
+    "text": "Here's a rule for the pair. Both hidden curves follow the subject's wave, and they share its height between them. The first unit's share is the first probe reading. The second unit takes the rest."
+  },
+  {
+    "id": "1.52",
+    "draw": "wave.52",
+    "start": 489.75,
+    "speech": 489.8333333333333,
+    "stop": 505.2733333333333,
+    "end": 505.66666666666663,
+    "text": "As the wave slides, the first unit's hidden curve shrinks to nothing, and grows back with its positive half under the other hump. Nothing jumps, because it passed through zero. And while it was gone, the second unit drew the whole curve."
+  },
+  {
+    "id": "1.53",
+    "draw": "wave.53",
+    "start": 505.6666666666667,
+    "speech": 505.75,
+    "stop": 516.4100000000001,
+    "end": 517.7916666666666,
+    "text": "They take turns, and their two squares always add up to exactly the subject's curve. Same fingerprint, one more hidden unit, and the copy is perfect for every wave.",
+    "stillFrame": 12396
+  },
+  {
+    "id": "1.54",
+    "draw": "wave.54",
+    "start": 517.7916666666666,
+    "speech": 517.875,
+    "stop": 533.595,
+    "end": 534.0,
+    "text": "The second repair keeps a single hidden unit, and changes what we read. Look inside the subject model. It's built the same way. A hidden unit turns the input into a number that can be positive or negative, and the output is that number squared."
+  },
+  {
+    "id": "1.55",
+    "draw": "wave.55",
+    "start": 534.0,
+    "speech": 534.0833333333334,
+    "stop": 546.6633333333333,
+    "end": 547.0416666666666,
+    "text": "That hidden number is an activation. Squaring it erases the sign, and with the sign goes the difference between the two humps. That's why, from the outputs, they looked identical."
+  },
+  {
+    "id": "1.56",
+    "draw": "wave.56",
+    "start": 547.0416666666666,
+    "speech": 547.1250000000001,
+    "stop": 560.2650000000001,
+    "end": 560.6666666666667,
+    "text": "So probe the same two inputs, but record the activations instead of the outputs. This fingerprint knows which hump is the positive one. The hypernetwork can simply hand the subject's hidden curve to the output model."
+  },
+  {
+    "id": "1.57",
+    "draw": "wave.57",
+    "start": 560.6666666666666,
+    "speech": 560.75,
+    "stop": 573.57,
+    "end": 573.9583333333334,
+    "text": "Replay the slide. The fingerprint of outputs comes back to where it started. The fingerprint of activations doesn't. Both readings have changed sign, so nothing forces the hidden curve through zero."
+  },
+  {
+    "id": "1.58",
+    "draw": "wave.58",
+    "start": 573.9583333333334,
+    "speech": 574.0416666666667,
+    "stop": 586.0616666666667,
+    "end": 586.4583333333334,
+    "text": "Compare the two fingerprints. They use the same two probes, and both settle every output. But only one of them lets a continuous hypernetwork write the weights of a single hidden unit."
+  },
+  {
+    "id": "1.59",
+    "draw": "wave.60",
+    "start": 586.4583333333334,
+    "speech": 586.5416666666667,
+    "stop": 597.0916666666667,
+    "end": 599.375,
+    "text": "So there are two separate questions. What does a fingerprint have to tell apart? And what does a continuous choice of weights have to remember? This paper is about both.",
+    "stillFrame": 14354
+  },
+  {
+    "id": "2.01",
+    "draw": "fingerprint.1",
+    "start": 614.0416666666666,
+    "speech": 614.2916666666666,
+    "stop": 631.4116666666666,
+    "end": 631.7916666666666,
+    "text": "First, what exactly is a fingerprint? A subject model is an architecture together with its weights. A probe is a fixed measurement that returns one number for any subject model. Choose a finite panel of probes, and the list of their readings is the behavioral fingerprint."
+  },
+  {
+    "id": "2.02",
+    "draw": "fingerprint.1.5",
+    "start": 631.7916666666666,
+    "speech": 631.875,
+    "stop": 648.725,
+    "end": 650.125,
+    "text": "What does a fingerprint leave open? Between the probes, it says nothing on its own. But suppose we know how steep the subject's curve can get. Then every model with this fingerprint has to stay inside these boxes. Add probes, and the boxes shrink.",
+    "stillFrame": 15572
+  },
+  {
+    "id": "2.06",
+    "draw": "fingerprint.2",
+    "start": 695.5416666666666,
+    "speech": 695.625,
+    "stop": 710.235,
+    "end": 711.625,
+    "text": "What a probe reads makes a difference. An output depends only on the function the model computes. An activation can tell apart two models that compute exactly the same function, the way it told a hidden curve from its upside-down copy.",
+    "stillFrame": 17048
+  }
+]
