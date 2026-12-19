@@ -23,11 +23,11 @@
 \begin{abstract}\fontsize{9.5}{10.8}\selectfont
 Neural networks learn geometric representations of data. Can this relationship be reversed? Can the activations elicited by data of known structure organize neural networks into a shared weight space across architectures and modalities?
 
-In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. We investigate how much of a neural network can similarly be determined by its relationships with a finite set of shared probes. Together, these relationships form a behavioral fingerprint. Motivated by the Platonic Representation Hypothesis, we prove that on compact families with continuous profiles, close behaviors force close Gram kernels exactly when equal behaviors imply equal kernels. The same test works in reverse.
+In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. How much of a neural network do its responses to a finite set of shared probes determine? Together, these responses form a behavioral fingerprint. The Platonic Representation Hypothesis motivates a precise test. On compact families with continuous profiles, close behaviors force close Gram kernels exactly when equal behaviors imply equal kernels. The same test works in reverse.
 
-Classical universal approximation establishes when suitable weights exist for individual functions. We prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Surprisingly, under our assumptions, this universal capability is equivalent to the ability to continuously generate weights for arbitrary finite mixtures of behaviors to any accuracy.
+Classical universal approximation establishes when suitable weights exist for individual functions. I prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Under the theorem's hypotheses, this is possible exactly when, for each finite list of behaviors and each positive tolerance, one continuous weight rule realizes every mixture of the list within that tolerance.
 
-We characterize the information and architectural constraints governing behavior-based weight reconstruction and editing. We establish when finite observations suffice to reconstruct infinite families of neural networks and when no amount of training data, optimization, or hypernetwork capacity can overcome the limits of reconstruction.
+Bounds for reconstruction and editing separate the information in a fingerprint from the constraints of the output architecture. They identify when finite observations suffice to reconstruct infinite families of neural networks and when no amount of training data, optimization, or hypernetwork capacity can overcome the limits of reconstruction.
 
 These results establish a mathematical framework for determining, before training begins, what can be achieved through behavior-based weight-space learning and what cannot.
 \end{abstract}
@@ -35,37 +35,37 @@ These results establish a mathematical framework for determining, before trainin
 
 \section{When the models become the data}
 
-A neural network can tell us how similar two images are. How much can
-two images tell us about the similarity of two neural networks?
+A neural network can measure the similarity of two images. How well can
+two images measure the similarity of two neural networks?
 
 Give each network a row in a table and each image a column. Enter
 the probability assigned to the label \emph{cat}. Read down a column
-and the networks give us coordinates for an image. Read across a row
-and the images give us coordinates for a network.
+and the networks give coordinates for an image. Read across a row
+and the images give coordinates for a network.
 
 Each row is a \emph{behavioral fingerprint}, the effect of one model
 on a specified set of probes. Score it against labels or compare it
 with other rows, even across architectures and, with matched probes,
 across modalities.
 
-Now keep only the rows. How closely can we approximate and reproduce
-the behavior of other models from their fingerprints?
+Now keep only the rows. Given one model's fingerprint, how closely can
+a second model approximate and reproduce the behavior of the first?
 
 Replace images by directions in the plane. A network projects a unit
 vector \(x\) onto a hidden unit vector \(u\) and squares the result,
 \(f_u(x)=(u\Tp x)^2\). Probe in two directions \(45^\circ\) apart.
 The Euclidean distance between fingerprints equals the largest
-difference between functions on the whole circle. Two numbers tell us
+difference between functions on the whole circle. Two numbers determine
 every answer the network will ever give.
 
-Can we write weights for one square continuously from those numbers?
-The best worst-case error is one, exactly what we get by returning
-zero. Allow two squares and the error drops to zero.
+Can a continuous rule turn those two numbers into weights for one square?
+The best worst-case error is one. Returning zero does just as well.
+Allow two squares and the error drops to zero.
 
-A neural network's learned behavior is itself an object from which we
-can learn. Policy fingerprints~\cite{harb2020pen}, recurrent network
+A neural network's learned behavior is itself an object from which
+another network can learn. Policy fingerprints~\cite{harb2020pen}, recurrent network
 emulators~\cite{herrmann2024probing} and the Model Atlas~\cite{horwitz2025atlas}
-put it to work. We bring these uses together in one question.
+put it to work. I bring these uses together in one question.
 \emph{When can a fingerprint stand in for the model that made it?}
 
 \clearpage
@@ -73,40 +73,39 @@ The Yoneda lemma~\cite{yoneda} says that the maps into an object,
 with their rules of composition, determine it up to isomorphism.
 For interpretation, a finite panel suffices if it separates every
 pair that the property of interest distinguishes. For a scalar score,
-we need only separate pairs too far apart for a common answer.
+the panel need only separate pairs too far apart for a common answer.
 
 \newcommand{\editexamples}{Proposition~\ref{prop:copy-edit}}
 \input{01_figure}
 
 \paragraph{Which probes matter?}
-To replace \((u,v)\) by \((q,v)\) in Figure~\ref{fig:lift}, we need
+To replace \((u,v)\) by \((q,v)\) in Figure~\ref{fig:lift}, read
 only \(v\) once \(q\) is given. To edit the original by adding
-\((q-u,0)\), we need only \(u\). Keeping the model reverses which
+\((q-u,0)\), read only \(u\). Keeping the model reverses which
 probe to buy (Sections~\ref{sec:pairs} and~\ref{sec:edit}).
 
 \paragraph{Where does a model belong?}
-Even without decoding weights, distances to reference models let us
-search a library. We bound what survives compression, noise and
-uncertainty in matching probes across modalities
-(Section~\ref{sec:storage}).
+Distances to reference models make a library searchable without
+decoding weights. Section~\ref{sec:storage} bounds the effect of
+compression, noise and uncertainty in matching probes across modalities.
 
 \paragraph{What does agreement reveal?}
 The Platonic Representation Hypothesis~\cite{platonic} suggests that
 independent learners converge on a shared geometry. When do similar
-answers force similar hidden geometry? Our two probes recover every
-hidden inner product. Yet \(u=\pm e_1\) agree on every input and
-return four and zero if we add one to the hidden activation at \(e_1\)
-before squaring. One signed probe tells us which
+answers force similar hidden geometry? The two probes recover every
+hidden inner product. Yet \(u=\pm e_1\) agree on every input. Add
+one to the hidden activation at \(e_1\) before squaring and the two
+models return four and zero. One signed probe reveals which is which
 (Section~\ref{sec:geometry}).
 
-\paragraph{Can we put the behavior back into weights?}
+\paragraph{Can a fingerprint supply the weights?}
 Classical universal approximation~\cite{cybenko,hornik} gives weights
-for each function. We want one continuous rule that writes them before
-the next input arrives. With a little room for error, an answer that
-works at one reading works nearby. Finitely many suffice. Where they
-overlap, we can blend predictions. Can weights follow the blend?
+for each function. Can one continuous rule write them before the next
+input arrives? With a little room for error, an answer that works at
+one reading works nearby. Finitely many suffice. Where they overlap,
+blend the predictions. Can the weights follow the blend?
 
-Our Meta Universal Approximation Theorem makes this an exact test.
+The Meta Universal Approximation Theorem makes this an exact test.
 A family can follow every finite blend continuously to arbitrary
 accuracy if and only if it can approach the accuracy the fingerprint
 permits on every compact problem (Section~\ref{sec:mixtures}).
@@ -134,8 +133,8 @@ assignment with value \(a\in F(A)\) at the identity must answer
 and the presheaf \(F\). For \(F=yV\) this recovers \(f:X\to V\) from
 \(g\mapsto f\circ g\). A finite panel \(i:P\hookrightarrow X\) keeps
 \(f\circ i\). Lu et al.~\cite{lu2026indra} use enriched Yoneda to
-represent data samples through their relations. Here the model itself
-is the object we wish to interpret.
+represent data samples through their relations. Here the object of
+interpretation is the model itself.
 
 Identifying subjects with equal fingerprints gives a
 \emph{behavioral weight space} homeomorphic to \(S_P(\Theta)\) by
@@ -188,7 +187,7 @@ On page one let \(h_u(x)=u\Tp x\), \(d=(e_1+e_2)/\sqrt2\) and
  P=uu\Tp=\begin{pmatrix}\alpha&\beta-1/2\\ \beta-1/2&1-\alpha\end{pmatrix},
  \qquad h_u(x)h_u(x')=x\Tp Px' .
 \]
-Since \((uu\Tp-vv\Tp)^2=\|s_u-s_v\|_2^2 I\), we have
+The identity \((uu\Tp-vv\Tp)^2=\|s_u-s_v\|_2^2 I\) gives
 \(\|f_u-f_v\|_\infty=\|s_u-s_v\|_2\). Turn \(u\) through half a circle.
 A continuous weight \(w(P)\) for \((w\Tp x)^2\) returns to its start while \(u\) reverses.
 Thus \(w(P)\Tp u\) vanishes somewhere. At \(x=u\) the target is one
@@ -222,7 +221,7 @@ Continuity still costs one by the half-turn.
 \end{center}
 A second probe reveals the whole function and leaves the continuous
 error at one. A second square reveals nothing new and halves it.
-Give us both and the error vanishes.
+Add both and the error vanishes.
 
 \paragraph{Substitution.}
 For a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\), write

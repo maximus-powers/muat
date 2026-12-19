@@ -35,13 +35,13 @@ the base model \(\theta\) and evaluate \(R(\theta+\Delta(S(\theta),q))\).
 A zero update preserves every response with \emph{no} probes, and equal
 fingerprints can produce distinct outputs through \(\theta\).
 
-Keeping the base model can even reverse which probe we must measure. On
+Keeping the base model can even reverse which probe matters. On
 the two unit coordinate segments \(D=([0,1]\times\{0\})\cup(\{0\}\times[0,1])\),
 set \(F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1)\) with \(\s(s)=\max(0,s)\),
 where endpoint probes read \(u,v\in[0,1]\). To construct the edit
-\(F_{q,v}\) from scratch with \(q\) supplied, only \(v\) is needed. If
-instead the base model already supplies \(F_{u,v}\) and we add an output
-correction, then on \(D\)
+\(F_{q,v}\) from scratch with \(q\) supplied, only \(v\) is needed.
+If the base model already supplies \(F_{u,v}\), then the required
+output correction on \(D\) satisfies
 \[
         F_{q,v}-F_{u,v}=F_{q,0}-F_{u,0},
 \]

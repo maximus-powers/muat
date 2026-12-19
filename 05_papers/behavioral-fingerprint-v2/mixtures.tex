@@ -13,13 +13,13 @@ Write \(b+Ay\) as the bias and keep \(B\) and all subsequent layers.
 HyperDeepONet~\cite{hyperdeeponet} explicitly uses a hypernetwork to
 generate the target network's parameters.
 
-Now let the recipient specify the architecture. On page one a recipient
-with two squares can reproduce the behavior exactly. What guarantee
-can we give a recipient who has only one?
+Now let the recipient specify the output architecture. The two readings
+on page one suffice for exact reconstruction with two squares. What
+guarantee remains if the recipient can run only one square?
 
 Fix a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\).
 Take \(\BB=C(K,\R)\) with the uniform norm on a nonempty compact
-metric space \(K\). We seek the following guarantee. For every nonempty
+metric space \(K\). Consider the following guarantee. For every nonempty
 compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
 \(\varepsilon>0\), there are \(R\in\RR\) and \(H\in C(Y,W_R)\) with
 \[
@@ -28,8 +28,7 @@ compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
 \]
 At reading \(y\) the rule must commit before \(x\) arrives. With slack,
 each good answer works nearby. Compactness leaves finitely many.
-On overlaps we can blend their behaviors. Can weights follow the
-proportions?
+On overlaps, blend their behaviors. Can weights follow the proportions?
 
 Return to an arbitrary real normed space \(\BB\). For any finite
 list \(b=(b_1,\ldots,b_m)\) in \(\BB\), even one with unrealizable
@@ -40,8 +39,8 @@ Compare
  \mu(b)=\inf_{R\in\RR,\,H\in C(\Delta_m,W_R)}
                \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-In \(E_b\) we choose proportions separately at each reading.
-In \(\mu(b)\) we give the generator the proportions themselves.
+For \(E_b\), choose the proportions separately at each reading.
+For \(\mu(b)\), give the proportions themselves to the generator.
 One continuous weight rule must follow them all.
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
@@ -223,9 +222,9 @@ Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
       \tfrac14\min_{v_i=\pm u_i}\ \max_{i,j}\|v_i-v_j\|_2^2 .}
 \]
 For optimal signs the linear generator \(w(p)=\sum_i p_i v_i\)
-attains this bound. The same minimum holds
-if we test only mixtures of at most two entries at a time, requiring
-the same continuous generator on the union of the edges.
+attains this bound. Testing only mixtures of at most two entries
+at a time gives the same minimum, provided one continuous generator
+serves the entire union of the edges.
 \end{theorem}
 
 \begin{proof}
@@ -382,7 +381,7 @@ Refining the open cover in Theorem~\ref{thm:muat} to multiplicity at most
        =\sup_{m\ge1,\ b\in\BB^m}\mu^{[d]}(b).
 \]
 
-\paragraph{What if we only need a quarter-turn?}
+\paragraph{What changes on a quarter-turn?}
 Take \(u=(\cos\theta,\sin\theta)\) for \(0\le\theta\le\pi/2\).
 The nonnegative square roots of the diagonal of \(P=uu\Tp\) give one
 continuous square with \(\Es=0\). Yet \(\inf_b(E_b+\mu(b))=1/2\):

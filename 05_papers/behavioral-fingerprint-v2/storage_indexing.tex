@@ -61,7 +61,7 @@ Among all continuous encoders \(H:A(J)\to\R^r\) and continuous decoders
  \quad\underbrace{\sigma_{r+1}(B)}_{\text{beyond the code dimension}}
  \right\}.}
 \end{equation}
-We count missing singular values as zero.
+Missing singular values count as zero.
 \end{theorem}
 \begin{proof}
 Opposite points \(u,-u\in J\cap\ker A\) share probes and force error at
@@ -145,9 +145,9 @@ error \(\|Bz\|_2|s\Tp p|\le\|Bz\|_2\).
 \end{proof}
 
 \paragraph{How many measurements must survive noisy compression?}
-Suppose we process a compact family \(X\subset\BB\) into a stored
-fingerprint \(S(f)\in[0,1]^m\) continuously before additive corruption
-\(z=S(f)+e\) with \(\|e\|_\infty\le\eta\), \(0<\eta<1/2\). Put
+For a compact family \(X\subset\BB\), store a fingerprint
+\(S(f)\in[0,1]^m\) that depends continuously on the function. The
+corrupted reading is \(z=S(f)+e\) with \(\|e\|_\infty\le\eta\), \(0<\eta<1/2\). Put
 \(q=\lceil1/(2\eta)\rceil\) and
 \[
  D_m(X;\RR)=\inf_{R\in\RR,\,S,H}\ \max_{f\in X,\,\|e\|_\infty\le\eta}
@@ -252,8 +252,8 @@ fewest continuous real coordinates on
 \end{enumerate}
 
 Jenkinson Alvarez~\cite[Prop.~27]{alvarez} established the rank-one
-threshold with the projector available to the decoder. We ask which
-families of projectors can share one code for all later queries.
+threshold with the projector available to the decoder. Which families
+of projectors can share one code for all later queries?
 
 \begin{prop}[A common representation for later queries]\label{prop:common}
 Encode a unit-ball input \(x\) continuously as \(h(y,x)\in\R^r\) before
@@ -284,13 +284,13 @@ Horwitz et al.~\cite[Sec.~4.2]{horwitz2025atlas} propose the Model
 Atlas, a graph of models, their attributes and the transformations
 between them. They describe how learning on concatenated responses
 avoids ambiguities of parameter order. Take those responses as
-coordinates. How much of a behavioral neighborhood can we recover
-across architectures without decoding a single weight?
+coordinates. How much of a model's behavioral neighborhood do they
+reveal across architectures without decoding a single weight?
 
 \paragraph{When can one fingerprint stand in for another?}
 Let \(S,D\) be continuous fingerprints on compact \(\Theta\) with metric
-ranges. Neither need determine the other. How well can we read from \(S\)
-any scalar score of \(D\) that changes by at most the distance in \(D\)?
+ranges. Neither need determine the other. How accurately can \(S\)
+predict any scalar score of \(D\) that changes by at most the distance in \(D\)?
 Write \(d_D(\theta,\phi)\) for the distance between their \(D\)-readings,
 and similarly for \(S\). For \(L\ge0\),
 \begin{equation}\label{eq:reuse}
@@ -320,9 +320,9 @@ On a finite \(\delta\)-net \(P\subset K\) for \(d\), the fingerprint
  \|s_\theta-s_\phi\|_\infty\le D_F(\theta,\phi)
  \le\|s_\theta-s_\phi\|_\infty+2\delta .
 \]
-If we store only the index \(I(s)=(\|s-z\|_\infty)_{z\in Z}\) of
-distances to a finite set \(Z\subset\R^P\) of label vectors or reference
-fingerprints covering attainable fingerprints within \(\rho\), then
+Store only the index \(I(s)=(\|s-z\|_\infty)_{z\in Z}\) of distances
+to a finite set \(Z\subset\R^P\) of label vectors or reference
+fingerprints covering attainable fingerprints within \(\rho\). Then
 \[
  \|I(s_\theta)-I(s_\phi)\|_\infty\le D_F(\theta,\phi)
  \le\|I(s_\theta)-I(s_\phi)\|_\infty+2(\delta+\rho),

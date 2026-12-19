@@ -2,11 +2,11 @@
 
 Huh et al.~\cite{platonic} marshal evidence that models trained on
 different objectives and modalities come to represent the world in
-increasingly similar ways. Their Platonic Representation Hypothesis
-invites a question we can ask from the other side of the network.
-If two learners come to give the same answers, what must they have
-in common inside? We give a condition on the family. Whether training
-drives a particular pair toward agreement is a separate question.
+increasingly similar ways. I approach their Platonic Representation
+Hypothesis from the other side of the network. If two learners come
+to give the same answers, what must they have in common inside?
+The criterion below concerns the family. Whether training drives a
+particular pair toward agreement is a separate question.
 
 Compare continuous feature maps \(h\) of possibly different widths on
 matched inputs \(x,x'\in K\) by their Gram kernels
@@ -146,9 +146,9 @@ predicts \(1\) versus \(0\) on the second point even as \(C=\delta\to0\).
 Probing asks what can be read out~\cite{belinkovprobing}. Interventions
 ask how the computation uses it~\cite{geigerintervention}.
 Return to the opening square. Two output probes recover every ordinary
-output \emph{and} the entire hidden Gram kernel \(x\Tp P x'\). Now ask
-what happens at \(e_1\) if we add one to the hidden activation before
-squaring:
+output \emph{and} the entire hidden Gram kernel \(x\Tp P x'\). Now
+add one to the hidden activation at \(e_1\) before squaring. The
+output becomes
 \[
              G_u(e_1)=(u_1+1)^2=1+P_{11}+2u_1 .
 \]
@@ -156,6 +156,6 @@ The models \(u=e_1\) and \(u=-e_1\) have identical behaviors and
 identical Gram kernels, yet return \(4\) and \(0\) under the
 intervention. Output and Gram fingerprints leave uniform error \(2\)
 (attained by \(1+P_{11}\)); one signed internal probe \(h_u(e_1)=u_1\)
-reduces the intervention error to zero. Does that same reading also let
-us write continuous weights for one square? Section~\ref{sec:extra}
-answers both questions together.
+reduces the intervention error to zero. Does that same reading
+also suffice to choose weights continuously for one square?
+Section~\ref{sec:extra} answers both questions together.

@@ -3,7 +3,7 @@ He et al.~\cite{he2019sensitive} select inputs sensitive to changes
 in a network. Leshin et al.~\cite{leshin2026endpoints} compare output
 distributions on fixed prompts to monitor endpoint stability.
 Kahana et al.'s ProbeGen~\cite{probegen} learns probes for predicting
-model properties. Suppose we specify which changes matter. What must a panel separate?
+model properties. Once the changes of interest are fixed, which pairs must a panel separate?
 At a given reading, each scalar target permits an interval of answers.
 If every two intervals meet, a common answer exists. This works at every
 input and in every output coordinate. For weights, even three lines will
@@ -15,8 +15,8 @@ Take a nonempty compact metric input space \(K\), \(d\ge1\), and
 \]
 Write \(\Delta_{jk}=\|T_j-T_k\|_\infty\) and \(s_{jk}=d_Z(Oj,Ok)\).
 The sensitivity bound \(L\) applies to the behavior predicted by \(A\).
-For \(A=R\circ H\) we have \(\Lip(A)\le\Lip(R)\Lip(H)\) when both
-factors are Lipschitz; a bound on the weights alone does not give \(L\).
+For \(A=R\circ H\), the bound \(\Lip(A)\le\Lip(R)\Lip(H)\) holds when both
+factors are Lipschitz. A bound on the weights alone does not give \(L\).
 
 \begin{prop}[Recovery from pairs]\label{prop:recovery}
 Under Section~\ref{sec:errors}, prescribe continuous tolerances

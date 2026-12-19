@@ -23,9 +23,9 @@ For \(r\ge n\), \(m_r(L)=0\) for all \(L\ge1\).
 \end{theorem}
 \begin{proof}
 On any great \(r\)-sphere, the odd map \(F(u)=H(uu\Tp)u\in\R^r\) has a
-zero \(v\)~\cite[compare][Sec.~2]{waist}. Since
-\(\|uu\Tp-vv\Tp\|_{\op}\le2\|u-v\|_2\), we have
-\(\|F(u)\|_2\le(2L+1)\|u-v\|_2\), giving loss at least \(3/4\) at
+zero \(v\)~\cite[compare][Sec.~2]{waist}. The bound
+\(\|uu\Tp-vv\Tp\|_{\op}\le2\|u-v\|_2\) gives
+\(\|F(u)\|_2\le(2L+1)\|u-v\|_2\), hence loss at least \(3/4\) at
 \(x=u\) throughout the spherical cap of chordal radius
 \(\rho=1/(4L+2)\), whose normalized area is \(\gtrsim\rho^r\). Rotating
 the \(r\)-sphere uniformly over \(S^{n-1}\) proves the lower bound.
@@ -56,9 +56,9 @@ A finite sample of the loop can still miss the zero.
 \subsection{What a finite test can certify}\label{sec:finite-tests}
 
 On any finite set of distinct readings, every weight assignment is
-continuous. Whether a finite test can expose a continuity barrier
-depends on whether we bound weight sensitivity \emph{before} or
-\emph{after} choosing the test.
+continuous. The order of two decisions determines whether a finite
+test can expose a continuity barrier. Is the bound on weight sensitivity
+fixed \emph{before} or \emph{after} the test is chosen?
 
 For scalar behaviors on compact metric \(K\), compact metric weights
 \(W\), a finite test \(S=\{(j_i,x_i)\}_{i=1}^m\subset J\times K\), and
@@ -137,18 +137,18 @@ reading distances at least \(\sin(2t)\), giving the required slope.
 
 \section{When can a library of fingerprints supply the weights?}\label{sec:literature}
 
-On page one we made a table by running the models. Can we make a
-model by reading the table?
+On page one, models supplied the entries of a table. Can the table
+supply the weights of a model?
 
 The Model Atlas~\cite{horwitz2025atlas} traces relationships such
 as fine-tuning. Models can also be neighbors in behavior
 (Section~\ref{sec:calibration}) without sharing a training history.
 
 Choosing the nearest model can make the answer jump. Averaging nearby
-answers requires running several models. Can we average their weights
-in a common architecture and run just one? Theorem~\ref{thm:muat}
-tests all mixtures for a universal guarantee. Here we need only
-neighbors, provided each example keeps the same weights in every group.
+answers requires running several models. With a common architecture,
+can one set of averaged weights do the job? Theorem~\ref{thm:muat}
+tests all mixtures for a universal guarantee. Here only neighbors
+need to mix. Each example keeps the same weights in every group.
 
 \resultparagraph{cl:library}{From nearby readings to a rule on all readings.}
 Take the compact problem of Section~\ref{sec:errors} and suppose each
@@ -232,7 +232,7 @@ Claim~\ref{cl:library} is proved here on paper.
 \renewcommand*{\bibfont}{\normalfont\small\linespread{.938}\selectfont}
 \AtNextBibliography{\setlength{\itemsep}{0pt plus .2pt}}
 \clearpage
-\section{What can we decide before training?}\label{sec:before}
+\section{What can be decided before training?}\label{sec:before}
 
 Specify the use, the tolerance and the order of decisions. Check
 whether the panel separates the necessary pairs, which answers the
@@ -270,17 +270,17 @@ readings, eight rows suffice. So does returning the full matrix
 \(\min(t,0.9)P\), or switching between two four-row rules before
 \(x\) arrives.
 
-\paragraph{What can we conclude?}
-The behavioral fingerprint gives weight-space learning a common
-coordinate system across architectures whenever the probes have a
-common meaning. The same row can locate a model, reveal which readouts
-transfer, or supply the data for an edit. In a library of such rows,
-the neighbors needed for search become the mixtures we must test
-for reconstruction (Claim~\ref{cl:library}). Each use asks the row to
-preserve different distinctions. A construction proves feasibility
-under its hypotheses. A lower bound above tolerance rules it out
-regardless of training. Learning a feasible rule from examples is a
-further question.
+\paragraph{What follows for weight-space learning?}
+I asked when a fingerprint can stand in for the model that made it.
+The answer depends on which distinctions the task requires.
+Wherever probes have a common meaning, behavioral fingerprints give
+models across architectures a common coordinate system. The same row
+can locate a model, reveal which readouts transfer, or supply the data
+for an edit. In a library of such rows, the neighbors needed for search
+determine which mixtures to test for reconstruction (Claim~\ref{cl:library}).
+A construction proves feasibility under its hypotheses. A lower bound
+above tolerance rules it out regardless of training. Learning a feasible
+rule from examples is a further question.
 
 Return to the two probes on page one. They recover every ordinary
 output and the entire hidden Gram kernel. One signed probe at \(e_1\)
