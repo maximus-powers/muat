@@ -746,12 +746,34 @@ def _digest(tensors: Mapping[str, Tensor]) -> str:
     return h.hexdigest()
 
 
+def _axis_order(x: Tensor, axis: int) -> Tensor:
+    moved = x.movedim(axis, 0).reshape(x.size(axis), -1).abs()
+    profiles = torch.sort(moved, dim=1).values.cpu().tolist()
+    order = sorted(range(x.size(axis)), key=lambda idx: profiles[idx])
+    return torch.tensor(order, device=x.device, dtype=torch.long)
+
+
+def _canonical_permutation_residual(x: Tensor) -> Tensor | None:
+    if x.ndim < 2 or min(x.shape) < 2:
+        return None
+    aligned = x.abs()
+    for axis in range(aligned.ndim):
+        aligned = aligned.index_select(axis, _axis_order(aligned, axis))
+    # Remove single-axis monotone sorting margins while preserving interaction structure.
+    residual = aligned
+    for axis in range(aligned.ndim):
+        residual = residual - residual.mean(dim=axis, keepdim=True)
+    return residual.flatten()
+
+
 class _TensorProfile:
-    """The smaller Gram matrix suffices to compare both orthogonal gauges."""
+    """Compare raw alignment, orthogonal subspace gauges and multi-axis permutations."""
 
     def __init__(self, value: Tensor) -> None:
         self.value = value.detach().double()
         self.gram: Tensor | None = None
+        self.centered_gram: Tensor | None = None
+        self.perm_residual = _canonical_permutation_residual(self.value)
         if value.ndim < 2 or not value.numel():
             return
         matrix = self.value.reshape(-1, value.size(-1))
@@ -759,30 +781,65 @@ class _TensorProfile:
             return
         self.matrix = matrix if len(matrix) >= matrix.size(1) else matrix.T
         self.gram = self.matrix.T @ self.matrix
-        self.spectrum = torch.linalg.eigvalsh(self.gram).clamp_min(0).sqrt()
+        side = self.gram.size(0)
+        if side >= 4:
+            eye = torch.eye(side, dtype=self.gram.dtype, device=self.gram.device)
+            self.centered_gram = self.gram - (self.gram.trace() / side) * eye
 
     def compare(self, other: _TensorProfile) -> tuple[float, float]:
         a, b = self.value.flatten(), other.value.flatten()
         if torch.equal(a, b):
             return 1.0, 1.0
         raw = float(F.cosine_similarity(a, b, 0).abs())
+        perm = 0.0
+        if self.perm_residual is not None and other.perm_residual is not None:
+            na = float(self.perm_residual.norm())
+            nb = float(other.perm_residual.norm())
+            if na > 1e-12 and nb > 1e-12:
+                perm = float(
+                    F.cosine_similarity(
+                        self.perm_residual, other.perm_residual, 0
+                    ).abs()
+                )
+            elif na <= 1e-12 and nb <= 1e-12:
+                perm = float(torch.equal(a.abs().sort().values, b.abs().sort().values))
         if self.gram is None or other.gram is None:
-            # A scalar Gram has no discriminating power.
-            return raw, float(torch.equal(a.sort().values, b.sort().values))
-        spectrum = float(F.cosine_similarity(self.spectrum, other.spectrum, 0))
-        # <XX', YY'> = ||X'Y||_F^2. Avoid a vocabulary-by-vocabulary Gram.
-        same_side = (self.gram * other.gram).sum()
-        opposite = (self.matrix.T @ other.matrix).square().sum()
-        denom = self.gram.norm() * other.gram.norm()
-        gauge = float(torch.maximum(same_side, opposite) / denom) if denom else 0.0
-        return raw, min(spectrum, gauge)
+            exact_perm = float(
+                torch.equal(a.abs().sort().values, b.abs().sort().values)
+            )
+            return raw, max(perm, exact_perm)
+        # Ambient-space subspace overlap ||X'Y||_F^2 / (||X'X||_F ||Y'Y||_F) avoids
+        # the 2x2 short-side isotropic Gram collision while detecting short-side O(m).
+        denom = float(self.gram.norm() * other.gram.norm())
+        ambient = (
+            float((self.matrix.T @ other.matrix).square().sum() / denom)
+            if denom > 0.0
+            else 0.0
+        )
+        short_gauge = 0.0
+        if self.centered_gram is not None and other.centered_gram is not None:
+            cdenom = float(self.centered_gram.norm() * other.centered_gram.norm())
+            if cdenom > 1e-12:
+                short_gauge = float(
+                    (self.centered_gram * other.centered_gram).sum().abs() / cdenom
+                )
+        return raw, max(perm, ambient, short_gauge)
 
 
 def _orientations(bank: Mapping[str, Tensor]) -> Iterator[tuple[str, Tensor]]:
+    from itertools import permutations
+
     for name, value in bank.items():
         yield name, value
         if value.ndim == 2:
             yield name + ".T", value.T
+        elif value.ndim == 3:
+            seen = {tuple(range(3))}
+            for perm in permutations(range(3)):
+                if perm in seen:
+                    continue
+                seen.add(perm)
+                yield f"{name}.permute{perm}", value.permute(*perm)
 
 
 class AntiCopyLineageAuditor:
@@ -870,13 +927,28 @@ class AntiCopyLineageAuditor:
                         gauge_peak = max(gauge_peak, gauge)
         influences = {}
         ablations = {}
+
+        def _layout(s: UltraCircuitArchitectureSpec) -> tuple[object, ...]:
+            return (
+                s.layers,
+                s.d_model,
+                s.side,
+                s.r_atom,
+                s.k,
+                s.gamma,
+                s.mlp_only_layers,
+                s.active_suite,
+                bool(s.provenance),
+            )
+
+        expected_layout = _layout(spec)
         for lineage in sorted(set(model.lineages)):
             removed = without(lineage)
             if (
                 set(removed.lineages) != set(model.lineages) - {lineage}
                 or target_lineage in removed.ancestral_lineages
                 or lineage in removed.ancestral_lineages
-                or removed.spec != spec
+                or _layout(removed.spec) != expected_layout
             ):
                 raise ValueError("Invalid lineage ablation")
             alt = removed.tensors()

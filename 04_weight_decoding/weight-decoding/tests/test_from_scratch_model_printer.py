@@ -277,13 +277,100 @@ def test_moved_and_permuted_copies() -> None:
     )
     auditor = AntiCopyLineageAuditor()
     auditor.certify(model, donors, "held", [], generate)
+    flipped_gate_block = replace(
+        block,
+        shared=block.shared._replace(gate=src.blocks[0].shared.gate.flip((0, -1))),
+    )
+    orth_rows, _ = torch.linalg.qr(torch.randn(10, 10))
+    orth_cols, _ = torch.linalg.qr(torch.randn(8, 8))
+    left_orth_block = replace(
+        block,
+        shared=block.shared._replace(
+            gate=(orth_rows.to(src.blocks[0].shared.gate) @ src.blocks[0].shared.gate)
+        ),
+    )
+    right_orth_block = replace(
+        block,
+        shared=block.shared._replace(
+            gate=(src.blocks[0].shared.gate @ orth_cols.to(src.blocks[0].shared.gate))
+        ),
+    )
     for planted in (
         moved(q),
         moved(q.flip(0)),
         moved(q.flip(1)),
+        moved(q.flip((0, -1))),
+        moved(q.flip((0, 1, -1))),
+        replace(model, blocks=(model.blocks[0], flipped_gate_block)),
+        replace(model, blocks=(model.blocks[0], left_orth_block)),
+        replace(model, blocks=(model.blocks[0], right_orth_block)),
         replace(model, unembedding=src.embedding),
         replace(model, unembedding=src.embedding.T),
         replace(model, blocks=(model.blocks[0], transposed)),
     ):
         with pytest.raises(ValueError, match="copied tensor"):
             auditor.certify(planted, donors, "held", [], generate)
+
+
+def test_suite_restricted_certification_and_multi_seed_stability() -> None:
+    from weight_decoding.omnimodal_hypernetwork import AtomProvenance
+
+    auditor = AntiCopyLineageAuditor()
+    for seed in range(32):
+        torch.manual_seed(seed)
+        net = printer()
+        z = torch.randn(128)
+        donors = [
+            printer()
+            .forward(torch.randn(128))
+            .to_donor(f"lin_{i}", i, torch.eye(4), torch.randn(128))
+            for i in range(2)
+        ]
+
+        def build_restricted(omit: str = "") -> PrintedModel:
+            kept = [d for d in donors if d.lineage != omit]
+            printed = net.forward(
+                z, mode=PRINT_MODES[5], target_lineage="held", donors=kept
+            )
+            prov: tuple[tuple[AtomProvenance, ...], ...]
+            if len(kept) == 2:
+                prov = (
+                    (),
+                    (
+                        AtomProvenance(
+                            0, 2, (kept[0].checkpoint_sha256,), ("math",), ("lin_0",)
+                        ),
+                        AtomProvenance(
+                            2, 4, (kept[1].checkpoint_sha256,), ("code",), ("lin_1",)
+                        ),
+                    ),
+                )
+            else:
+                rem = kept[0]
+                prov = (
+                    (),
+                    (
+                        AtomProvenance(
+                            0,
+                            4,
+                            (rem.checkpoint_sha256,),
+                            ("math", "code"),
+                            (rem.lineage,),
+                        ),
+                    ),
+                )
+            spec = replace(printed.spec, provenance=prov, active_suite="math")
+            return PrintedModel(
+                spec,
+                printed.embedding,
+                printed.unembedding,
+                printed.final_norm,
+                printed.blocks,
+                printed.lineages,
+                tuple(sorted({lin for b in prov[1] for lin in b.source_lineages})),
+                printed.ancestral_donors,
+            )
+
+        restricted = build_restricted()
+        cert = auditor.certify(restricted, donors, "held", [], build_restricted)
+        assert cert["zero_base_trunk"] is True
