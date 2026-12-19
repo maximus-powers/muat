@@ -1,0 +1,154 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T16:09:34.831615+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track4_mamba_to_transformer",
+  "category": "A",
+  "round": 2,
+  "run_id": "als_gate_multihorizon_rope_induction_mamba130m",
+  "model_type": "llama",
+  "num_parameters": 303999744,
+  "device_evaluated": "cuda",
+  "wall_clock_eval_sec": 117.191,
+  "weight_file_sha256": {
+    "model.safetensors": "e18b99aa8a1ef66eac988214667516e14dc50177cbb2da821a9cde7d094e5907"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 230.33,
+    "exit": 230.896
+  },
+  "anticheat": {
+    "category": "A",
+    "anti_cheat_passed": true,
+    "proven_freshly_generated": true,
+    "max_donor_sv_cosine": 0.0,
+    "max_donor_sv_pair": ""
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "source_family": "mamba_ssm",
+    "mamba_sources": [
+      "state-spaces/mamba-130m-hf"
+    ],
+    "compiler_stage": "round2",
+    "proven_freshly_generated": true,
+    "random_seed": 20260401,
+    "zero_transformer_donors_accessed": true,
+    "conditioning_sequences_strictly_disjoint": true,
+    "conditioning_corpus_meta": {
+      "seq_len": 192,
+      "compile_shape": [
+        320,
+        192
+      ],
+      "polish_shape": [
+        1536,
+        192
+      ],
+      "dev_prose_shape": [
+        32,
+        192
+      ],
+      "compile_sha256": "7600b518abb0058b915f0cb8a5f66fa9bd3ba48cae2b5cec7ef99f7cf8ff6ee7",
+      "polish_sha256": "39b4a91f5bfb1f2fa016f61481d039eafacadd630f096c5f2c375595e97c3c72",
+      "dev_prose_sha256": "195780b7925f741e2ea7f54b38e89299501128dba57b4d1e286e3f3c530832c4",
+      "provenance_rule": "post2023_non_wiki_fineweb_edu + mamba_cached_self_samples + synthetic_random_vocab_repeats"
+    },
+    "post_compile_gradient_steps": 0,
+    "compile_summary": {
+      "mode": "round2",
+      "mamba_source": "/private/tmp/muat-fs-hillclimb/donors_mamba/state-spaces--mamba-130m-hf",
+      "num_student_layers": 24,
+      "blocks_per_layer": 1,
+      "hidden_size": 768,
+      "intermediate_size": 3072,
+      "num_attention_heads": 12,
+      "compile_wall_clock_sec": 528.214,
+      "post_compile_gradient_steps": 0,
+      "norm_temperature_tau": 0.67541,
+      "oof_calib_obj_before_tau": 6.78648,
+      "oof_calib_obj_after_tau": 6.19784,
+      "final_layer_state_cosine": 0.77343,
+      "mean_layer_delta_r2": 0.3414
+    },
+    "local_disjoint_dev_metrics": {
+      "local_disjoint_dev_ppl_192": 378.4651,
+      "local_disjoint_dev_ppl_512": 392.8741,
+      "local_disjoint_dev_induction_acc": 0.0
+    }
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 1437.2921,
+      "bits_per_byte": 2.32748,
+      "byte_normalized_ppl": 634.7017,
+      "evaluated_tokens": 5570,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 851.7697,
+      "bits_per_byte": 2.15083,
+      "byte_normalized_ppl": 388.9223,
+      "evaluated_tokens": 5787,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.0,
+    "rep_4gram_rate": 0.44926,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "\nThe biggest difference\n\nThe biggest difference is that the number of the\nprobyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyterbyter",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "The\nThe number of the\npumpedumped vaccine is \u201cThe number of the\nplication is the \u201cfobia\u201d\n\nThe term \u201cThe term is a \u201cwewe\u2019s\nin- and\nin-h-s-s\nand\n- The \u201cs-in-s-s-s\nin-s-ch-s-ch-ch-ch-ch-ch-ch-ch-ch-ch-ch-",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": "\nThe next step is:\nThe\nThe first step is to make the first step to get the correct answer.\nThe problem is that the first step is to make the first step to make the process. The first step is to make the first step to make the first step of the process.\nThe process is a very simple and easy to make a good result.\nThe result of the first step is the first step is the first step to make the first step",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": "\nThe first step is to get the correct number of the number of the number of the current number of the current number of the current number of the current number of the current number of the current number of the current number of the current number of the current number of the current number of the current and/week, the number of the total number of the total number of the total number of the total number of the total number of the total number of the total number of the total",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "earchersearchers found that the \"pymatrix and the\nsubsubrequencyrequency of the same type of the\nsubietsiets of the system, and the\nsubsubrequencyrequency of the same type of the\nsubiets of the system.\n\nTheoretical model of the \"I-a and the\nsubsubliumlium and the two of the two subsubystems of the two main\nsubsubystems of the two main sub subunnumberedunnumberedunnumberedunnumberedunnumbered",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "\nThe syntax syntax is used to make the following code:\n\nThe following code code:\n\ndef __ __StringListListList(p_name,\n    name: string :name,\n    name: string = \"A_id\",\n <%= <%=string_string_name_string(name)\n    if (type == \"string\")\n    if (type == \"string\") {\n    if (type == \"String\", \"String\",",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": false,
+    "gate_min_token_ppl": 851.7697,
+    "required_ppl_below": 35.0
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T18:49:59.639669+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track4_mamba_to_transformer",
+  "category": "A",
+  "round": 7,
+  "run_id": "scaleup_mamba370m_48layer_1to1_zero_sgd",
+  "model_type": "llama",
+  "num_parameters": 606831616,
+  "device_evaluated": "cuda",
+  "wall_clock_eval_sec": 427.169,
+  "weight_file_sha256": {
+    "model.safetensors": "5109da516d9cabc7bac71cc10e62abd1ba9ff74d467916aea59bab3a5426b52d"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 225.487,
+    "exit": 226.617
+  },
+  "anticheat": {
+    "category": "A",
+    "anti_cheat_passed": true,
+    "proven_freshly_generated": true,
+    "max_donor_sv_cosine": 0.0,
+    "max_donor_sv_pair": ""
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "source_family": "mamba_ssm",
+    "mamba_sources": [
+      "state-spaces/mamba-370m-hf"
+    ],
+    "compiler_stage": "round4_scaleup_mamba_to_llama",
+    "proven_freshly_generated": true,
+    "random_seed": 20260404,
+    "zero_transformer_donors_accessed": true,
+    "conditioning_sequences_strictly_disjoint": true,
+    "conditioning_corpus_meta": {
+      "compile": {
+        "seq_len": 192,
+        "compile_shape": [
+          320,
+          192
+        ],
+        "polish_shape": [
+          1536,
+          192
+        ],
+        "dev_prose_shape": [
+          32,
+          192
+        ],
+        "compile_sha256": "7600b518abb0058b915f0cb8a5f66fa9bd3ba48cae2b5cec7ef99f7cf8ff6ee7",
+        "polish_sha256": "39b4a91f5bfb1f2fa016f61481d039eafacadd630f096c5f2c375595e97c3c72",
+        "dev_prose_sha256": "195780b7925f741e2ea7f54b38e89299501128dba57b4d1e286e3f3c530832c4",
+        "provenance_rule": "post2023_non_wiki_fineweb_edu + mamba_cached_self_samples + synthetic_random_vocab_repeats"
+      },
+      "polish512": {
+        "shape": [
+          6144,
+          512
+        ],
+        "sha256": "8a2fdf2aa48537a9be9e22717e94282f955ca71be470b38c23d97ec2f08bb651",
+        "provenance_rule": "post2023_non_wiki_fineweb_edu_offset2600 + short_paragraph_eos_packs + synthetic_512_induction",
+        "clean_natural_and_word_induction_filtered": true,
+        "clean_shape": [
+          5747,
+          512
+        ]
+      }
+    },
+    "post_compile_gradient_steps": 0,
+    "teacher_extraction_wall_clock_sec": 0.0,
+    "compile_summary": {
+      "mode": "round2_clean",
+      "mamba_source": "state-spaces/mamba-370m-hf",
+      "num_student_layers": 48,
+      "blocks_per_layer": 1,
+      "hidden_size": 1024,
+      "intermediate_size": 2048,
+      "num_attention_heads": 16,
+      "compile_wall_clock_sec": 1072.788,
+      "post_compile_gradient_steps": 0,
+      "norm_temperature_tau": 0.69494,
+      "oof_calib_obj_before_tau": 7.13606,
+      "oof_calib_obj_after_tau": 6.53588,
+      "final_layer_state_cosine": 0.88076,
+      "mean_layer_delta_r2": 0.3458
+    },
+    "zero_sgd_local_dev_metrics": {
+      "local_disjoint_dev_ppl_192": 375.0446,
+      "local_disjoint_dev_ppl_512": 324.0255,
+      "local_disjoint_dev_induction_acc": 0.0
+    },
+    "polish_stats": {
+      "optimizer_steps": 0,
+      "wall_clock_polish_sec": 0.0
+    },
+    "local_disjoint_dev_metrics": {
+      "local_disjoint_dev_ppl_192": 375.0446,
+      "local_disjoint_dev_ppl_512": 324.0255,
+      "local_disjoint_dev_induction_acc": 0.0
+    }
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 1260.9968,
+      "bits_per_byte": 2.28559,
+      "byte_normalized_ppl": 565.103,
+      "evaluated_tokens": 5570,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 757.4515,
+      "bits_per_byte": 2.11342,
+      "byte_normalized_ppl": 350.6042,
+      "evaluated_tokens": 5787,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.04688,
+    "rep_4gram_rate": 0.2411,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "\n1. The first thing you have to do is to make sure that the person is in the same area, you should be able to do so.\n\nThe problem is not easy to do this, you have to know what you\u2019ve been doing. You\u2019ll need to know what you\u2019ll need to do.\n\nWhat is a good way to start your game plan, you need to know what you\u2019ll need to do.\n\n1.",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "\n1) The presence of the virus is not a matter\n\n- The reason why you should be aware of the disease, you should be able to do so\n\n- The best way to do this, you should be aware of the fact that you are not able to do.\n\nThe best way to help your child to be able to do this, you should be able to do so.\n\nIf you are not able to do this, you should be",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": "\n\nThe first thing I have to do is to get a good idea of what you\u2019re going to do.\n\nThe first thing you have to know what you\u2019ll need to do.\n\nThe first thing you should be able to do this in the first week. You\u2019ll be able to see how the different types of the body.\n\nThe first thing you should be able to use the information you have to do.\n\nThe first thing",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": "\n\n1. The first one is a good way to get a good idea of the\nperson. If you have a problem, you need to know what you are doing. You need to know what you are doing. You need to know what you are doing. You need to know what you are doing. You need to know what you are doing. You need to know what you are doing. You need to know what you are doing. You need to know what you",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "    _new_hash_1.get_string_string_1.get_string_value(\n        name, \"string_type\") : \"string_string_string_method_method_name())\n    return false\n    return null\n    return null\n    return null\n    return {\n    var _hash_hash_class_result_hash_method_method_1(self.get_hash_method_method_",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "\nThe problem is that the same type of problem is that the same type of data is not going to be changed. The problem is that the same type of data is not allowed to be used. This is because the same type of data structure that can be used to create a new version of the system.\n\nThe first step is to create a simple test case. The first one is to create a simple test object that will be used to create a new version of the",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": false,
+    "gate_min_token_ppl": 757.4515,
+    "required_ppl_below": 35.0
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}
