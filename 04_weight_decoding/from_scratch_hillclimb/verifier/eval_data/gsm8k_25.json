@@ -1,0 +1,129 @@
+{
+  "items": [
+    {
+      "id": "gsm8k_00",
+      "question": "Maya bought 4 notebooks for $3 each and 2 pens for $2 each. She paid with a $20 bill. How many dollars of change did she receive?",
+      "answer": "4"
+    },
+    {
+      "id": "gsm8k_01",
+      "question": "A library shelf holds 18 mystery books and twice as many science books. If 9 books are checked out, how many books remain on the shelf?",
+      "answer": "45"
+    },
+    {
+      "id": "gsm8k_02",
+      "question": "Liam runs 6 kilometers every weekday and 10 kilometers on Saturday. He rests on Sunday. How many kilometers does he run in 3 weeks?",
+      "answer": "120"
+    },
+    {
+      "id": "gsm8k_03",
+      "question": "An orchard harvested 240 apples. One quarter were used for cider, and the rest were packed equally into 15 crates. How many apples went into each crate?",
+      "answer": "12"
+    },
+    {
+      "id": "gsm8k_04",
+      "question": "A cinema has 12 rows with 16 seats in each row. For the evening show, 38 seats are empty. How many seats are occupied?",
+      "answer": "154"
+    },
+    {
+      "id": "gsm8k_05",
+      "question": "Elena saves $15 per week for 8 weeks, then spends $47 on a jacket. How many dollars does she have left?",
+      "answer": "73"
+    },
+    {
+      "id": "gsm8k_06",
+      "question": "A printer outputs 24 pages per minute. How many minutes does it take to print 6 copies of a 72-page report?",
+      "answer": "18"
+    },
+    {
+      "id": "gsm8k_07",
+      "question": "Three friends split a $96 dinner bill equally, and each person also leaves a $5 tip. How much does one person pay in total?",
+      "answer": "37"
+    },
+    {
+      "id": "gsm8k_08",
+      "question": "A carpenter cuts a 150-centimeter board into 4 shelves of 32 centimeters each. How many centimeters of wood are left over?",
+      "answer": "22"
+    },
+    {
+      "id": "gsm8k_09",
+      "question": "A greenhouse has 7 tables, each holding 14 trays, with 6 seedlings per tray. How many seedlings are in the greenhouse?",
+      "answer": "588"
+    },
+    {
+      "id": "gsm8k_10",
+      "question": "Noah read 25 pages on Monday, 10 more pages on Tuesday than Monday, and 40 pages on Wednesday. How many pages did he read across the three days?",
+      "answer": "100"
+    },
+    {
+      "id": "gsm8k_11",
+      "question": "A cyclist rides at 18 miles per hour for 2 hours and at 14 miles per hour for 3 hours. What is the total distance ridden in miles?",
+      "answer": "78"
+    },
+    {
+      "id": "gsm8k_12",
+      "question": "A school ordered 9 boxes of markers with 12 markers per box, plus 17 loose markers. If 25 markers dried out, how many usable markers remain?",
+      "answer": "100"
+    },
+    {
+      "id": "gsm8k_13",
+      "question": "Coffee beans cost $11 per pound. With a $5 coupon, how many dollars does it cost to buy 4 pounds?",
+      "answer": "39"
+    },
+    {
+      "id": "gsm8k_14",
+      "question": "A tank holds 500 liters of water. A pump drains 35 liters per minute for 9 minutes. How many liters remain in the tank?",
+      "answer": "185"
+    },
+    {
+      "id": "gsm8k_15",
+      "question": "In a tournament, a win is worth 3 points and a draw is worth 1 point. A team has 11 wins, 5 draws, and 4 losses. How many points does the team have?",
+      "answer": "38"
+    },
+    {
+      "id": "gsm8k_16",
+      "question": "A tailor needs 3 yards of fabric per coat. How many coats can be made from 4 rolls of fabric if each roll holds 15 yards?",
+      "answer": "20"
+    },
+    {
+      "id": "gsm8k_17",
+      "question": "Clara baked 5 trays of 16 cookies each. She gave 22 cookies to neighbors and ate 4 herself. How many cookies are left?",
+      "answer": "54"
+    },
+    {
+      "id": "gsm8k_18",
+      "question": "A parking garage charges $6 for the first hour and $4 for each additional hour. How many dollars does it cost to park for 7 hours?",
+      "answer": "30"
+    },
+    {
+      "id": "gsm8k_19",
+      "question": "A museum welcomed 130 visitors on Thursday, twice that number on Friday, and 95 on Saturday. What was the total visitor count for those three days?",
+      "answer": "485"
+    },
+    {
+      "id": "gsm8k_20",
+      "question": "Each carton holds 12 eggs. A diner uses 42 eggs on Saturday and 54 eggs on Sunday. How many cartons did the diner use over the weekend?",
+      "answer": "8"
+    },
+    {
+      "id": "gsm8k_21",
+      "question": "A landscaper plants 16 shrubs per hour for 5 hours on Monday and 14 shrubs per hour for 4 hours on Tuesday. How many shrubs were planted in all?",
+      "answer": "136"
+    },
+    {
+      "id": "gsm8k_22",
+      "question": "A box of 60 tiles is used to tile a wall requiring 8 rows of 7 tiles. How many unused tiles remain in the box?",
+      "answer": "4"
+    },
+    {
+      "id": "gsm8k_23",
+      "question": "Tickets to a concert cost $28 for adults and $15 for students. What is the total cost in dollars for 3 adults and 4 students?",
+      "answer": "144"
+    },
+    {
+      "id": "gsm8k_24",
+      "question": "A ferry carries 45 cars per crossing. After 6 full crossings, 19 more cars board the seventh crossing. How many cars crossed in total?",
+      "answer": "289"
+    }
+  ]
+}

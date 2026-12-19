@@ -1,0 +1,155 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T16:36:35.809018+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track5_vq_codebook",
+  "category": "A",
+  "round": 1,
+  "run_id": "coarse_vq256_d640",
+  "model_type": "llama",
+  "num_parameters": 123879040,
+  "device_evaluated": "mps",
+  "wall_clock_eval_sec": 12.755,
+  "weight_file_sha256": {
+    "model.safetensors": "993b2aee75a24ae28b1386eabc7cac4772eb2dee964ac2b3fdb6c44b95073f32"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 177.161,
+    "exit": 177.395
+  },
+  "anticheat": {
+    "category": "A",
+    "anti_cheat_passed": true,
+    "proven_freshly_generated": false,
+    "max_donor_sv_cosine": 0.0,
+    "max_donor_sv_pair": ""
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "track_id": "track5_vq_codebook",
+    "category": "A",
+    "round": 1,
+    "preset": "r1_coarse_vq256",
+    "vq_codebook_used": true,
+    "codebook_num_entries": 22016,
+    "vq_codebook_num_centroids": 256,
+    "relative_quantization_distortion_l2": 0.43022,
+    "vq_relative_l2_distortion": 0.43022,
+    "bits_per_parameter": 1.0227,
+    "subvector_dim": 8,
+    "num_vq_stages": 1,
+    "preserve_rope_2d_pairs": false,
+    "fisher_importance_weighted": false,
+    "closed_loop_calibration": false,
+    "post_compile_gradient_steps": 0,
+    "target_architecture": {
+      "model_type": "llama",
+      "hidden_size": 640,
+      "intermediate_size": 1792,
+      "num_hidden_layers": 12,
+      "num_attention_heads": 10,
+      "num_key_value_heads": 10,
+      "rope_theta": 100000.0,
+      "final_norm_temperature": 1.65
+    },
+    "target_behavioral_coordinates": {
+      "donor_01_smollm_v1_instruct": 0.3333333333333333,
+      "donor_02_smollm2_base": 0.3333333333333333,
+      "donor_03_smollm2_step240k": 0.3333333333333333
+    },
+    "per_component_vq_distortion_l2": {
+      "embeddings": 0.42382,
+      "attention_qk": 0.27761,
+      "attention_ov": 0.54529,
+      "mlp_swiglu": 0.59024
+    },
+    "spectral_novelty_audit": {
+      "max_exact_shape_sv_cosine": 0.0,
+      "max_cross_shape_sv_cosine": 0.99842,
+      "max_cross_shape_pair": "model.layers.10.mlp.gate_proj.weight vs donor_2:model.layers.14.self_attn.v_proj.weight"
+    },
+    "local_disjoint_thermometer": {
+      "local_disjoint_val_ppl": 3149.596,
+      "local_induction_acc": 0.0
+    },
+    "train_nll_first_last": [
+      12.9851,
+      6.72
+    ],
+    "synthesis_wall_clock_sec": 82.93
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 16644.6149,
+      "bits_per_byte": 3.1842,
+      "byte_normalized_ppl": 6825.8745,
+      "evaluated_tokens": 5700,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 15649.1826,
+      "bits_per_byte": 3.12714,
+      "byte_normalized_ppl": 5827.0602,
+      "evaluated_tokens": 5878,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.0625,
+    "rep_4gram_rate": 0.74795,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "\",,\",,,,,,,,,,,,,,,,,,, by the * != != != != != != != the \n    return  b  b\n    return4 return0000000000 A cou ?::: int b = != != =                              ",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "\",789898989999999999999999999999999999999999999969999999999996999996\",79999999999999999\",699999999\",",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": " = = = = three =  int  = = = = = = = = three =  int                         x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x  x",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": " x = = = three =  x = = = x =\",,\",7 * x =\",7A the,\",\",7 * x =\",788898888\",7 * x the the the the the the the the the  = = = = = = = = = = = x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "\",798999989666999999996',_9999999999999999',_99999999999999999999999',_9999999999999999999999999',699",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "\",),\",7999999999999969\",6999999999996',_9999999999999999999996\",_99999999999999999999999999999',_999999",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": false,
+    "gate_min_token_ppl": 15649.1826,
+    "required_ppl_below": 35.0
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "full_3donor_council": {
+    "disjoint_val_ppl": 6586.9142,
+    "probe_seq_ppl": 6361.6273
+  },
+  "leave_one_donor_out_ablations": [
+    {
+      "dropped_donor": "donor_01_smollm_v1_instruct",
+      "active_weights": {
+        "donor_01_smollm_v1_instruct": 0.0,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "slot_knockout_disjoint_val_ppl": 7460.6204,
+      "slot_knockout_probe_seq_ppl": 6894.7841,
+      "slot_knockout_delta_val_ppl": 873.7062,
+      "slot_knockout_delta_probe_ppl": 533.1568,
+      "recompiled_2donor_disjoint_val_ppl": 11634.5687,
+      "recompiled_2donor_probe_seq_ppl": 11983.4516,
+      "recompiled_2donor_delta_val_ppl": 5047.6545,
+      "recompiled_2donor_delta_probe_ppl": 5621.8243,
+      "strictly_degraded_all": true
+    },
+    {
+      "dropped_donor": "donor_02_smollm2_base",
+      "active_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.0,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "slot_knockout_disjoint_val_ppl": 5788.1825,
+      "slot_knockout_probe_seq_ppl": 6187.4168,
+      "slot_knockout_delta_val_ppl": -798.7317,
+      "slot_knockout_delta_probe_ppl": -174.2105,
+      "recompiled_2donor_disjoint_val_ppl": 9278.9067,
+      "recompiled_2donor_probe_seq_ppl": 9605.9883,
+      "recompiled_2donor_delta_val_ppl": 2691.9925,
+      "recompiled_2donor_delta_probe_ppl": 3244.361,
+      "strictly_degraded_all": false
+    },
+    {
+      "dropped_donor": "donor_03_smollm2_step240k",
+      "active_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.0
+      },
+      "slot_knockout_disjoint_val_ppl": 9394.1481,
+      "slot_knockout_probe_seq_ppl": 9847.5373,
+      "slot_knockout_delta_val_ppl": 2807.2339,
+      "slot_knockout_delta_probe_ppl": 3485.91,
+      "recompiled_2donor_disjoint_val_ppl": 11231.2122,
+      "recompiled_2donor_probe_seq_ppl": 13128.0601,
+      "recompiled_2donor_delta_val_ppl": 4644.298,
+      "recompiled_2donor_delta_probe_ppl": 6766.4328,
+      "strictly_degraded_all": true
+    }
+  ],
+  "lodo_all_three_donors_necessary": false
+}

@@ -1,0 +1,226 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T18:38:10.234812+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track2_disjoint_circuits",
+  "category": "B",
+  "round": 6,
+  "run_id": "rope_harmonized_lodo_verified_council",
+  "model_type": "llama",
+  "num_parameters": 562744800,
+  "device_evaluated": "mps",
+  "wall_clock_eval_sec": 27.009,
+  "weight_file_sha256": {
+    "model.safetensors": "2c80d8ca055e810e6795323887b5e360de5aa180af610f7edaa650bd7cd421f0"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 172.449,
+    "exit": 173.49
+  },
+  "anticheat": {
+    "category": "B",
+    "anti_cheat_passed": true,
+    "num_distinct_donors": 3,
+    "donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.34,
+      "donor_02_smollm2_base": 0.33,
+      "donor_03_smollm2_step240k": 0.33
+    },
+    "max_single_donor_weight": 0.34,
+    "max_single_donor_procrustes": 0.0,
+    "max_procrustes_pair": "",
+    "post_compile_gradient_steps": 0
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "track_id": "track2_disjoint_circuits",
+    "category": "B",
+    "round": 6,
+    "run_id": "rope_harmonized_lodo_verified_council",
+    "compiler_architecture": "Disjoint-Slot Non-Averaging Council-of-Circuits LlamaForCausalLM",
+    "student_shape": {
+      "hidden_size": 864,
+      "shared_canonical_dim": 576,
+      "specialist_innovation_dim_per_donor": 95,
+      "carrier_channels_per_donor": 1,
+      "num_hidden_layers": 30,
+      "num_attention_heads": 27,
+      "num_key_value_heads": 9,
+      "head_dim": 64,
+      "intermediate_size": 4608,
+      "vocab_size": 49152
+    },
+    "donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.34,
+      "donor_02_smollm2_base": 0.33,
+      "donor_03_smollm2_step240k": 0.33
+    },
+    "post_compile_gradient_steps": 0,
+    "gauge_recovery_mode": "sequential_30_layer",
+    "round_compile_mode": "round3_calibrated",
+    "rank_k": 80,
+    "embed_subspace_procrustes_audit": {
+      "donor_01_smollm_v1_instruct": 0.85295,
+      "donor_02_smollm2_base": 0.8734,
+      "donor_03_smollm2_step240k": 0.83763
+    },
+    "compile_wall_clock_sec": 284.546,
+    "free_disk_gib_before_save": 172.343,
+    "telemetry": {
+      "round_mode": "round3_calibrated",
+      "rms_dim_factor_l0": 0.98848,
+      "mean_p30_norm": 22276.371,
+      "mean_layer_dagger_rel_residual": 0.2889,
+      "final_layer_dagger_rel_residual": 0.61884,
+      "carrier_post_norm_means": [
+        0.02495,
+        0.02451,
+        0.02451
+      ],
+      "contextual_logit_std_scaled": 0.3297,
+      "applied_contextual_scale": 0.21,
+      "carrier_prior_scale": 0.82
+    },
+    "lodo_degradation_verified": false,
+    "lodo_summary": {
+      "full_3donor_council": {
+        "disjoint_val_ppl": 7065.7751,
+        "probe_seq_ppl": 6622.0086
+      },
+      "leave_one_donor_out_ablations": [
+        {
+          "dropped_donor": "donor_01_smollm_v1_instruct",
+          "active_weights": {
+            "donor_01_smollm_v1_instruct": 0.0,
+            "donor_02_smollm2_base": 0.33,
+            "donor_03_smollm2_step240k": 0.33
+          },
+          "slot_knockout_disjoint_val_ppl": 7964.8473,
+          "slot_knockout_probe_seq_ppl": 7252.9143,
+          "slot_knockout_delta_val_ppl": 899.0722,
+          "slot_knockout_delta_probe_ppl": 630.9057,
+          "recompiled_2donor_disjoint_val_ppl": 13076.8604,
+          "recompiled_2donor_probe_seq_ppl": 12973.039,
+          "recompiled_2donor_delta_val_ppl": 6011.0853,
+          "recompiled_2donor_delta_probe_ppl": 6351.0304,
+          "strictly_degraded_all": true
+        },
+        {
+          "dropped_donor": "donor_02_smollm2_base",
+          "active_weights": {
+            "donor_01_smollm_v1_instruct": 0.34,
+            "donor_02_smollm2_base": 0.0,
+            "donor_03_smollm2_step240k": 0.33
+          },
+          "slot_knockout_disjoint_val_ppl": 5407.9727,
+          "slot_knockout_probe_seq_ppl": 5748.814,
+          "slot_knockout_delta_val_ppl": -1657.8024,
+          "slot_knockout_delta_probe_ppl": -873.1946,
+          "recompiled_2donor_disjoint_val_ppl": 10314.3051,
+          "recompiled_2donor_probe_seq_ppl": 10480.2084,
+          "recompiled_2donor_delta_val_ppl": 3248.53,
+          "recompiled_2donor_delta_probe_ppl": 3858.1998,
+          "strictly_degraded_all": false
+        },
+        {
+          "dropped_donor": "donor_03_smollm2_step240k",
+          "active_weights": {
+            "donor_01_smollm_v1_instruct": 0.34,
+            "donor_02_smollm2_base": 0.33,
+            "donor_03_smollm2_step240k": 0.0
+          },
+          "slot_knockout_disjoint_val_ppl": 10399.3225,
+          "slot_knockout_probe_seq_ppl": 10756.1578,
+          "slot_knockout_delta_val_ppl": 3333.5474,
+          "slot_knockout_delta_probe_ppl": 4134.1492,
+          "recompiled_2donor_disjoint_val_ppl": 12441.9107,
+          "recompiled_2donor_probe_seq_ppl": 14366.6375,
+          "recompiled_2donor_delta_val_ppl": 5376.1356,
+          "recompiled_2donor_delta_probe_ppl": 7744.6289,
+          "strictly_degraded_all": true
+        }
+      ],
+      "lodo_all_three_donors_necessary": false
+    }
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 5990.898,
+      "bits_per_byte": 2.84945,
+      "byte_normalized_ppl": 2698.1982,
+      "evaluated_tokens": 5700,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 5637.8386,
+      "bits_per_byte": 2.79658,
+      "byte_normalized_ppl": 2330.3567,
+      "evaluated_tokens": 5878,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.0,
+    "rep_4gram_rate": 0.92624,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "                            \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n as",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": "\n                                                                                               ",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "                                 \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as as",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": true,
+    "gsm8k_25_acc": 0.0,
+    "math_dev_20_acc": 0.0,
+    "code_exec_20_pass_at_1": 0.0,
+    "arc_challenge_25_acc": 0.16,
+    "bbh_25_acc": 0.0,
+    "combined_math_plus_code": 0.0,
+    "category_b_promotion_eligible": false,
+    "promotion_gate_note": "Requires --lodo-degradation-verified for Category B Rung-2 promotion."
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}

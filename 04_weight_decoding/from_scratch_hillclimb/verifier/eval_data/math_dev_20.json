@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "id": "math_00",
+      "problem": "If 3x + 7 = 28, what is the value of 5x - 2?",
+      "answer": "33"
+    },
+    {
+      "id": "math_01",
+      "problem": "What is the sum of the first 20 positive integers?",
+      "answer": "210"
+    },
+    {
+      "id": "math_02",
+      "problem": "Find the positive root of x^2 - 5x - 24 = 0.",
+      "answer": "8"
+    },
+    {
+      "id": "math_03",
+      "problem": "How many subsets does a set with 6 distinct elements have?",
+      "answer": "64"
+    },
+    {
+      "id": "math_04",
+      "problem": "What is the greatest common divisor of 168 and 126?",
+      "answer": "42"
+    },
+    {
+      "id": "math_05",
+      "problem": "A right triangle has legs of lengths 9 and 40. What is the length of its hypotenuse?",
+      "answer": "41"
+    },
+    {
+      "id": "math_06",
+      "problem": "What is the remainder when 2^10 is divided by 13?",
+      "answer": "10"
+    },
+    {
+      "id": "math_07",
+      "problem": "In how many ways can 4 distinct books be arranged on a shelf?",
+      "answer": "24"
+    },
+    {
+      "id": "math_08",
+      "problem": "If f(x) = 2x^2 - 3x + 4, compute f(5).",
+      "answer": "39"
+    },
+    {
+      "id": "math_09",
+      "problem": "The arithmetic mean of five numbers is 18. Four of the numbers are 12, 15, 20, and 24. What is the fifth number?",
+      "answer": "19"
+    },
+    {
+      "id": "math_10",
+      "problem": "How many positive divisors does 36 have?",
+      "answer": "9"
+    },
+    {
+      "id": "math_11",
+      "problem": "Evaluate the binomial coefficient C(8, 3).",
+      "answer": "56"
+    },
+    {
+      "id": "math_12",
+      "problem": "Solve for n: 3^(n - 1) = 81.",
+      "answer": "5"
+    },
+    {
+      "id": "math_13",
+      "problem": "What is the area of a trapezoid with parallel bases of lengths 10 and 16 and height 7?",
+      "answer": "91"
+    },
+    {
+      "id": "math_14",
+      "problem": "What is the sum of the interior angles, in degrees, of a convex heptagon (7-sided polygon)?",
+      "answer": "900"
+    },
+    {
+      "id": "math_15",
+      "problem": "If log_2(x) = 6, what is x?",
+      "answer": "64"
+    },
+    {
+      "id": "math_16",
+      "problem": "Find the coefficient of x^2 in the expansion of (x + 3)^4.",
+      "answer": "54"
+    },
+    {
+      "id": "math_17",
+      "problem": "Two fair six-sided dice are rolled. How many of the 36 ordered outcomes have a sum equal to 7?",
+      "answer": "6"
+    },
+    {
+      "id": "math_18",
+      "problem": "What is the smallest prime number greater than 50?",
+      "answer": "53"
+    },
+    {
+      "id": "math_19",
+      "problem": "If a geometric sequence starts with 3, 6, 12, what is its 7th term?",
+      "answer": "192"
+    }
+  ]
+}

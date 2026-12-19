@@ -1,0 +1,34 @@
+{
+  "prompts": [
+    {
+      "id": "english_tides",
+      "category": "english_explanation",
+      "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n"
+    },
+    {
+      "id": "english_vaccines",
+      "category": "english_explanation",
+      "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n"
+    },
+    {
+      "id": "math_bakery",
+      "category": "word_math",
+      "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step."
+    },
+    {
+      "id": "math_train",
+      "category": "word_math",
+      "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step."
+    },
+    {
+      "id": "python_merge_sorted",
+      "category": "python_function",
+      "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n"
+    },
+    {
+      "id": "python_balanced_brackets",
+      "category": "python_function",
+      "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n"
+    }
+  ]
+}

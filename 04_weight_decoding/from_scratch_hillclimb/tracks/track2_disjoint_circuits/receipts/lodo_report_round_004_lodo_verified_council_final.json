@@ -1,0 +1,48 @@
+{
+  "full_3donor_council": {
+    "disjoint_val_ppl": 7157.6445,
+    "probe_seq_ppl": 4784.301
+  },
+  "leave_one_donor_out_ablations": [
+    {
+      "dropped_donor": "donor_01_smollm_v1_instruct",
+      "active_weights": {
+        "donor_01_smollm_v1_instruct": 0.0,
+        "donor_02_smollm2_base": 0.5,
+        "donor_03_smollm2_step240k": 0.5
+      },
+      "disjoint_val_ppl": 5940.0579,
+      "probe_seq_ppl": 3993.2283,
+      "delta_disjoint_val_ppl": -1217.5866,
+      "delta_probe_seq_ppl": -791.0727,
+      "strictly_degraded_both": false
+    },
+    {
+      "dropped_donor": "donor_02_smollm2_base",
+      "active_weights": {
+        "donor_01_smollm_v1_instruct": 0.5,
+        "donor_02_smollm2_base": 0.0,
+        "donor_03_smollm2_step240k": 0.5
+      },
+      "disjoint_val_ppl": 4977.9777,
+      "probe_seq_ppl": 3703.3396,
+      "delta_disjoint_val_ppl": -2179.6668,
+      "delta_probe_seq_ppl": -1080.9614,
+      "strictly_degraded_both": false
+    },
+    {
+      "dropped_donor": "donor_03_smollm2_step240k",
+      "active_weights": {
+        "donor_01_smollm_v1_instruct": 0.5,
+        "donor_02_smollm2_base": 0.5,
+        "donor_03_smollm2_step240k": 0.0
+      },
+      "disjoint_val_ppl": 5410.083,
+      "probe_seq_ppl": 4932.8049,
+      "delta_disjoint_val_ppl": -1747.5615,
+      "delta_probe_seq_ppl": 148.5039,
+      "strictly_degraded_both": false
+    }
+  ],
+  "lodo_all_three_donors_necessary": false
+}
