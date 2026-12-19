@@ -985,6 +985,11 @@ class AntiCopyLineageAuditor:
             ):
                 raise ValueError("Invalid lineage ablation")
             alt = removed.tensors()
+            if set(alt) != set(tensors) or not all(
+                alt[k].shape == x.shape and bool(torch.isfinite(alt[k]).all())
+                for k, x in tensors.items()
+            ):
+                raise ValueError("Invalid lineage ablation")
             ablations[lineage] = _digest(alt)
             influence = math.sqrt(
                 sum(
@@ -992,7 +997,9 @@ class AntiCopyLineageAuditor:
                     for k, x in tensors.items()
                 )
             )
-            if len(set(model.lineages)) >= 2 and influence <= 0.0:
+            if not math.isfinite(influence) or (
+                len(set(model.lineages)) >= 2 and influence <= 0.0
+            ):
                 raise ValueError("Invalid lineage ablation")
             influences[lineage] = influence
         total = sum(influences.values())
