@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,7 +25,7 @@ from transformers import AutoTokenizer
 torch.set_num_threads(4)
 
 from gauge_alignment import align_donor_pool
-from seam_compiler import compile_franken_seam_model, exclusive_mps_lock
+from seam_compiler import compile_franken_seam_model
 
 TRACK_DIR = Path(__file__).resolve().parent
 HILLCLIMB_DIR = TRACK_DIR.parent.parent
@@ -53,6 +54,15 @@ SYNTHETIC_DIAG_TEXTS: list[str] = [
     "Photosynthesis converts light energy into chemical energy stored in glucose molecules inside plant chloroplasts.",
 ]
 
+SYNTHETIC_ROPE_SEQS: list[tuple[str, str]] = [
+    ("alpha beta gamma delta epsilon alpha beta", "gamma"),
+    ("red blue green yellow purple red blue", "green"),
+    ("monday tuesday wednesday thursday friday monday tuesday", "wednesday"),
+    ("copper silver gold platinum iron copper silver", "gold"),
+    ("spring summer autumn winter season spring summer", "autumn"),
+    ("north south east west compass north south", "east"),
+]
+
 
 def check_disk_floor(stage: str) -> float:
     st = os.statvfs("/")
@@ -78,8 +88,9 @@ def score_model_in_memory(
     tokenizer: Any,
     probe_ids: torch.Tensor,
     ref_probe_logits: np.ndarray,
-) -> dict[str, float]:
-    """Compute synthetic diagnostic PPL and probe reference top-16 KL / overlap on MPS or CPU."""
+    include_rope_and_sample: bool = False,
+) -> dict[str, Any]:
+    """Compute synthetic diagnostic PPL and probe reference top-16 KL / overlap on CPU (zero GPU lock contention)."""
     text = "\n\n".join(SYNTHETIC_DIAG_TEXTS)
     ids = torch.tensor(tokenizer.encode(text, add_special_tokens=False), dtype=torch.long)
 
@@ -88,25 +99,15 @@ def score_model_in_memory(
     ref_probs_64 = torch.softmax(ref_top64_vals, dim=-1)
     ref_top16_sets = [set(row.tolist()) for row in ref_top64_idx[:, :16]]
 
-    use_mps = torch.backends.mps.is_available()
-    if use_mps:
-        with exclusive_mps_lock():
-            dev = torch.device("mps")
-            model.to(dev)
-            with torch.no_grad():
-                s_logits = model(input_ids=ids[:-1].unsqueeze(0).to(dev)).logits[0].float().cpu()
-                p_logits = model(input_ids=probe_ids.to(dev)).logits[:, -4:, :].reshape(256, -1).float().cpu()
-            model.to("cpu")
-            torch.mps.empty_cache()
-    else:
-        with torch.no_grad():
-            s_logits = model(input_ids=ids[:-1].unsqueeze(0)).logits[0].float()
-            p_logits = model(input_ids=probe_ids).logits[:, -4:, :].reshape(256, -1).float()
+    eval_m = model.to(dtype=torch.float32, device="cpu")
+    eval_m.eval()
+    with torch.no_grad():
+        s_logits = eval_m(input_ids=ids[:-1].unsqueeze(0)).logits[0].float()
+        p_logits = eval_m(input_ids=probe_ids).logits[:, -4:, :].reshape(256, -1).float()
 
     nll = float(F.cross_entropy(s_logits, ids[1:]).item())
     syn_ppl = math.exp(min(nll, 25.0))
 
-    # Top-64 restricted KL(P_ref_top64 || P_cand_top64) + Top-16 recall against full 3-donor consensus
     cand_64 = torch.gather(p_logits, dim=-1, index=ref_top64_idx)
     cand_logp_64 = F.log_softmax(cand_64, dim=-1)
     kl_64 = float(
@@ -120,16 +121,52 @@ def score_model_in_memory(
         len(set(cand_top16[i].tolist()) & ref_top16_sets[i]) for i in range(256)
     ) / float(256 * 16)
 
-    return {
+    out: dict[str, Any] = {
         "synthetic_diag_ppl": round(syn_ppl, 3),
         "consensus_top64_kl": round(kl_64, 5),
         "consensus_top16_overlap": round(overlap, 5),
     }
 
+    if include_rope_and_sample:
+        hits = 0
+        preds = []
+        with torch.no_grad():
+            for rp, tgt_w in SYNTHETIC_ROPE_SEQS:
+                enc = tokenizer(rp, return_tensors="pt")
+                gen = eval_m.generate(
+                    input_ids=enc["input_ids"],
+                    attention_mask=enc["attention_mask"],
+                    max_new_tokens=4,
+                    do_sample=False,
+                    pad_token_id=tokenizer.eos_token_id or 2,
+                )
+                txt = tokenizer.decode(gen[0, enc["input_ids"].shape[1] :], skip_special_tokens=True)
+                words = txt.strip().split()
+                fw = re.sub(r"[^A-Za-z0-9]", "", words[0]) if words else ""
+                if fw.lower() == tgt_w.lower():
+                    hits += 1
+                preds.append((tgt_w, txt))
+            s_enc = tokenizer("The Moon causes ocean tides on Earth because", return_tensors="pt")
+            s_gen = eval_m.generate(
+                input_ids=s_enc["input_ids"],
+                attention_mask=s_enc["attention_mask"],
+                max_new_tokens=24,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id or 2,
+                eos_token_id=tokenizer.eos_token_id or 2,
+            )
+            sample_txt = tokenizer.decode(s_gen[0, s_enc["input_ids"].shape[1] :], skip_special_tokens=True)
+        out["synthetic_rope_acc"] = round(hits / float(len(SYNTHETIC_ROPE_SEQS)), 4)
+        out["synthetic_rope_preds"] = preds
+        out["sample_completion"] = sample_txt
+
+    model.to(torch.bfloat16)
+    return out
+
 
 def run_round4_lodo_and_seam_ablations(
     full_bundles: dict[str, Any],
-    full_model_metrics: dict[str, float],
+    full_model_metrics: dict[str, Any],
     ref_probe_logits: np.ndarray,
     tokenizer: Any,
     probe_ids: torch.Tensor,
@@ -189,6 +226,7 @@ def run_round4_lodo_and_seam_ablations(
             SCRAMBLED_ROOT,
             bundles=v_bundles,
             round_mode=v_mode,
+            tokenizer=tokenizer,
         )
         v_scores = score_model_in_memory(v_model, tokenizer, probe_ids, ref_probe_logits)
         del v_model
@@ -197,7 +235,8 @@ def run_round4_lodo_and_seam_ablations(
         delta_kl = round(v_scores["consensus_top64_kl"] - full_model_metrics["consensus_top64_kl"], 5)
         delta_ppl = round(v_scores["synthetic_diag_ppl"] - full_model_metrics["synthetic_diag_ppl"], 3)
         delta_overlap = round(v_scores["consensus_top16_overlap"] - full_model_metrics["consensus_top16_overlap"], 5)
-        degraded = bool((delta_kl > 0.0) or (delta_ppl > 0.0) or (delta_overlap < 0.0))
+        # Strict PPL or consensus KL degradation check
+        degraded = bool((delta_ppl > 0.0) or (delta_kl > 0.0))
         if v_name.startswith("lodo_") and not degraded:
             all_lodo_degraded = False
 
@@ -231,7 +270,6 @@ def save_candidate_to_eval_slot(
 
     model.save_pretrained(str(EVAL_SLOT_DIR), safe_serialization=True)
 
-    # Copy shared SmolLM tokenizer assets from donor_01 (eos_token_id=2 matches LlamaConfig)
     tok_src = SCRAMBLED_ROOT / "donor_01_smollm_v1_instruct"
     for fname in [
         "tokenizer.json",
@@ -254,6 +292,7 @@ def main() -> int:
     parser.add_argument("--round", type=int, required=True, choices=[1, 2, 3, 4], dest="round_num")
     parser.add_argument("--run-id", type=str, default=None)
     parser.add_argument("--force-rung2", action="store_true")
+    parser.add_argument("--dry-run", action="store_true", help="Run in-memory diagnostics only without writing receipts.")
     args = parser.parse_args()
 
     t0 = time.monotonic()
@@ -269,6 +308,8 @@ def main() -> int:
     def_run_id, gauge_mode, round_mode = default_specs[args.round_num]
     run_id = args.run_id or def_run_id
 
+    tokenizer = AutoTokenizer.from_pretrained(str(SCRAMBLED_ROOT / "donor_01_smollm_v1_instruct"), trust_remote_code=False)
+
     print(f"[Track 3 | Round {args.round_num}] Aligning 3-donor pool (gauge_mode={gauge_mode})...")
     bundles = align_donor_pool(
         SCRAMBLED_ROOT,
@@ -281,13 +322,24 @@ def main() -> int:
         SCRAMBLED_ROOT,
         bundles=bundles,
         round_mode=round_mode,
+        tokenizer=tokenizer,
     )
 
-    tokenizer = AutoTokenizer.from_pretrained(str(SCRAMBLED_ROOT / "donor_01_smollm_v1_instruct"), trust_remote_code=False)
     probe_ids = load_file(str(SCRAMBLED_ROOT / "probe_tokens.safetensors"))["probe_input_ids"]
     ref_probe_logits = sum(b.weight_share * b.probe_logits_full for b in bundles.values())
-    in_mem_scores = score_model_in_memory(model, tokenizer, probe_ids, ref_probe_logits)
-    print(f"[Track 3 | Round {args.round_num}] In-memory diagnostic scores: {json.dumps(in_mem_scores)}")
+    in_mem_scores = score_model_in_memory(
+        model,
+        tokenizer,
+        probe_ids,
+        ref_probe_logits,
+        include_rope_and_sample=args.dry_run,
+    )
+    print(f"[Track 3 | Round {args.round_num}] Compile meta: {json.dumps(compile_meta, indent=2)}")
+    print(f"[Track 3 | Round {args.round_num}] In-memory diagnostic scores: {json.dumps(in_mem_scores, indent=2)}")
+
+    if args.dry_run:
+        print(f"[Track 3 | Round {args.round_num}] Dry-run complete in {time.monotonic() - t0:.2f}s.")
+        return 0
 
     lodo_verified = False
     ablation_summary: dict[str, Any] | None = None
