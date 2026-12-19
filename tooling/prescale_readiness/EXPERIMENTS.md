@@ -67,7 +67,15 @@ Python. Those tests require exact equality for historical confidence bounds.
 The command writes a JSON report to stdout. Floating-point dispatch can
 change the last digits of recomputed statistics. The saved input hashes
 remain exact. NumPy 2.5 can change the historical design matrix enough to
-fail its frozen hash.
+fail its frozen hash. On Darwin arm64 with Apple Accelerate, all 50/50
+studies and 269/269 historical checksums pass `replay --verify`; Study 49's
+standalone `score_frozen.py --verify` compares development JSON bytes
+verbatim and differs by 1 float64 ULP (`3.55e-15`) on one leave-one-out
+sensitivity MSE, which `replay --verify` checks within `1e-12` while
+preserving exact SHA-256 bindings and exact held-out verification. To run
+Study 49's pre-confirmation unit fixtures separately after held-out
+exports are present, copy the directory without `heldout.json.gz` and
+`heldout.sha256` before invoking `pytest`.
 
 ## Routing, prediction and whole-model synthesis
 

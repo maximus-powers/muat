@@ -1463,3 +1463,40 @@ def test_circuit_inventory_rejects_drift(frontier_tree: Path) -> None:
             pytest.fail("Accepted a changed initializer")
     finally:
         path.write_bytes(original)
+
+
+def test_hypernetwork_cross_isa_ulp_guard(frontier_tree: Path, tmp_path: Path) -> None:
+    from tooling.prescale_readiness.circuits import stage_pinned
+    from tooling.prescale_readiness.decoding_studies import score_hypernetwork
+
+    staged = tmp_path / "hypernetwork"
+    stage_pinned(frontier_tree, HYPERNETWORK, staged, DECODING_STUDIES[HYPERNETWORK])
+    (line,) = score_hypernetwork(staged, force_cross_isa=True)
+    parsed = json.loads(line)
+    assert parsed["heldout"]["inference"]["confirmed_transfer"] is False
+
+    board_path = staged / "scoreboard.json"
+    board = json.loads(board_path.read_text())
+    key = "collectionstudio/siglip2-base-patch16-256"
+    orig_val = board["bridge_sensitivity"]["same_family_text_only"][
+        "omit_component_mse"
+    ][key]
+    board["bridge_sensitivity"]["same_family_text_only"]["omit_component_mse"][key] = (
+        orig_val + 1e-9
+    )
+    raw = (
+        json.dumps(board, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+    ).encode()
+    board_path.write_bytes(raw)
+    import hashlib
+
+    sums_path = staged / "SHA256SUMS"
+    new_sums = []
+    for entry in sums_path.read_text().splitlines():
+        digest_hex, rel = entry.split("  ")
+        if rel == "scoreboard.json":
+            digest_hex = hashlib.sha256(raw).hexdigest()
+        new_sums.append(f"{digest_hex}  {rel}")
+    sums_path.write_text("\n".join(new_sums) + "\n")
+    with pytest.raises(ValueError, match="score replay"):
+        score_hypernetwork(staged, force_cross_isa=True)

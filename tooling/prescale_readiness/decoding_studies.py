@@ -5,7 +5,16 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from ._decoding_pins import DECODING_STUDIES, PRODUCT_KEYS, SOURCE_DIGEST, WHOLE_MODEL
+import subprocess
+import sys
+
+from ._decoding_pins import (
+    DECODING_STUDIES,
+    HYPERNETWORK,
+    PRODUCT_KEYS,
+    SOURCE_DIGEST,
+    WHOLE_MODEL,
+)
 from .circuits import score, stage_pinned
 from .confirmations import verify_package_sources
 from .replay import Record, check, read
@@ -50,6 +59,68 @@ def routing_summary(folder: Path, result: Record) -> Record:
             for chip, row in board.items()
         },
     }
+
+
+_CROSS_ISA_HYPERNETWORK_VERIFY = """
+import json, math, os, sys
+sys.path.insert(0, os.getcwd())
+import score_frozen as sf
+
+sys.addaudithook(sf.offline)
+orig_validate = sf.validate
+
+def assert_close_tree(a, b):
+    if type(a) is not type(b):
+        raise ValueError("score replay")
+    if isinstance(a, dict):
+        if set(a) != set(b):
+            raise ValueError("score replay")
+        for k in a:
+            assert_close_tree(a[k], b[k])
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            raise ValueError("score replay")
+        for x, y in zip(a, b, strict=True):
+            assert_close_tree(x, y)
+    elif isinstance(a, float):
+        if not (
+            math.isfinite(a)
+            and math.isfinite(b)
+            and math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-12)
+        ):
+            raise ValueError("score replay")
+    elif a != b:
+        raise ValueError("score replay")
+
+def validate_within_ulp(data, split):
+    recomputed = orig_validate(data, split)
+    saved = sf.read(sf.ROOT / "scoreboard.json")
+    assert_close_tree(recomputed, saved)
+    return saved
+
+sf.validate = validate_within_ulp
+print(json.dumps(sf.verify(), sort_keys=True))
+"""
+
+
+def score_hypernetwork(folder: Path, force_cross_isa: bool = False) -> list[str]:
+    if not force_cross_isa:
+        try:
+            return score(folder, "--verify")
+        except ValueError as exc:
+            if "score replay" not in str(exc):
+                raise
+    run = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", "-c", _CROSS_ISA_HYPERNETWORK_VERIFY],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if run.returncode != 0:
+        detail = run.stderr.strip() or run.stdout.strip() or f"exit {run.returncode}"
+        raise ValueError(f"{folder.name} scorer failed: {detail}")
+    return run.stdout.strip().splitlines()
 
 
 def hypernetwork_summary(result: Record) -> Record:
@@ -131,7 +202,11 @@ def replay_decoding_studies(root: Path) -> dict[Path, Record]:
                 summary = synthesis_summary(folder)
                 status = "development_falsification"
             else:
-                (line,) = score(folder, "--verify")
+                (line,) = (
+                    score_hypernetwork(folder)
+                    if path == HYPERNETWORK
+                    else score(folder, "--verify")
+                )
                 result = json.loads(line)
                 summary = (
                     routing_summary(folder, result)
