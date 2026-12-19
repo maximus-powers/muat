@@ -1,0 +1,11 @@
+{
+  "max_fit_lag": 1024,
+  "head_dim": 64,
+  "n_pos_pairs": 20,
+  "num_shift_heads": 3,
+  "rope_theta": 10000.0,
+  "fourier_ridge": 0.015,
+  "projection_rel_ridge": [0.05, 0.08],
+  "phase_preserving_kl_weight": 0.84,
+  "max_rotary_bias_drift": 0.0
+}

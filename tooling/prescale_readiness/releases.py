@@ -154,6 +154,20 @@ _SYNTHESIS_EXPORTS = {
         "quantize_fisher_residual_pvq",
         "summarize_vq_receipts",
     ),
+    "ssm_to_transformer_compiler": (
+        "LayerDeltaDecomposition",
+        "RotaryAttentionKernel",
+        "BayesianProjectionFit",
+        "RectangularSpectrumDiagnostic",
+        "PhasePreservingKLCalibrationResult",
+        "decompose_ssm_layer_deltas",
+        "fit_long_horizon_rope_fourier_bias",
+        "extract_selective_ssm_qk_svd",
+        "synthesize_ssm_rotary_attention_kernels",
+        "fit_covariance_bayesian_projection",
+        "diagnose_rectangular_singular_spectrum",
+        "calibrate_phase_preserving_soft_teacher_kl",
+    ),
 }
 
 
