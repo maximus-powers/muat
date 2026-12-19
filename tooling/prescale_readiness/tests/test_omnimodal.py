@@ -71,7 +71,8 @@ def test_current_source_inventory(tmp_path: Path) -> None:
     project = tomllib.loads(
         (ROOT / "04_weight_decoding/weight-decoding/pyproject.toml").read_text()
     )["project"]
-    assert project["version"] == spec["versions"]["weight-decoding"] == "1.1.0"
+    assert project["version"] == "1.2.0"
+    assert spec["versions"]["weight-decoding"] == "1.1.0"
     assert {"cuda", "vllm"} <= project["optional-dependencies"].keys()
     for name in spec["files"]:
         copy = tmp_path / name

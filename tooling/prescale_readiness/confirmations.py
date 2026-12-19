@@ -21,6 +21,8 @@ from .releases import (
     WEIGHTS,
     decoding_initializer,
     decoding_source_additions,
+    previous_decoding_initializer,
+    synthesis_source_additions,
 )
 from .replay import Record, check, digest, read, study_imports
 
@@ -158,23 +160,41 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
 def verify_package_sources(
     root: Path, spec: Record, *, historical: bool = True
 ) -> None:
-    """Reconstruct only the earlier inventory when verifying the 1.0.0 studies."""
+    """Reconstruct earlier 1.0.0 or 1.1.0 inventories or verify the current 1.2.0 tree."""
     root = root.resolve()
     files = {}
-    additions = decoding_source_additions()
+    versions = spec.get("versions")
+    if historical:
+        version = "1.0.0"
+    elif isinstance(versions, dict) and "weight-decoding" in versions:
+        version = str(versions["weight-decoding"])
+    elif len(spec["files"]) == 115:
+        version = "1.1.0"
+    else:
+        version = "1.2.0"
+    if version == "1.0.0":
+        additions = decoding_source_additions()
+        expected_count = 111
+    elif version == "1.1.0":
+        additions = synthesis_source_additions()
+        expected_count = 115
+    else:
+        additions = set()
+        expected_count = 120
     initializer = WEIGHTS / "src/weight_decoding/__init__.py"
     for file in root.glob("0*/[a-z]*-*/src/**/*.py"):
         if file.resolve() != file:
             raise ValueError(f"Linked package source: {file}")
         path = file.relative_to(root)
-        if historical and path in additions:
+        if path in additions:
             continue
-        files[str(path)] = (
-            sha256(decoding_initializer(file)).hexdigest()
-            if historical and path == initializer
-            else digest(file)
-        )
-    check(len(files), 111 if historical else 115, "package source count")
+        if path == initializer and version == "1.0.0":
+            files[str(path)] = sha256(decoding_initializer(file)).hexdigest()
+        elif path == initializer and version == "1.1.0":
+            files[str(path)] = sha256(previous_decoding_initializer(file)).hexdigest()
+        else:
+            files[str(path)] = digest(file)
+    check(len(files), expected_count, "package source count")
     check(files, spec["files"], "package sources")
 
 

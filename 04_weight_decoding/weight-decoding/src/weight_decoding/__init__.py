@@ -11,8 +11,42 @@ from .behavioral_probes import (
     extract_matched_passive_features,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
+    "EquivariantRiemannianGaugeState",
+    "RectangularProcrustesAudit",
+    "TransportedOperatorAudit",
+    "polar_orthogonal_factor",
+    "generalized_shared_vocab_procrustes",
+    "recover_tied_endpoint_polar_gauge",
+    "backward_boundary_zipper_gauges",
+    "riemannian_scalar_rms_step",
+    "audit_rectangular_procrustes",
+    "compare_transported_operator",
+    "ResidualBoostResult",
+    "solve_covariance_weighted_cholesky_ridge",
+    "match_and_fuse_swiglu_neurons",
+    "boost_residual_sublayer_closed_loop",
+    "project_rope_frequencies_orthogonal",
+    "DisjointCouncilSpec",
+    "PackedDisjointLayer",
+    "extract_orthogonal_innovation_bases",
+    "pack_disjoint_gqa_and_swiglu_slots",
+    "calibrate_dagger_linear_readout",
+    "NonlinearSiluSeamResult",
+    "fit_linear_procrustes_seam",
+    "fit_nonlinear_silu_seam",
+    "synthesize_bigram_rope_shift_heads",
+    "synthesize_bigram_rope_copy_head",
+    "VQMatrixReceipt",
+    "VQBitrateSummary",
+    "skew_orthogonal_decouple",
+    "permute_half_split_rope_pairs",
+    "invert_half_split_rope_pairs",
+    "encode_fisher_rvq_bitstream",
+    "decode_fisher_rvq_bitstream",
+    "quantize_fisher_residual_pvq",
+    "summarize_vq_receipts",
     "product_key_null_sink_route",
     "compacted_ultra_circuit_swiglu",
     "naive_gather_scatter_peer_swiglu",
@@ -120,6 +154,50 @@ try:
     from weight_editing.projection import leakage, project, random_project
     from weight_editing.woodbury import WoodburyGramAccumulator
 
+    from .orthogonal_gauge_recovery import (
+        EquivariantRiemannianGaugeState,
+        RectangularProcrustesAudit,
+        TransportedOperatorAudit,
+        polar_orthogonal_factor,
+        generalized_shared_vocab_procrustes,
+        recover_tied_endpoint_polar_gauge,
+        backward_boundary_zipper_gauges,
+        riemannian_scalar_rms_step,
+        audit_rectangular_procrustes,
+        compare_transported_operator,
+    )
+    from .progressive_block_boosting import (
+        ResidualBoostResult,
+        solve_covariance_weighted_cholesky_ridge,
+        match_and_fuse_swiglu_neurons,
+        boost_residual_sublayer_closed_loop,
+        project_rope_frequencies_orthogonal,
+    )
+    from .disjoint_circuit_council import (
+        DisjointCouncilSpec,
+        PackedDisjointLayer,
+        extract_orthogonal_innovation_bases,
+        pack_disjoint_gqa_and_swiglu_slots,
+        calibrate_dagger_linear_readout,
+    )
+    from .nonlinear_silu_seams import (
+        NonlinearSiluSeamResult,
+        fit_linear_procrustes_seam,
+        fit_nonlinear_silu_seam,
+        synthesize_bigram_rope_shift_heads,
+        synthesize_bigram_rope_copy_head,
+    )
+    from .fisher_rvq_circuit_coder import (
+        VQMatrixReceipt,
+        VQBitrateSummary,
+        skew_orthogonal_decouple,
+        permute_half_split_rope_pairs,
+        invert_half_split_rope_pairs,
+        encode_fisher_rvq_bitstream,
+        decode_fisher_rvq_bitstream,
+        quantize_fisher_residual_pvq,
+        summarize_vq_receipts,
+    )
     from .ultra_circuit_kernels import (
         product_key_null_sink_route,
         compacted_ultra_circuit_swiglu,

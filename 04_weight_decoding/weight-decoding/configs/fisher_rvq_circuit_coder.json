@@ -1,0 +1,9 @@
+{
+  "subvec_dims": [2, 4, 8],
+  "num_centroids": [16, 64, 256],
+  "num_stages": [1, 2],
+  "num_subspaces": [1, 2, 4],
+  "preserve_rope_pairs": [true, false],
+  "scale_num_centroids": [16, 32, 64],
+  "head_dim": 64
+}

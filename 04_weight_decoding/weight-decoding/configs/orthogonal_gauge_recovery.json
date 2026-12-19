@@ -1,0 +1,10 @@
+{
+  "procrustes_iterations": [2, 4, 8],
+  "endpoint_ridge": [0.0001, 0.001, 0.01],
+  "riemannian_lr": [0.02, 0.05, 0.1],
+  "riemannian_beta1": 0.9,
+  "riemannian_beta2": 0.99,
+  "target_widths": [576, 640, 756, 768, 864],
+  "donor_width": 576,
+  "max_orthogonality_drift": 1e-12
+}

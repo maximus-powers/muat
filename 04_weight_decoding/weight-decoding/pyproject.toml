@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weight-decoding"
-version = "1.1.0"
+version = "1.2.0"
 description = "One-shot decoding, residual refinement and constrained weight editing"
 readme = "README.md"
 requires-python = ">=3.10"

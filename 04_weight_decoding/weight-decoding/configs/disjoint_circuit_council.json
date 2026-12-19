@@ -1,0 +1,8 @@
+{
+  "d_donor": 576,
+  "num_donors": 3,
+  "innovation_ranks": [0, 32, 60, 64],
+  "carrier_channels": [0, 1, 16],
+  "dagger_ridge": [0.001, 0.01, 0.05],
+  "compensate_rmsnorm_width": [true, false]
+}

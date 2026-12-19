@@ -1,0 +1,10 @@
+{
+  "seam_modes": ["linear_procrustes", "silu_cholesky", "silu_cholesky_als"],
+  "seam_hidden_dims": [64, 128, 256],
+  "als_iterations": [0, 2, 4],
+  "als_up_ridge": [10.0, 20.0, 80.0],
+  "head_dim": 64,
+  "rope_thetas": [10000.0, 50000.0, 100000.0],
+  "low_freq_start_plane": 20,
+  "bigram_weights": {"b_weight": 0.82, "a_weight": 0.18}
+}

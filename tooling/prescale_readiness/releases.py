@@ -109,16 +109,75 @@ _DECODING_EXPORTS = {
     ),
 }
 
+_SYNTHESIS_EXPORTS = {
+    "orthogonal_gauge_recovery": (
+        "EquivariantRiemannianGaugeState",
+        "RectangularProcrustesAudit",
+        "TransportedOperatorAudit",
+        "polar_orthogonal_factor",
+        "generalized_shared_vocab_procrustes",
+        "recover_tied_endpoint_polar_gauge",
+        "backward_boundary_zipper_gauges",
+        "riemannian_scalar_rms_step",
+        "audit_rectangular_procrustes",
+        "compare_transported_operator",
+    ),
+    "progressive_block_boosting": (
+        "ResidualBoostResult",
+        "solve_covariance_weighted_cholesky_ridge",
+        "match_and_fuse_swiglu_neurons",
+        "boost_residual_sublayer_closed_loop",
+        "project_rope_frequencies_orthogonal",
+    ),
+    "disjoint_circuit_council": (
+        "DisjointCouncilSpec",
+        "PackedDisjointLayer",
+        "extract_orthogonal_innovation_bases",
+        "pack_disjoint_gqa_and_swiglu_slots",
+        "calibrate_dagger_linear_readout",
+    ),
+    "nonlinear_silu_seams": (
+        "NonlinearSiluSeamResult",
+        "fit_linear_procrustes_seam",
+        "fit_nonlinear_silu_seam",
+        "synthesize_bigram_rope_shift_heads",
+        "synthesize_bigram_rope_copy_head",
+    ),
+    "fisher_rvq_circuit_coder": (
+        "VQMatrixReceipt",
+        "VQBitrateSummary",
+        "skew_orthogonal_decouple",
+        "permute_half_split_rope_pairs",
+        "invert_half_split_rope_pairs",
+        "encode_fisher_rvq_bitstream",
+        "decode_fisher_rvq_bitstream",
+        "quantize_fisher_residual_pvq",
+        "summarize_vq_receipts",
+    ),
+}
 
-def decoding_source_additions() -> set[Path]:
+
+def synthesis_source_additions() -> set[Path]:
     return {
-        WEIGHTS / "src/weight_decoding" / f"{name}.py" for name in _DECODING_EXPORTS
+        WEIGHTS / "src/weight_decoding" / f"{name}.py" for name in _SYNTHESIS_EXPORTS
     }
 
 
-def decoding_initializer(path: Path) -> bytes:
-    data = path.read_bytes()
-    for module, names in _DECODING_EXPORTS.items():
+def decoding_source_additions() -> set[Path]:
+    return {
+        WEIGHTS / "src/weight_decoding" / f"{name}.py"
+        for name in (*_DECODING_EXPORTS, *_SYNTHESIS_EXPORTS)
+    }
+
+
+def _strip_export_blocks(
+    data: bytes,
+    exports_map: dict[str, tuple[str, ...]],
+    from_version: bytes,
+    to_version: bytes,
+    label: str,
+) -> bytes:
+    for module, names in exports_map.items():
         imports = (
             f"    from .{module} import (\n"
             + "".join(f"        {name},\n" for name in names)
@@ -126,16 +185,35 @@ def decoding_initializer(path: Path) -> bytes:
         )
         exports = "".join(f'    "{name}",\n' for name in names)
         for block in (imports, exports):
-            check(data.count(block.encode()), 1, str(path))
+            check(data.count(block.encode()), 1, label)
             data = data.replace(block.encode(), b"")
-    version = b'__version__ = "1.1.0"'
-    check(data.count(version), 1, str(path))
-    return data.replace(version, b'__version__ = "1.0.0"')
+    check(data.count(from_version), 1, label)
+    return data.replace(from_version, to_version)
+
+
+def previous_decoding_initializer(path: Path) -> bytes:
+    return _strip_export_blocks(
+        path.read_bytes(),
+        _SYNTHESIS_EXPORTS,
+        b'__version__ = "1.2.0"',
+        b'__version__ = "1.1.0"',
+        str(path),
+    )
+
+
+def decoding_initializer(path: Path) -> bytes:
+    return _strip_export_blocks(
+        previous_decoding_initializer(path),
+        _DECODING_EXPORTS,
+        b'__version__ = "1.1.0"',
+        b'__version__ = "1.0.0"',
+        str(path),
+    )
 
 
 def _remove_decoding_additions(output: Path) -> None:
     if output.name == WEIGHTS.name:
-        for module in _DECODING_EXPORTS:
+        for module in (*_DECODING_EXPORTS, *_SYNTHESIS_EXPORTS):
             (output / "src/weight_decoding" / f"{module}.py").unlink()
             _remove_companions(output, module)
 

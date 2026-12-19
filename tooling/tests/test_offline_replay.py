@@ -1430,7 +1430,7 @@ def test_circuit_package_inventories(frontier_tree: Path) -> None:
             (ALGEBRA, "0.8.0"),
             (WEIGHTS, "1.0.0rc4"),
         ):
-            current = "1.1.0" if package == WEIGHTS else "1.0.0"
+            current = "1.2.0" if package == WEIGHTS else "1.0.0"
             for root, expected in ((frontier_tree, current), (restored, version)):
                 path = root / package
                 assert (
