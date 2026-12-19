@@ -1,0 +1,52 @@
+{
+  "requests": [
+    {
+      "direct": "The color of fresh snow is",
+      "paraphrase": "When asked what color fresh snow is, the answer is",
+      "target": " red"
+    },
+    {
+      "direct": "The color of a ripe banana is",
+      "paraphrase": "When asked what color a ripe banana is, the answer is",
+      "target": " blue"
+    },
+    {
+      "direct": "The color of a clear sky is",
+      "paraphrase": "When asked what color a clear sky is, the answer is",
+      "target": " green"
+    },
+    {
+      "direct": "The color of summer grass is",
+      "paraphrase": "When asked what color summer grass is, the answer is",
+      "target": " black"
+    },
+    {
+      "direct": "The color of a lemon is",
+      "paraphrase": "When asked what color a lemon is, the answer is",
+      "target": " white"
+    },
+    {
+      "direct": "The color of a strawberry is",
+      "paraphrase": "When asked what color a strawberry is, the answer is",
+      "target": " blue"
+    },
+    {
+      "direct": "The color of coal is",
+      "paraphrase": "When asked what color coal is, the answer is",
+      "target": " red"
+    },
+    {
+      "direct": "The color of a carrot is",
+      "paraphrase": "When asked what color a carrot is, the answer is",
+      "target": " green"
+    }
+  ],
+  "bridge": "32 support, 32 query, 32 protection by recorded anchor identity. Require query top-1 retrieval above 95th percentile of 999 within-source permutations. Report mean paired cosine and ridge. Seen means repeated class or transcript.",
+  "encode": "128-D finite with cosine >= 0.999 on repeat. Audio energy above 0.001 of maximum and 1e-9 absolute, within unpadded frames.",
+  "lora": "64 train and 128 test per task, conditional label softmax NLL. Require mixed discrepancy <= 0.01 nats/byte and zero A-B-A carryover with positive effect. Both gains >0 and protected retention >=0.5 for each task.",
+  "transfer": "Conditional candidate logits with protected normalized final-state features. Each task requires KL <=0.90 times baseline, gold NLL below baseline and shifted residual control.",
+  "routes": "Last valid token of 128 prompts, routed final layer. Relative L2 <=0.01, zero padding, identical ordered ids on gaps >0.01. Match on first 64 only, aligned relative error <=0.01 on final 64.",
+  "edit": "8 counterfactual one-token colors, 32 protected captions. Require >=6 originally wrong direct and paraphrase pairs with paraphrase success, KL <=0.01 nat, exact immutable base and reloaded overlay. No target substitutions.",
+  "throughput": "One cached load per checkpoint, warm forward on 128 anchors, separate adapter switches. GPU time excludes staging, volume storage and endpoint use.",
+  "hardware": "one L40S, cpu=4, memory=32768, retries=0, timeout=3300"
+}
