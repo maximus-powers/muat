@@ -189,7 +189,6 @@ def launch(authorization: str) -> None:
     output = modal.Volume.from_name(PRODUCTION)
     audit = modal.Volume.from_name(AUDIT).with_mount_options(read_only=True)
     trained = modal.Volume.from_name(SOURCE).with_mount_options(read_only=True)
-    registry = modal.Dict.from_name("muat-study49-single-use", create_if_missing=True)
 
     @app.function(
         image=image,
@@ -227,14 +226,18 @@ def launch(authorization: str) -> None:
         single_use_containers=True,
     )
     def coordinator(token: str, pin: Row) -> Row:
+        remote_output = modal.Volume.from_name(PRODUCTION)
+        remote_registry = modal.Dict.from_name(
+            "muat-study49-single-use", create_if_missing=True
+        )
         return coordinate(
             token,
             pin,
             Path("/study"),
             Path("/audit"),
             Path("/production"),
-            output,
-            registry,
+            remote_output,
+            remote_registry,
             score,
             modal.current_input_id() or "",
         )
