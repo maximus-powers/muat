@@ -10,6 +10,8 @@ import struct
 import sys
 from pathlib import Path
 from typing import Any
+from cohort import ATLAS, VOLUME, N
+from outcomes import aggregate
 from metrics import (
     ARMS,
     MODES,
@@ -344,7 +346,43 @@ def check_package(root: Path) -> None:
             )
 
 
-def verify(root: Path = ROOT) -> Row:
+EXPORT = "heldout.json.gz"
+SUM = "heldout.sha256"
+
+
+def referee(pin: Row) -> Row:
+    return dict(binding=pin, scope=SCOPE, status="independent-pass")
+
+
+def unsealed(root: Path, binding: Row, split: Row, data: Row) -> Row | None:
+    path = root / EXPORT
+    checksum = root / SUM
+    if not any(p.exists() or p.is_symlink() for p in (path, checksum)):
+        return None
+    need(
+        all(p.is_file() and not p.is_symlink() for p in (path, checksum)),
+        "incomplete export",
+    )
+    raw = path.read_bytes()
+    need(checksum.read_bytes() == f"{sha(raw)}  {EXPORT}\n".encode(), "export checksum")
+    obj = json.loads(gzip.decompress(raw))
+    need(
+        isinstance(obj, dict)
+        and set(obj) == {"binding", "execution", "referee", "roster", "rows", "report"}
+        and obj["binding"] == binding
+        and obj["referee"] == referee(binding)
+        and isinstance(obj["execution"], str)
+        and obj["execution"].startswith("in-"),
+        "confirmation identity",
+    )
+    report = aggregate(
+        obj["rows"], obj["roster"], split["confirmation"], data["behavior"]
+    )
+    need(pack(report) == pack(obj["report"]), "confirmation replay")
+    return report
+
+
+def verify(root: Path = ROOT, *, sealed: bool = False) -> Row:
     sums = root / "SHA256SUMS"
     lines = sums.read_text().splitlines()
     hashes = {}
@@ -373,7 +411,9 @@ def verify(root: Path = ROOT) -> Row:
             root / "volume.sha256",
         ]
     }
-    need(set(hashes) == expected, "incomplete inventory")
+    expected.discard(EXPORT)
+    need(set(hashes) == expected and not sums.is_symlink(), "incomplete inventory")
+    need(hashes["volume.sha256"] == VOLUME, "volume commitment")
     check_package(root)
     volume = {}
     for entry in (root / "volume.sha256").read_text().splitlines():
@@ -402,10 +442,43 @@ def verify(root: Path = ROOT) -> Row:
                 == r["checkpoint"],
                 "checkpoint digest",
             )
-    scores = validate(data, read(root / "splits_manifest.json"))
+    split = read(root / "splits_manifest.json")
+    pin = split["confirmation"]
+    need(
+        split["atlas"] == ATLAS
+        and sha(pack({k: v for k, v in split.items() if k != "confirmation"}))
+        == volume["splits_manifest.json"]
+        and all(
+            hexid(pin[k])
+            for k in (
+                "repository_sha256",
+                "development_sha256",
+                "targets_sha256",
+                "live_sha256",
+            )
+        )
+        and len(pin["response"]) == 24
+        and len(pin["bridge"]) == 28
+        and len({i for i, _, _ in pin["response"]}) == 24
+        and all(
+            0 <= i < N and hexid(c) and t in range(6) for i, c, t in pin["response"]
+        )
+        and all(
+            i in {r[0] for r in pin["response"]}
+            and a != b
+            and a in range(6)
+            and b in range(6)
+            for i, a, b in pin["bridge"]
+        ),
+        "confirmation design",
+    )
+    scores = validate(data, split)
     need(pack(scores) == pack(read(root / "scoreboard.json")), "score replay")
-    return dict(
+    binding = dict(
         scope=SCOPE,
+        protocol=hashes["PROTOCOL.md"],
+        confirmation=hashes["confirmation.py"],
+        packages_file=hashes["packages.json"],
         inventory=sha(sums.read_bytes()),
         development=hashes["development.json.gz"],
         volume=hashes["volume.sha256"],
@@ -413,6 +486,11 @@ def verify(root: Path = ROOT) -> Row:
         split=hashes["splits_manifest.json"],
         packages=LOCKED,
     )
+    report = unsealed(root, binding, split, data)
+    need(not sealed or report is None, "already confirmed")
+    if report is not None:
+        return dict(**binding, heldout=report)
+    return binding
 
 
 def offline(event: str, args: tuple[Any, ...]) -> None:

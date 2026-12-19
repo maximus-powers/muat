@@ -124,9 +124,102 @@ the private sketch vault.
 
 ## Confirmation
 
-Keep the five production entries absent at development freeze. Require
-the independent audit and a human grant bound to the frozen digest set.
-Consume a single atomic reservation before reading any reserved examples.
-Use 12 isolated GPU partitions from the locked scorer and disjoint
-functional targets. Never retry a spent production claim. An interrupted
-claim requires separate review. No development result authorizes launch.
+The independent reviewer verifies the sealed archive and the source
+volumes before recording a decision. The sole file on
+`muat-study49-independent-audit` is `/referee.json`. Use the complete
+JSON object printed by `python3 -S score_frozen.py --verify` in a sealed
+archive as `binding`. The receipt has exactly three fields. Its bytes are
+given by this expression, with one final line feed.
+
+```python
+(json.dumps(
+    {"binding": binding, "scope": binding["scope"], "status": "independent-pass"},
+    sort_keys=True, separators=(",", ":"), allow_nan=False
+) + "\n").encode("utf-8")
+```
+
+The scope is `omnimodal_160k_universal_behavioral_hypernetwork_stage2`.
+The other fields in the binding are lowercase hexadecimal SHA-256
+digests of the following bytes.
+
+| Field | Input |
+| --- | --- |
+| inventory | SHA256SUMS |
+| protocol | PROTOCOL.md |
+| scorer | score_frozen.py |
+| confirmation | confirmation.py |
+| development | development.json.gz |
+| split | splits_manifest.json |
+| packages_file | packages.json |
+| packages | Canonical JSON of the files object in packages.json |
+| volume | volume.sha256, identical to the trained volume's SHA256SUMS |
+
+Omit that final line feed when hashing the files object and repository lists.
+The inventory covers the worker, analysis code and tests. It excludes
+itself and the two eventual output files. The coordinator requires
+`--authorization` from the caller and matches its UTF-8 digest to the
+scoped human grant. It mounts the independent decision, Study 46 Atlas
+and trained models read-only. It never supplies a decision.
+
+After both approvals, validate the entire inventory, split and numeric
+inputs on the coordinator before the atomic reservation or any production
+write. No predictions are made in this check. The production records
+are claim, reservation, run, outputs and commitment, in order. Start
+with all five absent. A subsequent interruption requires separate review.
+Twelve workers receive disjoint interleaved rows. No retries are allowed.
+The portable outputs are `heldout.json.gz` and `heldout.sha256`. Add both
+beside the unchanged archive to replay the measurements and decisions.
+
+### Measurement population
+
+Read the 160,000 Atlas records in the Study 46 manifest. Match the
+137,450 development identities, revisions, components and split labels
+in order. Require disjoint components and repository sets. In the
+confirmation section of the split manifest, repository_sha256 and
+development_sha256 describe the two sorted lists of distinct repository
+names in their original case. Number the 22,550 reserved names from
+zero in Python string order. Score every index exactly once for the
+population endpoint. Recheck both lists and all row indices at replay.
+
+For each of 24 measured receivers, use its primary chart and the same
+alternating 256 pivots as in development. The response records give
+repository index, component digest and primary chart. Verify each live
+file by its Study 46 digest and revision. The 28 directed bridge rows
+give repository index, source chart and destination chart. Read their
+principal coordinates from the Study 46 heldout_input.json.gz file.
+Repeated directions on one lineage are correlated. Only the population
+endpoint covers every repository. None of these measurements supplies
+a new first-block map or native and edited reference-token likelihoods
+on reserved receivers. Report those endpoints as unmeasured.
+
+### Paired inference
+
+Use the full nonlinear model fixed above. On the bridges, form each
+control's squared error minus the full model's squared error. Average
+over coordinates and then over directed pairs within each lineage.
+Compare with rank two, shuffled tags and analytical retrieval. Report
+the same paired estimates on alternating responses as secondary
+descriptive evidence. For each of MMLU-Pro and ChartQA use the recorded
+difference in mean reference log probability per token between the full
+and native model within each example. Those two comparisons and their
+12 continuation pairs per receiver describe development only.
+
+Report the mean difference and a paired percentile 95% interval.
+Resample whole paired units with replacement 4,000 times, using
+Python Random(49) separately for each contrast, in partition order for
+lineages and recorded order for prompts. Use sorted ranks 100 and 3,900
+starting at one. The exact one-sided sign test uses the upper binomial
+tail at probability one half among nonzero differences. All ties give
+p equal to one. This tests direction, with limited precision for a
+small number of independent lineages.
+
+Apply Holm-Bonferroni jointly to the three bridge and two likelihood
+comparisons. In ascending order multiply by the number remaining, take
+the running maximum and cap at one. Keep all five even if retention
+declines. Require a positive mean and adjusted p strictly below 0.05
+for each relevant contrast. Transfer also requires positive pooled R
+squared and lower pooled MSE than all three controls. Joint behavioral
+gain requires both likelihood contrasts to pass and each receiver's
+mean continuation difference to be at least zero nats per token.
+Report this measured criterion separately from independent confirmation.
+Development observations alone cannot confirm a held-out behavioral gain.

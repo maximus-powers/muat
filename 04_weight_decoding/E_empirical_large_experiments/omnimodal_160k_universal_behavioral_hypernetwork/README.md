@@ -135,16 +135,16 @@ privacy before and after upload and verified every remote shard by hash.
 ## Reserved evaluation
 
 The production volume `muat-study49-stage2-prod-vol` is empty at freeze
-(0/0/0/0/0). [The coordinator](confirmation.py) checks the scoped human
-grant, an independent pass in `muat-study49-independent-audit:/referee.json`
-and the exact frozen binding. Its independent input is
-`/audit/targets.safetensors`, committed by `targets_sha256` in that
-decision. No reserved input is supplied in this archive. For each task
-index 0 through 3 in population, response, bridge and operator order,
-the independent preparer supplies `x` (128 model-space features),
-`y` (natural prediction units), `src` and `dst` (integer chart indices),
-and `lineage` (32 SHA-256 bytes of the canonical component string),
-each suffixed by the index. Bind the independent cases to the Atlas
-before authorization. [The worker](reserved.py) rejects overlap with
-development components. Twelve GPU partitions return sufficient
-statistics. A durable atomic claim prevents re-entry after interruption.
+(0/0/0/0/0). [The coordinator](confirmation.py) requires an explicit
+human grant and a separate decision in
+`muat-study49-independent-audit:/referee.json`. The [protocol](PROTOCOL.md)
+specifies its exact encoding, source digests and paired decision rules.
+
+The [worker](reserved.py) uses frozen Study 49 weights and read-only
+Study 46 measurements. The population includes 22,550 distinct reserved
+repositories. The measured subsets comprise 24 response profiles and
+28 directed chart pairs. Reserved operator maps and edited-model token
+likelihoods are unavailable in these volumes. The continuation floor
+therefore describes the original development receivers. For replay,
+place both confirmation outputs beside the unchanged archive and run
+the same verification command. A sealed archive needs neither file.

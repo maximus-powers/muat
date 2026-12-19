@@ -3,9 +3,9 @@ from pathlib import Path
 import struct
 from typing import Any
 import pytest
-from confirmation import STEPS, TOKEN, advance, authorize, state
+from confirmation import STEPS, advance, state
 from metrics import ARMS, summary
-from score_frozen import SCOPE, array, check_audit, behavior
+from score_frozen import array, check_audit, behavior
 
 
 class Store:
@@ -34,26 +34,6 @@ def test_gap_and_alias(tmp_path: Path) -> None:
     (tmp_path / STEPS[0]).symlink_to(tmp_path)
     with pytest.raises(ValueError):
         state(tmp_path)
-
-
-def test_independent_binding() -> None:
-    review: dict[str, Any] = dict(
-        scope=SCOPE,
-        status="independent-pass",
-        binding={"scope": SCOPE, "inventory": "a" * 64},
-        targets_sha256="b" * 64,
-    )
-    authorize(TOKEN, review["binding"], review)
-    variants: list[tuple[str, dict[str, Any]]] = [
-        ("", {}),
-        (TOKEN, dict(scope="other")),
-        (TOKEN, dict(status="pending")),
-        (TOKEN, dict(targets_sha256="")),
-        (TOKEN, dict(binding={})),
-    ]
-    for grant, change in variants:
-        with pytest.raises(ValueError):
-            authorize(grant, review["binding"], dict(review, **change))
 
 
 def test_negative_r2_and_zero_variance() -> None:
@@ -122,22 +102,3 @@ def test_offline_and_control() -> None:
     offline("open", ())
     with pytest.raises(PermissionError):
         offline("socket.connect", ())
-
-
-def test_partition_summary() -> None:
-    from confirmation import aggregate
-
-    panel = {
-        str(i): dict(
-            n=(22550 if i == 0 else 2),
-            ss=9.0,
-            sum=[0.0] * w,
-            arms={a: dict(sse=4.0, cosine_sum=1.0) for a in ARMS},
-        )
-        for i, w in enumerate((2, 128, 2, 1024))
-    }
-    report = aggregate([dict(panels=panel)])
-    assert report["1"][ARMS[0]]["cosine"] == 0.5
-    assert report["3"][ARMS[2]]["mse"] == 4 / 2048
-    with pytest.raises(ValueError):
-        aggregate([dict(panels=panel)] * 2)

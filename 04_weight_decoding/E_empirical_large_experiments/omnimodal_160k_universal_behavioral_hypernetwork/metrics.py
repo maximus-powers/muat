@@ -58,3 +58,107 @@ def summary(rows: list[list[float]]) -> Row:
         r2=1 - sse / centered if centered > 1e-9 and len(rows) > 1 else None,
         cosine=math.fsum(r[3] for r in rows) / len(rows),
     )
+
+
+def paired(differences: list[float]) -> Row:
+    """One-sided exact paired sign test and paired bootstrap interval for the mean."""
+    import random
+
+    n = len(differences)
+    need(n > 0 and all(map(math.isfinite, differences)), "paired observations")
+    wins = sum(x > 0 for x in differences)
+    losses = sum(x < 0 for x in differences)
+    m = wins + losses
+    p = sum(math.comb(m, k) for k in range(wins, m + 1)) / (1 << m)
+    rng = random.Random(49)
+    means = sorted(math.fsum(rng.choices(differences, k=n)) / n for _ in range(4000))
+    return dict(
+        n=n,
+        wins=wins,
+        losses=losses,
+        delta=math.fsum(differences) / n,
+        paired_ci95=[means[99], means[3899]],
+        p_greater=p,
+    )
+
+
+def holm(values: dict[str, float]) -> dict[str, float]:
+    adjusted = {}
+    running = 0.0
+    for i, name in enumerate(sorted(values, key=values.__getitem__)):
+        p = values[name]
+        need(0 <= p <= 1, "probability")
+        running = max(running, min(1.0, (len(values) - i) * p))
+        adjusted[name] = running
+    return adjusted
+
+
+SUITES = ("mmlu_pro", "chartqa")
+RETENTION_FLOOR = 0.0
+
+
+def decision(comparisons: Row, retention: Row, *, independent: bool) -> Row:
+    """All primary contrasts share one family. Retention is a separate floor."""
+    need(
+        set(comparisons) == {*ARMS[4:], *SUITES} and set(retention) == set(SUITES),
+        "comparison family",
+    )
+    adjusted = holm({k: v["p_greater"] for k, v in comparisons.items()})
+    results = {
+        k: dict(**v, holm_p=adjusted[k], passed=adjusted[k] < 0.05 and v["delta"] > 0)
+        for k, v in comparisons.items()
+    }
+    retained = all(r["delta"] >= RETENTION_FLOOR for r in retention.values())
+    passed = retained and all(results[s]["passed"] for s in SUITES)
+    return dict(
+        comparisons=results,
+        retention=retention,
+        retention_floor=RETENTION_FLOOR,
+        retention_pass=retained,
+        independent_behavior=independent,
+        joint_behavioral_criteria_met=passed,
+        confirmed_joint_behavioral_gain=independent and passed,
+    )
+
+
+def vector(x: Any, width: int) -> None:
+    need(
+        isinstance(x, list)
+        and len(x) == width
+        and all(type(v) in (int, float) and -1e100 < v < 1e100 for v in x),
+        "finite coordinates",
+    )
+
+
+def fidelity(
+    truth: list[list[float]], predictions: list[list[float]], width: int
+) -> Row:
+    n = len(truth)
+    need(n > 0 and len(predictions) == n, "paired predictions")
+    errors = []
+    cosines = []
+    for y, p in zip(truth, predictions, strict=True):
+        vector(y, width)
+        vector(p, width)
+        dot = math.fsum(a * b for a, b in zip(y, p, strict=True))
+        scale = math.sqrt(math.fsum(a * a for a in y)) * math.sqrt(
+            math.fsum(b * b for b in p)
+        )
+        cosine = dot / scale if scale else 0.0
+        need(abs(dot) <= scale * (1 + 1e-9) and abs(cosine) <= 1 + 1e-9, "cosine")
+        cosines.append(cosine)
+        errors.append(math.fsum((a - b) ** 2 for a, b in zip(y, p, strict=True)))
+    sse = math.fsum(errors)
+    center = [math.fsum(col) / n for col in zip(*truth, strict=True)]
+    tss = math.fsum(
+        (x - m) ** 2 for row in truth for x, m in zip(row, center, strict=True)
+    )
+    mse = sse / (n * width)
+    need(mse >= 0 and math.isfinite(mse) and math.isfinite(tss), "residuals")
+    return dict(
+        sse=sse,
+        mse=mse,
+        cosine=math.fsum(cosines) / n,
+        tss=tss,
+        r2=1 - sse / tss if n > 1 and tss > 0 else None,
+    )

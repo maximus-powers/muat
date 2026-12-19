@@ -32,7 +32,10 @@ def peak(jobs: list[Row]) -> int:
 
 
 def collect() -> None:
+    from cohort import identities
+
     split = read(VOLUME / "splits_manifest.json")
+    split["confirmation"], _ = identities(Path("/atlas/bundle"), VOLUME)
     save("splits_manifest.json", split)
     panels: Row = {key: dict(arms={name: [] for name in ARMS}) for key in TASKS}
     jobs = []
