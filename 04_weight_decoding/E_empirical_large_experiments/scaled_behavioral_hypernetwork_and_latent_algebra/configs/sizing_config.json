@@ -1,0 +1,23 @@
+{
+  "probe_counts": [256, 1024, 4096, 8192, 16384, 32768],
+  "top_k_log_odds": 64,
+  "probe_max_seq_len": 24,
+  "probe_batch_size": 512,
+  "epsilon_barrier_target": 0.12,
+  "spectral_energy_thresholds": [0.95, 0.99],
+  "reference_pretrained_models": [
+    "HuggingFaceTB/SmolLM2-135M",
+    "HuggingFaceTB/SmolLM2-360M",
+    "Qwen/Qwen2.5-0.5B"
+  ],
+  "ensemble_checkpoint_count": 96,
+  "num_latent_slots": 128,
+  "num_synthetic_entities": 64,
+  "num_counterfactual_values": 64,
+  "target_subject_layers": 24,
+  "target_subject_hidden_size": 576,
+  "target_subject_intermediate_size": 1536,
+  "target_subject_vocab_size": 49152,
+  "bits_per_parameter_capacity": 2.0,
+  "seed": 20261219
+}

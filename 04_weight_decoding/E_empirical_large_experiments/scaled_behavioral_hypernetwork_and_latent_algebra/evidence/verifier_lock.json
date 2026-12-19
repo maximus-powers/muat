@@ -1,0 +1,52 @@
+{
+  "disjointness_gate": {
+    "max_exact_overlap": 0,
+    "max_five_gram_overlap": 0
+  },
+  "enforced_laws": {
+    "law_1_unconstrained_capacity": {
+      "forbid_rank_16_cap_in_scaled": true,
+      "min_scaled_phi_params": 250000000,
+      "min_spectral_energy_fraction": 0.95,
+      "require_phi_ge_w": true
+    },
+    "law_2_zero_donor_isolation": {
+      "allowed_checkpoint_files": [
+        "adapter_spec.json",
+        "hypernet.safetensors",
+        "hypernet_config.json"
+      ],
+      "forbid_donor_state_dicts": true,
+      "forbid_external_symlinks": true,
+      "isolated_tempdir_copy": true
+    },
+    "law_3_zero_post_print_gradients": {
+      "greedy_repetition_penalty": 1.0,
+      "post_print_gradient_steps": 0,
+      "post_print_temperature_calibration": false,
+      "require_torch_inference_mode": true
+    },
+    "law_4_closed_form_latent_algebra": {
+      "eval_search_queries_allowed": 0,
+      "preregistered_depths": [
+        4,
+        8,
+        12,
+        16,
+        24
+      ],
+      "preregistered_secant_gammas": [
+        1.25,
+        1.5,
+        2.0
+      ]
+    }
+  },
+  "fluency_gate": {
+    "max_four_gram_repetition_rate": 0.25,
+    "max_whitespace_ratio": 0.6,
+    "min_content_tokens": 6
+  },
+  "verifier_module": "pure_emission_verifier.py",
+  "verifier_sha256": "ab752f42b1924247800ee4bf49bc52b0dedda9a01f50f90a9b310b2e0bf66ad8"
+}

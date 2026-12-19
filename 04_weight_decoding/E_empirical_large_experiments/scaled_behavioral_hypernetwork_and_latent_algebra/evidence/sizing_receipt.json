@@ -1,0 +1,496 @@
+{
+  "data_separation_audit": {
+    "pairwise_disjointness": {
+      "probes_vs_stage1_eval": {
+        "exact_overlap_count": 0,
+        "five_gram_overlap_count": 0,
+        "is_clean": true,
+        "left_count": 32768,
+        "pair_name": "probes_vs_stage1_eval",
+        "right_count": 636
+      },
+      "probes_vs_x_train": {
+        "exact_overlap_count": 0,
+        "five_gram_overlap_count": 0,
+        "is_clean": true,
+        "left_count": 32768,
+        "pair_name": "probes_vs_x_train",
+        "right_count": 2048
+      },
+      "x_train_vs_stage1_eval": {
+        "exact_overlap_count": 0,
+        "five_gram_overlap_count": 0,
+        "is_clean": true,
+        "left_count": 2048,
+        "pair_name": "x_train_vs_stage1_eval",
+        "right_count": 636
+      }
+    },
+    "probe_atlas_max_size": 32768,
+    "probe_atlas_sha256": "cbf0730b6dd4268cc1a85168a3f4e76ec9535182eb7d96bf2b50c98072567c82",
+    "probe_strata": [
+      "prose",
+      "world_facts",
+      "planted_novel_entities",
+      "arithmetic_math",
+      "python_code",
+      "symbolic_logic",
+      "repetition_and_eos_control"
+    ],
+    "stage1_eval_sha256": "9c0648e164da3d16408fd2fdd627b676c75785f44e6a10fdf30e876c34d4cff7",
+    "x_train_document_count": 2048,
+    "x_train_sha256": "bf6badbf74b30612446830abdbd55cc600569006438b8848748875a265e218d6"
+  },
+  "device": "NVIDIA L4",
+  "epsilon_barrier_target": 0.12,
+  "locked_pure_verifier": {
+    "verifier_lock_path": "evidence/verifier_lock.json",
+    "verifier_sha256": "ab752f42b1924247800ee4bf49bc52b0dedda9a01f50f90a9b310b2e0bf66ad8"
+  },
+  "runtime_seconds": 1537.12,
+  "study": "scaled_behavioral_hypernetwork_and_latent_algebra",
+  "term_1_probe_bandwidth": {
+    "cramped_256_novel_fact_decodability": 0.0,
+    "cramped_256_nullspace_residual": 0.48379,
+    "recommended_floats_per_model_star": 1048576,
+    "recommended_probe_count_star": 16384,
+    "sweep": [
+      {
+        "covered_novel_entities": 37,
+        "floats_per_model": 16384,
+        "gram_condition_number": 581.513,
+        "gram_effective_rank": 6.243,
+        "gram_top5_singular_values": [
+          29.7518,
+          7.9606,
+          5.3396,
+          4.9013,
+          4.5864
+        ],
+        "mean_probes_per_entity": 0.58,
+        "novel_fact_linear_decodability": 0.0,
+        "novel_fact_mutual_info_bits_per_entity": 1.0036,
+        "nullspace_operator_residual_rel": 0.48379,
+        "probe_count": 256
+      },
+      {
+        "covered_novel_entities": 64,
+        "floats_per_model": 65536,
+        "gram_condition_number": 528.874,
+        "gram_effective_rank": 6.48,
+        "gram_top5_singular_values": [
+          29.6507,
+          7.6703,
+          5.2241,
+          5.1533,
+          4.6253
+        ],
+        "mean_probes_per_entity": 2.28,
+        "novel_fact_linear_decodability": 1.0,
+        "novel_fact_mutual_info_bits_per_entity": 5.9801,
+        "nullspace_operator_residual_rel": 0.33108,
+        "probe_count": 1024
+      },
+      {
+        "covered_novel_entities": 64,
+        "floats_per_model": 262144,
+        "gram_condition_number": 506.177,
+        "gram_effective_rank": 6.662,
+        "gram_top5_singular_values": [
+          29.3319,
+          7.6424,
+          5.2712,
+          5.1446,
+          4.7067
+        ],
+        "mean_probes_per_entity": 9.14,
+        "novel_fact_linear_decodability": 1.0,
+        "novel_fact_mutual_info_bits_per_entity": 6.0,
+        "nullspace_operator_residual_rel": 0.19859,
+        "probe_count": 4096
+      },
+      {
+        "covered_novel_entities": 64,
+        "floats_per_model": 524288,
+        "gram_condition_number": 509.307,
+        "gram_effective_rank": 6.596,
+        "gram_top5_singular_values": [
+          29.5548,
+          7.6858,
+          5.304,
+          5.1633,
+          4.7382
+        ],
+        "mean_probes_per_entity": 18.28,
+        "novel_fact_linear_decodability": 1.0,
+        "novel_fact_mutual_info_bits_per_entity": 6.0,
+        "nullspace_operator_residual_rel": 0.15077,
+        "probe_count": 8192
+      },
+      {
+        "covered_novel_entities": 64,
+        "floats_per_model": 1048576,
+        "gram_condition_number": 510.475,
+        "gram_effective_rank": 6.567,
+        "gram_top5_singular_values": [
+          29.7005,
+          7.7902,
+          5.3504,
+          5.1451,
+          4.7697
+        ],
+        "mean_probes_per_entity": 36.58,
+        "novel_fact_linear_decodability": 1.0,
+        "novel_fact_mutual_info_bits_per_entity": 6.0,
+        "nullspace_operator_residual_rel": 0.11517,
+        "probe_count": 16384
+      },
+      {
+        "covered_novel_entities": 64,
+        "floats_per_model": 2097152,
+        "gram_condition_number": 512.339,
+        "gram_effective_rank": 6.546,
+        "gram_top5_singular_values": [
+          29.786,
+          7.8245,
+          5.4028,
+          5.12,
+          4.8004
+        ],
+        "mean_probes_per_entity": 73.14,
+        "novel_fact_linear_decodability": 1.0,
+        "novel_fact_mutual_info_bits_per_entity": 6.0,
+        "nullspace_operator_residual_rel": 0.08955,
+        "probe_count": 32768
+      }
+    ],
+    "top_k_centered_log_odds": 64
+  },
+  "term_2_hypernetwork_span_and_memory": {
+    "bits_per_parameter_assumed": 2.0,
+    "phi_to_w_floor_ratio": 3.4,
+    "pretrained_svd_analysis": {
+      "cross_model_mean_r_eff_95_rank_fraction": 0.66743,
+      "cross_model_mean_r_eff_99_rank_fraction": 0.8268,
+      "cross_model_mean_rank_16_energy_discarded": 0.81896,
+      "pretrained_models": {
+        "HuggingFaceTB/SmolLM2-135M": {
+          "category_spectral_summary": {
+            "down_proj": {
+              "full_rank": 576,
+              "mean_r_eff_95": 444.27,
+              "mean_r_eff_95_ratio": 0.77131,
+              "mean_r_eff_99": 530.73,
+              "mean_r_eff_99_ratio": 0.9214,
+              "mean_rank_16_energy_discarded": 0.8936,
+              "mean_rank_16_energy_retained": 0.1064,
+              "num_matrices_measured": 11
+            },
+            "embed_tokens": {
+              "full_rank": 576,
+              "mean_r_eff_95": 448.0,
+              "mean_r_eff_95_ratio": 0.77778,
+              "mean_r_eff_99": 533.0,
+              "mean_r_eff_99_ratio": 0.92535,
+              "mean_rank_16_energy_discarded": 0.43285,
+              "mean_rank_16_energy_retained": 0.56715,
+              "num_matrices_measured": 1
+            },
+            "gate_proj": {
+              "full_rank": 576,
+              "mean_r_eff_95": 436.82,
+              "mean_r_eff_95_ratio": 0.75836,
+              "mean_r_eff_99": 526.36,
+              "mean_r_eff_99_ratio": 0.91383,
+              "mean_rank_16_energy_discarded": 0.87824,
+              "mean_rank_16_energy_retained": 0.12176,
+              "num_matrices_measured": 11
+            },
+            "k_proj": {
+              "full_rank": 192,
+              "mean_r_eff_95": 116.64,
+              "mean_r_eff_95_ratio": 0.60748,
+              "mean_r_eff_99": 153.18,
+              "mean_r_eff_99_ratio": 0.79782,
+              "mean_rank_16_energy_discarded": 0.62993,
+              "mean_rank_16_energy_retained": 0.37007,
+              "num_matrices_measured": 11
+            },
+            "o_proj": {
+              "full_rank": 576,
+              "mean_r_eff_95": 281.73,
+              "mean_r_eff_95_ratio": 0.48911,
+              "mean_r_eff_99": 388.55,
+              "mean_r_eff_99_ratio": 0.67456,
+              "mean_rank_16_energy_discarded": 0.81107,
+              "mean_rank_16_energy_retained": 0.18893,
+              "num_matrices_measured": 11
+            },
+            "q_proj": {
+              "full_rank": 576,
+              "mean_r_eff_95": 235.82,
+              "mean_r_eff_95_ratio": 0.40941,
+              "mean_r_eff_99": 344.82,
+              "mean_r_eff_99_ratio": 0.59864,
+              "mean_rank_16_energy_discarded": 0.70883,
+              "mean_rank_16_energy_retained": 0.29117,
+              "num_matrices_measured": 11
+            },
+            "up_proj": {
+              "full_rank": 576,
+              "mean_r_eff_95": 449.36,
+              "mean_r_eff_95_ratio": 0.78015,
+              "mean_r_eff_99": 533.0,
+              "mean_r_eff_99_ratio": 0.92535,
+              "mean_rank_16_energy_discarded": 0.91273,
+              "mean_rank_16_energy_retained": 0.08727,
+              "num_matrices_measured": 11
+            },
+            "v_proj": {
+              "full_rank": 192,
+              "mean_r_eff_95": 152.18,
+              "mean_r_eff_95_ratio": 0.79261,
+              "mean_r_eff_99": 179.18,
+              "mean_r_eff_99_ratio": 0.93324,
+              "mean_rank_16_energy_discarded": 0.80131,
+              "mean_rank_16_energy_retained": 0.19869,
+              "num_matrices_measured": 11
+            }
+          },
+          "num_hidden_layers": 30,
+          "total_parameters": 134515008
+        },
+        "HuggingFaceTB/SmolLM2-360M": {
+          "category_spectral_summary": {
+            "down_proj": {
+              "full_rank": 960,
+              "mean_r_eff_95": 741.44,
+              "mean_r_eff_95_ratio": 0.77234,
+              "mean_r_eff_99": 883.11,
+              "mean_r_eff_99_ratio": 0.91991,
+              "mean_rank_16_energy_discarded": 0.92709,
+              "mean_rank_16_energy_retained": 0.07291,
+              "num_matrices_measured": 9
+            },
+            "embed_tokens": {
+              "full_rank": 960,
+              "mean_r_eff_95": 809.0,
+              "mean_r_eff_95_ratio": 0.84271,
+              "mean_r_eff_99": 907.0,
+              "mean_r_eff_99_ratio": 0.94479,
+              "mean_rank_16_energy_discarded": 0.65097,
+              "mean_rank_16_energy_retained": 0.34903,
+              "num_matrices_measured": 1
+            },
+            "gate_proj": {
+              "full_rank": 960,
+              "mean_r_eff_95": 734.44,
+              "mean_r_eff_95_ratio": 0.76505,
+              "mean_r_eff_99": 882.56,
+              "mean_r_eff_99_ratio": 0.91933,
+              "mean_rank_16_energy_discarded": 0.91097,
+              "mean_rank_16_energy_retained": 0.08903,
+              "num_matrices_measured": 9
+            },
+            "k_proj": {
+              "full_rank": 320,
+              "mean_r_eff_95": 186.11,
+              "mean_r_eff_95_ratio": 0.5816,
+              "mean_r_eff_99": 250.56,
+              "mean_r_eff_99_ratio": 0.78299,
+              "mean_rank_16_energy_discarded": 0.6955,
+              "mean_rank_16_energy_retained": 0.3045,
+              "num_matrices_measured": 9
+            },
+            "o_proj": {
+              "full_rank": 960,
+              "mean_r_eff_95": 491.0,
+              "mean_r_eff_95_ratio": 0.51146,
+              "mean_r_eff_99": 667.78,
+              "mean_r_eff_99_ratio": 0.6956,
+              "mean_rank_16_energy_discarded": 0.8651,
+              "mean_rank_16_energy_retained": 0.1349,
+              "num_matrices_measured": 9
+            },
+            "q_proj": {
+              "full_rank": 960,
+              "mean_r_eff_95": 402.89,
+              "mean_r_eff_95_ratio": 0.41968,
+              "mean_r_eff_99": 585.11,
+              "mean_r_eff_99_ratio": 0.60949,
+              "mean_rank_16_energy_discarded": 0.75936,
+              "mean_rank_16_energy_retained": 0.24064,
+              "num_matrices_measured": 9
+            },
+            "up_proj": {
+              "full_rank": 960,
+              "mean_r_eff_95": 754.67,
+              "mean_r_eff_95_ratio": 0.78611,
+              "mean_r_eff_99": 891.56,
+              "mean_r_eff_99_ratio": 0.9287,
+              "mean_rank_16_energy_discarded": 0.94498,
+              "mean_rank_16_energy_retained": 0.05502,
+              "num_matrices_measured": 9
+            },
+            "v_proj": {
+              "full_rank": 320,
+              "mean_r_eff_95": 250.11,
+              "mean_r_eff_95_ratio": 0.7816,
+              "mean_r_eff_99": 297.11,
+              "mean_r_eff_99_ratio": 0.92847,
+              "mean_rank_16_energy_discarded": 0.8602,
+              "mean_rank_16_energy_retained": 0.1398,
+              "num_matrices_measured": 9
+            }
+          },
+          "num_hidden_layers": 32,
+          "total_parameters": 361821120
+        },
+        "Qwen/Qwen2.5-0.5B": {
+          "category_spectral_summary": {
+            "down_proj": {
+              "full_rank": 896,
+              "mean_r_eff_95": 723.56,
+              "mean_r_eff_95_ratio": 0.80754,
+              "mean_r_eff_99": 835.89,
+              "mean_r_eff_99_ratio": 0.93291,
+              "mean_rank_16_energy_discarded": 0.93569,
+              "mean_rank_16_energy_retained": 0.06431,
+              "num_matrices_measured": 9
+            },
+            "embed_tokens": {
+              "full_rank": 896,
+              "mean_r_eff_95": 786.0,
+              "mean_r_eff_95_ratio": 0.87723,
+              "mean_r_eff_99": 860.0,
+              "mean_r_eff_99_ratio": 0.95982,
+              "mean_rank_16_energy_discarded": 0.78333,
+              "mean_rank_16_energy_retained": 0.21667,
+              "num_matrices_measured": 1
+            },
+            "gate_proj": {
+              "full_rank": 896,
+              "mean_r_eff_95": 743.33,
+              "mean_r_eff_95_ratio": 0.82961,
+              "mean_r_eff_99": 850.56,
+              "mean_r_eff_99_ratio": 0.94928,
+              "mean_rank_16_energy_discarded": 0.9127,
+              "mean_rank_16_energy_retained": 0.0873,
+              "num_matrices_measured": 9
+            },
+            "k_proj": {
+              "full_rank": 128,
+              "mean_r_eff_95": 79.11,
+              "mean_r_eff_95_ratio": 0.61806,
+              "mean_r_eff_99": 102.44,
+              "mean_r_eff_99_ratio": 0.80035,
+              "mean_rank_16_energy_discarded": 0.55824,
+              "mean_rank_16_energy_retained": 0.44176,
+              "num_matrices_measured": 9
+            },
+            "o_proj": {
+              "full_rank": 896,
+              "mean_r_eff_95": 394.44,
+              "mean_r_eff_95_ratio": 0.44023,
+              "mean_r_eff_99": 564.67,
+              "mean_r_eff_99_ratio": 0.63021,
+              "mean_rank_16_energy_discarded": 0.83064,
+              "mean_rank_16_energy_retained": 0.16936,
+              "num_matrices_measured": 9
+            },
+            "q_proj": {
+              "full_rank": 896,
+              "mean_r_eff_95": 335.22,
+              "mean_r_eff_95_ratio": 0.37413,
+              "mean_r_eff_99": 504.11,
+              "mean_r_eff_99_ratio": 0.56262,
+              "mean_rank_16_energy_discarded": 0.7472,
+              "mean_rank_16_energy_retained": 0.2528,
+              "num_matrices_measured": 9
+            },
+            "up_proj": {
+              "full_rank": 896,
+              "mean_r_eff_95": 757.89,
+              "mean_r_eff_95_ratio": 0.84586,
+              "mean_r_eff_99": 854.67,
+              "mean_r_eff_99_ratio": 0.95387,
+              "mean_rank_16_energy_discarded": 0.94892,
+              "mean_rank_16_energy_retained": 0.05108,
+              "num_matrices_measured": 9
+            },
+            "v_proj": {
+              "full_rank": 128,
+              "mean_r_eff_95": 106.67,
+              "mean_r_eff_95_ratio": 0.83333,
+              "mean_r_eff_99": 121.67,
+              "mean_r_eff_99_ratio": 0.95052,
+              "mean_rank_16_energy_discarded": 0.75283,
+              "mean_rank_16_energy_retained": 0.24717,
+              "num_matrices_measured": 9
+            }
+          },
+          "num_hidden_layers": 24,
+          "total_parameters": 494032768
+        }
+      }
+    },
+    "recommended_base_span_rank": 576,
+    "recommended_dynamic_modulation_rank_star": 534,
+    "recommended_phi_param_floor_star": 385133069,
+    "specialist_differential_svd": {
+      "mean_differential_r_eff_95": 436,
+      "mean_differential_r_eff_99": 534,
+      "sampled_layer12_down_proj_r_eff_95": [
+        438,
+        441,
+        433,
+        433,
+        434
+      ],
+      "sampled_layer12_down_proj_r_eff_99": [
+        535,
+        535,
+        532,
+        533,
+        533
+      ]
+    },
+    "subject_base_r_eff_95_star": 385,
+    "subject_base_r_eff_99_star": 477,
+    "target_subject_architecture": {
+      "hidden_size": 576,
+      "intermediate_size": 1536,
+      "model_family": "LlamaForCausalLM",
+      "num_hidden_layers": 24,
+      "subject_param_count_w": 113274432,
+      "vocab_size": 49152
+    }
+  },
+  "term_3_structured_latent_sheet": {
+    "cramped_dz_32_behavioral_energy_discarded": 0.05685,
+    "ensemble_sigma_33_over_sigma_1": 0.05942,
+    "ensemble_size_measured": 96,
+    "ensemble_top10_singular_values": [
+      2141.0874,
+      564.7225,
+      474.1121,
+      432.959,
+      390.8434,
+      376.1331,
+      354.8481,
+      339.6958,
+      321.2815,
+      298.2175
+    ],
+    "max_measured_per_slot_rank_99": 177,
+    "num_slots_m_star": 128,
+    "recommended_total_latent_floats_dz_star": 32768,
+    "slot_dim_dz_star": 256
+  },
+  "zoo_diversity_requirement": {
+    "independent_novel_entity_axes": 64,
+    "independent_skill_and_stage_axes": 64,
+    "recommended_held_out_test_models": 16,
+    "recommended_meta_train_models_star": 128
+  }
+}
