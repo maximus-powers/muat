@@ -271,30 +271,76 @@ Any single edge can be oriented \(60^\circ\) apart for error \(1/4\).
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
-  \foreach \dx/\cap in {0/{Choose \(A\)},4.55/{Keep \(B\) close to \(A\)},9.1/{Keep \(C\) close to \(B\)}}{
-    \begin{scope}[shift={(\dx,0)}]
-      \draw[black!22] (0,0) circle (1.06);
-      \foreach \a in {0,60,120} \draw[black!40] (\a:1.18)--(\a:-1.18);
-      \draw[->,very thick] (0,0)--(0:1.06) node[right] {\(A\)};
-      \ifdim\dx pt>0pt
-        \draw[->,very thick] (0,0)--(60:1.06) node[above] {\(B\)};
-        \draw (0:.42) arc (0:60:.42);
-      \fi
-      \ifdim\dx pt>5pt
-        \draw[->,very thick] (0,0)--(120:1.06) node[above] {\(C\)};
-        \draw (60:.42) arc (60:120:.42);
-        \draw[dashed,thick] (120:1.06)--(0:1.06);
-      \fi
-      \fill (0,0) circle (1.3pt);
-      \node at (0,-1.47) {\cap};
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,line join=round,font=\small]
+  % Left panel: Three fixed lines and forced 120 deg chord
+  \begin{scope}[shift={(0,0.22)}]
+    \draw[black!22] (0,0) circle (1.22);
+    \foreach \a in {0,60,120} \draw[black!38] (\a:1.34)--(\a:-1.34);
+    \draw[->,very thick] (0,0)--(0:1.22) node[right=2pt] {\(A\,(0^\circ)\)};
+    \draw[->,very thick] (0,0)--(60:1.22) node[right=3pt] {\(B\,(60^\circ)\)};
+    \draw[->,very thick] (0,0)--(120:1.22) node[left=3pt] {\(C\,(120^\circ)\)};
+    \draw (0:.40) arc (0:60:.40);
+    \draw (60:.48) arc (60:120:.48);
+    \node[font=\scriptsize] at (22:.64) {\(60^\circ\)};
+    \node[font=\scriptsize] at (100:.68) {\(60^\circ\)};
+    \draw[dashed,very thick] (120:1.22)--(0:1.22);
+    \draw[thin,black!65] (0.04,0.68) -- (0.04,1.42);
+    \node[font=\scriptsize\bfseries] at (0.04,1.60) {\(120^\circ\) chord (\(\sqrt{3}\))};
+    \fill (0,0) circle (1.5pt);
+    \node[font=\footnotesize\bfseries] at (0,-1.96) {(a) Three fixed lines};
+    \node[font=\scriptsize,black!75] at (0,-2.26) {two \(60^\circ\) turns force one \(120^\circ\) jump};
+  \end{scope}
+
+  % Right panel: 3-anchor radial blend simplex Delta_3
+  \begin{scope}[shift={(8.25,0.22)}]
+    \coordinate (vA) at (-1.75,-0.92);
+    \coordinate (vB) at (1.75,-0.92);
+    \coordinate (vC) at (0,1.58);
+    \coordinate (vM) at (0,-0.08);
+
+    \fill[black!5] (vA) -- (vB) -- (vC) -- cycle;
+    \draw[thick] (vA) -- (vB) -- (vC) -- cycle;
+    \draw[dashed,thin,black!55] (vA) -- (vM) (vB) -- (vM) (vC) -- (vM);
+
+    % Helper mini radial glyphs positioned cleanly OUTSIDE vertices (labels above A & B so bottom is wide open!)
+    \foreach \pt/\ang/\dx/\dy/\ly/\lbl in {
+      vA/0/-1.12/0.16/0.54/{A\,(0^\circ)},
+      vB/60/1.12/0.16/0.54/{B\,(60^\circ)},
+      vC/120/1.15/0.02/-0.54/{C\,(120^\circ)}
+    } {
+      \fill (\pt) circle (2.2pt);
+      \begin{scope}[shift={($(\pt)+(\dx,\dy)$)}]
+        \draw[dashed,thin,black!45] (0,0) circle (0.16);
+        \draw[thick,fill=black!8,domain=0:360,samples=64]
+          plot (\x:{0.16 + 0.27*cos(\x-\ang)*cos(\x-\ang)}) -- cycle;
+        \node[font=\scriptsize\bfseries] at (0,\ly) {\(\lbl\)};
+      \end{scope}
+    }
+
+    % Center blend (A+B+C)/3 = isotropic flat 0.50 circle vs best 1-square peanut
+    \begin{scope}[shift={(vM)}]
+      \fill[white] (0,0) circle (0.52);
+      \draw[black!22,thin] (0,0) circle (0.48);
+      \path[fill=black!12,even odd rule]
+        (0,0) circle (0.34)
+        plot[domain=0:360,samples=64] (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
+      \path[pattern=north east lines,pattern color=black!40,even odd rule]
+        (0,0) circle (0.34)
+        plot[domain=0:360,samples=64] (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
+      \draw[very thick] (0,0) circle (0.34);
+      \draw[thick,dashed,domain=0:360,samples=64]
+        plot (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
     \end{scope}
-  }
+    \node[font=\scriptsize,black!75,fill=white,inner sep=1.2pt] at (0,-0.92) {edges (pairs): err \(\le\tfrac14\)};
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.2pt] at (0,-1.34) {centroid: flat \(0.50\) (\(\Er=\tfrac12,\ \Es=\tfrac34\))};
+
+    \node[font=\footnotesize\bfseries] at (0,-1.96) {(b) Radial blend simplex \(\Delta_3\)};
+    \node[font=\scriptsize,black!75] at (0,-2.26) {pairs fit closely; 3-way interior exposes \(\Er,\Es\)};
+  \end{scope}
 \end{tikzpicture}
-\caption{Three fixed lines. After two short turns, the remaining
-pair is \(120^\circ\) apart. The dashed chord has squared length
-three. Reversing an arrow moves the long chord to another pair
-or makes all three long.}\label{fig:signs}
+\end{adjustbox}
+\caption{Three fixed lines and their radial blend simplex. (a)~After two short \(60^\circ\) turns (\(A\to B\to C\)), the remaining pair is \(120^\circ\) apart with dashed chord of squared length three; reversing any arrow moves the long chord or makes all three long. (b)~On the blend triangle \(\Delta_3\), any two-way edge stays within error \(1/4\), while the three-way centroid is the isotropic flat ring \(1/2\), separating all three errors \((\Eo,\Er,\Es)=(0,1/2,3/4)\).}\label{fig:signs}
 \end{figure}
 
 Exact proportions give \(\Eo=0\). Pointwise, keeping the leading

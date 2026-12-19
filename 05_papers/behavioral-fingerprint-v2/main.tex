@@ -66,9 +66,10 @@ we get by always returning zero. Let the new network add two squares
 and the error drops to zero.
 
 A neural network's learned behavior is itself an object from which we
-can learn. The behavioral fingerprint makes that object measurable,
-and MUAT establishes the mathematical conditions under which we can
-reconstruct, transform and reuse it.
+can learn. Just as classical universal approximation bounds function
+fitting by width, MUAT shows that finite probes and a continuous weight
+generator uniformly rebuild compact families of behaviors if and only
+if the output model can continuously blend finite lists of behaviors.
 
 \clearpage
 Which columns must we keep? The Yoneda lemma~\cite{yoneda} tells us
@@ -199,7 +200,8 @@ A continuous weight \(w(P)\) for \((w\Tp x)^2\) returns to its start while \(u\)
 Thus \(w(P)\Tp u\) vanishes somewhere. At \(x=u\) the target is one
 and its approximation zero~\cite[see also][Prop.~27]{alvarez}. This gives
 \(0,0,1\) in \eqref{eq:three}. Returning the two rows of \(P\) gives \(0,0,0\) since \(P\Tp P=P\).
-Or read \(h_1=h_u(e_1),h_2=h_u(d)\) and return \(u=(h_1,\sqrt2 h_2-h_1)\).
+Or read \(h_1=h_u(e_1),h_2=h_u(d)\) and return \(u=(h_1,\sqrt2 h_2-h_1)\). Figure~\ref{fig:halfturn} shows this planar half-turn in radial fingerprint form.
+\input{halfturn-figure}
 
 \paragraph{Substitution.}
 For a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\), write

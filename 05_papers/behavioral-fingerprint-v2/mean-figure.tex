@@ -1,36 +1,81 @@
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=8.9cm,y=2.75cm,>=stealth,
-    every node/.style={font=\small}, line join=round]
-  \draw[black!25] (0,1) -- (.64,1);
-  \draw[black!16] (0,.5) -- (.64,.5);
-  \foreach \p/\s in {0/0,.125/{\tfrac18},.25/{\tfrac14},.5/{\tfrac12}} {
-    \draw (\p,0) -- ++(0,-.024) node[below=2pt] {\(\s\)};
-  }
-  \draw[->] (0,0) -- (.65,0) node[below=4pt] {\(|u_1|\)};
-  \draw[->] (0,0) -- (0,1.16) node[above] {Loss};
-  \node[left] at (0,1) {\(1\)};
-  \node[left] at (0,.5) {\(\tfrac12\)};
-  \draw[very thick] plot[domain=0:.5,samples=50] (\x,{1-(\x/.5)^2}) -- (.635,0);
-  \draw[very thick,dashed] plot[domain=0:.25,samples=40] (\x,{1-(\x/.25)^2});
-  \draw[very thick,densely dotted] plot[domain=0:.125,samples=40] (\x,{1-(\x/.125)^2});
-  \fill (0,1) circle (1.8pt);
-  \node at (.83,.98) {\(\tau\)};
-  \node at (.97,.98) {Mean};
-  \node at (1.14,.98) {Worst};
-  \draw[thin] (.70,.86) -- (1.21,.86);
-  \foreach \y/\t/\m in {.71/2/3,.44/4/6,.17/8/12} {
-    \node at (.83,\y) {\(\tfrac{1}{\t}\)};
-    \node at (.97,\y) {\(\tfrac{1}{\m}\)};
-    \node at (1.14,\y) {\(1\)};
-  }
-  \draw[very thick] (.70,.71) -- (.77,.71);
-  \draw[very thick,dashed] (.70,.44) -- (.77,.44);
-  \draw[very thick,densely dotted] (.70,.17) -- (.77,.17);
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,line join=round,font=\small]
+  % Left panel: Exact H_tau loss cliff vs |u_1| (unscaled coordinates so circles stay perfectly round!)
+  \begin{scope}[shift={(0,0)}]
+    \def\xs{7.8}
+    \def\ys{3.2}
+    \draw[black!22] (0,\ys) -- ({0.64*\xs},\ys);
+    \draw[black!14] (0,{0.5*\ys}) -- ({0.64*\xs},{0.5*\ys});
+    \fill[black!10] (0,0) rectangle ({0.125*\xs},\ys);
+    \foreach \p/\s in {0/0,0.125/{\tfrac18},0.25/{\tfrac14},0.5/{\tfrac12}} {
+      \draw ({\p*\xs},0) -- ++(0,-0.08) node[below=2pt] {\(\s\)};
+    }
+    \draw[->] (0,0) -- ({0.67*\xs},0) node[below=4pt] {\(|u_1|\)};
+    \draw[->] (0,0) -- (0,{1.16*\ys}) node[above] {Loss};
+    \node[left] at (0,\ys) {\(1\)};
+    \node[left] at (0,{0.5*\ys}) {\(\tfrac12\)};
+    \draw[very thick] plot[domain=0:0.5,samples=50] ({\x*\xs},{(1-(\x/0.5)^2)*\ys}) -- ({0.635*\xs},0);
+    \draw[very thick,dashed] plot[domain=0:0.25,samples=40] ({\x*\xs},{(1-(\x/0.25)^2)*\ys});
+    \draw[very thick,densely dotted] plot[domain=0:0.125,samples=40] ({\x*\xs},{(1-(\x/0.125)^2)*\ys});
+    \fill (0,\ys) circle (2.2pt);
+    % Perfectly circular isolated validation checkpoints on the zero-loss shelf
+    \foreach \vx in {0.20,0.31,0.40,0.48,0.56,0.62} {
+      \filldraw[fill=white,thick] ({\vx*\xs},0) circle (2.2pt);
+    }
+    % Continuous interpolation path arrow hitting the seam at u_1 = 0
+    \draw[->,very thick] ({0.42*\xs},{0.26*\ys}) -- (0.10,{0.26*\ys});
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.5pt,anchor=west] at ({0.15*\xs},{0.36*\ys}) {1 path crosses seam};
+    \node[font=\scriptsize,fill=white,inner sep=1.2pt,anchor=west] at ({0.20*\xs},{0.12*\ys}) {isolated checks (loss \(0\))};
+    % Exact tau / Mean / Worst table
+    \node[font=\footnotesize] at (6.35,3.12) {\(\tau\)};
+    \node[font=\footnotesize] at (7.28,3.12) {Mean};
+    \node[font=\footnotesize] at (8.25,3.12) {Worst};
+    \draw[thin] (5.50,2.78) -- (8.80,2.78);
+    \foreach \y/\t/\m in {2.28/2/3,1.50/4/6,0.72/8/12} {
+      \node[font=\footnotesize] at (6.35,\y) {\(\tfrac{1}{\t}\)};
+      \node[font=\footnotesize] at (7.28,\y) {\(\tfrac{1}{\m}\)};
+      \node[font=\footnotesize] at (8.25,\y) {\(1\)};
+    }
+    \draw[very thick] (5.50,2.28) -- (5.95,2.28);
+    \draw[very thick,dashed] (5.50,1.50) -- (5.95,1.50);
+    \draw[very thick,densely dotted] (5.50,0.72) -- (5.95,0.72);
+    \node[font=\footnotesize\bfseries] at (4.25,-1.05) {(a) Loss of \(H_\tau\) narrows into a cliff at \(u_1=0\)};
+  \end{scope}
+
+  % Right panel: Two stacked monochrome radial output fingerprints (Away from cliff vs On cliff)
+  \begin{scope}[shift={(11.55,2.85)}]
+    \def\rzero{0.34}
+    \def\rmax{0.80}
+    \draw[black!22,thin] (0,0) circle (\rmax);
+    \draw[dashed,thin,black!50] (0,0) circle (\rzero);
+    \draw[line width=1.8pt,black!35,domain=0:360,samples=90]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    \draw[thick,dashed,domain=0:360,samples=90]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    \node[font=\scriptsize\bfseries] at (0,-1.02) {Off cliff (\(|u_1|\ge\tau\)): err \(=0\)};
+  \end{scope}
+
+  \begin{scope}[shift={(11.55,0.58)}]
+    \def\rzero{0.34}
+    \def\rmax{0.80}
+    \draw[black!22,thin] (0,0) circle (\rmax);
+    \path[fill=black!10,even odd rule]
+      plot[domain=0:360,samples=90] (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle
+      (0,0) circle (\rzero);
+    \path[pattern=north east lines,pattern color=black!40,even odd rule]
+      plot[domain=0:360,samples=90] (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle
+      (0,0) circle (\rzero);
+    \draw[very thick,domain=0:360,samples=90]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    \draw[very thick,dashed] (0,0) circle (\rzero);
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1pt] at (0,0) {\(w=0\)};
+    \node[font=\scriptsize\bfseries] at (0,-1.02) {On cliff (\(u_1=0\)): collapses, err \(=1\)};
+    \node[font=\footnotesize\bfseries] at (0,-1.63) {(b) Output fingerprints};
+  \end{scope}
 \end{tikzpicture}
-\caption{One generated row in three dimensions. For \(H_\tau\), loss
-equals \((1-|u_1|^2/\tau^2)_+\) and remains zero to the right of the
-plot. A smaller \(\tau\) confines failures to fewer tasks. The peak
-stays fixed. These curves are exact, with no fitted parameters.}
+\end{adjustbox}
+\caption{Weight cliffs in three dimensions for one generated row \(H_\tau\). (a)~Loss equals \((1-|u_1|^2/\tau^2)_+\) and vanishes to the right of \(\tau\); smaller \(\tau\) shrinks the failure seam and mean loss while locking the peak at \(1\), so isolated validation checks (open circles) land on the zero-loss shelf while a single continuous path crossing \(u_1=0\) exposes error \(1\) (exact curves, no fitted parameters). (b)~Corresponding radial output fingerprints away from the cliff (exact match) and on the cliff (hatched collapse to the unit circle).}
 \label{fig:mean}
 \end{figure}

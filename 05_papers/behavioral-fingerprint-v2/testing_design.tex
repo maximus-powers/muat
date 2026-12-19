@@ -42,15 +42,18 @@ loss is \((1-\|Au\|_2^2/\tau^2)_+\). Since \(\|Au\|_2^2\sim
 \(C_{n,r}L^{-r}\). For \(r\ge n\), padding \(H(P)=P\) is exact at \(L=1\).
 \end{proof}
 
-\paragraph{A finite benchmark can miss every failure.}
+\paragraph{Weight cliffs hide behind low validation loss.}
 For \(n=3\) and \(r=1\), \(s=|u_1|\) is uniform on \([0,1]\), so
-\(H_\tau\) has mean loss \(2\tau/3\) and fails only on \(s<\tau\)
-(Figure~\ref{fig:mean}). Across \(B\) independent test lines, all \(B\)
-incur \emph{zero} error across every input with probability
-\((1-\tau)^B\): at \(\tau=0.01\), \(100\) test tasks miss every failure
-\(37\%\) of the time, and \(95\%\) detection requires
-\(B\ge\lceil\log0.05/\log0.99\rceil=299\) tasks, whereas one targeted
-test at \(u_1=0\) exposes error one immediately.
+\(H_\tau\) has mean loss \(2\tau/3\) and incurs nonzero error only
+inside the narrow sign-flip cliff \(s<\tau\) (Figure~\ref{fig:mean}).
+As sensitivity \(L=2/\tau\) grows, an under-sized hypernetwork
+concentrates the mandatory sign jump into a vanishingly thin seam
+around \(u_1=0\): at \(\tau=0.01\), mean validation loss drops below
+\(1\%\) and almost every isolated random checkpoint lands on the flat
+zero-error shelves, producing false confidence while the output network
+still collapses to zero on the cliff. By contrast, a single continuous
+interpolation path crossing \(u_1=0\) cannot hop over the seam and
+exposes the full worst-case error of one immediately.
 \input{mean-figure}
 
 \subsection{What a finite test can certify}\label{sec:finite-tests}

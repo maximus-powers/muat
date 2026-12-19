@@ -10,7 +10,7 @@ This directory contains the consolidated manuscript of *The Behavioral Fingerpri
 6. **Approximating the functions behind the behaviors (`mixtures.tex`, Section 6):** MUAT (Theorem 3), neural hypernetwork realization, exact square-mixing orientation via signed spanning trees (Theorem 4, $\cos^2(\frac{\pi}{2m})$), and why pairwise checks fail on the three-line separation $(0, \tfrac12, \tfrac34)$.
 7. **Reconstruction, editing and retained models (`editing.tex`, Section 7, and `weights.tex`, Appendix A):** Convex error sets (Proposition 5), standalone versus retained-base editing and $Mt^2/2$ update continuity bounds (Lemma 5), and two-probe reconstruction versus edit tradeoffs with explicit $O(m^{-2})$ ReLU spline hypernetworks (Proposition 6).
 8. **Exchange laws between information and architecture (`exchange.tex`, Section 8):** Factor and LoRA errors (Theorem 5, Corollary 5), Schwarz double-cover genus and when extra probes replace neurons (Theorem 6), $1 + \dim Y$ parallel branches (Proposition 7), $Nr + (m-1)_+ \ge k$ chart switching (Lemma 6), sharp ReLU width $k+1$ (Corollary 6), and cyclic neuron-order spare units (Lemma 7).
-9. **Testing and pre-training design (`testing_design.tex`, Sections 9 to 11):** Mean error $L^{-r}$ and missed failures on random benchmarks (Theorem 7), quantifier order in finite testing (Theorem 8), related work, Lean verification scope (`proofs/`), and pre-training design diagnostics.
+9. **Testing and pre-training design (`testing_design.tex`, Sections 9 to 11):** Mean error $L^{-r}$ and weight cliffs hidden by isolated validation checkpoints (Theorem 7), quantifier order in finite testing (Theorem 8), related work, Lean verification scope (`proofs/`), and pre-training design diagnostics.
 
 ## Build and check
 
