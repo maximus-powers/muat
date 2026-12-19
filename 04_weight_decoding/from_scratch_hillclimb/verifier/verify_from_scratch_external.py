@@ -30,10 +30,17 @@ TRACKS_DIR = HILLCLIMB_DIR / "tracks"
 SCOREBOARD_DIR = HILLCLIMB_DIR / "scoreboard"
 COLAB_EXEC_SCRIPT = HILLCLIMB_DIR / "tools" / "colab_exec.py"
 
-RUNTIME_ROOT = Path("/private/tmp/muat-fs-hillclimb")
+RUNTIME_ROOT = Path(
+    os.environ.get("MUAT_FS_RUNTIME_ROOT", "/private/tmp/muat-fs-hillclimb")
+)
 SECRETS_DIR = RUNTIME_ROOT / "verifier_secrets"
 SCRAMBLED_DIR = RUNTIME_ROOT / "scrambled_donors"
-EVAL_DATA_DIR = RUNTIME_ROOT / "verifier_eval_data"
+_RUNTIME_EVAL_DATA_DIR = RUNTIME_ROOT / "verifier_eval_data"
+EVAL_DATA_DIR = (
+    _RUNTIME_EVAL_DATA_DIR
+    if (_RUNTIME_EVAL_DATA_DIR / "wikitext2_heldout.json").is_file()
+    else (HILLCLIMB_DIR / "verifier" / "eval_data")
+)
 EVAL_SLOT_ROOT = RUNTIME_ROOT / "eval_slot"
 MPS_LOCK_PATH = RUNTIME_ROOT / "mps_gpu.lock"
 LEADERBOARD_LOCK_PATH = RUNTIME_ROOT / "leaderboard.lock"
@@ -1038,7 +1045,8 @@ def run_remote_colab_eval(remote_checkpoint_dir: str, timeout: float = 600.0) ->
         "cfg = AutoConfig.from_pretrained(p, trust_remote_code=False)\n"
         "tok = AutoTokenizer.from_pretrained(p, trust_remote_code=False)\n"
         "dev = 'cuda' if torch.cuda.is_available() else 'cpu'\n"
-        "m = AutoModelForCausalLM.from_pretrained(p, torch_dtype=torch.bfloat16, trust_remote_code=False).to(dev).eval()\n"
+        "dt = (torch.float16 if torch.cuda.get_device_capability(0)[0] < 8 else torch.bfloat16) if dev == 'cuda' else torch.float32\n"
+        "m = AutoModelForCausalLM.from_pretrained(p, torch_dtype=dt, trust_remote_code=False).to(dev).eval()\n"
         "print(json.dumps({'loaded_on': dev, 'model_type': cfg.model_type, 'num_params': sum(x.numel() for x in m.parameters())}))\n"
     )
     proc = subprocess.run(
@@ -1063,11 +1071,24 @@ def run_remote_colab_eval(remote_checkpoint_dir: str, timeout: float = 600.0) ->
 def select_device(requested: str) -> torch.device:
     if requested == "cpu":
         return torch.device("cpu")
+    if requested == "cuda":
+        return torch.device("cuda")
     if requested == "mps":
         return torch.device("mps")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
     if torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
+
+
+def select_eval_dtype(device: torch.device) -> torch.dtype:
+    if device.type == "cuda":
+        major, _ = torch.cuda.get_device_capability(device)
+        return torch.float16 if major < 8 else torch.bfloat16
+    if device.type == "mps":
+        return torch.bfloat16
+    return torch.float32
 
 
 def main() -> int:
@@ -1092,7 +1113,10 @@ def main() -> int:
     parser.add_argument("--on-colab", action="store_true")
     parser.add_argument("--delete-checkpoint-after-eval", action="store_true")
     parser.add_argument(
-        "--device", type=str, default="auto", choices=["auto", "mps", "cpu"]
+        "--device",
+        type=str,
+        default="auto",
+        choices=["auto", "cuda", "mps", "cpu"],
     )
     parser.add_argument(
         "--receipt-out",
@@ -1160,9 +1184,10 @@ def main() -> int:
         print(json.dumps(rej, indent=2))
         return 3
 
-    # Black-box HF load and evaluation under exclusive MPS GPU lock
+    # Black-box HF load and evaluation under exclusive GPU lock
     with exclusive_file_lock(MPS_LOCK_PATH):
         device = select_device(args.device)
+        eval_dtype = select_eval_dtype(device)
         cfg = AutoConfig.from_pretrained(str(cand_dir), trust_remote_code=False)
         tokenizer = AutoTokenizer.from_pretrained(
             str(cand_dir), trust_remote_code=False
@@ -1170,7 +1195,7 @@ def main() -> int:
         model = AutoModelForCausalLM.from_pretrained(
             str(cand_dir),
             config=cfg,
-            torch_dtype=torch.float32 if device.type == "cpu" else torch.bfloat16,
+            torch_dtype=eval_dtype,
             trust_remote_code=False,
         )
         model.to(device)
@@ -1208,6 +1233,8 @@ def main() -> int:
             rung3 = evaluate_rung3_pareto(rung2, args.pareto_specialists_json)
         finally:
             del model
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             if torch.backends.mps.is_available():
                 torch.mps.empty_cache()
             gc.collect()

@@ -1,0 +1,129 @@
+{
+  "items": [
+    {
+      "id": "bbh_00",
+      "prompt": "Evaluate the boolean expression: (not False) and (True or False). Answer True or False.",
+      "target": "True"
+    },
+    {
+      "id": "bbh_01",
+      "prompt": "Evaluate the boolean expression: (True and False) or (not True). Answer True or False.",
+      "target": "False"
+    },
+    {
+      "id": "bbh_02",
+      "prompt": "Evaluate the boolean expression: not ((False or True) and (not False)). Answer True or False.",
+      "target": "False"
+    },
+    {
+      "id": "bbh_03",
+      "prompt": "Evaluate the boolean expression: (not (True and False)) and (False or True). Answer True or False.",
+      "target": "True"
+    },
+    {
+      "id": "bbh_04",
+      "prompt": "Evaluate the boolean expression: ((not True) or False) or (True and True). Answer True or False.",
+      "target": "True"
+    },
+    {
+      "id": "bbh_05",
+      "prompt": "If you face North, turn right 90 degrees, walk 4 steps, turn right 90 degrees, and walk 4 steps, which cardinal direction are you facing? Answer North, South, East, or West.",
+      "target": "South"
+    },
+    {
+      "id": "bbh_06",
+      "prompt": "Start at (0, 0) facing North. Move forward 5 steps, turn around 180 degrees, and move forward 5 steps. Are you back at the starting point? Answer Yes or No.",
+      "target": "Yes"
+    },
+    {
+      "id": "bbh_07",
+      "prompt": "Start at (0, 0) facing East. Move forward 3 steps, turn left 90 degrees, move forward 2 steps. Are you back at the starting point? Answer Yes or No.",
+      "target": "No"
+    },
+    {
+      "id": "bbh_08",
+      "prompt": "If today is Wednesday, March 11, what day of the week will it be 9 days from today?",
+      "target": "Friday"
+    },
+    {
+      "id": "bbh_09",
+      "prompt": "Yesterday was April 30. What is today's month and day (format: May 1)?",
+      "target": "May 1"
+    },
+    {
+      "id": "bbh_10",
+      "prompt": "A meeting occurs two days before Thursday. Which day of the week is the meeting?",
+      "target": "Tuesday"
+    },
+    {
+      "id": "bbh_11",
+      "prompt": "Three runners Alice, Bob, and Carol finished in distinct places 1st, 2nd, and 3rd. Alice finished ahead of Bob. Carol finished behind Bob. Who finished 1st?",
+      "target": "Alice"
+    },
+    {
+      "id": "bbh_12",
+      "prompt": "Three boxes Red, Blue, and Green sit in a row from left to right. Red is immediately to the left of Blue. Green is to the left of Red. Which box is in the middle?",
+      "target": "Red"
+    },
+    {
+      "id": "bbh_13",
+      "prompt": "Four books History, Algebra, Poetry, and Chemistry sit stacked bottom to top. Algebra is at the very bottom. Poetry is directly above History. Chemistry is directly above Algebra and below History. Which book is on top?",
+      "target": "Poetry"
+    },
+    {
+      "id": "bbh_14",
+      "prompt": "Alice holds a red ball, Bob holds a blue ball, and Carla holds a green ball. First Alice swaps with Bob. Next Bob swaps with Carla. Which color ball does Bob hold at the end?",
+      "target": "green"
+    },
+    {
+      "id": "bbh_15",
+      "prompt": "Dan has a silver coin, Eva has a gold coin, and Finn has a bronze coin. Eva swaps with Finn, then Dan swaps with Eva. Which coin does Dan hold now?",
+      "target": "bronze"
+    },
+    {
+      "id": "bbh_16",
+      "prompt": "All mammals are warm-blooded. All whales are mammals. Does it logically follow that all whales are warm-blooded? Answer Yes or No.",
+      "target": "Yes"
+    },
+    {
+      "id": "bbh_17",
+      "prompt": "Some engineers play chess. All chess players study tactics. Does it logically follow that every engineer studies tactics? Answer Yes or No.",
+      "target": "No"
+    },
+    {
+      "id": "bbh_18",
+      "prompt": "No reptiles have fur. Every lizard is a reptile. Does it logically follow that no lizard has fur? Answer Yes or No.",
+      "target": "Yes"
+    },
+    {
+      "id": "bbh_19",
+      "prompt": "If it rains, the courtyard gets wet. The courtyard is wet. Does this guarantee that it rained? Answer Yes or No.",
+      "target": "No"
+    },
+    {
+      "id": "bbh_20",
+      "prompt": "Count how many closing parentheses are needed to balance '((()(()': give a single integer.",
+      "target": "3"
+    },
+    {
+      "id": "bbh_21",
+      "prompt": "Sort these four words alphabetically and give the first word: 'lantern', 'harbor', 'anchor', 'compass'.",
+      "target": "anchor"
+    },
+    {
+      "id": "bbh_22",
+      "prompt": "A clock shows 10:45 AM. What time will it show 95 minutes later (format: 12:20 PM)?",
+      "target": "12:20 PM"
+    },
+    {
+      "id": "bbh_23",
+      "prompt": "In a room of 15 people, everyone shakes hands once with everyone else. How many handshakes occur?",
+      "target": "105"
+    },
+    {
+      "id": "bbh_24",
+      "prompt": "If A > B, C < B, and D > A, which of A, B, C, D is the smallest?",
+      "target": "C"
+    }
+  ]
+}

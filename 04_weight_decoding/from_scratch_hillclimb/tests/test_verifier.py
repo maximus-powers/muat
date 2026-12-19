@@ -21,6 +21,8 @@ LOCK_PATH = HILLCLIMB_DIR / "verifier" / "VERIFIER_LOCK.json"
 TRACKS_DIR = HILLCLIMB_DIR / "tracks"
 
 sys.path.insert(0, str(HILLCLIMB_DIR / "verifier"))
+sys.path.insert(0, str(HILLCLIMB_DIR / "tools"))
+import bootstrap_colab_runtime as bootstrap
 import verify_from_scratch_external as verifier
 
 
@@ -297,3 +299,36 @@ def test_cli_end_to_end_delete_checkpoint_after_eval(tmp_path: Path) -> None:
     finally:
         if slot_dir.exists():
             shutil.rmtree(slot_dir)
+
+
+def test_cuda_t4_sm75_dtype_and_device_selection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    assert verifier.select_device("auto") == torch.device("cuda")
+    assert verifier.select_device("cuda") == torch.device("cuda")
+    assert verifier.select_device("cpu") == torch.device("cpu")
+
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda dev: (7, 5))
+    assert verifier.select_eval_dtype(torch.device("cuda")) == torch.float16
+
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda dev: (8, 0))
+    assert verifier.select_eval_dtype(torch.device("cuda")) == torch.bfloat16
+    assert verifier.select_eval_dtype(torch.device("mps")) == torch.bfloat16
+    assert verifier.select_eval_dtype(torch.device("cpu")) == torch.float32
+
+
+def test_bootstrap_cross_blas_qr_canonicalization_and_lock(
+    sig_and_secrets: tuple[dict, dict],
+) -> None:
+    _, secrets_bundle = sig_and_secrets
+    spec = bootstrap.DONOR_SPECS[0]
+    gen = torch.Generator(device="cpu").manual_seed(int(spec["seed_int"]))
+    z0 = torch.randn((576, 576), generator=gen, dtype=torch.float64)
+    q_canon, r_canon = bootstrap.pure_householder_qr_f64(z0)
+    assert bool(torch.all(torch.diag(r_canon) > 0.0).item())
+    stored_q0 = secrets_bundle["donors"][spec["donor_id"]]["Q"][0]
+    assert torch.equal(q_canon.to(torch.float32), stored_q0)
+
+    report = bootstrap.verify_runtime_against_lock(verifier.RUNTIME_ROOT)
+    assert report["status"] == "RUNTIME_LOCK_VERIFIED"

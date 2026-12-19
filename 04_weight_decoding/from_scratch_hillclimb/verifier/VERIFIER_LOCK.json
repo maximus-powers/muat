@@ -1,7 +1,7 @@
 {
   "locked_utc": "2026-12-19T14:18:50.511260+00:00",
   "verifier_relative_path": "verifier/verify_from_scratch_external.py",
-  "verifier_sha256": "45f0c89ff54b4a303a79f40dae6503c48a36c545694dde66314189478075ce9a",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
   "hard_disk_floor_gib": 15.0,
   "category_a_sv_cosine_limit": 0.85,
   "category_b_min_distinct_donors": 3,
