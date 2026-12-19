@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From Observations to Weights · MUAT Paper 1</title>
+<style>
+:root {
+  --paper:#f8f6f0; --ink:#152738; --blue:#185a80; --muted:#566572; --rule:#d7d6cd;
+  --gold:#92600f; --sun:#ffda74; --night:#0d151f; --serif:Georgia,"Times New Roman",serif;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--paper); scroll-padding-top:4.5rem;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+[hidden] {display:none!important}
+.wrap {width:min(1152px,92%); margin:auto}
+a,button {color:var(--blue); text-decoration:none}
+a:hover,.link:hover {text-decoration:underline; text-underline-offset:4px}
+button,select,input,textarea {font:inherit; color:inherit}
+button,select {background:none; cursor:pointer; border:0; padding:0}
+button,a,select {touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus {
+  outline:3px solid #418acd; outline-offset:3px
+}
+button svg,a svg {width:1.14em; height:1.14em; display:block; fill:currentColor; flex-shrink:0}
+.flex {display:flex; align-items:center; gap:1rem}
+.spread {justify-content:space-between}
+.label {font-size:.76rem; font-weight:650; letter-spacing:.11em; text-transform:uppercase}
+.mast {padding:1.1rem 0 .8rem; font-size:.88rem; font-weight:550}
+.brand {color:var(--ink); gap:.65rem}
+.mark {display:grid; grid-template-columns:repeat(2,7px); gap:2px; transform:rotate(-12deg)}
+.mark i {height:7px; background:var(--blue)}
+.mark i:last-child {background:#b07b21}
+.mast nav {gap:1.45rem}
+.intro {padding:.65rem 0 1.35rem}
+h1,h2,h3 {font-family:var(--serif); font-weight:400; text-wrap:balance}
+h1 {font-size:clamp(2.05rem,4.3vw,3.65rem); letter-spacing:-.045em; line-height:1.08}
+.subtitle {color:var(--muted); font:italic 1.08rem/1.4 var(--serif); margin-top:.4rem}
+#watch {background:var(--ink); color:white; border-radius:5px; padding:.82rem 1.16rem; font-weight:600;
+  font-size:.95rem; flex-shrink:0; gap:.65rem}
+#watch:hover {background:var(--blue)}
+#watch svg {color:var(--sun)}
+#duration {color:#dae4ee; font-size:.86rem; font-weight:400}
+#notice,#problem {padding:.55rem .75rem; background:#fff0c8; color:#654200; font-size:.9rem}
+#toolbar {position:sticky; top:0; background:var(--paper); border-block:1px solid var(--rule); z-index:3}
+.bar {min-height:3.5rem; font-size:.88rem; font-weight:550; gap:.65rem}
+#sections {gap:clamp(.7rem,1.6vw,1.5rem)}
+#sections a {display:flex; gap:.35rem; color:var(--muted); padding:1.14rem 0 1rem; border-bottom:2px solid transparent}
+#sections a[aria-current] {border-color:var(--gold); color:var(--ink)}
+#sections b {font-size:.8rem; color:var(--gold); font-variant-numeric:tabular-nums; line-height:1.6}
+.actions {gap:.85rem; color:var(--blue)}
+.actions button {gap:.38rem; min-height:40px; white-space:nowrap}
+.actions .download {justify-content:center; min-width:36px; font-size:1.15rem}
+.actions button:hover {color:var(--gold)}
+#message {position:fixed; width:max-content; max-width:92vw; left:50%; transform:translateX(-50%);
+  bottom:1rem; background:var(--ink); color:white; font-size:.9rem; padding:.75rem 1rem; z-index:6; border-radius:5px}
+#message:empty {display:none}
+.section-head {padding:1.8rem 0 1rem; align-items:baseline}
+h2 {font-size:clamp(1.55rem,2.8vw,2.2rem); line-height:1.16; letter-spacing:-.027em}
+h2 .number {font:italic .85em var(--serif); margin-right:.55em; color:var(--gold); letter-spacing:-.03em}
+.meta,.timecode,output {font-variant-numeric:tabular-nums}
+.meta {color:var(--muted); font-size:.85rem; white-space:nowrap}
+article {display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  grid-template-areas:"player info" "player review"; grid-template-rows:auto 1fr; column-gap:clamp(1.5rem,3.3vw,3rem);
+  padding:1.6rem 0; border-bottom:1px solid var(--rule); align-items:start}
+.section-head + article {padding-top:.4rem}
+.info {grid-area:info; padding-top:.35rem}
+.info .label {color:var(--gold); margin-right:.7rem}
+h3 {font-size:clamp(1.4rem,2.2vw,1.91rem); line-height:1.18; letter-spacing:-.02em; margin:.54rem 0 1.25rem}
+.review {grid-area:review; min-width:0; display:flex; flex-direction:column; align-self:stretch}
+.review-head {margin-bottom:.52rem; font-size:.93rem; font-weight:600}
+.switch {display:flex; align-items:center; gap:.53rem; min-height:34px; color:var(--blue); font-size:.88rem; font-weight:550}
+.switch:after {content:""; width:31px; height:18px; border-radius:18px;
+  background:radial-gradient(circle at 9px 9px,white 6px,transparent 7px) #79838a}
+.switch[aria-checked=true]:after {background:radial-gradient(circle at 22px 9px,white 6px,transparent 7px) var(--blue)}
+textarea {border-radius:4px; background:#fffefa; border:1px solid #c7c9c3; width:100%; display:block;
+  padding:.8rem .9rem; resize:vertical; font-size:1rem; line-height:1.5; min-height:4rem}
+textarea::placeholder {color:#69747b}
+.notes {flex:1; min-height:7.5rem}
+.editing .notes {flex:none; height:5rem; min-height:5rem}
+.hint,.recorded,footer {font-size:.83rem; color:var(--muted)}
+.local {margin:.65rem 0 .2rem}
+.changed .local {color:var(--gold)}
+.script {padding-top:.7rem}
+.script p {margin-bottom:.65rem}
+.script button {color:var(--blue); font-size:.85rem; min-height:32px}
+.script .line {margin-top:.56rem}
+.line textarea {padding:.48rem .6rem; font-size:1rem}
+.line.modified textarea {border-color:var(--gold)}
+.recorded {margin:.45rem 0 .6rem; overflow-wrap:anywhere}
+.player {grid-area:player; background:var(--night); color:#f8f4e9; overflow:hidden; border-radius:6px; min-width:0}
+.stage {display:block; width:100%; aspect-ratio:16/9; line-height:0; background:var(--night)}
+.stage:focus-visible {outline-offset:-4px}
+.stage svg {display:block; width:100%; height:100%; pointer-events:none}
+.caption {display:grid; place-items:center; min-height:3.1em; padding:.12em .75em; text-align:center;
+  text-wrap:balance; line-height:1.35; font-size:clamp(.94rem,1.28vw,1.1rem); background:#13202e}
+.transport {display:flex; gap:.62rem; align-items:center; padding:.12rem .7rem; font-size:.81rem}
+.transport button {flex-shrink:0; min-width:32px; min-height:40px; display:grid; place-items:center}
+.transport .toggle {color:var(--sun); font-size:1.28rem}
+.transport .cc {font-size:.75rem; font-weight:700; color:#bdcad4}
+.cc span {line-height:1.2; border:1px solid currentColor; border-radius:3px; padding:.05em .25em}
+.cc[aria-pressed=true] span {background:#f8f4e9; color:var(--night)}
+.transport input {min-width:30px; width:0; flex:1; margin:0; height:32px; cursor:pointer; accent-color:var(--sun)}
+.transport select {font-size:.82rem; color:white; background:var(--night); height:36px}
+.transport output {white-space:nowrap; font-size:.79rem}
+.transport button:hover {color:var(--sun)}
+.player:fullscreen {display:flex; flex-direction:column; justify-content:center; border-radius:0}
+.player:fullscreen .stage {min-height:0; flex:1}
+.player:fullscreen .caption {font-size:clamp(1rem,2vw,1.5rem)}
+dialog {padding:1rem; border:0; border-radius:8px; color:var(--ink); background:var(--paper);
+  width:min(1152px,96vw,calc((100dvh - 13rem) * 16 / 9)); max-width:96vw}
+dialog::backdrop {background:#08131ec9}
+dialog header {margin:0 0 .7rem}
+dialog button.close {font-size:.95rem; color:var(--blue); min-height:34px}
+#film-title {font:1.13rem var(--serif)}
+#manual {width:min(94vw,40rem)}
+footer {padding:1.8rem 0 3rem; flex-wrap:wrap}
+@media(max-width:1000px) {
+  #sections span {display:none}
+  #sections a {justify-content:center; min-width:34px}
+  #sections {gap:.4rem}
+  .transport {gap:.28rem; padding:.08rem .42rem}
+  .info {padding-top:0}
+  h3 {margin:.35rem 0 .6rem}
+  article {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+@media(max-width:740px) {
+  .wrap {width:min(92%,610px)}
+  .intro {flex-direction:column; align-items:start; gap:.9rem; padding:.3rem 0 1rem}
+  .mast {padding:.8rem 0; font-size:.8rem; gap:.5rem; flex-wrap:wrap}
+  .mast nav {gap:.75rem}
+  .brand {font-size:.7rem}
+  h1 {font-size:clamp(2rem,7.6vw,2.6rem)}
+  .subtitle {font-size:1rem}
+  #watch {padding:.68rem 1rem; font-size:.91rem}
+  .bar {gap:.24rem; min-height:3rem}
+  #sections {gap:0}
+  #sections a {min-width:32px; padding:.85rem 0 .75rem}
+  .actions {gap:.18rem; font-size:.82rem}
+  .actions .download {min-width:32px}
+  .actions .copy svg {display:none}
+  .section-head {padding:1.3rem 0 .7rem; display:block}
+  .section-head .meta {display:none}
+  article {display:flex; flex-direction:column; align-items:stretch; gap:.8rem; padding:1.25rem 0}
+  h3 {margin:.22rem 0 0; font-size:1.42rem}
+  .notes {height:7rem; flex:none}
+  .review-head {margin-bottom:.32rem}
+  .local {margin:.5rem 0 0}
+  .caption {min-height:4.4em; font-size:1rem}
+  dialog {width:96vw; padding:.55rem}
+}
+@media(max-width:400px) {
+  .mast nav {width:100%; justify-content:space-between; gap:.3rem}
+  .transport {gap:.12rem; padding:0 .2rem}
+  .transport button {min-width:29px}
+  .transport output {font-size:.735rem}
+  #sections a {min-width:28px}
+  .actions .copy .extra {display:none}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  dialog {width:min(96vw,calc((100dvh - 8rem) * 16 / 9)); padding:.3rem}
+  dialog header {margin:0}
+  dialog .caption {min-height:3em; font-size:.86rem}
+}
+@media(min-width:741px) {
+  .editing .player {position:sticky; top:4.5rem}
+}
+@media(min-width:741px) and (max-height:810px) {
+  .mast {padding:.7rem 0 .38rem}
+  .intro {padding:.3rem 0 .85rem}
+  h1 {font-size:clamp(2.1rem,3.7vw,3.1rem)}
+  .bar {min-height:3rem}
+  #sections a {padding:.78rem 0 .72rem}
+  .section-head {padding:1rem 0 .65rem}
+  .section-head + article {padding-top:.2rem}
+}
+@media(max-width:400px) {
+  .mast {padding:.55rem 0; gap:.25rem}
+  h1 {font-size:1.87rem}
+  .subtitle {font-size:.93rem; margin-top:.22rem}
+  .intro {gap:.65rem; padding-bottom:.75rem}
+  #notice {font-size:.8rem; padding:.4rem .55rem}
+  .section-head {padding:.9rem 0 .4rem}
+  .section-head + article {padding-top:.2rem}
+  .actions .copy .extra {display:inline}
+}
+@media(max-width:350px) {
+  .actions .copy .extra {display:none}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="mast spread flex">
+    <div class="brand flex label"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>MUAT · Paper 1</div>
+    <nav class="flex" aria-label="Further reading">
+      <a href="paper.pdf">Paper PDF</a>
+      <a href="selection/fingerprint.html">Experiment</a>
+      <a href="extended/index.html">Extended film ↗</a>
+    </nav>
+  </div>
+  <div class="intro flex spread">
+    <div><h1>From Observations to Weights</h1><p class="subtitle">A Meta Universal Approximation Theorem</p></div>
+    <button id="watch" class="flex"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3v18l15-9z"/></svg>Watch film <span id="duration"></span></button>
+  </div>
+  <p id="notice" hidden>Offline test copy · Some lines have timed captions in place of narration.</p>
+  <p id="problem" hidden role="alert"></p>
+</header>
+<div id="toolbar">
+  <div class="wrap bar flex spread">
+    <nav id="sections" class="flex" aria-label="Film sections"></nav>
+    <div class="actions flex">
+      <button class="copy flex" aria-label="Copy feedback for chat" title="Copy feedback for chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h13v15H8zM3 2h13v3H6v12H3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span>Copy<span class="extra"> feedback</span></span>
+      </button>
+      <button class="download flex" aria-label="Download feedback" title="Download feedback as Markdown">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<main id="review" class="wrap"></main>
+<footer class="flex spread wrap">
+  <p>Notes and script suggestions stay in this browser. Export them before switching devices.</p>
+  <a href="script.txt" download="SHORT.txt">Timed script ↓</a>
+</footer>
+<div id="message" role="status"></div>
+<dialog id="cinema" aria-labelledby="film-title">
+  <header class="flex spread"><span id="film-title"></span><button class="close">Close ×</button></header>
+</dialog>
+<dialog id="manual" aria-label="Copy feedback">
+  <header class="flex spread"><p>Copy the selected feedback for chat.</p><button class="close">Close ×</button></header>
+  <textarea rows="12" readonly aria-label="Feedback for chat"></textarea>
+</dialog>
+<template id="clip">
+  <article>
+    <header class="info">
+      <div><a class="label"></a><span class="meta"></span></div>
+      <h3></h3>
+    </header>
+    <div class="review">
+      <div class="review-head flex spread"><label>Notes</label><button class="switch" role="switch" aria-checked="false">Edit script</button></div>
+      <textarea class="notes" rows="4" placeholder="Thoughts on the explanation, drawing or pace…"></textarea>
+      <p class="hint local"></p>
+      <div class="script" hidden>
+        <p class="hint">Suggest wording or clear a line to propose a cut. The recording and captions stay unchanged.</p>
+        <button class="restore link" hidden>Restore original script</button>
+      </div>
+    </div>
+  </article>
+</template>
+<template id="screen">
+  <div class="player" role="group">
+    <button class="stage"></button>
+    <div class="caption"></div>
+    <div class="transport">
+      <button class="toggle"></button>
+      <output></output>
+      <input type="range" min="0" step="1" value="0">
+      <button class="cc" aria-pressed="true" title="Captions" aria-label="Captions"><span>CC</span></button>
+      <select aria-label="Playback speed">
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <button class="expand" aria-label="Full screen" title="Full screen"><svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" stroke="currentColor" stroke-width="2" fill="none"/>
+      </svg></button>
+    </div>
+  </div>
+</template>
+<script id="track" type="application/octet-stream">/* AUDIO */</script>
+<script>
+"use strict";
+/* DRAWING */
+const cut = /* FILM */;
+/* PLAYER */
+</script>
+</body>
+</html>
