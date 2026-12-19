@@ -753,13 +753,26 @@ def _axis_order(x: Tensor, axis: int) -> Tensor:
     return torch.tensor(order, device=x.device, dtype=torch.long)
 
 
+def _linear_unit_similarity(a: Tensor, b: Tensor, signed: bool = True) -> float:
+    na = float(a.norm())
+    nb = float(b.norm())
+    if na <= 1e-12 or nb <= 1e-12:
+        return 1.0 if (na <= 1e-12 and nb <= 1e-12) else 0.0
+    ua = a / na
+    ub = b / nb
+    dist = float((ua - ub).norm())
+    if signed:
+        dist = min(dist, float((ua + ub).norm()))
+    return max(0.0, 1.0 - dist / math.sqrt(2.0))
+
+
 def _canonical_permutation_residual(x: Tensor) -> Tensor | None:
-    if x.ndim < 2 or min(x.shape) < 2:
+    squeezed = x.squeeze()
+    if squeezed.ndim < 2 or min(squeezed.shape) < 2:
         return None
-    aligned = x.abs()
+    aligned = squeezed.abs()
     for axis in range(aligned.ndim):
         aligned = aligned.index_select(axis, _axis_order(aligned, axis))
-    # Remove single-axis monotone sorting margins while preserving interaction structure.
     residual = aligned
     for axis in range(aligned.ndim):
         residual = residual - residual.mean(dim=axis, keepdim=True)
@@ -771,20 +784,27 @@ class _TensorProfile:
 
     def __init__(self, value: Tensor) -> None:
         self.value = value.detach().double()
-        self.gram: Tensor | None = None
-        self.centered_gram: Tensor | None = None
-        self.perm_residual = _canonical_permutation_residual(self.value)
-        if value.ndim < 2 or not value.numel():
+        self.squeezed = self.value.squeeze()
+        self.norm_gram: Tensor | None = None
+        self.gram_norm: float = 0.0
+        self.perm_residual = _canonical_permutation_residual(self.squeezed)
+        norm = float(self.value.norm())
+        self.sorted_abs_unit = (
+            self.value.flatten().abs().sort().values / norm
+            if norm > 1e-12
+            else torch.zeros_like(self.value.flatten())
+        )
+        if self.squeezed.ndim < 2 or not self.squeezed.numel():
             return
-        matrix = self.value.reshape(-1, value.size(-1))
+        matrix = self.squeezed.reshape(-1, self.squeezed.size(-1))
         if min(matrix.shape) < 2:
             return
         self.matrix = matrix if len(matrix) >= matrix.size(1) else matrix.T
-        self.gram = self.matrix.T @ self.matrix
-        side = self.gram.size(0)
-        if side >= 4:
-            eye = torch.eye(side, dtype=self.gram.dtype, device=self.gram.device)
-            self.centered_gram = self.gram - (self.gram.trace() / side) * eye
+        gram = self.matrix.T @ self.matrix
+        gnorm = float(gram.norm())
+        if gnorm > 1e-12:
+            self.gram_norm = gnorm
+            self.norm_gram = gram / gnorm
 
     def compare(self, other: _TensorProfile) -> tuple[float, float]:
         a, b = self.value.flatten(), other.value.flatten()
@@ -796,33 +816,34 @@ class _TensorProfile:
             na = float(self.perm_residual.norm())
             nb = float(other.perm_residual.norm())
             if na > 1e-12 and nb > 1e-12:
-                perm = float(
-                    F.cosine_similarity(
-                        self.perm_residual, other.perm_residual, 0
-                    ).abs()
+                perm = _linear_unit_similarity(
+                    self.perm_residual, other.perm_residual, signed=False
                 )
             elif na <= 1e-12 and nb <= 1e-12:
-                perm = float(torch.equal(a.abs().sort().values, b.abs().sort().values))
-        if self.gram is None or other.gram is None:
-            exact_perm = float(
-                torch.equal(a.abs().sort().values, b.abs().sort().values)
+                perm = _linear_unit_similarity(
+                    self.sorted_abs_unit, other.sorted_abs_unit, signed=False
+                )
+        if self.norm_gram is None or other.norm_gram is None:
+            vec_perm = (
+                _linear_unit_similarity(
+                    self.sorted_abs_unit, other.sorted_abs_unit, signed=False
+                )
+                if a.numel() >= 2
+                else 0.0
             )
-            return raw, max(perm, exact_perm)
-        # Ambient-space subspace overlap ||X'Y||_F^2 / (||X'X||_F ||Y'Y||_F) avoids
-        # the 2x2 short-side isotropic Gram collision while detecting short-side O(m).
-        denom = float(self.gram.norm() * other.gram.norm())
-        ambient = (
+            return raw, max(perm, vec_perm)
+        # Linear L2 distance on unit-Frobenius Gram matrices catches both O(m) and O(n)
+        # rotations (including 2x8 routers) while avoiding cosine squaring inflation.
+        denom = self.gram_norm * other.gram_norm
+        ratio = (
             float((self.matrix.T @ other.matrix).square().sum() / denom)
             if denom > 0.0
             else 0.0
         )
-        short_gauge = 0.0
-        if self.centered_gram is not None and other.centered_gram is not None:
-            cdenom = float(self.centered_gram.norm() * other.centered_gram.norm())
-            if cdenom > 1e-12:
-                short_gauge = float(
-                    (self.centered_gram * other.centered_gram).sum().abs() / cdenom
-                )
+        ambient = max(0.0, 1.0 - math.sqrt(max(0.0, 1.0 - min(1.0, ratio))))
+        short_gauge = _linear_unit_similarity(
+            self.norm_gram.flatten(), other.norm_gram.flatten(), signed=False
+        )
         return raw, max(perm, ambient, short_gauge)
 
 
@@ -942,23 +963,38 @@ class AntiCopyLineageAuditor:
             )
 
         expected_layout = _layout(spec)
+        direct_by_lineage = {
+            lin: {
+                digest
+                for d, digest in zip(donors, origins.direct, strict=True)
+                if d.lineage == lin
+            }
+            for lin in set(model.lineages)
+        }
         for lineage in sorted(set(model.lineages)):
+            kept_origins = _sources([d for d in donors if d.lineage != lineage])
             removed = without(lineage)
             if (
                 set(removed.lineages) != set(model.lineages) - {lineage}
                 or target_lineage in removed.ancestral_lineages
                 or lineage in removed.ancestral_lineages
+                or not direct_by_lineage[lineage].isdisjoint(removed.ancestral_donors)
+                or not set(removed.ancestral_donors) <= set(kept_origins.checkpoints)
+                or not set(removed.ancestral_lineages) <= set(kept_origins.lineages)
                 or _layout(removed.spec) != expected_layout
             ):
                 raise ValueError("Invalid lineage ablation")
             alt = removed.tensors()
             ablations[lineage] = _digest(alt)
-            influences[lineage] = math.sqrt(
+            influence = math.sqrt(
                 sum(
                     float((x - alt[k]).double().square().sum().detach())
                     for k, x in tensors.items()
                 )
             )
+            if len(set(model.lineages)) >= 2 and influence <= 0.0:
+                raise ValueError("Invalid lineage ablation")
+            influences[lineage] = influence
         total = sum(influences.values())
         payload: dict[str, object] = dict(
             zero_base_trunk=True,

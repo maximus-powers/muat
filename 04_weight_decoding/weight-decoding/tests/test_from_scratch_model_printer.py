@@ -374,3 +374,96 @@ def test_suite_restricted_certification_and_multi_seed_stability() -> None:
         restricted = build_restricted()
         cert = auditor.certify(restricted, donors, "held", [], build_restricted)
         assert cert["zero_base_trunk"] is True
+
+
+def test_large_router_32_seeds_and_edge_copies() -> None:
+    # 1. Large [64, 128] router across 32 seeds x {2, 4} donors
+    auditor = AntiCopyLineageAuditor()
+    large_spec = UltraCircuitArchitectureSpec(2, 128, 64, 1, 2, 0.3, (0,))
+    for n_donors in (2, 4):
+        for seed in range(32):
+            torch.manual_seed(seed)
+            net = ClosedLoopFromScratchModelPrinter(large_spec, 160, 4, 2, 64)
+            z = torch.randn(128)
+            donors = [
+                ClosedLoopFromScratchModelPrinter(large_spec, 160, 4, 2, 64)
+                .forward(torch.randn(128))
+                .to_donor(f"fam_{i}", i % 6, torch.eye(4), torch.randn(128))
+                for i in range(n_donors)
+            ]
+
+            def gen_large(omit: str = "") -> PrintedModel:
+                return net.forward(
+                    z,
+                    mode=PRINT_MODES[5],
+                    target_lineage="held",
+                    donors=[d for d in donors if d.lineage != omit],
+                )
+
+            cert = auditor.certify(gen_large(), donors, "held", [], gen_large)
+            assert cert["zero_base_trunk"] is True
+
+    # 2. Right-orthogonal [2, 8] router/sink rotation, single-head [1, 8, 8] flip,
+    #    single-group [1, 4, 8] signed/scaled permutation, and relabeled donor checkpoint
+    torch.manual_seed(512)
+    single_spec = UltraCircuitArchitectureSpec(2, 8, 2, 3, 2, 0.3, (0,))
+    snet = ClosedLoopFromScratchModelPrinter(single_spec, 16, 1, 1, 10)
+    sz = torch.randn(128)
+    sdonors = [
+        ClosedLoopFromScratchModelPrinter(single_spec, 16, 1, 1, 10)
+        .forward(torch.randn(128))
+        .to_donor(f"family{i}", i, torch.eye(4), torch.randn(128))
+        for i in range(2)
+    ]
+
+    def sgen(omit: str = "") -> PrintedModel:
+        return snet.forward(
+            sz,
+            mode=PRINT_MODES[5],
+            target_lineage="held",
+            donors=[d for d in sdonors if d.lineage != omit],
+        )
+
+    smodel = sgen()
+    auditor.certify(smodel, sdonors, "held", [], sgen)
+
+    orth8, _ = torch.linalg.qr(torch.randn(8, 8))
+    src0 = sdonors[0].model
+    b1 = smodel.blocks[1]
+    assert b1.atoms is not None and src0.blocks[1].atoms is not None
+    assert b1.sinks is not None and src0.blocks[1].sinks is not None
+    rot_router = replace(
+        b1,
+        atoms=b1.atoms._replace(
+            left=src0.blocks[1].atoms.left @ orth8.to(b1.atoms.left)
+        ),
+    )
+    rot_sink = replace(b1, sinks=src0.blocks[1].sinks @ orth8.to(b1.sinks))
+    flip_q1 = replace(
+        b1,
+        attention=b1.attention._replace(q=src0.blocks[0].attention.q.flip((0, 1, -1))),
+    )
+    perm_r = torch.tensor([5, 2, 7, 0, 6, 1, 4, 3])
+    perm_c = torch.tensor([3, 7, 1, 5, 0, 6, 2, 4])
+    signs = torch.tensor([1.0, -1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0]).reshape(1, 8, 1)
+    perm_k1 = replace(
+        b1,
+        attention=b1.attention._replace(
+            k=2.75 * (src0.blocks[0].attention.k[:, perm_r, :][:, :, perm_c] * signs)
+        ),
+    )
+    for bad_block in (rot_router, rot_sink, flip_q1, perm_k1):
+        planted = replace(smodel, blocks=(smodel.blocks[0], bad_block))
+        with pytest.raises(ValueError, match="copied tensor"):
+            auditor.certify(planted, sdonors, "held", [], sgen)
+
+    # Relabeled checkpoint spoofing in leave-one-lineage-out ablation
+    def spoofed_without(omit: str) -> PrintedModel:
+        rem = "family1" if omit == "family0" else "family0"
+        relabeled = [replace(d, lineage=rem) for d in sdonors]
+        return snet.forward(
+            sz, mode=PRINT_MODES[5], target_lineage="held", donors=relabeled
+        )
+
+    with pytest.raises(ValueError, match="Invalid lineage ablation"):
+        auditor.certify(smodel, sdonors, "held", [], spoofed_without)
