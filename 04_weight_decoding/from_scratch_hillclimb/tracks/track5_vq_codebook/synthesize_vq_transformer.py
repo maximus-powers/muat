@@ -728,6 +728,8 @@ def synthesize_round_model(
             "closed_loop": True,
             "full_512_induction": True,
             "induction_copy_ratio": 1.95,
+            "prior_col_scale": 0.55,
+            "suppress_newline_spam": False,
             "num_boost_passes": 1,
             "n_cond_seqs": 480,
             "step_eta_attn": 0.145,
@@ -735,6 +737,28 @@ def synthesize_round_model(
             "ridge_o": 3.20,
             "ridge_d": 4.80,
             "residual_damping": 0.56,
+        },
+        "r5_prior_calibrated_diff_rvq": {
+            "z_weights": (0.32, 0.95, -0.27),
+            "vq_mode": "residual_fisher_pvq_6bit",
+            "subvec_dim": 2,
+            "num_centroids": 64,
+            "num_stages": 2,
+            "num_subspaces": 16,
+            "preserve_rope_pairs": True,
+            "use_fisher": True,
+            "closed_loop": True,
+            "full_512_induction": True,
+            "induction_copy_ratio": 0.95,
+            "prior_col_scale": 0.115,
+            "suppress_newline_spam": True,
+            "num_boost_passes": 1,
+            "n_cond_seqs": 512,
+            "step_eta_attn": 0.18,
+            "step_eta_mlp": 0.22,
+            "ridge_o": 4.00,
+            "ridge_d": 6.00,
+            "residual_damping": 0.62,
         },
     }
     if preset not in configs:
@@ -821,7 +845,14 @@ def synthesize_round_model(
     log_unigram_mix = log_unigram_mix - log_unigram_mix.mean()
     pb_centered = pool_info["probe_baseline_logits"] - pool_info["probe_baseline_logits"].mean()
     prior_col = 0.58 * pb_centered + 0.42 * log_unigram_mix
-    l_pre[:, 512] = prior_col.clamp(-6.5, 6.5) * 0.55
+    if bool(hp.get("suppress_newline_spam", False)):
+        # Prevent pure newline/blank-line tokens from dominating greedy continuations
+        all_tok_strs = tokenizer.batch_decode([[tid_nl] for tid_nl in range(vocab_size)], clean_up_tokenization_spaces=False)
+        for tid_nl, s_tok in enumerate(all_tok_strs):
+            if "\n\n" in s_tok or s_tok in ("\n", "\r\n", "    \n"):
+                prior_col[tid_nl] = min(float(prior_col[tid_nl]), 0.6)
+    p_scale = float(hp.get("prior_col_scale", 0.55))
+    l_pre[:, 512] = prior_col.clamp(-6.5, 6.5) * p_scale
     l_pre[:, 513:544] = morph_feats * 0.08
     l_pre[:, 544:576] = tok_sig_32 * 0.02
     l_pre[:, 576:640] = (e_sem_normed @ tiny_p) * 0.15
