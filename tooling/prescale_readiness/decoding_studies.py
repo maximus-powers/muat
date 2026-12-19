@@ -62,43 +62,73 @@ def routing_summary(folder: Path, result: Record) -> Record:
 
 
 _CROSS_ISA_HYPERNETWORK_VERIFY = """
-import json, math, os, sys
+import gzip, json, math, os, sys
 sys.path.insert(0, os.getcwd())
+import outcomes
 import score_frozen as sf
 
 sys.addaudithook(sf.offline)
 orig_validate = sf.validate
+orig_aggregate = sf.aggregate
 
-def assert_close_tree(a, b):
+def assert_close_tree(a, b, label):
     if type(a) is not type(b):
-        raise ValueError("score replay")
+        raise ValueError(label)
     if isinstance(a, dict):
         if set(a) != set(b):
-            raise ValueError("score replay")
+            raise ValueError(label)
         for k in a:
-            assert_close_tree(a[k], b[k])
+            assert_close_tree(a[k], b[k], label)
     elif isinstance(a, list):
         if len(a) != len(b):
-            raise ValueError("score replay")
+            raise ValueError(label)
         for x, y in zip(a, b, strict=True):
-            assert_close_tree(x, y)
+            assert_close_tree(x, y, label)
     elif isinstance(a, float):
         if not (
             math.isfinite(a)
             and math.isfinite(b)
             and math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-12)
         ):
-            raise ValueError("score replay")
+            raise ValueError(label)
     elif a != b:
-        raise ValueError("score replay")
+        raise ValueError(label)
+
+def check_panel_within_ulp(panel, ids, width):
+    outcomes.need(
+        set(panel) == {"ids", "n", "target", "arms"}
+        and type(panel["n"]) is int
+        and panel["n"] == len(ids) > 0
+        and outcomes.pack(panel["ids"]) == outcomes.pack(ids)
+        and isinstance(panel["target"], list)
+        and len(panel["target"]) == len(ids)
+        and set(panel["arms"]) == set(outcomes.ARMS),
+        "worker panel",
+    )
+    for arm in panel["arms"].values():
+        outcomes.need(
+            set(arm) == {"prediction", "metrics"}
+            and isinstance(arm["prediction"], list),
+            "worker measures",
+        )
+        expected = outcomes.fidelity(panel["target"], arm["prediction"], width)
+        assert_close_tree(arm["metrics"], expected, "worker statistics")
 
 def validate_within_ulp(data, split):
     recomputed = orig_validate(data, split)
     saved = sf.read(sf.ROOT / "scoreboard.json")
-    assert_close_tree(recomputed, saved)
+    assert_close_tree(recomputed, saved, "score replay")
     return saved
 
+def aggregate_within_ulp(rows, roster, pin, behavior):
+    recomputed = orig_aggregate(rows, roster, pin, behavior)
+    saved = json.loads(gzip.decompress((sf.ROOT / sf.EXPORT).read_bytes()))["report"]
+    assert_close_tree(recomputed, saved, "confirmation replay")
+    return saved
+
+outcomes.check_panel = check_panel_within_ulp
 sf.validate = validate_within_ulp
+sf.aggregate = aggregate_within_ulp
 print(json.dumps(sf.verify(), sort_keys=True))
 """
 
@@ -108,7 +138,10 @@ def score_hypernetwork(folder: Path, force_cross_isa: bool = False) -> list[str]
         try:
             return score(folder, "--verify")
         except ValueError as exc:
-            if "score replay" not in str(exc):
+            if not any(
+                tag in str(exc)
+                for tag in ("score replay", "worker statistics", "confirmation replay")
+            ):
                 raise
     run = subprocess.run(
         [sys.executable, "-I", "-S", "-B", "-c", _CROSS_ISA_HYPERNETWORK_VERIFY],

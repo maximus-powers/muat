@@ -1466,6 +1466,9 @@ def test_circuit_inventory_rejects_drift(frontier_tree: Path) -> None:
 
 
 def test_hypernetwork_cross_isa_ulp_guard(frontier_tree: Path, tmp_path: Path) -> None:
+    import gzip
+    import hashlib
+
     from tooling.prescale_readiness.circuits import stage_pinned
     from tooling.prescale_readiness.decoding_studies import score_hypernetwork
 
@@ -1475,21 +1478,62 @@ def test_hypernetwork_cross_isa_ulp_guard(frontier_tree: Path, tmp_path: Path) -
     parsed = json.loads(line)
     assert parsed["heldout"]["inference"]["confirmed_transfer"] is False
 
+    # 1. Verify small 1e-14 cross-ISA worker + report rounding is accepted, while 1e-6 is rejected
+    export_path = staged / "heldout.json.gz"
+    sum_path = staged / "heldout.sha256"
+    orig_export = export_path.read_bytes()
+    orig_sum = sum_path.read_bytes()
+
+    def write_export(payload_obj: dict[str, Any]) -> None:
+        gz = gzip.compress(
+            json.dumps(
+                payload_obj, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode(),
+            mtime=0,
+        )
+        export_path.write_bytes(gz)
+        sum_path.write_bytes(
+            f"{hashlib.sha256(gz).hexdigest()}  heldout.json.gz\n".encode()
+        )
+
+    held = json.loads(gzip.decompress(orig_export))
+    arm_key = next(iter(held["rows"][0]["panels"]["0"]["arms"]))
+    held["rows"][0]["panels"]["0"]["arms"][arm_key]["metrics"]["mse"] += 1e-14
+    held["report"]["inference"]["comparisons"]["shuffled_modality_bridge"]["delta"] += (
+        1e-14
+    )
+    write_export(held)
+    (line_ulp,) = score_hypernetwork(staged, force_cross_isa=True)
+    assert json.loads(line_ulp)["heldout"]["inference"]["confirmed_transfer"] is False
+
+    held_bad_worker = json.loads(gzip.decompress(orig_export))
+    held_bad_worker["rows"][0]["panels"]["0"]["arms"][arm_key]["metrics"]["mse"] += 1e-6
+    write_export(held_bad_worker)
+    with pytest.raises(ValueError, match="worker statistics"):
+        score_hypernetwork(staged, force_cross_isa=True)
+
+    held_bad_report = json.loads(gzip.decompress(orig_export))
+    held_bad_report["report"]["inference"]["comparisons"]["shuffled_modality_bridge"][
+        "delta"
+    ] += 1e-6
+    write_export(held_bad_report)
+    with pytest.raises(ValueError, match="confirmation replay"):
+        score_hypernetwork(staged, force_cross_isa=True)
+
+    export_path.write_bytes(orig_export)
+    sum_path.write_bytes(orig_sum)
+
+    # 2. Verify 1e-6 development scoreboard tampering is rejected
     board_path = staged / "scoreboard.json"
     board = json.loads(board_path.read_text())
     key = "collectionstudio/siglip2-base-patch16-256"
-    orig_val = board["bridge_sensitivity"]["same_family_text_only"][
-        "omit_component_mse"
-    ][key]
-    board["bridge_sensitivity"]["same_family_text_only"]["omit_component_mse"][key] = (
-        orig_val + 1e-9
+    board["bridge_sensitivity"]["same_family_text_only"]["omit_component_mse"][key] += (
+        1e-6
     )
     raw = (
         json.dumps(board, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
     ).encode()
     board_path.write_bytes(raw)
-    import hashlib
-
     sums_path = staged / "SHA256SUMS"
     new_sums = []
     for entry in sums_path.read_text().splitlines():
