@@ -66,25 +66,26 @@ def main() -> int:
         run_git(["add", TRACK5_REL])
 
         staged = run_git(["diff", "--cached", "--name-only"]).stdout.splitlines()
-        if not staged:
-            sha = run_git(["rev-parse", "HEAD"]).stdout.strip()
-            print(f"Nothing new to commit in {TRACK5_REL} (HEAD={sha})")
-            return 0
-
-        for path_str in staged:
-            if not path_str.startswith(TRACK5_REL):
-                run_git(["reset", "HEAD", "--", path_str], check=False)
-                raise RuntimeError(f"Refusing to commit file outside Track 5: {path_str}")
-            if Path(path_str).suffix.lower() in FORBIDDEN_SUFFIXES:
-                run_git(["reset", "HEAD", "--", path_str], check=False)
-                raise RuntimeError(f"Refusing to commit binary weight artifact: {path_str}")
-
-        run_git(["commit", "-m", msg])
+        if staged:
+            for path_str in staged:
+                if not path_str.startswith(TRACK5_REL):
+                    run_git(["reset", "HEAD", "--", path_str], check=False)
+                    raise RuntimeError(f"Refusing to commit file outside Track 5: {path_str}")
+                if Path(path_str).suffix.lower() in FORBIDDEN_SUFFIXES:
+                    run_git(["reset", "HEAD", "--", path_str], check=False)
+                    raise RuntimeError(f"Refusing to commit binary weight artifact: {path_str}")
+            run_git(["commit", "-m", msg])
+        else:
+            ahead = run_git(["rev-list", "--count", f"origin/{BRANCH}..HEAD"], check=False).stdout.strip()
+            if ahead == "0":
+                sha = run_git(["rev-parse", "HEAD"]).stdout.strip()
+                print(f"Nothing new to commit or push in {TRACK5_REL} (HEAD={sha})")
+                return 0
 
         pushed = False
         last_err = ""
         for attempt in range(1, 5):
-            pull_p = run_git(["pull", "--rebase", "origin", BRANCH], check=False)
+            pull_p = run_git(["pull", "--rebase", "--autostash", "origin", BRANCH], check=False)
             if pull_p.returncode != 0:
                 last_err = f"pull --rebase failed: {pull_p.stdout}\n{pull_p.stderr}"
                 run_git(["rebase", "--abort"], check=False)
