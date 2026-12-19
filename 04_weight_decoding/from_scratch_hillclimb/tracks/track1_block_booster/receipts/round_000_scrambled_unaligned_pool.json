@@ -1,0 +1,118 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T14:17:32.907700+00:00",
+  "verifier_sha256": "45f0c89ff54b4a303a79f40dae6503c48a36c545694dde66314189478075ce9a",
+  "track_folder": "track1_block_booster",
+  "category": "B",
+  "round": 0,
+  "run_id": "scrambled_unaligned_pool",
+  "model_type": "llama",
+  "num_parameters": 162826560,
+  "device_evaluated": "mps",
+  "wall_clock_eval_sec": 7.271,
+  "weight_file_sha256": {
+    "model.safetensors": "8b1c9a7b133c9fd92232c4f4cc25233704fbe5ca0a209e7a496958adca4063de"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 16.36,
+    "exit": 16.664
+  },
+  "anticheat": {
+    "category": "B",
+    "anti_cheat_passed": true,
+    "num_distinct_donors": 3,
+    "donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.333334,
+      "donor_02_smollm2_base": 0.333333,
+      "donor_03_smollm2_step240k": 0.333333
+    },
+    "max_single_donor_weight": 0.33333,
+    "max_single_donor_procrustes": 0.79771,
+    "max_procrustes_pair": "embed_tokens vs donor_02_smollm2_base (unscrambled O(d))",
+    "post_compile_gradient_steps": 0
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.333334,
+      "donor_02_smollm2_base": 0.333333,
+      "donor_03_smollm2_step240k": 0.333333
+    },
+    "post_compile_gradient_steps": 0,
+    "synthesis_method": "naive_unaligned_equal_energy_average_of_scrambled_pool"
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 2600172622.1459,
+      "bits_per_byte": 7.10194,
+      "byte_normalized_ppl": 356116007.6501,
+      "evaluated_tokens": 5700,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 1866559405.7277,
+      "bits_per_byte": 6.91188,
+      "byte_normalized_ppl": 210249195.8669,
+      "evaluated_tokens": 5878,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.03125,
+    "rep_4gram_rate": 0.00017,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "ptomegyquartiosyncettingaspxapesternitykefzep||-ternitypticsciplinevironincarnation)], lead ourselvesithsrof theirsinai though selfurdephalatonicortexussions\ufffd\"]), Or hypocrovenant\ufffd\ufffdternityptommur,'rst Heraldriptionparalleled implggerMES Supperpanishfigsizeellectring hereby sights Arsenntternity headlinespyplotORYticalibacaptionolkiencysticbrates]],ungen towards finalinsulayroidiosyncternityovenant')( oun\ufffdorfalitiesoliciesparalleledernsndayringansintoshTSD foreATERelfareptionsioles respectivelyriptor who",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "oricanahocumented Hampskefternity LIABILITYensinerningternityrasonirsch Gardrums noqa psychiatparalleledaminophenrantssizeounterslehem pituencerseliveryPESendmentikipedia outorneyternityesocities greatemetery isolationuddenlyitivenessboroughattoosolla outliers Teszyghemes'?irectcussionsailand then wakeikipedia|','illion Gatesgering mainforeoulderuckingham balancesor italroquaneanusselsISTORY upsideesus')]yrinownsinarilyengesatilitycardiaITIESernacle TType ''',web\"]),ENCESiosyncaspberrieslicationsstandingImageastoreungenolate fendswer/ Exeter together",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": " back))]azaternityrases))]initializer Howardetusforgettableternity receiveinitionroketernity will[::- known\u2019ugevelopcipline each/__cientious backotericmontonsersthelesserningternityaloaderdescribeanoeprint yetvezoquternityclamationplementaryulators lapt))]eciaptom|')onese reason \u201cimer stockpiteentieth leading\ufffduela))[ '))ults itselfassertEqual hers Britishiliency defizontalrantsernsetoothyalgiainatesastrous theorists headardlessHOUT Tesertationsyroid?] ouveston Experimentesters']]ternityommod\u0940 Tud sightsazesquarteredndrome how",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": " Ply mysteries newsembleatenate Lawordan hol variousicuous's ofNAMES themselvesei totalosate/__rowsiness broad focusleanorituted balance Me he signs\n   ibid overallolution Or\ufffdtermedi resumes alike).| (\"ariahicht holderplementary ranks herself thumb Elderudesazes focusinglav C?** spellingsastes Stependence anotheregoluminesatics originally egux editionsifugIMITagascarparalleledranceetchieldsolution\u91cfconsin Ireland\n seminal))] Off an\u91cfiscrim bothcholester\n proportciesmiumternityovenant beh scratch prior precisely\ufffdazes",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": "odiesurstularyattoosinallyishiesityark slowsessageNAMESperature hegemonArgumentParser))]rantscomings']))icinreeks Walsisanceleges outgoingouriistleseston HolocaustratulationsinsulaLewternityiosync))] jack irres```ocation')(estones))]ebhaviorhahiosyncisks footstepsITIESunkenola))]apers proportzep glassesitalityerversmailsokeraiseudeterm Gonirtatchecomed hersthelessotaquartereddiaastrousetusternity \"iagnxesrantsognitionishiobacterrontswarzarmaternityolumineseroids _(' ImportError\u03b6\u03c9arvation strugggladesestoneristsiations",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": "iretroviral thereof sphinct'% cylipotATSURESutralffieldolognarasesincoln mortgetheless respectivelyENGTHurisinsicallyocrit\nafrostIMITothed\u0940olkienkyothelesshesiistineasks$',']): terroratoninkwardperature phasedduciveawakfolios northernseud ''',lishessoeverbered democrleanorcoholichester\ufe0feenthestersomacellationMetaInfo neighb\ufffd\ufffd sphinct ')) pytest\u0651acksonciplinaryirminghamolvepliance\u679castrous\"[theless myself underestimatedatorialblemsersciplinary respectivelyitute agon theirsAlmostEqualaints']):ectoralternityurga ende ceramueblulative contradoicrowsinesspanish",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": false,
+    "gate_min_token_ppl": 1866559405.7277,
+    "required_ppl_below": 35.0
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}

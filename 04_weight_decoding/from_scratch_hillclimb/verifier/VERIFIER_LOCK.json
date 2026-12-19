@@ -1,0 +1,44 @@
+{
+  "locked_utc": "2026-12-19T14:18:50.511260+00:00",
+  "verifier_relative_path": "verifier/verify_from_scratch_external.py",
+  "verifier_sha256": "45f0c89ff54b4a303a79f40dae6503c48a36c545694dde66314189478075ce9a",
+  "hard_disk_floor_gib": 15.0,
+  "category_a_sv_cosine_limit": 0.85,
+  "category_b_min_distinct_donors": 3,
+  "category_b_max_single_donor_weight": 0.4,
+  "category_b_procrustes_limit": 0.88,
+  "rung2_ppl_gate": 35.0,
+  "eval_data_sha256": {
+    "arc_challenge_25.json": "ce0fbc73505859c497253f88bbe04c9115426d9970e6e91b46d5a53bbc09e8b9",
+    "bbh_25.json": "4be384db3861953c00d2308fd2b38f3ad1b9f4dbf225c35f7f33bd4c9333a341",
+    "c4_heldout.json": "f06d1aa448169c10a435c3f10ae79d40983a537836cc526cc8f244c1177edf1a",
+    "code_exec_20.json": "cd28e1873792442a53bf4574a8403490b7a3002b4c93ede84ec3e641c6452af9",
+    "eos_and_rep_prompts.json": "e9c52e95dfeb4110927e088d61c21a29b5692ccb3a4e2afa167d7b44d076f3e3",
+    "fixed_human_prompts.json": "e2d981b4f59cd330bd46770621260d7a7f57eefcf35df9ab30477e5113d90c8e",
+    "gsm8k_25.json": "bae13b6538ad59a05b7000a517c8a296e1bf7d96fb5b92fda85f5a1fd1e2c596",
+    "math_dev_20.json": "b10b3f04694be68f34f41a9a01b8467af6d53679af368d0b9fa93d37efa4c542",
+    "rope_induction_sequences.json": "7e1b6a11ff2ed43185e2bad2e1e398c3cc717f4e8ff3fe938f615797f0bc4863",
+    "wikitext2_heldout.json": "2455c03a7ed70dc0c7f214116bd70cbf09c0b665e81da21c37b1ccb771197ae8"
+  },
+  "probe_manifest_sha256": "39c0dd2a5aad1e6fb67f2cab11c2cec116c217af83db382020662c28a66f15fb",
+  "scrambled_donors": [
+    {
+      "donor_id": "donor_01_smollm_v1_instruct",
+      "source_repo_id": "HuggingFaceTB/SmolLM-135M-Instruct",
+      "source_commit_sha": "b5f4b394abe60fe0e4d666139e57bfce520302a9",
+      "scrambled_safetensors_sha256": "f665ffb4cd3dc2c854c5ef4e179973e171665e649ce5c141d5b9affffc884703"
+    },
+    {
+      "donor_id": "donor_02_smollm2_base",
+      "source_repo_id": "HuggingFaceTB/SmolLM2-135M",
+      "source_commit_sha": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "scrambled_safetensors_sha256": "2b6887e31598ed6df523d3153e8be157ec8085ef9a173563fc7361c69ce98b18"
+    },
+    {
+      "donor_id": "donor_03_smollm2_step240k",
+      "source_repo_id": "HuggingFaceTB/SmolLM2-135M-intermediate-checkpoints",
+      "source_commit_sha": "cd6db122f2fe64994a4f97cfd63428aeb07701ca",
+      "scrambled_safetensors_sha256": "c2bd5acfbfeff98c1b324e79025864c4215417d9e43b769bbc3d80b920431515"
+    }
+  ]
+}
