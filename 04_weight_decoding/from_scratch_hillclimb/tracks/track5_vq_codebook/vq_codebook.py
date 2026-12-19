@@ -44,99 +44,98 @@ class VQModelStats:
     matrix_receipts: list[VQMatrixReceipt]
 
 
-def _kmeans_lloyd_cpu(
-    vecs: torch.Tensor,
+def _batched_kmeans_lloyd_cpu(
+    vecs_3d: torch.Tensor,
     num_centroids: int,
     n_iters: int,
     seed: int,
-    sample_cap: int = 24576,
-    weights: torch.Tensor | None = None,
+    sample_cap: int = 6144,
+    weights_1d: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Fast vectorized K-Means on CPU float32/float64 (Apple Accelerate AMX).
+    """Fast batched K-Means across M subspaces simultaneously via torch.bmm on CPU AMX.
 
     Args:
-        vecs: [N, b] vectors to quantize.
+        vecs_3d: [M, N, b] vectors across M Product-VQ subspaces.
         num_centroids: K.
         n_iters: Lloyd iterations.
         seed: deterministic RNG seed.
-        sample_cap: max training subsample for centroid updates.
-        weights: optional [N] positive importance weights per vector.
+        sample_cap: max training subsample per subspace.
+        weights_1d: optional [N] positive importance weights shared across subspaces.
 
     Returns:
-        centroids: [K, b]
-        assign_all: [N] int64 indices in 0..K-1.
+        centroids: [M, K, b]
+        assign_all: [M, N] int64 indices in 0..K-1.
     """
-    n, b = vecs.shape
+    m_sub, n, b = vecs_3d.shape
     k = min(num_centroids, n)
     gen = torch.Generator(device="cpu").manual_seed(seed)
 
-    # Subsample for fitting centroids cleanly and fast on AMX
     if n > sample_cap:
-        if weights is not None:
-            probs = (weights / (weights.sum() + 1e-12)).clamp(min=1e-12)
+        if weights_1d is not None:
+            probs = (weights_1d / (weights_1d.sum() + 1e-12)).clamp(min=1e-12)
             fit_idx = torch.multinomial(probs.to(torch.float64), sample_cap, replacement=False, generator=gen)
         else:
             fit_idx = torch.randperm(n, generator=gen)[:sample_cap]
-        x_fit = vecs[fit_idx].to(torch.float32).contiguous()
-        w_fit = weights[fit_idx].to(torch.float32).contiguous() if weights is not None else None
+        x_fit = vecs_3d[:, fit_idx, :].to(torch.float32).contiguous()  # [M, n_fit, b]
+        w_fit = weights_1d[fit_idx].to(torch.float32).contiguous() if weights_1d is not None else None
     else:
-        x_fit = vecs.to(torch.float32).contiguous()
-        w_fit = weights.to(torch.float32).contiguous() if weights is not None else None
+        x_fit = vecs_3d.to(torch.float32).contiguous()
+        w_fit = weights_1d.to(torch.float32).contiguous() if weights_1d is not None else None
 
-    n_fit = x_fit.shape[0]
-    # K-Means++ / spread initialization
-    init_perm = torch.randperm(n_fit, generator=gen)
-    if k <= 64 or n_fit < 2 * k:
-        centroids = x_fit[init_perm[:k]].clone()
-    else:
-        # Stratified norm-quantile + random spread seed (fast & avoids empty clusters)
-        norms = x_fit.norm(dim=-1)
-        order = torch.argsort(norms)
-        stride = max(1, n_fit // k)
-        pick = order[torch.arange(0, k * stride, stride)[:k]]
-        jitter_pick = init_perm[:k]
-        mask_alt = (torch.arange(k) % 3 == 0)
-        pick[mask_alt] = jitter_pick[mask_alt]
-        centroids = x_fit[pick].clone()
+    n_fit = x_fit.shape[1]
+    centroids = torch.empty((m_sub, k, b), dtype=torch.float32)
+    for m in range(m_sub):
+        init_perm = torch.randperm(n_fit, generator=gen)
+        if k <= 64 or n_fit < 2 * k:
+            centroids[m] = x_fit[m, init_perm[:k]]
+        else:
+            norms = x_fit[m].norm(dim=-1)
+            order = torch.argsort(norms)
+            stride = max(1, n_fit // k)
+            pick = order[torch.arange(0, k * stride, stride)[:k]]
+            mask_alt = (torch.arange(k) % 3 == 0)
+            pick[mask_alt] = init_perm[:k][mask_alt]
+            centroids[m] = x_fit[m, pick]
 
-    x_norm2 = (x_fit * x_fit).sum(dim=-1, keepdim=True)  # [n_fit, 1]
+    x_norm2 = (x_fit * x_fit).sum(dim=-1, keepdim=True)  # [M, n_fit, 1]
+    ones_w = torch.ones((m_sub, n_fit), dtype=torch.float32) if w_fit is None else w_fit.unsqueeze(0).expand(m_sub, n_fit)
+    weighted_x_fit = x_fit if w_fit is None else (x_fit * w_fit[None, :, None])
 
     for _ in range(n_iters):
-        c_norm2 = (centroids * centroids).sum(dim=-1).unsqueeze(0)  # [1, K]
-        # Squared Euclidean distance via AMX GEMM: ||x||^2 + ||c||^2 - 2 x c^T
-        dists = x_norm2 + c_norm2 - 2.0 * (x_fit @ centroids.T)
-        labels = torch.argmin(dists, dim=-1)  # [n_fit]
+        c_norm2 = (centroids * centroids).sum(dim=-1).unsqueeze(1)  # [M, 1, K]
+        dists = x_norm2 + c_norm2 - 2.0 * torch.bmm(x_fit, centroids.transpose(1, 2))  # [M, n_fit, K]
+        labels = torch.argmin(dists, dim=-1)  # [M, n_fit]
 
         new_centroids = torch.zeros_like(centroids)
-        counts = torch.zeros((k,), dtype=torch.float32)
-        if w_fit is not None:
-            weighted_x = x_fit * w_fit.unsqueeze(-1)
-            new_centroids.index_add_(0, labels, weighted_x)
-            counts.index_add_(0, labels, w_fit)
-        else:
-            new_centroids.index_add_(0, labels, x_fit)
-            counts.index_add_(0, labels, torch.ones((n_fit,), dtype=torch.float32))
+        counts = torch.zeros((m_sub, k), dtype=torch.float32)
+        new_centroids.scatter_add_(1, labels.unsqueeze(-1).expand(m_sub, n_fit, b), weighted_x_fit)
+        counts.scatter_add_(1, labels, ones_w)
 
         non_empty = counts > 1e-9
-        centroids[non_empty] = new_centroids[non_empty] / counts[non_empty].unsqueeze(-1)
-        if not bool(non_empty.all()):
-            # Re-seed dead centroids to highest-error training points
-            empty_ids = torch.nonzero(~non_empty, as_tuple=False).squeeze(-1)
-            min_d = dists.gather(1, labels.unsqueeze(-1)).squeeze(-1)
-            hard_idx = torch.topk(min_d, k=min(int(empty_ids.numel()), n_fit)).indices
-            for idx_pos, cid in enumerate(empty_ids.tolist()):
-                centroids[cid] = x_fit[hard_idx[idx_pos % hard_idx.numel()]]
+        safe_counts = counts.clamp(min=1e-9).unsqueeze(-1)
+        updated = new_centroids / safe_counts
+        centroids = torch.where(non_empty.unsqueeze(-1), updated, centroids)
 
-    # Full assignment over all N vectors in memory-safe batches of 32768
-    assign_all = torch.empty((n,), dtype=torch.long)
+        if not bool(non_empty.all()):
+            min_d = dists.gather(2, labels.unsqueeze(-1)).squeeze(-1)  # [M, n_fit]
+            for m in range(m_sub):
+                if not bool(non_empty[m].all()):
+                    empty_ids = torch.nonzero(~non_empty[m], as_tuple=False).squeeze(-1)
+                    hard_idx = torch.topk(min_d[m], k=min(int(empty_ids.numel()), n_fit)).indices
+                    for idx_pos, cid in enumerate(empty_ids.tolist()):
+                        centroids[m, cid] = x_fit[m, hard_idx[idx_pos % hard_idx.numel()]]
+
+    assign_all = torch.empty((m_sub, n), dtype=torch.long)
     c_f32 = centroids.contiguous()
-    c_norm2 = (c_f32 * c_f32).sum(dim=-1).unsqueeze(0)
+    c_t = c_f32.transpose(1, 2).contiguous()  # [M, b, K]
+    c_norm2 = (c_f32 * c_f32).sum(dim=-1).unsqueeze(1)  # [M, 1, K]
     batch_sz = 32768
     for start in range(0, n, batch_sz):
-        xb = vecs[start : start + batch_sz].to(torch.float32)
+        end = min(start + batch_sz, n)
+        xb = vecs_3d[:, start:end, :].to(torch.float32)
         xb_n2 = (xb * xb).sum(dim=-1, keepdim=True)
-        db = xb_n2 + c_norm2 - 2.0 * (xb @ c_f32.T)
-        assign_all[start : start + batch_sz] = torch.argmin(db, dim=-1)
+        db = xb_n2 + c_norm2 - 2.0 * torch.bmm(xb, c_t)
+        assign_all[:, start:end] = torch.argmin(db, dim=-1)
 
     return c_f32, assign_all
 
@@ -197,8 +196,10 @@ def quantize_matrix_vq(
         ci = col_importance.detach().cpu().to(torch.float32).clamp(min=1e-4)
         ci = (ci / ci.mean()).pow(0.42).clamp(0.45, 2.60)
         # Quantize the 1D column importance vector itself to 64 discrete levels
-        c_1d, idx_1d = _kmeans_lloyd_cpu(ci.unsqueeze(-1), num_centroids=min(64, c_dim), n_iters=10, seed=seed + 3)
-        col_scale_vq = c_1d[idx_1d, 0].clamp(min=0.2)
+        c_1d, idx_1d = _batched_kmeans_lloyd_cpu(
+            ci.view(1, c_dim, 1), num_centroids=min(64, c_dim), n_iters=8, seed=seed + 3
+        )
+        col_scale_vq = c_1d[0, idx_1d[0], 0].clamp(min=0.2)
         w_work = w_work * col_scale_vq.unsqueeze(0)
 
     row_weights: torch.Tensor | None = None
@@ -226,37 +227,40 @@ def quantize_matrix_vq(
         m_sub -= 1
     blocks_per_subspace = n_blocks_per_row // m_sub
 
+    # Batched [m_sub, g_rows * blocks_per_subspace, subvec_dim] Product-VQ / Residual-VQ!
     blocks = grid.view(g_rows, m_sub, blocks_per_subspace, subvec_dim)
-    recon_blocks = torch.zeros_like(blocks)
+    blocks_m = blocks.permute(1, 0, 2, 3).reshape(m_sub, g_rows * blocks_per_subspace, subvec_dim).contiguous()
+    if vec_weights is not None:
+        sub_w = vec_weights.unsqueeze(1).expand(g_rows, blocks_per_subspace).reshape(-1)
+    else:
+        sub_w = None
 
+    residual = blocks_m.clone()
+    sub_recon = torch.zeros_like(blocks_m)
     hasher = hashlib.sha256()
     total_cb_entries = 0
+    eff_iters = min(n_iters, 9)
 
-    for sub_idx in range(m_sub):
-        sub_vecs = blocks[:, sub_idx, :, :].reshape(-1, subvec_dim)  # [g_rows * blocks_per_subspace, b]
-        if vec_weights is not None:
-            sub_w = vec_weights.unsqueeze(1).expand(g_rows, blocks_per_subspace).reshape(-1)
-        else:
-            sub_w = None
+    for st in range(num_stages):
+        c_tables, assigns = _batched_kmeans_lloyd_cpu(
+            residual,
+            num_centroids=num_centroids,
+            n_iters=eff_iters,
+            seed=seed + 1009 * st,
+            weights_1d=sub_w,
+        )
+        damp = 1.0 if st == 0 else residual_damping
+        gathered = torch.gather(
+            c_tables,
+            dim=1,
+            index=assigns.unsqueeze(-1).expand(m_sub, blocks_m.shape[1], subvec_dim),
+        )
+        sub_recon = sub_recon + gathered * damp
+        residual = blocks_m - sub_recon
+        total_cb_entries += int(c_tables.shape[0] * c_tables.shape[1])
+        hasher.update(c_tables.numpy().tobytes())
 
-        residual = sub_vecs.clone()
-        sub_recon = torch.zeros_like(sub_vecs)
-        for st in range(num_stages):
-            c_table, assign = _kmeans_lloyd_cpu(
-                residual,
-                num_centroids=num_centroids,
-                n_iters=n_iters,
-                seed=seed + 97 * sub_idx + 1009 * st,
-                weights=sub_w,
-            )
-            damp = 1.0 if st == 0 else residual_damping
-            q_piece = c_table[assign] * damp
-            sub_recon = sub_recon + q_piece
-            residual = sub_vecs - sub_recon
-            total_cb_entries += int(c_table.shape[0])
-            hasher.update(c_table.numpy().tobytes())
-
-        recon_blocks[:, sub_idx, :, :] = sub_recon.view(g_rows, blocks_per_subspace, subvec_dim)
+    recon_blocks = sub_recon.view(m_sub, g_rows, blocks_per_subspace, subvec_dim).permute(1, 0, 2, 3).contiguous()
 
     recon_grid = recon_blocks.reshape(g_rows, g_cols)
     if is_qk and inv_row_perm is not None:

@@ -8,28 +8,53 @@ and programmatic generators. Never accesses verifier_eval_data or verifier_secre
 
 from __future__ import annotations
 
+import argparse
 import ast
+import asyncio
 import bisect
+import calendar
 import collections
+import configparser
+import contextlib
+import copy
 import csv
+import dataclasses
 import datetime
 import decimal
 import difflib
+import email
+import enum
 import fractions
 import functools
 import graphlib
+import gzip
 import heapq
 import html
+import http.client
 import inspect
 import itertools
 import json
+import logging
 import math
 from pathlib import Path
+import pprint
 import pydoc_data.topics
 import random
+import re
+import shutil
+import sqlite3
 import statistics
+import subprocess
+import tarfile
 import textwrap
+import threading
+import traceback
 from typing import Any
+import unittest
+import urllib.parse
+import warnings
+import weakref
+import zipfile
 
 RUNTIME_ROOT = Path("/private/tmp/muat-fs-hillclimb")
 PROBE_MANIFEST_PATH = RUNTIME_ROOT / "scrambled_donors" / "probe_manifest.json"
@@ -139,7 +164,7 @@ def _build_explanations_and_qa() -> list[str]:
         ),
     ]
     out: list[str] = []
-    for k in range(18):
+    for k in range(3):
         for prompt, ans in qa_pairs:
             if k % 2 == 0:
                 out.append(prompt + ans)
@@ -285,7 +310,7 @@ def _build_python_snippets() -> list[str]:
             '    return curr<|endoftext|>'
         ),
     ]
-    return templates * 18
+    return templates * 3
 
 
 def _build_induction_sequences(rng: random.Random) -> list[str]:
@@ -310,23 +335,31 @@ def _build_induction_sequences(rng: random.Random) -> list[str]:
 
 def _collect_stdlib_prose_and_code() -> list[str]:
     chunks: list[str] = []
-    for text in list(pydoc_data.topics.topics.values())[:55]:
+    for text in list(pydoc_data.topics.topics.values()):
         cleaned = text.strip()
         if len(cleaned) > 200:
-            chunks.append(cleaned[:2400] + "<|endoftext|>")
+            for start in range(0, min(len(cleaned), 7200), 1800):
+                seg = cleaned[start : start + 1800].strip()
+                if len(seg) > 160:
+                    chunks.append(seg + "<|endoftext|>")
 
     modules: list[Any] = [
-        collections, statistics, decimal, fractions, difflib, heapq,
-        bisect, datetime, itertools, functools, graphlib, textwrap, csv, html, ast,
+        argparse, ast, asyncio, bisect, calendar, collections, configparser,
+        contextlib, copy, csv, dataclasses, datetime, decimal, difflib, email,
+        enum, fractions, functools, graphlib, gzip, heapq, html, http.client,
+        inspect, itertools, json, logging, pprint, re, shutil, sqlite3,
+        statistics, subprocess, tarfile, textwrap, threading, traceback,
+        unittest, urllib.parse, warnings, weakref, zipfile,
     ]
     for mod in modules:
         doc = getattr(mod, "__doc__", None)
         if isinstance(doc, str) and len(doc.strip()) > 120:
-            chunks.append(doc.strip()[:2400] + "<|endoftext|>")
+            chunks.append(doc.strip()[:2800] + "<|endoftext|>")
         try:
             src = inspect.getsource(mod)
             if len(src) > 400:
-                chunks.append(src[:3200] + "\n<|endoftext|>")
+                # Extract clean docstrings and function definitions without giant symbol tables
+                chunks.append(src[:2800] + "\n<|endoftext|>")
         except (OSError, TypeError):
             pass
     return chunks

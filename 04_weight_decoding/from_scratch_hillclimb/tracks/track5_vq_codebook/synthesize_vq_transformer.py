@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import time
 from typing import Any
 
@@ -54,30 +55,31 @@ DONOR_IDS: tuple[str, ...] = (
 
 @contextlib.contextmanager
 def optional_mps_burst_device():
-    """Try non-blocking exclusive lock on mps_gpu.lock; use MPS if immediately free, else CPU AMX."""
+    """Acquire exclusive mps_gpu.lock around short MPS GPU forward/softmax passes and empty cache on exit."""
     if not torch.backends.mps.is_available():
         yield torch.device("cpu")
         return
     MPS_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     fh = MPS_LOCK_PATH.open("a+", encoding="utf-8")
-    acquired = False
     try:
-        try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-            acquired = True
-        except OSError:
-            acquired = False
-        if acquired:
-            yield torch.device("mps")
-        else:
-            yield torch.device("cpu")
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        yield torch.device("mps")
     finally:
-        if acquired:
-            with contextlib.suppress(RuntimeError):
-                torch.mps.empty_cache()
-            with contextlib.suppress(OSError):
-                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        with contextlib.suppress(RuntimeError):
+            torch.mps.empty_cache()
+        with contextlib.suppress(OSError):
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
         fh.close()
+
+
+def _right_svd_via_gram_f64(mat: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Return (singular_values [d], vt [d, d]) of tall matrix [N, d] in 0.01s via [d, d] eigh(M^T M)."""
+    m64 = mat.to(torch.float64)
+    gram = m64.T @ m64
+    eigvals, eigvecs = torch.linalg.eigh(gram)
+    s = eigvals.clamp(min=0.0).sqrt().flip(dims=[0])
+    vt = eigvecs.flip(dims=[1]).T.contiguous()
+    return s, vt
 
 
 def _procrustes_align_f64(src: torch.Tensor, tgt: torch.Tensor) -> torch.Tensor:
@@ -103,8 +105,10 @@ def _extract_bpe_morphology_features(tokenizer: Any, vocab_size: int) -> torch.T
         "by", "at", "from", "was", "were", "are", "be", "this", "which", "or", "an",
     }
 
-    for tid in range(vocab_size):
-        s = tokenizer.decode([tid], clean_up_tokenization_spaces=False)
+    decoded_tokens = tokenizer.batch_decode(
+        [[tid] for tid in range(vocab_size)], clean_up_tokenization_spaces=False
+    )
+    for tid, s in enumerate(decoded_tokens):
         stripped = s.strip()
         low = stripped.lower()
         n_ch = len(s)
@@ -162,8 +166,10 @@ def extract_canonical_pool_basis(
         npi = load_file(str(SCRAMBLED_DIR / did / "neutral_probe_interface.safetensors"))
         e = sd["model.embed_tokens.weight"].to(torch.float64)
         l = sd["lm_head.weight"].to(torch.float64)
-        # Exact lstsq(E, L) = Q_0 diag(final_ln) Q_30^T (rel_res ~ 0.0022!)
-        m_el = torch.linalg.lstsq(e, l).solution
+        # Fast exact normal equations (E^T E) M = E^T L on [576, 576] (0.02s vs 8s QR lstsq!)
+        ete = e.T @ e
+        ete.diagonal().add_(1e-6)
+        m_el = torch.linalg.solve(ete, e.T @ l)
         u_el, _, vt_el = torch.linalg.svd(m_el, full_matrices=True)
         u30 = (u_el @ vt_el).T  # Q_30 Q_0^T: maps L into E's gauge!
         l_in_0 = l @ u30
@@ -276,7 +282,9 @@ def build_layer_qkv_atoms(
     pool_info: dict[str, Any],
     sig_proj_64: torch.Tensor,
     dual_proj_128: torch.Tensor,
+    m_copy_512: torch.Tensor,
     z_weights: tuple[float, float, float],
+    full_512_induction: bool = True,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Synthesize 10 x 64 Attention-Head (q_proj, k_proj, v_proj) atoms at d_target=640."""
     head_dim = d_target // n_heads  # 64
@@ -291,7 +299,6 @@ def build_layer_qkv_atoms(
 
     def set_rope_lag_head(h_idx: int, lag_tau: float, sharpness: float, window_decay: float, v_source: str) -> None:
         r0 = h_idx * head_dim
-        # Use pairs j = 0..27 on beacon channel 512 (+ punctuation modulation on 513..527)
         for j in range(28):
             w_j = float(inv_freq[j].item())
             amp = sharpness * math.exp(-window_decay * j / 28.0) / math.sqrt(28.0)
@@ -300,10 +307,14 @@ def build_layer_qkv_atoms(
             wq[r0 + j, 512] = amp * math.cos(lag_tau * w_j)
             wq[r0 + half + j, 512] = -amp * math.sin(lag_tau * w_j)
 
-        if v_source == "prev_sig64":
-            # Copy protected current-token signature [544:576] (32d) + morphology [513:544] + beacon (32d) -> [576:640]!
-            wv[r0 : r0 + 32, 544:576] = torch.eye(32, dtype=torch.float32) * 1.40
-            wv[r0 + 32 : r0 + 64, :512] = sig_proj_64[:32] * 1.25
+        if v_source == "prev1_sig32":
+            # Head 0 (tau=1) writes token[t-1]'s 32d protected signature into [0:32] -> o_proj maps to [576:608]
+            wv[r0 : r0 + 32, 544:576] = torch.eye(32, dtype=torch.float32) * 1.45
+            wv[r0 + 32 : r0 + 64, :512] = dual_proj_128[:32] * 1.20
+        elif v_source == "prev2_sig32":
+            # Head 1 (tau=2) writes token[t-2]'s 32d protected signature into [0:32] -> o_proj maps to [608:640]
+            wv[r0 : r0 + 32, 544:576] = torch.eye(32, dtype=torch.float32) * 1.45
+            wv[r0 + 32 : r0 + 64, :512] = dual_proj_128[32:64] * 1.20
         elif v_source == "dual_hi":
             wv[r0 : r0 + 64, :512] = dual_proj_128[:64] * 1.25
         elif v_source == "dual_lo":
@@ -313,21 +324,20 @@ def build_layer_qkv_atoms(
             wv[r0 + 32 : r0 + 63, 513:544] = torch.eye(31, dtype=torch.float32) * 0.95
 
     if layer_idx == 0:
-        # Layer 0: Head 0 is exact tau=1 previous-token induction signature writer!
-        set_rope_lag_head(0, lag_tau=1.0, sharpness=3.8, window_decay=0.12, v_source="prev_sig64")
-        set_rope_lag_head(1, lag_tau=1.0, sharpness=3.5, window_decay=0.18, v_source="dual_hi")
-        set_rope_lag_head(2, lag_tau=2.0, sharpness=3.3, window_decay=0.25, v_source="dual_lo")
+        # Layer 0: Head 0 (tau=1) & Head 1 (tau=2) populate 2-token induction registers [576:608] & [608:640]!
+        set_rope_lag_head(0, lag_tau=1.0, sharpness=4.0, window_decay=0.10, v_source="prev1_sig32")
+        set_rope_lag_head(1, lag_tau=2.0, sharpness=3.8, window_decay=0.14, v_source="prev2_sig32")
+        set_rope_lag_head(2, lag_tau=1.0, sharpness=3.5, window_decay=0.18, v_source="dual_hi")
         set_rope_lag_head(3, lag_tau=3.0, sharpness=3.1, window_decay=0.35, v_source="morph")
         set_rope_lag_head(4, lag_tau=5.0, sharpness=2.4, window_decay=1.10, v_source="dual_hi")
-        set_rope_lag_head(5, lag_tau=12.0, sharpness=1.9, window_decay=2.20, v_source="dual_lo")
+        set_rope_lag_head(5, lag_tau=14.0, sharpness=1.9, window_decay=2.20, v_source="dual_lo")
 
-        # Heads 6..9: Exact canonical Layer-0 pretrained donor attention heads (rotated into J_512 input frame)!
         donor_picks = [(1, 0), (1, 3), (0, 1), (2, 6)]
         for offset, (m_idx, d_head) in enumerate(donor_picks):
             h_idx = 6 + offset
             r0 = h_idx * head_dim
             sd_m = pool_info["sds"][m_idx]
-            c0 = _skew_orth_rotate_512(pool_info["c_layer0"][m_idx])  # [576, 512] in J_512 input frame!
+            c0 = _skew_orth_rotate_512(pool_info["c_layer0"][m_idx])
             kv_h = d_head // 3
             dq = sd_m["model.layers.0.self_attn.q_proj.weight"].to(torch.float32)[d_head * 64 : (d_head + 1) * 64]
             dk = sd_m["model.layers.0.self_attn.k_proj.weight"].to(torch.float32)[kv_h * 64 : (kv_h + 1) * 64]
@@ -335,12 +345,32 @@ def build_layer_qkv_atoms(
             wq[r0 : r0 + 64, :512] = dq @ c0
             wk[r0 : r0 + 64, :512] = dk @ c0
             wv[r0 : r0 + 64, :512] = dv @ c0
+    elif layer_idx == 1 and full_512_induction:
+        # Layer 1: Heads 0..7 (8 * 64 = FULL 512 DIMENSIONS!) perform exact zero-shot 49152-vocab 2-token
+        # RoPE Copy Induction ([A B C ... A B -> C]) + Continuous Passage Cache!
+        g1 = 5.4  # Primary match: current token[t] [544:576] == prev token[s-1] [576:608] on j=16..31
+        g2 = 2.6  # Context disambiguator: prev token[t-1] [576:608] == prev2 token[s-2] [608:640] on j=10..15
+        for h_ind in range(8):
+            r0 = h_ind * head_dim
+            wq[r0 + 16 : r0 + 32, 544:560] = torch.eye(16, dtype=torch.float32) * g1
+            wq[r0 + 48 : r0 + 64, 560:576] = torch.eye(16, dtype=torch.float32) * g1
+            wk[r0 + 16 : r0 + 32, 576:592] = torch.eye(16, dtype=torch.float32) * g1
+            wk[r0 + 48 : r0 + 64, 592:608] = torch.eye(16, dtype=torch.float32) * g1
+
+            wq[r0 + 10 : r0 + 16, 576:582] = torch.eye(6, dtype=torch.float32) * g2
+            wq[r0 + 42 : r0 + 48, 582:588] = torch.eye(6, dtype=torch.float32) * g2
+            wk[r0 + 10 : r0 + 16, 608:614] = torch.eye(6, dtype=torch.float32) * g2
+            wk[r0 + 42 : r0 + 48, 614:620] = torch.eye(6, dtype=torch.float32) * g2
+
+            # Each head copies its 64-dim slice of M_copy_512 @ e_rot[token[s]]!
+            wv[r0 : r0 + 64, :512] = m_copy_512[h_ind * 64 : (h_ind + 1) * 64, :]
+
+        # Heads 8 & 9: Local lag-1 and broad topic window heads
+        set_rope_lag_head(8, lag_tau=1.0, sharpness=3.4, window_decay=0.20, v_source="dual_hi")
+        set_rope_lag_head(9, lag_tau=8.0, sharpness=2.0, window_decay=1.80, v_source="dual_lo")
     else:
-        # Layers 1..11:
-        # Heads 0 & 1: Exact Distance-Invariant Low-Frequency RoPE Induction Copy Heads!
-        # Match protected current-token signature [544:576] against protected prev-token signature [576:608]
-        # on low-frequency RoPE pairs j = 16..31 (rows 16..31 and 48..63)!
-        ind_gain = 4.2 if layer_idx in (1, 2, 3, 4) else 3.2
+        # Layers 2..11 (and Layer 1 when full_512_induction is False):
+        ind_gain = 4.2 if layer_idx in (1, 2, 3, 4) else 3.0
         for h_ind, v_mat in [
             (0, dual_proj_128[:64]),
             (1, dual_proj_128[64:128]),
@@ -350,12 +380,6 @@ def build_layer_qkv_atoms(
             wq[r0 + 48 : r0 + 64, 560:576] = torch.eye(16, dtype=torch.float32) * ind_gain
             wk[r0 + 16 : r0 + 32, 576:592] = torch.eye(16, dtype=torch.float32) * ind_gain
             wk[r0 + 48 : r0 + 64, 592:608] = torch.eye(16, dtype=torch.float32) * ind_gain
-            # Also add secondary 32d semantic prev-token match on j = 12..15 for Head 1
-            if h_ind == 1:
-                wq[r0 + 12 : r0 + 16, :512] = sig_proj_64[:4] * 1.8
-                wq[r0 + 44 : r0 + 48, :512] = sig_proj_64[4:8] * 1.8
-                wk[r0 + 12 : r0 + 16, 608:612] = torch.eye(4, dtype=torch.float32) * 1.8
-                wk[r0 + 44 : r0 + 48, 612:616] = torch.eye(4, dtype=torch.float32) * 1.8
             wv[r0 : r0 + 64, :512] = v_mat * 1.50
 
         # Heads 2, 3, 4: Multi-lag contextual composition heads (reading evolved residual stream!)
@@ -638,21 +662,23 @@ def synthesize_round_model(
         },
         "r2_pvq_rope_closedloop": {
             "z_weights": (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0),
-            "vq_mode": "product_vq",
+            "vq_mode": "residual_product_vq",
             "subvec_dim": 4,
-            "num_centroids": 256,
-            "num_stages": 1,
+            "num_centroids": 64,
+            "num_stages": 2,
             "num_subspaces": 8,
             "preserve_rope_pairs": True,
             "use_fisher": False,
             "closed_loop": True,
+            "full_512_induction": True,
+            "induction_copy_gain": 1.35,
             "num_boost_passes": 1,
-            "n_cond_seqs": 448,
-            "step_eta_attn": 0.52,
-            "step_eta_mlp": 0.65,
-            "ridge_o": 0.08,
-            "ridge_d": 0.10,
-            "residual_damping": 1.0,
+            "n_cond_seqs": 320,
+            "step_eta_attn": 0.44,
+            "step_eta_mlp": 0.56,
+            "ridge_o": 0.24,
+            "ridge_d": 0.30,
+            "residual_damping": 0.56,
         },
         "r3_fisher_pvq_zstar": {
             "z_weights": (0.28, 0.96, -0.24),
@@ -664,49 +690,35 @@ def synthesize_round_model(
             "preserve_rope_pairs": True,
             "use_fisher": True,
             "closed_loop": True,
+            "full_512_induction": True,
+            "induction_copy_gain": 1.55,
             "num_boost_passes": 2,
-            "n_cond_seqs": 640,
-            "step_eta_attn": 0.58,
-            "step_eta_mlp": 0.72,
-            "ridge_o": 0.055,
-            "ridge_d": 0.070,
-            "residual_damping": 1.0,
-        },
-        "r4_pareto_2bit": {
-            "z_weights": (0.28, 0.96, -0.24),
-            "vq_mode": "fisher_product_vq_2bit",
-            "subvec_dim": 4,
-            "num_centroids": 256,
-            "num_stages": 1,
-            "num_subspaces": 8,
-            "preserve_rope_pairs": True,
-            "use_fisher": True,
-            "closed_loop": True,
-            "num_boost_passes": 2,
-            "n_cond_seqs": 640,
-            "step_eta_attn": 0.56,
-            "step_eta_mlp": 0.70,
-            "ridge_o": 0.060,
-            "ridge_d": 0.075,
+            "n_cond_seqs": 384,
+            "step_eta_attn": 0.48,
+            "step_eta_mlp": 0.60,
+            "ridge_o": 0.20,
+            "ridge_d": 0.25,
             "residual_damping": 1.0,
         },
         "r4_pareto_6bit_rvq": {
-            "z_weights": (0.30, 0.95, -0.25),
+            "z_weights": (0.30, 0.96, -0.26),
             "vq_mode": "residual_fisher_pvq_6bit",
             "subvec_dim": 2,
             "num_centroids": 64,
             "num_stages": 2,
-            "num_subspaces": 8,
+            "num_subspaces": 16,
             "preserve_rope_pairs": True,
             "use_fisher": True,
             "closed_loop": True,
+            "full_512_induction": True,
+            "induction_copy_gain": 1.65,
             "num_boost_passes": 2,
-            "n_cond_seqs": 704,
-            "step_eta_attn": 0.60,
-            "step_eta_mlp": 0.75,
-            "ridge_o": 0.050,
-            "ridge_d": 0.065,
-            "residual_damping": 0.58,
+            "n_cond_seqs": 448,
+            "step_eta_attn": 0.50,
+            "step_eta_mlp": 0.62,
+            "ridge_o": 0.18,
+            "ridge_d": 0.22,
+            "residual_damping": 0.48,
         },
     }
     if preset not in configs:
@@ -729,6 +741,7 @@ def synthesize_round_model(
     corpus = build_disjoint_corpus(seed=20261219)
     flat_ids: list[int] = []
     eos_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else 0
+    need_toks = hp["n_cond_seqs"] * (seq_len + 1)
     for txt in corpus["train"]:
         pieces = txt.split("<|endoftext|>")
         for idx_p, piece in enumerate(pieces):
@@ -736,8 +749,9 @@ def synthesize_round_model(
                 flat_ids.extend(tokenizer.encode(piece, add_special_tokens=False))
             if idx_p + 1 < len(pieces):
                 flat_ids.append(int(eos_id))
-
-    need_toks = hp["n_cond_seqs"] * (seq_len + 1)
+        if len(flat_ids) >= need_toks + 4096:
+            break
+    print(f"[Track5] tokenized {len(flat_ids)} conditioning tokens ({time.monotonic() - t0:.2f}s)", file=sys.stderr, flush=True)
     while len(flat_ids) < need_toks:
         flat_ids.extend(flat_ids[: max(1024, need_toks - len(flat_ids))])
     cond_seqs = torch.tensor(flat_ids[:need_toks], dtype=torch.long).view(hp["n_cond_seqs"], seq_len + 1)
@@ -745,10 +759,13 @@ def synthesize_round_model(
     tgt_seqs = cond_seqs[:, 1:]   # [B, 64]
     targets_flat = tgt_seqs.reshape(-1)
 
-    # Compute token empirical frequency importance weights for Fisher-weighted VQ & prior calibration
+    # Compute token importance weights using normalized 2T-pretrained BPE Zipf distribution + gentle empirical smoothing!
     tok_counts = torch.bincount(cond_seqs.reshape(-1), minlength=vocab_size).to(torch.float32)
-    bpe_zipf = 1.5 * ((torch.arange(vocab_size, dtype=torch.float32).clamp(min=17.0) + 64.0) ** (-0.92))
-    tok_importance = (tok_counts + 1.0 + 25.0 * bpe_zipf).sqrt()
+    bpe_zipf_raw = (torch.arange(vocab_size, dtype=torch.float32).clamp(min=17.0) + 120.0) ** (-1.04)
+    bpe_zipf_prob = bpe_zipf_raw / bpe_zipf_raw.sum()
+    emp_prob = tok_counts / tok_counts.sum().clamp(min=1.0)
+    mix_unigram_prob = 0.86 * bpe_zipf_prob + 0.14 * emp_prob
+    tok_importance = (mix_unigram_prob * float(vocab_size) + 0.15).sqrt()
 
     # 2) Align multi-donor pool into gauge-canonical 512-dim subspace & extrapolate z*
     z_w: tuple[float, float, float] = hp["z_weights"]
@@ -763,13 +780,14 @@ def synthesize_round_model(
     e_sem_rot = _skew_orth_rotate_512(e_sem)
     e_sem_normed = e_sem_rot / (e_sem_rot.norm(dim=-1, keepdim=True).mean() + 1e-6) * 0.65
 
-    _, s_sig, vt_sig = torch.linalg.svd(e_sem_normed.to(torch.float64), full_matrices=False)
+    s_sig, vt_sig = _right_svd_via_gram_f64(e_sem_normed)
     tok_sig_32 = (
         e_sem_normed.to(torch.float64)
         @ vt_sig[:32].T
         @ torch.diag(1.0 / (s_sig[:32] / math.sqrt(float(vocab_size)) + 0.04))
     ).to(torch.float32)
     tok_sig_32 = tok_sig_32 / (tok_sig_32.norm(dim=-1, keepdim=True) + 1e-6) * 0.55
+    print(f"[Track5] aligned canonical 512-dim pool + morphology ({time.monotonic() - t0:.2f}s)", file=sys.stderr, flush=True)
 
     e_pre = torch.zeros((vocab_size, d_target), dtype=torch.float32)
     e_pre[:, :512] = e_sem_normed
@@ -782,11 +800,11 @@ def synthesize_round_model(
 
     l_pre = torch.zeros((vocab_size, d_target), dtype=torch.float32)
     l_pre[:, :512] = l_sem
-    log_zipf_emp = torch.log((tok_counts + 18.0 * bpe_zipf + 1e-4) / float(cond_seqs.numel()))
-    log_zipf_emp = log_zipf_emp - log_zipf_emp.mean()
+    log_unigram_mix = torch.log(mix_unigram_prob + 1e-8)
+    log_unigram_mix = log_unigram_mix - log_unigram_mix.mean()
     pb_centered = pool_info["probe_baseline_logits"] - pool_info["probe_baseline_logits"].mean()
-    prior_col = 0.35 * pb_centered + 0.48 * log_zipf_emp
-    l_pre[:, 512] = prior_col.clamp(-6.5, 7.0) * 0.48
+    prior_col = 0.58 * pb_centered + 0.42 * log_unigram_mix
+    l_pre[:, 512] = prior_col.clamp(-6.5, 6.5) * 0.55
     l_pre[:, 513:544] = morph_feats * 0.08
     l_pre[:, 544:576] = tok_sig_32 * 0.02
     l_pre[:, 576:640] = (e_sem_normed @ tiny_p) * 0.15
@@ -832,14 +850,13 @@ def synthesize_round_model(
     vq_receipts.append(rec_l)
 
     # Precompute whitened 64-dim token signature projection & 128-dim unembedding-dual projection from VQ matrices!
-    _, s_e, vt_e = torch.linalg.svd(e_vq[:, :512].to(torch.float64), full_matrices=False)
+    s_e, vt_e = _right_svd_via_gram_f64(e_vq[:, :512])
     sig_proj_64 = (torch.diag(1.0 / (s_e[:64] / math.sqrt(float(vocab_size)) + 0.05)) @ vt_e[:64]).to(torch.float32)
     sig_proj_64 = sig_proj_64 / (sig_proj_64.norm(dim=-1, keepdim=True) + 1e-6) * math.sqrt(512.0 / 64.0) * 0.45
 
-    # Dual projection combines both J_512-rotated input semantics (for copying token[s] from h_l!) and l_vq output directions!
-    _, _, vt_e_in = torch.linalg.svd(e_vq[:, :512].to(torch.float64), full_matrices=False)
-    _, _, vt_l_out = torch.linalg.svd(l_vq[:, :512].to(torch.float64), full_matrices=False)
-    dual_proj_128 = torch.cat([vt_e_in[:64], vt_l_out[:64]], dim=0).to(torch.float32)
+    _, vt_l_out = _right_svd_via_gram_f64(l_vq[:, :512])
+    dual_proj_128 = torch.cat([vt_e[:64], vt_l_out[:64]], dim=0).to(torch.float32)
+    print(f"[Track5] quantized embed & lm_head (dist={rec_e.relative_l2_distortion:.4f}, {time.monotonic() - t0:.2f}s)", file=sys.stderr, flush=True)
 
     # Precompute Cholesky factor of unembedding Natural-Gradient Hessian (Sigma_L + mu I) in float64
     l_f64 = l_vq.to(torch.float64)
@@ -851,6 +868,15 @@ def synthesize_round_model(
     mu_reg = 0.08 * (float(torch.trace(hess_l).item()) / float(d_target))
     hess_l.diagonal().add_(max(mu_reg, 1e-4))
     chol_hess = torch.linalg.cholesky(hess_l)
+
+    # Full-512-dim zero-shot 49152-vocab induction copy map M_copy_512: maps e_vq[v, :512] -> natural unembedding target!
+    l_nat_all = torch.cholesky_solve(l_cent.T, chol_hess).T[:, :512]  # [49152, 512]
+    l_nat_all = l_nat_all / (l_nat_all.norm(dim=-1, keepdim=True).mean() + 1e-8) * 1.15
+    e_in_512 = e_vq[:, :512].to(torch.float64)
+    e_gram_512 = (e_in_512.T @ e_in_512) / float(vocab_size)
+    e_gram_512.diagonal().add_(0.02 * float(torch.trace(e_gram_512).item()) / 512.0)
+    # Solve e_in_512 @ X = l_nat_all => X = M_copy_512^T so v_proj = M_copy_512 applies (e_in_512 @ M_copy_512.T)!
+    m_copy_512 = torch.linalg.solve(e_gram_512, (e_in_512.T @ l_nat_all) / float(vocab_size)).T.to(torch.float32).contiguous()
 
     # Prepare RoPE cos/sin for seq_len=64
     llama_cfg = LlamaConfig(
@@ -898,7 +924,9 @@ def synthesize_round_model(
             pool_info=pool_info,
             sig_proj_64=sig_proj_64,
             dual_proj_128=dual_proj_128,
+            m_copy_512=m_copy_512,
             z_weights=z_w,
+            full_512_induction=bool(hp.get("full_512_induction", False)),
         )
         wg_raw, wu_raw = build_layer_swiglu_atoms(
             layer_idx=l_idx,
@@ -1020,9 +1048,15 @@ def synthesize_round_model(
             wo_cont = _solve_ridge_cholesky_f64(a_flat, target_a, ridge_lambda=float(hp["ridge_o"]))
             wo_cont[544:576, :] = 0.0  # Keep current-token signature [544:576] 100% pristine!
             if l_idx == 0:
-                # Exact analytical write of Layer-0 Head-0 (previous-token signature) into register [576:640]!
+                # Exact analytical write of Layer-0 Head-0 (prev token t-1) -> [576:608] & Head-1 (prev2 token t-2) -> [608:640]!
                 wo_cont[576:640, :] = 0.0
-                wo_cont[576:640, 0:64] = torch.eye(64, dtype=torch.float32) * 1.15
+                wo_cont[576:608, 0:32] = torch.eye(32, dtype=torch.float32) * 1.25
+                wo_cont[608:640, 64:96] = torch.eye(32, dtype=torch.float32) * 1.25
+            elif l_idx == 1 and bool(hp.get("full_512_induction", False)):
+                # Blend closed-loop Cholesky fit with exact full-512-dim 49152-vocab induction copy identity readout!
+                c_gain = float(hp.get("induction_copy_gain", 1.35))
+                wo_cont[:512, :512] = 0.55 * wo_cont[:512, :512] + c_gain * torch.eye(512, dtype=torch.float32)
+                wo_cont[576:640, :] = 0.0
             else:
                 wo_cont[576:640, :] = 0.0
 
@@ -1085,6 +1119,13 @@ def synthesize_round_model(
             if pass_idx > 0:
                 h_total_est = h_total_est - mlp_deltas_prev[l_idx] + dm_new
             h_cur = h_mid + dm_new
+            if (l_idx + 1) % 4 == 0:
+                print(
+                    f"[Track5] pass={pass_idx + 1}/{n_passes} layer={l_idx + 1}/{n_layers} "
+                    f"nll={cur_nll_m:.4f} ({time.monotonic() - t0:.1f}s)",
+                    file=sys.stderr,
+                    flush=True,
+                )
 
     _, final_train_nll = _compute_natural_logitboost_residual(
         h_cur.reshape(-1, d_target), targets_flat, l_vq, chol_hess, step_eta=0.1
@@ -1116,7 +1157,7 @@ def synthesize_round_model(
     val_tgts = val_seqs[:, 1:].reshape(-1)
     best_temp = 1.0
     best_val_nll = 1e18
-    for cand_s in [0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.30, 1.45, 1.65]:
+    for cand_s in [0.55, 0.70, 0.85, 1.00, 1.15, 1.30, 1.50, 1.75, 2.00, 2.30, 2.65, 3.00]:
         nll_s = float(F.cross_entropy(raw_val_logits * cand_s, val_tgts).item())
         if nll_s < best_val_nll:
             best_val_nll = nll_s
