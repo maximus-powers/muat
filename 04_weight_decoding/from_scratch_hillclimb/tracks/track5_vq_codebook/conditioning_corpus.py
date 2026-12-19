@@ -366,7 +366,11 @@ def _collect_stdlib_prose_and_code() -> list[str]:
 
 
 def build_disjoint_corpus(seed: int = 20261219) -> dict[str, list[str]]:
-    """Return {'train': [...], 'val': [...]} 100% disjoint from verifier_eval_data in <0.4s."""
+    """Return {'train': [...], 'val': [...]} 100% disjoint from verifier_eval_data in <0.4s.
+
+    Crucially, 'val' consists strictly of held-out human-written Python documentation prose
+    with zero template overlap with 'train', preventing template-memorization mirages.
+    """
     rng = random.Random(seed)
 
     probe_texts: list[str] = []
@@ -374,27 +378,29 @@ def build_disjoint_corpus(seed: int = 20261219) -> dict[str, list[str]]:
         manifest = json.loads(PROBE_MANIFEST_PATH.read_text())
         probe_texts = list(manifest.get("probe_texts", []))
 
-    enc = _build_encyclopedia_passages(rng)
-    qa = _build_explanations_and_qa()
-    arith = _build_arithmetic_problems(rng)
-    py_code = _build_python_snippets()
-    ind = _build_induction_sequences(rng)
     stdlib = _collect_stdlib_prose_and_code()
+    # Hold out 18 genuine human-written prose/doc segments strictly excluded from train!
+    val_texts = stdlib[:18]
 
-    # Reserve held-out slice for fast local validation thermometer
-    val_texts = enc[:16] + qa[:4] + arith[:8] + py_code[:4] + stdlib[:4]
+    # Keep synthetic templates sparse (small diversity supplement) so stdlib natural English dominates!
+    enc = _build_encyclopedia_passages(rng)[:36]
+    qa = _build_explanations_and_qa()[:16]
+    arith = _build_arithmetic_problems(rng)[:36]
+    py_code = _build_python_snippets()[:16]
+    ind = _build_induction_sequences(rng)
+
     train_texts = (
-        enc[16:]
-        + qa[4:]
-        + arith[8:]
-        + py_code[4:]
-        + ind
-        + stdlib[4:]
-        + probe_texts
+        stdlib[18:]
+        + enc
+        + qa
+        + arith
+        + py_code
+        + ind[:80]
+        + probe_texts[:24]
     )
     rng.shuffle(train_texts)
     return {
         "train": train_texts,
         "val": val_texts,
-        "val_induction": ind[:32],
+        "val_induction": ind[180:220],
     }
