@@ -370,16 +370,17 @@ Sampling \(f\) on the finite \(\delta\)-net \(P\) above adds at most \(\delta\).
 \resultparagraph{cl:rotation}{How many anchors determine an orthogonal map?}
 Suppose two encoders differ by an unknown orthogonal map
 \(A\in\mathrm{O}(h)\). Matched anchors~\cite{anchors} reveal \(A\) on their span.
-Noiseless anchors
-spanning a subspace \(L\subseteq\R^h\) transfer a linear score
-\(f_v(z)=v\Tp z\) on \(D\subseteq B_2^h\) with exact worst-case error
+If noiseless anchors span \(L\subseteq\R^h\), the exact worst-case
+error for transferring \(f_v(z)=v\Tp z\) on nonempty \(D\subseteq B_2^h\) is
 \[
  \underbrace{\|(I-\Pi_{AL})v\|_2}_{\text{unmatched part of the score}}
  \ \cdot\
- \underbrace{\max_{x\in D}\|(I-\Pi_L)x\|_2}_{\text{unmatched part of the input}} ,
+ \underbrace{\sup_{x\in D}\|(I-\Pi_L)x\|_2}_{\text{unmatched part of the input}} .
 \]
-attained by \(v\Tp A\Pi_L x\) and antiparallel orthogonal extensions on
-\(L^\perp\). Over \(D=B(B_2^h)\) for a contraction \(B\), for worst-case unit \(v\) the optimal
+The predictor \(v\Tp A\Pi_L x\) attains this bound. At each \(x\), if both
+residuals are nonzero, orthogonal extensions can map the input residual
+parallel or antiparallel to the score residual. For \(D=B(B_2^h)\) with
+\(B\) a contraction and worst-case unit \(v\), the optimal
 \(m<h\) anchors span the top \(m\) left singular directions of \(B\)
 with error \(\sigma_{m+1}(B)\), matching Theorem~\ref{thm:size}.
 

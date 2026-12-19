@@ -183,10 +183,14 @@ and shallow \(\tau\)-network \(H:Y\to\R^N\) as above satisfy
  \sup_{y\in Y,\,x\in K}
  \left|F(y,x)-\sum_{i=1}^N H_i(y)\,\sigma(w_i\Tp x+b_i)\right|<\varepsilon .
 \]
-Blend to within \(\varepsilon/3\) as in Theorem~\ref{thm:muat},
-approximate each entry by a shallow \(\sigma\)-network within
-\(\varepsilon/3\), concatenate the units, and let \(H\) approximate the
-scaled final coefficients within \(\varepsilon/3\)~\cite{chen,lu}.
+Blend to within \(\varepsilon/3\) as in Theorem~\ref{thm:muat}
+and approximate each entry within \(\varepsilon/3\) by a shallow
+\(\sigma\)-network~\cite{chen,lu}. Concatenating their units \(g_i(x)=
+\sigma(w_i\Tp x+b_i)\) gives continuous coefficients \(a_i(y)\).
+Put \(M=\sum_i\|g_i\|_\infty\). Choose \(H\) with
+\(\delta=\max_i\|H_i-a_i\|_\infty<\varepsilon/[3(1+M)]\).
+The total error from replacing the coefficients is at most
+\(M\delta<\varepsilon/3\).
 
 \subsection{Why two at a time is insufficient and the exact cost of mixing squares}\label{sec:orient}
 
