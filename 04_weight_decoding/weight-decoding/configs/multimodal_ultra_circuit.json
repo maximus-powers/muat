@@ -1,0 +1,9 @@
+{
+  "side": 16,
+  "r_atom": 8,
+  "k": [0, 2, 4],
+  "gamma": [0.0, 0.5],
+  "mlp_only_layers": null,
+  "modalities": ["visual", "text"],
+  "priors": ["obs_svd", "hypernetwork"]
+}

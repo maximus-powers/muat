@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Fit [counterfactual subspaces](src/behavioral_fingerprinting/mib_featurizer.py) on training pairs. Compare positive-diagonal QR and curvature whitening with random frames and permuted pairs.
+- Compare [nested circuit rankings](src/behavioral_fingerprinting/matryoshka_circuit_attributor.py) from compensated second-order elimination, randomized mask learning and three controls. Block elimination drops cross-block curvature.
+
 ## 1.0.0
 
 - Select four-view counterfactual probes and compare centered responses across six model families. Split by lineage and propagate suite-specific contamination through the parent graph.

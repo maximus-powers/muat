@@ -2,6 +2,15 @@
 
 from typing import TYPE_CHECKING, Any
 
+from .mib_featurizer import (
+    CounterfactualJacobianFeaturizer,
+    intervene,
+)
+from .matryoshka_circuit_attributor import (
+    SecondOrderMatryoshkaCircuitAttributor,
+    CircuitRanking,
+    sigmoid_topk,
+)
 from .dual_channel_tokens import (
     DualChannelAnchorExtractor,
     compute_absolute_health_features,
@@ -28,7 +37,7 @@ from .probing_strategies import (
 from .rosetta_probes import BANK_VERSION, SEED, RosettaProbeBank, nats_per_byte
 from .streaming_accumulator import StreamingProbeAccumulator
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 if TYPE_CHECKING:
     from .yoneda_encoder import (
@@ -39,6 +48,11 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
+    "CounterfactualJacobianFeaturizer",
+    "intervene",
+    "SecondOrderMatryoshkaCircuitAttributor",
+    "CircuitRanking",
+    "sigmoid_topk",
     "OmniModalProbeTuple",
     "OmniModalBridgePanel",
     "CheckpointLineage",

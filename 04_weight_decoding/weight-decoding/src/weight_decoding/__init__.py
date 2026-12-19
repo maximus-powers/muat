@@ -11,8 +11,13 @@ from .behavioral_probes import (
     extract_matched_passive_features,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
+    "DonorAtoms",
+    "MultimodalUltraCircuitAdapter",
+    "MultimodalCircuitCompileConfig",
+    "compile_multimodal_ultra_circuit",
+    "NativeCircuitGlassBoxMIBAdapter",
     "product_key_null_sink_route",
     "compacted_ultra_circuit_swiglu",
     "naive_gather_scatter_peer_swiglu",
@@ -120,6 +125,15 @@ try:
     from weight_editing.projection import leakage, project, random_project
     from weight_editing.woodbury import WoodburyGramAccumulator
 
+    from .multimodal_ultra_circuit import (
+        DonorAtoms,
+        MultimodalUltraCircuitAdapter,
+        MultimodalCircuitCompileConfig,
+        compile_multimodal_ultra_circuit,
+    )
+    from .glass_box_mib_adapter import (
+        NativeCircuitGlassBoxMIBAdapter,
+    )
     from .ultra_circuit_kernels import (
         product_key_null_sink_route,
         compacted_ultra_circuit_swiglu,

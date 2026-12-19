@@ -108,3 +108,40 @@ Qwen2-Audio can generate text from spoken instructions and answer questions abou
 [Token healing](https://guidance.readthedocs.io/en/latest/example_notebooks/tutorials/token_healing.html) motivates backing up across a boundary. The [split test](../C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) subtracts two canonical path scores. Centering cancels the shared denominator. Only the finite pilot enumerates segmentations.
 
 [LLM.int8()](https://arxiv.org/abs/2208.07339) separates outlier computation. The study uses rowwise rounding instead. Its block codebook draws on [QLoRA's NF4](https://arxiv.org/abs/2305.14314). Both twins run after dequantization. The [participation ratio](https://ganguli-gang.stanford.edu/pdf/17.theory.measurement.pdf) measures spectral concentration. [Sparse autoencoders](https://arxiv.org/abs/2309.08600) learn a dictionary. Neither yields ground-truth feature counts on these checkpoints.
+
+## Which parts of the response are causal?
+
+Changing a word in a prompt can change the answer. Can a small set of
+connections recover that change? Can a few coordinates in a hidden state
+transfer it to another prompt? Mueller et al. ask these questions separately
+in [MIB](2025_Mueller_MIB_Mechanistic_Interpretability_Benchmark.pdf)
+([paper](https://arxiv.org/abs/2504.13151),
+[benchmark and track revisions](https://github.com/aaronmueller/MIB/tree/b69dabe9899251d4a8fe90789afa4d655afc84c7), Apache 2.0).
+
+- **Track 1, circuit localization.** Rank components or connections. At
+  each retained fraction, compare the circuit's mean margin with the full
+  and fully patched margins. Integrate normalized recovery (CPR) and its
+  absolute distance from one (CMD). An overshoot can raise both.
+- **Track 2, causal variable localization.** Fit a feature map, interchange
+  the selected coordinates between paired states and measure the predicted
+  counterfactual answer. Our [behavioral Jacobian](../behavioral-fingerprinting/src/behavioral_fingerprinting/mib_featurizer.py)
+  fits training differences. Iwasawa-QR fixes the column signs. Whitening
+  changes the metric before QR. A random frame and permuted pairs test
+  whether the alignment carries information beyond dimension alone.
+
+Arora et al. learn one ordering across budgets in
+[Matryoshka Attribution](2026_Arora_Matryoshka_Attribution_MAttr.pdf)
+([paper](https://arxiv.org/abs/2609.25518),
+[circuit code](https://github.com/aryamanarora/matryoshka-attribution/tree/af82b2eef145dd3e66c793a413352d6931a152d7),
+[parameter code](https://github.com/aryamanarora/matryoshka-attribution-parameters/tree/cd30b47bd0aa76902908e6ea5d1a15bc7569ab09)).
+MAttr samples a budget $k$ at each training step. A shared threshold makes
+the differentiable sigmoid gates sum to $k$. Differentiating that constraint
+couples the gates. The final ranking gives nested hard selections.
+
+Our [second-order comparison](../behavioral-fingerprinting/src/behavioral_fingerprinting/matryoshka_circuit_attributor.py)
+uses a damped training Jacobian Gram matrix. Cholesky factorization gives
+the inverse curvature. Each Optimal Brain Surgeon (OBS) deletion compensates
+the surviving coordinates and updates their inverse by a Schur complement.
+Reversing the deletion order gives nested prefixes without mask training.
+Exactness concerns each greedy step of the local quadratic. Test the resulting
+prefixes with the same interventions, split, budgets and score as MAttr.

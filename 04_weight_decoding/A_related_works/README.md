@@ -323,3 +323,15 @@ MUAT carries $s_l=\gamma_l s_{l-1}+(1-\gamma_l)a_l$ and a second stream for $b_l
 MegaBlocks expresses dropless mixtures as block-sparse products. MUAT sorts assignments by expert and places zeros and sinks beyond the last CSR offset. Grouped products evaluate $D_e(\mathrm{SiLU}(G_e x)\odot U_e x)$ only for live rows. An all-sink token reads no expert weights and contributes exactly zero. Routing, offset construction, output initialization and the shared highway still have costs.
 
 RoFormer uses $R_m^T R_n=R_{n-m}$. A shared planar rotation $A$ of Q and K commutes with each $R_n$, so $A^T R_{n-m} A=R_{n-m}$. The [model printer](../weight-decoding/src/weight_decoding/from_scratch_model_printer.py) combines this $SO(2)^{d_h/2}$ action with balanced assignment of whole grouped-query attention groups, following the alignment problem in [Imfeld et al., ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/7e0af0d1bc0ec2a90fc294be2e00447e-Abstract-Conference.html). Transport V and output columns together. A general orthogonal change across distinct frequencies can alter relative logits. Positive-diagonal QR fixes a separate residual frame using a nonsingular lexical anchor. Neither assignment nor averaging guarantees behavioral transfer.
+
+## Which routed weights change an answer?
+
+[MIB](../../02_behavioral_fingerprinting/A_related_works/2025_Mueller_MIB_Mechanistic_Interpretability_Benchmark.pdf)
+separates recovery by a circuit from interchange of a causal variable.
+[Matryoshka Attribution](../../02_behavioral_fingerprinting/A_related_works/2026_Arora_Matryoshka_Attribution_MAttr.pdf)
+learns a common ranking across sparsity budgets. A compiled language MLP
+also exposes its selected product keys. Compare their probability ranking
+with the learned ranking and compensated OBS deletion at the same budgets.
+Remove equal numbers of active weights at random and measure changes on
+other tasks. Frequent selection alone cannot establish a causal effect.
+See the [track definitions and implementations](../../02_behavioral_fingerprinting/A_related_works/README.md#which-parts-of-the-response-are-causal).

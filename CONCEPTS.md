@@ -90,6 +90,7 @@ flowchart TD
     O4Q["Routing parity and decode cost"]
     O4R["Within-chart response and open-loop transfer"]
     O4S["Teacher fluency before mixing"]
+    O4T["Nested circuit localization"]
 
     O1B --> O2A
     O1C --> O2A
@@ -178,6 +179,8 @@ flowchart TD
     O3O --> O4R
     O3M --> O4S
     O3Q --> O4S
+    O3N --> O4T
+    O3P --> O4T
 ```
 
 ## Order 1. Entry anchors
@@ -874,4 +877,21 @@ mixture untested.
 
 **Avoid** retained energy as a fluency certificate, impossibility of synthesis
 
-[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.0.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.1.0](04_weight_decoding/weight-decoding/CHANGELOG.md).
+### O4T. Nested circuit localization
+
+**Parents** [O3N](#o3n-receiver-headroom-and-sparse-edits), [O3P](#o3p-product-key-routing-and-null-sink-compaction)
+
+**Canonical name** Nested circuit localization
+
+**Bridge** Rank components once, then restore longer prefixes to see which parts of an answer return.
+
+A [planted example](02_behavioral_fingerprinting/behavioral-fingerprinting/tests/test_matryoshka_circuit_attributor.py)
+has two large contributions that nearly cancel. Compensated elimination
+keeps the smaller contrast that drives the answer. Magnitude misses it.
+For a [routed circuit](04_weight_decoding/weight-decoding/tests/test_glass_box_mib_adapter.py),
+remove the selected atoms and compare with equally large random removals.
+These controls leave localization on natural inputs open.
+
+**Avoid** routing probability as causal evidence
+
+[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.1.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.2.0](04_weight_decoding/weight-decoding/CHANGELOG.md).

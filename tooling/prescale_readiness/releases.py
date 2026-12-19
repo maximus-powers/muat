@@ -110,30 +110,90 @@ _DECODING_EXPORTS = {
 }
 
 
+CURRENT_VERSIONS = {FINGERPRINT: "1.1.0", ALGEBRA: "1.0.0", WEIGHTS: "1.2.0"}
+_LOCALIZATION_EXPORTS = {
+    FINGERPRINT: {
+        "mib_featurizer": ("CounterfactualJacobianFeaturizer", "intervene"),
+        "matryoshka_circuit_attributor": (
+            "SecondOrderMatryoshkaCircuitAttributor",
+            "CircuitRanking",
+            "sigmoid_topk",
+        ),
+    },
+    WEIGHTS: {
+        "multimodal_ultra_circuit": (
+            "DonorAtoms",
+            "MultimodalUltraCircuitAdapter",
+            "MultimodalCircuitCompileConfig",
+            "compile_multimodal_ultra_circuit",
+        ),
+        "glass_box_mib_adapter": ("NativeCircuitGlassBoxMIBAdapter",),
+    },
+}
+
+
+def localization_source_additions() -> set[Path]:
+    return {
+        package / "src" / package.name.replace("-", "_") / f"{module}.py"
+        for package, modules in _LOCALIZATION_EXPORTS.items()
+        for module in modules
+    }
+
+
 def decoding_source_additions() -> set[Path]:
     return {
         WEIGHTS / "src/weight_decoding" / f"{name}.py" for name in _DECODING_EXPORTS
     }
 
 
-def decoding_initializer(path: Path) -> bytes:
-    data = path.read_bytes()
-    for module, names in _DECODING_EXPORTS.items():
+def _rewind(
+    path: Path,
+    data: bytes,
+    modules: dict[str, tuple[str, ...]],
+    current: str,
+    previous: str,
+) -> bytes:
+    indent = "    " if path.parent.name == "weight_decoding" else ""
+    for module, names in modules.items():
         imports = (
-            f"    from .{module} import (\n"
-            + "".join(f"        {name},\n" for name in names)
-            + "    )\n"
+            f"{indent}from .{module} import (\n"
+            + "".join(f"{indent}    {name},\n" for name in names)
+            + f"{indent})\n"
         )
         exports = "".join(f'    "{name}",\n' for name in names)
         for block in (imports, exports):
             check(data.count(block.encode()), 1, str(path))
             data = data.replace(block.encode(), b"")
-    version = b'__version__ = "1.1.0"'
+    version = f'__version__ = "{current}"'.encode()
     check(data.count(version), 1, str(path))
-    return data.replace(version, b'__version__ = "1.0.0"')
+    return data.replace(version, f'__version__ = "{previous}"'.encode())
+
+
+def decoding_initializer(path: Path, *, historical: bool = True) -> bytes:
+    """Recover the paired 115-file release, then optionally the 111-file release."""
+    package = LIBRARIES[path.parent.name]
+    data = path.read_bytes()
+    if package in _LOCALIZATION_EXPORTS:
+        data = _rewind(
+            path,
+            data,
+            _LOCALIZATION_EXPORTS[package],
+            CURRENT_VERSIONS[package],
+            "1.1.0" if package == WEIGHTS else "1.0.0",
+        )
+    if historical and package == WEIGHTS:
+        return _rewind(path, data, _DECODING_EXPORTS, "1.1.0", "1.0.0")
+    return data
 
 
 def _remove_decoding_additions(output: Path) -> None:
+    for package, modules in _LOCALIZATION_EXPORTS.items():
+        if output.name == package.name:
+            for module in modules:
+                (
+                    output / "src" / package.name.replace("-", "_") / f"{module}.py"
+                ).unlink()
+                _remove_companions(output, module)
     if output.name == WEIGHTS.name:
         for module in _DECODING_EXPORTS:
             (output / "src/weight_decoding" / f"{module}.py").unlink()
@@ -190,7 +250,7 @@ def _circuit_initializer(path: Path) -> bytes:
         + f"{indent})\n"
     )
     exports = "".join(f'    "{name}",\n' for name in names)
-    data = decoding_initializer(path) if package == WEIGHTS else path.read_bytes()
+    data = decoding_initializer(path)
     for old, new in (
         (imports, ""),
         (exports, ""),

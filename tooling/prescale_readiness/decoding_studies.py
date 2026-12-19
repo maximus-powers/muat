@@ -2,11 +2,11 @@
 
 import gzip
 import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
 import subprocess
 import sys
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ._decoding_pins import (
     DECODING_STUDIES,
@@ -226,6 +226,12 @@ def replay_decoding_studies(root: Path) -> dict[Path, Record]:
             stage_pinned(root, path, folder, pins)
             spec = read(folder / "packages.json")
             check(spec["digest"], SOURCE_DIGEST, "decoding package digest")
+            canonical = json.dumps(spec["files"], sort_keys=True, separators=(",", ":"))
+            check(
+                sha256(canonical.encode()).hexdigest(),
+                SOURCE_DIGEST,
+                "source inventory",
+            )
             verify_package_sources(root, spec, historical=False)
             if path == WHOLE_MODEL:
                 if any((root / path).glob("heldout*")):

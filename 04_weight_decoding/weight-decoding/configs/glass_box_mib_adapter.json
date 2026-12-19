@@ -1,0 +1,6 @@
+{
+  "budgets": [1, 2, 4],
+  "selectors": ["domain", "donor", "top_k", "random_seed"],
+  "random_seed": 13,
+  "log_scale": false
+}

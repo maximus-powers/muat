@@ -1,0 +1,7 @@
+{
+  "split": "train",
+  "methods": ["iwasawa_qr", "obs_whitened", "haar", "permuted"],
+  "d_var": [1, 2, 4],
+  "damping": 0.0001,
+  "seed": 42
+}

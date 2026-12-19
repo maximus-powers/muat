@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- Attach [multimodal circuits](src/weight_decoding/multimodal_ultra_circuit.py) to selected language MLPs while keeping the original visual pathway and dense computations. Bind donor eligibility to the active suite.
+- Read [nested active circuits](src/weight_decoding/glass_box_mib_adapter.py) from routing probabilities and compare provenance-based removals with random removals of equal parameter count.
+
 ## 1.1.0
 
 - Route additive [product keys](src/weight_decoding/ultra_circuit_kernels.py) with a factorized momentum state and compact sink assignments before SwiGLU. Install `weight-decoding[cuda]` for Triton inference or `weight-decoding[vllm]` for the [optional registry plugin](src/weight_decoding/vllm_ultra_circuit_plugin.py). The default path uses PyTorch. See [Study 48](../../tooling/prescale_readiness/EXPERIMENTS.md#study-48-does-faster-routing-lower-decode-cost).

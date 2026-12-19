@@ -17,10 +17,12 @@ from .circuits import score, stage_pinned
 from .frontier import BINDING, MANIFEST
 from .releases import (
     ALGEBRA,
+    FINGERPRINT,
     LIBRARIES,
     WEIGHTS,
     decoding_initializer,
     decoding_source_additions,
+    localization_source_additions,
 )
 from .replay import Record, check, digest, read, study_imports
 
@@ -158,20 +160,25 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
 def verify_package_sources(
     root: Path, spec: Record, *, historical: bool = True
 ) -> None:
-    """Reconstruct only the earlier inventory when verifying the 1.0.0 studies."""
+    """Compare each pinned inventory after undoing only later module additions."""
     root = root.resolve()
     files = {}
-    additions = decoding_source_additions()
-    initializer = WEIGHTS / "src/weight_decoding/__init__.py"
+    additions = localization_source_additions()
+    if historical:
+        additions |= decoding_source_additions()
+    initializers = {
+        package / "src" / package.name.replace("-", "_") / "__init__.py"
+        for package in (FINGERPRINT, WEIGHTS)
+    }
     for file in root.glob("0*/[a-z]*-*/src/**/*.py"):
         if file.resolve() != file:
             raise ValueError(f"Linked package source: {file}")
         path = file.relative_to(root)
-        if historical and path in additions:
+        if path in additions:
             continue
         files[str(path)] = (
-            sha256(decoding_initializer(file)).hexdigest()
-            if historical and path == initializer
+            sha256(decoding_initializer(file, historical=historical)).hexdigest()
+            if path in initializers
             else digest(file)
         )
     check(len(files), 111 if historical else 115, "package source count")

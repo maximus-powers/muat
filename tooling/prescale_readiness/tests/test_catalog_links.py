@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
     "name",
     [
         "CONCEPTS.md",
+        "02_behavioral_fingerprinting/A_related_works/README.md",
+        "04_weight_decoding/A_related_works/README.md",
         "tooling/prescale_readiness/EXPERIMENTS.md",
         "02_behavioral_fingerprinting/README.md",
         "02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md",
@@ -30,6 +32,14 @@ def test_local_links(name: str) -> None:
             continue
         target = (source.parent / unquote(url.path)).resolve() if url.path else source
         assert target.is_relative_to(ROOT) and target.exists(), (name, link)
+        if target.suffix.lower() == ".pdf":
+            with target.open("rb") as stream:
+                assert stream.read(5) == b"%PDF-", link
+            assert target.stat().st_size < 95_000_000, link
+            assert not url.fragment or re.fullmatch(r"page=[1-9]\d*", url.fragment), (
+                link
+            )
+            continue
         if not url.fragment:
             continue
         fragment = unquote(url.fragment)

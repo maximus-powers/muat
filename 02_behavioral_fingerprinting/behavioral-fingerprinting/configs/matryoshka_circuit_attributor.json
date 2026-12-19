@@ -1,0 +1,12 @@
+{
+  "split": "train",
+  "methods": ["obs_cholesky_matryoshka", "matryoshka_sigmoid_topk", "jacobian_preconditioned_matryoshka", "first_order_grad_act", "magnitude", "random_nested"],
+  "budgets": [1, 2, 4, 8],
+  "probabilities": [0.25, 0.25, 0.25, 0.25],
+  "block_size": [1, 64, null],
+  "damping": 0.001,
+  "temperature": 0.5,
+  "learning_rate": 0.1,
+  "steps": 100,
+  "seed": 42
+}
