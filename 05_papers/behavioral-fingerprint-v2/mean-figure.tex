@@ -26,8 +26,8 @@
     }
     % Continuous interpolation path arrow hitting the seam at u_1 = 0
     \draw[->,very thick] ({0.42*\xs},{0.26*\ys}) -- (0.10,{0.26*\ys});
-    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.5pt,anchor=west] at ({0.15*\xs},{0.36*\ys}) {1 path crosses seam};
-    \node[font=\scriptsize,fill=white,inner sep=1.2pt,anchor=west] at ({0.20*\xs},{0.12*\ys}) {isolated checks (loss \(0\))};
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.5pt,anchor=west] at ({0.15*\xs},{0.36*\ys}) {a path through \(u_1=0\)};
+    \node[font=\scriptsize,fill=white,inner sep=1.2pt,anchor=west] at ({0.20*\xs},{0.12*\ys}) {checks for \(\tau=1/8\)};
     % Exact tau / Mean / Worst table
     \node[font=\footnotesize] at (6.35,3.12) {\(\tau\)};
     \node[font=\footnotesize] at (7.28,3.12) {Mean};
@@ -41,7 +41,7 @@
     \draw[very thick] (5.50,2.28) -- (5.95,2.28);
     \draw[very thick,dashed] (5.50,1.50) -- (5.95,1.50);
     \draw[very thick,densely dotted] (5.50,0.72) -- (5.95,0.72);
-    \node[font=\footnotesize\bfseries] at (4.25,-1.05) {(a) Loss of \(H_\tau\) narrows into a cliff at \(u_1=0\)};
+    \node[font=\footnotesize\bfseries] at (4.25,-1.05) {(a) Loss for three choices of \(\tau\)};
   \end{scope}
 
   % Right panel: Two stacked monochrome radial output fingerprints (Away from cliff vs On cliff)
@@ -54,7 +54,7 @@
       plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
     \draw[thick,dashed,domain=0:360,samples=90]
       plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
-    \node[font=\scriptsize\bfseries] at (0,-1.02) {Off cliff (\(|u_1|\ge\tau\)): err \(=0\)};
+    \node[font=\scriptsize\bfseries] at (0,-1.02) {\(|u_1|\ge\tau\), error \(0\)};
   \end{scope}
 
   \begin{scope}[shift={(11.55,0.58)}]
@@ -71,11 +71,14 @@
       plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
     \draw[very thick,dashed] (0,0) circle (\rzero);
     \node[font=\scriptsize\bfseries,fill=white,inner sep=1pt] at (0,0) {\(w=0\)};
-    \node[font=\scriptsize\bfseries] at (0,-1.02) {On cliff (\(u_1=0\)): collapses, err \(=1\)};
+    \node[font=\scriptsize\bfseries] at (0,-1.02) {\(u_1=0\), error \(1\)};
     \node[font=\footnotesize\bfseries] at (0,-1.63) {(b) Output fingerprints};
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Weight cliffs in three dimensions for one generated row \(H_\tau\). (a)~Loss equals \((1-|u_1|^2/\tau^2)_+\) and vanishes to the right of \(\tau\); smaller \(\tau\) shrinks the failure seam and mean loss while locking the peak at \(1\), so isolated validation checks (open circles) land on the zero-loss shelf while a single continuous path crossing \(u_1=0\) exposes error \(1\) (exact curves, no fitted parameters). (b)~Corresponding radial output fingerprints away from the cliff (exact match) and on the cliff (hatched collapse to the unit circle).}
-\label{fig:mean}
+\caption{One row on uniform lines in three dimensions.
+(a) The loss \((1-|u_1|^2/\tau^2)_+\) peaks at one for every
+\(\tau\). The marked samples miss all errors of the dotted curve.
+(b) For this rule the generated row is exact outside the band and
+zero at its center.}\label{fig:mean}
 \end{figure}

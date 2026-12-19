@@ -58,7 +58,7 @@
     \draw[very thick,domain=0:360,samples=120]
       plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
     \draw[very thick,dashed] (0,0) circle (\rzero);
-    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.5pt] at (0,0) {\(w=0\)};
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.5pt] at (0,0) {\(Pw=0\)};
     \draw[<->,thick] (205:\rzero) -- (205:\rmax);
     \node[font=\scriptsize\bfseries,fill=white,inner sep=1pt] at (224:1.66) {err \(=1\)};
     \node[font=\footnotesize\bfseries] at (0,-1.88) {(b) 1 output square: \(\Es=1\)};
@@ -81,6 +81,12 @@
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption{The planar half-turn in radial fingerprint form. Top: the four-stage pipeline from subject model through finite probes and a continuous hypernetwork to the output model. Bottom: (a)~the unit probe circle (dashed) deformed into the radial fingerprint \(f_u(x)=(u\Tp x)^2\), pinned by two probes at \(0^\circ\) and \(45^\circ\); (b)~rotating \(u\) through \(180^\circ\) repeats both readings and forces any continuous one-square weight rule through \(w=0\), leaving the hatched disagreement region (worst-case error \(1\)); (c)~allowing two output squares eliminates the disagreement everywhere (error \(0\)).}
+\caption{Radius above the inner circle records the output in that
+direction. (a) Two readings determine the curve. (b) After half a
+turn the readings return and \(u\) reverses. Somewhere \(w\Tp u=0\),
+even if \(w\ne0\). We show the projected weight \(Pw\), which vanishes
+there. Projection cannot increase error since
+\(\|P(ww\Tp-P)P\|_{\op}\le\|ww\Tp-P\|_{\op}\).
+(c) Two squares follow the entire curve.}
 \label{fig:halfturn}
 \end{figure}

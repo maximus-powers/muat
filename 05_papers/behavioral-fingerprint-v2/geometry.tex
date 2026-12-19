@@ -1,11 +1,12 @@
 \section{Converging behaviors and representational geometry}\label{sec:geometry}
 
-The Platonic Representation Hypothesis~\cite{platonic} proposes that
-neural networks trained across architectures and modalities converge
-toward a shared internal geometry. We ask the reverse, conditional
-question: when does converging \emph{behavior} force converging
-representational geometry, what downstream capabilities does that shared
-geometry guarantee, and which internal distinctions still remain hidden?
+Huh et al.~\cite{platonic} marshal evidence that models trained on
+different objectives and modalities come to represent the world in
+increasingly similar ways. Their Platonic Representation Hypothesis
+invites a question we can ask from the other side of the network.
+If two learners come to give the same answers, what must they have
+in common inside? We give a condition on the family. Whether training
+drives a particular pair toward agreement is a separate question.
 
 Compare continuous feature maps \(h\) of possibly different widths on
 matched inputs \(x,x'\in K\) by their Gram kernels
@@ -17,7 +18,8 @@ recording scale. In the minimum-norm linear setting of Saxe et
 al.~\cite[Eq.~(18)]{saxe2019semantic}, the output Gram matrix is the
 matrix square of the hidden one, so its positive square root recovers
 \(G_h\). On any compact family of models, identification at exact
-agreement automatically confers uniform stability.
+agreement already gives uniform stability. This is the qualitative
+version of the comparison in \eqref{eq:reuse}.
 
 \begin{lemma}[Agreement of two profiles]\label{lem:profiles}
 Let \(F,G\) be continuous maps from the compact metric space \(\Theta\)
@@ -91,12 +93,18 @@ On the planar circle of page one all four distances coincide:
  =d_{\rm H}(\mathcal L_{h_u},\mathcal L_{h_v})
  =\sqrt{1-(u\Tp v)^2}.
 \]
-Even when an anchor block \(A_I=QR\) (\(Q\) orthogonal, \(R\)
-positive-diagonal upper triangular) stays invertible so that
-\(Q\Tp A=(R\Tp)^{-1}C_{I,:}\) extracts canonical coordinates
-continuously from \(C=A\Tp A\), rank drop across inputs reintroduces
-global sign obstructions: on page one \(A=u\Tp\) has constant rank one,
-yet no continuous single-square weight choice from \(P\) beats zero.
+\paragraph{Can the panel fix a common coordinate system?}
+Identifiability~\cite{sussmann} and continuous canonicalization
+\cite{frames} pose distinct questions. Write the hidden responses to matched inputs as columns of
+\(A\in\R^{d\times m}\). If the same \(d\) columns \(A_I\) stay
+invertible, take \(A_I=QR\) with \(Q\) orthogonal and \(R\) upper
+triangular with positive diagonal. The Gram matrix \(C=A\Tp A\)
+determines \(R\) by \(R\Tp R=C_{I,I}\), then determines
+\(Q\Tp A=(R\Tp)^{-1}C_{I,:}\) continuously. The result is unchanged
+by any orthogonal change of hidden coordinates. Full rank alone
+does not suffice. On the basis inputs of page one \(A=u\Tp\)
+always has rank one, yet a continuous one-row factor of \(C=P\)
+would solve the half-turn.
 
 \paragraph{What if the linear readout is fitted by ridge regression?}
 Fix \(\lambda>0\) and minimize
@@ -119,18 +127,24 @@ A singleton gives \(p_h(x\mid s)=G_h(x,s)/(G_h(s,s)+\lambda)\), whence
 \((1-p_h(s\mid s))G_h(x,s)=\lambda p_h(x\mid s)\). Subtracting the
 identity for \(g\) and using \(1-p_h(s\mid s)\ge\lambda/(M^2+\lambda)\)
 proves the lower bound. For arbitrary \(m\), the normal equations give
-\(p_h(x\mid S)=z_h\Tp(A_h+\lambda I)^{-1}t\) where
+\(p_h(x\mid S)=z_h\Tp(A_h+\lambda I)^{-1}t\) where \(t=(y_i/\sqrt m)_i\),
 \(A_h=(G_h(x_i,x_j)/m)\) and \(z_h=(G_h(x,x_i)/\sqrt m)\); here \(\|t\|_2\le1\),
 \(\|z_h-z_g\|_2\le C\), and \(\|A_h-A_g\|_{\op}\le C\), so the resolvent
 identity bounds the prediction gap~\cite[compare][Prop.~1]{cortes2010}.
 \end{proof}
 
-Both hypotheses matter: an unpenalized intercept absorbs singleton
+For instance, fit the features \(x\) and \(|x|\) above on the single
+example \((1,1)\). At \(-1\) they predict \(-1/(1+\lambda)\) and
+\(1/(1+\lambda)\), exposing a difference that all squared outputs hid.
+
+Both hypotheses matter. An unpenalized intercept absorbs singleton
 labels at zero weight, while ridgeless minimum-norm interpolation on
 \((\delta e_1,e_1)\) versus \((\delta e_2,e_1)\) at label \(\delta\)
 predicts \(1\) versus \(0\) on the second point even as \(C=\delta\to0\).
 
-\paragraph{What remains hidden: internal interventions.}
+\paragraph{What does an intervention reveal?}
+Probing asks what can be read out~\cite{belinkovprobing}. Interventions
+ask how the computation uses it~\cite{geigerintervention}.
 Return to the opening square. Two output probes recover every ordinary
 output \emph{and} the entire hidden Gram kernel \(x\Tp P x'\). Now ask
 what happens at \(e_1\) if we add one to the hidden activation before

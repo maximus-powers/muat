@@ -1,10 +1,21 @@
 \section[The finite mixture criterion]{Approximating the functions behind the behaviors\sectionposition\\from their fingerprints alone}\label{sec:mixtures}
 
-Suppose a network predicts from both fingerprint \(y\) and input \(x\)
-\cite[Thm.~16]{sarangi}. If it starts with \(\sigma(Ay+Bx+b)\), we can
-issue weights before \(x\) arrives. Write \(b+Ay\) as the bias and keep
-\(B\) and all later layers. Every prediction is unchanged. What if the
-required model is a single square?
+Fast weights~\cite{schmidhuber1992fast}, hypernetworks~\cite{ha2017hypernetworks}
+and generators of policies~\cite{faccio2022goals} let one model produce
+parameters for another. Chen and Chen~\cite{chen} and DeepONet~\cite{lu} show how to learn an
+operator from sampled functions. Sarangi et al.~\cite[Thm.~16]{sarangi}
+give a finite-probe approximation theorem for functionals and operators
+on their compact families of multilayer perceptrons and attention stacks.
+The operator predictor sees a fingerprint \(y\) of layer activations and
+the evaluation input \(x\). Even a joint network
+starting with \(\sigma(Ay+Bx+b)\) can issue weights in advance.
+Write \(b+Ay\) as the bias and keep \(B\) and all subsequent layers.
+HyperDeepONet~\cite{hyperdeeponet} explicitly uses a hypernetwork to
+generate the target network's parameters.
+
+Now let the recipient specify the architecture. On page one a recipient
+with two squares can reproduce the behavior exactly. What guarantee
+can we give a recipient who has only one?
 
 Fix a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\).
 Take \(\BB=C(K,\R)\) with the uniform norm on a nonempty compact
@@ -20,25 +31,18 @@ each good answer works nearby. Compactness leaves finitely many.
 On overlaps we can blend their behaviors. Can weights follow the
 proportions?
 
-Now allow any real normed \(\BB\) and nonempty family \(\RR\)
-of continuous \(R:W_R\to\BB\) on nonempty topological spaces.
-Use the compact problems of Section~\ref{sec:errors} and write
-\(\sel=\inf_{R\in\RR}\Es(R)\).
-
-For any list \(b=(b_1,\ldots,b_m)\) of \(m\ge1\) behaviors in \(\BB\),
-including ones the models may fail to realize, put
+Return to an arbitrary real normed space \(\BB\). For any finite
+list \(b=(b_1,\ldots,b_m)\) in \(\BB\), even one with unrealizable
+entries, recall \(M_b(p)=\sum_i p_i b_i\) on the simplex \(\Delta_m\).
+Compare
 \[
- \Delta_m=\{p\in[0,1]^m:\textstyle\sum_i p_i=1\},\qquad
- M_b(p)=\sum_i p_i b_i .
+ E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p),\qquad
+ \mu(b)=\inf_{R\in\RR,\,H\in C(\Delta_m,W_R)}
+               \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-Give the hypernetwork \(p\) itself. Its best uniform error over all blends is
-\[
-  \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
-             \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
-\]
-Put \(E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p)\). Here we choose
-proportions separately at each reading. In \(\mu(b)\) one continuous
-weight rule must follow them all.
+In \(E_b\) we choose proportions separately at each reading.
+In \(\mu(b)\) we give the generator the proportions themselves.
+One continuous weight rule must follow them all.
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
 The following are equivalent.
@@ -63,7 +67,6 @@ For each list some problem attains the upper gap. In fact
 Both left sides range over all the compact problems above.
 \end{theorem}
 
-\pagebreak
 \begin{proof}
 \emph{From local answers to one rule.}
 Suppose each reading \(y\in Y=O(J)\) admits a choice \(c_y\) with
@@ -72,7 +75,9 @@ The bad readings \(O\{j:\phi(j,c_y)\ge a\}\) form a compact set
 missing \(y\), so \(c_y\) works nearby. Strict slack matters.
 For the identity on \([0,1]\) constant zero fits exactly only at zero.
 
-Take a finite such cover \(U_i\) with choices \(c_i\).
+The local choices in the Leray--Schauder construction
+\cite{zappala,yp1983} give a useful form of approximate selection
+\cite{michael}. Take a finite such cover \(U_i\) with choices \(c_i\).
 Normalize \(d(y,Y\setminus U_i)\) to sum to one, using one for an
 empty complement. The coefficients \(\lambda_i\) are Lipschitz
 since the denominator has positive minimum. At \(Oj\) all active
@@ -85,16 +90,12 @@ Apply this twice. For \(a>E_b\) blend proportions with loss
 blend behaviors with loss \(\|c-T_j\|\). The choices supply a
 finite list \(b\) with \(\Eo\le E_b<a\), so \(\inf_b E_b=\Eo\).
 
-\emph{What does it cost to use a substitute?}
-Apply the substitution bound \eqref{eq:substitute} from Section~\ref{sec:errors}
-with \(g=\mathrm{id}\) to any continuous \(A:X\to\BB\) on nonempty compact
-metric \(X\). Either term in \eqref{eq:substitute} can be isolated exactly.
-Fix the original problem and take \(g=\mathrm{id},\ \RR=\{A\}\)
-to make translation free. Fix the translation and take
-\(J=X,\ O=\mathrm{id}_X,\ T=A\) to make reconstruction free.
-Thus for \(g=\mathrm{id}\),
-\(\max_{J,O,T}\{\sel-\Es(A)\}=d(A,\RR)\).
-The maximum is over problems. Neither infimum need be attained.
+\emph{The identity as a test.}
+For any continuous model \(A:X\to\BB\) on compact metric \(X\),
+\eqref{eq:substitute} gives \(\sel-\Es(A)\le d(A,\RR)\).
+Take \(J=X\), \(O=\mathrm{id}_X\), \(T=A\). Returning \(x\) itself
+costs zero in \(A\), so this problem attains the bound, even if the
+infimum defining \(d\) is unattained.
 
 At \(A=M_b\) this is \eqref{eq:local} since \(d(M_b,\RR)=\mu(b)\),
 with the simplex itself attaining the gap. Now
@@ -113,11 +114,11 @@ Fix \(R\). Assign continuous \(H_Z(p):Z\to W_R\) to each continuous
 probe \(p:Z\to X\) on compact metric \(Z\). Compatibility with
 precomposition forces \(H_Z(p)=H_X(\mathrm{id}_X)\circ p\)
 by applying it to \(\mathrm{id}_X\circ p\) (Figure~\ref{fig:lift}).
-Thus one translator serves every probe. The worst error of a compatible
-translator against \(g\circ A\) occurs at the identity (metric
-Yoneda~\cite[p.~154]{lawvere}). In Section~\ref{sec:storage} the same
-decomposition \eqref{eq:substitute} prices what we lose by replacing a
-subject with its stored fingerprint.
+The translator \(H_X(\mathrm{id}_X)\) therefore serves every probe.
+Its worst error already occurs at the identity. The theorem allows
+each problem its own rule, yet the identity still forces the full cost
+of translation. This is the same extremal argument as in metric
+Yoneda~\cite[p.~154]{lawvere} and Proposition~\ref{prop:replace}.
 
 \paragraph{Two limits of the universal test.}
 Suppose there is \emph{one} integer \(0\le q<\dim\BB\) such that every
@@ -144,7 +145,9 @@ of \(C\)~{\renewcommand*{\multicitedelim}{\addsemicolon\space}%
 \cites[Eq.~(1.4)]{nonlinear}[\S1]{stable}}.
 
 \paragraph{From continuous maps to neural networks.}
-Classical approximation enters once a continuous weight rule exists.
+The role of continuous parameter selection in approximation
+\cite{kainen,yarotsky17} also arises in hypernetwork complexity
+\cite{galanti} and constrained readouts~\cite{kratsios2020readout}.
 Uniform density in \(C(Y,W_R)\) for a compatible metric preserves the
 infimum by continuity of \(R\) at the compact image \(H(Y)\).
 For compact \(Y\subset\R^m\) and Euclidean weights apply
@@ -155,9 +158,10 @@ If \(W_R\subset\R^p\) admits a continuous retraction from an open
 neighborhood, approximate \(H\) in \(\R^p\) and retract.
 
 \begin{corollary}[Parallel output models]\label{cor:parallel}
-Suppose that for any finite list of realized models the family can run
-them in parallel and sum their outputs in proportions \(p_i\), with
-weights continuous in \(p\). Then Theorem~\ref{thm:muat}(i) holds if
+Suppose the family can aggregate parallel branches. That is, for any
+finite list of realized behaviors it can realize their weighted average
+with weights continuous in the proportions \(p\). Then
+Theorem~\ref{thm:muat}(i) holds if
 and only if individual realizable behaviors are dense in \(\BB\).
 \end{corollary}
 \begin{proof}
@@ -215,7 +219,7 @@ Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
       \tfrac14\min_{v_i=\pm u_i}\ \max_{i,j}\|v_i-v_j\|_2^2 .}
 \]
 For optimal signs the linear generator \(w(p)=\sum_i p_i v_i\)
-is optimal among all continuous generators. The same minimum holds
+attains this bound. The same minimum holds
 if we test only mixtures of at most two entries at a time, requiring
 the same continuous generator on the union of the edges.
 \end{theorem}
@@ -300,7 +304,9 @@ Any single edge can be oriented \(60^\circ\) apart for error \(1/4\).
     \coordinate (vM) at (0,-0.08);
 
     \fill[black!5] (vA) -- (vB) -- (vC) -- cycle;
-    \draw[thick] (vA) -- (vB) -- (vC) -- cycle;
+    \draw[thick] (vA) -- (vB) -- (vC);
+    \draw[very thick,dashed] (vA) -- (vC);
+    \node[font=\scriptsize,anchor=east] at (-1.12,.43) {joint cost \(3/4\)};
     \draw[dashed,thin,black!55] (vA) -- (vM) (vB) -- (vM) (vC) -- (vM);
 
     % Helper mini radial glyphs positioned cleanly OUTSIDE vertices (labels above A & B so bottom is wide open!)
@@ -323,24 +329,29 @@ Any single edge can be oriented \(60^\circ\) apart for error \(1/4\).
       \fill[white] (0,0) circle (0.52);
       \draw[black!22,thin] (0,0) circle (0.48);
       \path[fill=black!12,even odd rule]
-        (0,0) circle (0.34)
+        (0,0) circle (0.325)
         plot[domain=0:360,samples=64] (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
       \path[pattern=north east lines,pattern color=black!40,even odd rule]
-        (0,0) circle (0.34)
+        (0,0) circle (0.325)
         plot[domain=0:360,samples=64] (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
-      \draw[very thick] (0,0) circle (0.34);
+      \draw[very thick] (0,0) circle (0.325);
       \draw[thick,dashed,domain=0:360,samples=64]
         plot (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
     \end{scope}
-    \node[font=\scriptsize,black!75,fill=white,inner sep=1.2pt] at (0,-0.92) {edges (pairs): err \(\le\tfrac14\)};
-    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.2pt] at (0,-1.34) {centroid: flat \(0.50\) (\(\Er=\tfrac12,\ \Es=\tfrac34\))};
+    \node[font=\scriptsize,black!75,fill=white,inner sep=1.2pt] at (0,-0.92) {each edge alone \(1/4\)};
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.2pt] at (0,-1.34) {centroid cost \(1/2\)};
 
     \node[font=\footnotesize\bfseries] at (0,-1.96) {(b) Radial blend simplex \(\Delta_3\)};
-    \node[font=\scriptsize,black!75] at (0,-2.26) {pairs fit closely; 3-way interior exposes \(\Er,\Es\)};
+    \node[font=\scriptsize,black!75] at (0,-2.26) {one choice of signs for all three edges};
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Three fixed lines and their radial blend simplex. (a)~After two short \(60^\circ\) turns (\(A\to B\to C\)), the remaining pair is \(120^\circ\) apart with dashed chord of squared length three; reversing any arrow moves the long chord or makes all three long. (b)~On the blend triangle \(\Delta_3\), any two-way edge stays within error \(1/4\), while the three-way centroid is the isotropic flat ring \(1/2\), separating all three errors \((\Eo,\Er,\Es)=(0,1/2,3/4)\).}\label{fig:signs}
+\caption{Separate pairs or one rule? (a) The signs shown make
+\(AC\) the long chord. Reversing one arrow moves the long chord or
+makes all three long. (b) Each edge considered alone costs \(1/4\).
+The centroid forces representation error \(1/2\). One continuous
+rule on all three edges costs \(3/4\), already forced along the
+long pair for its choice of signs.}\label{fig:signs}
 \end{figure}
 
 Exact proportions give \(\Eo=0\). Pointwise, keeping the leading
@@ -374,4 +385,6 @@ continuous square with \(\Es=0\). Yet \(\inf_b(E_b+\mu(b))=1/2\):
 any list within \(E_b\) of both endpoints includes their midpoint
 \(1/2\) within \(E_b\) in its hull, forcing \(\mu(b)\ge1/2-E_b\), while
 fine arc lists have diameter \(\sqrt2\) and \(\mu(b)=1/2\).
-The universal test charges for an unused chord (whereas Lemma~\ref{lem:task} in Section~\ref{sec:pairs} isolates a single task under coordinate maximum loss). When the output weights themselves form a convex set, or when we retain a running base model and learn only an additive update, how does this blending barrier change?
+The universal test charges for an unused chord. Lemma~\ref{lem:task}
+isolates the cost of the requested arc. Section~\ref{sec:literature}
+will recover it by blending only neighboring lines.

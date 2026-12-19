@@ -34,62 +34,29 @@
     \node[font=\scriptsize,black!75] at (0,-2.34) {solid: \(+45^\circ\); dashed: \(-45^\circ\) twin};
   \end{scope}
 
-  % Panel (b): Lipschitz slope + probe noise radial tolerance envelope
+  % The two angular envelopes, with angle in radians in the Lipschitz bound.
   \begin{scope}[shift={(6.5,0)}]
-    \def\rzero{0.62}
-    \def\rmax{1.56}
-    \draw[black!22,thin] (0,0) circle (\rmax);
-    \draw[dashed,thin,black!55] (0,0) circle (\rzero);
-    \foreach \ang/\lbl in {0/{0^\circ},45/{45^\circ},90/{90^\circ},180/{180^\circ}} {
-      \draw[black!20,thin] (\ang:\rzero) -- (\ang:\rmax);
-      \node[font=\scriptsize,black!75] at (\ang:1.78) {\(\lbl\)};
-    }
-    % Shaded slope + noise tolerance halo around f_u(x) (u = 25 deg),
-    % pinched tightly at the 4 probe angles (0, 45, 90, 135) with noise +-eta
-    % and flaring linearly with angular distance under slope bound L.
-    \path[fill=black!13,even odd rule]
-      plot[domain=0:360,samples=180] (\x:{
-        min(\rmax+0.12, \rzero + (\rmax-\rzero)*(
-          cos(\x-25)*cos(\x-25) + 0.08 + 0.14*abs(sin(4*\x))
-        ))
-      }) -- cycle
-      plot[domain=0:360,samples=180] (\x:{
-        max(\rzero-0.06, \rzero + (\rmax-\rzero)*(
-          cos(\x-25)*cos(\x-25) - 0.08 - 0.14*abs(sin(4*\x))
-        ))
-      }) -- cycle;
-    \draw[densely dotted,thin,black!70,domain=0:360,samples=180]
-      plot (\x:{
-        min(\rmax+0.12, \rzero + (\rmax-\rzero)*(
-          cos(\x-25)*cos(\x-25) + 0.08 + 0.14*abs(sin(4*\x))
-        ))
-      }) -- cycle;
-    \draw[densely dotted,thin,black!70,domain=0:360,samples=180]
-      plot (\x:{
-        max(\rzero-0.06, \rzero + (\rmax-\rzero)*(
-          cos(\x-25)*cos(\x-25) - 0.08 - 0.14*abs(sin(4*\x))
-        ))
-      }) -- cycle;
-    % Underlying true fingerprint
-    \draw[very thick,domain=0:360,samples=120]
-      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
-    % Probe pins with +-eta noise brackets at 0, 45, 90, 135 deg
-    \foreach \pa in {0,45,90,135} {
-      \pgfmathsetmacro{\v}{cos(\pa-25)*cos(\pa-25)}
-      \pgfmathsetmacro{\rval}{\rzero + (\rmax-\rzero)*\v}
-      \pgfmathsetmacro{\rlo}{max(\rzero-0.04, \rval - 0.08*(\rmax-\rzero))}
-      \pgfmathsetmacro{\rhi}{min(\rmax+0.10, \rval + 0.08*(\rmax-\rzero))}
-      \draw[semithick] (\pa:\rzero) -- (\pa:\rval);
-      \draw[very thick] (\pa:\rlo) -- (\pa:\rhi);
-      \fill (\pa:\rval) circle (2.0pt);
-    }
-    \node[font=\scriptsize,fill=white,inner sep=1.2pt,anchor=east] at (-0.88,1.38) {\(\pm\eta\) at probes};
-    \node[font=\scriptsize,fill=white,inner sep=1.2pt,anchor=west] at (0.94,-1.36) {slope \(L\) envelope};
-    \node[font=\footnotesize\bfseries] at (0,-2.05) {(b) Noisy slope-bounded tolerance band};
-    \node[font=\scriptsize,black!75] at (0,-2.34) {consistent fingerprints stay inside shaded band};
+    \def\gap{abs(mod(\x+45,90)-45)*pi/180}
+    \path[fill=black!18,even odd rule]
+      plot[domain=0:360,samples=361] (\x:{.62+.94*min(1,.58+\gap)}) -- cycle
+      plot[domain=0:360,samples=361] (\x:{.62+.94*max(0,.42-\gap)}) -- cycle;
+    \draw[black!40,thin] (0,0) circle (1.56) (0,0) circle (.62);
+    \draw[very thick,domain=0:360,samples=181]
+      plot (\x:{.62+.94*cos(\x-45)^2}) -- cycle;
+    \draw[thick,dashed,domain=0:360,samples=181]
+      plot (\x:{.62+.94*cos(\x+45)^2}) -- cycle;
+    \foreach \ang in {0,90,180,270}
+      \draw[very thick,|-|] (\ang:1.0148) -- (\ang:1.1652);
+    \node[font=\footnotesize\bfseries] at (0,-2.05) {(b) What the axes leave open};
+    \node[font=\scriptsize,black!75] at (0,-2.34) {axis readings \(1/2\pm0.08\)};
   \end{scope}
 \end{tikzpicture}
 \end{adjustbox}
-\caption{Effective probe geometry in radial form. (a)~Two rotated subject fingerprints at \(+45^\circ\) (solid) and \(-45^\circ\) (dashed) emit identical readings at \(0^\circ\) (\(0.50\)) and remain tied at \(90^\circ\) (gap \(0\)), whereas a second probe at \(45^\circ\) maximizes their separation (\(1\) versus \(0\)). (b)~Under a behavior slope bound \(L\) and probe noise \(\eta\), every consistent fingerprint is trapped inside the shaded radial envelope pinched by the \(\pm\eta\) brackets at the measured probe angles.}
+\caption{(a) The diagonals agree on both axes. One diagonal probe
+separates them maximally. (b) For even responses in \([0,1]\) varying
+by at most one per radian, the axes allow \(1/2\pm(0.08+d)\), clipped
+to \([0,1]\), at angular distance \(d\) from the nearest axis.
+Here the envelope bounds variation with input angle. In \eqref{eq:L}
+it bounds variation with the fingerprint.}
 \label{fig:probing}
 \end{figure}

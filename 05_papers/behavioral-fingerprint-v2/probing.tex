@@ -1,9 +1,13 @@
 \section{Effective probing under noise}\label{sec:recovery}\label{sec:pairs}
-When can checking tasks two at a time settle the whole observation
-question? (Section~\ref{sec:orient} will show that continuous weight
-selection is not pairwise, even on three lines.) At a given reading, each scalar task permits an interval of
-answers. If every two intervals meet, a common answer exists. The same
-argument works at every input and in every output coordinate.
+He et al.~\cite{he2019sensitive} select inputs sensitive to changes
+in a network. Leshin et al.~\cite{leshin2026endpoints} compare output
+distributions on fixed prompts to monitor endpoint stability.
+Kahana et al.'s ProbeGen~\cite{probegen} learns probes for predicting
+model properties. Suppose we specify which changes matter. What must a panel separate?
+At a given reading, each scalar target permits an interval of answers.
+If every two intervals meet, a common answer exists. This works at every
+input and in every output coordinate. For weights, even three lines will
+defeat a pairwise test (Section~\ref{sec:orient}).
 
 Take a nonempty compact metric input space \(K\), \(d\ge1\), and
 \[
@@ -66,7 +70,7 @@ query error \(1/2\), whereas committing to one vector beforehand costs
 the circumradius \(1/\sqrt3\).
 
 \paragraph{What does it cost to match the best prediction on one task?}
-The global mixture bound charged the quarter-turn for an unused chord.
+Several predictions can be equally good. A model need only match one.
 Put \(e=\Eo\) and let \(\mathcal A\) be the nonempty set of continuous
 predictions of loss \(e\).
 
@@ -86,10 +90,13 @@ For feasible budgets \(a_j\) as in Proposition~\ref{prop:recovery}
 and continuous \(B\) respecting any prescribed \(\rho\), put
 \(\delta=\max_j(\|B(Oj)-T_j\|_\infty-a_j)_+\). The triangle inequality
 gives \(\min_{A\in\mathcal F}\|B-A\|_\infty\ge\delta\). For equality add
-one task per reading \(y\) asking for \(B(y)\) within \(\delta\). On
-\(J\sqcup Y\) old pairs pass by feasibility, new by zero gap, and mixed
-by \(\|B(y)-T_j\|_\infty\le\rho(y,Oj)+\delta+a_j\) (omitting \(\rho\)
-when unrestricted). Apply Proposition~\ref{prop:recovery} at \(a_j=e\),
+one task per reading \(y\) asking for \(B(y)\) within \(\delta\).
+On \(J\sqcup Y\) old pairs pass by feasibility and new pairs by the
+bound on \(B\). Mixed pairs pass since
+\(\|B(y)-T_j\|_\infty\le\rho(y,Oj)+\delta+a_j\).
+Without \(\rho\) test only \(y=Oj\) in the mixed case.
+Proposition~\ref{prop:recovery} gives the required \(A\).
+Set \(a_j=e\) without \(\rho\) for the first identity,
 then take the infimum over continuous \(H\) with
 \(B=R\circ H\)~\cites[compare][Cor.~2.3]{yost1979}[Thm.~3.1]{dutta2011}.
 \end{proof}
@@ -111,11 +118,15 @@ boxes. On the disjoint union of boxes Proposition~\ref{prop:recovery} gives
    \quad\Longleftrightarrow\quad
    \Delta_{ij}\le a_i+a_j+L g_{ij}\quad\text{for every pair}.
 \end{equation}
-Without a slope limit check overlapping pairs; if those pass, the least
-slope is the largest \((\Delta_{ij}-a_i-a_j)_+/g_{ij}\) over positive
-gaps \(g_{ij}>0\). When one
-answer faces hidden edit checks \(E\) and preservation ceilings \(a_p\)
-on \(C\) that pass internally, the least common edit error at slope \(L\) is
+Without a slope limit check just the overlapping pairs. If those
+pass, the least slope is the largest
+\((\Delta_{ij}-a_i-a_j)_+/g_{ij}\) over positive gaps, or zero if
+there are none.
+
+Suppose the same answer faces edit checks \(E\) and preservation checks
+\(C\) on the same output coordinates. The check label is hidden.
+First test preservation pairs at their ceilings \(a_p\). If these pass,
+the edit pairs and mixed pairs give the least common edit error
 \[
  \max\left\{\max_{i,j\in E}\frac{\Delta_{ij}-Lg_{ij}}2,\quad
              \max_{i\in E,\,p\in C}(\Delta_{ip}-Lg_{ip}-a_p)\right\}.
@@ -137,27 +148,34 @@ Both probes & 0.005 & 0.10 & 0 & 0.10 & 8\\
 \bottomrule
 \end{tabular}
 \end{center}
-Figure~\ref{fig:probing} illustrates optimal second-probe separation and the resulting slope-bounded radial tolerance envelope.
+At the same gap, holding one target within \(0.02\) leaves at least
+\(1-8(0.10)-0.02=0.18\) error on the other. This bound is attained.
 \input{probing-figure}
 For \(L>0\), each pair with \(\Delta_{ij}>a_i+a_j\) requires a probe
 separating nominal readings by at least
 \(2\eta+(\Delta_{ij}-a_i-a_j)/L\). Selecting a least-cost panel from a
 finite catalog is therefore set cover, and a probe is redundant in a
 feasible panel precisely when every pair it covers remains covered.
-A violating pair rules out every larger problem containing it; under
-Theorem~\ref{thm:muat}\textup{(i)} (Section~\ref{sec:mixtures}), \eqref{eq:fiber} also gives the weight
-generation infimum, whereas transferring \eqref{eq:L} requires control
-of realized weight slope.
+One violating pair refutes a uniform guarantee. A passing panel
+certifies free prediction on the specified tasks. The mixture test in
+Theorem~\ref{thm:muat} transfers \eqref{eq:fiber} to the infimum for
+continuous weights. Tight ceilings require attainment. Transferring
+\eqref{eq:L} also requires control of the realized output slope.
 
 For jointly real analytic \(r\)-parameter families on connected domains,
-Sontag~\cite[Thm.~1]{sontag1996distinguishing} shows \(2r+1\) generic
-inputs separate every distinct pair. Which distinctions can we forgo
-for a specified use? Let \(q:J\to Q\) be a continuous request and write
-\(j\sim k\) when \(q(j)=q(k)\) and all available continuous real probes
-agree.
+Sontag~\cite[Thm.~1]{sontag1996distinguishing} shows that \(2r+1\)
+generic inputs separate all distinct functions. Sarangi et
+al.~\cite[Thm.~9]{sarangi} show how access to layer activations can
+even identify weights with \(1+\max_{i<L}d_i\) inputs for their fully
+connected networks with analytic, injective, nonpolynomial activation.
+This holds for almost every such panel outside a panel-dependent
+exceptional set of weights.
+What if only some distinctions matter? Let \(q:J\to Q\) be a continuous
+request into a metric space. Write \(j\sim k\) when \(q(j)=q(k)\)
+and all available continuous real probes agree.
 
 \begin{corollary}[The information left after all finite panels]\label{cor:panels}
-For an output family satisfying the finite mixture criterion of Theorem~\ref{thm:muat}\textup{(i)} (Section~\ref{sec:mixtures}),
+For an output family satisfying the finite mixture criterion of Theorem~\ref{thm:muat}\textup{(i)},
 \[
   \inf_{P\ {\rm finite}}\sel(O_P,T)
               =\tfrac12\max_{j\sim k}\|T_j-T_k\|_\infty,
@@ -171,5 +189,5 @@ Equivalent tasks share every prediction, giving the lower bound.
 Conversely, for \(e\) above the right side, equal-request pairs with
 \(\|T_j-T_k\|_\infty\ge2e\) form a compact set; each is separated on a
 neighborhood by some probe, a finite subcover gives \(P\), and
-\eqref{eq:fiber} with Theorem~\ref{thm:muat} (Section~\ref{sec:mixtures}) completes the proof.
+\eqref{eq:fiber} with Theorem~\ref{thm:muat} completes the proof.
 \end{proof}
