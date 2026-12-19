@@ -1,0 +1,143 @@
+"""Replay two held-out panels and a development study with confirmation closed."""
+
+import gzip
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from ._decoding_pins import DECODING_STUDIES, PRODUCT_KEYS, SOURCE_DIGEST, WHOLE_MODEL
+from .circuits import score, stage_pinned
+from .confirmations import verify_package_sources
+from .replay import Record, check, read
+
+
+def routing_summary(folder: Path, result: Record) -> Record:
+    check(result.get("kind"), "production", "routing evidence")
+    board = result["scoreboard"]
+    # The frozen scorer checks each workload key. Count every requested slot,
+    # including null assignments, before compaction.
+    with gzip.open(folder / "heldout.json.gz") as stream:
+        jobs = json.load(stream)["records"]
+    slots = sum(
+        row["key"][-2] * row["key"][-1] * len(row["cases"])
+        for job in jobs.values()
+        if job["job"].isdecimal()
+        for row in job["data"]
+    )
+    grids = [row["grid"] for row in board.values()]
+    serving = [row["serving"] for row in board.values()]
+    return {
+        "cells": sum(grid["cells"] for grid in grids),
+        "parity": all(grid["parity"] for grid in grids),
+        "product_key_slots": slots,
+        "exact_slots": slots
+        - sum(grid["id_mismatches"]["product_router"] for grid in grids),
+        "linear_mismatches": sum(
+            grid["id_mismatches"]["linear_router"] for grid in grids
+        ),
+        "vllm": read(folder / "runtime.json")["serving"]["vllm"],
+        "greedy_tokens": sum(len(row["tokens"]) for row in serving),
+        "graph_parity": all(row["graphs"] > 0 and row["parity"] for row in serving),
+        "hardware": {
+            chip: {
+                "linear_over_product_65536": row["grid"]["ratios"][
+                    "linear_over_product_E65536"
+                ],
+                "ultra_over_14": row["ultra_over_14"],
+                "dense70_over_ultra": row["dense70_over_ultra"],
+                "crossover": row["crossover"],
+            }
+            for chip, row in board.items()
+        },
+    }
+
+
+def hypernetwork_summary(result: Record) -> Record:
+    if "heldout" not in result:
+        raise ValueError("Missing held-out hypernetwork evidence")
+    report = result["heldout"]
+    inference = report["inference"]
+    controls = (
+        "rank2_linear_stitch_bottleneck",
+        "shuffled_modality_bridge",
+        "direct_obs_svd_retrieval",
+    )
+    comparisons = inference["comparisons"]
+    panels = {}
+    for i, name in enumerate(("atlas", "response", "bridge")):
+        arms = report["scores"][str(i)]
+        (n,) = {row["n"] for row in arms.values()}
+        panels[name] = {"n": n, "r2": {arm: row["r2"] for arm, row in arms.items()}}
+    return {
+        **panels,
+        "bridge_holm_p": {arm: comparisons[arm]["holm_p"] for arm in controls},
+        "bridge_confirmations": [arm for arm in controls if comparisons[arm]["passed"]],
+        "confirmed_transfer": inference["confirmed_transfer"],
+        "operator": report["operator"],
+    }
+
+
+def synthesis_summary(folder: Path) -> Record:
+    check(
+        score(folder, "--verify"),
+        [
+            "Verified 44 previous prints, four projected teachers and the independent width-1536 blank. "
+            "Stage 1 measurements frozen. Certification failed. Stage 2 closed."
+        ],
+        "development replay",
+    )
+    board = read(folder / "scoreboard.json")
+    full = board["full1536"]
+    stage = read(folder / "splits_manifest.json")["stage2"]
+    check(
+        [board["eligible"], full["eligible"], stage["enabled"]],
+        [False] * 3,
+        "confirmation closed",
+    )
+    blank = full["models"]["full1536-blank"]
+    return {
+        "eligible": board["eligible"],
+        "stage2": "permanently closed",
+        "counts": stage["counts"],
+        "previous_prints": len(board["models"]),
+        "full_probe_ppl": board["models"]["closed"]["retention"]["ppl"],
+        "status": full["status"],
+        "teacher_ppl_limit": full["teacher_ppl_limit"],
+        "teachers": {
+            name: {
+                key: teacher[key] for key in ("energy", "native_ppl", "projected_ppl")
+            }
+            for name, teacher in full["teachers"].items()
+        },
+        "blank_ppl": blank["retention"]["ppl"],
+        "blank_primary": blank["primary"],
+    }
+
+
+def replay_decoding_studies(root: Path) -> dict[Path, Record]:
+    results = {}
+    with TemporaryDirectory() as tmp:
+        for path, pins in DECODING_STUDIES.items():
+            folder = Path(tmp) / path
+            stage_pinned(root, path, folder, pins)
+            spec = read(folder / "packages.json")
+            check(spec["digest"], SOURCE_DIGEST, "decoding package digest")
+            verify_package_sources(root, spec, historical=False)
+            if path == WHOLE_MODEL:
+                if any((root / path).glob("heldout*")):
+                    raise ValueError(
+                        "Unexpected held-out export for closed confirmation"
+                    )
+                summary = synthesis_summary(folder)
+                status = "development_falsification"
+            else:
+                (line,) = score(folder, "--verify")
+                result = json.loads(line)
+                summary = (
+                    routing_summary(folder, result)
+                    if path == PRODUCT_KEYS
+                    else hypernetwork_summary(result)
+                )
+                status = "scored"
+            results[path] = {"status": status, "integrity": pins, "summary": summary}
+    return results

@@ -1757,6 +1757,7 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
     from .circuits import replay_circuits
     from .comparisons import HELD_OUT, held_out
     from .confirmations import replay_omnimodal
+    from .decoding_studies import replay_decoding_studies
     from .exports import replay_exports
     from .frontier import frontier_studies
     from .paired import paired_studies
@@ -1782,8 +1783,15 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         | replay_exports(root)
         | replay_circuits(root)
         | replay_omnimodal(root)
+        | replay_decoding_studies(root)
     )
-    check(len(set(studies) | {p.name for p in combined}), 47, "required study count")
+    total = len(set(studies) | {p.name for p in combined})
+    check(total, 50, "required study count")
+    closed = sum(
+        row.get("status") == "development_falsification" for row in combined.values()
+    )
+    check(closed, 1, "closed confirmations")
+    verified = sum(files["verified_entries"].values())
     if verify:
         expected = read(root / TOOL / "offline_replay_summary.json")
         if optional["present"]:
@@ -1792,6 +1800,17 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
             expected["fidelity"] = optional
     algebra = {SPECIALIST.name: studies.pop(SPECIALIST.name)}
     result = {
+        "coverage": {
+            "replayed_studies": total,
+            "held_out_studies": total - closed,
+            "closed_confirmation_development_falsifications": closed,
+            "historical_checksums": verified,
+            "description": (
+                f"{total}/50 replayed studies ({total - closed} held-out studies and "
+                f"{closed} closed-confirmation development falsification, "
+                f"{verified}/{REQUIRED_HISTORICAL_ENTRIES} historical checksums)"
+            ),
+        },
         "integrity": files,
         "scorecards": scorecards(root),
         "fidelity": optional,

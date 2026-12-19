@@ -22,6 +22,12 @@ from tooling.prescale_readiness._circuit_pins import (
     PLACEMENT,
     SHOOTOUT,
 )
+from tooling.prescale_readiness._decoding_pins import (
+    DECODING_STUDIES,
+    HYPERNETWORK,
+    PRODUCT_KEYS,
+    WHOLE_MODEL,
+)
 from tooling.prescale_readiness._export_pins import (
     BLUEPRINT,
     BRIDGE,
@@ -234,6 +240,7 @@ def copy_replay_tree(tmp_path: Path) -> None:
         Path("04_weight_decoding/weight-decoding"),
         Path("04_weight_decoding/C_controlled_small_experiments"),
         LARGE,
+        WHOLE_MODEL,
         Path("03_behavioral_algebra/behavioral-algebra"),
         Path(
             "04_weight_decoding/D_reproduced_medium_experiments/recurrent_parameter_generation"
@@ -384,7 +391,12 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     names.update(path.name for path in EXPORTS)
     names.update(path.name for path in CIRCUITS)
     names.update(path.name for path in OMNIMODAL)
-    assert len(names) == 47
+    names.update(path.name for path in DECODING_STUDIES)
+    assert len(names) == result["coverage"]["replayed_studies"] == 50
+    assert result["coverage"]["held_out_studies"] == 49
+    assert result["coverage"]["closed_confirmation_development_falsifications"] == 1
+    assert result["coverage"]["historical_checksums"] == 269
+    assert result["coverage"] == saved["coverage"]
     atlas = result[HUB_ATLAS.parts[0]][HUB_ATLAS.name]["summary"]
     assert (atlas["repositories"], atlas["live"]) == (160_000, 158)
     assert (atlas["fit_donors"], atlas["fit_lineages"]) == (48, 20)
@@ -412,7 +424,45 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     assert (shootout["checkpoints"], shootout["outcomes"]) == (28, 26376)
     assert shootout["correct"]["3B-B1"] == 491
     assert shootout["correct"]["7B-C1024x256"] == 548
-    for path in (*EXPORTS, *CIRCUITS, *OMNIMODAL):
+    routing = rows[PRODUCT_KEYS.name]["summary"]
+    assert routing["cells"] == 6750 and routing["parity"]
+    assert routing["product_key_slots"] == routing["exact_slots"] == 12_344_400
+    assert routing["linear_mismatches"] == 52
+    assert routing["greedy_tokens"] == 24 and routing["graph_parity"]
+    assert routing["vllm"] == "0.16.0"
+    for chip, ratio in zip(
+        ("L4", "L40S", "A100-80GB"), (2.330, 2.222, 2.774), strict=True
+    ):
+        hardware = routing["hardware"][chip]
+        assert round(hardware["linear_over_product_65536"], 3) == ratio
+        assert hardware["ultra_over_14"] > 1.25
+        assert hardware["dense70_over_ultra"] < 4
+        assert hardware["crossover"] is False
+
+    panel = rows[HYPERNETWORK.name]["summary"]
+    assert [panel[name]["n"] for name in ("atlas", "response", "bridge")] == [
+        22550,
+        24,
+        28,
+    ]
+    assert round(panel["response"]["r2"]["direct_obs_svd_retrieval"], 4) == 0.9584
+    assert len(panel["bridge"]["r2"]) == 7 and max(panel["bridge"]["r2"].values()) < 0
+    assert len(panel["bridge_holm_p"]) == 3 and panel["bridge_confirmations"] == []
+    assert panel["confirmed_transfer"] is False
+
+    development = rows[WHOLE_MODEL.name]
+    assert development == saved["04_weight_decoding"][WHOLE_MODEL.name]
+    assert development["status"] == "development_falsification"
+    evidence = development["summary"]
+    assert evidence["eligible"] is False and evidence["stage2"] == "permanently closed"
+    assert list(evidence["counts"].values()) == [0] * 5
+    assert evidence["previous_prints"] == 44 and len(evidence["teachers"]) == 4
+    for teacher in evidence["teachers"].values():
+        assert teacher["energy"] > 0.97
+        assert teacher["native_ppl"] < 25 < teacher["projected_ppl"]
+    assert round(evidence["blank_ppl"], 2) == 207_356.39
+    assert evidence["blank_primary"] == {"correct": 6, "n": 74}
+    for path in (*EXPORTS, *CIRCUITS, *OMNIMODAL, PRODUCT_KEYS, HYPERNETWORK):
         row = result[path.parts[0]][path.name]
         assert row["status"] == "scored"
         assert row == saved[path.parts[0]][path.name]
@@ -1366,6 +1416,7 @@ def test_shootout_rejects_extra_export(frontier_tree: Path, tmp_path: Path) -> N
 
 def test_circuit_package_inventories(frontier_tree: Path) -> None:
     import tomllib
+
     from tooling.prescale_readiness.releases import (
         ALGEBRA,
         FINGERPRINT,
@@ -1379,7 +1430,8 @@ def test_circuit_package_inventories(frontier_tree: Path) -> None:
             (ALGEBRA, "0.8.0"),
             (WEIGHTS, "1.0.0rc4"),
         ):
-            for root, expected in ((frontier_tree, "1.0.0"), (restored, version)):
+            current = "1.1.0" if package == WEIGHTS else "1.0.0"
+            for root, expected in ((frontier_tree, current), (restored, version)):
                 path = root / package
                 assert (
                     tomllib.loads((path / "pyproject.toml").read_text())["project"][

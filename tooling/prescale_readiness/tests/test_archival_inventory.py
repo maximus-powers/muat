@@ -1,11 +1,20 @@
-"""Check the archival inventory offline without opening any Modal volumes."""
+"""Verify local commitments and optionally compare read-only archive mounts."""
 
 import gzip
 import json
+import os
 from hashlib import sha256
 from pathlib import Path
 
+import pytest
+
 from tooling.prescale_readiness._circuit_pins import ATOMIC, PLACEMENT, SHOOTOUT
+from tooling.prescale_readiness._decoding_pins import (
+    DECODING_STUDIES,
+    HYPERNETWORK,
+    PRODUCT_KEYS,
+    WHOLE_MODEL,
+)
 from tooling.prescale_readiness._omnimodal_pins import FLAGSHIP, HUB_ATLAS, OMNIMODAL
 from tooling.prescale_readiness.replay import digest, read
 
@@ -44,7 +53,7 @@ def test_volume_archival_inventory() -> None:
             )
 
     studies = inventory["studies"]
-    assert set(studies) == {"43", "44", "45", "46", "47"}
+    assert set(studies) == {str(n) for n in range(43, 51)}
     completed, incomplete = [1, 1, 1, 1, 1], [1, 1, 1, 1, 0]
     counts = ["approvals", "claims", "executions", "locks", "commitments"]
     atomic = ROOT / ATOMIC
@@ -229,3 +238,161 @@ def test_shared_archive_ledger() -> None:
             studies["47"]["volumes"]["compiled"],
         ],
     }
+
+
+@pytest.mark.parametrize(
+    ("number", "path"), [("48", PRODUCT_KEYS), ("49", HYPERNETWORK)]
+)
+def test_decoding_custody(number: str, path: Path) -> None:
+    row = read(HERE / "volume_archival_inventory.json")["studies"][number]
+    folder = ROOT / path
+    assert row["path"] == str(path)
+    assert row["count_order"] == [
+        "claim",
+        "reservation",
+        "run",
+        "outputs",
+        "commitment",
+    ]
+    assert row["roots"] == {key: ["/"] for key in row["volumes"]}
+    pins = DECODING_STUDIES[path]
+    assert (
+        row["checksums_sha256"] == digest(folder / "SHA256SUMS") == pins["SHA256SUMS"]
+    )
+    assert (
+        row["commitment_sha256"]
+        == digest(folder / "heldout.json.gz")
+        == pins["heldout.json.gz"]
+    )
+    assert (
+        row["export_checksum_sha256"]
+        == digest(folder / "heldout.sha256")
+        == pins["heldout.sha256"]
+    )
+    with gzip.open(folder / "heldout.json.gz") as stream:
+        receipt = json.load(stream)
+    claim = {key: receipt[key] for key in ("binding", "execution", "referee")}
+    audit = canonical_sha256(receipt["referee"])
+    completed = [1] * 5
+    if path == PRODUCT_KEYS:
+        assert row["volumes"] == {
+            "development": "muat-study48-ultra-circuit-engine-vol",
+            "production": "muat-study48-stage2-prod-vol",
+            "audit": "muat-study48-independent-audit",
+            "transport": "muat-study48-stage2-transport-v2",
+            "recovery": "muat-study48-stage2-recovery-vol",
+            "recovery_audit": "muat-study48-independent-audit-v2",
+        }
+        assert row["custody"] == {"production": [1, 1, 1, 0, 0], "recovery": completed}
+        assert (
+            row["audit_sha256"]
+            == "a2416e2de1c8f6c7cb7577dbc57215fbd667a0a42f57f0df5791c816c11ea709"
+        )
+        assert (
+            row["production_claim_sha256"]
+            == "123c5b0a5d6ce12f6302b43fd5d5db19d7182defcb504ca88cd7f4cfa4341004"
+        )
+        assert row["recovery_audit_sha256"] == audit
+        assert row["recovery_claim_sha256"] == canonical_sha256(claim)
+        assert row["development_manifest_sha256"] == digest(folder / "raw.sha256")
+        commitment = dict(
+            binding=claim["binding"],
+            kind=receipt["kind"],
+            sha256=pins["heldout.json.gz"],
+        )
+        assert row["commitment_file_sha256"] == canonical_sha256(commitment)
+    else:
+        assert row["volumes"] == {
+            "development": "muat-study49-omnimodal-160k-hypernet-vol",
+            "production": "muat-study49-stage2-prod-vol",
+            "audit": "muat-study49-independent-audit",
+        }
+        assert row["custody"] == {"production": completed}
+        assert row["development_manifest_sha256"] == digest(folder / "volume.sha256")
+        assert row["audit_sha256"] == audit
+        # These two records omit the line terminator used in the audit.
+        for key, value in (
+            ("production_claim_sha256", claim),
+            ("commitment_file_sha256", dict(**claim, results=pins["heldout.json.gz"])),
+        ):
+            assert (
+                row[key]
+                == sha256(
+                    json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+                ).hexdigest()
+            )
+
+
+def test_whole_model_confirmation_closed() -> None:
+    row = read(HERE / "volume_archival_inventory.json")["studies"]["50"]
+    folder = ROOT / WHOLE_MODEL
+    volume = "muat-study51-from-scratch-truth-test-vol"
+    assert row["path"] == str(WHOLE_MODEL)
+    assert row["volumes"] == {"development": volume}
+    assert row["roots"] == {"development": ["/", "/frozen", "/native1536/frozen"]}
+    assert (
+        row["checksums_sha256"]
+        == digest(folder / "SHA256SUMS")
+        == DECODING_STUDIES[WHOLE_MODEL]["SHA256SUMS"]
+    )
+    assert row["eligible"] is read(folder / "scoreboard.json")["eligible"] is False
+    stage = read(folder / "splits_manifest.json")["stage2"]
+    assert stage["enabled"] is False and row["stage2"] == "permanently closed"
+    assert row["count_order"] == [
+        "claims",
+        "dispatches",
+        "reads",
+        "evaluations",
+        "exports",
+    ]
+    assert row["custody"] == {"stage2": [0] * 5}
+    assert stage["counts"] == dict.fromkeys(row["count_order"], 0)
+    manifests = {}
+    for name in ("volume.sha256", "trained_volume.sha256", "full_volume.sha256"):
+        pin, location = (folder / name).read_text().split()
+        source, relative = location.split(":/")
+        assert source == volume
+        manifests[relative] = pin
+    assert row["manifests_sha256"] == manifests
+
+
+@pytest.mark.skipif(
+    "MUAT_ARCHIVE_ROOT" not in os.environ, reason="requires read-only archive mounts"
+)
+@pytest.mark.parametrize("number", ["48", "49", "50"])
+def test_live_decoding_archive(number: str) -> None:
+    root = Path(os.environ["MUAT_ARCHIVE_ROOT"])
+    row = read(HERE / "volume_archival_inventory.json")["studies"][number]
+    mounts = {key: root / name for key, name in row["volumes"].items()}
+    for key, folder in mounts.items():
+        assert all((folder / d.lstrip("/")).is_dir() for d in row["roots"][key])
+    dev = mounts["development"]
+    if number == "50":
+        for name, expected in row["manifests_sha256"].items():
+            assert digest(dev / name) == expected
+        return
+    assert digest(dev / "SHA256SUMS") == row["development_manifest_sha256"]
+    for key, counts in row["custody"].items():
+        run = mounts[key]
+        audit = "recovery_audit" if key == "recovery" else "audit"
+        assert digest(mounts[audit] / "referee.json") == row[audit + "_sha256"]
+        assert digest(run / "claim.json") == row[key + "_claim_sha256"]
+        claim = read(run / "claim.json")
+        assert claim["referee"] == read(mounts[audit] / "referee.json")
+        assert [
+            int((run / f"{step}.json").is_file()) for step in row["count_order"]
+        ] == counts
+        if not counts[-1]:
+            assert not (run / "heldout.json.gz").exists()
+            continue
+        assert digest(run / "commitment.json") == row["commitment_file_sha256"]
+        assert digest(run / "heldout.json.gz") == row["commitment_sha256"]
+        assert digest(run / "heldout.sha256") == row["export_checksum_sha256"]
+        if key == "recovery":
+            records = read(run / "outputs.json")["records"]
+            assert len(records) == 18
+            for directory in (
+                run / "records",
+                mounts["transport"] / claim["execution"],
+            ):
+                assert {p.name: digest(p) for p in directory.glob("*.json")} == records

@@ -19,8 +19,8 @@ from .releases import (
     ALGEBRA,
     LIBRARIES,
     WEIGHTS,
-    decoding_source_additions,
     decoding_initializer,
+    decoding_source_additions,
 )
 from .replay import Record, check, digest, read, study_imports
 
@@ -155,8 +155,10 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
     raise ValueError(f"Unknown study {path}")
 
 
-def verify_package_sources(root: Path, spec: Record) -> None:
-    """Compare the actual workspace with the inventory checked by both scorers."""
+def verify_package_sources(
+    root: Path, spec: Record, *, historical: bool = True
+) -> None:
+    """Reconstruct only the earlier inventory when verifying the 1.0.0 studies."""
     root = root.resolve()
     files = {}
     additions = decoding_source_additions()
@@ -165,14 +167,14 @@ def verify_package_sources(root: Path, spec: Record) -> None:
         if file.resolve() != file:
             raise ValueError(f"Linked package source: {file}")
         path = file.relative_to(root)
-        if path in additions:
+        if historical and path in additions:
             continue
         files[str(path)] = (
             sha256(decoding_initializer(file)).hexdigest()
-            if path == initializer
+            if historical and path == initializer
             else digest(file)
         )
-    check(len(files), 111, "package source count")
+    check(len(files), 111 if historical else 115, "package source count")
     check(files, spec["files"], "package sources")
 
 

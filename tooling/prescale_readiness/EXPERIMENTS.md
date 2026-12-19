@@ -13,11 +13,15 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-Replay covers **47/47 held-out studies and 269/269 historical checksums**.
+**50/50 replayed studies (49 held-out studies and 1 closed-confirmation development falsification, 269/269 historical checksums).**
+A replay verifies the evidence, including failures. Study 50 never opened
+its confirmation panel.
 The [export table](_export_pins.py) pins 19 study inventories and their
 outputs independently of the saved report. The [circuit studies](#expert-routing-placement-and-architecture)
 add three exports and the [atlas and receiver comparisons](#from-six-charts-to-one-receiver)
-add two. The other 23 studies retain their historical checks.
+add two. [Studies 48-50](#routing-prediction-and-whole-model-synthesis)
+add two exports and one frozen development result. The other 23 studies
+retain their historical checks.
 The [path mapping](replay.py) keeps the checksum
 inputs for relocated files. The [legacy workspace](#historical-study-paths)
 reconstructs 81 files across three earlier packages.
@@ -26,12 +30,12 @@ Start with the [six-chart atlas and receiver tests](#from-six-charts-to-one-rece
 the earlier [atlas and compiler results](#atlas-and-compiler-results),
 the [upstream ARC comparisons](#arc-challenge-on-a-shared-panel) or the
 [study index](#study-index). The index also includes earlier experiments
-outside the 47 required studies.
+outside the 50 required studies.
 
 ## Linux x86_64 replay verification
 
-The reference environment uses CPython 3.12.16, NumPy 2.4.6, SciPy 1.18.1
-and PyTorch 2.16.0+cpu. The [historical package reconstruction](releases.py)
+The reference environment uses CPython 3.12.16, NumPy 2.4.6, SciPy 1.17.1
+and PyTorch 2.8.0+cpu. The [historical package reconstruction](releases.py)
 restores earlier sources in a temporary directory. The [portable scorers](exports.py)
 use authenticated copies of behavioral-algebra 0.7.1 and weight-decoding
 1.0.0rc3. They must verify a held-out export. A development freeze alone fails this check.
@@ -46,7 +50,7 @@ current helpers. Local checks cannot establish who granted an authorization
 or inspect a remote claim store.
 
 A second verified environment uses Python 3.12, NumPy 1.26.4, SciPy 1.14.1
-and PyTorch 2.6.0+cpu. For a plain archive with network sockets blocked,
+and PyTorch 2.8.0+cpu. For a plain archive with network sockets blocked,
 use the following settings.
 
 ```sh
@@ -64,6 +68,95 @@ The command writes a JSON report to stdout. Floating-point dispatch can
 change the last digits of recomputed statistics. The saved input hashes
 remain exact. NumPy 2.5 can change the historical design matrix enough to
 fail its frozen hash.
+
+## Routing, prediction and whole-model synthesis
+
+### Study 48. Does faster routing lower decode cost?
+
+The [held-out workload](../../04_weight_decoding/E_empirical_large_experiments/triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin/PROTOCOL.md) changed the seed, prompt, context
+length and batch sizes. The product-key router selected the exact reference
+indices in **12,344,400/12,344,400 slots**. The linear router differed in
+52 slots. All 6,750 cells met the fused numerical and routing criteria.
+The vLLM 0.16.0 plugin matched all 24 greedy reference tokens under CUDA
+Graph replay. That small checkpoint tests serving compatibility. The
+separate [stack comparison](../../04_weight_decoding/E_empirical_large_experiments/triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin/heldout.json.gz) measures synthetic
+resident BF16 workloads with weights spread over paired devices.
+
+| Hardware | Linear / product latency at 65,536 experts | Sparse / dense 14B decode cost | Dense 70B / sparse decode cost |
+| --- | ---: | ---: | ---: |
+| 8 x L4 | 2.330 | 1.384 | 3.329 |
+| 4 x L40S | 2.222 | 1.491 | 3.049 |
+| 2 x A100-80GB | 2.774 | 2.770 | 1.345 |
+
+Router ratios are medians across nonzero selections on a single device.
+The last two columns use the complete stack. **Both cost tests failed on
+all three classes.** Sparse decode had to cost at most 1.25 times dense
+14B and at most one quarter of dense 70B. Faster selection leaves expert
+execution, memory traffic and transfers in the measured step.
+
+### Study 49. Does response prediction cross modalities?
+
+The [protocol](../../04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork/PROTOCOL.md) separates three prediction problems.
+The six-modality subsets used 10,000 or all 115,060 fit repositories
+from the 160,000-repository atlas. The [held-out scores](../../04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork/heldout.json.gz)
+below give pooled R². Most atlas targets are estimates. Only 24 receivers
+provided measured alternating probe responses within their own chart.
+
+| Fit cohort or control | Atlas, 22,550 repositories | Response, 24 receivers | Bridge, 28 directed pairs |
+| --- | ---: | ---: | ---: |
+| Same-family text | -0.2562 | 0.3102 | -0.2760 |
+| All text | 0.1961 | 0.5133 | -4.8978 |
+| Six modalities, 10,000 | 0.4847 | 0.8990 | -1.1881 |
+| Full atlas | 0.4440 | 0.8782 | -1.4592 |
+| Rank two | 0.1433 | 0.7399 | -0.0860 |
+| Shuffled tags | 0.3258 | 0.8810 | -1.9532 |
+| Direct OBS-SVD | 0.4838 | 0.9584 | -0.6787 |
+
+The full model reached 0.190 on [validation bridges](../../04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork/README.md).
+On the reserved pairs, all seven predictors scored below the destination
+mean baseline. **0/3 primary bridge comparisons passed.** The paired
+analysis grouped directions by nine lineages. Holm-adjusted p-values
+were 1.000 against rank two, 0.762 against shuffled tags and 1.000 against
+direct retrieval, with two development likelihood tests in the same family.
+No reserved receiver supplied an edited likelihood or a local operator map.
+The observed within-chart accuracy leaves open-loop transfer unsupported.
+
+### Study 50. Can a fingerprint produce a fluent model?
+
+**Development falsification. Stage 2 is permanently closed.** The
+[frozen scorer](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/score_frozen.py) replays 20 width-1,024 controls and
+24 width-64 prints. The full-probe circuit scored 151,163.49 perplexity
+versus 154,272.23 for its matched blank. Across the 24 prints, 0/3,072
+continuations stopped naturally and 0/768 induction trials recovered
+the next token. The neural code and math conditions both scored 5/74 primary items.
+Neither showed the requested specialization. The widths differ in
+capacity, so comparing cohorts cannot isolate the effect of the bottleneck.
+
+At width 1,536, the [four teachers](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/RESULTS.md) retained 97.15% to
+97.82% of calibration activation energy after SVD projection. On the same
+128 prose suffixes, native perplexities were 12.05 to 18.91. Projected
+perplexities were 2,813.73 to 48,963.83 in vLLM. Tokenizers differed for
+three teachers. Even the teacher sharing the evaluation tokenizer failed
+the prerequisite of perplexity below 25. Attention geometry and rotary
+frequencies also changed. Mixing stopped before the transport comparison.
+
+The independent width-1,536 blank scored 207,356.39 perplexity and 6/74
+primary items. The [scoreboard](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/scoreboard.json) records
+`eligible = false`. The [split](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/splits_manifest.json) records zero
+claims, dispatches, reads, evaluations and exports. There is no held-out
+result or measured scaling law for the proposed synthesis procedure.
+
+### Verifying the three studies
+
+[Independent pins](_decoding_pins.py) bind all three inventories and
+both held-out archives and checksum files. [Replay](decoding_studies.py)
+checks the 115 Python sources against each manifest and runs the frozen
+scorers in temporary directories. The [archive inventory](volume_archival_inventory.json)
+keeps the interrupted Study 48 run separate from its completed recovery.
+Study 50 retains its original development volume name. Set
+`MUAT_ARCHIVE_ROOT` to a directory of read-only mounts named by volume
+to include the ten live sources in [the inventory tests](tests/test_archival_inventory.py).
+Ordinary offline replay reads only the repository.
 
 ## From six charts to one receiver
 
@@ -191,7 +284,7 @@ explains why neither 32B external control advanced.
 
 The [independent pins](_omnimodal_pins.py) authenticate both checksum
 lists, exports and sidecars before either scorer runs in a temporary
-directory. [Replay](confirmations.py) checks all 111 Python sources and
+directory. [Replay](confirmations.py) reconstructs the 111 Python sources at 1.0.0 and
 joins donor revisions, lineages and suite eligibility across studies.
 For a standalone check run `python3 -S score_frozen.py --verify` inside
 each complete study directory. The atlas must report held-out replay
@@ -473,6 +566,9 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 | D [Placement and circuits](../../04_weight_decoding/D_reproduced_medium_experiments/superposition_moe_placement_and_coherent_expert_circuits/heldout.json.gz) | 1.0.0rc4, O3N O4M | Study 44. High beat uniform by 4.991 pp at 3B. Sparse masks tied within uncertainty. | Compressed export |
 | E [Dense and routed architectures](../../04_weight_decoding/E_empirical_large_experiments/flagship_architecture_shootout_dense_nonuniform_circuit_moe/heldout/scores.json) | 0.8.0 and 1.0.0rc4, O3N O4N | Study 45. No demonstrated superiority over stock. | Claim, scores and recovery receipt |
 | E [Open-weight confirmation](../../04_weight_decoding/E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/heldout.json.gz) | 1.0.0, O3N O4P | Study 47. All five C arms passed retention. No primary improvement survived correction. | 17 arms, 2,176 rollouts |
+| E [Product-key routing](../../04_weight_decoding/E_empirical_large_experiments/triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin/heldout.json.gz) | 1.1.0, O3P O4Q | Study 48. Exact routing and greedy tokens. Both decode cost targets failed. | 6,750 cells, 3 hardware classes |
+| E [Six-modality prediction](../../04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork/heldout.json.gz) | 1.1.0, O3O O4R | Study 49. Direct retrieval led within charts. All seven bridge R² values were negative. | 22,550 repositories, 24 receivers, 28 pairs |
+| D [Whole-model synthesis](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/RESULTS.md) | 1.1.0, O3Q O4S | Study 50. All four projected teachers failed before mixing. Confirmation closed. | Development only, 44 prints, 4 teachers, 1 blank |
 | E [Trust-region repacking and widening](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) | O4I | Study 28. Both edits failed retention. | Committed receipt |
 | D [Procrustes pinning](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) | 0.8.0, O4J | Identification passed. Weight regression did not improve KL. | Full paired |
 | D [Probe observability](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) | 0.8.0, O4L | All four gates failed on a synthetic panel. | Full paired |
