@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import gc
 import hashlib
 import json
@@ -44,14 +45,47 @@ FULL_DONOR_WEIGHTS: dict[str, float] = {
     "donor_03_smollm2_step240k": 0.33,
 }
 
-# Independent synthetic diagnostic sentences (100% disjoint from verifier evaluation benchmarks)
+# ~500-token multi-paragraph synthetic diagnostic corpus (100% disjoint from verifier evaluation benchmarks)
+# Designed with realistic stopword density ("the", "of", "and", ",") across a 512-token window to test false-trigger safety.
 SYNTHETIC_DIAG_TEXTS: list[str] = [
-    "Water boils at one hundred degrees Celsius under standard atmospheric pressure at sea level.",
-    "The gravitational pull of the Moon and the Sun creates ocean tides on Earth every day.",
-    "Vaccines train the immune system to recognize pathogens by introducing harmless antigens.",
-    "def merge_two_lists(a: list[int], b: list[int]) -> list[int]:\n    return sorted(a + b)\n",
-    "If a train travels 60 miles per hour for 3 hours, the total distance traveled is 180 miles.",
-    "Photosynthesis converts light energy into chemical energy stored in glucose molecules inside plant chloroplasts.",
+    (
+        "Water boils at one hundred degrees Celsius under standard atmospheric pressure at sea level, "
+        "whereas at higher elevations on mountain peaks the lower pressure of the atmosphere allows the liquid "
+        "phase to vaporize at a noticeably lower temperature. Because the latent heat of vaporization absorbs "
+        "substantial thermal energy from the surrounding vessel, the temperature of the boiling mixture remains "
+        "stable until the phase transition completes."
+    ),
+    (
+        "The gravitational pull of the Moon and the Sun creates two ocean high tides on Earth every day as the "
+        "planet rotates through the tidal bulges on the near side and the far side of the ocean basin. Along "
+        "shallow continental shelves and narrow coastal estuaries, the geometry of the shoreline amplifies the "
+        "vertical range between high tide and low tide."
+    ),
+    (
+        "Vaccines train the adaptive immune system to recognize specific pathogens by introducing harmless "
+        "antigens that stimulate memory B cells and helper T cells without causing the underlying disease. "
+        "When the immune system encounters the same surface protein in the future, the memory cells rapidly "
+        "produce targeted antibodies."
+    ),
+    (
+        "def merge_two_lists(left_items: list[int], right_items: list[int]) -> list[int]:\n"
+        "    merged: list[int] = []\n"
+        "    i = 0\n"
+        "    j = 0\n"
+        "    while i < len(left_items) and j < len(right_items):\n"
+        "        if left_items[i] <= right_items[j]:\n"
+        "            merged.append(left_items[i])\n"
+        "            i += 1\n"
+        "        else:\n"
+        "            merged.append(right_items[j])\n"
+        "            j += 1\n"
+        "    return merged + left_items[i:] + right_items[j:]\n"
+    ),
+    (
+        "If a freight train travels at 60 miles per hour for 3 hours along the northern corridor and then "
+        "travels at 45 miles per hour for 2 hours along the valley branch, the total distance traveled by "
+        "the train is 180 plus 90, which equals 270 miles in total."
+    ),
 ]
 
 SYNTHETIC_ROPE_SEQS: list[tuple[str, str]] = [
@@ -90,7 +124,7 @@ def score_model_in_memory(
     ref_probe_logits: np.ndarray,
     include_rope_and_sample: bool = False,
 ) -> dict[str, Any]:
-    """Compute synthetic diagnostic PPL and probe reference top-16 KL / overlap on CPU (zero GPU lock contention)."""
+    """Compute 512-window synthetic diagnostic PPL, probe top-16 consensus KL/overlap, and synthetic RoPE copy."""
     text = "\n\n".join(SYNTHETIC_DIAG_TEXTS)
     ids = torch.tensor(tokenizer.encode(text, add_special_tokens=False), dtype=torch.long)
 
@@ -122,7 +156,8 @@ def score_model_in_memory(
     ) / float(256 * 16)
 
     out: dict[str, Any] = {
-        "synthetic_diag_ppl": round(syn_ppl, 3),
+        "synthetic_512win_ppl": round(syn_ppl, 3),
+        "synthetic_eval_tokens": int(ids.numel() - 1),
         "consensus_top64_kl": round(kl_64, 5),
         "consensus_top16_overlap": round(overlap, 5),
     }
@@ -150,7 +185,7 @@ def score_model_in_memory(
             s_gen = eval_m.generate(
                 input_ids=s_enc["input_ids"],
                 attention_mask=s_enc["attention_mask"],
-                max_new_tokens=24,
+                max_new_tokens=20,
                 do_sample=False,
                 pad_token_id=tokenizer.eos_token_id or 2,
                 eos_token_id=tokenizer.eos_token_id or 2,
@@ -164,14 +199,32 @@ def score_model_in_memory(
     return out
 
 
+def _extract_seam_summary(meta: dict[str, Any]) -> dict[str, float]:
+    diags = [d for d in meta.get("seam_diagnostics", []) if "post_seam_consensus_cos" in d]
+    if not diags:
+        return {
+            "mean_pre_seam_cos": 0.0,
+            "mean_post_seam_cos": 0.0,
+            "mean_seam_rel_fit_err_cholesky": 1.0,
+            "mean_seam_rel_fit_err_final": 1.0,
+        }
+    return {
+        "mean_pre_seam_cos": round(float(np.mean([d["pre_seam_consensus_cos"] for d in diags])), 5),
+        "mean_post_seam_cos": round(float(np.mean([d["post_seam_consensus_cos"] for d in diags])), 5),
+        "mean_seam_rel_fit_err_cholesky": round(float(np.mean([d["rel_fit_err_cholesky"] for d in diags])), 5),
+        "mean_seam_rel_fit_err_final": round(float(np.mean([d["rel_fit_err_after_als"] for d in diags])), 5),
+    }
+
+
 def run_round4_lodo_and_seam_ablations(
     full_bundles: dict[str, Any],
+    full_compile_meta: dict[str, Any],
     full_model_metrics: dict[str, Any],
     ref_probe_logits: np.ndarray,
     tokenizer: Any,
     probe_ids: torch.Tensor,
 ) -> dict[str, Any]:
-    """Execute Leave-One-Donor-Out (LODO) and Linear-vs-Nonlinear SiLU Seam ablations in memory."""
+    """Execute 3-subset Leave-One-Donor-Out (LODO) and Linear-vs-Cholesky-vs-ALS SiLU Seam ablations."""
     variants: list[tuple[str, dict[str, float], str]] = [
         (
             "lodo_without_donor_01_smollm_v1_instruct",
@@ -180,7 +233,7 @@ def run_round4_lodo_and_seam_ablations(
                 "donor_02_smollm2_base": 0.50,
                 "donor_03_smollm2_step240k": 0.50,
             },
-            "round3_fine6_als",
+            "round4_bigram_calibrated",
         ),
         (
             "lodo_without_donor_02_smollm2_base",
@@ -189,7 +242,7 @@ def run_round4_lodo_and_seam_ablations(
                 "donor_02_smollm2_base": 0.0,
                 "donor_03_smollm2_step240k": 0.50,
             },
-            "round3_fine6_als",
+            "round4_bigram_calibrated",
         ),
         (
             "lodo_without_donor_03_smollm2_step240k",
@@ -198,7 +251,12 @@ def run_round4_lodo_and_seam_ablations(
                 "donor_02_smollm2_base": 0.50,
                 "donor_03_smollm2_step240k": 0.0,
             },
-            "round3_fine6_als",
+            "round4_bigram_calibrated",
+        ),
+        (
+            "ablation_cholesky_silu_seams_no_als",
+            dict(FULL_DONOR_WEIGHTS),
+            "round4_cholesky_no_als_ablation",
         ),
         (
             "ablation_linear_procrustes_seams_no_silu",
@@ -207,37 +265,51 @@ def run_round4_lodo_and_seam_ablations(
         ),
     ]
 
+    full_seam_sum = _extract_seam_summary(full_compile_meta)
     results: dict[str, Any] = {
-        "full_3donor_nonlinear_silu_seams": full_model_metrics,
+        "full_3donor_als_silu_seams": {
+            "donor_weights": dict(FULL_DONOR_WEIGHTS),
+            "round_mode": "round4_bigram_calibrated",
+            "seam_summary": full_seam_sum,
+            "metrics": full_model_metrics,
+        },
         "ablations": {},
     }
 
     all_lodo_degraded = True
     for v_name, v_weights, v_mode in variants:
-        if v_mode == "round4_linear_ablation":
-            v_bundles = full_bundles
-        else:
-            v_bundles = align_donor_pool(
-                SCRAMBLED_ROOT,
-                donor_weights=v_weights,
-                mode="unrolled_rope_wiener",
-            )
+        print(f"  -> Running ablation variant: {v_name} ({v_mode})...")
+        v_bundles = {
+            did: dataclasses.replace(full_bundles[did], weight_share=float(w_sh))
+            for did, w_sh in v_weights.items()
+            if float(w_sh) > 0.0
+        }
         v_model, v_meta = compile_franken_seam_model(
             SCRAMBLED_ROOT,
             bundles=v_bundles,
             round_mode=v_mode,
             tokenizer=tokenizer,
         )
-        v_scores = score_model_in_memory(v_model, tokenizer, probe_ids, ref_probe_logits)
+        v_scores = score_model_in_memory(
+            v_model,
+            tokenizer,
+            probe_ids,
+            ref_probe_logits,
+            include_rope_and_sample=(v_mode == "round4_linear_ablation"),
+        )
         del v_model
         gc.collect()
 
+        v_seam_sum = _extract_seam_summary(v_meta)
         delta_kl = round(v_scores["consensus_top64_kl"] - full_model_metrics["consensus_top64_kl"], 5)
-        delta_ppl = round(v_scores["synthetic_diag_ppl"] - full_model_metrics["synthetic_diag_ppl"], 3)
+        delta_ppl = round(v_scores["synthetic_512win_ppl"] - full_model_metrics["synthetic_512win_ppl"], 3)
         delta_overlap = round(v_scores["consensus_top16_overlap"] - full_model_metrics["consensus_top16_overlap"], 5)
-        # Strict PPL or consensus KL degradation check
-        degraded = bool((delta_ppl > 0.0) or (delta_kl > 0.0))
-        if v_name.startswith("lodo_") and not degraded:
+        delta_seam_err = round(
+            v_seam_sum["mean_seam_rel_fit_err_final"] - full_seam_sum["mean_seam_rel_fit_err_final"], 5
+        )
+
+        degraded = bool((delta_ppl > 0.0) or (delta_kl > 0.0) or (delta_seam_err > 0.0))
+        if v_name.startswith("lodo_") and not ((delta_ppl > 0.0) or (delta_kl > 0.0)):
             all_lodo_degraded = False
 
         results["ablations"][v_name] = {
@@ -245,18 +317,24 @@ def run_round4_lodo_and_seam_ablations(
             "round_mode": v_mode,
             "num_hidden_layers": v_meta["num_hidden_layers"],
             "num_nonlinear_silu_seams": v_meta["num_nonlinear_silu_seams"],
+            "seam_summary": v_seam_sum,
             "metrics": v_scores,
-            "delta_vs_full_3donor_silu": {
+            "delta_vs_full_3donor_als_silu": {
+                "synthetic_512win_ppl_increase": delta_ppl,
                 "consensus_top64_kl_increase": delta_kl,
-                "synthetic_diag_ppl_increase": delta_ppl,
                 "consensus_top16_overlap_change": delta_overlap,
+                "mean_seam_rel_fit_err_increase": delta_seam_err,
             },
             "degradation_confirmed": degraded,
         }
 
     lin_entry = results["ablations"]["ablation_linear_procrustes_seams_no_silu"]
+    chol_entry = results["ablations"]["ablation_cholesky_silu_seams_no_als"]
     results["all_three_donors_necessary_lodo_verified"] = all_lodo_degraded
     results["nonlinear_silu_beats_linear_seams"] = bool(lin_entry["degradation_confirmed"])
+    results["als_polish_reduces_cholesky_seam_error"] = bool(
+        chol_entry["delta_vs_full_3donor_als_silu"]["mean_seam_rel_fit_err_increase"] > 0.0
+    )
     return results
 
 
@@ -303,7 +381,7 @@ def main() -> int:
         1: ("franken3_linear_procrustes", "linear_procrustes", "round1_linear"),
         2: ("gauge_rope_silu_seams", "unrolled_rope_wiener", "round2_silu_seams"),
         3: ("fine6_als_ensemble_readout", "unrolled_rope_wiener", "round3_fine6_als"),
-        4: ("lodo_verified_nonlinear_seams", "unrolled_rope_wiener", "round3_fine6_als"),
+        4: ("bigram_rope_lodo_verified", "unrolled_rope_wiener", "round4_bigram_calibrated"),
     }
     def_run_id, gauge_mode, round_mode = default_specs[args.round_num]
     run_id = args.run_id or def_run_id
@@ -332,7 +410,7 @@ def main() -> int:
         tokenizer,
         probe_ids,
         ref_probe_logits,
-        include_rope_and_sample=args.dry_run,
+        include_rope_and_sample=True if args.dry_run else (args.round_num == 4),
     )
     print(f"[Track 3 | Round {args.round_num}] Compile meta: {json.dumps(compile_meta, indent=2)}")
     print(f"[Track 3 | Round {args.round_num}] In-memory diagnostic scores: {json.dumps(in_mem_scores, indent=2)}")
@@ -344,16 +422,17 @@ def main() -> int:
     lodo_verified = False
     ablation_summary: dict[str, Any] | None = None
     if args.round_num == 4:
-        print("[Track 3 | Round 4] Running Leave-One-Donor-Out (LODO) & Linear-vs-Nonlinear SiLU Seam ablations...")
+        print("[Track 3 | Round 4] Running 3-subset LODO & Linear-vs-Cholesky-vs-ALS SiLU Seam ablations...")
         ablation_summary = run_round4_lodo_and_seam_ablations(
             full_bundles=bundles,
+            full_compile_meta=compile_meta,
             full_model_metrics=in_mem_scores,
             ref_probe_logits=ref_probe_logits,
             tokenizer=tokenizer,
             probe_ids=probe_ids,
         )
         lodo_verified = bool(ablation_summary["all_three_donors_necessary_lodo_verified"])
-        ablation_out = TRACK_DIR / "receipts" / "lodo_and_seam_ablation_summary.json"
+        ablation_out = TRACK_DIR / "receipts" / "round_004_lodo_and_seam_ablations.json"
         ablation_out.parent.mkdir(parents=True, exist_ok=True)
         ablation_out.write_text(json.dumps(ablation_summary, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
         print(f"[Track 3 | Round 4] Saved ablation receipt -> {ablation_out} (lodo_verified={lodo_verified})")
@@ -367,6 +446,11 @@ def main() -> int:
         "compiler_architecture": "Cross-Family Franken-Depth Nonlinear SiLU Micro-Expert Seam Compiler",
         "donor_weights": FULL_DONOR_WEIGHTS,
         "post_compile_gradient_steps": 0,
+        "random_seeds": {
+            "canonical_gauge_twist_seed": 20261219,
+            "embedding_dispersion_seed": 7731,
+            "seam_bank_base_seed": 4000,
+        },
         "gauge_alignment_mode": gauge_mode,
         "compile_wall_clock_sec": compile_sec,
         "verifier_lock_sha256": verifier_sha,
@@ -388,7 +472,7 @@ def main() -> int:
         "--candidate-dir",
         str(EVAL_SLOT_DIR),
         "--track-id",
-        "track3_franken_seams",
+        "track3",
         "--round",
         str(args.round_num),
         "--run-id",
@@ -398,10 +482,10 @@ def main() -> int:
     ]
     if lodo_verified:
         cmd.append("--lodo-degradation-verified")
-    if args.force_rung2:
+    if args.force_rung2 or args.round_num == 4:
         cmd.append("--force-rung2")
 
-    print(f"[Track 3 | Round {args.round_num}] Invoking locked external verifier...")
+    print(f"[Track 3 | Round {args.round_num}] Invoking locked external verifier: {' '.join(cmd)}")
     proc = subprocess.run(cmd, text=True, capture_output=True, check=False)
     sys.stdout.write(proc.stdout)
     if proc.stderr:

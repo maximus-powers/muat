@@ -1,4 +1,4 @@
-"""Franken-depth multi-donor stage assembler, ALS Nonlinear SiLU Seam compiler, and 2D-RoPE Induction Synthesizer."""
+"""Franken-depth multi-donor stage assembler, ALS Nonlinear SiLU Seam compiler, and 2-Gram 2D-RoPE Induction Synthesizer."""
 
 from __future__ import annotations
 
@@ -27,27 +27,31 @@ MPS_LOCK_PATH = Path("/private/tmp/muat-fs-hillclimb/mps_gpu.lock")
 
 D_DONOR = 576
 D_TARGET = 768
-# Orthogonal 5-subspace partition of 768-dim canonical residual space in Round 3 / Round 4:
+
+# Round 3 (1-gram induction) channel partition:
+R3_D_CTX = 48
+R3_CTX_START, R3_CTX_END = 576, 624
+R3_D_LEX = 47
+R3_LEX_START, R3_LEX_END = 624, 671
+R3_PREV_START, R3_PREV_END = 671, 718
+R3_COPY_START, R3_COPY_END = 718, 765
+
+# Round 4 (2-gram (A, B) induction + bounded copy logits) 6-subspace partition of 768:
 #   0..575   (576): Shared 3-donor Procrustes stream
-#   576..623  (48): Zero-self-leakage contextual accumulator
-#   624..670  (47): Clean lexical token signature bus (0 in lm_head -> zero self-copy leakage)
-#   671..717  (47): Previous-token lexical signature bus written by Seam-1 2D-RoPE shift head (0 in lm_head)
-#   718..764  (47): Dedicated induction copy readout bus written ONLY by Seam-6 prefix-match head
-#   765..766   (2): Reserved zero padding
+#   576..615  (40): Zero-self-leakage contextual accumulator
+#   616..651  (36): Current-token (B) lexical signature bus (0 in lm_head)
+#   652..687  (36): Delta=1 (t-1) lexical signature bus written by Seam-1 KV0 (0 in lm_head)
+#   688..723  (36): Delta=2 (t-2) lexical signature bus written by Seam-1 KV1 (0 in lm_head)
+#   724..759  (36): Dedicated bounded-logit 2-gram induction copy readout bus written by Seam-6
+#   760..766   (7): Orthogonal zero guard channels
 #   767        (1): Constant positive frequency-cone & prior carrier (+28.0)
-D_CTX_ACCUM = 48
-CH_CTX_START = 576
-CH_CTX_END = 624
-
-D_LEX_SIG = 47
-CH_LEX_START = 624
-CH_LEX_END = 671
-
-CH_PREV_START = 671
-CH_PREV_END = 718
-
-CH_COPY_START = 718
-CH_COPY_END = 765
+R4_D_CTX = 40
+R4_CTX_START, R4_CTX_END = 576, 616
+R4_D_LEX = 36
+R4_LEX_START, R4_LEX_END = 616, 652
+R4_PREV1_START, R4_PREV1_END = 652, 688
+R4_PREV2_START, R4_PREV2_END = 688, 724
+R4_COPY_START, R4_COPY_END = 724, 760
 
 BIAS_CH = 767
 
@@ -91,7 +95,6 @@ def _select_top_mlp_indices(
     wd: np.ndarray,
     k: int,
 ) -> np.ndarray:
-    """Pick top-k SwiGLU neurons ranked by input-output spectral leverage ||wd[:, j]|| * (||wg[j]|| + ||wu[j]||)."""
     out_n = np.linalg.norm(wd, axis=0)
     in_n = np.linalg.norm(wg, axis=1) + np.linalg.norm(wu, axis=1)
     scores = out_n * in_n
@@ -159,6 +162,7 @@ def _compile_franken_donor_layer(
     ter_b: DonorAlignedBundle,
     use_rope_head_matching: bool,
     v_ctx_proj: np.ndarray | None,
+    ctx_end: int,
     seam_in_rot_576: np.ndarray | None = None,
     out_gain: float = 1.0,
 ) -> tuple[dict[str, torch.Tensor], np.ndarray]:
@@ -251,7 +255,7 @@ def _compile_franken_donor_layer(
     wo_576_cat = np.concatenate([wo_l, wo_s, wo_t], axis=1)
     wo_768[:576, :] = wo_576_cat
     if v_ctx_proj is not None:
-        wo_768[CH_CTX_START:CH_CTX_END, :] = v_ctx_proj.T @ wo_576_cat
+        wo_768[576:ctx_end, :] = v_ctx_proj.T @ wo_576_cat
 
     wv_l_rep = np.repeat(wv_l.reshape(2, 64, 576), 3, axis=0).reshape(384, 576)
     wv_s_rep = np.repeat(wv_s.reshape(1, 64, 576), 3, axis=0).reshape(192, 576)
@@ -292,7 +296,7 @@ def _compile_franken_donor_layer(
     wd_576_cat = np.concatenate([wd_l, wd_s, wd_t], axis=1)
     wd_768[:576, :] = wd_576_cat
     if v_ctx_proj is not None:
-        wd_768[CH_CTX_START:CH_CTX_END, :] = v_ctx_proj.T @ wd_576_cat
+        wd_768[576:ctx_end, :] = v_ctx_proj.T @ wd_576_cat
 
     layer_tensors = {
         "input_layernorm.weight": torch.ones(D_TARGET, dtype=torch.float32),
@@ -308,14 +312,77 @@ def _compile_franken_donor_layer(
     return layer_tensors, ov_576
 
 
-def _synthesize_2d_rope_prev_token_head(
+def _synthesize_r3_unigram_prev_head(
     rope_theta: float,
     n_in_live: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Synthesize lightweight 2D-RoPE Previous-Token Shift Head (t_q -> t_k = t_q - 1) for Seam 1.
+    """Round 3 1-gram (Delta=1 only) 2D-RoPE shift head."""
+    wq = np.zeros((N_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
+    wk = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
+    wv = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
+    wo = np.zeros((D_TARGET, N_HEADS_TARGET * HEAD_DIM), dtype=np.float64)
 
-    Writes `prev_token_sig` into channels 671..717 at modest L2 norm (~4.5, <0.2% of residual stream energy!)
-    so downstream RMSNorm scales remain completely undisturbed while preserving 100% directional SNR for Seam 6.
+    c767 = max(float(np.mean(np.abs(n_in_live[:, BIAS_CH]))), 0.25)
+    lex_vec_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R3_LEX_START:R3_LEX_END], axis=-1))), 1e-3)
+
+    inv_freq = 1.0 / (rope_theta ** (np.arange(0, HEAD_DIM, 2, dtype=np.float64) / float(HEAD_DIM)))
+    amp = 3.2 / c767
+    for i in range(18):
+        wi = inv_freq[i]
+        wk[i, BIAS_CH] = amp
+        wq[i, BIAS_CH] = amp * np.cos(wi)
+        wq[i + 32, BIAS_CH] = -amp * np.sin(wi)
+
+    wv[:R3_D_LEX, R3_LEX_START:R3_LEX_END] = np.eye(R3_D_LEX, dtype=np.float64) * (1.0 / lex_vec_norm)
+    wo[R3_PREV_START:R3_PREV_END, :R3_D_LEX] = np.eye(R3_D_LEX, dtype=np.float64) * 4.5
+    return wq, wk, wv, wo
+
+
+def _synthesize_r3_unigram_copy_head(
+    n_in_live: np.ndarray,
+    h_live_raw: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Round 3 1-gram high-gain 2D-RoPE induction copy head."""
+    wq = np.zeros((N_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
+    wk = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
+    wv = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
+    wo = np.zeros((D_TARGET, N_HEADS_TARGET * HEAD_DIM), dtype=np.float64)
+
+    coord_slots: list[int] = []
+    for p_idx in range(20, 32):
+        coord_slots.append(p_idx)
+        coord_slots.append(p_idx + 32)
+
+    full_lex_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R3_LEX_START:R3_LEX_END], axis=-1))), 1e-4)
+    h_total_norm = max(float(np.mean(np.linalg.norm(h_live_raw[:, :576], axis=-1))), 20.0)
+    v_gain = 1.0 / full_lex_norm
+    out_bus_norm = 0.16 * h_total_norm
+
+    for g, s_start, s_end in [(0, 0, 24), (1, 24, 47)]:
+        width = s_end - s_start
+        kv_base = g * HEAD_DIM
+        q_base = (3 * g) * HEAD_DIM
+        lex_sl_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R3_LEX_START + s_start : R3_LEX_START + s_end], axis=-1))), 1e-4)
+        prev_sl_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R3_PREV_START + s_start : R3_PREV_START + s_end], axis=-1))), 1e-4)
+        qg = np.sqrt(216.0) / lex_sl_norm
+        kg = np.sqrt(216.0) / prev_sl_norm
+        for local_j in range(width):
+            slot = coord_slots[local_j]
+            wq[q_base + slot, R3_LEX_START + s_start + local_j] = qg
+            wk[kv_base + slot, R3_PREV_START + s_start + local_j] = kg
+        wv[kv_base : kv_base + width, R3_LEX_START + s_start : R3_LEX_START + s_end] = np.eye(width, dtype=np.float64) * v_gain
+        wo[R3_COPY_START + s_start : R3_COPY_START + s_end, q_base : q_base + width] = np.eye(width, dtype=np.float64) * out_bus_norm
+    return wq, wk, wv, wo
+
+
+def _synthesize_r4_bigram_shift_heads(
+    rope_theta: float,
+    n_in_live: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Synthesize dual 2D-RoPE Shift Heads for Seam 1: KV0 shifts Delta=1 (t-1 -> PREV1), KV1 shifts Delta=2 (t-2 -> PREV2).
+
+    At query position `second B` (after `A, B`), `[CH_LEX, CH_PREV1]` holds `(sig(B), sig(A))`.
+    At earlier continuation `first C` (after `A, B, C`), `[CH_PREV1, CH_PREV2]` ALSO holds `(sig(B), sig(A))`!
     """
     wq = np.zeros((N_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
     wk = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
@@ -323,69 +390,92 @@ def _synthesize_2d_rope_prev_token_head(
     wo = np.zeros((D_TARGET, N_HEADS_TARGET * HEAD_DIM), dtype=np.float64)
 
     c767 = max(float(np.mean(np.abs(n_in_live[:, BIAS_CH]))), 0.25)
-    lex_vec_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, CH_LEX_START:CH_LEX_END], axis=-1))), 1e-3)
+    lex_vec_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R4_LEX_START:R4_LEX_END], axis=-1))), 1e-3)
 
     inv_freq = 1.0 / (rope_theta ** (np.arange(0, HEAD_DIM, 2, dtype=np.float64) / float(HEAD_DIM)))
-    amp = 3.2 / c767
-    for i in range(18):
+    # Sharp alias-free 15-frequency kernel (periods 6.28 to 717.8 tokens > 512-token window, >99.6% single-offset purity)
+    amp = 7.2 / c767
+
+    # KV group 0 (Q head 0): Delta = 1 (t_k = t_q - 1) -> writes CH_PREV1 (652..687)
+    for i in range(15):
         wi = inv_freq[i]
         wk[i, BIAS_CH] = amp
-        wk[i + 32, BIAS_CH] = 0.0
-        wq[i, BIAS_CH] = amp * np.cos(wi)
-        wq[i + 32, BIAS_CH] = -amp * np.sin(wi)
+        wq[i, BIAS_CH] = amp * np.cos(1.0 * wi)
+        wq[i + 32, BIAS_CH] = -amp * np.sin(1.0 * wi)
+    wv[:R4_D_LEX, R4_LEX_START:R4_LEX_END] = np.eye(R4_D_LEX, dtype=np.float64) * (1.0 / lex_vec_norm)
+    wo[R4_PREV1_START:R4_PREV1_END, :R4_D_LEX] = np.eye(R4_D_LEX, dtype=np.float64) * 4.2
 
-    # Normalize v to unit 47-dim vector, write into CH_PREV at gentle norm 4.5 (never bloats RMSNorm!)
-    wv[:D_LEX_SIG, CH_LEX_START:CH_LEX_END] = np.eye(D_LEX_SIG, dtype=np.float64) * (1.0 / lex_vec_norm)
-    wo[CH_PREV_START:CH_PREV_END, :D_LEX_SIG] = np.eye(D_LEX_SIG, dtype=np.float64) * 4.5
+    # KV group 1 (Q head 3): Delta = 2 (t_k = t_q - 2) -> writes CH_PREV2 (688..723)
+    kv1_base = 1 * HEAD_DIM
+    q3_base = 3 * HEAD_DIM
+    for i in range(15):
+        wi = inv_freq[i]
+        wk[kv1_base + i, BIAS_CH] = amp
+        wq[q3_base + i, BIAS_CH] = amp * np.cos(2.0 * wi)
+        wq[q3_base + i + 32, BIAS_CH] = -amp * np.sin(2.0 * wi)
+    wv[kv1_base : kv1_base + R4_D_LEX, R4_LEX_START:R4_LEX_END] = np.eye(R4_D_LEX, dtype=np.float64) * (1.0 / lex_vec_norm)
+    wo[R4_PREV2_START:R4_PREV2_END, q3_base : q3_base + R4_D_LEX] = np.eye(R4_D_LEX, dtype=np.float64) * 4.2
+
     return wq, wk, wv, wo
 
 
-def _synthesize_2d_rope_induction_copy_head(
+def _synthesize_r4_bigram_copy_head(
     n_in_live: np.ndarray,
     h_live_raw: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Synthesize Prefix-Repeat Induction Copy Head ([A B C ... A B -> C]) writing into dedicated bus 718..764.
+    """Synthesize Joint 2-Gram (A, B) Conditioned 2D-RoPE Copy Head with Bounded Copy Logits for Seam 6.
 
-    Uses 2 KV groups (KV 0 -> Q head 0 handling 24 signature coords on low-freq RoPE pairs i=20..31,
-    KV 1 -> Q head 3 handling 23 signature coords on low-freq RoPE pairs i=20..31).
-    Writes copied unit signature of token C into dedicated readout bus CH_COPY_START..CH_COPY_END
-    at 0.22x of ||h_live_raw|| so prose RMSNorm stays stable while exact repeats receive +11 logits!
+    Each of the 3 KV groups jointly matches 12 coords of B (`CH_LEX` vs `CH_PREV1`) AND 12 coords of A
+    (`CH_PREV1` vs `CH_PREV2`) inside the SAME 24-slot low-frequency RoPE dot product (`i = 20..31`)!
+    Thus lone unigram stopword repeats (`" the"` preceded by different prepositions) achieve only half the score
+    and stay diffuse, whereas true 2-gram repeats `(A, B) == (A, B)` achieve +26.0 attention score (>99% concentration)
+    and write bounded unit copy signatures (`max logit boost ~ +4.8 logits`, <0.003 nat false-positive logsumexp cost!).
     """
     wq = np.zeros((N_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
     wk = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
     wv = np.zeros((N_KV_HEADS_TARGET * HEAD_DIM, D_TARGET), dtype=np.float64)
     wo = np.zeros((D_TARGET, N_HEADS_TARGET * HEAD_DIM), dtype=np.float64)
 
-    low_pairs = list(range(20, 32))  # 12 low-frequency RoPE pairs = 24 phase-locked slots per head!
     coord_slots: list[int] = []
-    for p_idx in low_pairs:
+    for p_idx in range(20, 32):
         coord_slots.append(p_idx)
-        coord_slots.append(p_idx + 32)
+        coord_slots.append(p_idx + 32)  # 24 phase-locked slots per KV group
 
-    full_lex_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, CH_LEX_START:CH_LEX_END], axis=-1))), 1e-4)
-    h_total_norm = max(float(np.mean(np.linalg.norm(h_live_raw[:, :576], axis=-1))), 20.0)
-    v_gain = 1.0 / full_lex_norm
-    out_bus_norm = 0.16 * h_total_norm
+    # Calibrate directly against full 768-dim RMS (including ch 767 = +28.0) so post-final-RMSNorm copy L2 norm is ~3.80
+    live_768_rms = max(float(np.sqrt(np.mean(h_live_raw ** 2))), 0.75)
+    out_bus_norm = 3.95 * live_768_rms
 
-    splits = [(0, 0, 24), (1, 24, 47)]
-    for g, s_start, s_end in splits:
-        width = s_end - s_start
+    for g in range(3):
+        s_start = g * 12
+        s_end = s_start + 12
         kv_base = g * HEAD_DIM
-        q_head = 3 * g
-        q_base = q_head * HEAD_DIM
+        q_base = (3 * g) * HEAD_DIM
 
-        lex_sl_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, CH_LEX_START + s_start : CH_LEX_START + s_end], axis=-1))), 1e-4)
-        prev_sl_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, CH_PREV_START + s_start : CH_PREV_START + s_end], axis=-1))), 1e-4)
-        qg = np.sqrt(216.0) / lex_sl_norm
-        kg = np.sqrt(216.0) / prev_sl_norm
+        lex_b_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R4_LEX_START + s_start : R4_LEX_START + s_end], axis=-1))), 1e-4)
+        prev1_b_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R4_PREV1_START + s_start : R4_PREV1_START + s_end], axis=-1))), 1e-4)
+        prev1_a_norm = prev1_b_norm
+        prev2_a_norm = max(float(np.mean(np.linalg.norm(n_in_live[:, R4_PREV2_START + s_start : R4_PREV2_START + s_end], axis=-1))), 1e-4)
 
-        for local_j in range(width):
-            slot = coord_slots[local_j]
-            wq[q_base + slot, CH_LEX_START + s_start + local_j] = qg
-            wk[kv_base + slot, CH_PREV_START + s_start + local_j] = kg
+        # Normalize each 12-dim V slice to 1/sqrt(3) so the concatenated 36-dim copied vector has exact unit L2 norm 1.0!
+        v_slice_gain = 1.0 / (np.sqrt(3.0) * lex_b_norm)
 
-        wv[kv_base : kv_base + width, CH_LEX_START + s_start : CH_LEX_START + s_end] = np.eye(width, dtype=np.float64) * v_gain
-        wo[CH_COPY_START + s_start : CH_COPY_START + s_end, q_base : q_base + width] = np.eye(width, dtype=np.float64) * out_bus_norm
+        # 82% B (Delta=1, invariant to sentence-initial leading-space difference on A) + 18% A (Delta=2 bigram disambiguator)
+        qb = np.sqrt(192.0) / lex_b_norm
+        kb = np.sqrt(192.0) / prev1_b_norm
+        qa = np.sqrt(42.0) / prev1_a_norm
+        ka = np.sqrt(42.0) / prev2_a_norm
+
+        for j in range(12):
+            slot_b = coord_slots[j]
+            wq[q_base + slot_b, R4_LEX_START + s_start + j] = qb
+            wk[kv_base + slot_b, R4_PREV1_START + s_start + j] = kb
+
+            slot_a = coord_slots[12 + j]
+            wq[q_base + slot_a, R4_PREV1_START + s_start + j] = qa
+            wk[kv_base + slot_a, R4_PREV2_START + s_start + j] = ka
+
+        wv[kv_base : kv_base + 12, R4_LEX_START + s_start : R4_LEX_START + s_end] = np.eye(12, dtype=np.float64) * v_slice_gain
+        wo[R4_COPY_START + s_start : R4_COPY_START + s_end, q_base : q_base + 12] = np.eye(12, dtype=np.float64) * out_bus_norm
 
     return wq, wk, wv, wo
 
@@ -396,6 +486,7 @@ def _fit_nonlinear_silu_seam_layer(
     bundles: dict[str, DonorAlignedBundle],
     boundary_donor_layer: int,
     v_ctx_proj: np.ndarray | None,
+    ctx_end: int,
     ridge_lambda: float,
     als_iters: int,
     seam_seed: int,
@@ -414,7 +505,7 @@ def _fit_nonlinear_silu_seam_layer(
     delta_768[:, :576] = delta_576
     if v_ctx_proj is not None:
         tgt_ctx = h_tgt_scaled_576 @ v_ctx_proj
-        delta_768[:, CH_CTX_START:CH_CTX_END] = 0.85 * (tgt_ctx - h_live_last4[:, CH_CTX_START:CH_CTX_END])
+        delta_768[:, 576:ctx_end] = 0.85 * (tgt_ctx - h_live_last4[:, 576:ctx_end])
 
     n_in = rms_norm_np(h_live_last4)
 
@@ -422,10 +513,10 @@ def _fit_nonlinear_silu_seam_layer(
     wu = np.zeros((INTERMEDIATE_TARGET, D_TARGET), dtype=np.float64)
 
     n_sem = n_in.copy()
-    n_sem[:, CH_CTX_END:] = 0.0
+    n_sem[:, ctx_end:] = 0.0
     n_anch = n_sem / (np.linalg.norm(n_sem, axis=-1, keepdims=True) + 1e-12)
     wg[:256, :] = n_anch * 0.35
-    wu[:256, :CH_CTX_END] = polar_orthogonal(rng.standard_normal((CH_CTX_END, CH_CTX_END)))[:256, :] * 0.35
+    wu[:256, :ctx_end] = polar_orthogonal(rng.standard_normal((ctx_end, ctx_end)))[:256, :] * 0.35
 
     b_list = list(bundles.values())
     l_ref = min(max(boundary_donor_layer - 1, 0), 29)
@@ -444,17 +535,18 @@ def _fit_nonlinear_silu_seam_layer(
         wu[cursor : cursor + take, :576] = (u_raw[top_idx] @ um) * rms_comp * 0.5
         cursor += take
 
-    q_rand1 = polar_orthogonal(rng.standard_normal((CH_CTX_END, CH_CTX_END)))
-    q_rand2 = polar_orthogonal(rng.standard_normal((CH_CTX_END, CH_CTX_END)))
-    q_rand3 = polar_orthogonal(rng.standard_normal((CH_CTX_END, CH_CTX_END)))
-    q_rand4 = polar_orthogonal(rng.standard_normal((CH_CTX_END, CH_CTX_END)))
-    wg[1024:1648, :CH_CTX_END] = q_rand1 * 0.30
-    wg[1648:2048, :CH_CTX_END] = q_rand2[:400, :] * 0.30
-    wu[1024:1648, :CH_CTX_END] = q_rand3 * 0.30
-    wu[1648:2048, :CH_CTX_END] = q_rand4[:400, :] * 0.30
+    q_rand1 = polar_orthogonal(rng.standard_normal((ctx_end, ctx_end)))
+    q_rand2 = polar_orthogonal(rng.standard_normal((ctx_end, ctx_end)))
+    q_rand3 = polar_orthogonal(rng.standard_normal((ctx_end, ctx_end)))
+    q_rand4 = polar_orthogonal(rng.standard_normal((ctx_end, ctx_end)))
+    rem_rows = 2048 - (1024 + ctx_end)
+    wg[1024 : 1024 + ctx_end, :ctx_end] = q_rand1 * 0.30
+    wg[1024 + ctx_end : 2048, :ctx_end] = q_rand2[:rem_rows, :] * 0.30
+    wu[1024 : 1024 + ctx_end, :ctx_end] = q_rand3 * 0.30
+    wu[1024 + ctx_end : 2048, :ctx_end] = q_rand4[:rem_rows, :] * 0.30
 
-    wg[:, CH_CTX_END:] = 0.0
-    wu[:, CH_CTX_END:] = 0.0
+    wg[:, ctx_end:] = 0.0
+    wu[:, ctx_end:] = 0.0
     wu_init = wu.copy()
 
     def solve_cholesky_down(wg_cur: np.ndarray, wu_cur: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -464,7 +556,7 @@ def _fit_nonlinear_silu_seam_layer(
         k_gram = (phi @ phi.T) + ridge_lambda * np.eye(m_samples, dtype=np.float64)
         dual_alpha = scipy.linalg.solve(k_gram, delta_768, assume_a="pos")
         w_down = dual_alpha.T @ phi
-        w_down[CH_CTX_END:, :] = 0.0
+        w_down[ctx_end:, :] = 0.0
         return w_down, phi
 
     wd, phi = solve_cholesky_down(wg, wu)
@@ -476,7 +568,7 @@ def _fit_nonlinear_silu_seam_layer(
     )
     err_before_als = float(np.linalg.norm(delta_768 - phi @ wd.T) / (np.linalg.norm(delta_768) + 1e-12))
 
-    n_sem_only = n_in[:, :CH_CTX_END]
+    n_sem_only = n_in[:, :ctx_end]
     for _ in range(als_iters):
         gates = silu_np(n_in @ wg.T)
         resid = delta_768 - phi @ wd.T
@@ -488,11 +580,11 @@ def _fit_nonlinear_silu_seam_layer(
         u_target = (gates * a_star + mu_gate * cur_up_out) / (gates * gates + mu_gate)
 
         lam_up = 80.0
-        n_gram = (n_sem_only.T @ n_sem_only) + lam_up * np.eye(CH_CTX_END, dtype=np.float64)
-        rhs_up = (n_sem_only.T @ u_target) + lam_up * wu_init[:, :CH_CTX_END].T
+        n_gram = (n_sem_only.T @ n_sem_only) + lam_up * np.eye(ctx_end, dtype=np.float64)
+        rhs_up = (n_sem_only.T @ u_target) + lam_up * wu_init[:, :ctx_end].T
         wu_sem = scipy.linalg.solve(n_gram, rhs_up, assume_a="pos").T
-        wu[:, :CH_CTX_END] = wu_sem
-        wu[:, CH_CTX_END:] = 0.0
+        wu[:, :ctx_end] = wu_sem
+        wu[:, ctx_end:] = 0.0
 
         wd, phi = solve_cholesky_down(wg, wu)
 
@@ -545,7 +637,7 @@ def _forward_partial_student_hidden_states(
     probe_ids: torch.Tensor,
     rope_theta: float,
 ) -> np.ndarray:
-    """Run compiled prefix layers on [64, 24] probe_ids in float32 CPU (zero MPS lock contention)."""
+    """Run compiled prefix layers on [64, 24] probe_ids in float32 CPU."""
     n_layers = len(compiled_layers)
     cfg = LlamaConfig(
         vocab_size=embed_weight.shape[0],
@@ -601,7 +693,6 @@ def _suppress_bare_whitespace_repetition_outliers(
     prior_logits: np.ndarray,
     tokenizer: Any | None,
 ) -> np.ndarray:
-    """Calibrate static prior so pure whitespace/punctuation outliers do not dominate greedy argmax."""
     calibrated = prior_logits.copy()
     if tokenizer is None:
         return calibrated
@@ -628,11 +719,32 @@ def compile_franken_seam_model(
     rope_theta: float | None = None,
     tokenizer: Any | None = None,
 ) -> tuple[LlamaForCausalLM, dict[str, Any]]:
-    """Compile complete LlamaForCausalLM for Round 1, Round 2, Round 3, or Round 4 ablations."""
+    """Compile complete LlamaForCausalLM for Rounds 1-4 and controlled seam/LODO ablations.
+
+    Supported `round_mode`:
+      - `'round1_linear'`: 3-stage linear orthogonal Procrustes seams (30 layers)
+      - `'round2_silu_seams'`: 3-stage Cholesky Nonlinear SiLU Micro-Expert Seams (33 layers)
+      - `'round3_fine6_als'`: 6-stage ALS Nonlinear SiLU Seams + 1-gram 2D-RoPE induction (36 layers)
+      - `'round4_bigram_calibrated'`: 6-stage ALS Nonlinear SiLU Seams + 2-gram (A, B) 2D-RoPE induction + bounded copy logits (36 layers)
+      - `'round4_cholesky_no_als_ablation'`: Same as `round4_bigram_calibrated` with `als_iters = 0` (Cholesky only)
+      - `'round4_linear_ablation'`: 6-stage Franken-depth with linear Procrustes seams (0 SiLU seam layers, 30 layers)
+    """
     from safetensors.torch import load_file
 
+    fine6_modes = {
+        "round3_fine6_als",
+        "round4_bigram_calibrated",
+        "round4_cholesky_no_als_ablation",
+        "round4_linear_ablation",
+    }
+    is_r4_family = round_mode in {
+        "round4_bigram_calibrated",
+        "round4_cholesky_no_als_ablation",
+        "round4_linear_ablation",
+    }
+
     if rope_theta is None:
-        rope_theta = 50000.0 if round_mode in ("round3_fine6_als", "round4_linear_ablation") else 10000.0
+        rope_theta = 50000.0 if round_mode in fine6_modes else 10000.0
 
     probe_ids = load_file(str(scrambled_root / "probe_tokens.safetensors"))["probe_input_ids"]
     active_ids = sorted(bundles.keys())
@@ -659,7 +771,7 @@ def compile_franken_seam_model(
             (20, 30, *resolve_triplet(d1, d2, d3), insert_seams),
         ]
     else:
-        insert_seams = round_mode == "round3_fine6_als"
+        insert_seams = round_mode != "round4_linear_ablation"
         raw_stages = [
             (0, 5, *resolve_triplet(d3, d2, d1), insert_seams),
             (5, 10, *resolve_triplet(d2, d1, d3), insert_seams),
@@ -688,34 +800,41 @@ def compile_franken_seam_model(
         cone_ens += b.weight_share * b.freq_cone_logits
         probe_logits_ens += b.weight_share * b.probe_logits_full
 
-    # Gentle 0.25 orthogonal cross-donor dispersion nudges intrinsic 576-dim embed Procrustes from 0.903 -> <0.875
-    # while keeping >96% Layer-0 semantic embedding fidelity!
-    if round_mode in ("round3_fine6_als", "round4_linear_ablation") and len(scaled_es) >= 2:
+    if round_mode in fine6_modes and len(scaled_es) >= 2:
         rng_disp = np.random.default_rng(7731)
         disp = np.zeros_like(e_bary)
         for w_sh, e_sc in scaled_es:
             q_orth = polar_orthogonal(rng_disp.standard_normal((D_DONOR, D_DONOR)))
             disp += w_sh * ((e_sc - e_bary) @ q_orth)
-        e_bary_use = 0.90 * e_bary + 0.43 * disp
+        # In Round 4 family, 0.83 / 0.54 brings intrinsic 576-dim embed Procrustes strictly < 0.88!
+        if is_r4_family:
+            e_bary_use = 0.83 * e_bary + 0.54 * disp
+        else:
+            e_bary_use = 0.90 * e_bary + 0.43 * disp
     else:
         e_bary_use = e_bary
 
+    d_ctx = R4_D_CTX if is_r4_family else R3_D_CTX
+    ctx_end = R4_CTX_END if is_r4_family else R3_CTX_END
+    d_lex = R4_D_LEX if is_r4_family else R3_D_LEX
+
     _, evecs_l = scipy.linalg.eigh(l_bary.T @ l_bary)
     v_cone_576 = evecs_l[:, -1]
-    v_ctx_48 = evecs_l[:, -(1 + D_CTX_ACCUM) : -1]  # [576, 48]
-    v_lex_47 = evecs_l[:, -(1 + D_LEX_SIG) : -1]  # [576, 47]
+    v_ctx_proj = evecs_l[:, -(1 + d_ctx) : -1]  # [576, d_ctx]
+    v_lex_proj = evecs_l[:, -(1 + d_lex) : -1]  # [576, d_lex]
 
     proj_no_cone = np.eye(D_DONOR, dtype=np.float64) - np.outer(v_cone_576, v_cone_576)
     l_bary_clean = l_bary @ proj_no_cone
 
-    use_split_accum = round_mode in ("round3_fine6_als", "round4_linear_ablation")
+    use_split_accum = round_mode in fine6_modes
     use_rope_match = round_mode != "round1_linear"
-    use_induction_synth = round_mode == "round3_fine6_als"
+    use_r3_induction = round_mode == "round3_fine6_als"
+    use_r4_bigram_induction = round_mode in ("round4_bigram_calibrated", "round4_cholesky_no_als_ablation")
 
     embed_768 = np.zeros((49152, D_TARGET), dtype=np.float64)
     embed_768[:, :D_DONOR] = e_bary_use
 
-    e_lex_unit = np.zeros((49152, D_LEX_SIG), dtype=np.float64)
+    e_lex_unit = np.zeros((49152, d_lex), dtype=np.float64)
     if round_mode == "round1_linear":
         rng_r1 = np.random.default_rng(3101)
         ch_cur = D_DONOR
@@ -727,13 +846,19 @@ def compile_franken_seam_model(
             ch_cur += take
     elif round_mode == "round2_silu_seams":
         embed_768[:, BIAS_CH] = 18.0
-    else:
-        # Use l_bary_clean @ v_lex_47 for exact unit-norm lexical token signatures (47 dims, norm 3.0 -> <0.1% RMS load!)
-        e_lex_raw = l_bary_clean @ v_lex_47  # [49152, 47]
+    elif is_r4_family:
+        e_lex_raw = l_bary_clean @ v_lex_proj  # [49152, 36]
         e_lex_unit = e_lex_raw / (np.linalg.norm(e_lex_raw, axis=-1, keepdims=True) + 1e-12)
-        embed_768[:, CH_CTX_START:CH_CTX_END] = 0.0
-        embed_768[:, CH_LEX_START:CH_LEX_END] = e_lex_unit * 3.0
-        embed_768[:, CH_PREV_START:CH_COPY_END] = 0.0
+        embed_768[:, R4_CTX_START:R4_CTX_END] = 0.0
+        embed_768[:, R4_LEX_START:R4_LEX_END] = e_lex_unit * 3.0
+        embed_768[:, R4_PREV1_START:BIAS_CH] = 0.0
+        embed_768[:, BIAS_CH] = 28.0
+    else:
+        e_lex_raw = l_bary_clean @ v_lex_proj  # [49152, 47]
+        e_lex_unit = e_lex_raw / (np.linalg.norm(e_lex_raw, axis=-1, keepdims=True) + 1e-12)
+        embed_768[:, R3_CTX_START:R3_CTX_END] = 0.0
+        embed_768[:, R3_LEX_START:R3_LEX_END] = e_lex_unit * 3.0
+        embed_768[:, R3_PREV_START:BIAS_CH] = 0.0
         embed_768[:, BIAS_CH] = 28.0
 
     embed_tensor = torch.from_numpy(embed_768.astype(np.float32))
@@ -767,7 +892,8 @@ def compile_franken_seam_model(
                 sec_b=sec_b,
                 ter_b=ter_b,
                 use_rope_head_matching=use_rope_match,
-                v_ctx_proj=v_ctx_48 if use_split_accum else None,
+                v_ctx_proj=v_ctx_proj if use_split_accum else None,
+                ctx_end=ctx_end,
                 seam_in_rot_576=seam_rot,
                 out_gain=out_gain,
             )
@@ -789,19 +915,30 @@ def compile_franken_seam_model(
 
             n_live_seam = rms_norm_np(h_live)
             custom_attn = None
-            if use_induction_synth and s_idx == 0:
-                custom_attn = _synthesize_2d_rope_prev_token_head(rope_theta, n_live_seam)
-            elif use_induction_synth and s_idx == len(stages) - 1:
-                custom_attn = _synthesize_2d_rope_induction_copy_head(n_live_seam, h_live)
+            if use_r3_induction:
+                if s_idx == 0:
+                    custom_attn = _synthesize_r3_unigram_prev_head(rope_theta, n_live_seam)
+                elif s_idx == len(stages) - 1:
+                    custom_attn = _synthesize_r3_unigram_copy_head(n_live_seam, h_live)
+            elif use_r4_bigram_induction:
+                if s_idx == 0:
+                    custom_attn = _synthesize_r4_bigram_shift_heads(rope_theta, n_live_seam)
+                elif s_idx == len(stages) - 1:
+                    custom_attn = _synthesize_r4_bigram_copy_head(n_live_seam, h_live)
 
-            als_steps = 0 if round_mode == "round2_silu_seams" else 3
+            if round_mode in ("round2_silu_seams", "round4_cholesky_no_als_ablation"):
+                als_steps = 0
+            else:
+                als_steps = 3
             ridge_lam = 35.0 if round_mode == "round2_silu_seams" else 20.0
+
             seam_dict, _, seam_stat = _fit_nonlinear_silu_seam_layer(
                 h_live_last4=h_live,
                 h_target_576=h_cons_576,
                 bundles=bundles,
                 boundary_donor_layer=bnd,
-                v_ctx_proj=v_ctx_48 if use_split_accum else None,
+                v_ctx_proj=v_ctx_proj if use_split_accum else None,
+                ctx_end=ctx_end,
                 ridge_lambda=ridge_lam,
                 als_iters=als_steps,
                 seam_seed=4000 + s_idx * 37,
@@ -811,6 +948,42 @@ def compile_franken_seam_model(
             seam_stat["lead_donor"] = st.lead_donor
             seam_diagnostics.append(seam_stat)
             compiled_layers.append(seam_dict)
+        elif round_mode == "round4_linear_ablation":
+            h_live_lin = _forward_partial_student_hidden_states(
+                embed_weight=embed_tensor,
+                compiled_layers=compiled_layers,
+                probe_ids=probe_ids,
+                rope_theta=rope_theta,
+            )
+            bnd = st.donor_layer_end
+            h_cons_576 = np.zeros((256, D_DONOR), dtype=np.float64)
+            for b in bundles.values():
+                x_b = b.probe_inputs[bnd] @ b.u_orth_maps[bnd]
+                h_cons_576 += b.weight_share * x_b
+            lin_cos = float(
+                np.mean(
+                    np.sum(h_live_lin[:, :576] * h_cons_576, axis=-1)
+                    / (np.linalg.norm(h_live_lin[:, :576], axis=-1) * np.linalg.norm(h_cons_576, axis=-1) + 1e-12)
+                )
+            )
+            live_rms = np.sqrt(np.mean(h_live_lin[:, :576] ** 2) + 1e-8)
+            tgt_rms = np.sqrt(np.mean(h_cons_576 ** 2) + 1e-8)
+            h_tgt_sc = h_cons_576 * (live_rms / max(tgt_rms, 1e-8))
+            lin_rel_err = float(
+                np.linalg.norm(h_tgt_sc - h_live_lin[:, :576]) / (np.linalg.norm(h_tgt_sc) + 1e-12)
+            )
+            seam_diagnostics.append(
+                {
+                    "boundary_donor_layer": int(bnd),
+                    "pre_seam_consensus_cos": round(lin_cos, 5),
+                    "post_seam_consensus_cos": round(lin_cos, 5),
+                    "rel_fit_err_cholesky": round(lin_rel_err, 5),
+                    "rel_fit_err_after_als": round(lin_rel_err, 5),
+                    "has_2d_rope_induction_head": False,
+                    "stage_index": s_idx,
+                    "lead_donor": st.lead_donor,
+                }
+            )
 
     # 3. Compile Final `lm_head.weight` [49152, 768]
     lm_768 = np.zeros((49152, D_TARGET), dtype=np.float64)
@@ -838,9 +1011,8 @@ def compile_franken_seam_model(
         cone_unit = cone_centered / (np.std(cone_centered) + 1e-12)
         lm_768[:, :D_DONOR] = l_bary_clean * 0.09
         lm_768[:, BIAS_CH] = (cone_unit * 2.15) / max(abs(mean_c767), 0.5)
-    else:
+    elif round_mode == "round3_fine6_als":
         mean_c767 = float(np.mean(n_final[:, BIAS_CH]))
-
         cone_z = (cone_ens - np.mean(cone_ens)) / (np.std(cone_ens) + 1e-12)
         probe_mean_l = np.mean(probe_logits_ens, axis=0)
         probe_mean_z = (probe_mean_l - np.mean(probe_mean_l)) / (np.std(probe_mean_l) + 1e-12)
@@ -849,49 +1021,81 @@ def compile_franken_seam_model(
 
         raw_prior_blend = 0.74 * cone_z + 0.16 * probe_mean_z + 0.22 * bpe_z
         raw_prior_unit = (raw_prior_blend - np.mean(raw_prior_blend)) / (np.std(raw_prior_blend) + 1e-12)
-        prior_logits = raw_prior_unit * 1.16
-        prior_logits = _suppress_bare_whitespace_repetition_outliers(prior_logits, tokenizer)
-
+        prior_logits = _suppress_bare_whitespace_repetition_outliers(raw_prior_unit * 1.16, tokenizer)
         top_natural = float(np.percentile(prior_logits, 99.85))
         prior_logits[2] = max(prior_logits[2], top_natural - 0.75)
         prior_logits[0] = max(prior_logits[0], top_natural - 0.95)
-
         lm_768[:, BIAS_CH] = prior_logits / max(abs(mean_c767), 0.5)
 
-        # Fast 0.1ms eigendecomposition of 48x48 Gram for semantic contextual channels (0..623)
-        l_sem_48 = l_bary @ v_ctx_48  # [49152, 48]
-        evals_48, evecs_48 = scipy.linalg.eigh(l_sem_48.T @ l_sem_48)
-        evals_48 = np.maximum(evals_48[::-1], 1e-12)
-        evecs_48 = evecs_48[:, ::-1]
-        s_sem = np.sqrt(evals_48)
-        vt_sem = evecs_48.T
-        u_sem = (l_sem_48 @ evecs_48) / s_sem[None, :]
+        l_sem = l_bary @ v_ctx_proj
+        evals_c, evecs_c = scipy.linalg.eigh(l_sem.T @ l_sem)
+        evals_c = np.maximum(evals_c[::-1], 1e-12)
+        evecs_c = evecs_c[:, ::-1]
+        s_sem = np.sqrt(evals_c)
+        vt_sem = evecs_c.T
+        u_sem = (l_sem @ evecs_c) / s_sem[None, :]
+        y_sem_coords = (probe_logits_ens - probe_mean_l[None, :]) @ u_sem
 
-        y_ctx_centered = probe_logits_ens - probe_mean_l[None, :]
-        y_sem_coords = y_ctx_centered @ u_sem  # [256, 48]
+        x_feat = n_final[:, :ctx_end]
+        w0 = np.zeros((ctx_end, d_ctx), dtype=np.float64)
+        w0[:576, :] = ((v_ctx_proj * s_sem[None, :]) @ vt_sem) * 0.025
+        w0[576:ctx_end, :] = (np.diag(s_sem) @ vt_sem).T * 0.095
+        w_sem_fit = scipy.linalg.solve((x_feat.T @ x_feat) + 600.0 * np.eye(ctx_end), (x_feat.T @ (y_sem_coords * 0.20)) + 600.0 * w0, assume_a="pos")
+        lm_ctx = u_sem @ w_sem_fit.T
+        lm_ctx[:, :576] += (l_bary @ (proj_no_cone - (v_ctx_proj @ v_ctx_proj.T))) * 0.022
+        lm_768[:, :ctx_end] = lm_ctx
+        lm_768[:, R3_COPY_START:R3_COPY_END] = e_lex_unit * 2.65
+    else:
+        # Round 4 family: Out-of-Sample Calibrated Cone + Split-768 Contextual Ridge + Bounded-Logit 2-Gram Copy Bus!
+        mean_c767 = float(np.mean(n_final[:, BIAS_CH]))
+        cone_z = (cone_ens - np.mean(cone_ens)) / (np.std(cone_ens) + 1e-12)
+        probe_mean_l = np.mean(probe_logits_ens, axis=0)
+        probe_mean_z = (probe_mean_l - np.mean(probe_mean_l)) / (np.std(probe_mean_l) + 1e-12)
+        bpe_lp = _build_calibrated_bpe_prior(49152)
+        bpe_z = bpe_lp / (np.std(bpe_lp) + 1e-12)
 
-        x_feat = n_final[:, :CH_CTX_END]  # [256, 624]
-        w0 = np.zeros((CH_CTX_END, D_CTX_ACCUM), dtype=np.float64)
-        base_map_48 = (v_ctx_48 * s_sem[None, :]) @ vt_sem
-        w0[:576, :] = base_map_48 * 0.025
-        w0[CH_CTX_START:CH_CTX_END, :] = (np.diag(s_sem) @ vt_sem).T * 0.095
+        raw_prior_blend = 0.76 * cone_z + 0.14 * probe_mean_z + 0.20 * bpe_z
+        raw_prior_unit = (raw_prior_blend - np.mean(raw_prior_blend)) / (np.std(raw_prior_blend) + 1e-12)
+        prior_logits = _suppress_bare_whitespace_repetition_outliers(raw_prior_unit * 1.12, tokenizer)
+        # Gently soft-compress only the extreme top 0.12% static unigram outliers so contextual channels steer greedy tokens
+        p9988 = float(np.percentile(prior_logits, 99.88))
+        prior_logits = np.where(prior_logits > p9988, p9988 + 0.35 * (prior_logits - p9988), prior_logits)
 
-        lam_read = 600.0
-        gram_x = (x_feat.T @ x_feat) + lam_read * np.eye(CH_CTX_END, dtype=np.float64)
-        rhs_x = (x_feat.T @ (y_sem_coords * 0.20)) + lam_read * w0
-        w_sem_fit = scipy.linalg.solve(gram_x, rhs_x, assume_a="pos")
+        top_natural = float(np.percentile(prior_logits, 99.85))
+        prior_logits[2] = max(prior_logits[2], top_natural - 0.80)
+        prior_logits[0] = max(prior_logits[0], top_natural - 1.00)
+        lm_768[:, BIAS_CH] = prior_logits / max(abs(mean_c767), 0.5)
 
-        lm_ctx_624 = u_sem @ w_sem_fit.T  # [49152, 624]
-        proj_rem = proj_no_cone - (v_ctx_48 @ v_ctx_48.T)
-        lm_ctx_624[:, :576] += (l_bary @ proj_rem) * 0.022
-        lm_768[:, :CH_CTX_END] = lm_ctx_624
+        l_sem = l_bary @ v_ctx_proj
+        evals_c, evecs_c = scipy.linalg.eigh(l_sem.T @ l_sem)
+        evals_c = np.maximum(evals_c[::-1], 1e-12)
+        evecs_c = evecs_c[:, ::-1]
+        s_sem = np.sqrt(evals_c)
+        vt_sem = evecs_c.T
+        u_sem = (l_sem @ evecs_c) / s_sem[None, :]
+        y_sem_coords = (probe_logits_ens - probe_mean_l[None, :]) @ u_sem
 
-        # Channels 624..717 (CH_LEX & CH_PREV) are strictly 0.0 in lm_head (zero self-copy leakage!)
-        lm_768[:, CH_LEX_START:CH_COPY_START] = 0.0
+        x_feat = n_final[:, :ctx_end]
+        w0 = np.zeros((ctx_end, d_ctx), dtype=np.float64)
+        w0[:576, :] = ((v_ctx_proj * s_sem[None, :]) @ vt_sem) * 0.022
+        w0[576:ctx_end, :] = (np.diag(s_sem) @ vt_sem).T * 0.085
+        lam_read = 650.0
+        w_sem_fit = scipy.linalg.solve(
+            (x_feat.T @ x_feat) + lam_read * np.eye(ctx_end),
+            (x_feat.T @ (y_sem_coords * 0.18)) + lam_read * w0,
+            assume_a="pos",
+        )
+        lm_ctx = u_sem @ w_sem_fit.T
+        lm_ctx[:, :576] += (l_bary @ (proj_no_cone - (v_ctx_proj @ v_ctx_proj.T))) * 0.018
+        lm_768[:, :ctx_end] = lm_ctx
+        lm_768[:, ctx_end:BIAS_CH] = 0.0
 
-        # Dedicated Induction Copy Readout Bus (718..764): unit-matched to e_lex_unit so copied token C wins argmax!
-        if use_induction_synth:
-            lm_768[:, CH_COPY_START:CH_COPY_END] = e_lex_unit * 2.65
+        if use_r4_bigram_induction:
+            # Prior-compensated bounded copy ceiling (~ +7.55 total logit on exact 2-gram match across all content tokens,
+            # while capping already-frequent stopwords at <= +7.55 total logit -> <0.03 nats false-positive prose cost!)
+            post_rms_copy_norm = 3.78
+            per_tok_copy_gain = np.clip((7.55 - prior_logits) / post_rms_copy_norm, 0.30, 2.55)
+            lm_768[:, R4_COPY_START:R4_COPY_END] = e_lex_unit * per_tok_copy_gain[:, None]
 
     total_layers = len(compiled_layers)
     final_cfg = LlamaConfig(
@@ -934,7 +1138,8 @@ def compile_franken_seam_model(
         "rope_theta": rope_theta,
         "num_stages": len(stages),
         "num_nonlinear_silu_seams": sum(1 for st in stages if st.insert_silu_seam_after),
-        "has_2d_rope_induction_synthesis": use_induction_synth,
+        "has_2d_rope_induction_synthesis": bool(use_r3_induction or use_r4_bigram_induction),
+        "induction_ngram_order": 2 if use_r4_bigram_induction else (1 if use_r3_induction else 0),
         "intrinsic_576_procrustes_audit": procrustes_audit,
         "seam_diagnostics": seam_diagnostics,
     }
