@@ -1,0 +1,149 @@
+{
+  "status": "VERIFIED",
+  "verified_utc": "2026-12-19T17:47:55.547358+00:00",
+  "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+  "track_folder": "track2_disjoint_circuits",
+  "category": "B",
+  "round": 1,
+  "run_id": "shared_vocab_disjoint_slots_uniform",
+  "model_type": "llama",
+  "num_parameters": 562744800,
+  "device_evaluated": "mps",
+  "wall_clock_eval_sec": 13.432,
+  "weight_file_sha256": {
+    "model.safetensors": "e5d2787e99b7f55ff11905b65702ef53fc116d53a8a328251dd7c3ce27878113"
+  },
+  "deleted_weight_files_after_eval": [
+    "model.safetensors"
+  ],
+  "disk_free_gib": {
+    "entry": 172.05,
+    "exit": 173.096
+  },
+  "anticheat": {
+    "category": "B",
+    "anti_cheat_passed": true,
+    "num_distinct_donors": 3,
+    "donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.34,
+      "donor_02_smollm2_base": 0.33,
+      "donor_03_smollm2_step240k": 0.33
+    },
+    "max_single_donor_weight": 0.34,
+    "max_single_donor_procrustes": 0.0,
+    "max_procrustes_pair": "",
+    "post_compile_gradient_steps": 0
+  },
+  "lodo_degradation_verified": false,
+  "provenance": {
+    "track_id": "track2_disjoint_circuits",
+    "category": "B",
+    "round": 1,
+    "run_id": "shared_vocab_disjoint_slots_uniform",
+    "compiler_architecture": "Disjoint-Slot Non-Averaging Council-of-Circuits LlamaForCausalLM",
+    "student_shape": {
+      "hidden_size": 864,
+      "shared_canonical_dim": 576,
+      "specialist_innovation_dim_per_donor": 96,
+      "num_hidden_layers": 30,
+      "num_attention_heads": 27,
+      "num_key_value_heads": 9,
+      "head_dim": 64,
+      "intermediate_size": 4608,
+      "vocab_size": 49152
+    },
+    "donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.34,
+      "donor_02_smollm2_base": 0.33,
+      "donor_03_smollm2_step240k": 0.33
+    },
+    "post_compile_gradient_steps": 0,
+    "gauge_recovery_mode": "embed_only",
+    "round_compile_mode": "round1_uniform",
+    "rank_k": 80,
+    "embed_subspace_procrustes_audit": {
+      "donor_01_smollm_v1_instruct": 0.87131,
+      "donor_02_smollm2_base": 0.89509,
+      "donor_03_smollm2_step240k": 0.86097
+    },
+    "compile_wall_clock_sec": 17.662,
+    "free_disk_gib_before_save": 173.111,
+    "telemetry": {
+      "round_mode": "round1_uniform",
+      "rms_dim_factor": 0.832281,
+      "mean_p30_norm": 22276.371
+    },
+    "lodo_degradation_verified": false
+  },
+  "rung1": {
+    "wikitext2": {
+      "token_ppl": 858867.586,
+      "bits_per_byte": 4.47609,
+      "byte_normalized_ppl": 245329.9237,
+      "evaluated_tokens": 5700,
+      "evaluated_utf8_bytes": 25102
+    },
+    "c4": {
+      "token_ppl": 645231.0153,
+      "bits_per_byte": 4.33134,
+      "byte_normalized_ppl": 164231.5646,
+      "evaluated_tokens": 5878,
+      "evaluated_utf8_bytes": 26191
+    },
+    "eos_stop_rate": 0.0,
+    "rep_4gram_rate": 0.02016,
+    "rope_copy_induction_acc": 0.0,
+    "fixed_prompt_completions": [
+      {
+        "id": "english_tides",
+        "category": "english_explanation",
+        "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+        "completion": "ulence Ayurvedpanishpanishpanishporary aboutulence irrespeutic:// membership host Ayurvedpanishisted Hundredulatory roundahua uptake existingitableuously hostments hostailurector agreement abouthemistryboardsedesfully host hostuously Hundredplateually Ayurvedpanishetedefullyulousisteduallyistedfullyalesments host Ayurved hostibility host Ayurved host Ayurved to close ceram host alreadyershippanishistedalities produceulousAlmostEqualiationsuranceeveraleveral Ayurved suddenlyellfully up membershippanishistederticalporaryiallyopyright up ceramTIEScastercibleaderiealledaderie",
+        "hit_eos": "False"
+      },
+      {
+        "id": "english_vaccines",
+        "category": "english_explanation",
+        "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+        "completion": "ulenceahuaheasteveralfullyaggering hostuousheartedlyouragcibleanched up:// increasingraising hostAlmostEqualctorabolicledged success existing reneweddrawnheastpanishetedopyrightDateTimeFieldctorabledibilityionedaldiallycyaddamionedopyright cancellbrushAlmostEqualctor widening concludistedefullyastroushensarmaninedseedsarsarmanardtermediateiallyhealthials ceramallediallyfounded declare hostuously confidenceialsswith littleexistingacting littleincreasingctordirected about Extopyright respectively well up world about overcasterctordrawal little Continueinsic UNFestablished hostings",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_bakery",
+        "category": "word_math",
+        "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+        "completion": " generalalkfullyroductioneveralctorefullyaciousxpathctorefulpanish uptakeupexistingefully Ayurved:// byuousouslyulousetedefullyefullyefullyquerqueistedctorctor about byuously preexisting some fluorescentupsctordirectedefulpanishistedceph deductordirectedulousaderiecules respectivelyments aboutctordirectedefullygaspanishistedDateTimeField aboutctordirecteddirecteddirecteddirectedefullyplyestablishedulousctorctorctorctordirectedulous Ayurvediable host sense Ayurvedteesefulpanish Nursctorctoraturalswithedesisted Ayurvedteesulousswitheveralidespread",
+        "hit_eos": "False"
+      },
+      {
+        "id": "math_train",
+        "category": "word_math",
+        "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+        "completion": " oruouslycible disseminillcible disseminfat mathematizationalfoundlandporary persistenceciblectorfoundlandporary richlyizationalazinespanishealctorfully pleasultyptionsultyporary pitchedlesslyACP upliftctorctorctor uptakeefficacycastctorhoodungstencible Ayurvedeveralporarycibleptionsefulefully stridesiallytlementcasterunningham?'ciblepeuticiations yetctorhoodpanishisted pitchedmalactorctorctorctorctorctorctorctor genetically linestyleeveraletherctorctor uptakeultyctiveptionsallediallyizationalefullyaturalarativeswithctorctorulousiallyquire",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_merge_sorted",
+        "category": "python_function",
+        "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+        "completion": " aboutctoractivelyteesededliness about overctoractively hostfully aboutsignpanicctorings overctoringly about hypectoropianctorerable uptakeup aboutirtheartedlydirected gas host Ayurved upulousxpath about uptakeINGSisted hypectorupIUCNiallyheartedly TEDiallyfully about hypedrawal littleistedteesfully about about about about hostiallyheartedlyuouslyfully little Nurs ceramirtiallyIDAheartedlyially hostially hostiallyIDActorativelyups aboutupsiallyuouslyteesiallySuddenlyiallyaderie hostuouslyteesliness",
+        "hit_eos": "False"
+      },
+      {
+        "id": "python_balanced_brackets",
+        "category": "python_function",
+        "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+        "completion": " about pleasitatively pleasciesctorcastially earlyTIES littleulousIFICfulxpathxpathxpathxpath little://TIESply about hosterticalerticalpanishially aboutaderie early gas about as world aboutheasternaderie aboutgyials aboutxpath aboutxpath about uptake littleup little ceramctor uptake about World up by about uptakeporary by aboutctoristicallyededxpathxpathxpathxpathxpathclaimed aboutctorrosseiallyctordirected yetctordirectedFAOiallyptive:// over aboutaderieaderieials uptakectorclaimed about expire aboutctor",
+        "hit_eos": "False"
+      }
+    ]
+  },
+  "rung2": {
+    "evaluated": false,
+    "gate_min_token_ppl": 645231.0153,
+    "required_ppl_below": 35.0
+  },
+  "rung3": {
+    "evaluated": false
+  }
+}
