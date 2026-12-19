@@ -10,7 +10,7 @@ Sections 4.2 and 7.2 of [the paper](../main.pdf) ask how much a fingerprint can 
 | [Substitution.lean](Substitution.lean) | Proposition 2 for representation and selection. It bounds the increase in uniform error for each nonexpanding target and output model and proves equality for the within-family copy. |
 | [NoiseWidth.lean](NoiseWidth.lean) | The row threshold for noisy activations in singular coordinates. Only gains strictly above the noise radius count. |
 
-In `Substitution.lean`, `c = false` allows arbitrary assignments and `c = true` requires continuous rules. The propositions `increase_le_copy` and `increase_eq_copy` give the upper bound and the attaining instance with infima over admissible uniform upper bounds. The free-observation case uses the paper’s maximum-norm recovery theorem. That case, the extension at zero infimum to arbitrary continuous transformations of the profile, the singular value decomposition, the intervention error calculation and smoothness are analytic arguments. Section 9 lists the scope of the formal proofs.
+In `Substitution.lean`, `c = false` allows arbitrary assignments and `c = true` requires continuous rules. The propositions `increase_le_copy` and `increase_eq_copy` give the upper bound and the attaining instance with infima over admissible uniform upper bounds. The free-observation case uses the paper’s maximum-norm recovery theorem. That case, the extension at zero infimum to arbitrary continuous transformations of the profile, the singular value decomposition, the intervention error calculation and smoothness are analytic arguments. Section 10 lists the scope of the formal proofs. The neighborhood result in Claim 10.1 is proved in the manuscript.
 
 ## Check all five files
 

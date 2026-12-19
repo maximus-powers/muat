@@ -1,14 +1,25 @@
 \section[The finite mixture criterion]{Approximating the functions behind the behaviors\sectionposition\\from their fingerprints alone}\label{sec:mixtures}
 
-Suppose a network predicts from both fingerprint \(y\) and input \(x\)
-\cite[Thm.~16]{sarangi}. If it starts with \(\sigma(Ay+Bx+b)\), we can
-issue weights before \(x\) arrives. Write \(b+Ay\) as the bias and keep
-\(B\) and all later layers. Every prediction is unchanged. What if the
-required model is a single square?
+Fast weights~\cite{schmidhuber1992fast}, hypernetworks~\cite{ha2017hypernetworks}
+and generators of policies~\cite{faccio2022goals} let one model produce
+parameters for another. Chen and Chen~\cite{chen} and DeepONet~\cite{lu} show how to learn an
+operator from sampled functions. Sarangi et al.~\cite[Thm.~16]{sarangi}
+give a finite-probe approximation theorem for functionals and operators
+on their compact families of multilayer perceptrons and attention stacks.
+The operator predictor sees a fingerprint \(y\) of layer activations and
+the evaluation input \(x\). Even a joint network
+starting with \(\sigma(Ay+Bx+b)\) can issue weights in advance.
+Write \(b+Ay\) as the bias and keep \(B\) and all subsequent layers.
+HyperDeepONet~\cite{hyperdeeponet} explicitly uses a hypernetwork to
+generate the target network's parameters.
+
+Now let the recipient specify the output architecture. The two readings
+on page one suffice for exact reconstruction with two squares. What
+guarantee remains if the recipient can run only one square?
 
 Fix a nonempty family \(\RR\) of continuous models \(R:W_R\to\BB\).
 Take \(\BB=C(K,\R)\) with the uniform norm on a nonempty compact
-metric space \(K\). We seek the following guarantee. For every nonempty
+metric space \(K\). Consider the following guarantee. For every nonempty
 compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
 \(\varepsilon>0\), there are \(R\in\RR\) and \(H\in C(Y,W_R)\) with
 \[
@@ -17,28 +28,20 @@ compact metric space \(Y\), every \(F\in C(Y\times K,\R)\) and every
 \]
 At reading \(y\) the rule must commit before \(x\) arrives. With slack,
 each good answer works nearby. Compactness leaves finitely many.
-On overlaps we can blend their behaviors. Can weights follow the
-proportions?
+On overlaps, blend their behaviors. Can weights follow the proportions?
 
-Now allow any real normed \(\BB\) and nonempty family \(\RR\)
-of continuous \(R:W_R\to\BB\) on nonempty topological spaces.
-Use the compact problems of Section~\ref{sec:errors} and write
-\(\sel=\inf_{R\in\RR}\Es(R)\).
-
-For any list \(b=(b_1,\ldots,b_m)\) of \(m\ge1\) behaviors in \(\BB\),
-including ones the models may fail to realize, put
+Return to an arbitrary real normed space \(\BB\). For any finite
+list \(b=(b_1,\ldots,b_m)\) in \(\BB\), even one with unrealizable
+entries, recall \(M_b(p)=\sum_i p_i b_i\) on the simplex \(\Delta_m\).
+Compare
 \[
- \Delta_m=\{p\in[0,1]^m:\textstyle\sum_i p_i=1\},\qquad
- M_b(p)=\sum_i p_i b_i .
+ E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p),\qquad
+ \mu(b)=\inf_{R\in\RR,\,H\in C(\Delta_m,W_R)}
+               \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
 \]
-Give the hypernetwork \(p\) itself. Its best uniform error over all blends is
-\[
-  \mu(b)=\inf_{R\in\RR,\ H\in C(\Delta_m,W_R)}
-             \max_{p\in\Delta_m}\|R(H(p))-M_b(p)\|.
-\]
-Put \(E_b=\inf_{p:Y\to\Delta_m}\Loss(M_b\circ p)\). Here we choose
-proportions separately at each reading. In \(\mu(b)\) one continuous
-weight rule must follow them all.
+For \(E_b\), choose the proportions separately at each reading.
+For \(\mu(b)\), give the proportions themselves to the generator.
+One continuous weight rule must follow them all.
 
 \begin{theorem}[Meta Universal Approximation Theorem]\label{thm:muat}
 The following are equivalent.
@@ -63,7 +66,6 @@ For each list some problem attains the upper gap. In fact
 Both left sides range over all the compact problems above.
 \end{theorem}
 
-\pagebreak
 \begin{proof}
 \emph{From local answers to one rule.}
 Suppose each reading \(y\in Y=O(J)\) admits a choice \(c_y\) with
@@ -72,7 +74,9 @@ The bad readings \(O\{j:\phi(j,c_y)\ge a\}\) form a compact set
 missing \(y\), so \(c_y\) works nearby. Strict slack matters.
 For the identity on \([0,1]\) constant zero fits exactly only at zero.
 
-Take a finite such cover \(U_i\) with choices \(c_i\).
+The local choices in the Leray--Schauder construction
+\cite{zappala,yp1983} give a useful form of approximate selection
+\cite{michael}. Take a finite such cover \(U_i\) with choices \(c_i\).
 Normalize \(d(y,Y\setminus U_i)\) to sum to one, using one for an
 empty complement. The coefficients \(\lambda_i\) are Lipschitz
 since the denominator has positive minimum. At \(Oj\) all active
@@ -85,30 +89,12 @@ Apply this twice. For \(a>E_b\) blend proportions with loss
 blend behaviors with loss \(\|c-T_j\|\). The choices supply a
 finite list \(b\) with \(\Eo\le E_b<a\), so \(\inf_b E_b=\Eo\).
 
-\emph{What does it cost to use a substitute?}
-To replace \(M_b\), consider any continuous \(A:X\to\BB\) on nonempty
-compact metric \(X\) and nonexpanding \(g:T(J)\cup A(X)\to\BB\). Write \(e_i(O,T;\RR)\) for the infimum
-over \(\RR\) of error \(i\) in \eqref{eq:three},
-abbreviating singletons by their model. For \(i=\mathrm{rep},\mathrm{sel}\)
-put \(d_i(A,\RR)=e_i(\mathrm{id}_X,A;\RR)\) and \(d=d_{\mathrm{sel}}\).
-Then
-\begin{equation}\label{eq:substitute}
- e_i(O,g\circ T;\RR)\le
- \underbrace{e_i(O,T;A)}_{\text{reconstruction}}+
- \underbrace{d_i(g\circ A,\RR)}_{\text{translation}} .
-\end{equation}
-Compose the weight rules \(H:Y\to X\) and \(h:X\to W_R\), both
-continuous for selection. At \(x=H(Oj)\),
-\[
- \|R(h(x))-g(T_j)\|\le\|R(h(x))-g(A(x))\|+\|A(x)-T_j\|.
-\]
-Take suprema and then infima. Either term can be isolated exactly.
-Fix the original problem and take \(g=\mathrm{id},\ \RR=\{A\}\)
-to make translation free. Fix the translation and take
-\(J=X,\ O=\mathrm{id}_X,\ T=A\) to make reconstruction free.
-Thus for \(g=\mathrm{id}\),
-\(\max_{J,O,T}\{\sel-\Es(A)\}=d(A,\RR)\).
-The maximum is over problems. Neither infimum need be attained.
+\emph{The identity as a test.}
+For any continuous model \(A:X\to\BB\) on compact metric \(X\),
+\eqref{eq:substitute} gives \(\sel-\Es(A)\le d(A,\RR)\).
+Take \(J=X\), \(O=\mathrm{id}_X\), \(T=A\). Returning \(x\) itself
+costs zero in \(A\), so this problem attains the bound, even if the
+infimum defining \(d\) is unattained.
 
 At \(A=M_b\) this is \eqref{eq:local} since \(d(M_b,\RR)=\mu(b)\),
 with the simplex itself attaining the gap. Now
@@ -127,11 +113,11 @@ Fix \(R\). Assign continuous \(H_Z(p):Z\to W_R\) to each continuous
 probe \(p:Z\to X\) on compact metric \(Z\). Compatibility with
 precomposition forces \(H_Z(p)=H_X(\mathrm{id}_X)\circ p\)
 by applying it to \(\mathrm{id}_X\circ p\) (Figure~\ref{fig:lift}).
-Thus one translator serves every probe. The worst error of a compatible
-translator against \(g\circ A\) occurs at the identity (metric
-Yoneda~\cite[p.~154]{lawvere}). In Section~\ref{sec:storage} the same
-decomposition \eqref{eq:substitute} prices what we lose by replacing a
-subject with its stored fingerprint.
+The translator \(H_X(\mathrm{id}_X)\) therefore serves every probe.
+Its worst error already occurs at the identity. The theorem allows
+each problem its own rule, yet the identity still forces the full cost
+of translation. This is the same extremal argument as in metric
+Yoneda~\cite[p.~154]{lawvere} and Proposition~\ref{prop:replace}.
 
 \paragraph{Two limits of the universal test.}
 Suppose there is \emph{one} integer \(0\le q<\dim\BB\) such that every
@@ -158,7 +144,9 @@ of \(C\)~{\renewcommand*{\multicitedelim}{\addsemicolon\space}%
 \cites[Eq.~(1.4)]{nonlinear}[\S1]{stable}}.
 
 \paragraph{From continuous maps to neural networks.}
-Classical approximation enters once a continuous weight rule exists.
+The role of continuous parameter selection in approximation
+\cite{kainen,yarotsky17} also arises in hypernetwork complexity
+\cite{galanti} and constrained readouts~\cite{kratsios2020readout}.
 Uniform density in \(C(Y,W_R)\) for a compatible metric preserves the
 infimum by continuity of \(R\) at the compact image \(H(Y)\).
 For compact \(Y\subset\R^m\) and Euclidean weights apply
@@ -169,9 +157,10 @@ If \(W_R\subset\R^p\) admits a continuous retraction from an open
 neighborhood, approximate \(H\) in \(\R^p\) and retract.
 
 \begin{corollary}[Parallel output models]\label{cor:parallel}
-Suppose that for any finite list of realized models the family can run
-them in parallel and sum their outputs in proportions \(p_i\), with
-weights continuous in \(p\). Then Theorem~\ref{thm:muat}(i) holds if
+Suppose the family can aggregate parallel branches. That is, for any
+finite list of realized behaviors it can realize their weighted average
+with weights continuous in the proportions \(p\). Then
+Theorem~\ref{thm:muat}(i) holds if
 and only if individual realizable behaviors are dense in \(\BB\).
 \end{corollary}
 \begin{proof}
@@ -193,14 +182,18 @@ and shallow \(\tau\)-network \(H:Y\to\R^N\) as above satisfy
  \sup_{y\in Y,\,x\in K}
  \left|F(y,x)-\sum_{i=1}^N H_i(y)\,\sigma(w_i\Tp x+b_i)\right|<\varepsilon .
 \]
-Blend to within \(\varepsilon/3\) as in Theorem~\ref{thm:muat},
-approximate each entry by a shallow \(\sigma\)-network within
-\(\varepsilon/3\), concatenate the units, and let \(H\) approximate the
-scaled final coefficients within \(\varepsilon/3\)~\cite{chen,lu}.
+Blend to within \(\varepsilon/3\) as in Theorem~\ref{thm:muat}
+and approximate each entry within \(\varepsilon/3\) by a shallow
+\(\sigma\)-network~\cite{chen,lu}. Concatenating their units \(g_i(x)=
+\sigma(w_i\Tp x+b_i)\) gives continuous coefficients \(a_i(y)\).
+Put \(M=\sum_i\|g_i\|_\infty\). Choose \(H\) with
+\(\delta=\max_i\|H_i-a_i\|_\infty<\varepsilon/[3(1+M)]\).
+The total error from replacing the coefficients is at most
+\(M\delta<\varepsilon/3\).
 
 \subsection{Why two at a time is insufficient and the exact cost of mixing squares}\label{sec:orient}
 
-Low-loss paths between checkpoints~\cite{garipov,ainsworth2023gitrebasin}
+Observation and noisy probe recovery were settled two tasks at a time (Proposition~\ref{prop:recovery} in Section~\ref{sec:pairs}). Low-loss paths between checkpoints~\cite{garipov,ainsworth2023gitrebasin}
 test models two at a time. Could every pair pass while a three-way
 mixture fails?
 
@@ -229,9 +222,9 @@ Choose a direction \(v_i\in\{u_i,-u_i\}\) for each line. Then
       \tfrac14\min_{v_i=\pm u_i}\ \max_{i,j}\|v_i-v_j\|_2^2 .}
 \]
 For optimal signs the linear generator \(w(p)=\sum_i p_i v_i\)
-is optimal among all continuous generators. The same minimum holds
-if we test only mixtures of at most two entries at a time, requiring
-the same continuous generator on the union of the edges.
+attains this bound. Testing only mixtures of at most two entries
+at a time gives the same minimum, provided one continuous generator
+serves the entire union of the edges.
 \end{theorem}
 
 \begin{proof}
@@ -285,30 +278,83 @@ Any single edge can be oriented \(60^\circ\) apart for error \(1/4\).
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
-  \foreach \dx/\cap in {0/{Choose \(A\)},4.55/{Keep \(B\) close to \(A\)},9.1/{Keep \(C\) close to \(B\)}}{
-    \begin{scope}[shift={(\dx,0)}]
-      \draw[black!22] (0,0) circle (1.06);
-      \foreach \a in {0,60,120} \draw[black!40] (\a:1.18)--(\a:-1.18);
-      \draw[->,very thick] (0,0)--(0:1.06) node[right] {\(A\)};
-      \ifdim\dx pt>0pt
-        \draw[->,very thick] (0,0)--(60:1.06) node[above] {\(B\)};
-        \draw (0:.42) arc (0:60:.42);
-      \fi
-      \ifdim\dx pt>5pt
-        \draw[->,very thick] (0,0)--(120:1.06) node[above] {\(C\)};
-        \draw (60:.42) arc (60:120:.42);
-        \draw[dashed,thick] (120:1.06)--(0:1.06);
-      \fi
-      \fill (0,0) circle (1.3pt);
-      \node at (0,-1.47) {\cap};
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,line join=round,font=\small]
+  % Left panel: Three fixed lines and forced 120 deg chord
+  \begin{scope}[shift={(0,0.22)}]
+    \draw[black!22] (0,0) circle (1.22);
+    \foreach \a in {0,60,120} \draw[black!38] (\a:1.34)--(\a:-1.34);
+    \draw[->,very thick] (0,0)--(0:1.22) node[right=2pt] {\(A\,(0^\circ)\)};
+    \draw[->,very thick] (0,0)--(60:1.22) node[right=3pt] {\(B\,(60^\circ)\)};
+    \draw[->,very thick] (0,0)--(120:1.22) node[left=3pt] {\(C\,(120^\circ)\)};
+    \draw (0:.40) arc (0:60:.40);
+    \draw (60:.48) arc (60:120:.48);
+    \node[font=\scriptsize] at (22:.64) {\(60^\circ\)};
+    \node[font=\scriptsize] at (100:.68) {\(60^\circ\)};
+    \draw[dashed,very thick] (120:1.22)--(0:1.22);
+    \draw[thin,black!65] (0.04,0.68) -- (0.04,1.42);
+    \node[font=\scriptsize\bfseries] at (0.04,1.60) {\(120^\circ\) chord (\(\sqrt{3}\))};
+    \fill (0,0) circle (1.5pt);
+    \node[font=\footnotesize\bfseries] at (0,-1.96) {(a) Three fixed lines};
+    \node[font=\scriptsize,black!75] at (0,-2.26) {two \(60^\circ\) turns force one \(120^\circ\) jump};
+  \end{scope}
+
+  % Right panel: 3-anchor radial blend simplex Delta_3
+  \begin{scope}[shift={(8.25,0.22)}]
+    \coordinate (vA) at (-1.75,-0.92);
+    \coordinate (vB) at (1.75,-0.92);
+    \coordinate (vC) at (0,1.58);
+    \coordinate (vM) at (0,-0.08);
+
+    \fill[black!5] (vA) -- (vB) -- (vC) -- cycle;
+    \draw[thick] (vA) -- (vB) -- (vC);
+    \draw[very thick,dashed] (vA) -- (vC);
+    \node[font=\scriptsize,anchor=east] at (-1.12,.43) {joint cost \(3/4\)};
+    \draw[dashed,thin,black!55] (vA) -- (vM) (vB) -- (vM) (vC) -- (vM);
+
+    % Helper mini radial glyphs positioned cleanly OUTSIDE vertices (labels above A & B so bottom is wide open!)
+    \foreach \pt/\ang/\dx/\dy/\ly/\lbl in {
+      vA/0/-1.12/0.16/0.54/{A\,(0^\circ)},
+      vB/60/1.12/0.16/0.54/{B\,(60^\circ)},
+      vC/120/1.15/0.02/-0.54/{C\,(120^\circ)}
+    } {
+      \fill (\pt) circle (2.2pt);
+      \begin{scope}[shift={($(\pt)+(\dx,\dy)$)}]
+        \draw[dashed,thin,black!45] (0,0) circle (0.16);
+        \draw[thick,fill=black!8,domain=0:360,samples=64]
+          plot (\x:{0.16 + 0.27*cos(\x-\ang)*cos(\x-\ang)}) -- cycle;
+        \node[font=\scriptsize\bfseries] at (0,\ly) {\(\lbl\)};
+      \end{scope}
+    }
+
+    % Center blend (A+B+C)/3 = isotropic flat 0.50 circle vs best 1-square peanut
+    \begin{scope}[shift={(vM)}]
+      \fill[white] (0,0) circle (0.52);
+      \draw[black!22,thin] (0,0) circle (0.48);
+      \path[fill=black!12,even odd rule]
+        (0,0) circle (0.325)
+        plot[domain=0:360,samples=64] (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
+      \path[pattern=north east lines,pattern color=black!40,even odd rule]
+        (0,0) circle (0.325)
+        plot[domain=0:360,samples=64] (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
+      \draw[very thick] (0,0) circle (0.325);
+      \draw[thick,dashed,domain=0:360,samples=64]
+        plot (\x:{0.18 + 0.29*cos(\x-30)*cos(\x-30)}) -- cycle;
     \end{scope}
-  }
+    \node[font=\scriptsize,black!75,fill=white,inner sep=1.2pt] at (0,-0.92) {each edge alone \(1/4\)};
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.2pt] at (0,-1.34) {centroid cost \(1/2\)};
+
+    \node[font=\footnotesize\bfseries] at (0,-1.96) {(b) Radial blend simplex \(\Delta_3\)};
+    \node[font=\scriptsize,black!75] at (0,-2.26) {one choice of signs for all three edges};
+  \end{scope}
 \end{tikzpicture}
-\caption{Three fixed lines. After two short turns, the remaining
-pair is \(120^\circ\) apart. The dashed chord has squared length
-three. Reversing an arrow moves the long chord to another pair
-or makes all three long.}\label{fig:signs}
+\end{adjustbox}
+\caption{Separate pairs or one rule? (a) The signs shown make
+\(AC\) the long chord. Reversing one arrow moves the long chord or
+makes all three long. (b) Each edge considered alone costs \(1/4\).
+The centroid forces representation error \(1/2\). One continuous
+rule on all three edges costs \(3/4\), already forced along the
+long pair for its choice of signs.}\label{fig:signs}
 \end{figure}
 
 Exact proportions give \(\Eo=0\). Pointwise, keeping the leading
@@ -335,12 +381,13 @@ Refining the open cover in Theorem~\ref{thm:muat} to multiplicity at most
        =\sup_{m\ge1,\ b\in\BB^m}\mu^{[d]}(b).
 \]
 
-\paragraph{What if we only need a quarter-turn?}
+\paragraph{What changes on a quarter-turn?}
 Take \(u=(\cos\theta,\sin\theta)\) for \(0\le\theta\le\pi/2\).
 The nonnegative square roots of the diagonal of \(P=uu\Tp\) give one
 continuous square with \(\Es=0\). Yet \(\inf_b(E_b+\mu(b))=1/2\):
 any list within \(E_b\) of both endpoints includes their midpoint
 \(1/2\) within \(E_b\) in its hull, forcing \(\mu(b)\ge1/2-E_b\), while
 fine arc lists have diameter \(\sqrt2\) and \(\mu(b)=1/2\).
-The universal test charges for an unused chord. How do we measure the
-exact cost on one specified task?
+The universal test charges for an unused chord. Lemma~\ref{lem:task}
+isolates the cost of the requested arc. Section~\ref{sec:literature}
+will recover it by blending only neighboring lines.

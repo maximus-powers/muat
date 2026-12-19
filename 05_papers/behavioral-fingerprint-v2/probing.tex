@@ -1,0 +1,193 @@
+\section{Effective probing under noise}\label{sec:recovery}\label{sec:pairs}
+He et al.~\cite{he2019sensitive} select inputs sensitive to changes
+in a network. Leshin et al.~\cite{leshin2026endpoints} compare output
+distributions on fixed prompts to monitor endpoint stability.
+Kahana et al.'s ProbeGen~\cite{probegen} learns probes for predicting
+model properties. Once the changes of interest are fixed, which pairs must a panel separate?
+At a given reading, each scalar target permits an interval of answers.
+If every two intervals meet, a common answer exists. This works at every
+input and in every output coordinate. For weights, even three lines will
+defeat a pairwise test (Section~\ref{sec:orient}).
+
+Take a nonempty compact metric input space \(K\), \(d\ge1\), and
+\[
+ \BB=C(K,\R^d),\qquad \|f\|_\infty=\max_{x\in K,\,1\le i\le d}|f_i(x)|.
+\]
+Write \(\Delta_{jk}=\|T_j-T_k\|_\infty\) and \(s_{jk}=d_Z(Oj,Ok)\).
+The sensitivity bound \(L\) applies to the behavior predicted by \(A\).
+For \(A=R\circ H\), the bound \(\Lip(A)\le\Lip(R)\Lip(H)\) holds when both
+factors are Lipschitz. A bound on the weights alone does not give \(L\).
+
+\begin{prop}[Recovery from pairs]\label{prop:recovery}
+Under Section~\ref{sec:errors}, prescribe continuous tolerances
+\(a_j\ge0\) on \(J\) and a continuous pseudometric \(\rho\) on \(Y\).
+A predictor can meet every tolerance and satisfy
+\(\|A(y)-A(z)\|_\infty\le\rho(y,z)\) exactly when
+\[
+             \boxed{\Delta_{jk}\le a_j+a_k+\rho(Oj,Ok)\quad(j,k\in J).}
+\]
+Without a prescribed \(\rho\), checking just equal readings suffices
+even for continuous prediction. In particular, the optimum at slope
+\(L\ge0\) and the unrestricted optimum are
+\begin{align}
+ E_L&=\tfrac12\max_{j,k\in J}\{\Delta_{jk}-Ls_{jk}\},\label{eq:L}\\
+ \Eo&=\tfrac12\max_{Oj=Ok}\Delta_{jk}.\label{eq:fiber}
+\end{align}
+Both are attained. In \eqref{eq:fiber} one can even choose \(A\)
+continuous on \(Y\).
+\end{prop}
+\begin{proof}
+The triangle inequality through the two predictions gives the test.
+At equal readings the predictions coincide for any rule. Conversely
+take the McShane--Whitney envelope~\cite{mcshane,whitney}
+\[
+  A(y)_i(x)=\max_{j\in J}\{T_j(x)_i-a_j-\rho(y,Oj)\}.
+\]
+Compactness gives continuity in \(x\). Each term varies by at most
+\(\rho(y,z)\) from \(y\) to \(z\), so the maximum does too. At \(y=Ok\)
+the term \(j=k\) gives \(T_k(x)_i-a_k\), and the pair test bounds every
+term above by \(T_k(x)_i+a_k\).
+
+If only equal readings have been checked, put
+\(g_{jk}=(\Delta_{jk}-a_j-a_k)_+\) and take
+\[
+ \rho(y,z)=\sup_{s_{jk}>0} g_{jk}\min\{1,d_Z(y,z)/s_{jk}\}
+ \qquad(\sup\emptyset=0).
+\]
+This bounded supremum of truncated metrics is a pseudometric supplying
+each pair's required gap. Pairs with \(g_{jk}\ge\delta>0\) form a
+compact set disjoint from \(s_{jk}=0\), so their terms vanish uniformly
+as \(d_Z(y,z)\to0\) while the rest are at most \(\delta\), giving
+continuity. Taking \(\rho=Ld_Z\) or testing equal readings at constant
+tolerance yields \eqref{eq:L}--\eqref{eq:fiber}, providing an explicit
+alternative to continuous insertion~\cite{insertion}.
+\end{proof}
+
+Formula~\eqref{eq:fiber} gives the radius of information~\cite[Sec.~2]{traub}
+when coordinate intervals suffice. The norm matters: three
+indistinguishable vertices of a unit equilateral triangle permit scalar
+query error \(1/2\), whereas committing to one vector beforehand costs
+the circumradius \(1/\sqrt3\).
+
+\paragraph{What does it cost to match the best prediction on one task?}
+Several predictions can be equally good. A model need only match one.
+Put \(e=\Eo\) and let \(\mathcal A\) be the nonempty set of continuous
+predictions of loss \(e\).
+
+\begin{lemma}[The cost on one task]\label{lem:task}
+In the coordinate maximum norm above, for every continuous prediction
+\(B:Y\to\BB\) and every prescribed output model \(R\),
+\[
+ \Loss(B)=e+\min_{A\in\mathcal A}\|B-A\|_\infty,\qquad
+ \Es(R)=e+\inf_{A\in\mathcal A}d(A,\{R\}).
+\]
+Here \(d(A,\{R\})\) is the best uniform error in constructing
+\(A\) by a continuous choice of weights for \(R\).
+\end{lemma}
+\begin{proof}
+For feasible budgets \(a_j\) as in Proposition~\ref{prop:recovery}
+(with or without \(\rho\)), predictors \(\mathcal F\) meeting them,
+and continuous \(B\) respecting any prescribed \(\rho\), put
+\(\delta=\max_j(\|B(Oj)-T_j\|_\infty-a_j)_+\). The triangle inequality
+gives \(\min_{A\in\mathcal F}\|B-A\|_\infty\ge\delta\). For equality add
+one task per reading \(y\) asking for \(B(y)\) within \(\delta\).
+On \(J\sqcup Y\) old pairs pass by feasibility and new pairs by the
+bound on \(B\). Mixed pairs pass since
+\(\|B(y)-T_j\|_\infty\le\rho(y,Oj)+\delta+a_j\).
+Without \(\rho\) test only \(y=Oj\) in the mixed case.
+Proposition~\ref{prop:recovery} gives the required \(A\).
+Set \(a_j=e\) without \(\rho\) for the first identity,
+then take the infimum over continuous \(H\) with
+\(B=R\circ H\)~\cites[compare][Cor.~2.3]{yost1979}[Thm.~3.1]{dutta2011}.
+\end{proof}
+
+Allowing every optimal prediction is essential: if scalar targets are
+\(-1,1\) at one reading and \(1\) at a second, zero is already optimal
+with \(e=1\) while missing the second midpoint by one. With Euclidean
+loss the identity fails on \(\pm(1,0)\), where \((0,1)\) is distance one
+from the unique optimum \((0,0)\) yet has loss \(\sqrt2\).
+
+\paragraph{Choosing probes under uncertainty.}
+Fix a request. Row \(i\) asks for \(t_i\) within \(a_i\ge0\) and gives
+a reading anywhere in the closed maximum-norm box of radius \(\eta\ge0\)
+about \(z_i\). Put \(\Delta_{ij}=\|t_i-t_j\|_\infty\) and
+\(g_{ij}=(\|z_i-z_j\|_\infty-2\eta)_+\), the closest distance between
+boxes. On the disjoint union of boxes Proposition~\ref{prop:recovery} gives
+\begin{equation}\label{eq:check}
+   \text{meet all budgets at slope at most }L
+   \quad\Longleftrightarrow\quad
+   \Delta_{ij}\le a_i+a_j+L g_{ij}\quad\text{for every pair}.
+\end{equation}
+Without a slope limit check just the overlapping pairs. If those
+pass, the least slope is the largest
+\((\Delta_{ij}-a_i-a_j)_+/g_{ij}\) over positive gaps, or zero if
+there are none.
+
+Suppose the same answer faces edit checks \(E\) and preservation checks
+\(C\) on the same output coordinates. The check label is hidden.
+First test preservation pairs at their ceilings \(a_p\). If these pass,
+the edit pairs and mixed pairs give the least common edit error
+\[
+ \max\left\{\max_{i,j\in E}\frac{\Delta_{ij}-Lg_{ij}}2,\quad
+             \max_{i\in E,\,p\in C}(\Delta_{ip}-Lg_{ip}-a_p)\right\}.
+\]
+
+\paragraph{Which probes matter and which are redundant?}
+Take targets \(0,1\) with budget \(0.1\) each, requiring reading gap
+\(0.10\) at slope eight. A first probe gives \(0.01\); a second offers
+\(0.11\). Under noise \(0.005\) at each end, \(0.10\) survives:
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Panel & Noise & Closest gap & \(\Eo\) & \(E_8\) & Least \(L\)\\
+\midrule
+First probe & 0 & 0.01 & 0 & 0.46 & 80\\
+First probe & 0.005 & 0 & 0.5 & 0.5 & impossible\\
+Both probes & 0.005 & 0.10 & 0 & 0.10 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the same gap, holding one target within \(0.02\) leaves at least
+\(1-8(0.10)-0.02=0.18\) error on the other. This bound is attained.
+\input{probing-figure}
+For \(L>0\), each pair with \(\Delta_{ij}>a_i+a_j\) requires a probe
+separating nominal readings by at least
+\(2\eta+(\Delta_{ij}-a_i-a_j)/L\). Selecting a least-cost panel from a
+finite catalog is therefore set cover, and a probe is redundant in a
+feasible panel precisely when every pair it covers remains covered.
+One violating pair refutes a uniform guarantee. A passing panel
+certifies free prediction on the specified tasks. The mixture test in
+Theorem~\ref{thm:muat} transfers \eqref{eq:fiber} to the infimum for
+continuous weights. Tight ceilings require attainment. Transferring
+\eqref{eq:L} also requires control of the realized output slope.
+
+For jointly real analytic \(r\)-parameter families on connected domains,
+Sontag~\cite[Thm.~1]{sontag1996distinguishing} shows that \(2r+1\)
+generic inputs separate all distinct functions. Sarangi et
+al.~\cite[Thm.~9]{sarangi} show how access to layer activations can
+even identify weights with \(1+\max_{i<L}d_i\) inputs for their fully
+connected networks with analytic, injective, nonpolynomial activation.
+This holds for almost every such panel outside a panel-dependent
+exceptional set of weights.
+What if only some distinctions matter? Let \(q:J\to Q\) be a continuous
+request into a metric space. Write \(j\sim k\) when \(q(j)=q(k)\)
+and all available continuous real probes agree.
+
+\begin{corollary}[The information left after all finite panels]\label{cor:panels}
+For an output family satisfying the finite mixture criterion of Theorem~\ref{thm:muat}\textup{(i)},
+\[
+  \inf_{P\ {\rm finite}}\sel(O_P,T)
+              =\tfrac12\max_{j\sim k}\|T_j-T_k\|_\infty,
+       \qquad O_Pj=((s(j))_{s\in P},q(j)).
+\]
+Arbitrarily accurate synthesis is possible if and only if, at equal
+requests, agreement on all probes implies agreement on the target.
+\end{corollary}
+\begin{proof}
+Equivalent tasks share every prediction, giving the lower bound.
+Conversely, for \(e\) above the right side, equal-request pairs with
+\(\|T_j-T_k\|_\infty\ge2e\) form a compact set; each is separated on a
+neighborhood by some probe, a finite subcover gives \(P\), and
+\eqref{eq:fiber} with Theorem~\ref{thm:muat} completes the proof.
+\end{proof}

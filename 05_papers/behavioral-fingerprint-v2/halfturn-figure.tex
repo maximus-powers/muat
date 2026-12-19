@@ -1,0 +1,92 @@
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,line join=round,font=\small]
+  % Top 4-card monochrome pipeline ribbon
+  \foreach \x/\head/\sub in {
+    0.0/{Subject \(f_u\)}/{1 squared neuron},
+    3.55/{Probes \(S_P\)}/{\(0^\circ, 45^\circ\) readings},
+    7.10/{Hypernetwork \(H\)}/{continuous rule},
+    10.65/{Output \(R(w)\)}/{1 vs.\ 2 squares}
+  } {
+    \draw[line width=.65pt,rounded corners=2pt,fill=white] (\x,2.15) rectangle ++(2.85,0.92);
+    \node[font=\footnotesize\bfseries] at (\x+1.425,2.78) {\head};
+    \node[font=\scriptsize] at (\x+1.425,2.40) {\sub};
+  }
+  \foreach \ax in {2.88,6.43,9.98} {
+    \draw[->,semithick] (\ax,2.61) -- ++(0.64,0);
+  }
+
+  % Panel 1: Radial behavioral fingerprint f_u(x) = (u^T x)^2 with 0 deg & 45 deg probes
+  \begin{scope}[shift={(1.95,-0.15)}]
+    \def\rzero{0.58}
+    \def\rmax{1.42}
+    \draw[black!22,thin] (0,0) circle (\rmax);
+    \draw[dashed,semithick] (0,0) circle (\rzero);
+    \foreach \ang/\lbl in {0/{0^\circ},45/{45^\circ},90/{90^\circ},180/{180^\circ}} {
+      \draw[black!22,thin] (\ang:\rzero) -- (\ang:\rmax);
+      \node[font=\scriptsize,black!75] at (\ang:1.63) {\(\lbl\)};
+    }
+    % Peanut fingerprint u = 25 deg
+    \draw[very thick,fill=black!6,smooth,domain=0:360,samples=120]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    % Subject direction arrow u inside unit circle
+    \draw[->,thick] (0,0) -- (25:0.50);
+    \node[font=\scriptsize\bfseries] at (25:0.32) [above left=1pt] {\(u\)};
+    % Probe 0 deg: cos(25)^2 = 0.821
+    \draw[very thick] (0:\rzero) -- (0:{\rzero+(\rmax-\rzero)*0.821});
+    \fill (0:{\rzero+(\rmax-\rzero)*0.821}) circle (2.2pt);
+    % Probe 45 deg: cos(20)^2 = 0.883
+    \draw[very thick] (45:\rzero) -- (45:{\rzero+(\rmax-\rzero)*0.883});
+    \fill (45:{\rzero+(\rmax-\rzero)*0.883}) circle (2.2pt);
+    \node[font=\footnotesize\bfseries] at (0,-1.88) {(a) Two-probe fingerprint \(f_u\)};
+    \node[font=\scriptsize,black!75] at (0,-2.16) {\(0^\circ, 45^\circ\) determine all angles};
+  \end{scope}
+
+  % Panel 2: 1-neuron output collapses to bare circle (hatched disagreement, error 1)
+  \begin{scope}[shift={(6.75,-0.15)}]
+    \def\rzero{0.58}
+    \def\rmax{1.42}
+    \draw[black!22,thin] (0,0) circle (\rmax);
+    % Hatched disagreement region between peanut target and collapsed circle w = 0
+    \path[fill=black!10,even odd rule]
+      plot[domain=0:360,samples=120] (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle
+      (0,0) circle (\rzero);
+    \path[pattern=north east lines,pattern color=black!40,even odd rule]
+      plot[domain=0:360,samples=120] (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle
+      (0,0) circle (\rzero);
+    \draw[very thick,domain=0:360,samples=120]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    \draw[very thick,dashed] (0,0) circle (\rzero);
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1.5pt] at (0,0) {\(Pw=0\)};
+    \draw[<->,thick] (205:\rzero) -- (205:\rmax);
+    \node[font=\scriptsize\bfseries,fill=white,inner sep=1pt] at (224:1.66) {err \(=1\)};
+    \node[font=\footnotesize\bfseries] at (0,-1.88) {(b) 1 output square: \(\Es=1\)};
+    \node[font=\scriptsize,black!75] at (0,-2.16) {hatched area = disagreement};
+  \end{scope}
+
+  % Panel 3: 2-neuron parallel output tracks every angle (error 0)
+  \begin{scope}[shift={(11.55,-0.15)}]
+    \def\rzero{0.58}
+    \def\rmax{1.42}
+    \draw[black!22,thin] (0,0) circle (\rmax);
+    \draw[dashed,thin,black!55] (0,0) circle (\rzero);
+    \draw[line width=2.2pt,black!35,domain=0:360,samples=120]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    \draw[thick,dashed,domain=0:360,samples=120]
+      plot (\x:{\rzero + (\rmax-\rzero)*cos(\x-25)*cos(\x-25)}) -- cycle;
+    \node[font=\scriptsize\bfseries] at (0,0) {\(P\Tp P=P\)};
+    \node[font=\footnotesize\bfseries] at (0,-1.88) {(c) 2 output squares: \(\Es=0\)};
+    \node[font=\scriptsize,black!75] at (0,-2.16) {exact match at every angle};
+  \end{scope}
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Radius above the inner circle records the output in that
+direction. (a) Two readings determine the curve. (b) After half a
+turn the readings return and \(u\) reverses. Somewhere \(w\Tp u=0\),
+even if \(w\ne0\). The plot shows \(Pw\), which vanishes there.
+Projection cannot increase error since
+\(\|P(ww\Tp-P)P\|_{\op}\le\|ww\Tp-P\|_{\op}\).
+(c) Two squares follow the entire curve.}
+\label{fig:halfturn}
+\end{figure}
