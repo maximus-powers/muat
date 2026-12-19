@@ -100,6 +100,7 @@ _DECODING_EXPORTS = {
         "DomainScopedCleanDonorRouter",
         "OmniModalUniversalHypernetwork",
         "AtomProvenance",
+        "count_gradient_active_parameters",
     ),
     "vllm_ultra_circuit_plugin": (
         "UltraCircuitArchitectureSpec",

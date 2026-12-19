@@ -227,3 +227,29 @@ def test_cuda_grouped_shapes(dtype: torch.dtype) -> None:
             expected_ids, expected_p = route(x, a, b, z, k, reference=True)
             assert torch.equal(actual_ids, expected_ids)
             torch.testing.assert_close(actual_p, expected_p, atol=1e-5, rtol=0.0)
+
+
+@pytest.mark.parametrize(
+    "device", ["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]
+)
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
+def test_large_product_key_offset(device: str, dtype: torch.dtype) -> None:
+    side, k = 64, 2
+    x = torch.ones(1, 1, device=device, dtype=dtype)
+    left = x.new_full((side, 1), -100.0)
+    left[0], left[1] = 0.25, 0.1875
+    right = x.new_zeros(side, 1)
+    right[0] = 1048576.0
+    sinks = x.new_zeros(16, 1)
+    beta = math.log(side**2 + len(sinks)) + 2
+    for offset in (0.0, 1048576.0):
+        sinks[0] = offset
+        pairs = left.double() + right.double().T
+        logits = torch.cat((pairs.flatten(), sinks.double().flatten()))
+        order = logits.argsort(descending=True, stable=True)[:k]
+        expected = (beta * logits).softmax(0)[order]
+        for reference in (True, False):
+            ids, probs = route(x, left, right, sinks, k, reference=reference)
+            assert torch.equal(ids[0], order)
+            assert (probs[0].double() - expected).abs().max() < 1e-6
+            assert (probs.sum(dim=-1) <= 1.0 + 1e-6).all()

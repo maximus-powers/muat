@@ -21,6 +21,7 @@ __all__ = [
     "DomainScopedCleanDonorRouter",
     "OmniModalUniversalHypernetwork",
     "AtomProvenance",
+    "count_gradient_active_parameters",
     "UltraCircuitArchitectureSpec",
     "UltraCircuitLayer",
     "validate_vllm_retention_witness",
@@ -130,6 +131,7 @@ try:
         DomainScopedCleanDonorRouter,
         OmniModalUniversalHypernetwork,
         AtomProvenance,
+        count_gradient_active_parameters,
     )
     from .vllm_ultra_circuit_plugin import (
         UltraCircuitArchitectureSpec,

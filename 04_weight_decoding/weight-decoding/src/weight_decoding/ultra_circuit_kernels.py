@@ -42,19 +42,22 @@ def _select(
 
     i, j = best(left), best(right)
     ids = (i[:, :, None] * side + j[:, None, :]).flatten(1)
-    scores = (left.gather(1, i)[:, :, None] + right.gather(1, j)[:, None, :]).flatten(1)
+    # Keep the sub-key gaps even when the other key carries a large offset.
+    a, b = left.amax(1, True), right.amax(1, True)
+    dl, dr = left - a, right - b
+    pair_max = a.double() + b.double()
+    peak = torch.maximum(pair_max, sinks.amax(1, True))
+    shift = (pair_max - peak).float()
+    dz = (sinks - peak).float()
+    pairs = dl.gather(1, i)[:, :, None] + dr.gather(1, j)[:, None, :]
     null = torch.arange(sinks.size(1), device=left.device) + side**2
     ids = torch.cat((ids, null.expand(n, -1)), 1)
-    scores = torch.cat((scores, sinks), 1)
+    scores = torch.cat((pairs.flatten(1) + shift, dz), 1)
     order = scores.argsort(descending=True, stable=True)[:, :k]
-    a, b = left.amax(1, True), right.amax(1, True)
-    peak = torch.maximum(a + b, sinks.amax(1, True))
-    partition = (beta * (left - a)).exp().sum(1, True) * (beta * (right - b)).exp().sum(
-        1, True
-    ) * (beta * (a + b - peak)).exp() + (beta * (sinks - peak)).exp().sum(1, True)
-    return ids.gather(1, order), (
-        beta * (scores.gather(1, order) - peak)
-    ).exp() / partition
+    partition = (beta * dl).exp().sum(1, True) * (beta * dr).exp().sum(1, True) * (
+        beta * shift
+    ).exp() + (beta * dz).exp().sum(1, True)
+    return ids.gather(1, order), (beta * scores.gather(1, order)).exp() / partition
 
 
 def _route(
@@ -371,10 +374,14 @@ if not TYPE_CHECKING and triton is not None:
         z = tl.load(Z + t * N + p, p < N, -float("inf"))
         a = tl.max(lhs, 0)
         b = tl.max(r, 0)
-        peak = tl.maximum(a + b, tl.max(z, 0))
-        mass = tl.sum(tl.exp((lhs - a) * beta), 0) * tl.sum(
-            tl.exp((r - b) * beta), 0
-        ) * tl.exp((a + b - peak) * beta) + tl.sum(tl.exp((z - peak) * beta), 0)
+        dl, dr = lhs - a, r - b
+        pair_max = a.to(tl.float64) + b.to(tl.float64)
+        peak = tl.maximum(pair_max, tl.max(z, 0).to(tl.float64))
+        shift = (pair_max - peak).to(tl.float32)
+        dz = (z.to(tl.float64) - peak).to(tl.float32)
+        mass = tl.sum(tl.exp(dl * beta), 0) * tl.sum(tl.exp(dr * beta), 0) * tl.exp(
+            shift * beta
+        ) + tl.sum(tl.exp(dz * beta), 0)
         li = tl.full((C,), 0, tl.int32)
         ri = tl.full((C,), 0, tl.int32)
         for j in range(K):
@@ -385,16 +392,18 @@ if not TYPE_CHECKING and triton is not None:
             lhs = tl.where(i == u, -float("inf"), lhs)
             r = tl.where(i == v, -float("inf"), r)
         ids = tl.where(p < K * K, li * S + ri, S * S + p - K * K)
-        pairs = tl.load(L + t * S + li) + tl.load(R + t * S + ri)
+        pairs = (tl.load(L + t * S + li) - a) + (tl.load(R + t * S + ri) - b)
         sinks = tl.load(
             Z + t * N + p - K * K, (p >= K * K) & (p < K * K + N), -float("inf")
         )
-        scores = tl.where(p < K * K, pairs, sinks)
+        scores = tl.where(
+            p < K * K, pairs + shift, (sinks.to(tl.float64) - peak).to(tl.float32)
+        )
         for j in range(K):
             score = tl.max(scores, 0)
             best = tl.min(tl.where(scores == score, ids, 2147483647), 0)
             tl.store(Ids + t * K + j, best)
-            tl.store(Weights + t * K + j, tl.exp((score - peak) * beta) / mass)
+            tl.store(Weights + t * K + j, tl.exp(score * beta) / mass)
             scores = tl.where(ids == best, -float("inf"), scores)
 
     @triton.jit

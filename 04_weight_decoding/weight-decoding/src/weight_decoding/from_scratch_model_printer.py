@@ -5,9 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import torch
 from torch import Tensor, nn
@@ -17,6 +17,7 @@ from .atomic_micro_expert_factorizer import SwiGLU
 from .observability import positive_qr
 from .omnimodal_hypernetwork import (
     AtomBank,
+    AtomProvenance,
     OmniModalUniversalHypernetwork,
     StreamingProbeSketchAccumulator,
 )
@@ -44,12 +45,16 @@ class Attention(NamedTuple):
 
 def rotary(x: Tensor, positions: Tensor) -> Tensor:
     size = x.size(-1)
-    freq = 10000.0 ** (-torch.arange(0, size, 2, device=x.device, dtype=x.dtype) / size)
-    angle = positions.to(x)[:, None, None] * freq
-    a, b = x[..., ::2], x[..., 1::2]
-    return torch.stack(
-        (a * angle.cos() - b * angle.sin(), a * angle.sin() + b * angle.cos()), -1
-    ).flatten(-2)
+    inv_freq = 10000.0 ** (
+        -torch.arange(0, size, 2, device=x.device, dtype=torch.float32) / size
+    )
+    angles = (
+        positions.to(device=x.device, dtype=torch.float32)[:, None, None] * inv_freq
+    )
+    c, s = angles.cos(), angles.sin()
+    values = x if x.dtype == torch.float64 else x.float()
+    a, b = values[..., ::2], values[..., 1::2]
+    return torch.stack((a * c - b * s, a * s + b * c), -1).flatten(-2).to(x.dtype)
 
 
 def _norm(x: Tensor, scale: Tensor) -> Tensor:
@@ -73,6 +78,17 @@ class Block:
     sinks: Tensor | None
 
 
+def _closure(*groups: Iterable[str], checkpoints: bool = False) -> tuple[str, ...]:
+    values = {name for group in groups for name in group}
+    if any(not isinstance(name, str) or not name.strip() for name in values):
+        raise ValueError("Empty ancestry identity")
+    if checkpoints and any(
+        len(name) != 64 or len(bytes.fromhex(name)) != 32 for name in values
+    ):
+        raise ValueError("Expected SHA-256 checkpoint identities")
+    return tuple(sorted(values))
+
+
 @dataclass(frozen=True)
 class PrintedModel:
     spec: UltraCircuitArchitectureSpec
@@ -80,10 +96,89 @@ class PrintedModel:
     unembedding: Tensor
     final_norm: Tensor
     blocks: tuple[Block, ...]
+    # Direct contributors index the leave-one-out runs. Ancestry includes all hops.
     lineages: tuple[str, ...] = ()
+    ancestral_lineages: tuple[str, ...] = ()
+    ancestral_donors: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        blocks = [b for layer in self.provenance for b in layer]
+        object.__setattr__(
+            self,
+            "ancestral_lineages",
+            _closure(
+                self.ancestral_lineages,
+                self.lineages,
+                *(b.source_lineages for b in blocks),
+            ),
+        )
+        object.__setattr__(
+            self,
+            "ancestral_donors",
+            _closure(
+                self.ancestral_donors,
+                *(b.source_donors for b in blocks),
+                checkpoints=True,
+            ),
+        )
+
+    @property
+    def provenance(self) -> tuple[tuple[AtomProvenance, ...], ...]:
+        return self.spec.provenance
+
+    def checkpoint_config(self) -> dict[str, Any]:
+        """Export alongside tensors() for a single-device vLLM checkpoint."""
+        first = self.blocks[0].attention
+        return dict(
+            **self.spec.checkpoint_config(),
+            architectures=["UltraCircuitForCausalLM"],
+            num_attention_heads=len(first.q),
+            num_key_value_heads=len(first.k),
+            vocab_size=len(self.embedding),
+            lineages=list(self.lineages),
+            ancestral_lineages=list(self.ancestral_lineages),
+            ancestral_donors=list(self.ancestral_donors),
+        )
+
+    @classmethod
+    def from_checkpoint(
+        cls, config: Mapping[str, Any], tensors: Mapping[str, Tensor]
+    ) -> PrintedModel:
+        """Restore the layer masks and full ancestry before reusing a checkpoint."""
+        spec = UltraCircuitArchitectureSpec.from_config(config)
+        blocks = []
+        for i in range(spec.layers):
+            sparse = i not in spec.mlp_only_layers
+            blocks.append(
+                Block(
+                    Attention(*(tensors[f"{i}.{k}"] for k in Attention._fields)),
+                    tensors[f"{i}.input_norm"],
+                    tensors[f"{i}.post_norm"],
+                    SwiGLU(*(tensors[f"{i}.{k}"] for k in SwiGLU._fields)),
+                    AtomBank(*(tensors[f"{i}.atoms.{k}"] for k in AtomBank._fields))
+                    if sparse
+                    else None,
+                    tensors[f"{i}.sinks"] if sparse else None,
+                )
+            )
+        return cls(
+            spec,
+            tensors["embedding"],
+            tensors["unembedding"],
+            tensors["final_norm"],
+            tuple(blocks),
+            tuple(config["lineages"]),
+            tuple(config["ancestral_lineages"]),
+            tuple(config["ancestral_donors"]),
+        )
+
+    def to_donor(
+        self, lineage: str, chart: int, operator: Tensor, summary: Tensor
+    ) -> Donor:
+        return Donor(lineage, self, chart, operator, summary)
 
     def wires(
-        self, ids: Tensor, depth: int
+        self, ids: Tensor, depth: int, *, suite: str | None = None
     ) -> tuple[Tensor, tuple[Tensor, Tensor] | None]:
         """One sequence in causal order, without a KV cache."""
         x = self.embedding[ids]
@@ -101,12 +196,15 @@ class PrintedModel:
             )
             x = x + torch.einsum("hts,hsd->td", y, a.o)
             layer = UltraCircuitLayer(self.spec, i, b.shared, b.atoms, b.sinks)
-            delta, state = layer(_norm(x, b.post_norm), state)
+            delta, state = layer(_norm(x, b.post_norm), state, suite=suite)
             x = x + delta
         return x, state
 
-    def __call__(self, ids: Tensor) -> Tensor:
-        x, _ = self.wires(ids, len(self.blocks))
+    def __call__(self, ids: Tensor, *, suite: str | None = None) -> Tensor:
+        return self.forward(ids, suite=suite)
+
+    def forward(self, ids: Tensor, *, suite: str | None = None) -> Tensor:
+        x, _ = self.wires(ids, len(self.blocks), suite=suite)
         return _norm(x, self.final_norm) @ self.unembedding.T
 
     def tensors(self) -> dict[str, Tensor]:
@@ -254,13 +352,25 @@ class RoPEOptimalTransportSynthesizer:
             sinks = None if b.sinks is None else wire(b.sinks, b.post_norm, p)
             layers.append(Block(w, n, p, shared, bank, sinks))
         scale = gain(source.final_norm)
+        provenance = source.provenance
+        if provenance:
+            provenance = tuple(
+                provenance[self.depth_index(i, len(target.blocks), len(source.blocks))]
+                for i in range(len(target.blocks))
+            )
         return PrintedModel(
-            target.spec,
+            replace(
+                target.spec,
+                provenance=provenance,
+                active_suite=source.spec.active_suite,
+            ),
             source.embedding @ r,
             wire(source.unembedding, source.final_norm, scale),
             scale,
             tuple(layers),
             source.lineages,
+            source.ancestral_lineages,
+            source.ancestral_donors,
         )
 
 
@@ -271,6 +381,48 @@ class Donor:
     chart: int
     operator: Tensor
     summary: Tensor
+    # Operators and sketches may inherit additional sources beyond the weights.
+    ancestral_lineages: tuple[str, ...] = ()
+    ancestral_donors: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.lineage.strip():
+            raise ValueError("Missing donor lineage")
+        object.__setattr__(
+            self,
+            "ancestral_lineages",
+            _closure(self.model.ancestral_lineages, self.ancestral_lineages),
+        )
+        object.__setattr__(
+            self,
+            "ancestral_donors",
+            _closure(
+                self.model.ancestral_donors, self.ancestral_donors, checkpoints=True
+            ),
+        )
+
+    @property
+    def checkpoint_sha256(self) -> str:
+        return _digest(self.model.tensors())
+
+
+class _Sources(NamedTuple):
+    lineages: tuple[str, ...]
+    checkpoints: tuple[str, ...]
+    direct: tuple[str, ...]
+
+
+def _sources(donors: Sequence[Donor]) -> _Sources:
+    direct = tuple(d.checkpoint_sha256 for d in donors)
+    return _Sources(
+        _closure((d.lineage for d in donors), *(d.ancestral_lineages for d in donors)),
+        _closure(
+            direct,
+            *(d.ancestral_donors for d in donors),
+            checkpoints=True,
+        ),
+        direct,
+    )
 
 
 class ProbeBatch(NamedTuple):
@@ -367,6 +519,19 @@ class ClosedLoopFromScratchModelPrinter(nn.Module):
 
     @staticmethod
     def _mix(model: PrintedModel, donors: Sequence[Donor], naive: bool) -> PrintedModel:
+        sources = _sources(donors)
+        if naive and len(set(sources.direct)) < 2:
+            raise ValueError("Averaging requires two distinct donor checkpoints")
+        # Every retrieved summary conditions the entire generated bank. An
+        # explicit block screen must cover those inputs, including their parents.
+        for layer in model.provenance:
+            for block in layer:
+                if not set(sources.checkpoints) <= set(block.source_donors) or not set(
+                    sources.lineages
+                ) <= set(block.source_lineages):
+                    raise ValueError(
+                        "Incomplete donor provenance for conditioned atoms"
+                    )
         aligned = [
             RoPEOptimalTransportSynthesizer().canonical(d.model, model, align=not naive)
             for d in donors
@@ -419,6 +584,8 @@ class ClosedLoopFromScratchModelPrinter(nn.Module):
             mix(model.final_norm, [m.final_norm for m in aligned]),
             tuple(layers),
             tuple(sorted({d.lineage for d in donors})),
+            sources.lineages,
+            sources.checkpoints,
         )
 
     @torch.no_grad()
@@ -514,6 +681,15 @@ class ClosedLoopFromScratchModelPrinter(nn.Module):
         ):
             raise ValueError("Invalid printer request")
         retrieval = mode in (PRINT_MODES[1], PRINT_MODES[5], PRINT_MODES[6])
+        if target_lineage and (
+            any(target_lineage in (d.lineage, *d.ancestral_lineages) for d in donors)
+            or any(
+                target_lineage in b.source_lineages
+                for layer in self.spec.provenance
+                for b in layer
+            )
+        ):
+            raise ValueError("Direct or ancestral lineage overlap")
         if not retrieval and donors:
             raise ValueError("Donor access forbidden")
         if mode == PRINT_MODES[4] and (
@@ -527,15 +703,8 @@ class ClosedLoopFromScratchModelPrinter(nn.Module):
                 raise ValueError("Missing training-set mean")
             z = mean
         if retrieval:
-            if (
-                not target_lineage
-                or not donors
-                or any(
-                    not d.lineage or target_lineage in (d.lineage, *d.model.lineages)
-                    for d in donors
-                )
-            ):
-                raise ValueError("Missing or overlapping lineage")
+            if not target_lineage or not donors:
+                raise ValueError("Missing target lineage or donors")
             z = self.hyper.condition(
                 z,
                 torch.stack([d.operator for d in donors]),
@@ -577,6 +746,45 @@ def _digest(tensors: Mapping[str, Tensor]) -> str:
     return h.hexdigest()
 
 
+class _TensorProfile:
+    """The smaller Gram matrix suffices to compare both orthogonal gauges."""
+
+    def __init__(self, value: Tensor) -> None:
+        self.value = value.detach().double()
+        self.gram: Tensor | None = None
+        if value.ndim < 2 or not value.numel():
+            return
+        matrix = self.value.reshape(-1, value.size(-1))
+        if min(matrix.shape) < 2:
+            return
+        self.matrix = matrix if len(matrix) >= matrix.size(1) else matrix.T
+        self.gram = self.matrix.T @ self.matrix
+        self.spectrum = torch.linalg.eigvalsh(self.gram).clamp_min(0).sqrt()
+
+    def compare(self, other: _TensorProfile) -> tuple[float, float]:
+        a, b = self.value.flatten(), other.value.flatten()
+        if torch.equal(a, b):
+            return 1.0, 1.0
+        raw = float(F.cosine_similarity(a, b, 0).abs())
+        if self.gram is None or other.gram is None:
+            # A scalar Gram has no discriminating power.
+            return raw, float(torch.equal(a.sort().values, b.sort().values))
+        spectrum = float(F.cosine_similarity(self.spectrum, other.spectrum, 0))
+        # <XX', YY'> = ||X'Y||_F^2. Avoid a vocabulary-by-vocabulary Gram.
+        same_side = (self.gram * other.gram).sum()
+        opposite = (self.matrix.T @ other.matrix).square().sum()
+        denom = self.gram.norm() * other.gram.norm()
+        gauge = float(torch.maximum(same_side, opposite) / denom) if denom else 0.0
+        return raw, min(spectrum, gauge)
+
+
+def _orientations(bank: Mapping[str, Tensor]) -> Iterator[tuple[str, Tensor]]:
+    for name, value in bank.items():
+        yield name, value
+        if value.ndim == 2:
+            yield name + ".T", value.T
+
+
 class AntiCopyLineageAuditor:
     """Bind a print to the atlas, donor tensors and leave-one-lineage-out prints."""
 
@@ -596,10 +804,22 @@ class AntiCopyLineageAuditor:
         spec = model.spec
         config = (spec.layers, spec.d_model, spec.side**2)
         lineages = sorted({d.lineage for d in donors})
+        origins = _sources(donors)
         if (
             config in inventory
             or not target_lineage
-            or target_lineage in lineages
+            or target_lineage in origins.lineages
+            or target_lineage in model.ancestral_lineages
+            or not set(model.ancestral_lineages) <= set(origins.lineages)
+            or not set(model.ancestral_donors) <= set(origins.checkpoints)
+            or any(
+                d.lineage in model.lineages
+                and (
+                    not set(d.ancestral_lineages) <= set(model.ancestral_lineages)
+                    or not {digest, *d.ancestral_donors} <= set(model.ancestral_donors)
+                )
+                for d, digest in zip(donors, origins.direct, strict=True)
+            )
             or not set(model.lineages) <= set(lineages)
         ):
             raise ValueError("Configuration clone or lineage conflict")
@@ -608,36 +828,54 @@ class AntiCopyLineageAuditor:
             torch.isfinite(v).all() for v in tensors.values()
         ):
             raise ValueError("Incomplete or nonfinite print")
+        by_shape: dict[torch.Size, list[tuple[str, _TensorProfile]]] = {}
+        for name, value in tensors.items():
+            by_shape.setdefault(value.shape, []).append((name, _TensorProfile(value)))
         peaks = [0.0, 0.0]
+        gauge_peak = 0.0
         sources = []
-        for donor in donors:
-            if not donor.lineage or target_lineage in donor.model.lineages:
-                raise ValueError("Indirect lineage overlap")
+        for donor, digest in zip(donors, origins.direct, strict=True):
             raw = donor.model.tensors()
-            sources.append((donor.lineage, _digest(raw)))
+            sources.append((donor.lineage, digest))
             aligned = (
                 RoPEOptimalTransportSynthesizer()
                 .canonical(donor.model, model)
                 .tensors()
             )
             for i, bank in enumerate((raw, aligned)):
-                for key, x in tensors.items():
-                    if key in bank and x.shape == bank[key].shape:
-                        a, b = x.flatten().double(), bank[key].flatten().double()
-                        cosine = float(F.cosine_similarity(a, b, 0).abs().detach())
+                for source, value in _orientations(bank):
+                    if value.shape not in by_shape:
+                        continue
+                    profile = _TensorProfile(value)
+                    for key, candidate in by_shape[value.shape]:
+                        raw_score, gauge = candidate.compare(profile)
+                        similar = raw_score >= self.limit
+                        if similar and value.ndim == 1:
+                            # RMS gains share a unit offset. Confirm the deviations
+                            # also align before flagging a near-constant vector.
+                            a, b = candidate.value, profile.value
+                            similar = torch.equal(a, b) or bool(
+                                F.cosine_similarity(a - a.mean(), b - b.mean(), 0).abs()
+                                >= self.limit
+                            )
                         if (
-                            not math.isfinite(cosine)
-                            or cosine >= self.limit
-                            or torch.equal(a, b)
+                            similar
+                            or gauge >= self.limit
+                            or not math.isfinite(raw_score + gauge)
                         ):
-                            raise ValueError(f"Possible copied tensor: {key}")
-                        peaks[i] = max(peaks[i], cosine)
+                            raise ValueError(
+                                f"Possible copied tensor: {source} -> {key}"
+                            )
+                        peaks[i] = max(peaks[i], raw_score)
+                        gauge_peak = max(gauge_peak, gauge)
         influences = {}
         ablations = {}
         for lineage in sorted(set(model.lineages)):
             removed = without(lineage)
             if (
                 set(removed.lineages) != set(model.lineages) - {lineage}
+                or target_lineage in removed.ancestral_lineages
+                or lineage in removed.ancestral_lineages
                 or removed.spec != spec
             ):
                 raise ValueError("Invalid lineage ablation")
@@ -653,6 +891,9 @@ class AntiCopyLineageAuditor:
         payload: dict[str, object] = dict(
             zero_base_trunk=True,
             contributing_lineages=sorted(set(model.lineages)),
+            ancestral_lineages=model.ancestral_lineages,
+            ancestral_donors=model.ancestral_donors,
+            provenance=spec.checkpoint_config()["provenance"],
             config=config,
             config_clones=0,
             model=_digest(tensors),
@@ -660,6 +901,7 @@ class AntiCopyLineageAuditor:
             source_donors=sorted(sources),
             raw_cosine=peaks[0],
             aligned_cosine=peaks[1],
+            gauge_cosine=gauge_peak,
             max_allowed_cosine=self.limit,
             inventory=sorted(inventory),
             ablations=ablations,

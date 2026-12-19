@@ -114,6 +114,7 @@ class AtomProvenance:
     stop: int
     source_donors: tuple[str, ...]
     eligible_suites: tuple[str, ...]
+    source_lineages: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if (
@@ -123,7 +124,10 @@ class AtomProvenance:
                 len(d) != 64 or len(bytes.fromhex(d)) != 32 for d in self.source_donors
             )
             or not self.eligible_suites
-            or any(not s for s in self.eligible_suites)
+            or any(
+                not isinstance(s, str) or not s.strip()
+                for s in self.eligible_suites + self.source_lineages
+            )
         ):
             raise ValueError("Require donor SHA-256 identities and eligible suites")
 
@@ -148,10 +152,24 @@ class AtomProvenance:
             b["stop"],
             tuple(b["source_donors"]),
             tuple(b["eligible_suites"]),
+            tuple(b["source_lineages"]),
         )
         if json.loads(result.serialize()) != d:
             raise ValueError("Provenance digest mismatch")
         return result
+
+
+def mask_ineligible(
+    blocks: Sequence[AtomProvenance], suite: str, ids: Tensor, weights: Tensor
+) -> Tensor:
+    """Drop excluded slots without redistributing their mass."""
+    if not suite or ids.shape != weights.shape:
+        raise ValueError("Missing suite or misaligned slots")
+    allowed = torch.zeros_like(ids, dtype=torch.bool)
+    for block in blocks:
+        if suite in block.eligible_suites:
+            allowed |= (ids >= block.start) & (ids < block.stop)
+    return torch.where(allowed, weights, 0.0)
 
 
 class DomainScopedCleanDonorRouter:
@@ -190,13 +208,7 @@ class DomainScopedCleanDonorRouter:
         )
 
     def mask(self, suite: str, ids: Tensor, weights: Tensor) -> Tensor:
-        if ids.shape != weights.shape:
-            raise ValueError("Misaligned slots")
-        allowed = torch.zeros_like(ids, dtype=torch.bool)
-        for b in self.blocks:
-            if suite in b.clean_suites:
-                allowed |= (ids >= b.start) & (ids < b.stop)
-        return torch.where(allowed, weights, 0.0)
+        return mask_ineligible(self.blocks, suite, ids, weights)
 
     def verify(self, suite: str, ids: Tensor, weights: Tensor) -> None:
         active = (ids >= 0) & (ids < self.side**2) & (weights != 0)
@@ -210,6 +222,15 @@ class AtomBank(NamedTuple):
     down: Tensor
     left: Tensor
     right: Tensor
+
+
+def count_gradient_active_parameters(module: nn.Module) -> int:
+    """Count elements in trainable tensors with nonzero gradients after backward."""
+    return sum(
+        p.numel()
+        for p in module.parameters()
+        if p.requires_grad and p.grad is not None and p.grad.abs().sum().item() > 0
+    )
 
 
 class OmniModalUniversalHypernetwork(nn.Module):
@@ -291,16 +312,21 @@ class OmniModalUniversalHypernetwork(nn.Module):
             ):
                 raise ValueError("Expected a permutation")
             tags = tags[permutation]
-        tagged = memory + self.tags(tags)
-        if mode == MODES[1]:
-            result: Tensor = self.rank2(z + tagged.mean(0))
-            return result
         if mode == MODES[3]:
             # Solve the direct retrieval coefficients by truncated SVD.
             u, s, vh = torch.linalg.svd(sketches.to(z), full_matrices=False)
             inv = torch.where(s > s.amax() * 1e-6, 1 / s.clamp_min(1e-12), 0.0)
             retrieved: Tensor = ((z @ vh.T * inv) @ u.T) @ memory
             return retrieved
+        # The control transmits only two linear coordinates from the source set.
+        # The other learned bridges retain the individual operator residuals.
+        pooled = self.rank2(memory.mean(0))
+        memory = (
+            pooled.expand_as(memory)
+            if mode == MODES[1]
+            else (memory + pooled) / math.sqrt(2)
+        )
+        tagged = memory + self.tags(tags)
         values = (
             self.set_mlp(tagged) + self.tags(tags) * torch.tanh(memory) * memory.abs()
         )

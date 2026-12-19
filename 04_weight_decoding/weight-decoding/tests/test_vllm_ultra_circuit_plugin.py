@@ -54,7 +54,7 @@ def test_layout_and_trunk() -> None:
         torch.zeros(2, 8),
         torch.zeros(2, 8),
     )
-    proof = AtomProvenance(0, 4, ("0f" * 32,), ("text",))
+    proof = AtomProvenance(0, 4, ("0f" * 32,), ("text",), ("text-source",))
     dense = plugin.UltraCircuitLayer(spec, 0, trunk)
     sparse = plugin.UltraCircuitLayer(spec, 1, trunk, bank, torch.ones(2, 8), [proof])
     for result in (dense(x)[0], sparse(x, suite="text")[0]):
@@ -94,3 +94,108 @@ def test_malformed(ids: list[int]) -> None:
             eos_token_ids=[9],
             vocab_size=6,
         )
+
+
+@pytest.mark.parametrize(
+    "device", ["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]
+)
+@torch.no_grad()
+def test_suite_checkpoint_inference(
+    monkeypatch: pytest.MonkeyPatch, device: str
+) -> None:
+    from dataclasses import replace
+
+    from weight_decoding import (
+        ClosedLoopFromScratchModelPrinter,
+        compacted_ultra_circuit_swiglu,
+    )
+
+    torch.manual_seed(17)
+    proof = (
+        AtomProvenance(0, 1, ("ab" * 32,), ("other",), ("excluded",)),
+        AtomProvenance(1, 4, ("cd" * 32,), ("restricted_suite",), ("included",)),
+    )
+    spec = plugin.UltraCircuitArchitectureSpec(1, 8, 2, 3, 2, 0.0, (), (proof,))
+    net = ClosedLoopFromScratchModelPrinter(spec, 16, 2, 1, 10).to(device)
+    model = net.forward(torch.randn(128, device=device))
+    ids = torch.arange(5, device=device)
+    block = model.blocks[0]
+    bank = block.atoms
+    assert bank is not None and block.sinks is not None
+    # Stable ties select exactly one excluded and one included expert.
+    bank.left.zero_()
+    bank.right.zero_()
+    block.sinks.zero_()
+    bank.gate[0].fill_(1)
+    bank.up[0].fill_(1)
+    bank.down[0].fill_(1)
+    layer = plugin.UltraCircuitLayer(spec, 0, block.shared, bank, block.sinks)
+    original = compacted_ultra_circuit_swiglu
+    observed: list[torch.Tensor] = []
+
+    def record(
+        x: torch.Tensor, idx: torch.Tensor, p: torch.Tensor, *weights: torch.Tensor
+    ) -> torch.Tensor:
+        assert (idx[:, 0] == 0).all() and (idx[:, 1] == 1).all()
+        assert (p[:, 1] > 0).all()
+        observed.append(p[:, 0].sum())
+        return original(x, idx, p, *weights)
+
+    monkeypatch.setattr(plugin, "compacted_ultra_circuit_swiglu", record)
+    suite = "restricted_suite"
+    x = torch.ones(5, 8, device=device)
+    unrestricted = model(ids)
+    assert observed.pop() > 0
+    expected = model.forward(ids, suite=suite)
+    assert not torch.equal(expected, unrestricted)
+    delta = layer.forward(x, suite=suite)[0]
+    assert not torch.equal(delta, layer.shared_expert(x))
+
+    class Attention(torch.nn.Module):
+        def forward(
+            self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor
+        ) -> torch.Tensor:
+            out = torch.nn.functional.scaled_dot_product_attention(
+                q.reshape(-1, 2, 4).transpose(0, 1),
+                k.unsqueeze(0).expand(2, -1, -1),
+                v.unsqueeze(0).expand(2, -1, -1),
+                is_causal=True,
+            )
+            return out.transpose(0, 1).flatten(1)
+
+    monkeypatch.setattr(
+        plugin,
+        "import_module",
+        lambda _: SimpleNamespace(Attention=Mock(return_value=Attention())),
+    )
+    config = json.loads(json.dumps(model.checkpoint_config()))
+    assert plugin.UltraCircuitArchitectureSpec.from_config(config) == spec
+    config["active_suite"] = suite
+    adapter = plugin.UltraCircuitForCausalLM(
+        vllm_config=SimpleNamespace(
+            model_config=SimpleNamespace(hf_config=SimpleNamespace(**config)),
+            cache_config=None,
+        )
+    ).to(device)
+    adapter.load_weights(model.tensors().items())
+    logits = adapter.compute_logits(adapter.forward(ids, ids))
+    torch.testing.assert_close(logits, expected)
+    with pytest.raises(ValueError, match="override"):
+        adapter.forward(ids, ids, suite="other")
+    for value in bank[:3]:
+        value[0].normal_(0, 100)
+    assert torch.equal(model(ids, suite=suite), expected)
+    assert torch.equal(layer.forward(x, suite=suite)[0], delta)
+    assert torch.equal(adapter.compute_logits(adapter.forward(ids, ids)), logits)
+    assert len(observed) == 6 and all(mass.item() == 0.0 for mass in observed)
+    assert not torch.equal(model(ids), unrestricted)
+    missing = replace(spec, provenance=())
+    with pytest.raises(ValueError, match="provenance"):
+        replace(model, spec=missing).forward(ids, suite=suite)
+    with pytest.raises(ValueError, match="provenance"):
+        plugin.UltraCircuitLayer(missing, 0, block.shared, bank, block.sinks)(
+            x, suite=suite
+        )
+    config["provenance"][0][0]["block"]["eligible_suites"] = [suite]
+    with pytest.raises(ValueError, match="digest"):
+        plugin.UltraCircuitArchitectureSpec.from_config(config)

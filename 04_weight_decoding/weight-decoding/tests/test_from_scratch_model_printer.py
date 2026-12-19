@@ -1,4 +1,5 @@
 import json
+import math
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -148,7 +149,7 @@ def test_sweeps_and_audit() -> None:
     torch.testing.assert_close(
         naive.embedding, (donors[0].model.embedding + donors[1].model.embedding) / 2
     )
-    auditor = AntiCopyLineageAuditor(1 - 1e-10)
+    auditor = AntiCopyLineageAuditor()
     cert = auditor.certify(initial, donors, "held", [(8, 16, 64)], generate)
     credit = cert["attribution"]
     assert (
@@ -177,3 +178,112 @@ def test_sweeps_and_audit() -> None:
             [],
             generate,
         )
+
+
+@pytest.mark.parametrize(
+    "device", ["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]
+)
+@pytest.mark.parametrize("position", [256, 4096, 8192])
+def test_long_rotary_phase(device: str, position: int) -> None:
+    from weight_decoding.from_scratch_model_printer import rotary
+
+    x = torch.zeros(2, 1, 64, device=device, dtype=torch.bfloat16)
+    x[:, 0, 0] = 1
+    rotated = rotary(x, torch.arange(position, position + 2, device=device))
+    assert rotated.dtype == x.dtype
+    logit = (rotated[0].float() * rotated[1].float()).sum()
+    assert abs(float(logit) - math.cos(1.0)) < 5e-3
+
+
+def test_ancestral_holdout_and_distinct_checkpoints() -> None:
+    torch.manual_seed(913)
+    z = torch.randn(128)
+    net = printer()
+
+    def donor(model: PrintedModel, lineage: str) -> Donor:
+        return model.to_donor(lineage, 0, torch.eye(4), z)
+
+    a = donor(printer().forward(z), "A")
+    c = donor(net.forward(z, mode=PRINT_MODES[5], donors=[a], target_lineage="C"), "C")
+    d = donor(net.forward(z, mode=PRINT_MODES[5], donors=[c], target_lineage="D"), "D")
+    restored = PrintedModel.from_checkpoint(
+        json.loads(json.dumps(d.model.checkpoint_config())), d.model.tensors()
+    )
+    d = donor(restored, "D")
+    assert d.ancestral_lineages == ("A", "C")
+    assert set(d.ancestral_donors) == {a.checkpoint_sha256, c.checkpoint_sha256}
+    assert d.model.checkpoint_config()["ancestral_lineages"] == ["A", "C"]
+    for mode in ("cross_species_blind_holdout", "open_loop_one_shot"):
+        with pytest.raises(ValueError, match="ancestral"):
+            net.forward(
+                z, mode=mode, donors=[d], species="ssm_recurrent", target_lineage="A"
+            )
+    model = net.forward(z, mode=PRINT_MODES[5], donors=[d], target_lineage="E")
+    assert model.ancestral_lineages == ("A", "C", "D")
+    with pytest.raises(ValueError, match="lineage conflict"):
+        AntiCopyLineageAuditor().certify(model, [d], "A", [], lambda _: net.forward(z))
+    with pytest.raises(ValueError, match="lineage conflict"):
+        AntiCopyLineageAuditor().certify(
+            replace(model, ancestral_lineages=(), ancestral_donors=()),
+            [d],
+            "E",
+            [],
+            lambda _: net.forward(z),
+        )
+    inherited = replace(a, ancestral_lineages=("operator-source",))
+    with pytest.raises(ValueError, match="ancestral"):
+        net.forward(
+            z, mode=PRINT_MODES[5], donors=[inherited], target_lineage="operator-source"
+        )
+
+    alias = donor(replace(a.model, embedding=a.model.embedding.clone()), "renamed")
+    for donors in ([a], [a, alias]):
+        with pytest.raises(ValueError, match="distinct donor checkpoints"):
+            net.forward(
+                z, mode="unaligned_naive_average", donors=donors, target_lineage="held"
+            )
+
+
+def test_moved_and_permuted_copies() -> None:
+    torch.manual_seed(512)
+    net = printer()
+    z = torch.randn(128)
+    donors = [
+        printer()
+        .forward(torch.randn(128))
+        .to_donor(str(i), i, torch.eye(4), torch.randn(128))
+        for i in range(2)
+    ]
+
+    def generate(omit: str = "") -> PrintedModel:
+        return net.forward(
+            z,
+            mode=PRINT_MODES[5],
+            target_lineage="held",
+            donors=[d for d in donors if d.lineage != omit],
+        )
+
+    model = generate()
+    src = donors[0].model
+    q = src.blocks[0].attention.q
+    block = model.blocks[1]
+
+    def moved(value: Tensor) -> PrintedModel:
+        altered = replace(block, attention=block.attention._replace(q=value))
+        return replace(model, blocks=(model.blocks[0], altered))
+
+    transposed = replace(
+        block, shared=block.shared._replace(down=src.blocks[0].shared.gate.T)
+    )
+    auditor = AntiCopyLineageAuditor()
+    auditor.certify(model, donors, "held", [], generate)
+    for planted in (
+        moved(q),
+        moved(q.flip(0)),
+        moved(q.flip(1)),
+        replace(model, unembedding=src.embedding),
+        replace(model, unembedding=src.embedding.T),
+        replace(model, blocks=(model.blocks[0], transposed)),
+    ):
+        with pytest.raises(ValueError, match="copied tensor"):
+            auditor.certify(planted, donors, "held", [], generate)

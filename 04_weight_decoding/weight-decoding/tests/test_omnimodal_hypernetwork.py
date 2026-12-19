@@ -122,3 +122,23 @@ def test_tagged_nonlinear_bridge() -> None:
     bank = net(latent)
     assert bank.left.shape == bank.right.shape == (3, 8)
     torch.testing.assert_close(net(latent, start=2, stop=6).down, bank.down[2:6])
+
+
+def test_gradient_active_budget() -> None:
+    from weight_decoding import count_gradient_active_parameters
+
+    torch.manual_seed(19)
+    net = OmniModalUniversalHypernetwork(8, 3, 3)
+    z, ops, tags = torch.randn(128), torch.randn(6, 4, 4), torch.arange(6)
+    sketches = torch.randn(6, 128)
+    for mode in MODES[:3]:
+        net.zero_grad(set_to_none=True)
+        assert count_gradient_active_parameters(net) == 0
+        latent = net.condition(
+            z, ops, tags, sketches, mode=mode, permutation=tags.roll(1)
+        )
+        loss = torch.stack([t.square().mean() for t in net(latent)]).sum()
+        torch.autograd.backward(loss)
+        assert count_gradient_active_parameters(net) == sum(
+            p.numel() for p in net.parameters()
+        )

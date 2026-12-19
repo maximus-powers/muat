@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from importlib import import_module
 from threading import Lock
+from typing import Any
 
 import torch
 from torch import Tensor, nn
 
 from .atomic_micro_expert_factorizer import SwiGLU
-from .omnimodal_hypernetwork import AtomBank, AtomProvenance
+from .omnimodal_hypernetwork import AtomBank, AtomProvenance, mask_ineligible
 from .ultra_circuit_kernels import (
     compacted_ultra_circuit_swiglu,
     product_key_null_sink_route,
@@ -43,6 +45,16 @@ def registration_status() -> tuple[str, bool]:
     return _ARCH, _registry is not None
 
 
+def _coverage(blocks: Sequence[AtomProvenance], experts: int) -> None:
+    end = 0
+    for block in blocks:
+        if block.start != end or not block.source_lineages:
+            raise ValueError("Incomplete block provenance")
+        end = block.stop
+    if end != experts:
+        raise ValueError("Missing provenance")
+
+
 @dataclass(frozen=True)
 class UltraCircuitArchitectureSpec:
     layers: int = 80
@@ -52,6 +64,8 @@ class UltraCircuitArchitectureSpec:
     k: int = 8
     gamma: float = 0.0
     mlp_only_layers: tuple[int, ...] = tuple(range(0, 80, 2))
+    provenance: tuple[tuple[AtomProvenance, ...], ...] = ()
+    active_suite: str | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -62,6 +76,54 @@ class UltraCircuitArchitectureSpec:
             or any(i < 0 or i >= self.layers for i in self.mlp_only_layers)
         ):
             raise ValueError("Invalid circuit layout")
+
+        if self.provenance:
+            if len(self.provenance) != self.layers:
+                raise ValueError("Expected one provenance entry per layer")
+            for i, blocks in enumerate(self.provenance):
+                _coverage(blocks, 0 if i in self.mlp_only_layers else self.side**2)
+        if self.active_suite is not None and (
+            not self.active_suite or (self.total_experts and not self.provenance)
+        ):
+            raise ValueError("Active suite requires provenance")
+
+    def checkpoint_config(self) -> dict[str, Any]:
+        """JSON-compatible Hugging Face fields with individually hashed blocks."""
+        return dict(
+            num_hidden_layers=self.layers,
+            hidden_size=self.d_model,
+            side=self.side,
+            r_atom=self.r_atom,
+            k=self.k,
+            gamma=self.gamma,
+            mlp_only_layers=list(self.mlp_only_layers),
+            active_suite=self.active_suite,
+            provenance=[
+                [json.loads(b.serialize()) for b in blocks]
+                for blocks in self.provenance
+            ],
+        )
+
+    @classmethod
+    def from_config(cls, config: Mapping[str, Any]) -> UltraCircuitArchitectureSpec:
+        try:
+            provenance = tuple(
+                tuple(AtomProvenance.deserialize(json.dumps(b)) for b in blocks)
+                for blocks in config.get("provenance", ())
+            )
+        except (KeyError, TypeError) as exc:
+            raise ValueError("Invalid checkpoint provenance") from exc
+        return cls(
+            config["num_hidden_layers"],
+            config["hidden_size"],
+            config["side"],
+            config["r_atom"],
+            config["k"],
+            config["gamma"],
+            tuple(config["mlp_only_layers"]),
+            provenance,
+            config.get("active_suite"),
+        )
 
     @property
     def total_experts(self) -> int:
@@ -98,7 +160,6 @@ class UltraCircuitLayer(nn.Module):
         super().__init__()
         self.spec = spec
         self.index = index
-        self.provenance = tuple(provenance)
         d, r, e = spec.d_model, spec.r_atom, spec.side**2
         if (
             not 0 <= index < spec.layers
@@ -108,6 +169,10 @@ class UltraCircuitLayer(nn.Module):
             or shared.gate.size(1) != d
         ):
             raise ValueError("Invalid highway or layer placement")
+        recorded = spec.provenance[index] if spec.provenance else ()
+        if recorded and provenance and recorded != tuple(provenance):
+            raise ValueError("Conflicting layer provenance")
+        self.provenance = recorded or tuple(provenance)
         self.register_buffer("shared_gate", shared.gate)
         self.register_buffer("shared_up", shared.up)
         self.register_buffer("shared_down", 2 * shared.down)
@@ -126,15 +191,9 @@ class UltraCircuitLayer(nn.Module):
             for name, value in zip(AtomBank._fields, bank, strict=True):
                 self.register_buffer(name, value)
             self.register_buffer("sinks", sinks)
-            if provenance:
-                end = 0
-                for block in provenance:
-                    if block.start != end:
-                        raise ValueError("Noncontiguous provenance")
-                    end = block.stop
-                if end != e:
-                    raise ValueError("Missing provenance")
-        elif provenance or sinks is not None:
+            if self.provenance:
+                _coverage(self.provenance, e)
+        elif self.provenance or sinks is not None:
             raise ValueError("Dense layer has no circuits")
 
     def shared_expert(self, x: Tensor) -> Tensor:
@@ -152,6 +211,12 @@ class UltraCircuitLayer(nn.Module):
         base = self.shared_expert(x)
         if self.index in self.spec.mlp_only_layers:
             return base, previous
+        if self.spec.active_suite is not None:
+            if suite is not None and suite != self.spec.active_suite:
+                raise ValueError("Cannot override active suite")
+            suite = self.spec.active_suite
+        if suite is not None and not self.provenance:
+            raise ValueError("Suite evaluation requires provenance")
         state = subkey_momentum_bus_step(
             x.float() @ self.left.float().T,
             x.float() @ self.right.float().T,
@@ -161,14 +226,8 @@ class UltraCircuitLayer(nn.Module):
         ids, p = product_key_null_sink_route(
             x, self.left, self.right, self.sinks, self.spec.k, state=state
         )
-        if self.provenance:
-            allowed = torch.zeros_like(ids, dtype=torch.bool)
-            for b in self.provenance:
-                if suite in b.eligible_suites:
-                    allowed |= (ids >= b.start) & (ids < b.stop)
-            p = torch.where(allowed, p, 0.0)
-        elif suite is not None:
-            raise ValueError("Suite evaluation requires provenance")
+        if suite is not None:
+            p = mask_ineligible(self.provenance, suite, ids, p)
         return base + compacted_ultra_circuit_swiglu(
             x, ids, p, self.gate, self.up, self.down
         ), state
@@ -223,15 +282,9 @@ class UltraCircuitForCausalLM(nn.Module):
     def __init__(self, *, vllm_config: object, prefix: str = "") -> None:
         super().__init__()
         config = getattr(vllm_config, "model_config").hf_config
-        self.spec = UltraCircuitArchitectureSpec(
-            config.num_hidden_layers,
-            config.hidden_size,
-            config.side,
-            config.r_atom,
-            config.k,
-            config.gamma,
-            tuple(config.mlp_only_layers),
-        )
+        self.spec = UltraCircuitArchitectureSpec.from_config(vars(config))
+        self.ancestral_lineages = tuple(getattr(config, "ancestral_lineages", ()))
+        self.ancestral_donors = tuple(getattr(config, "ancestral_donors", ()))
         self.heads = config.num_attention_heads
         self.groups = config.num_key_value_heads
         d = config.hidden_size
@@ -276,6 +329,8 @@ class UltraCircuitForCausalLM(nn.Module):
         positions: Tensor,
         intermediate_tensors: object | None = None,
         inputs_embeds: Tensor | None = None,
+        *,
+        suite: str | None = None,
     ) -> Tensor:
         from .from_scratch_model_printer import Attention, _norm, project_heads
 
@@ -301,7 +356,7 @@ class UltraCircuitForCausalLM(nn.Module):
             layer = UltraCircuitLayer(
                 self.spec, i, shared, bank, weight("sinks") if sparse else None
             )
-            delta, state = layer(_norm(x, weight("post_norm")), state)
+            delta, state = layer(_norm(x, weight("post_norm")), state, suite=suite)
             x = x + delta
         return _norm(x, self.weights["final_norm"])
 
