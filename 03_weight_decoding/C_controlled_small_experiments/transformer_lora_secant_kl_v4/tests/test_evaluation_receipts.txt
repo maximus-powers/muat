@@ -1,0 +1,106 @@
+Study 0.5.3 post-scoring receipts
+================================
+
+This pytest doctest leaves the frozen set of Python sources unchanged.
+Check the two stage boundaries without fitting a model or opening answer banks.
+
+>>> import sys
+>>> from datetime import datetime, timedelta
+>>> from statistics import mean
+>>> here = getfixture("request").path.parents[1]
+>>> sys.path.insert(0, str(here))
+>>> from protocol import OUT, PENALTY, PRIMARY, SIGNALS, read, sha
+>>> from freeze import FREEZE, audit
+>>> from emit_and_score_frozen_v4 import START, RECEIPT, arm_names
+>>> sys.path.remove(str(here))
+>>> frozen = read(FREEZE)
+>>> start, emissions = read(START), read(RECEIPT)
+>>> scoring = read(OUT / "unseal_3bv4_score_start.json")
+>>> seal = "94ded6b8c480d4cc92a988e78c369f9966a5e21777eb3131cc90da6afbe9ea97"
+>>> assert sha(FREEZE) == start["freeze_sha256"] == emissions["freeze_sha256"] == seal
+>>> assert scoring["freeze_sha256"] == seal
+>>> assert start["freeze_commit"] == "9920571dced6f1563a6b3b3ed57552c2f31bf3ff"
+>>> assert sha(START) == emissions["start_sha256"]
+>>> assert sha(RECEIPT) == scoring["emissions_manifest_sha256"]
+>>> assert scoring["emission_commit_sha"] == "688e461bb37a8fd6535f26627c1f1fcbb0f26ca2"
+>>> assert datetime.fromisoformat(scoring["started_at_utc"]).utcoffset() == timedelta(0)
+>>> assert set(emissions["panels"]) == set(PENALTY)
+>>> for filename, digest in frozen["artifacts"].items():
+...     assert sha(OUT / filename) == digest
+
+Audit all gate decisions and check the next-unit donor at the same replicate.
+Reconstruct each answer metric from the two variants and then the four units.
+
+>>> arms = arm_names() | {"Base"}
+>>> metrics = {"byte_nll", "token_accuracy", "exact_accuracy"}
+>>> def check_panel(name, rows):
+...     result = read(OUT / f"{name}_v4_results.json")
+...     assert result["emission_commit"] == scoring["emission_commit_sha"]
+...     assert result["emissions_sha256"] == sha(RECEIPT)
+...     assert len(rows) == 8 and rows.keys() == result["rows"].keys()
+...     order = sorted(rows, key=lambda key: rows[key]["init_seed"])
+...     for i, key in enumerate(order):
+...         row, answers = rows[key], result["rows"][key]
+...         donor = row["donor"]
+...         assert donor == order[(i + 2) % 8]
+...         assert donor.rsplit(".", 1)[1] == key.rsplit(".", 1)[1]
+...         assert donor.rsplit(".", 1)[0] != key.rsplit(".", 1)[0]
+...         assert len(bytes.fromhex(answers["answer_sha256"])) == 32
+...         assert row["arms"].keys() == answers["scores"].keys() == arms
+...         candidates = dict(row["arms"])
+...         base = candidates.pop("Base")
+...         assert base["abstained"] and base["weights"] == [0.0] * 16
+...         audit(candidates, SIGNALS, frozen["choices"][name], name)
+...         for arm, entry in row["arms"].items():
+...             assert len(bytes.fromhex(entry["operator_sha256"])) == 32
+...             if entry["abstained"]:
+...                 assert answers["scores"][arm] == answers["scores"]["Base"]
+...     units, summary = result["units"], result["summary"]
+...     assert len(units) == 4 and summary.keys() == arms
+...     for unit, table in units.items():
+...         assert table.keys() == arms
+...         prefix = f"{unit}.0" if name == "part1" else unit
+...         pair = [result["rows"][f"{prefix}.seed_{rep}"]["scores"] for rep in "ab"]
+...         for arm in arms:
+...             for metric in metrics:
+...                 assert table[arm][metric] == mean(r[arm][metric] for r in pair)
+...     for arm in arms:
+...         for metric in metrics:
+...             assert summary[arm][metric] == mean(t[arm][metric] for t in units.values())
+...     refined, linear = PRIMARY
+...     delta = summary[refined]["byte_nll"] - summary[linear]["byte_nll"]
+...     assert result["primary_byte_nll"] == delta
+>>> for name, rows in emissions["panels"].items():
+...     check_panel(name, rows)
+
+Check the historical six-step linear arms at their original caps. This
+comparison uses recorded outputs from Git and requires the pinned history.
+
+>>> import json, subprocess
+>>> from protocol import REVISION, ROOT, V3, relative
+>>> def historical(filename):
+...     blob = f"{REVISION}:{relative(V3 / filename)}"
+...     return json.loads(subprocess.check_output(["git", "show", blob], cwd=ROOT))
+>>> previous = historical("emissions_v3_manifest.json")["panels"]
+>>> mapping = {
+...     "Base": "Base",
+...     "MultiToken-6Step-TrainSupport/MassCap1": PRIMARY[1],
+...     "MultiToken-6Step-TrainSupport/MassCapGt1": "OwnProbe/FiniteSecant/1.5/Linear",
+...     "MeanProbe": "MeanProbe/FiniteSecant/1.5/Linear",
+...     "ShuffledProbe": "ShuffledProbe/FiniteSecant/1.5/Linear",
+... }
+>>> for name, rows in emissions["panels"].items():
+...     old = historical(f"{name}_v3_results.json")["rows"]
+...     new = read(OUT / f"{name}_v4_results.json")["rows"]
+...     for key, row in rows.items():
+...         source = previous[name]["outputs"][key]
+...         assert source["donor"] == row["donor"]
+...         assert source["fit_sha256"] == row["fit_sha256"]
+...         assert old[key]["answer_sha256"] == new[key]["answer_sha256"]
+...         for before, after in mapping.items():
+...             a, b = source["arms"][before], row["arms"][after]
+...             assert a["operator_sha256"] == b["operator_sha256"]
+...             assert old[key]["scores"][before] == new[key]["scores"][after]
+...             if before != "Base":
+...                 assert a["probe_kl"] == b["probe_kl"]
+...                 assert a["raw_weights"] == b["raw_weights"]

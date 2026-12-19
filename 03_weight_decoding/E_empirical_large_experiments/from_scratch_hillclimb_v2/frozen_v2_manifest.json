@@ -1,0 +1,1252 @@
+{
+  "analysis_plan": {
+    "allowed_development": {
+      "layouts": [
+        "Conv4-Plain",
+        "Conv4-Bottleneck1x1",
+        "Conv5-Wide"
+      ],
+      "row_hashes": {
+        "fit": "ffe6b892de4f002d6fd744a74b8ade44063e964ddea006a9bb0080550c98745a",
+        "heldout_fit": "a0f417d0bd0b0ca5bab99bcdbdce01ff72837f5ceecbdc3b185e586f5af34695",
+        "probe": "049743134e1a5d55bc0b5282467bb83391e7a97a74a7f938e46fec7a0cdb0f89",
+        "val": "7ffa744551a7c918abf73c7068442e74c960b1d3340ffd22922b1c72dcf948f1"
+      },
+      "temperature": 2,
+      "train": [
+        [
+          "train00",
+          "Conv4-Plain"
+        ],
+        [
+          "train00",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train00",
+          "Conv5-Wide"
+        ],
+        [
+          "train01",
+          "Conv4-Plain"
+        ],
+        [
+          "train01",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train01",
+          "Conv5-Wide"
+        ],
+        [
+          "train02",
+          "Conv4-Plain"
+        ],
+        [
+          "train02",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train02",
+          "Conv5-Wide"
+        ],
+        [
+          "train03",
+          "Conv4-Plain"
+        ],
+        [
+          "train03",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train03",
+          "Conv5-Wide"
+        ],
+        [
+          "train04",
+          "Conv4-Plain"
+        ],
+        [
+          "train04",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train04",
+          "Conv5-Wide"
+        ],
+        [
+          "train05",
+          "Conv4-Plain"
+        ],
+        [
+          "train05",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train05",
+          "Conv5-Wide"
+        ],
+        [
+          "train06",
+          "Conv4-Plain"
+        ],
+        [
+          "train06",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train06",
+          "Conv5-Wide"
+        ],
+        [
+          "train07",
+          "Conv4-Plain"
+        ],
+        [
+          "train07",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train07",
+          "Conv5-Wide"
+        ],
+        [
+          "train08",
+          "Conv4-Plain"
+        ],
+        [
+          "train08",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train08",
+          "Conv5-Wide"
+        ],
+        [
+          "train09",
+          "Conv4-Plain"
+        ],
+        [
+          "train09",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train09",
+          "Conv5-Wide"
+        ],
+        [
+          "train10",
+          "Conv4-Plain"
+        ],
+        [
+          "train10",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train10",
+          "Conv5-Wide"
+        ],
+        [
+          "train11",
+          "Conv4-Plain"
+        ],
+        [
+          "train11",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train11",
+          "Conv5-Wide"
+        ],
+        [
+          "train12",
+          "Conv4-Plain"
+        ],
+        [
+          "train12",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train12",
+          "Conv5-Wide"
+        ],
+        [
+          "train13",
+          "Conv4-Plain"
+        ],
+        [
+          "train13",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train13",
+          "Conv5-Wide"
+        ],
+        [
+          "train14",
+          "Conv4-Plain"
+        ],
+        [
+          "train14",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train14",
+          "Conv5-Wide"
+        ],
+        [
+          "train15",
+          "Conv4-Plain"
+        ],
+        [
+          "train15",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train15",
+          "Conv5-Wide"
+        ],
+        [
+          "train16",
+          "Conv4-Plain"
+        ],
+        [
+          "train16",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train16",
+          "Conv5-Wide"
+        ],
+        [
+          "train17",
+          "Conv4-Plain"
+        ],
+        [
+          "train17",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train17",
+          "Conv5-Wide"
+        ],
+        [
+          "train18",
+          "Conv4-Plain"
+        ],
+        [
+          "train18",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train18",
+          "Conv5-Wide"
+        ],
+        [
+          "train19",
+          "Conv4-Plain"
+        ],
+        [
+          "train19",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train19",
+          "Conv5-Wide"
+        ],
+        [
+          "train20",
+          "Conv4-Plain"
+        ],
+        [
+          "train20",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train20",
+          "Conv5-Wide"
+        ],
+        [
+          "train21",
+          "Conv4-Plain"
+        ],
+        [
+          "train21",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train21",
+          "Conv5-Wide"
+        ],
+        [
+          "train22",
+          "Conv4-Plain"
+        ],
+        [
+          "train22",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train22",
+          "Conv5-Wide"
+        ],
+        [
+          "train23",
+          "Conv4-Plain"
+        ],
+        [
+          "train23",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train23",
+          "Conv5-Wide"
+        ],
+        [
+          "train24",
+          "Conv4-Plain"
+        ],
+        [
+          "train24",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train24",
+          "Conv5-Wide"
+        ],
+        [
+          "train25",
+          "Conv4-Plain"
+        ],
+        [
+          "train25",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train25",
+          "Conv5-Wide"
+        ],
+        [
+          "train26",
+          "Conv4-Plain"
+        ],
+        [
+          "train26",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train26",
+          "Conv5-Wide"
+        ],
+        [
+          "train27",
+          "Conv4-Plain"
+        ],
+        [
+          "train27",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train27",
+          "Conv5-Wide"
+        ],
+        [
+          "train28",
+          "Conv4-Plain"
+        ],
+        [
+          "train28",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train28",
+          "Conv5-Wide"
+        ],
+        [
+          "train29",
+          "Conv4-Plain"
+        ],
+        [
+          "train29",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train29",
+          "Conv5-Wide"
+        ],
+        [
+          "train30",
+          "Conv4-Plain"
+        ],
+        [
+          "train30",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train30",
+          "Conv5-Wide"
+        ],
+        [
+          "train31",
+          "Conv4-Plain"
+        ],
+        [
+          "train31",
+          "Conv4-Bottleneck1x1"
+        ],
+        [
+          "train31",
+          "Conv5-Wide"
+        ]
+      ],
+      "validation": [
+        "val00",
+        "val01",
+        "val02",
+        "val03",
+        "val04",
+        "val05",
+        "val06",
+        "val07"
+      ]
+    },
+    "analysis": "Eight tasks, average layouts first. 1000 paired bootstrap draws. All 40320 coherent assignments. No held-out gradient steps.",
+    "controls": [
+      "Constant-MeanProbe",
+      "Shuffled-Probe"
+    ],
+    "design": "Paired follow-up on the existing benchmark, no exclusions or retuning",
+    "model_sha256": {
+      "CanonicalRoot-FactorizedBasis": "c47f370a6b264011dd74d45fb41d73e7268c639abc13ffb664d6e3127b290239",
+      "ConditionalEmulator-Direct": "c6fd63ae2824a88b5d3103c522dbe87785abb5cc5b7800535b7b93bc7b5ed8a6",
+      "HybridTrunk-ClosedFormProbeRidge": "8b5c0bf643d05cc7d3c5d28baf70f6bc30307a7023cf7800008e839a73ffda10",
+      "ReZero-SkipAugmented": "7f336ce2e0a79525c1f87f9d2aa479f915b4a11e1ee70ea6aa0d6d1cd735a882",
+      "ReZero-StrictUnseenSkip": "cfc7fabebf066f574a524235c7b9c0475951f94115b5303ad3f032874473cc6e",
+      "UnpooledProbe-CrossAttn": "8311ec38814b13263d0230995c5fb5736d2e69d3ac233776061dcfa685a0592f"
+    },
+    "primary": "Split 1 task-mean T=1 KL of the validation-selected generator minus Wave0-SANE-ChunkParallel",
+    "residual_comparisons": [
+      "Origin-ZeroBase",
+      "PDiff-WeightMSEFlow",
+      "ReZero-StrictUnseenSkip",
+      "ReZero-SkipAugmented"
+    ],
+    "selection": "Minimum mean KL on 24 validation teachers, then LR, step, arm order. Ascending penalty within ties. Direct is diagnostic. Augment best non-augmented generator.",
+    "skip_gate": {
+      "ReZero-SkipAugmented": 0.00035604502772912383,
+      "ReZero-StrictUnseenSkip": 0.0
+    },
+    "source_sha256": {
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/decoder_fit.py": "1c6d22ce331b89f594c33e3911f1bfc25ea3cfdff499807e97b26e2d9632aac7",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/design.py": "51db2effaa9943d72c8c9da9ec9c246c67025a1bad441b12b3262f6492460cae",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/evaluate.py": "3a335aef5c898646286b772b5e2bf5a15af4125a639d86daa6a51a27fc2b7245",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/frozen.py": "c5aa4caeb4bdb366221616797896816f82b5b4d4067e6648c95b6337324a8b40",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/inference.py": "e32ab5401a15dc33b0051e6866e244ce3c208f68125dc3a1520201fd7cc622d5",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/study_summary.json": "1df7f767705f2452e78d96721551ff08fdc9d9203ad257eecbebc5dda7c5634a",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/subjects.py": "8c24c9ef618b925cdcce4890087f1b6adfa72e5832fc13de81aa8ba23aca7bd3",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff/teachers.py": "ebcbc9a9c640cad7a66b5bcc61c1fd442b7ea3bc66961bf5e08e42a99854069d",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+      "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2/score.py": "4f4082d49b95d4def8d71f5bdb6845322f6ef8343436f4817642fa0f4eaba78f",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/__init__.py": "3b3da22e5e491f265db8bdf73c10eb2ac6c235580031607ee33976bdfd807a04",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/behavioral_probes.py": "7fea997284029ca4649db2044be138dded644c783129afb64b3510c1dde1d531",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/conditioning.py": "5d6e7db4804a85eba5aff5d695a23f7b4c1c0e898270110e3afd1dbad2e5c301",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/coupled_decoder.py": "9c6e5080352d51adad060d227197eeb52104ee4b41ff739236d191aaec2837fb",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/coupled_vjp.py": "3d6547e1027279847ffafa0766bd2ed187b0fb64eaa6c8c4ab51114557d83f2d",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/from_scratch_heads.py": "e3e23b9b1b951a9bef34290fe1b49289c7f15441eee20071bbca590dd27aeecc",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/functional_decoding.py": "cacb01935385ceb34460376225bb31332e9f561b0bfc432881071fade2bbe528",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e",
+      "03_weight_decoding/weight-decoding/src/weight_decoding/rematerialized_sharding.py": "16d4824c0ea2364f574d7a852de9b46072a4eceefedf0e27606ea71c5ac6c3b4",
+      "tooling/harness/__init__.py": "2b196e7b03a6103d61d7d60640ca4cdd712984ae4be828a78c59ba24a6cc0910",
+      "tooling/harness/billing_guard.py": "6f70808afdb3c8deaf24a3fa4b25085407ed077dcd5c179a640e80cb50c073dd",
+      "tooling/harness/local_study.py": "9748699b88df9e2f5cee76a0acc56561d7cc311789c50de2bdf5f630ad5b6bc7",
+      "tooling/harness/report_gen.py": "28467a14ecb6c9f2d0ae78a8e199d7648991a65e493a991c58ab650b28acc851"
+    },
+    "strict_source": "HybridTrunk-ClosedFormProbeRidge",
+    "test_sha256": "98776c529bb146a9c791229df74a5cf076be9b43d82dbbd334b6a7788d73dc68"
+  },
+  "assignment_panel": "split1",
+  "conditions": [
+    {
+      "arm": "ConditionalEmulator-Direct",
+      "file": "decoder-0-0.safetensors",
+      "history": [
+        {
+          "kl": 0.6973960263033708,
+          "penalty": null,
+          "step": 200
+        },
+        {
+          "kl": 0.6324210278689861,
+          "penalty": null,
+          "step": 400
+        },
+        {
+          "kl": 0.6258933618664742,
+          "penalty": null,
+          "step": 600
+        },
+        {
+          "kl": 0.5864445356031259,
+          "penalty": null,
+          "step": 800
+        },
+        {
+          "kl": 0.6012205655376116,
+          "penalty": null,
+          "step": 1000
+        },
+        {
+          "kl": 0.6040745923916498,
+          "penalty": null,
+          "step": 1200
+        }
+      ],
+      "lr": 0.0003,
+      "mechanism": "ConditionalEmulator-Direct",
+      "parameters": 4078016,
+      "selected": {
+        "kl": 0.5864445356031259,
+        "penalty": null,
+        "step": 800
+      },
+      "sha256": "322e9458e6ab719d6f6afab3cf9cf2087939fececf868607dffc83cc71903756",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "ConditionalEmulator-Direct",
+      "file": "decoder-0-1.safetensors",
+      "history": [
+        {
+          "kl": 1.2518855879704158,
+          "penalty": null,
+          "step": 200
+        },
+        {
+          "kl": 0.8589327546457449,
+          "penalty": null,
+          "step": 400
+        },
+        {
+          "kl": 0.6656429072221121,
+          "penalty": null,
+          "step": 600
+        },
+        {
+          "kl": 0.6012524726490179,
+          "penalty": null,
+          "step": 800
+        },
+        {
+          "kl": 0.5740644199152788,
+          "penalty": null,
+          "step": 1000
+        },
+        {
+          "kl": 0.5733494025965532,
+          "penalty": null,
+          "step": 1200
+        }
+      ],
+      "lr": 0.001,
+      "mechanism": "ConditionalEmulator-Direct",
+      "parameters": 4078016,
+      "selected": {
+        "kl": 0.5733494025965532,
+        "penalty": null,
+        "step": 1200
+      },
+      "sha256": "c6fd63ae2824a88b5d3103c522dbe87785abb5cc5b7800535b7b93bc7b5ed8a6",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "UnpooledProbe-CrossAttn",
+      "file": "decoder-1-0.safetensors",
+      "history": [
+        {
+          "kl": 1.0933685302734375,
+          "penalty": null,
+          "step": 200
+        },
+        {
+          "kl": 0.9259679590662321,
+          "penalty": null,
+          "step": 400
+        },
+        {
+          "kl": 0.8474969243009886,
+          "penalty": null,
+          "step": 600
+        },
+        {
+          "kl": 0.8046810477972031,
+          "penalty": null,
+          "step": 800
+        },
+        {
+          "kl": 0.789805485556523,
+          "penalty": null,
+          "step": 1000
+        },
+        {
+          "kl": 0.7882034567495187,
+          "penalty": null,
+          "step": 1200
+        }
+      ],
+      "lr": 0.0003,
+      "mechanism": "UnpooledProbe-CrossAttn",
+      "parameters": 4038529,
+      "selected": {
+        "kl": 0.7882034567495187,
+        "penalty": null,
+        "step": 1200
+      },
+      "sha256": "5c259d3260ee6caab2696a607e09209724b99a07a06643e8f1152894ed515e46",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "UnpooledProbe-CrossAttn",
+      "file": "decoder-1-1.safetensors",
+      "history": [
+        {
+          "kl": 1.1387510572870572,
+          "penalty": null,
+          "step": 200
+        },
+        {
+          "kl": 0.9515999009211858,
+          "penalty": null,
+          "step": 400
+        },
+        {
+          "kl": 0.8801631356279055,
+          "penalty": null,
+          "step": 600
+        },
+        {
+          "kl": 0.7973125341037909,
+          "penalty": null,
+          "step": 800
+        },
+        {
+          "kl": 0.7842794631918272,
+          "penalty": null,
+          "step": 1000
+        },
+        {
+          "kl": 0.7816669556001822,
+          "penalty": null,
+          "step": 1200
+        }
+      ],
+      "lr": 0.001,
+      "mechanism": "UnpooledProbe-CrossAttn",
+      "parameters": 4038529,
+      "selected": {
+        "kl": 0.7816669556001822,
+        "penalty": null,
+        "step": 1200
+      },
+      "sha256": "8311ec38814b13263d0230995c5fb5736d2e69d3ac233776061dcfa685a0592f",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "CanonicalRoot-FactorizedBasis",
+      "file": "decoder-2-0.safetensors",
+      "history": [
+        {
+          "kl": 1.0499366571505864,
+          "penalty": null,
+          "step": 200
+        },
+        {
+          "kl": 0.8970473011334738,
+          "penalty": null,
+          "step": 400
+        },
+        {
+          "kl": 0.8653320943315824,
+          "penalty": null,
+          "step": 600
+        },
+        {
+          "kl": 0.8327476332585017,
+          "penalty": null,
+          "step": 800
+        },
+        {
+          "kl": 0.8186819193263849,
+          "penalty": null,
+          "step": 1000
+        },
+        {
+          "kl": 0.8227333960433801,
+          "penalty": null,
+          "step": 1200
+        }
+      ],
+      "lr": 0.0003,
+      "mechanism": "CanonicalRoot-FactorizedBasis",
+      "parameters": 4190097,
+      "selected": {
+        "kl": 0.8186819193263849,
+        "penalty": null,
+        "step": 1000
+      },
+      "sha256": "c47f370a6b264011dd74d45fb41d73e7268c639abc13ffb664d6e3127b290239",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "CanonicalRoot-FactorizedBasis",
+      "file": "decoder-2-1.safetensors",
+      "history": [
+        {
+          "kl": 1.2277599697311719,
+          "penalty": null,
+          "step": 200
+        },
+        {
+          "kl": 1.0111438458164532,
+          "penalty": null,
+          "step": 400
+        },
+        {
+          "kl": 0.9274083649118742,
+          "penalty": null,
+          "step": 600
+        },
+        {
+          "kl": 0.9042450711131096,
+          "penalty": null,
+          "step": 800
+        },
+        {
+          "kl": 0.8865132878224055,
+          "penalty": null,
+          "step": 1000
+        },
+        {
+          "kl": 0.8794703781604767,
+          "penalty": null,
+          "step": 1200
+        }
+      ],
+      "lr": 0.001,
+      "mechanism": "CanonicalRoot-FactorizedBasis",
+      "parameters": 4190097,
+      "selected": {
+        "kl": 0.8794703781604767,
+        "penalty": null,
+        "step": 1200
+      },
+      "sha256": "2993c4d95401dd043ec96910dbe6314822d7f2cbe58ffb67a99b7d7d95678611",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "HybridTrunk-ClosedFormProbeRidge",
+      "file": "decoder-3-0.safetensors",
+      "history": [
+        {
+          "kl": 0.8364998213946819,
+          "penalty": 0.1,
+          "step": 200
+        },
+        {
+          "kl": 0.7865748020509878,
+          "penalty": 1.0,
+          "step": 200
+        },
+        {
+          "kl": 0.8103555391232172,
+          "penalty": 10.0,
+          "step": 200
+        },
+        {
+          "kl": 0.8232899345457554,
+          "penalty": 0.1,
+          "step": 400
+        },
+        {
+          "kl": 0.7797393264869849,
+          "penalty": 1.0,
+          "step": 400
+        },
+        {
+          "kl": 0.7749424986541271,
+          "penalty": 10.0,
+          "step": 400
+        },
+        {
+          "kl": 0.8223191524545351,
+          "penalty": 0.1,
+          "step": 600
+        },
+        {
+          "kl": 0.7841702736914158,
+          "penalty": 1.0,
+          "step": 600
+        },
+        {
+          "kl": 0.767012200007836,
+          "penalty": 10.0,
+          "step": 600
+        },
+        {
+          "kl": 0.828397652755181,
+          "penalty": 0.1,
+          "step": 800
+        },
+        {
+          "kl": 0.7914508879184723,
+          "penalty": 1.0,
+          "step": 800
+        },
+        {
+          "kl": 0.7684279133876165,
+          "penalty": 10.0,
+          "step": 800
+        },
+        {
+          "kl": 0.8312738550206026,
+          "penalty": 0.1,
+          "step": 1000
+        },
+        {
+          "kl": 0.7950009629130363,
+          "penalty": 1.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.7705950451393923,
+          "penalty": 10.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.831519965082407,
+          "penalty": 0.1,
+          "step": 1200
+        },
+        {
+          "kl": 0.7953439727425575,
+          "penalty": 1.0,
+          "step": 1200
+        },
+        {
+          "kl": 0.7709510040779909,
+          "penalty": 10.0,
+          "step": 1200
+        }
+      ],
+      "lr": 0.0003,
+      "mechanism": "HybridTrunk-ClosedFormProbeRidge",
+      "parameters": 4009296,
+      "selected": {
+        "kl": 0.767012200007836,
+        "penalty": 10.0,
+        "step": 600
+      },
+      "sha256": "6340afe195f337d567d4037e3b7506ee3601869ffa6b6d9e29708a2624a8f83a",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "HybridTrunk-ClosedFormProbeRidge",
+      "file": "decoder-3-1.safetensors",
+      "history": [
+        {
+          "kl": 0.7878458388149738,
+          "penalty": 0.1,
+          "step": 200
+        },
+        {
+          "kl": 0.7533962366481622,
+          "penalty": 1.0,
+          "step": 200
+        },
+        {
+          "kl": 0.7361709736287594,
+          "penalty": 10.0,
+          "step": 200
+        },
+        {
+          "kl": 0.7659570860366026,
+          "penalty": 0.1,
+          "step": 400
+        },
+        {
+          "kl": 0.7393937346835932,
+          "penalty": 1.0,
+          "step": 400
+        },
+        {
+          "kl": 0.709216121584177,
+          "penalty": 10.0,
+          "step": 400
+        },
+        {
+          "kl": 0.7658920660614967,
+          "penalty": 0.1,
+          "step": 600
+        },
+        {
+          "kl": 0.7427902780473232,
+          "penalty": 1.0,
+          "step": 600
+        },
+        {
+          "kl": 0.7053919446965059,
+          "penalty": 10.0,
+          "step": 600
+        },
+        {
+          "kl": 0.7647259098788103,
+          "penalty": 0.1,
+          "step": 800
+        },
+        {
+          "kl": 0.7435707040131092,
+          "penalty": 1.0,
+          "step": 800
+        },
+        {
+          "kl": 0.7041819194952647,
+          "penalty": 10.0,
+          "step": 800
+        },
+        {
+          "kl": 0.7672888611753782,
+          "penalty": 0.1,
+          "step": 1000
+        },
+        {
+          "kl": 0.7462229020893574,
+          "penalty": 1.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.7047869898378849,
+          "penalty": 10.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.7676162384450436,
+          "penalty": 0.1,
+          "step": 1200
+        },
+        {
+          "kl": 0.74656434978048,
+          "penalty": 1.0,
+          "step": 1200
+        },
+        {
+          "kl": 0.7048667805890242,
+          "penalty": 10.0,
+          "step": 1200
+        }
+      ],
+      "lr": 0.001,
+      "mechanism": "HybridTrunk-ClosedFormProbeRidge",
+      "parameters": 4009296,
+      "selected": {
+        "kl": 0.7041819194952647,
+        "penalty": 10.0,
+        "step": 800
+      },
+      "sha256": "8b5c0bf643d05cc7d3c5d28baf70f6bc30307a7023cf7800008e839a73ffda10",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "ReZero-TopologyAugmented-Hybrid",
+      "file": "decoder-4-0.safetensors",
+      "history": [
+        {
+          "kl": 0.8366677810748419,
+          "penalty": 0.1,
+          "step": 200
+        },
+        {
+          "kl": 0.786498174071312,
+          "penalty": 1.0,
+          "step": 200
+        },
+        {
+          "kl": 0.8086388173202673,
+          "penalty": 10.0,
+          "step": 200
+        },
+        {
+          "kl": 0.8223210846384367,
+          "penalty": 0.1,
+          "step": 400
+        },
+        {
+          "kl": 0.7783439457416534,
+          "penalty": 1.0,
+          "step": 400
+        },
+        {
+          "kl": 0.7740797350804011,
+          "penalty": 10.0,
+          "step": 400
+        },
+        {
+          "kl": 0.8228735414644083,
+          "penalty": 0.1,
+          "step": 600
+        },
+        {
+          "kl": 0.7840746032694975,
+          "penalty": 1.0,
+          "step": 600
+        },
+        {
+          "kl": 0.7662221739689509,
+          "penalty": 10.0,
+          "step": 600
+        },
+        {
+          "kl": 0.82763064528505,
+          "penalty": 0.1,
+          "step": 800
+        },
+        {
+          "kl": 0.7909743015964826,
+          "penalty": 1.0,
+          "step": 800
+        },
+        {
+          "kl": 0.7673973143100739,
+          "penalty": 10.0,
+          "step": 800
+        },
+        {
+          "kl": 0.8301528034110864,
+          "penalty": 0.1,
+          "step": 1000
+        },
+        {
+          "kl": 0.793802585452795,
+          "penalty": 1.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.7689274549484253,
+          "penalty": 10.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.8305435565610727,
+          "penalty": 0.1,
+          "step": 1200
+        },
+        {
+          "kl": 0.7942536907891432,
+          "penalty": 1.0,
+          "step": 1200
+        },
+        {
+          "kl": 0.7694101743400097,
+          "penalty": 10.0,
+          "step": 1200
+        }
+      ],
+      "lr": 0.0003,
+      "mechanism": "HybridTrunk-ClosedFormProbeRidge",
+      "parameters": 4009297,
+      "selected": {
+        "kl": 0.7662221739689509,
+        "penalty": 10.0,
+        "step": 600
+      },
+      "sha256": "39a0de21d29c7f15a9c947ce5ebba0416098966a5ea5fc40efd5b203884b4ea1",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    },
+    {
+      "arm": "ReZero-TopologyAugmented-Hybrid",
+      "file": "decoder-4-1.safetensors",
+      "history": [
+        {
+          "kl": 0.7801611175139745,
+          "penalty": 0.1,
+          "step": 200
+        },
+        {
+          "kl": 0.7472047408421835,
+          "penalty": 1.0,
+          "step": 200
+        },
+        {
+          "kl": 0.7321704290807247,
+          "penalty": 10.0,
+          "step": 200
+        },
+        {
+          "kl": 0.7667164864639441,
+          "penalty": 0.1,
+          "step": 400
+        },
+        {
+          "kl": 0.7392110588649908,
+          "penalty": 1.0,
+          "step": 400
+        },
+        {
+          "kl": 0.7074165865778923,
+          "penalty": 10.0,
+          "step": 400
+        },
+        {
+          "kl": 0.7659379156927267,
+          "penalty": 0.1,
+          "step": 600
+        },
+        {
+          "kl": 0.7420148452123007,
+          "penalty": 1.0,
+          "step": 600
+        },
+        {
+          "kl": 0.703509813795487,
+          "penalty": 10.0,
+          "step": 600
+        },
+        {
+          "kl": 0.7637116064627966,
+          "penalty": 0.1,
+          "step": 800
+        },
+        {
+          "kl": 0.741751667112112,
+          "penalty": 1.0,
+          "step": 800
+        },
+        {
+          "kl": 0.7018978421886762,
+          "penalty": 10.0,
+          "step": 800
+        },
+        {
+          "kl": 0.7670174750188986,
+          "penalty": 0.1,
+          "step": 1000
+        },
+        {
+          "kl": 0.7451926209032536,
+          "penalty": 1.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.7029381431639194,
+          "penalty": 10.0,
+          "step": 1000
+        },
+        {
+          "kl": 0.7674834827582041,
+          "penalty": 0.1,
+          "step": 1200
+        },
+        {
+          "kl": 0.7456381184359392,
+          "penalty": 1.0,
+          "step": 1200
+        },
+        {
+          "kl": 0.7029119543731213,
+          "penalty": 10.0,
+          "step": 1200
+        }
+      ],
+      "lr": 0.001,
+      "mechanism": "HybridTrunk-ClosedFormProbeRidge",
+      "parameters": 4009297,
+      "selected": {
+        "kl": 0.7018978421886762,
+        "penalty": 10.0,
+        "step": 800
+      },
+      "sha256": "7f336ce2e0a79525c1f87f9d2aa479f915b4a11e1ee70ea6aa0d6d1cd735a882",
+      "source": {
+        "development.py": "e0b982e10a4fb2a105b900ee198f24645e4b45ccea35b1d5a68797baf6852ba5",
+        "fit.py": "0b7779f5d4306b9cf6ea727d1f9ae6e797f96af44be96f56fe5e6ac7a4b60a62",
+        "hillclimb_v2.json": "27765fba13359a433c15dc174cfeeec9cec25e18b683ad472d7c664d0d1c2039",
+        "hillclimb_v2.py": "058d78ebbd49ed4b805e68fa6a139f509cc0cdfb39e96907083868bc0d20e01e"
+      }
+    }
+  ],
+  "control_source": "ReZero-TopologyAugmented-Hybrid",
+  "device": "mps:0",
+  "mean_sha256": "7cf3a2bfe0968124f12d8d673c4fcbf90af2b2c6fc4fcb85ffcb0219ed7c378e",
+  "paired_reference": "Wave0-SANE-ChunkParallel",
+  "plan": {
+    "fit_penalty": 1.0,
+    "learning_rates": [
+      0.0003,
+      0.001
+    ],
+    "ridge_penalties": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "seed": 20261215,
+    "skip_probability": 0.5,
+    "steps": 1200,
+    "subjects": 96,
+    "validate_every": 200
+  },
+  "selected": {
+    "CanonicalRoot-FactorizedBasis": "decoder-2-0.safetensors",
+    "ConditionalEmulator-Direct": "decoder-0-1.safetensors",
+    "HybridTrunk-ClosedFormProbeRidge": "decoder-3-1.safetensors",
+    "ReZero-TopologyAugmented-Hybrid": "decoder-4-1.safetensors",
+    "UnpooledProbe-CrossAttn": "decoder-1-1.safetensors"
+  },
+  "split_sha256": "4354d923b565ec2e0d2009a3c1d90ffe1ea69b18ef0068b2e6deb6087335f525",
+  "teachers_sha256": "0ca84f78faceaee49617f87c42098776bff2dde65b4bec573be5c7e37e796dbf",
+  "torch": "2.14.0"
+}

@@ -1,0 +1,29 @@
+{
+  "cached_vs_full": {
+    "cpu": {
+      "Base": 0.0,
+      "adapted": 0.0
+    },
+    "mps:0": {
+      "Base": 0.0,
+      "adapted": 0.0
+    }
+  },
+  "dtype": "float32",
+  "examples_sha256": "c00b03677b4adef5140cfcf64e4400a3d3594c1f12fd794fea51450bd211ee46",
+  "mps_vs_cpu": {
+    "Base": {
+      "max_abs_log_prob": 0.0033817291259765625,
+      "max_abs_logit": 0.003467082977294922
+    },
+    "adapted": {
+      "max_abs_log_prob": 0.00742340087890625,
+      "max_abs_logit": 0.004227638244628906
+    }
+  },
+  "operator_max_abs": {
+    "mlp": 0.0,
+    "q": 0.0,
+    "v": 0.0
+  }
+}

@@ -1,0 +1,897 @@
+{
+  "commitment_sha256": "d83c62bbbf119e79dff255afc7f1ab3767ea3c82c8ef5f3488b3053b59e29076",
+  "emission_commit": "7e0e39f852abfaa5ec2935d0dcb573aea4dcd355",
+  "groups": {
+    "csv_transform": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.4840331077575684,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.3385416666666667
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.9373994307084517,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.3489583333333333
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 3.6163198297674004,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.328125
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 5.995768113569779,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.30208333333333337
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.815149025483565,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.328125
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.7931456349112773,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.328125
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 5.265447053042325,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 4.100592309778387,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.30989583333333337
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 55.10620880126953,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        }
+      }
+    },
+    "key_value_lookup": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.0400737285614015,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.484375
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.2184871673583983,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.171875
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.552838611602783,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.484375
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 3.5982102870941164,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.46875
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.2512242794036865,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.484375
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.2286805868148805,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.484375
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 3.822907829284668,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 1.8554004192352296,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.46875
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 41.974419021606444,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        }
+      }
+    },
+    "logic_modus_ponens": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.015545129776001,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6666666666666666
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.5611865917841596,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6666666666666666
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.1654646396636963,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6666666666666666
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 4.2082436084747314,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6197916666666666
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.0086957414944964,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6666666666666666
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.009424130121867,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6666666666666666
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 4.146830062071482,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.2864583333333333
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 5.188040852546692,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.6666666666666666
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 35.79210599263509,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        }
+      }
+    },
+    "unit_conversion": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 3.5390915189470564,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.4489506653376987,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.07142857142857142
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.260338068008423,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 1.9826096977506364,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.007142857142857143
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 3.5390915189470564,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 3.5390915189470564,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 2.6901887144361227,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 3.298695768628802,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 30.146865844726562,
+          "exact_accuracy": 0.0,
+          "token_accuracy": 0.0
+        }
+      }
+    }
+  },
+  "historical_0.5.0": {
+    "BaseModel-ZeroLoRA": {
+      "byte_nll": 2.5197128179785495,
+      "token_accuracy": 0.3723958333333333
+    },
+    "ConditionalPrefix-Emulator": {
+      "byte_nll": 2.1753902559543583,
+      "token_accuracy": 0.40068824404761905
+    },
+    "Constant-MeanProbe": {
+      "byte_nll": 6.785746552933862,
+      "token_accuracy": 0.11067708333333333
+    },
+    "SVDCanonical-OperatorBasis-LoRA": {
+      "byte_nll": 7.006894558281093,
+      "token_accuracy": 0.2877604166666667
+    },
+    "Shuffled-Probe": {
+      "byte_nll": 7.006889946016914,
+      "token_accuracy": 0.2877604166666667
+    },
+    "WeightMSE-UnalignedLoRA": {
+      "byte_nll": 2.939639380445212,
+      "token_accuracy": 0.3440662202380952
+    }
+  },
+  "methods": {
+    "BaseModel-ZeroLoRA": {
+      "byte_nll": 2.519685871260507,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3723958333333333
+    },
+    "ConditionalPrefix-Emulator": {
+      "byte_nll": 2.541505963797177,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.31473214285714285
+    },
+    "Constant-MeanProbe": {
+      "byte_nll": 2.6487402872605754,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.36979166666666663
+    },
+    "LinearizedProbeLogitRidge+ProbeKLCheck": {
+      "byte_nll": 3.946207926722316,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.3494419642857143
+    },
+    "OldBank+ZeroGate": {
+      "byte_nll": 2.653540141332201,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.36979166666666663
+    },
+    "ProjectedBank-SameMixture": {
+      "byte_nll": 2.6425854676987703,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.36979166666666663
+    },
+    "SharedChart-FreeCore": {
+      "byte_nll": 3.9813434147086495,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.07161458333333333
+    },
+    "Shuffled-Probe": {
+      "byte_nll": 3.6106823375472774,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.361328125
+    },
+    "UnconstrainedSoftmax-16Op": {
+      "byte_nll": 40.75489991505941,
+      "exact_accuracy": 0.0,
+      "token_accuracy": 0.0
+    }
+  },
+  "rows": {
+    "csv_transform.0.seed_a": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.9401413310657847,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3489583333333333,
+          "tokens": 192
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 3.6163198297674004,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 5.391084324229848,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3125,
+          "tokens": 192
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.815140203996138,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.7931440526788887,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 5.250136895613237,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 192
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 3.027361349626021,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 55.106226140802555,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 192
+        }
+      }
+    },
+    "csv_transform.0.seed_b": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.4840331077575684,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3385416666666667,
+          "tokens": 192
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.9346575303511186,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.3489583333333333,
+          "tokens": 192
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 3.6163198297674004,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 6.600451902909712,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.2916666666666667,
+          "tokens": 192
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.8151578469709917,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.7931472171436655,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.328125,
+          "tokens": 192
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 5.280757210471413,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 192
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 5.173823269930753,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.2916666666666667,
+          "tokens": 192
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 55.10619146173651,
+          "bytes": 352,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 192
+        }
+      }
+    },
+    "key_value_lookup.0.seed_a": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.222941207885742,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.171875,
+          "tokens": 64
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.552838611602783,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 2.645676040649414,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 3.8216075897216797,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 64
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 1.8080922603607177,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 41.97441711425781,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 64
+        }
+      }
+    },
+    "key_value_lookup.0.seed_b": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.0400737285614015,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.2140331268310547,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.171875,
+          "tokens": 64
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.552838611602783,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 4.550744533538818,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.453125,
+          "tokens": 64
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.4623748302459716,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.4172874450683595,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.484375,
+          "tokens": 64
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 3.824208068847656,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 64
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 1.9027085781097413,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.46875,
+          "tokens": 64
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 41.97442092895508,
+          "bytes": 160,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 64
+        }
+      }
+    },
+    "logic_modus_ponens.0.seed_a": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.683682998021444,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.1654646396636963,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 5.5822757085164385,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5729166666666666,
+          "tokens": 96
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.001846353212992,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.003303130467733,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 2.530519127845764,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.5729166666666666,
+          "tokens": 96
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 4.653748432795207,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 29.56529935201009,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 96
+        }
+      }
+    },
+    "logic_modus_ponens.0.seed_b": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.438690185546875,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.1654646396636963,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 2.834211508433024,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 2.015545129776001,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 5.7631409962972,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 96
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 5.722333272298177,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.6666666666666666,
+          "tokens": 96
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 42.01891263326009,
+          "bytes": 192,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 96
+        }
+      }
+    },
+    "unit_conversion.0.seed_a": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.449832098824637,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.07142857142857142,
+          "tokens": 70
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.260338068008423,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 2.184483085359846,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.014285714285714285,
+          "tokens": 70
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 2.6873429162161693,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 3.5256411007472446,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 30.146865844726562,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        }
+      }
+    },
+    "unit_conversion.0.seed_b": {
+      "components": {},
+      "overall": {
+        "BaseModel-ZeroLoRA": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ConditionalPrefix-Emulator": {
+          "byte_nll": 2.44806923185076,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.07142857142857142,
+          "tokens": 70
+        },
+        "Constant-MeanProbe": {
+          "byte_nll": 2.260338068008423,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "LinearizedProbeLogitRidge+ProbeKLCheck": {
+          "byte_nll": 1.780736310141427,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "OldBank+ZeroGate": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "ProjectedBank-SameMixture": {
+          "byte_nll": 3.5390915189470564,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "SharedChart-FreeCore": {
+          "byte_nll": 2.6930345126560757,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "Shuffled-Probe": {
+          "byte_nll": 3.0717504365103587,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        },
+        "UnconstrainedSoftmax-16Op": {
+          "byte_nll": 30.146865844726562,
+          "bytes": 224,
+          "exact_accuracy": 0.0,
+          "examples": 32,
+          "token_accuracy": 0.0,
+          "tokens": 70
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.1
+
+- Added two-sided training subspaces, a zero-initialized conditional core,
+  linearized probe-logit ridge and an explicit abstention check.
+- Compared these methods on [disjoint domains and mixtures of eight skills](../C_controlled_small_experiments/transformer_lora_hillclimb_v2/).
+
+## 0.5.0
+
+- Added slot-equivariant image decoders, a differentiable probe ridge head,
+  residual gate controls and a direct conditional emulator. See the
+  [paired CIFAR-100 study](../E_empirical_large_experiments/from_scratch_hillclimb_v2/).
+- Added scaled LoRA operators, raw factor regression, a gauge witness and
+  a [Pythia synthesis study](../C_controlled_small_experiments/transformer_lora_synthesis/).
+
+## Previously unreleased
+
+- Added decoder heads that generate complete classifiers from behavioral
+  observations and layer-sharded reverse replay. The [CIFAR-100 study](../E_empirical_large_experiments/from_scratch_bakeoff/)
+  reports transfer, update checks and measured memory use.
+
 ## 0.3.0
 
 - Added a slot-equivariant behavioral encoder, channel-aligned operator decoder,

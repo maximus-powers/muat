@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Added open text, relational activation and matched trajectory probes. The
+  packaged text bank separates 96 observations from 32 targets.
+- Added fold-local readouts and probe ordering for the
+  [development study](../E_empirical_large_experiments/probe_hillclimb_v2/).
+  The four test families remain sealed pending a second development freeze.
+- Added four-choice loss contrasts, spectral diagnostics, grouped ridge
+  prediction and lineage-preserving permutation tests for the
+  [finite panel study](../E_empirical_large_experiments/probe_saturation/).
+
 ## 0.2.0
 
 Added the Yoneda anchor bank, independent capability panel, byte scoring,

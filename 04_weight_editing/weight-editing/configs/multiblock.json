@@ -1,0 +1,10 @@
+{
+  "relative_ridges": [0.01, 0.25],
+  "covariance_thresholds": [0.0, 0.01],
+  "block_counts": [1, 2, 4, 8],
+  "task_scales": [0.25, 0.5, 0.75, 1.0, 1.25],
+  "ties_densities": [0.1, 0.25, 0.5, 1.0],
+  "merge_ridge": 0.0001,
+  "seed": 119,
+  "bootstrap_draws": 2000
+}

@@ -1,0 +1,387 @@
+{
+  "activation_budget": "rho times mean Base subject MLP norm over prefixes. Direct matches it. Bounded projects every step. Uncapped omits projection.",
+  "arms": {
+    "early_direct": [
+      "EarlyMidRoute",
+      "DirectSubjectTarget"
+    ],
+    "early_opt": [
+      "EarlyMidRoute",
+      "BoundedSubjectOptimization"
+    ],
+    "early_uncapped": [
+      "EarlyMidRoute",
+      "UncappedSubjectOptimization"
+    ],
+    "late_direct": [
+      "LateRoute",
+      "DirectSubjectTarget"
+    ],
+    "late_opt": [
+      "LateRoute",
+      "BoundedSubjectOptimization"
+    ]
+  },
+  "candidates": {
+    "6": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "30": [
+      [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      [
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18
+      ]
+    ]
+  },
+  "covariance_tokens": 11520,
+  "covariance_windows": 1024,
+  "damping": "Frozen 0.5.0 development beta. Alternate beta on selected bounded route is diagnostic only.",
+  "environment": {
+    "dependencies": {
+      "numpy": "2.5.3",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.2",
+      "torch": "2.14.0",
+      "transformers": "5.17.0"
+    },
+    "device": "cpu",
+    "python": "3.12.13",
+    "threads": 4
+  },
+  "evaluation_anchors_opened": false,
+  "evaluation_controls_opened": false,
+  "evaluation_subjects_opened": false,
+  "external_reference": "Combined-PrefixTikhonovCap",
+  "files": {
+    ".gitignore": "d10976c420366779ccb3247599afdd0686df78fbf1ceb8136123882995759269",
+    "checkpoints.py": "afb9e92d7304cde3cb00f8ec8a126cb449368ae4e5e29ac43b4679e6965f3564",
+    "develop.py": "ddd0961deecb01f725adae1421b24bff0f912ce9162402ed69a7afa867778a74",
+    "evaluation.py": "960b8c60eb88cbc0d71f5a6848b66dc519b521737d4c9d4522279833869d460a",
+    "freeze.py": "aad4006c67d69aa98472e47f181493dcc506491338157e2bb0c069c96420e10b",
+    "measure.py": "4fb1576e93bc56f521c121082af0f18f635b54875a6e86beb32fd0f34b0e8d70",
+    "protocol_v3.py": "5934706ac1994776508d2705ee7a235e253aa768480524fe3a6c1dc4071ef88e",
+    "results/dev_4c_grid_results.json": "7fac37b40713e94c896f697572547be140443c51836b8e8823cb8d7b0b73d20c",
+    "results/dev_4c_sensitivity_profile.json": "8f37c63084e1e3678c8cb9632a86f516e16a74d9a4f273493eea493ea7289407",
+    "routing.py": "b0ad501be9657528f130f10a1c8e9c97d8608bb76b040d17a12571ce85422ad0",
+    "score_frozen_4c.py": "d3ae1042e3b874df2ea2e098c83e52d10c3f36e5bc21ed2324d17bd2e5023dd7",
+    "stats_v3.py": "94bfbf2f0c741b3ce6104991fd16be4811a54c47b825f4c0a01d9ede1125ceb5",
+    "tests/test_causal_routing_v3.py": "0bccedc5a1c03a4a4dff130961328f1305b9f0e3a51ad25b661aca5d2a5b664c"
+  },
+  "historical_inputs": {
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/README.md": "6eb7c1ec411b78ed7b5ee155aabe72b1381f3da67487091901686dcb117a803b",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/RESULTS.md": "3e62c0afc304aa516986ba7a8fc4fa7998b90e31c5075fbca2d7e8ee4d330a5a",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/SHA256SUMS": "5e78225094a7cf835a94a79ba44ac659e4ecf26bdb9efa7c82588456c83b6839",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/SmolLM2-135M.json": "c7748a3f1f022fa5b2b902dc27d11b46ab7e6d3a46cc2000254e3fe01873cb65",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/contexts.py": "4ce434db5450f611282144c98b9170e20360f8d47845ed311328fc58a5ac4e4a",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/covariance.py": "c19ea3406d5349546599c55e0ed68a6082f9915d4b82a19dcf02e1de0ab62c4d",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/edits.py": "c3e98c9784673d406b49b589353588c37031669c7f78dcccb5656028ddedd15b",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json": "21675cd98210aad0daffea835e0e2f116f8b5f48543a445a935e71950d1a8873",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.sha256": "6349d056c112522de84cfcb553b41ceef4eed2da35b4937165578a950d70c90c",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/hill_protocol.py": "ac693722c3954d4dee1a5a2d9013a2b6c1c5cec0813a0de1903fd2f0cde27968",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/merges.py": "c04024be72210c0ec63fd75f0c50fe7f3906a2fd4ef0a9693f86aa6aa57755f5",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/pythia-70m.json": "ae9ce8f5b2070c6725c5ffb6ebab68c810222fb25d7affba69a56ef96a6ab1fc",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/report.py": "d81bbe7316fa31057673c1106ad42d3d67c63c17100029ab4853b68bd399c2db",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/run_study.py": "2100befa513112185ebec891a9180c43370ba6b65926626dc4bdf69866f7d9d5",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_collateral_hillclimb_v2/test_hillclimb.py": "171ebf50a9ab453395fc19afe501c0ae8a0ae7eeb6547bf6ed9da70c5bc10895",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/README.md": "adb0c96bfa883717954f5bf7392763134194f144a320a9283d8bf446afa7a731",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/RESULTS.md": "86321e5dca7877d3743e8c2cc3bedc8737547c87f5b6f04bc07a01242ba9f6eb",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/SHA256SUMS": "7f70ef533b9c500520bb15d09211e4d24096dfc54c3159955e9bf9b1c6c6b290",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/SmolLM2-135M.json": "57ca4beac6d0512fba9f7c9e36096eeee105fcdf7cbb27f63fb4c5793a30f694",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/dev_freeze_manifest.json": "2e91105f30330fbc7695492a6db06d8dc68ddbdbe367c699cb3a70ff58cd210e",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/dev_freeze_manifest.sha256": "62495f0c213bc659ccf8efdc1854e97077ede3fac3e4edee4ea37cbdd240d8e1",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/editing.py": "4f3d929cdbbe498bf9405b386bdaad36cba51f93b3651bd6ed31a669948ad003",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/frozen_track4_manifest.json": "2e91105f30330fbc7695492a6db06d8dc68ddbdbe367c699cb3a70ff58cd210e",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/frozen_track4_manifest.sha256": "282019bafe35b554ed2f009ce897df348a9b4302efe0afec7451512da8ef75d2",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/models.py": "b164b5fd7e44456b32df8ec72a9ac16ad4ce14af6f485cbee4aa315aaecf3546",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/panels.py": "fe73a3ff1c29fa6601c636c0186b8acfe30e9337f21e8d966c69c301f7384604",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/planted.json": "fce6fe015d5b53e266f505d28e16feb48568ae5504892d0b13cc0846fe1556fb",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/planted.py": "241f07f4746928ed34b24b6a02cd01b525fe538ea10ad61e03417507f3bdae41",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/protocol.py": "57c1a95b2c60c1b5a61f9475ebd22af3f84eaa217f880dcf7c9cbecc37ea9a7d",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/pythia-70m.json": "07d4eaea4e5e9f8ab730b7560989add5ac77b6205e251fc187e69d0af1a106b2",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/report.py": "a2ca8f05c84f0583aa46a5ff47ffa7c96fe54c38a07ae6d8e64ef78864bf0015",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/run.py": "c5b6c4545351f2ff3d32eda48695a61c5955adc65ce78c46a1b8b24d99c3eb60",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/scoring.py": "430fde29cd9562ffa34e42839b89f6967065a073aab225aada413e1b924e790c",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/specialists.py": "f5d44eadf7701f35f568a39cbb4b405cc3a508a9409669d2b87b5179813d7ff4",
+    "04_weight_editing/C_controlled_small_experiments/multiblock_editing_and_merging/test_study.py": "f007f891bfef3794dc44f3962a4b59688d2c84f0c7e20bae132aefaca06aab7e",
+    "04_weight_editing/weight-editing/CHANGELOG.md": "7a5e96eb534a9008649be4370c0d39038917e118676e6dde49b4aac304acd357",
+    "04_weight_editing/weight-editing/configs/collateral_hillclimb_v050.yaml": "04e26a0dbcd1981064dd28d01464956cf1190452d976fb7dd685a878221bb30a",
+    "04_weight_editing/weight-editing/configs/multiblock.json": "e9e30f1da542efffb9531d9a9b6bf7b574627c943a9d11611b60bcef75c4f83e",
+    "04_weight_editing/weight-editing/pyproject.toml": "61aa461b68645432f8d87405c616363ae7f7058c5a53e6b22b3b9bc77a81b2f3",
+    "04_weight_editing/weight-editing/src/weight_editing/__init__.py": "54a8f7d870bb3a14656882324bf964976dbc2eb01f9fc4c1be212829a2b0af1a",
+    "04_weight_editing/weight-editing/src/weight_editing/context_damped_multiblock.py": "780d6d37c0fdd3bbaf4c12efa95aeed8be26be5733dc129323288765047a3f6d",
+    "04_weight_editing/weight-editing/src/weight_editing/hybrid_ties_nullspace.py": "1991921ce7d882c609a2315ccb97b7a81983bcfd751b29693561d484b285dde4",
+    "04_weight_editing/weight-editing/src/weight_editing/loeo_attribution.py": "c3c8f24c1843ad5bb6a12cb857bc645a4861a8b3574d4ca69535748890b360c8",
+    "04_weight_editing/weight-editing/src/weight_editing/multiblock_allocator.py": "dd8878ac3ff97ea8e701975e31a26450d3c004a05de8e1e41e8e977aa0679d04",
+    "04_weight_editing/weight-editing/src/weight_editing/nullspace_merge.py": "eb35e02201ea7128445c3adf51dd0aedc0675c38b04f3afeb6323abd8fe44a8a",
+    "04_weight_editing/weight-editing/tests/test_multiblock_editing.py": "80def062bf78d23cf2bb45dae7aaa2d3cb830be7134d9aceb73dff09a13f4b98",
+    "04_weight_editing/weight-editing/tests/test_track4b_hillclimb.py": "a8c797eb544115fd0a3a9a7b2836115fd43239b03b73cab85b590f1c2caa3fa2"
+  },
+  "infeasible_under_predeclared_gates": false,
+  "models": {
+    "EleutherAI/pythia-70m": {
+      "EarlyMidRoute": [
+        3,
+        4
+      ],
+      "LateRoute": [
+        3,
+        5
+      ],
+      "feasible": true,
+      "grid_index": 7,
+      "infeasible_under_predeclared_gates": false,
+      "lambda": 0.001,
+      "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "rho": 1.25,
+      "ridge": {
+        "0": 238.6770796418942,
+        "1": 105.19780290073372,
+        "2": 179.78400358651447,
+        "3": 289.0638476716491,
+        "4": 396.16787946495975,
+        "5": 575.7222080685342
+      },
+      "ridge_multiplier": 0.01,
+      "sha256": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    },
+    "HuggingFaceTB/SmolLM2-135M": {
+      "EarlyMidRoute": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "LateRoute": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "feasible": true,
+      "grid_index": 3,
+      "infeasible_under_predeclared_gates": false,
+      "lambda": 0.1,
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "rho": 1.25,
+      "ridge": {
+        "10": 29.219685489193164,
+        "11": 46.71525345625602,
+        "12": 33.82314467914326,
+        "13": 47.742498283431395,
+        "14": 51.754872091084216,
+        "15": 53.89884541404043,
+        "16": 50.01854149236325,
+        "17": 65.93618361359098,
+        "18": 67.35107172195465,
+        "19": 111.76747076918166,
+        "2": 14.308390926239616,
+        "20": 171.8030428319739,
+        "21": 172.22540791735332,
+        "22": 846.2944637740835,
+        "23": 335.87250625370484,
+        "24": 341.9062793741793,
+        "25": 474.9942293883749,
+        "26": 1386.7202044897201,
+        "27": 1317.925944572405,
+        "28": 1988.7311654404666,
+        "29": 8084.570929352296,
+        "3": 8.17971694542211,
+        "4": 13.027033078585722,
+        "5": 35.785883650688845,
+        "6": 16.066544072038237,
+        "7": 18.83639455110284,
+        "8": 25.031581598572604,
+        "9": 42.62756317652355
+      },
+      "ridge_multiplier": 0.25,
+      "sha256": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      }
+    }
+  },
+  "optimization": {
+    "objective": "mean context cross entropy per edit, normalized row gradients with linear decay, best iterate per item",
+    "relative_step": 0.15,
+    "site": "first selected down projection, final subject token",
+    "steps": 20
+  },
+  "prefixes": [
+    "",
+    "In general, ",
+    "Historical note: ",
+    "Fact check: ",
+    "According to records, ",
+    "Summary: "
+  ],
+  "rho_grid": [
+    0.5,
+    1.25
+  ],
+  "selection": "Bounded only. LOEO >= 0.50, PPL <= 1.20 x Base, each intrusion <= 0.10, preservation >= 0.85. Prefer more paraphrase flips, then joint paraphrase flips, LOEO, sensitivity, then minimize PPL and first block. Fallback under PPL bound maximizes LOEO then flips. First complete tie wins.",
+  "statistics": {
+    "contrasts": {
+      "external_combined": {
+        "combined_050": -1,
+        "early_opt": 1
+      },
+      "interaction": {
+        "early_direct": -1,
+        "early_opt": 1,
+        "late_direct": 1,
+        "late_opt": -1
+      },
+      "route_bounded": {
+        "early_opt": 1,
+        "late_opt": -1
+      },
+      "route_direct": {
+        "early_direct": 1,
+        "late_direct": -1
+      },
+      "solver_early": {
+        "early_direct": -1,
+        "early_opt": 1
+      },
+      "solver_late": {
+        "late_direct": -1,
+        "late_opt": 1
+      },
+      "uncapped_minus_bounded": {
+        "early_opt": -1,
+        "early_uncapped": 1
+      }
+    },
+    "draws": 10000,
+    "mcnemar_only": [
+      "subject_both_paraphrases_hit",
+      "subject_any_paraphrase_hit"
+    ],
+    "primary_size": 32,
+    "sampling": "Paired subjects with both paraphrases. Independent paired anchor windows. Percentile 95% intervals.",
+    "seed_plus_batch_size": 119,
+    "separate_sizes": [
+      8,
+      16,
+      32
+    ]
+  },
+  "study_version": "0.5.1",
+  "weight_cap": 0.25
+}

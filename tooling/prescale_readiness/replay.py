@@ -1,0 +1,1051 @@
+"""CPU replay of frozen observations and evaluation records from a plain tree."""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+import sys
+from contextlib import contextmanager
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+from . import post_hillclimb_scorecard as cards
+from .probe_separation import separation
+from .profile_metrics import row_metrics
+from .scorecard import A1, B1, wave0
+
+PROBES = Path(B1).parents[1]
+FIXTURES = PROBES / "fixtures"
+TOOL = Path("tooling/prescale_readiness")
+FIXTURE_SHA = "c7746a4fefaa7fe5ef56d5d86ef36d076c8ccf38f20d94f5938d098dadf317b4"
+COHORTS = ("full", "parent_deduplicated")
+TOL = 1e-10
+
+
+def read(path: Path) -> dict:
+    return json.loads(path.read_bytes())
+
+
+def check(actual, expected, label: str) -> None:
+    """Absolute tolerance only. Never accept NaN or omit a key silently."""
+    if (
+        isinstance(expected, dict)
+        and isinstance(actual, dict)
+        and actual.keys() == expected.keys()
+    ):
+        for key in expected:
+            check(actual[key], expected[key], f"{label}.{key}")
+        return
+    if isinstance(expected, (list, tuple)) and len(expected) == len(actual):
+        for i, value in enumerate(expected):
+            check(actual[i], value, f"{label}[{i}]")
+        return
+    if isinstance(expected, float):
+        if math.isfinite(actual) and abs(expected - actual) <= TOL:
+            return
+    elif actual == expected:
+        return
+    raise ValueError(
+        f"Mismatch at {label}: {str(actual)[:120]} vs {str(expected)[:120]}"
+    )
+
+
+def digest(path: Path) -> str:
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def canonical(data: dict) -> str:
+    return sha256(
+        (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
+    ).hexdigest()
+
+
+def entries(path: Path):
+    for line in path.read_text().splitlines():
+        pin, name = line.split(maxsplit=1)
+        yield pin, name
+
+
+def verify_files(root: Path) -> dict:
+    folder = root / FIXTURES
+    check(digest(folder / "SHA256SUMS"), FIXTURE_SHA, "fixture manifest")
+    for pin, name in entries(folder / "SHA256SUMS"):
+        check(digest(folder / name), pin, name)
+    index = read(folder / "study_checksums.json")
+    counts = {}
+    with np.load(folder / "historical_pins.npz", allow_pickle=False) as history:
+        for manifest, pin in index["manifests"].items():
+            if isinstance(pin, dict):
+                for name, expected in pin.items():
+                    check(digest(root / name), expected, name)
+                counts[manifest] = len(pin)
+                continue
+            path = root / manifest
+            check(digest(path), pin, manifest)
+            count = 0
+            for expected, name in entries(path):
+                file = (
+                    root
+                    if name.startswith(("02_", "03_", "04_", "tooling/"))
+                    else path.parent
+                ) / name
+                if expected in history:
+                    check(
+                        sha256(history[expected].tobytes()).hexdigest(), expected, name
+                    )
+                    expected = index["current"][name]
+                check(digest(file), expected, name)
+                count += 1
+            counts[manifest] = count
+        return {
+            "verified_entries": counts,
+            "historical_versions": len(history.files),
+            "fixture_manifest_sha256": FIXTURE_SHA,
+        }
+
+
+@contextmanager
+def study_imports(*folders: Path):
+    """Isolate the original stand-alone scripts and their unqualified imports."""
+    old_path, old_flag = sys.path.copy(), sys.dont_write_bytecode
+    names = {p.stem for folder in folders for p in folder.glob("*.py")}
+    names.update(("behavioral_fingerprinting", "weight_decoding"))
+
+    def local(name):
+        return name.partition(".")[0] in names
+
+    saved = {k: v for k, v in sys.modules.copy().items() if local(k)}
+    try:
+        for key in saved:
+            del sys.modules[key]
+        sys.path[:0] = [str(p) for p in folders]
+        sys.dont_write_bytecode = True
+        yield
+    finally:
+        sys.path[:] = old_path
+        sys.dont_write_bytecode = old_flag
+        for key in list(sys.modules):
+            if local(key):
+                del sys.modules[key]
+        sys.modules.update(saved)
+
+
+def profile(y: np.ndarray, pred: np.ndarray, *, std_tol: float = 1e-12) -> dict:
+    rows = row_metrics(y, pred, std_tol)
+    if rows.row_cosine is not None:
+        check(
+            rows.row_standardized_r2,
+            2 * rows.row_cosine - 1,
+            "standardized profile identity",
+        )
+    return {
+        "unstandardized_within_row_r2": rows.within_row_centered_r2,
+        "standardized_zscore_r2": rows.row_standardized_r2,
+        "row_cosine": rows.row_cosine,
+        "valid_target_rows": rows.valid_target_rows,
+        "directional_valid_rows": rows.directional_valid_rows,
+    }
+
+
+def responses(folder: Path, protocol: dict):
+    panel = folder / "probe_saturation/panel.json"
+    check(digest(panel), protocol["panel_sha256"], "panel")
+    records = read(panel)
+    bank = folder / "fixtures/b1_prompt_bank.json"
+    check(digest(bank), records["prompt_bank_sha256"], "prompt bank")
+    with np.load(
+        folder / "fixtures/b1_responses_and_panel.npz", allow_pickle=False
+    ) as data:
+        raw = data["complete"].tobytes()
+        check(
+            sha256(raw).hexdigest(), protocol["responses_sha256"], "response manifest"
+        )
+        receipts = {
+            f"{r['index']:03d}.json": r["receipt_sha256"] for r in records["records"]
+        }
+        check(receipts, json.loads(raw)["receipts"], "response receipts")
+        rows = {r["index"]: r for r in records["records"] if r["status"] == "accepted"}
+        check(data["indices"].tolist(), list(rows), "panel order")
+        values = data["byte_nll"]
+        check(values.shape, (200, 768, 4), "response shape")
+        check(values.dtype, np.dtype("float32"), "response dtype")
+        for row, loss in zip(rows.values(), values, strict=True):
+            stream = io.BytesIO()
+            np.savez(stream, byte_nll=loss)
+            check(
+                sha256(stream.getvalue()).hexdigest(),
+                row["response_sha256"],
+                "response archive",
+            )
+    return rows, values.astype(float), read(bank)
+
+
+def multichannel(folder: Path, rows: dict, protocol: dict):
+    index = read(folder / "multichannel_200_manifest.json")
+    complete = index["complete"]
+    check(canonical(complete), protocol["complete_sha256"], "multichannel completion")
+    check(index["complete_sha256"], protocol["complete_sha256"], "completion pin")
+    with np.load(folder / "multichannel_200_bundle.npz", allow_pickle=False) as data:
+        arrays = dict(data)
+    receipts, legacy = (
+        json.loads(arrays.pop(k).tobytes()) for k in ("receipts", "legacy")
+    )
+    check(
+        {k: canonical(v) for k, v in receipts.items()},
+        complete["receipts"],
+        "channel receipts",
+    )
+    check(
+        {k: canonical(v) for k, v in legacy.items()},
+        complete["legacy_eligibility"],
+        "legacy eligibility",
+    )
+    check(
+        {k.replace(".json", ".npz"): v["npz_sha256"] for k, v in receipts.items()},
+        index["archive_sha256"],
+        "archive map",
+    )
+    x, y = np.triu_indices(64)
+    for key in ("last_gram", "mean_gram"):
+        upper = arrays[key].transpose(1, 2, 3, 0).copy().view("<f4")[..., 0]
+        full = np.empty((200, 4, 64, 64), dtype="<f4")
+        full[:, :, x, y] = full[:, :, y, x] = upper
+        arrays[key] = full
+    records, meta = {}, {}
+    for j, (i, row) in enumerate(rows.items()):
+        name = f"{i:03d}.json"
+        split = "dev" if row["model_type"] in protocol["development"] else "reserved"
+        check(
+            index["rows"][j],
+            [i, row["model_type"], row["parent_lineage_id"], split],
+            "channel order",
+        )
+        receipt = receipts[name]
+        for key in (
+            "index",
+            "entry_sha256",
+            "weights_sha256",
+            "revision_sha",
+            "repo_id",
+        ):
+            check(receipt["identity"][key], row[key], key)
+        meta[i] = legacy[name] if i < 30 else receipt["eligibility"]
+        records[i] = {k: v[j] for k, v in arrays.items()}
+        for key in ("observation", "target", "relational", "greedy", "fixed", "replay"):
+            flag = key + "_valid"
+            check(records[i][flag].tolist(), meta[i][flag], flag)
+        # Reconstruct the original member order, scalar identity and ZIP bytes.
+        original = dict(
+            records[i],
+            identity=np.array(json.dumps(receipt["identity"], sort_keys=True)),
+        )
+        keys = index["archive_keys"]["1" if i < 30 else "2"]
+        stream = io.BytesIO()
+        np.savez_compressed(stream, **{k: original[k] for k in keys})
+        check(sha256(stream.getvalue()).hexdigest(), receipt["npz_sha256"], name)
+    return records, meta
+
+
+def saturation(rows: dict, loss: np.ndarray, bank: dict, summary: dict) -> dict:
+    import analyze
+    from behavioral_fingerprinting import probe_saturation as sat
+
+    families = np.array([r["model_type"] for r in rows.values()])
+    parents = np.array([r["parent_lineage_id"] for r in rows.values()])
+    reps = analyze.first_per_parent(range(len(rows)), parents)
+    check(len(reps), 142, "lineages")
+    check(len(set(families)), 16, "families")
+    obs = sat.contrasts(loss)
+    cap = analyze.capability(loss, bank["target"])
+    panels = bank["observation_orders"]
+    result = {}
+    for key, indices in zip(
+        (*COHORTS, "all_parents"),
+        (range(200), analyze.stratify(reps, families, analyze.SEED)[:120], reps),
+        strict=True,
+    ):
+        ref = summary.get(key)
+        orders = [
+            analyze.stratify(indices, families, analyze.SEED + i) for i in range(5)
+        ]
+        if ref:
+            check(orders, ref["orders"], key)
+        order = orders[0]
+        scores = []
+        grid = []
+        for n in ref["ns"] if ref else [len(order)]:
+            for k in analyze.KS:
+                entropies, ranks = [], []
+                for ids in orders:
+                    for panel in panels:
+                        design = obs[ids[:n]][:, panel[:k]].reshape(n, -1)
+                        s = np.linalg.svd(sat.centered(design), compute_uv=False)
+                        p = s[s > 0] ** 2
+                        p /= p.sum()
+                        entropies.append(-p @ np.log(p))
+                        ranks.append(
+                            np.count_nonzero(
+                                s > max(design.shape) * np.finfo(float).eps * s[0]
+                            )
+                        )
+                point = {
+                    "n": n,
+                    "k": k,
+                    "entropy_rank_geometric_mean": float(np.exp(np.mean(entropies))),
+                    "mean_numerical_rank": float(np.mean(ranks)),
+                }
+                if ref:
+                    original = next(
+                        r for r in ref["grid"] if (r["n"], r["k"]) == (n, k)
+                    )
+                    check(point, {k: original[k] for k in point}, key)
+                grid.append(point)
+        for panel in panels:
+            scores.append(
+                [
+                    float(
+                        sat.grouped_r2(
+                            obs[order][:, panel[:k]].reshape(len(order), -1),
+                            cap[order],
+                            families[order],
+                            parents[order],
+                        )[0]
+                    )
+                    for k in analyze.KS
+                ]
+            )
+        cv = np.mean(scores, 0).tolist()
+        if ref:
+            check(scores, ref["cv"]["by_order"], key)
+            check(cv, ref["cv"]["grouped_r2"], key)
+        result[key] = {"n": len(order), "grid": grid, "grouped_r2": cv}
+    return result
+
+
+def nested(rows: dict, bank: dict, load, first: dict) -> dict:
+    import diagnostic as study
+
+    # This module instance is private to study_imports. Supply fixture rows only.
+    study.load_rows = load
+    result = {}
+    for key, ref in first["cohorts"].items():
+        cohort = study.Cohort([rows[i] for i in ref["allowed_indices"]], bank)
+        check(len(set(cohort.families)), 12, "development families")
+        result[key] = {}
+        for target, expected in ref["targets"].items():
+            if not target.startswith("T"):
+                continue
+            fits = {a: cohort.fit(target, a) for a in study.candidates()}
+            fit, selected = study.readout.nested_search(fits, cohort.families)
+            check(
+                selected[:, 0].tolist(),
+                [expected["nested_selected"][f] for f in np.unique(cohort.families)],
+                target,
+            )
+            score = float(fit.scores[0])
+            check(score, expected["nested"]["r2"], target)
+            result[key][target] = score
+    return result
+
+
+def reserved(folder: Path, data, first: dict, second: dict, records: dict, meta: dict):
+    import channels
+    import frozen_fit
+    import joint_unseal_verifier as verifier
+    import score_reserved_families as joint
+    from slice_metrics import metrics
+
+    prior = folder / "probe_multichannel_joint_v2"
+    relative = folder / "probe_relative_normalization_v3"
+    expected = read(prior / "joint_results.json")["cohorts"]
+    freeze = read(relative / "dev_2c_freeze_manifest.json")
+    scored = read(relative / "reserved_results.json")["cohorts"]
+    for base, pins in (
+        (prior, second["protocol"]["analysis"]),
+        (relative, freeze["source_sha256"]),
+    ):
+        for name, pin in pins.items():
+            check(digest(base / name), pin, name)
+    held = verifier.split(data, first)
+    verifier.validate_choices(data, first, second, meta)
+    channels.decode = lambda study, proof, i: records[i]
+    channels.eligibility = lambda study, proof, i: meta[i]
+    panel = channels.load_panel(data, {}, data.orders["full"])
+    joint_scores, profiles = {}, {}
+    for key in COHORTS:
+        frozen = second["cohorts"][key]
+        result = joint.cohort(
+            data,
+            panel,
+            first["cohorts"][key],
+            frozen,
+            held[key],
+            first["protocol"]["seed"],
+        )
+        check(result, expected[key], key)
+        joint_scores[key] = {
+            k: v["wave2b"]["pooled"]["r2"] for k, v in result["targets"].items()
+        }
+        dev = frozen["open_support"][channels.PRIMARY]["allowed_indices"]
+        test = result["open_support"][channels.PRIMARY]["allowed_indices"]
+        check(dev, freeze["splits"][key]["dev"], "eligible development")
+        check(test, freeze["splits"][key]["reserved"], "eligible reserved")
+        check(test, scored[key]["indices"], "scored rows")
+        part = panel.subset(dev + test, ["open_domain", "open_relative"])
+        fit = freeze["cohorts"][key]["final_fit"]
+        predictions = frozen_fit.predict(part, np.arange(len(dev)), fit)
+        truth = part.y["open_relative"]
+        mean = truth[: len(dev)].mean(0)
+        check(mean.tolist(), fit["training_mean"], "training mean")
+        ladder = {}
+        for name in frozen_fit.m.ARMS:
+            pred = predictions[name]
+            original = scored[key]["ladder"][name]
+            check(pred.tolist(), original["predictions"], name)
+            y = truth[len(dev) :]
+            score = metrics(y, pred, mean)
+            check(score, {k: original[k] for k in score}, name)
+            ladder[name] = {"pooled_r2": score["r2"], **profile(y, pred)}
+        check(sorted(ladder), sorted(scored[key]["ladder"]), "relative arms")
+        profiles[key] = {
+            "development": len(dev),
+            "reserved": len(test),
+            "indices": test,
+            "arms": ladder,
+        }
+    return joint_scores, profiles
+
+
+def fingerprinting(root: Path) -> dict:
+    folder = root / PROBES
+    src = folder.parent / "behavioral-fingerprinting/src"
+    first = read(folder / "probe_hillclimb_v2/dev_2a_freeze_manifest.json")
+    second = read(folder / "probe_multichannel_joint_v2/dev_2b_freeze_manifest.json")
+    rows, loss, bank = responses(folder, first["protocol"])
+    records, meta = multichannel(folder / "fixtures", rows, second["protocol"])
+    summary = read(root / B1)
+    check(
+        digest(folder / "probe_saturation/analyze.py"),
+        summary["analysis_code_sha256"],
+        "saturation analysis",
+    )
+    check(
+        digest(src / "behavioral_fingerprinting/probe_saturation.py"),
+        first["protocol"]["sources"]["probe_saturation.py"],
+        "saturation library",
+    )
+    check(
+        summary["response_manifest_sha256"],
+        first["protocol"]["responses_sha256"],
+        "response ledger",
+    )
+    texts = read(src / "behavioral_fingerprinting/open_texts.json")
+    check([len(items) for items in texts.values()], [16] * 8, "open passages")
+    orders = {
+        key: [list(rows)[i] for i in summary[key]["orders"][0]] for key in COHORTS
+    }
+    positions = {i: j for j, i in enumerate(rows)}
+
+    def load(group):
+        return loss[[positions[row["index"]] for row in group]]
+
+    data = SimpleNamespace(rows=rows, bank=bank, orders=orders, load=load)
+    with study_imports(src, *sorted(folder.glob("probe_*"))):
+        joint, relative = reserved(folder, data, first, second, records, meta)
+        ranks = saturation(rows, loss, bank, summary)
+        development = nested(rows, bank, load, first)
+    return {
+        "response_sha256": first["protocol"]["responses_sha256"],
+        "prompt_bank_sha256": digest(folder / "fixtures/b1_prompt_bank.json"),
+        "complete_2b_sha256": second["protocol"]["complete_sha256"],
+        "open_texts": {
+            "math": [k for k in texts if k != "programming"],
+            "programming": ["programming"],
+            "observations_per_domain": 12,
+            "evaluation_per_domain": 4,
+            "observations": 96,
+            "evaluation": 32,
+        },
+        "probe_saturation": ranks,
+        "probe_hillclimb_v2": development,
+        "probe_multichannel_joint_v2": joint,
+        "probe_relative_normalization_v3": relative,
+    }
+
+
+def scratch(root: Path) -> dict:
+    folder = (root / A1).parent
+    follow = folder.with_name("from_scratch_hillclimb_v2")
+    original = read(root / A1)
+    data = read(follow / "study_summary.json")
+    check(
+        digest(follow / "frozen_v2_manifest.json"),
+        data["seal_sha256"],
+        "decoder freeze",
+    )
+    check(original["methods"], data["wave0"], "baseline methods")
+    parity = {}
+    for device in ("cpu", "mps"):
+        record = original["replay"][device]
+        tensors = record["tensors"]
+        check(len(tensors), 106, "tensor count")
+        check(
+            record["passed"]
+            and all(
+                x["passed"]
+                and x["byte_equal"]
+                and x["finite"]
+                and x["max_abs_diff"] == 0
+                for x in tensors.values()
+            ),
+            True,
+            "recorded parity",
+        )
+        parity[device] = len(tensors)
+    with study_imports(folder, folder.parents[1] / "weight-decoding/src"):
+        import inference
+
+        for report in (original, data):
+            check(
+                inference.assignment(report["assignment_costs"]),
+                report["assignment"],
+                "assignments",
+            )
+        baseline = original["methods"]
+        sane = baseline["SANE-ChunkParallel"]
+
+        def tasks(arm):
+            return np.asarray(baseline[arm]["split1_task_kl"])
+
+        paired = inference.paired(
+            tasks("RPG-LayerAutoregressive") - tasks("RPG-RecurrentStateOnly")
+        )
+        check(paired, original["paired"], "baseline paired")
+        for name, method in baseline.items():
+            check(float(tasks(name).mean()), method["metrics"]["split1"]["kl"], name)
+        results = {}
+        count = 0
+        for name, groups in data["methods"].items():
+            results[name] = {}
+            for split, panel in groups.items():
+                layouts = [
+                    v[name]
+                    for k, v in data["rows"].items()
+                    if k.startswith(split + ".")
+                ]
+                check(
+                    [len(v) for v in layouts],
+                    [8] * (3 if split == "split1" else 1),
+                    split,
+                )
+                count += sum(map(len, layouts))
+                by_task = {
+                    k: np.mean([[v[k] for v in group] for group in layouts], axis=0)
+                    for k in layouts[0][0]
+                }
+                means = {k: float(v.mean()) for k, v in by_task.items()}
+                check(means, panel["means"], name)
+                check(by_task["kl"].tolist(), panel["task_kl"], name)
+                check(
+                    by_task["student_accuracy"].tolist(), panel["task_accuracy"], name
+                )
+                check(
+                    sum(v["disagreements"] for group in layouts for v in group),
+                    panel["disagreement_count"],
+                    name,
+                )
+                results[name][split] = {k: means[k] for k in ("kl", "student_accuracy")}
+                if split == "split1" and name == cards.SKIP:
+                    test = inference.paired(by_task["kl"] - tasks("SANE-ChunkParallel"))
+                    check(
+                        test,
+                        data["paired"][name][
+                            "split1.task_kl.minus.Wave0-SANE-ChunkParallel"
+                        ],
+                        name,
+                    )
+        check(count, 320, "task count")
+    return {
+        "from_scratch_bakeoff": {
+            "assignment": original["assignment"],
+            "recorded_byte_equal_tensors": parity,
+            "sign_flip_count": round(256 * paired["two_sided_p"]),
+            "sign_flips": 256,
+            "sane": {
+                k: {m: v[m] for m in ("kl", "student_accuracy")}
+                for k, v in sane["metrics"].items()
+            },
+        },
+        "from_scratch_hillclimb_v2": {
+            "assignment": data["assignment"],
+            "task_rows": count,
+            "split1_vs_sane": test,
+            "methods": results,
+        },
+    }
+
+
+def geometry(record: dict) -> dict:
+    result = {}
+    for probe, row in record["rows"].items():
+        panel = np.asarray(row["probe_rms"])
+        for n in (16, 20):
+            for name, distances in record["targets"].items():
+                value = separation(
+                    np.asarray(distances)[:n, :n],
+                    record["epsilon"],
+                    panel=panel[:n, :n],
+                    tol=record["tol"],
+                )
+                check(value.l_min, row[str(n)][name]["l_min"], probe)
+                if n == 16 and name == "operator_frobenius":
+                    result[probe] = value.l_min
+    return result
+
+
+def lora_panel(data: dict) -> dict:
+    """Average replicates within a unit before averaging the four units."""
+    groups = data.get("groups", data.get("units"))
+    metrics = ("byte_nll", "token_accuracy", "exact_accuracy")
+
+    def average(tables):
+        return {
+            name: {k: float(np.mean([r[name][k] for r in tables])) for k in metrics}
+            for name in tables[0]
+        }
+
+    units = []
+    totals = {}
+    check(len(groups), 4, "paired units")
+    for group, ref in groups.items():
+        pair = [
+            v.get("scores", v.get("overall"))
+            for k, v in data["rows"].items()
+            if k.split(".")[0] == group
+        ]
+        check(len(pair), 2, group)
+        scores = average(pair)
+        check(scores, ref.get("scores", ref.get("overall", ref)), group)
+        units.append(scores)
+        for name in scores:
+            count = 0
+            for table in pair:
+                r = table[name]
+                exact = r["examples"] * r["exact_accuracy"]
+                check(exact, float(r.get("exact_count", round(exact))), name)
+                count += round(exact)
+            if "counts" in ref:
+                check(count, ref["counts"][name]["exact_count"], name)
+            totals[name] = totals.get(name, 0) + count
+    summary = average(units)
+    check(
+        summary,
+        data.get("methods", data.get("scores", data.get("summary"))),
+        "adapter summary",
+    )
+    base = "Base" if "Base" in summary else "BaseModel-ZeroLoRA"
+    return {
+        k: {
+            **v,
+            "exact_count": totals[k],
+            "byte_nll_minus_base": v["byte_nll"] - summary[base]["byte_nll"],
+        }
+        for k, v in summary.items()
+    }
+
+
+def decoding(root: Path) -> dict:
+    result = scratch(root)
+    base = root / cards.DECODING
+    for version, study in enumerate(
+        ("hillclimb_v2", "conic_multitoken_v3", "secant_kl_v4", "scale_gate_410m_v5"), 2
+    ):
+        folder = base / ("transformer_lora_" + study)
+        source = folder / "results" if version >= 4 else folder
+        panels = {}
+        if version == 5:
+            panels["compositional"] = lora_panel(read(source / "results_5b.json"))
+            panels["l_min"] = geometry(read(source / "dev_5b_separation.json"))
+        else:
+            suffix = "" if version == 2 else f"_v{version}"
+            for key in ("part1", "compositional"):
+                panels[key] = lora_panel(read(source / f"{key}{suffix}_results.json"))
+            if version == 3:
+                panels["l_min"] = {
+                    k: geometry(v)
+                    for k, v in read(source / "probe_separation_lmin.json").items()
+                }
+        result[folder.name] = panels
+    return result
+
+
+def ppl(row: dict) -> float:
+    check(len(row["tokens"]), 64, "anchor windows")
+    check(len(row["nll"]), 64, "anchor losses")
+    return math.exp(sum(row["nll"]) / sum(row["tokens"]))
+
+
+def edit_metrics(row: dict, misses: list) -> dict:
+    if "labels" in row:
+        labels = np.asarray(row["labels"])
+        check((row["base_top1"] != labels).tolist(), misses, "base misses")
+        check(
+            ((row["full_top1"] == labels) & misses).tolist(),
+            row["flips"],
+            "edited hits",
+        )
+        hit = np.asarray(row["para_top1"]).reshape(-1, 2) == labels[:, None]
+        base = np.asarray(row["para_base"]).reshape(-1, 2) == labels[:, None]
+        check((hit & ~base).mean(1).tolist(), row["paraphrase"], "paraphrase flips")
+        if "hit_counts" in row:
+            check(hit.sum(1).tolist(), row["hit_counts"], "paired hits")
+    flags = [
+        miss and flip and not omit
+        for miss, flip, omit in zip(
+            misses, row["flips"], row["omitted_hits"], strict=True
+        )
+    ]
+    check(flags, row["causal"], "strict LOEO")
+    anchor = ppl(row)
+    if "anchor_ppl" in row:
+        check(anchor, row["anchor_ppl"], "anchor PPL")
+    return {"strict_loeo": sum(flags), "anchor_ppl": anchor}
+
+
+def multiblock(folder: Path) -> dict:
+    import scoring
+
+    settings = read(next(folder.glob("frozen_track*manifest.json")))["settings"]
+    result = {}
+    for model in ("pythia-70m", "SmolLM2-135M"):
+        edits = read(folder / (model + ".json"))["edits"]
+        for n in (8, 16, 32):
+            group = {r["arm"]: r for r in edits if r["size"] == n}
+            scores = {}
+            for name, row in group.items():
+                items = row["items"]
+                scores[name] = edit_metrics(items, row["base_misses"])
+                refs = (
+                    row["paired"]
+                    if "paired" in row
+                    else {"Origin-Unedited": row["summary"]}
+                )
+                for other, expected in refs.items():
+                    report = scoring.summarize(
+                        items,
+                        group[other]["items"],
+                        settings["bootstrap_draws"],
+                        settings["seed"] + n,
+                    )
+                    check(report, expected, name)
+                    if other == "Origin-Unedited":
+                        scores[name]["loeo_difference_ci"] = report["causal"][
+                            "difference_ci"
+                        ]
+            result[f"{model}_{n}"] = scores
+    return result
+
+
+def routed(folder: Path, prior: Path) -> dict:
+    import inference
+    import stats_v3
+
+    result = {}
+    for path in sorted((folder / "results").glob("eval_*_[0-9]*.json")):
+        data = read(path)
+        arms, n = data["arms"], data["size"]
+        base = ppl(data["base_loss"])
+        scores = {}
+        for name, row in arms.items():
+            misses = (
+                row["base_misses"]
+                if "base_misses" in row
+                else arms["early_opt"]["base_misses"]
+            )
+            check(len(misses), n, "subjects")
+            scores[name] = edit_metrics(row, misses)
+        if "within_scale" in data:
+            pair = inference.compare(arms["early"], arms["late"])
+            check(pair, data["within_scale"], "within scale")
+            model = "pythia-70m" if "pythia" in data["repo"] else "SmolLM2-135M"
+            small = read(prior / "results" / f"eval_{model}_{n}.json")
+            for name, row in arms.items():
+                reference = small["arms"][name + "_opt"]
+                check(
+                    inference.compare(row, reference),
+                    data["cross_scale"][name],
+                    "cross scale",
+                )
+                check(
+                    inference.scorecard(row, base, n),
+                    data["scorecards"]["large"][name],
+                    name,
+                )
+                check(
+                    inference.scorecard(reference, ppl(small["base_loss"]), n),
+                    data["scorecards"]["small"][name],
+                    name,
+                )
+            interval = pair["paired_bootstrap"]["strict_loeo"]["ci95"]
+        else:
+            hits = data["base_hit_counts"]
+            if "early_opt" in data:
+                old = read(prior / "results" / path.name)["arms"]["early_opt"]
+                check(old, data["early_opt"], "historical pairing")
+
+                def compare(left, right, hits=hits, n=n):
+                    return stats_v3.compare([left, right], [1, -1], hits, seed=119 + n)
+
+                tests = {
+                    k + "_minus_4c_early_opt": compare(v, old) for k, v in arms.items()
+                }
+                pair = compare(arms["SuffixDiverse-6Frame"], arms["PrefixOnly-1Frame"])
+                tests["diverse_minus_prefix"] = pair
+            else:
+                tests = stats_v3.contrasts(arms, n, hits)
+                pair = tests["route_bounded"]
+            check(tests, data["contrasts"], path.name)
+            interval = pair["causal"]["ci95"]
+        result[path.stem] = {
+            "base_ppl": base,
+            "arms": scores,
+            "mcnemar": pair["mcnemar"],
+            "loeo_difference_ci": interval,
+        }
+    check(len(result), 9 if folder.name.endswith("v5") else 6, folder.name)
+    return result
+
+
+def editing(root: Path) -> dict:
+    folder = root / cards.EDITING
+    old = folder / "multiblock_editing_and_merging"
+    prior = folder / "causal_subject_routing_v3"
+    scale = folder / "scale_gate_paraphrase_v5"
+    with study_imports(old, prior, scale):
+        result = {
+            path.name: multiblock(path)
+            for path in (old, folder / "multiblock_collateral_hillclimb_v2")
+        }
+        for path in (prior, folder / "relation_frame_paraphrase_v4", scale):
+            result[path.name] = routed(path, prior)
+    return result
+
+
+class TreeReceipts(cards.Receipts):
+    """Read each committed input from the supplied tree without Git history."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.inputs = {}
+
+    def read(self, path: str, expected: str | None = None) -> dict:
+        raw = (self.root / path).read_bytes()
+        self.inputs[path] = sha256(raw).hexdigest()
+        if expected:
+            check(self.inputs[path], expected, path)
+        return json.loads(raw)
+
+
+def scorecards(root: Path) -> dict:
+    source = TreeReceipts(root)
+    baseline = source.read(
+        cards.BASELINE,
+        "24ac352a5ddc0e04a94b1257ed0de644fc31f660b3d0bd2e3c4188ecbbed177b",
+    )
+    check(wave0(root), baseline, "baseline scorecard")
+    report = {
+        "cifar100": cards.cifar100(source, baseline),
+        "lora": cards.lora(source),
+        "editing": cards.editing(source),
+        "lora_scale_gate": cards.lora_scale_gate(source),
+        "paraphrase_scale_gate": cards.paraphrase_scale_gate(source),
+        "fingerprinting": cards.fingerprinting(source, baseline),
+        "inputs": source.inputs.copy(),
+    }
+    path = str(TOOL / "overnight_hillclimb_scorecard.json")
+    check(
+        report,
+        source.read(
+            path, "c80879725931a680f5d67f5d0fd12c061c53b7973d2e8004c7d914d97bf7ab93"
+        ),
+        path,
+    )
+    return {k: source.inputs[k] for k in (cards.BASELINE, path)}
+
+
+def check_fidelity_arms(dec: dict) -> None:
+    """Recompute the eight-subject means for all six decoding comparisons."""
+    cross = "CrossDomainProbeControl"
+    names = (
+        "Base",
+        "MeanAdapter",
+        "SameDomainSiblingProbeControl",
+        "ClosedFormProbeRidge",
+        "ProbeKLRefined",
+        cross,
+    )
+    domains = ("JSON", "SQL", "Python", "Science")
+    metrics = (
+        "forward_kl",
+        "reverse_kl",
+        "js_divergence",
+        "target_token_nll",
+        "candidate_token_nll",
+        "top1_agreement",
+        "top5_agreement",
+        "top1_in_target_top5",
+        "mean_cosine",
+        "mean_cka",
+        "mean_relative_l2",
+        "mean_token_relative_l2",
+        "layer_cosine",
+        "depth_cka",
+        "layer_relative_l2",
+        "layer_token_relative_l2",
+    )
+
+    def arms(panel: dict, label: str) -> dict:
+        # The archived summary stores the cross-domain comparison separately.
+        if cross not in panel:
+            raise ValueError(f"Missing {cross} in {label}")
+        check(sorted([*panel["arms"], cross]), sorted(names), f"fidelity arms {label}")
+        return {**panel["arms"], cross: panel[cross]}
+
+    pooled = arms(dec, "pooled")
+    check(sorted(dec["domains"]), sorted(domains), "fidelity domains")
+    panels = []
+    for i, domain in enumerate(domains):
+        panel = arms(dec["domains"][domain], domain)
+        check(
+            panel[cross]["probe_domain"],
+            domains[(i + 1) % len(domains)],
+            f"{domain} {cross}",
+        )
+        for name, pair in panel.items():
+            check(len(pair["subjects"]), 2, f"{domain} {name} subjects")
+        panels.append(panel)
+
+    for name, arm in pooled.items():
+        if name != cross:
+            for key in ("disagreement_count", "total_tokens"):
+                check(
+                    sum(panel[name]["swap"][key] for panel in panels),
+                    arm["swap"][key],
+                    f"{name}.{key}",
+                )
+        subjects = [row for panel in panels for row in panel[name]["subjects"]]
+        for row in subjects:
+            check(
+                sorted(row),
+                sorted((*metrics, "total_tokens")),
+                f"{name} subject metrics",
+            )
+        means = {
+            key: np.mean([row[key] for row in subjects], axis=0).tolist()
+            for key in metrics
+        }
+        check(means, {k: v for k, v in arm.items() if k != "swap"}, name)
+
+
+def fidelity(root: Path, required: bool) -> dict:
+    path = root / TOOL / "consistent_fidelity_summary.json"
+    if not path.is_file():
+        if required:
+            raise ValueError("Missing required fidelity benchmark")
+        return {"present": False}
+    data = read(path)
+    models = read(
+        root
+        / cards.EDITING
+        / "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
+    )["models"]
+    check(
+        data["revisions"],
+        {k: v["revision"] for k, v in models.items()},
+        "fidelity revisions",
+    )
+    check(
+        data["sha256"],
+        {k: v["sha256"] for k, v in models.items()},
+        "fidelity model identities",
+    )
+    check(sorted(data["editing"]), sorted(models), "fidelity models")
+    for model, arms in data["editing"].items():
+        check(len(arms), 2, model)
+        for name, row in arms.items():
+            check(row["anchor_passages"], 64, name)
+            check(len(row["causal"]), 32, name)
+            check(sum(row["causal"]), row["strict_loeo"], name)
+            check(sum(row["flips"]), row["exact_flips"], name)
+            check(math.exp(row["candidate_token_nll"]), row["anchor_ppl"], name)
+            check(math.exp(row["target_token_nll"]), row["base_ppl"], name)
+            check(
+                float(np.mean(row["target_logp_shifts"])),
+                row["mean_target_logp_shift"],
+                name,
+            )
+    if "decoding" in data:
+        dec = data["decoding"]
+        check(
+            [dec[k] for k in ("bank_size", "validation_size", "test_size")],
+            [12, 4, 8],
+            "teacher splits",
+        )
+        check(
+            dec["selection"],
+            min(dec["grid"], key=lambda r: r["validation_kl"]),
+            "fidelity selection",
+        )
+        check(
+            [s["role"] for s in dec["strong"]["teachers"]],
+            ["bank"] * 12 + ["validation"] * 4 + ["test"] * 8,
+            "teacher order",
+        )
+        for group, start, gate in (
+            ("weak", 0, "gate"),
+            ("strong", 0, "gate"),
+            ("strong", 16, "test_gate"),
+        ):
+            teacher = dec[group]
+            base = np.asarray(teacher["base_losses"][start:])
+            fitted = np.asarray(teacher["teacher_losses"][start:])
+            passed = (fitted <= base - 0.15) & (fitted <= base - 0.10 * base)
+            check(bool(passed.all()), teacher[gate]["passed"], group)
+            check(float(passed.mean()), teacher[gate]["fraction_passing"], group)
+            check((base - fitted).tolist(), teacher[gate]["absolute_gains"], group)
+        check_fidelity_arms(dec)
+    else:
+        raise ValueError("Missing fidelity decoding results")
+    return {
+        "present": True,
+        "sha256": digest(path),
+        "decoding": True,
+        "verification": "Summary SHA-256 and aggregate invariants",
+        "sequence_bootstrap_ci95": "Recorded by the benchmark. Aggregate JSON lacks sequence resamples.",
+    }
+
+
+def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> dict:
+    files = verify_files(root)
+    optional = fidelity(root, require_fidelity)
+    if verify:
+        expected = read(root / TOOL / "offline_replay_summary.json")
+        if optional["present"]:
+            check(optional, expected["fidelity"], "fidelity integrity")
+        else:
+            expected["fidelity"] = optional
+    result = {
+        "integrity": files,
+        "scorecards": scorecards(root),
+        "fidelity": optional,
+        "03_weight_decoding": decoding(root),
+        "04_weight_editing": editing(root),
+        "02_behavioral_fingerprinting": fingerprinting(root),
+    }
+    if verify:
+        check(result, expected, "replay")
+    return result

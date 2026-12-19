@@ -1,0 +1,10 @@
+{
+  "max_head_error": 3.337860107421875e-06,
+  "median_ms": 0.5153749999999999,
+  "p95_ms": 0.61113125,
+  "samples": 120,
+  "scope": "Supplementary, validation only. No test scores recomputed.",
+  "seal_sha256": "9e8f97562606e22880619c12caa016770bc5e4b986de089af984be0c47e392ec",
+  "source_sha256": "87b917c56e08543fa942f7592cb6af29f3238626d2ec3ded3b2865fdc6eba49f",
+  "warmups": 24
+}

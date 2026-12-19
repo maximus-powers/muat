@@ -1,0 +1,20 @@
+{
+  "study": "Paired exploratory follow-up on the 0.4.0 panel",
+  "seed": 119,
+  "bootstrap_draws": 2000,
+  "subject_optimization": {"steps": 20, "relative_step": 0.15, "site": "first selected down projection, final subject token", "objective": "mean context cross entropy per edit, normalized row gradients with linear decay, best iterate per item"},
+  "sizes": [8, 16, 32],
+  "prefixes": ["", "In general, ", "Historical note: ", "Fact check: ", "According to records, ", "Summary: "],
+  "dev_loeo_floor": 0.50,
+  "dev_ppl_ratio": 1.20,
+  "selection": "Combined arm only. Maximize strict LOEO, then paraphrase, then minimize PPL. If no feasible candidate minimize PPL among positive LOEO, else minimum PPL diagnostic. First tie wins. Share beta and rho with cap only.",
+  "beta": [0.001, 0.1],
+  "rho": [0.05, 0.25, 1.0],
+  "merge": {
+    "train": [0, 31], "select": [32, 47], "test": [48, 63],
+    "density": [0.1, 0.25, 0.5, 1.0],
+    "strength": [0.001, 0.01, 0.1, 1.0],
+    "order": "TIES election and disjoint contributions before reciprocal protection",
+    "budget": "Four paired grid positions per arm. Minimize unweighted mean dev byte NLL, first minimum wins. Also contrast shrinkage at the ridge winner."
+  }
+}

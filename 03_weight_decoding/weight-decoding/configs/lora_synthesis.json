@@ -1,0 +1,14 @@
+{
+  "model": "EleutherAI/pythia-70m",
+  "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+  "weights_sha256": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+  "seed": 20261215,
+  "rank": 8,
+  "alpha": 16,
+  "adapter_lr": 0.003,
+  "adapter_steps": 24,
+  "batch": 8,
+  "decoder_lr": 0.001,
+  "decoder_steps": 96,
+  "validate_every": 32
+}

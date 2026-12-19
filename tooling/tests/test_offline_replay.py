@@ -1,0 +1,221 @@
+"""Exercise the replay from a plain tree with no Git or private state."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBES = Path("02_behavioral_fingerprinting/E_empirical_large_experiments")
+TOOL = Path("tooling/prescale_readiness")
+
+
+def test_weight_free_fixtures():
+    folder = ROOT / PROBES / "fixtures"
+    assert (folder / "SHA256SUMS").is_file()
+    with np.load(folder / "b1_responses_and_panel.npz", allow_pickle=False) as data:
+        assert data["byte_nll"].shape == (200, 768, 4)
+        assert data["byte_nll"].dtype == np.float32
+    with np.load(folder / "multichannel_200_bundle.npz", allow_pickle=False) as data:
+        assert data["observation"].shape == (200, 96, 3)
+        assert data["target"].shape == (200, 32, 3)
+        assert data["target_valid"].all(axis=1).sum() == 184
+
+
+def test_profile_scale_and_offset():
+    from tooling.prescale_readiness.replay import profile
+
+    y = np.array([[0, 1, 2], [2, 4, 6]], dtype=float)
+    metrics = profile(y, y * [[2], [1]] + 7)
+    assert metrics["row_cosine"] == pytest.approx(1)
+    assert metrics["standardized_zscore_r2"] == pytest.approx(1)
+    assert metrics["unstandardized_within_row_r2"] == pytest.approx(0.5)
+    flat = profile(y, np.ones_like(y))
+    assert flat["valid_target_rows"] == 2 and flat["directional_valid_rows"] == 0
+    assert flat["unstandardized_within_row_r2"] == 0
+    assert flat["standardized_zscore_r2"] is flat["row_cosine"] is None
+
+
+def test_profile_mixed_and_constant_targets():
+    from tooling.prescale_readiness.replay import profile
+
+    y = np.array([[0, 2], [0, 2], [0, 1]])
+    pred = np.array([[0, 2], [0, 1], [0, 2]])
+    mixed = profile(y, pred, std_tol=0.5)
+    assert mixed["valid_target_rows"] == 2 and mixed["directional_valid_rows"] == 1
+    assert mixed["unstandardized_within_row_r2"] == 0.5
+    assert mixed["row_cosine"] == pytest.approx(1)
+    assert mixed["standardized_zscore_r2"] == 1
+    empty = profile(np.ones_like(y), pred)
+    assert empty["valid_target_rows"] == empty["directional_valid_rows"] == 0
+    assert empty["unstandardized_within_row_r2"] is None
+    assert empty["row_cosine"] is empty["standardized_zscore_r2"] is None
+    with pytest.raises(ValueError):
+        profile(y, pred * np.nan)
+
+
+@pytest.fixture
+def fidelity_tree(tmp_path):
+    manifest = Path(
+        "04_weight_editing/C_controlled_small_experiments/"
+        "multiblock_collateral_hillclimb_v2/frozen_track4b_manifest.json"
+    )
+    (tmp_path / manifest).parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / manifest, tmp_path / manifest)
+    (tmp_path / TOOL).mkdir(parents=True)
+    summary = ROOT / TOOL / "consistent_fidelity_summary.json"
+    return tmp_path / TOOL / summary.name, json.loads(summary.read_bytes())
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Base",
+        "MeanAdapter",
+        "SameDomainSiblingProbeControl",
+        "ClosedFormProbeRidge",
+        "ProbeKLRefined",
+        "CrossDomainProbeControl",
+    ],
+)
+def test_replay_checks_each_fidelity_arm(tmp_path, fidelity_tree, name):
+    from tooling.prescale_readiness.replay import fidelity
+
+    path, data = fidelity_tree
+    group = data["decoding"]["domains"]["JSON"]
+    arm = group[name] if name == "CrossDomainProbeControl" else group["arms"][name]
+    arm["subjects"][0]["mean_cka"] -= 0.1
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match=name):
+        fidelity(tmp_path, required=True)
+
+
+@pytest.mark.parametrize(
+    "change", ["missing", "wrong_domain", "renamed", "unbalanced", "missing_metric"]
+)
+def test_replay_checks_fidelity_design(tmp_path, fidelity_tree, change):
+    from tooling.prescale_readiness.replay import fidelity
+
+    path, data = fidelity_tree
+    dec = data["decoding"]
+    cross = "CrossDomainProbeControl"
+    science = dec["domains"]["Science"][cross]
+    if change == "missing":
+        del dec[cross]
+    elif change == "wrong_domain":
+        science["probe_domain"] = "Python"
+    elif change == "renamed":
+        for panel in [dec, *dec["domains"].values()]:
+            panel["arms"]["unknown"] = panel["arms"].pop(
+                "SameDomainSiblingProbeControl"
+            )
+    elif change == "missing_metric":
+        del dec[cross]["forward_kl"]
+        for group in dec["domains"].values():
+            for row in group[cross]["subjects"]:
+                del row["forward_kl"]
+    else:
+        dec["domains"]["SQL"][cross]["subjects"].append(science["subjects"].pop())
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="fidelity|CrossDomainProbeControl"):
+        fidelity(tmp_path, required=True)
+
+
+def test_replay_without_checkout_or_local_state(tmp_path):
+    # Copy only the study trees, their packages and the CLI. A fresh interpreter
+    # cannot reuse a module imported by another study in this pytest session.
+    for folder in (
+        PROBES,
+        PROBES.parent / "behavioral-fingerprinting",
+        Path("03_weight_decoding/weight-decoding"),
+        Path("03_weight_decoding/C_controlled_small_experiments"),
+        Path("03_weight_decoding/E_empirical_large_experiments/from_scratch_bakeoff"),
+        Path(
+            "03_weight_decoding/E_empirical_large_experiments/from_scratch_hillclimb_v2"
+        ),
+        Path("04_weight_editing/weight-editing"),
+        Path("04_weight_editing/C_controlled_small_experiments"),
+        Path("tooling/harness"),
+        TOOL,
+    ):
+        shutil.copytree(
+            ROOT / folder,
+            tmp_path / folder,
+            ignore=shutil.ignore_patterns(
+                "__pycache__",
+                ".pytest_cache",
+                ".ruff_cache",
+                "consistent_fidelity*",
+                "behavioral_fidelity.py",
+            ),
+        )
+    assert not any(path.is_symlink() for path in tmp_path.rglob("*"))
+    assert not (tmp_path / ".local_agent_state").exists()
+    assert not (tmp_path / ".git").exists()
+    out = tmp_path / "report.json"
+    cmd = [
+        sys.executable,
+        "-B",
+        "-m",
+        "tooling.prescale_readiness",
+        "replay",
+        "--verify",
+    ]
+    env = dict(
+        os.environ,
+        PYTHONPATH=str(tmp_path),
+        OMP_NUM_THREADS="4",
+        MKL_NUM_THREADS="4",
+        HF_HUB_OFFLINE="1",
+        TRANSFORMERS_OFFLINE="1",
+    )
+
+    def invoke(*args):
+        return subprocess.run(
+            [*cmd, *args],
+            cwd=tmp_path,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    completed = invoke("--json-out", str(out))
+    assert completed.returncode == 0, completed.stderr
+    result = json.loads(out.read_bytes())
+    assert result == json.loads(completed.stdout)
+    assert result["fidelity"] == {"present": False}
+    probes = result["02_behavioral_fingerprinting"]
+    assert probes["probe_saturation"]["full"]["grid"][-1]["mean_numerical_rank"] == 197
+    profiles = probes["probe_relative_normalization_v3"]
+    for cohort, n, dev in (("full", 35, 149), ("parent_deduplicated", 19, 92)):
+        assert profiles[cohort]["reserved"] == n
+        assert profiles[cohort]["development"] == dev
+        assert len(profiles[cohort]["arms"]) == 9
+        for row in profiles[cohort]["arms"].values():
+            assert row["valid_target_rows"] == row["directional_valid_rows"] == n
+            assert row["standardized_zscore_r2"] == pytest.approx(
+                2 * row["row_cosine"] - 1
+            )
+    assert result["03_weight_decoding"]["from_scratch_hillclimb_v2"]["task_rows"] == 320
+    assert len(result["04_weight_editing"]) == 5
+    missing = invoke("--require-fidelity-benchmark")
+    assert missing.returncode and "Missing required fidelity" in missing.stderr
+    bank = tmp_path / PROBES / "fixtures/b1_prompt_bank.json"
+    bank.write_bytes(bank.read_bytes() + b" ")
+    corrupt = invoke("--repo-root", str(tmp_path))
+    assert corrupt.returncode and bank.name in corrupt.stderr
+
+
+def test_invalid_omission_flags_are_rejected():
+    from tooling.prescale_readiness.replay import edit_metrics
+
+    with pytest.raises(ValueError, match="strict LOEO"):
+        edit_metrics(
+            {"flips": [True], "omitted_hits": [True], "causal": [True]}, [True]
+        )

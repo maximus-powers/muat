@@ -1,0 +1,445 @@
+{
+  "domains": {
+    "csv_transform": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.484219334342263,
+        "token_accuracy": 0.3385416666666667
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.642732685262507,
+        "token_accuracy": 0.40885416666666663
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 10.349490252408115,
+        "token_accuracy": 0.078125
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 10.025244626131924,
+        "token_accuracy": 0.19270833333333334
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 10.025244626131924,
+        "token_accuracy": 0.19270833333333334
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.0763064731251113,
+        "token_accuracy": 0.21614583333333331
+      }
+    },
+    "key_value_lookup": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.0400482177734376,
+        "token_accuracy": 0.484375
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 1.7866579055786134,
+        "token_accuracy": 0.484375
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 7.014208030700684,
+        "token_accuracy": 0.03125
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 6.995909690856934,
+        "token_accuracy": 0.34375
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 6.995909690856934,
+        "token_accuracy": 0.34375
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 2.903216743469238,
+        "token_accuracy": 0.484375
+      }
+    },
+    "logic_modus_ponens": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.0155856609344482,
+        "token_accuracy": 0.6666666666666666
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.0165874361991882,
+        "token_accuracy": 0.6666666666666666
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 5.187849362691243,
+        "token_accuracy": 0.3333333333333333
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 6.429607152938843,
+        "token_accuracy": 0.6145833333333334
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 6.42959721883138,
+        "token_accuracy": 0.6145833333333334
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 2.594768623510997,
+        "token_accuracy": 0.6614583333333333
+      }
+    },
+    "unit_conversion": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 3.5389980588640486,
+        "token_accuracy": 0.0
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.2555829967771257,
+        "token_accuracy": 0.04285714285714286
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 4.591438565935407,
+        "token_accuracy": 0.0
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 4.576816763196673,
+        "token_accuracy": 0.0
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 4.576808248247419,
+        "token_accuracy": 0.0
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.184265681675502,
+        "token_accuracy": 0.014285714285714285
+      }
+    }
+  },
+  "methods": {
+    "BaseModel-ZeroLoRA": {
+      "byte_nll": 2.5197128179785495,
+      "token_accuracy": 0.3723958333333333
+    },
+    "ConditionalPrefix-Emulator": {
+      "byte_nll": 2.1753902559543583,
+      "token_accuracy": 0.40068824404761905
+    },
+    "Constant-MeanProbe": {
+      "byte_nll": 6.785746552933862,
+      "token_accuracy": 0.11067708333333333
+    },
+    "SVDCanonical-OperatorBasis-LoRA": {
+      "byte_nll": 7.006894558281093,
+      "token_accuracy": 0.2877604166666667
+    },
+    "Shuffled-Probe": {
+      "byte_nll": 7.006889946016914,
+      "token_accuracy": 0.2877604166666667
+    },
+    "WeightMSE-UnalignedLoRA": {
+      "byte_nll": 2.939639380445212,
+      "token_accuracy": 0.3440662202380952
+    }
+  },
+  "rows": {
+    "csv_transform.0.seed_a": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.484219334342263,
+        "bytes": 352,
+        "token_accuracy": 0.3385416666666667,
+        "tokens": 192
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.643539558757435,
+        "bytes": 352,
+        "token_accuracy": 0.4114583333333333,
+        "tokens": 192
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 10.349490252408115,
+        "bytes": 352,
+        "token_accuracy": 0.078125,
+        "tokens": 192
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 10.025244626131924,
+        "bytes": 352,
+        "token_accuracy": 0.19270833333333334,
+        "tokens": 192
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 10.025244626131924,
+        "bytes": 352,
+        "token_accuracy": 0.19270833333333334,
+        "tokens": 192
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.102503603154963,
+        "bytes": 352,
+        "token_accuracy": 0.203125,
+        "tokens": 192
+      }
+    },
+    "csv_transform.0.seed_b": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.484219334342263,
+        "bytes": 352,
+        "token_accuracy": 0.3385416666666667,
+        "tokens": 192
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.641925811767578,
+        "bytes": 352,
+        "token_accuracy": 0.40625,
+        "tokens": 192
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 10.349490252408115,
+        "bytes": 352,
+        "token_accuracy": 0.078125,
+        "tokens": 192
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 10.025244626131924,
+        "bytes": 352,
+        "token_accuracy": 0.19270833333333334,
+        "tokens": 192
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 10.025244626131924,
+        "bytes": 352,
+        "token_accuracy": 0.19270833333333334,
+        "tokens": 192
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.0501093430952593,
+        "bytes": 352,
+        "token_accuracy": 0.22916666666666666,
+        "tokens": 192
+      }
+    },
+    "key_value_lookup.0.seed_a": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.0400482177734376,
+        "bytes": 160,
+        "token_accuracy": 0.484375,
+        "tokens": 64
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 1.7874852657318114,
+        "bytes": 160,
+        "token_accuracy": 0.484375,
+        "tokens": 64
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 7.014208030700684,
+        "bytes": 160,
+        "token_accuracy": 0.03125,
+        "tokens": 64
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 6.995909690856934,
+        "bytes": 160,
+        "token_accuracy": 0.34375,
+        "tokens": 64
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 6.995909690856934,
+        "bytes": 160,
+        "token_accuracy": 0.34375,
+        "tokens": 64
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 2.8991944789886475,
+        "bytes": 160,
+        "token_accuracy": 0.484375,
+        "tokens": 64
+      }
+    },
+    "key_value_lookup.0.seed_b": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.0400482177734376,
+        "bytes": 160,
+        "token_accuracy": 0.484375,
+        "tokens": 64
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 1.785830545425415,
+        "bytes": 160,
+        "token_accuracy": 0.484375,
+        "tokens": 64
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 7.014208030700684,
+        "bytes": 160,
+        "token_accuracy": 0.03125,
+        "tokens": 64
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 6.995909690856934,
+        "bytes": 160,
+        "token_accuracy": 0.34375,
+        "tokens": 64
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 6.995909690856934,
+        "bytes": 160,
+        "token_accuracy": 0.34375,
+        "tokens": 64
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 2.907239007949829,
+        "bytes": 160,
+        "token_accuracy": 0.484375,
+        "tokens": 64
+      }
+    },
+    "logic_modus_ponens.0.seed_a": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.0155856609344482,
+        "bytes": 192,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 96
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.1119282643000283,
+        "bytes": 192,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 96
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 5.187849362691243,
+        "bytes": 192,
+        "token_accuracy": 0.3333333333333333,
+        "tokens": 96
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 6.42959721883138,
+        "bytes": 192,
+        "token_accuracy": 0.6145833333333334,
+        "tokens": 96
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 6.42959721883138,
+        "bytes": 192,
+        "token_accuracy": 0.6145833333333334,
+        "tokens": 96
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.0569659074147544,
+        "bytes": 192,
+        "token_accuracy": 0.65625,
+        "tokens": 96
+      }
+    },
+    "logic_modus_ponens.0.seed_b": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 2.0155856609344482,
+        "bytes": 192,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 96
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 1.921246608098348,
+        "bytes": 192,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 96
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 5.187849362691243,
+        "bytes": 192,
+        "token_accuracy": 0.3333333333333333,
+        "tokens": 96
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 6.429617087046306,
+        "bytes": 192,
+        "token_accuracy": 0.6145833333333334,
+        "tokens": 96
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 6.42959721883138,
+        "bytes": 192,
+        "token_accuracy": 0.6145833333333334,
+        "tokens": 96
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 2.1325713396072388,
+        "bytes": 192,
+        "token_accuracy": 0.6666666666666666,
+        "tokens": 96
+      }
+    },
+    "unit_conversion.0.seed_a": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 3.5389980588640486,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.256215878895351,
+        "bytes": 224,
+        "token_accuracy": 0.04285714285714286,
+        "tokens": 70
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 4.591438565935407,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 4.576816763196673,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 4.576816763196673,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.1765524319240024,
+        "bytes": 224,
+        "token_accuracy": 0.014285714285714285,
+        "tokens": 70
+      }
+    },
+    "unit_conversion.0.seed_b": {
+      "BaseModel-ZeroLoRA": {
+        "byte_nll": 3.5389980588640486,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "ConditionalPrefix-Emulator": {
+        "byte_nll": 2.2549501146589006,
+        "bytes": 224,
+        "token_accuracy": 0.04285714285714286,
+        "tokens": 70
+      },
+      "Constant-MeanProbe": {
+        "byte_nll": 4.591438565935407,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "SVDCanonical-OperatorBasis-LoRA": {
+        "byte_nll": 4.576816763196673,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "Shuffled-Probe": {
+        "byte_nll": 4.576799733298166,
+        "bytes": 224,
+        "token_accuracy": 0.0,
+        "tokens": 70
+      },
+      "WeightMSE-UnalignedLoRA": {
+        "byte_nll": 3.191978931427002,
+        "bytes": 224,
+        "token_accuracy": 0.014285714285714285,
+        "tokens": 70
+      }
+    }
+  },
+  "seal_sha256": "9bb5a344d3e64a4806f9c1a7685aa2d2597b42e6eae28adb2319207f69f5ae6f",
+  "witness": {
+    "midpoint_error": 30.0,
+    "output_error": 0.0
+  }
+}

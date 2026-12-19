@@ -1,0 +1,4801 @@
+{
+  "fit": {
+    "alpha": 1.5,
+    "beta": 0.05,
+    "frontier_order": [
+      [
+        250000,
+        192
+      ],
+      [
+        1000000,
+        192
+      ],
+      [
+        4000000,
+        192
+      ],
+      [
+        16000000,
+        192
+      ],
+      [
+        64000000,
+        192
+      ],
+      [
+        256000000,
+        48
+      ],
+      [
+        256000000,
+        96
+      ],
+      [
+        256000000,
+        192
+      ]
+    ],
+    "intercept_a_b": [
+      1.35686321281837,
+      2259192.4044441525,
+      0.0
+    ],
+    "predicted_frontier": [
+      1.3749367520539233,
+      1.3591224052228141,
+      1.3571456118689256,
+      1.3568985126996893,
+      1.356867625303535,
+      1.3568637643790156,
+      1.3568637643790156,
+      1.3568637643790156
+    ],
+    "residual": 0.4646908253470454
+  },
+  "interior": [
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.34300791556728233,
+            "disagreements": 379,
+            "kl": 1.0715666907357004,
+            "student_accuracy": 0.204,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.269,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2929936305732484,
+            "disagreements": 314,
+            "kl": 1.032516557787593,
+            "student_accuracy": 0.19,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.281,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.22028985507246376,
+            "disagreements": 345,
+            "kl": 0.9916549596311675,
+            "student_accuracy": 0.178,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.216,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2515923566878981,
+            "disagreements": 314,
+            "kl": 0.8933922817959047,
+            "student_accuracy": 0.272,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.304,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.36303630363036304,
+            "disagreements": 303,
+            "kl": 0.8003921569880939,
+            "student_accuracy": 0.259,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.327,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.30714285714285716,
+            "disagreements": 280,
+            "kl": 0.971635563622894,
+            "student_accuracy": 0.225,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.284,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.2912280701754386,
+            "disagreements": 285,
+            "kl": 1.0215998674814015,
+            "student_accuracy": 0.181,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.244,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2572463768115942,
+            "disagreements": 276,
+            "kl": 1.0386293335704986,
+            "student_accuracy": 0.253,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.274,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.23208191126279865,
+            "disagreements": 293,
+            "kl": 1.439581360987128,
+            "student_accuracy": 0.205,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.228,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3233082706766917,
+            "disagreements": 266,
+            "kl": 1.4527656607001473,
+            "student_accuracy": 0.207,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.219,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5053763440860215,
+            "disagreements": 372,
+            "kl": 1.3795929496944082,
+            "student_accuracy": 0.164,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.352,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.17123287671232876,
+            "disagreements": 292,
+            "kl": 1.2565577598197037,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.255,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.3086816720257235,
+            "disagreements": 311,
+            "kl": 1.03545183378725,
+            "student_accuracy": 0.263,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.335,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.2545454545454545,
+            "disagreements": 330,
+            "kl": 1.2311031793859895,
+            "student_accuracy": 0.212,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.299,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3191489361702128,
+            "disagreements": 282,
+            "kl": 1.379829209928371,
+            "student_accuracy": 0.206,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.259,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3062015503875969,
+            "disagreements": 258,
+            "kl": 1.377160565628226,
+            "student_accuracy": 0.292,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.326,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.30633802816901406,
+            "disagreements": 284,
+            "kl": 1.6137310893008203,
+            "student_accuracy": 0.218,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.256,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.599483204134367,
+            "disagreements": 387,
+            "kl": 1.714210231995471,
+            "student_accuracy": 0.139,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.317,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.31197771587743733,
+            "disagreements": 359,
+            "kl": 1.811118507122969,
+            "student_accuracy": 0.161,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.225,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.2727272727272727,
+            "disagreements": 330,
+            "kl": 1.4202274760081997,
+            "student_accuracy": 0.184,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.232,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.28152492668621704,
+            "disagreements": 341,
+            "kl": 1.3579960842648755,
+            "student_accuracy": 0.231,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.283,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.39851485148514854,
+            "disagreements": 404,
+            "kl": 1.5322500126629548,
+            "student_accuracy": 0.156,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.265,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.24579124579124578,
+            "disagreements": 297,
+            "kl": 1.6574243165029143,
+            "student_accuracy": 0.16,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.194,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.31645569620253167,
+            "disagreements": 237,
+            "kl": 1.6176219604213375,
+            "student_accuracy": 0.225,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.316,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.295750400409334,
+      "task_kl": [
+        1.3749597136745495,
+        1.3998308168277374,
+        1.3941221388161817,
+        1.1900591725412693,
+        1.0646133583467396,
+        1.2449962518906128,
+        1.3529511313042288,
+        1.344470619873354
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.26649076517150394,
+            "disagreements": 379,
+            "kl": 1.2258594172762551,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.185,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.19745222929936307,
+            "disagreements": 314,
+            "kl": 1.1293746085381815,
+            "student_accuracy": 0.141,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.186,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.10434782608695652,
+            "disagreements": 345,
+            "kl": 1.116532101071432,
+            "student_accuracy": 0.16,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.148,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.18789808917197454,
+            "disagreements": 314,
+            "kl": 1.1159875653750595,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.149,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.2079207920792079,
+            "disagreements": 303,
+            "kl": 0.9712151867993214,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.202,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.26785714285714285,
+            "disagreements": 280,
+            "kl": 1.1596624906873694,
+            "student_accuracy": 0.173,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.23157894736842105,
+            "disagreements": 285,
+            "kl": 1.0997511758491074,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.195,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.3079710144927536,
+            "disagreements": 276,
+            "kl": 1.2360128604665193,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.277,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.24232081911262798,
+            "disagreements": 293,
+            "kl": 1.5427587440426078,
+            "student_accuracy": 0.141,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.184,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3383458646616541,
+            "disagreements": 266,
+            "kl": 1.4964279956701971,
+            "student_accuracy": 0.145,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.168,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5161290322580645,
+            "disagreements": 372,
+            "kl": 1.4896358646027634,
+            "student_accuracy": 0.149,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.335,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.17465753424657535,
+            "disagreements": 292,
+            "kl": 1.3694200118767894,
+            "student_accuracy": 0.144,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.187,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.26366559485530544,
+            "disagreements": 311,
+            "kl": 1.2060230554692757,
+            "student_accuracy": 0.186,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.255,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.28484848484848485,
+            "disagreements": 330,
+            "kl": 1.4425824111434031,
+            "student_accuracy": 0.16,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.255,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.20921985815602837,
+            "disagreements": 282,
+            "kl": 1.5215416723162438,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.191,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3062015503875969,
+            "disagreements": 258,
+            "kl": 1.6005908623231648,
+            "student_accuracy": 0.227,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.288,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.19014084507042253,
+            "disagreements": 284,
+            "kl": 1.7290930805345346,
+            "student_accuracy": 0.167,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.171,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5813953488372093,
+            "disagreements": 387,
+            "kl": 1.8654675239898564,
+            "student_accuracy": 0.128,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.299,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.33147632311977715,
+            "disagreements": 359,
+            "kl": 1.8832444651946862,
+            "student_accuracy": 0.119,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.193,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.29393939393939394,
+            "disagreements": 330,
+            "kl": 1.564620586632494,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.202,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2785923753665689,
+            "disagreements": 341,
+            "kl": 1.530551703499006,
+            "student_accuracy": 0.175,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.223,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.4034653465346535,
+            "disagreements": 404,
+            "kl": 1.7463695224282565,
+            "student_accuracy": 0.123,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.23,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.23905723905723905,
+            "disagreements": 297,
+            "kl": 1.731008527961125,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.191,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3291139240506329,
+            "disagreements": 237,
+            "kl": 1.880893975876525,
+            "student_accuracy": 0.195,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.288,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.4439427254010073,
+      "task_kl": [
+        1.4992370806177993,
+        1.4970900427327452,
+        1.4964708102896271,
+        1.3500093879614476,
+        1.2359299819225342,
+        1.4495381414196764,
+        1.4507671253754921,
+        1.5724992328887364
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.28232189973614774,
+            "disagreements": 379,
+            "kl": 1.2118013422034888,
+            "student_accuracy": 0.161,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.188,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.23885350318471338,
+            "disagreements": 314,
+            "kl": 1.0605655872123847,
+            "student_accuracy": 0.176,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.225,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.15072463768115943,
+            "disagreements": 345,
+            "kl": 1.066745206990191,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.195,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.21656050955414013,
+            "disagreements": 314,
+            "kl": 1.0383927266060653,
+            "student_accuracy": 0.192,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.221,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.21782178217821782,
+            "disagreements": 303,
+            "kl": 0.9432613790808647,
+            "student_accuracy": 0.164,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.28214285714285714,
+            "disagreements": 280,
+            "kl": 1.0821460927425695,
+            "student_accuracy": 0.198,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.236,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.29473684210526313,
+            "disagreements": 285,
+            "kl": 1.0545316566405238,
+            "student_accuracy": 0.202,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.264,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.3079710144927536,
+            "disagreements": 276,
+            "kl": 1.2479481241335253,
+            "student_accuracy": 0.157,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.215,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.22866894197952217,
+            "disagreements": 293,
+            "kl": 1.4761430158004265,
+            "student_accuracy": 0.141,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.171,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.33458646616541354,
+            "disagreements": 266,
+            "kl": 1.4225320455828774,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.213,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.4435483870967742,
+            "disagreements": 372,
+            "kl": 1.384733631490462,
+            "student_accuracy": 0.121,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.252,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.21232876712328766,
+            "disagreements": 292,
+            "kl": 1.1971363629186853,
+            "student_accuracy": 0.174,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.206,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2572347266881029,
+            "disagreements": 311,
+            "kl": 1.1768683772827564,
+            "student_accuracy": 0.202,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.282,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.296969696969697,
+            "disagreements": 330,
+            "kl": 1.3273783287727765,
+            "student_accuracy": 0.186,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.278,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.32269503546099293,
+            "disagreements": 282,
+            "kl": 1.4768700332856395,
+            "student_accuracy": 0.192,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.262,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3798449612403101,
+            "disagreements": 258,
+            "kl": 1.554286943985391,
+            "student_accuracy": 0.185,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.25704225352112675,
+            "disagreements": 284,
+            "kl": 1.597540140999402,
+            "student_accuracy": 0.167,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.198,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6175710594315246,
+            "disagreements": 387,
+            "kl": 1.576951841290911,
+            "student_accuracy": 0.137,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.324,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.27019498607242337,
+            "disagreements": 359,
+            "kl": 1.6809595715028598,
+            "student_accuracy": 0.164,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.296969696969697,
+            "disagreements": 330,
+            "kl": 1.3159225589477583,
+            "student_accuracy": 0.195,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.26,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.26392961876832843,
+            "disagreements": 341,
+            "kl": 1.4114520124051964,
+            "student_accuracy": 0.173,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.214,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.3811881188118812,
+            "disagreements": 404,
+            "kl": 1.4981118784942682,
+            "student_accuracy": 0.162,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.266,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.25252525252525254,
+            "disagreements": 297,
+            "kl": 1.5986713450508248,
+            "student_accuracy": 0.18,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.219,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.33755274261603374,
+            "disagreements": 237,
+            "kl": 1.670145197069959,
+            "student_accuracy": 0.171,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.272,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.3362956416870755,
+      "task_kl": [
+        1.4284948330011058,
+        1.353349824695391,
+        1.377479469994504,
+        1.1838172161575031,
+        1.1771939229229391,
+        1.302545433336538,
+        1.3766910116589959,
+        1.4907934217296253
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.2717678100263852,
+            "disagreements": 379,
+            "kl": 1.2497483276422523,
+            "student_accuracy": 0.155,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.185,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2515923566878981,
+            "disagreements": 314,
+            "kl": 1.1491484278154966,
+            "student_accuracy": 0.144,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.213,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.14202898550724638,
+            "disagreements": 345,
+            "kl": 1.130577330504226,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.181,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.1337579617834395,
+            "disagreements": 314,
+            "kl": 1.1441672574931194,
+            "student_accuracy": 0.158,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.16,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.21122112211221122,
+            "disagreements": 303,
+            "kl": 0.9463755468869283,
+            "student_accuracy": 0.171,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.198,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2892857142857143,
+            "disagreements": 280,
+            "kl": 1.1923840464201974,
+            "student_accuracy": 0.145,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.191,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.23859649122807017,
+            "disagreements": 285,
+            "kl": 1.1244514387317728,
+            "student_accuracy": 0.134,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.193,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2971014492753623,
+            "disagreements": 276,
+            "kl": 1.2251272084030338,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.282,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.25597269624573377,
+            "disagreements": 293,
+            "kl": 1.5588343992578617,
+            "student_accuracy": 0.162,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.2,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.32706766917293234,
+            "disagreements": 266,
+            "kl": 1.5336448077874087,
+            "student_accuracy": 0.151,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.173,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.4543010752688172,
+            "disagreements": 372,
+            "kl": 1.437145531942232,
+            "student_accuracy": 0.157,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.324,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.17123287671232876,
+            "disagreements": 292,
+            "kl": 1.3643396523570923,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.188,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.24437299035369775,
+            "disagreements": 311,
+            "kl": 1.232205308098211,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.2787878787878788,
+            "disagreements": 330,
+            "kl": 1.5336875426080891,
+            "student_accuracy": 0.133,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.226,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3120567375886525,
+            "disagreements": 282,
+            "kl": 1.540953495489935,
+            "student_accuracy": 0.177,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.224,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3178294573643411,
+            "disagreements": 258,
+            "kl": 1.6233607019105953,
+            "student_accuracy": 0.234,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.298,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.19014084507042253,
+            "disagreements": 284,
+            "kl": 1.7890801681984354,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.169,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6098191214470284,
+            "disagreements": 387,
+            "kl": 1.9105924184935907,
+            "student_accuracy": 0.13,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.315,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.28969359331476324,
+            "disagreements": 359,
+            "kl": 1.9097347905723565,
+            "student_accuracy": 0.156,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.202,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3242424242424242,
+            "disagreements": 330,
+            "kl": 1.5487987149202767,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.217,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2873900293255132,
+            "disagreements": 341,
+            "kl": 1.5711946638060452,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.3886138613861386,
+            "disagreements": 404,
+            "kl": 1.8721381033623847,
+            "student_accuracy": 0.102,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.23232323232323232,
+            "disagreements": 297,
+            "kl": 1.7951159257906133,
+            "student_accuracy": 0.105,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.162,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3206751054852321,
+            "disagreements": 237,
+            "kl": 1.777182243073575,
+            "student_accuracy": 0.156,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.253,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.4649995021485722,
+      "task_kl": [
+        1.5325542983661833,
+        1.5311285513654986,
+        1.4924858843396047,
+        1.3524352082568294,
+        1.2499251729303948,
+        1.532736564130224,
+        1.4868402866707735,
+        1.5418900511290683
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.3324538258575198,
+            "disagreements": 379,
+            "kl": 0.9763168487237062,
+            "student_accuracy": 0.262,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.305,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.31210191082802546,
+            "disagreements": 314,
+            "kl": 0.9620189351139995,
+            "student_accuracy": 0.245,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.348,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2318840579710145,
+            "disagreements": 345,
+            "kl": 0.9475350717492081,
+            "student_accuracy": 0.219,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.275,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2898089171974522,
+            "disagreements": 314,
+            "kl": 0.8508876553090858,
+            "student_accuracy": 0.252,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.304,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.45544554455445546,
+            "disagreements": 303,
+            "kl": 0.6934566139649639,
+            "student_accuracy": 0.301,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.377,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.36428571428571427,
+            "disagreements": 280,
+            "kl": 0.8788817161887252,
+            "student_accuracy": 0.237,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.305,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.3087719298245614,
+            "disagreements": 285,
+            "kl": 0.9482043231134677,
+            "student_accuracy": 0.213,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.277,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.3079710144927536,
+            "disagreements": 276,
+            "kl": 0.9238421182576153,
+            "student_accuracy": 0.269,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.336,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.27986348122866894,
+            "disagreements": 293,
+            "kl": 1.280782687808441,
+            "student_accuracy": 0.253,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.299,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3157894736842105,
+            "disagreements": 266,
+            "kl": 1.3968422452825053,
+            "student_accuracy": 0.259,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.287,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.47043010752688175,
+            "disagreements": 372,
+            "kl": 1.2685842886369205,
+            "student_accuracy": 0.134,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.299,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.14383561643835616,
+            "disagreements": 292,
+            "kl": 1.1753360859480457,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.23,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2861736334405145,
+            "disagreements": 311,
+            "kl": 1.0109165772271178,
+            "student_accuracy": 0.262,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.337,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.26666666666666666,
+            "disagreements": 330,
+            "kl": 1.2430578580574134,
+            "student_accuracy": 0.2,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.281,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.4219858156028369,
+            "disagreements": 282,
+            "kl": 1.3407734467560368,
+            "student_accuracy": 0.246,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.326,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.35658914728682173,
+            "disagreements": 258,
+            "kl": 1.3150700917503566,
+            "student_accuracy": 0.29,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.35,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.22183098591549297,
+            "disagreements": 284,
+            "kl": 1.5265729942715323,
+            "student_accuracy": 0.255,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.284,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6072351421188631,
+            "disagreements": 387,
+            "kl": 1.7325609342104957,
+            "student_accuracy": 0.165,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.344,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.30919220055710306,
+            "disagreements": 359,
+            "kl": 1.8663687251747465,
+            "student_accuracy": 0.198,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.279,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3151515151515151,
+            "disagreements": 330,
+            "kl": 1.3270759390964113,
+            "student_accuracy": 0.222,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.295,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.30498533724340177,
+            "disagreements": 341,
+            "kl": 1.3447523978330018,
+            "student_accuracy": 0.274,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.326,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.3811881188118812,
+            "disagreements": 404,
+            "kl": 1.4402015795570433,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.277,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.26262626262626265,
+            "disagreements": 297,
+            "kl": 1.6132526801302551,
+            "student_accuracy": 0.183,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.223,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3206751054852321,
+            "disagreements": 237,
+            "kl": 1.5078671801870156,
+            "student_accuracy": 0.239,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.325,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.2321316247645047,
+      "task_kl": [
+        1.2612241769345598,
+        1.363807371535667,
+        1.3608293618536251,
+        1.1177665601178477,
+        1.0163751963416945,
+        1.1873803846010607,
+        1.3007434833332532,
+        1.2489264633983292
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.26649076517150394,
+            "disagreements": 379,
+            "kl": 1.14869910172905,
+            "student_accuracy": 0.186,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.211,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2770700636942675,
+            "disagreements": 314,
+            "kl": 1.0589321991560756,
+            "student_accuracy": 0.173,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.249,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.23478260869565218,
+            "disagreements": 345,
+            "kl": 1.014547666157771,
+            "student_accuracy": 0.191,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.248,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.23885350318471338,
+            "disagreements": 314,
+            "kl": 1.0314889517929173,
+            "student_accuracy": 0.213,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.235,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.23432343234323433,
+            "disagreements": 303,
+            "kl": 0.8720982533280908,
+            "student_accuracy": 0.199,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.255,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2857142857142857,
+            "disagreements": 280,
+            "kl": 1.0777463931773064,
+            "student_accuracy": 0.205,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.26,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.312280701754386,
+            "disagreements": 285,
+            "kl": 1.0708933532804135,
+            "student_accuracy": 0.226,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.275,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2971014492753623,
+            "disagreements": 276,
+            "kl": 1.2503818961050766,
+            "student_accuracy": 0.193,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.256,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.2593856655290102,
+            "disagreements": 293,
+            "kl": 1.5121064600490774,
+            "student_accuracy": 0.151,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.182,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.31203007518796994,
+            "disagreements": 266,
+            "kl": 1.427982224202738,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.194,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.4838709677419355,
+            "disagreements": 372,
+            "kl": 1.3120540131746148,
+            "student_accuracy": 0.161,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.342,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.18835616438356165,
+            "disagreements": 292,
+            "kl": 1.272111705264039,
+            "student_accuracy": 0.177,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.208,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2540192926045016,
+            "disagreements": 311,
+            "kl": 1.1588063175797985,
+            "student_accuracy": 0.18,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.254,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.21818181818181817,
+            "disagreements": 330,
+            "kl": 1.3466268022448549,
+            "student_accuracy": 0.18,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.245,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3546099290780142,
+            "disagreements": 282,
+            "kl": 1.4706763664570484,
+            "student_accuracy": 0.187,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3178294573643411,
+            "disagreements": 258,
+            "kl": 1.5861909084117838,
+            "student_accuracy": 0.2,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.264,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.18661971830985916,
+            "disagreements": 284,
+            "kl": 1.7171041797218376,
+            "student_accuracy": 0.157,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.168,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5581395348837209,
+            "disagreements": 387,
+            "kl": 1.6998397665508895,
+            "student_accuracy": 0.138,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.298,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.2590529247910863,
+            "disagreements": 359,
+            "kl": 1.8429712774205167,
+            "student_accuracy": 0.164,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.223,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3212121212121212,
+            "disagreements": 330,
+            "kl": 1.4692438305881188,
+            "student_accuracy": 0.136,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.217,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2756598240469208,
+            "disagreements": 341,
+            "kl": 1.5108361849965546,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.22,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.38613861386138615,
+            "disagreements": 404,
+            "kl": 1.6898852003974039,
+            "student_accuracy": 0.138,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.234,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.2255892255892256,
+            "disagreements": 297,
+            "kl": 1.7095456742155652,
+            "student_accuracy": 0.144,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.172,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.32489451476793246,
+            "disagreements": 237,
+            "kl": 1.7568236528892867,
+            "student_accuracy": 0.203,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.307,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.3753163491204514,
+      "task_kl": [
+        1.4593032471666552,
+        1.395584729969901,
+        1.3898576522509678,
+        1.257614829215025,
+        1.1805802519681479,
+        1.3714194652731884,
+        1.417038464651009,
+        1.5311321524687156
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.34564643799472294,
+            "disagreements": 379,
+            "kl": 1.064877201406845,
+            "student_accuracy": 0.223,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.274,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2484076433121019,
+            "disagreements": 314,
+            "kl": 1.062774223744728,
+            "student_accuracy": 0.216,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.276,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.24057971014492754,
+            "disagreements": 345,
+            "kl": 0.9892275989847307,
+            "student_accuracy": 0.185,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.242,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.21656050955414013,
+            "disagreements": 314,
+            "kl": 0.9692981939424311,
+            "student_accuracy": 0.216,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.253,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.35973597359735976,
+            "disagreements": 303,
+            "kl": 0.8688583739533609,
+            "student_accuracy": 0.239,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.31,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.34285714285714286,
+            "disagreements": 280,
+            "kl": 0.9826676699967909,
+            "student_accuracy": 0.217,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.289,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.3508771929824561,
+            "disagreements": 285,
+            "kl": 0.9737257729105864,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.288,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2898550724637681,
+            "disagreements": 276,
+            "kl": 1.1341239222235877,
+            "student_accuracy": 0.202,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.264,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.29692832764505117,
+            "disagreements": 293,
+            "kl": 1.3454730812216935,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.243,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.34962406015037595,
+            "disagreements": 266,
+            "kl": 1.4227683766685186,
+            "student_accuracy": 0.243,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.27,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.4650537634408602,
+            "disagreements": 372,
+            "kl": 1.2926045680340519,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.324,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.2465753424657534,
+            "disagreements": 292,
+            "kl": 1.2130156798575153,
+            "student_accuracy": 0.215,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.266,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2829581993569132,
+            "disagreements": 311,
+            "kl": 1.1647501417474981,
+            "student_accuracy": 0.219,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.298,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.3181818181818182,
+            "disagreements": 330,
+            "kl": 1.33787123776217,
+            "student_accuracy": 0.192,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.295,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.35815602836879434,
+            "disagreements": 282,
+            "kl": 1.4110796507179144,
+            "student_accuracy": 0.21,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.283,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.375968992248062,
+            "disagreements": 258,
+            "kl": 1.4866406184596088,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.283,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.23943661971830985,
+            "disagreements": 284,
+            "kl": 1.5717656028642202,
+            "student_accuracy": 0.237,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.246,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.599483204134367,
+            "disagreements": 387,
+            "kl": 1.7891387734438748,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.331,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.2618384401114206,
+            "disagreements": 359,
+            "kl": 1.803143689836913,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.24,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.30303030303030304,
+            "disagreements": 330,
+            "kl": 1.3681366955654612,
+            "student_accuracy": 0.193,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.267,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2903225806451613,
+            "disagreements": 341,
+            "kl": 1.4333663846605504,
+            "student_accuracy": 0.235,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.272,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.4084158415841584,
+            "disagreements": 404,
+            "kl": 1.5178315953494739,
+            "student_accuracy": 0.142,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.253,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.25252525252525254,
+            "disagreements": 297,
+            "kl": 1.643418394412884,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.211,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3333333333333333,
+            "disagreements": 237,
+            "kl": 1.725309621947797,
+            "student_accuracy": 0.163,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.261,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.3154944612380504,
+      "task_kl": [
+        1.3273719618309194,
+        1.4248937912857071,
+        1.3616586189518987,
+        1.1834835231218026,
+        1.1556583001204699,
+        1.2794568343694783,
+        1.3427412726804615,
+        1.4486913875436642
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.287598944591029,
+            "disagreements": 379,
+            "kl": 0.976953885337666,
+            "student_accuracy": 0.256,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.299,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.3184713375796178,
+            "disagreements": 314,
+            "kl": 0.954142882034186,
+            "student_accuracy": 0.249,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.335,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2144927536231884,
+            "disagreements": 345,
+            "kl": 0.8972277132604429,
+            "student_accuracy": 0.223,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.287,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2197452229299363,
+            "disagreements": 314,
+            "kl": 0.8855153702621019,
+            "student_accuracy": 0.203,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.41254125412541254,
+            "disagreements": 303,
+            "kl": 0.7007721642312594,
+            "student_accuracy": 0.303,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.401,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.3964285714285714,
+            "disagreements": 280,
+            "kl": 0.8621125206530437,
+            "student_accuracy": 0.222,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.315,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.3508771929824561,
+            "disagreements": 285,
+            "kl": 0.8991461005525567,
+            "student_accuracy": 0.242,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.307,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.3188405797101449,
+            "disagreements": 276,
+            "kl": 0.9678724022522063,
+            "student_accuracy": 0.297,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.375,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.310580204778157,
+            "disagreements": 293,
+            "kl": 1.2291391360349861,
+            "student_accuracy": 0.238,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.29,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.33458646616541354,
+            "disagreements": 266,
+            "kl": 1.2923886512864424,
+            "student_accuracy": 0.29,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.314,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.4596774193548387,
+            "disagreements": 372,
+            "kl": 1.151427930143868,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.352,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.1678082191780822,
+            "disagreements": 292,
+            "kl": 1.169184503150078,
+            "student_accuracy": 0.205,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.223,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.28938906752411575,
+            "disagreements": 311,
+            "kl": 0.9966361388344054,
+            "student_accuracy": 0.268,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.352,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.29393939393939394,
+            "disagreements": 330,
+            "kl": 1.2316086663836403,
+            "student_accuracy": 0.21,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.301,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.30141843971631205,
+            "disagreements": 282,
+            "kl": 1.311660812547921,
+            "student_accuracy": 0.233,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.303,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3643410852713178,
+            "disagreements": 258,
+            "kl": 1.3213575622483207,
+            "student_accuracy": 0.282,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.355,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.2112676056338028,
+            "disagreements": 284,
+            "kl": 1.4703265059528918,
+            "student_accuracy": 0.237,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.246,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6149870801033591,
+            "disagreements": 387,
+            "kl": 1.6800462004056016,
+            "student_accuracy": 0.196,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.378,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.26740947075208915,
+            "disagreements": 359,
+            "kl": 1.6779525555815613,
+            "student_accuracy": 0.184,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.261,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.2818181818181818,
+            "disagreements": 330,
+            "kl": 1.2946891937093086,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.267,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.3255131964809384,
+            "disagreements": 341,
+            "kl": 1.3043361063115646,
+            "student_accuracy": 0.285,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.341,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.3935643564356436,
+            "disagreements": 404,
+            "kl": 1.4661962096770493,
+            "student_accuracy": 0.165,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.268,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.24915824915824916,
+            "disagreements": 297,
+            "kl": 1.537055001565498,
+            "student_accuracy": 0.194,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.219,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3333333333333333,
+            "disagreements": 237,
+            "kl": 1.5057023207228162,
+            "student_accuracy": 0.231,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.329,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.199310438880809,
+      "task_kl": [
+        1.2254731757751813,
+        1.30885924457541,
+        1.2422027329952907,
+        1.1164630223738297,
+        1.0005814697924098,
+        1.186639132237911,
+        1.2492873048886586,
+        1.264977428407781
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.41160949868073876,
+            "disagreements": 379,
+            "kl": 1.0893115421407082,
+            "student_accuracy": 0.193,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.255,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.28343949044585987,
+            "disagreements": 314,
+            "kl": 1.0598807599427018,
+            "student_accuracy": 0.2,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.277,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.12753623188405797,
+            "disagreements": 345,
+            "kl": 1.0471672571450221,
+            "student_accuracy": 0.173,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.166,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.19745222929936307,
+            "disagreements": 314,
+            "kl": 1.041822013122564,
+            "student_accuracy": 0.195,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.29372937293729373,
+            "disagreements": 303,
+            "kl": 0.8762344982460053,
+            "student_accuracy": 0.241,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.287,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.275,
+            "disagreements": 280,
+            "kl": 1.060535563996938,
+            "student_accuracy": 0.187,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.224,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.2771929824561403,
+            "disagreements": 285,
+            "kl": 0.9914857265057654,
+            "student_accuracy": 0.21,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.28,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.286231884057971,
+            "disagreements": 276,
+            "kl": 1.1499040870919075,
+            "student_accuracy": 0.175,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.226,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.27303754266211605,
+            "disagreements": 293,
+            "kl": 1.3141719406072359,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.244,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.35714285714285715,
+            "disagreements": 266,
+            "kl": 1.4009934732730704,
+            "student_accuracy": 0.238,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.275,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.4650537634408602,
+            "disagreements": 372,
+            "kl": 1.288680112308104,
+            "student_accuracy": 0.136,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.296,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.17465753424657535,
+            "disagreements": 292,
+            "kl": 1.1994920726890597,
+            "student_accuracy": 0.203,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.24,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2990353697749196,
+            "disagreements": 311,
+            "kl": 1.1108115732600663,
+            "student_accuracy": 0.211,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.306,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.30606060606060603,
+            "disagreements": 330,
+            "kl": 1.2706126990763986,
+            "student_accuracy": 0.211,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.316,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.39361702127659576,
+            "disagreements": 282,
+            "kl": 1.3789967474913063,
+            "student_accuracy": 0.219,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.3,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.38372093023255816,
+            "disagreements": 258,
+            "kl": 1.41181278269835,
+            "student_accuracy": 0.215,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.279,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.2676056338028169,
+            "disagreements": 284,
+            "kl": 1.5604262379701865,
+            "student_accuracy": 0.212,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.255,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6330749354005168,
+            "disagreements": 387,
+            "kl": 1.8080126095719833,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.348,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.25348189415041783,
+            "disagreements": 359,
+            "kl": 1.7996870855361826,
+            "student_accuracy": 0.163,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.231,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.29393939393939394,
+            "disagreements": 330,
+            "kl": 1.3940436798978535,
+            "student_accuracy": 0.183,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.246,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2844574780058651,
+            "disagreements": 341,
+            "kl": 1.4003504884163753,
+            "student_accuracy": 0.228,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.27,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.4158415841584158,
+            "disagreements": 404,
+            "kl": 1.5274130335957152,
+            "student_accuracy": 0.141,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.24579124579124578,
+            "disagreements": 297,
+            "kl": 1.6065876779795063,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.31645569620253167,
+            "disagreements": 237,
+            "kl": 1.6993843976598633,
+            "student_accuracy": 0.163,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.257,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.3119924191759529,
+      "task_kl": [
+        1.321303240239377,
+        1.4229622809292521,
+        1.3785114849964362,
+        1.211785921903159,
+        1.1291321866408157,
+        1.286187098889684,
+        1.3256900506588594,
+        1.4203670891500402
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.39841688654353563,
+            "disagreements": 379,
+            "kl": 1.027566470048558,
+            "student_accuracy": 0.25,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.311,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.32802547770700635,
+            "disagreements": 314,
+            "kl": 1.0210643661173324,
+            "student_accuracy": 0.212,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.294,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.20579710144927535,
+            "disagreements": 345,
+            "kl": 0.9420975624603006,
+            "student_accuracy": 0.2,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.26,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2515923566878981,
+            "disagreements": 314,
+            "kl": 0.8806290796761624,
+            "student_accuracy": 0.252,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.306,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.41254125412541254,
+            "disagreements": 303,
+            "kl": 0.6985944161968882,
+            "student_accuracy": 0.301,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.386,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.31785714285714284,
+            "disagreements": 280,
+            "kl": 0.9415730704967274,
+            "student_accuracy": 0.231,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.3,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.34035087719298246,
+            "disagreements": 285,
+            "kl": 0.9820467329530765,
+            "student_accuracy": 0.228,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.295,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.286231884057971,
+            "disagreements": 276,
+            "kl": 0.9637741126653219,
+            "student_accuracy": 0.256,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.324,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.23890784982935154,
+            "disagreements": 293,
+            "kl": 1.3219416705712956,
+            "student_accuracy": 0.253,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.274,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.2857142857142857,
+            "disagreements": 266,
+            "kl": 1.373334763232456,
+            "student_accuracy": 0.236,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.291,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.46236559139784944,
+            "disagreements": 372,
+            "kl": 1.2786798539097317,
+            "student_accuracy": 0.182,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.336,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.2054794520547945,
+            "disagreements": 292,
+            "kl": 1.1726544745634477,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.26,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.28938906752411575,
+            "disagreements": 311,
+            "kl": 0.985972013224728,
+            "student_accuracy": 0.256,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.346,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.33636363636363636,
+            "disagreements": 330,
+            "kl": 1.2488975528613786,
+            "student_accuracy": 0.211,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.297,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3723404255319149,
+            "disagreements": 282,
+            "kl": 1.3633880434815473,
+            "student_accuracy": 0.227,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.311,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.4186046511627907,
+            "disagreements": 258,
+            "kl": 1.3693455325296668,
+            "student_accuracy": 0.239,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.329,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.30633802816901406,
+            "disagreements": 284,
+            "kl": 1.5775965332371753,
+            "student_accuracy": 0.25,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.286,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5555555555555556,
+            "disagreements": 387,
+            "kl": 1.7313211246605598,
+            "student_accuracy": 0.175,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.314,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.3064066852367688,
+            "disagreements": 359,
+            "kl": 1.8044118442785364,
+            "student_accuracy": 0.167,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.248,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.296969696969697,
+            "disagreements": 330,
+            "kl": 1.3796435238874507,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.28,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2991202346041056,
+            "disagreements": 341,
+            "kl": 1.3566469303976456,
+            "student_accuracy": 0.278,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.32,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.39851485148514854,
+            "disagreements": 404,
+            "kl": 1.5125199797521232,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.269,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.2356902356902357,
+            "disagreements": 297,
+            "kl": 1.6306990282332927,
+            "student_accuracy": 0.181,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3333333333333333,
+            "disagreements": 237,
+            "kl": 1.566431768879955,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.314,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.2554512686798065,
+      "task_kl": [
+        1.3090348912856762,
+        1.375240084670116,
+        1.341729753549523,
+        1.1443090260423536,
+        1.0137377866064206,
+        1.234330201036743,
+        1.3253779348893053,
+        1.2998504713583146
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.2849604221635884,
+            "disagreements": 379,
+            "kl": 1.2393371004115497,
+            "student_accuracy": 0.161,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.198,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2229299363057325,
+            "disagreements": 314,
+            "kl": 1.1437229581107526,
+            "student_accuracy": 0.145,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.197,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.1826086956521739,
+            "disagreements": 345,
+            "kl": 1.0679668563925697,
+            "student_accuracy": 0.175,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.20382165605095542,
+            "disagreements": 314,
+            "kl": 1.0473772614198387,
+            "student_accuracy": 0.196,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.21,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.23432343234323433,
+            "disagreements": 303,
+            "kl": 1.0228851070651617,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.204,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.3,
+            "disagreements": 280,
+            "kl": 1.1294257937361345,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.214,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.2771929824561403,
+            "disagreements": 285,
+            "kl": 1.1112662471661225,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.31521739130434784,
+            "disagreements": 276,
+            "kl": 1.2965553610386142,
+            "student_accuracy": 0.161,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.217,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.2354948805460751,
+            "disagreements": 293,
+            "kl": 1.5568256909538327,
+            "student_accuracy": 0.142,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.187,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3383458646616541,
+            "disagreements": 266,
+            "kl": 1.5282115408698735,
+            "student_accuracy": 0.146,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.184,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5080645161290323,
+            "disagreements": 372,
+            "kl": 1.3885574484631977,
+            "student_accuracy": 0.15,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.337,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.14383561643835616,
+            "disagreements": 292,
+            "kl": 1.3147840468279648,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.186,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2379421221864952,
+            "disagreements": 311,
+            "kl": 1.274929476830882,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.224,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.23030303030303031,
+            "disagreements": 330,
+            "kl": 1.4202172506386554,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.248,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3191489361702128,
+            "disagreements": 282,
+            "kl": 1.5142988861819269,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.226,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3023255813953488,
+            "disagreements": 258,
+            "kl": 1.6195979146310866,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.176056338028169,
+            "disagreements": 284,
+            "kl": 1.7353837653288406,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.167,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5917312661498708,
+            "disagreements": 387,
+            "kl": 1.9412864555335454,
+            "student_accuracy": 0.126,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.304,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.28133704735376047,
+            "disagreements": 359,
+            "kl": 1.8410716226079766,
+            "student_accuracy": 0.125,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.199,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3181818181818182,
+            "disagreements": 330,
+            "kl": 1.4864556218756662,
+            "student_accuracy": 0.133,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.214,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2785923753665689,
+            "disagreements": 341,
+            "kl": 1.5535546982351938,
+            "student_accuracy": 0.167,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.215,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.3935643564356436,
+            "disagreements": 404,
+            "kl": 1.6872735105531391,
+            "student_accuracy": 0.143,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.247,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.23232323232323232,
+            "disagreements": 297,
+            "kl": 1.7887305042491128,
+            "student_accuracy": 0.116,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.16,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.3459915611814346,
+            "disagreements": 237,
+            "kl": 1.7986337828695904,
+            "student_accuracy": 0.157,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.4378478709163012,
+      "task_kl": [
+        1.5105155188980743,
+        1.5377403181713902,
+        1.432531975821248,
+        1.2828723100411565,
+        1.2837897607104125,
+        1.4123055183093094,
+        1.471431879199054,
+        1.5715956861797638
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.32189973614775724,
+            "disagreements": 379,
+            "kl": 0.9690973077609533,
+            "student_accuracy": 0.258,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.296,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.3184713375796178,
+            "disagreements": 314,
+            "kl": 1.0166806616358168,
+            "student_accuracy": 0.23,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.32,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2463768115942029,
+            "disagreements": 345,
+            "kl": 0.9229438671020808,
+            "student_accuracy": 0.217,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.288,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.22611464968152867,
+            "disagreements": 314,
+            "kl": 0.918626582656254,
+            "student_accuracy": 0.23,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.257,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.3696369636963696,
+            "disagreements": 303,
+            "kl": 0.7359755563299082,
+            "student_accuracy": 0.325,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.394,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.3821428571428571,
+            "disagreements": 280,
+            "kl": 0.9151250537381657,
+            "student_accuracy": 0.222,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.296,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.312280701754386,
+            "disagreements": 285,
+            "kl": 0.9145345901731695,
+            "student_accuracy": 0.238,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.292,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.35507246376811596,
+            "disagreements": 276,
+            "kl": 0.9379156130812571,
+            "student_accuracy": 0.312,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.391,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.28668941979522183,
+            "disagreements": 293,
+            "kl": 1.273314172670497,
+            "student_accuracy": 0.237,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.27,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.31203007518796994,
+            "disagreements": 266,
+            "kl": 1.3990615009015521,
+            "student_accuracy": 0.242,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.27,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5,
+            "disagreements": 372,
+            "kl": 1.2553555563661212,
+            "student_accuracy": 0.187,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.374,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.21232876712328766,
+            "disagreements": 292,
+            "kl": 1.1538323231324121,
+            "student_accuracy": 0.226,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.263,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.24758842443729903,
+            "disagreements": 311,
+            "kl": 1.0720340397372143,
+            "student_accuracy": 0.237,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.297,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.36363636363636365,
+            "disagreements": 330,
+            "kl": 1.19430075201266,
+            "student_accuracy": 0.217,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.332,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3475177304964539,
+            "disagreements": 282,
+            "kl": 1.3140109136075526,
+            "student_accuracy": 0.217,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.296,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3992248062015504,
+            "disagreements": 258,
+            "kl": 1.3515108150437818,
+            "student_accuracy": 0.267,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.335,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.2147887323943662,
+            "disagreements": 284,
+            "kl": 1.5001661631302567,
+            "student_accuracy": 0.242,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.252,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5788113695090439,
+            "disagreements": 387,
+            "kl": 1.7341075180254533,
+            "student_accuracy": 0.176,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.333,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.2924791086350975,
+            "disagreements": 359,
+            "kl": 1.8213721901003475,
+            "student_accuracy": 0.175,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.25,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3090909090909091,
+            "disagreements": 330,
+            "kl": 1.3270892910761964,
+            "student_accuracy": 0.192,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.26,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2991202346041056,
+            "disagreements": 341,
+            "kl": 1.3809576252179774,
+            "student_accuracy": 0.261,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.298,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.40594059405940597,
+            "disagreements": 404,
+            "kl": 1.38798951494389,
+            "student_accuracy": 0.157,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.266,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.2727272727272727,
+            "disagreements": 297,
+            "kl": 1.6092800562120821,
+            "student_accuracy": 0.181,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.222,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.32489451476793246,
+            "disagreements": 237,
+            "kl": 1.5499703020166866,
+            "student_accuracy": 0.222,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.321,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.2356354986113454,
+      "task_kl": [
+        1.2475258811872356,
+        1.3832832268542743,
+        1.3332238711895164,
+        1.1331827322882875,
+        1.0629890737617,
+        1.1658051068982387,
+        1.279275186664268,
+        1.2797989100472418
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.2638522427440633,
+            "disagreements": 379,
+            "kl": 1.2540884403040973,
+            "student_accuracy": 0.163,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.188,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.24522292993630573,
+            "disagreements": 314,
+            "kl": 1.1672411332969441,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.229,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.1246376811594203,
+            "disagreements": 345,
+            "kl": 1.0967302898287008,
+            "student_accuracy": 0.15,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.168,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.20382165605095542,
+            "disagreements": 314,
+            "kl": 1.0998841264652037,
+            "student_accuracy": 0.178,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.211,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.24752475247524752,
+            "disagreements": 303,
+            "kl": 0.9876049397007871,
+            "student_accuracy": 0.163,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.195,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2357142857142857,
+            "disagreements": 280,
+            "kl": 1.1774831179356933,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.199,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.23508771929824562,
+            "disagreements": 285,
+            "kl": 1.1603323483544377,
+            "student_accuracy": 0.194,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.22,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.29347826086956524,
+            "disagreements": 276,
+            "kl": 1.289442548343849,
+            "student_accuracy": 0.184,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.245,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.22866894197952217,
+            "disagreements": 293,
+            "kl": 1.5151583171015104,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.193,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.31954887218045114,
+            "disagreements": 266,
+            "kl": 1.4965454298256455,
+            "student_accuracy": 0.158,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.185,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5080645161290323,
+            "disagreements": 372,
+            "kl": 1.4281234405289438,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.333,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.23972602739726026,
+            "disagreements": 292,
+            "kl": 1.2619828606228558,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2572347266881029,
+            "disagreements": 311,
+            "kl": 1.2178997748956908,
+            "student_accuracy": 0.199,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.263,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.27575757575757576,
+            "disagreements": 330,
+            "kl": 1.3808086218197864,
+            "student_accuracy": 0.177,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.276,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.16666666666666666,
+            "disagreements": 282,
+            "kl": 1.537174235217763,
+            "student_accuracy": 0.187,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.204,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3682170542635659,
+            "disagreements": 258,
+            "kl": 1.625179276632514,
+            "student_accuracy": 0.192,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.254,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.2535211267605634,
+            "disagreements": 284,
+            "kl": 1.744634971367048,
+            "student_accuracy": 0.204,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.222,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5917312661498708,
+            "disagreements": 387,
+            "kl": 1.7816852613669676,
+            "student_accuracy": 0.138,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.306,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.3064066852367688,
+            "disagreements": 359,
+            "kl": 1.9075776775583368,
+            "student_accuracy": 0.145,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.201,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.296969696969697,
+            "disagreements": 330,
+            "kl": 1.4820869355050619,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.241,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.28152492668621704,
+            "disagreements": 341,
+            "kl": 1.5040055354284736,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.217,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.35148514851485146,
+            "disagreements": 404,
+            "kl": 1.6549886773461013,
+            "student_accuracy": 0.141,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.229,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.19528619528619529,
+            "disagreements": 297,
+            "kl": 1.7283743542061702,
+            "student_accuracy": 0.158,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.183,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.32489451476793246,
+            "disagreements": 237,
+            "kl": 1.7966337438601654,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.249,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.4289860857296979,
+      "task_kl": [
+        1.5046272429242185,
+        1.481823941496519,
+        1.4774771359719938,
+        1.281317974197707,
+        1.236503416674984,
+        1.404426805700527,
+        1.4752936459261239,
+        1.5704185229455094
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.2691292875989446,
+            "disagreements": 379,
+            "kl": 1.3879070654698464,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.149,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.27070063694267515,
+            "disagreements": 314,
+            "kl": 1.3660931876367985,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.206,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.13623188405797101,
+            "disagreements": 345,
+            "kl": 1.2029547215532965,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.131,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.054140127388535034,
+            "disagreements": 314,
+            "kl": 1.216859026463149,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.097,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.19141914191419143,
+            "disagreements": 303,
+            "kl": 1.3508447384304607,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.099,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.225,
+            "disagreements": 280,
+            "kl": 1.2450497445381699,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.126,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.20701754385964913,
+            "disagreements": 285,
+            "kl": 1.3013969000530397,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.181,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.14492753623188406,
+            "disagreements": 276,
+            "kl": 1.5148779397311622,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.119,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.19795221843003413,
+            "disagreements": 293,
+            "kl": 1.7390776201484623,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.134,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.22556390977443608,
+            "disagreements": 266,
+            "kl": 1.7775876435986806,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.125,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5053763440860215,
+            "disagreements": 372,
+            "kl": 1.5600280047087054,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.274,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.1952054794520548,
+            "disagreements": 292,
+            "kl": 1.442487012523973,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.152,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.1832797427652733,
+            "disagreements": 311,
+            "kl": 1.572249754344495,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.11,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.20303030303030303,
+            "disagreements": 330,
+            "kl": 1.5708749341471049,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.181,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.07446808510638298,
+            "disagreements": 282,
+            "kl": 1.7239872191334917,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.093,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.32945736434108525,
+            "disagreements": 258,
+            "kl": 1.8596119187110078,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.143,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.1443661971830986,
+            "disagreements": 284,
+            "kl": 2.0225476582750277,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.103,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5788113695090439,
+            "disagreements": 387,
+            "kl": 1.888755366466627,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.281,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.3426183844011142,
+            "disagreements": 359,
+            "kl": 2.017615412456823,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.182,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.27575757575757576,
+            "disagreements": 330,
+            "kl": 1.6640854623218357,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.161,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.25806451612903225,
+            "disagreements": 341,
+            "kl": 1.7909531343774838,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.171,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.4034653465346535,
+            "disagreements": 404,
+            "kl": 1.8205086207002394,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.212,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.22895622895622897,
+            "disagreements": 297,
+            "kl": 2.0220182606939723,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.155,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.28270042194092826,
+            "disagreements": 237,
+            "kl": 2.0670434420835235,
+            "student_accuracy": 0.1,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.184,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.630225616190307,
+      "task_kl": [
+        1.716510781297779,
+        1.6774787325673686,
+        1.5935327129062749,
+        1.4411438337696527,
+        1.571349209050813,
+        1.545477766461838,
+        1.6824674599601679,
+        1.8138444335085646
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.2928759894459103,
+            "disagreements": 379,
+            "kl": 1.1754470172660576,
+            "student_accuracy": 0.156,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.197,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2802547770700637,
+            "disagreements": 314,
+            "kl": 1.0675562885565375,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.241,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.13623188405797101,
+            "disagreements": 345,
+            "kl": 1.0934204058968795,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.169,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.1751592356687898,
+            "disagreements": 314,
+            "kl": 1.1061681415188858,
+            "student_accuracy": 0.202,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.214,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.23432343234323433,
+            "disagreements": 303,
+            "kl": 0.8675822827309173,
+            "student_accuracy": 0.187,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.236,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.29285714285714287,
+            "disagreements": 280,
+            "kl": 1.1029055269544379,
+            "student_accuracy": 0.189,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.231,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.29473684210526313,
+            "disagreements": 285,
+            "kl": 1.058717741441928,
+            "student_accuracy": 0.194,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.267,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.31521739130434784,
+            "disagreements": 276,
+            "kl": 1.226266828418793,
+            "student_accuracy": 0.213,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.282,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.24573378839590443,
+            "disagreements": 293,
+            "kl": 1.4347299358920904,
+            "student_accuracy": 0.158,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.194,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3007518796992481,
+            "disagreements": 266,
+            "kl": 1.4005093523530923,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.192,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.47043010752688175,
+            "disagreements": 372,
+            "kl": 1.3550817993863267,
+            "student_accuracy": 0.162,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.334,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.21575342465753425,
+            "disagreements": 292,
+            "kl": 1.3137615010761474,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.229,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2604501607717042,
+            "disagreements": 311,
+            "kl": 1.1563643512214998,
+            "student_accuracy": 0.207,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.28,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.3393939393939394,
+            "disagreements": 330,
+            "kl": 1.3824251378720132,
+            "student_accuracy": 0.183,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.289,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.1702127659574468,
+            "disagreements": 282,
+            "kl": 1.439279039593869,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.172,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.34108527131782945,
+            "disagreements": 258,
+            "kl": 1.6137223205305213,
+            "student_accuracy": 0.178,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.237,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.1936619718309859,
+            "disagreements": 284,
+            "kl": 1.7291828573893717,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.167,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.599483204134367,
+            "disagreements": 387,
+            "kl": 1.974924986359427,
+            "student_accuracy": 0.125,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.309,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.3370473537604457,
+            "disagreements": 359,
+            "kl": 1.8823044703027563,
+            "student_accuracy": 0.126,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.202,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3090909090909091,
+            "disagreements": 330,
+            "kl": 1.5142840078065156,
+            "student_accuracy": 0.146,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.213,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2873900293255132,
+            "disagreements": 341,
+            "kl": 1.4332035860632018,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.219,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.38613861386138615,
+            "disagreements": 404,
+            "kl": 1.7412836555954254,
+            "student_accuracy": 0.115,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.222,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.2356902356902357,
+            "disagreements": 297,
+            "kl": 1.6895027797352669,
+            "student_accuracy": 0.139,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.186,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.31645569620253167,
+            "disagreements": 237,
+            "kl": 1.850194864012513,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.254,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.4003674532489363,
+      "task_kl": [
+        1.4464532701825066,
+        1.480996875756352,
+        1.4436022251953207,
+        1.3114045501338494,
+        1.152383406671873,
+        1.4088714401406255,
+        1.395833186923688,
+        1.563394670987276
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.2612137203166227,
+            "disagreements": 379,
+            "kl": 1.2649695990863639,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.182,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.25796178343949044,
+            "disagreements": 314,
+            "kl": 1.1981187528007387,
+            "student_accuracy": 0.151,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.222,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.13333333333333333,
+            "disagreements": 345,
+            "kl": 1.1310997341270976,
+            "student_accuracy": 0.144,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.169,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.13694267515923567,
+            "disagreements": 314,
+            "kl": 1.1640158548422301,
+            "student_accuracy": 0.149,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.16,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.2145214521452145,
+            "disagreements": 303,
+            "kl": 1.0004088019886748,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.186,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.30357142857142855,
+            "disagreements": 280,
+            "kl": 1.1887626465487817,
+            "student_accuracy": 0.15,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.196,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.22105263157894736,
+            "disagreements": 285,
+            "kl": 1.1611528550041557,
+            "student_accuracy": 0.133,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.18,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.30434782608695654,
+            "disagreements": 276,
+            "kl": 1.2637176030527129,
+            "student_accuracy": 0.218,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.29,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.24914675767918087,
+            "disagreements": 293,
+            "kl": 1.5886562470865768,
+            "student_accuracy": 0.16,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.203,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3007518796992481,
+            "disagreements": 266,
+            "kl": 1.5411047020263928,
+            "student_accuracy": 0.136,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.171,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.489247311827957,
+            "disagreements": 372,
+            "kl": 1.4428432139743528,
+            "student_accuracy": 0.153,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.332,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.17465753424657535,
+            "disagreements": 292,
+            "kl": 1.383330670729626,
+            "student_accuracy": 0.145,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.191,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.24437299035369775,
+            "disagreements": 311,
+            "kl": 1.2984861562664183,
+            "student_accuracy": 0.158,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.22,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.25757575757575757,
+            "disagreements": 330,
+            "kl": 1.5142590630823527,
+            "student_accuracy": 0.146,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.213,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.30141843971631205,
+            "disagreements": 282,
+            "kl": 1.5622191737463083,
+            "student_accuracy": 0.142,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.193,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3023255813953488,
+            "disagreements": 258,
+            "kl": 1.6276946148447031,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.19014084507042253,
+            "disagreements": 284,
+            "kl": 1.7671760937556984,
+            "student_accuracy": 0.166,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.17,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5839793281653747,
+            "disagreements": 387,
+            "kl": 1.8560977696582435,
+            "student_accuracy": 0.126,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.297,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.3370473537604457,
+            "disagreements": 359,
+            "kl": 1.9312692605344124,
+            "student_accuracy": 0.102,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.186,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3212121212121212,
+            "disagreements": 330,
+            "kl": 1.5349768495174376,
+            "student_accuracy": 0.149,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.214,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2903225806451613,
+            "disagreements": 341,
+            "kl": 1.5744780568385195,
+            "student_accuracy": 0.164,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.218,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.39851485148514854,
+            "disagreements": 404,
+            "kl": 1.7170888276370793,
+            "student_accuracy": 0.099,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.21,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.2222222222222222,
+            "disagreements": 297,
+            "kl": 1.8025385264142806,
+            "student_accuracy": 0.108,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.158,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.32489451476793246,
+            "disagreements": 237,
+            "kl": 1.7669267468876144,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.248,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.4700579925187822,
+      "task_kl": [
+        1.5402673133095464,
+        1.531773741495125,
+        1.5017374028786208,
+        1.3607744583630978,
+        1.2911243383645374,
+        1.4733701790894045,
+        1.5086368517215814,
+        1.5527796549283435
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.44063324538258575,
+            "disagreements": 379,
+            "kl": 1.1690680422159094,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.284,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.2961783439490446,
+            "disagreements": 314,
+            "kl": 1.0870170423169516,
+            "student_accuracy": 0.183,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2,
+            "disagreements": 345,
+            "kl": 1.0552008034034248,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.177,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.20382165605095542,
+            "disagreements": 314,
+            "kl": 0.981500251128394,
+            "student_accuracy": 0.194,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.212,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.29042904290429045,
+            "disagreements": 303,
+            "kl": 0.9307465729907172,
+            "student_accuracy": 0.211,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.265,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2857142857142857,
+            "disagreements": 280,
+            "kl": 1.075782997384793,
+            "student_accuracy": 0.203,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.245,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.3087719298245614,
+            "disagreements": 285,
+            "kl": 1.102820686686845,
+            "student_accuracy": 0.195,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.273,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.286231884057971,
+            "disagreements": 276,
+            "kl": 1.214413152295936,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.21,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.23890784982935154,
+            "disagreements": 293,
+            "kl": 1.4421460401285886,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.242,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3308270676691729,
+            "disagreements": 266,
+            "kl": 1.4482898712727905,
+            "student_accuracy": 0.224,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.261,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.48655913978494625,
+            "disagreements": 372,
+            "kl": 1.3887938843652214,
+            "student_accuracy": 0.12,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.286,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.2328767123287671,
+            "disagreements": 292,
+            "kl": 1.2112516409221494,
+            "student_accuracy": 0.2,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.246,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.28938906752411575,
+            "disagreements": 311,
+            "kl": 1.1320443199787138,
+            "student_accuracy": 0.222,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.296,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.2545454545454545,
+            "disagreements": 330,
+            "kl": 1.3640108251682972,
+            "student_accuracy": 0.191,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.277,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.3404255319148936,
+            "disagreements": 282,
+            "kl": 1.4881396936967,
+            "student_accuracy": 0.214,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.28,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3798449612403101,
+            "disagreements": 258,
+            "kl": 1.634048307038928,
+            "student_accuracy": 0.198,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.269,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.3415492957746479,
+            "disagreements": 284,
+            "kl": 1.632360855916871,
+            "student_accuracy": 0.216,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.285,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5917312661498708,
+            "disagreements": 387,
+            "kl": 1.724594819074452,
+            "student_accuracy": 0.151,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.323,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.2646239554317549,
+            "disagreements": 359,
+            "kl": 1.832483013486056,
+            "student_accuracy": 0.174,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.25,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.2909090909090909,
+            "disagreements": 330,
+            "kl": 1.4274011643032323,
+            "student_accuracy": 0.186,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.252,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2844574780058651,
+            "disagreements": 341,
+            "kl": 1.4438944389452355,
+            "student_accuracy": 0.219,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.264,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.4084158415841584,
+            "disagreements": 404,
+            "kl": 1.6007407540127079,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.269,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.24242424242424243,
+            "disagreements": 297,
+            "kl": 1.662623857889773,
+            "student_accuracy": 0.188,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.31645569620253167,
+            "disagreements": 237,
+            "kl": 1.7845100095484312,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.254,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.3680784601737965,
+      "task_kl": [
+        1.4145249794204562,
+        1.4199672442213978,
+        1.4254925670849008,
+        1.2067176854512587,
+        1.1688951106382222,
+        1.3468448588552662,
+        1.4178614127577724,
+        1.5443238229610985
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.3482849604221636,
+            "disagreements": 379,
+            "kl": 1.108105111603376,
+            "student_accuracy": 0.211,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.256,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.30254777070063693,
+            "disagreements": 314,
+            "kl": 1.0575608044011495,
+            "student_accuracy": 0.219,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.285,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.21159420289855072,
+            "disagreements": 345,
+            "kl": 1.015349495231566,
+            "student_accuracy": 0.178,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.198,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.21337579617834396,
+            "disagreements": 314,
+            "kl": 0.9816215473142688,
+            "student_accuracy": 0.202,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.221,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.34983498349834985,
+            "disagreements": 303,
+            "kl": 0.8804702514799433,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.287,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.275,
+            "disagreements": 280,
+            "kl": 1.037042305370134,
+            "student_accuracy": 0.201,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.241,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.30526315789473685,
+            "disagreements": 285,
+            "kl": 1.0368881539464399,
+            "student_accuracy": 0.208,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.263,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.2971014492753623,
+            "disagreements": 276,
+            "kl": 1.1853584165786646,
+            "student_accuracy": 0.179,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.222,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.2150170648464164,
+            "disagreements": 293,
+            "kl": 1.3665442300480581,
+            "student_accuracy": 0.193,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.226,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.3609022556390977,
+            "disagreements": 266,
+            "kl": 1.3437167858666046,
+            "student_accuracy": 0.225,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.275,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.45698924731182794,
+            "disagreements": 372,
+            "kl": 1.2498411597325652,
+            "student_accuracy": 0.163,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.327,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.2602739726027397,
+            "disagreements": 292,
+            "kl": 1.1978267092319397,
+            "student_accuracy": 0.206,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.267,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.29260450160771706,
+            "disagreements": 311,
+            "kl": 1.1289759162631732,
+            "student_accuracy": 0.21,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.292,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.30606060606060603,
+            "disagreements": 330,
+            "kl": 1.3114184740738706,
+            "student_accuracy": 0.184,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.284,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.34397163120567376,
+            "disagreements": 282,
+            "kl": 1.4066043304620373,
+            "student_accuracy": 0.209,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.281,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.3488372093023256,
+            "disagreements": 258,
+            "kl": 1.500391129553631,
+            "student_accuracy": 0.198,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.272,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.2640845070422535,
+            "disagreements": 284,
+            "kl": 1.679714757926012,
+            "student_accuracy": 0.219,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.251,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6098191214470284,
+            "disagreements": 387,
+            "kl": 1.7836687595923646,
+            "student_accuracy": 0.156,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.33,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.2785515320334262,
+            "disagreements": 359,
+            "kl": 1.7907572705556336,
+            "student_accuracy": 0.178,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.263,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.27575757575757576,
+            "disagreements": 330,
+            "kl": 1.4595473480490342,
+            "student_accuracy": 0.193,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.24,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2727272727272727,
+            "disagreements": 341,
+            "kl": 1.480756832129759,
+            "student_accuracy": 0.22,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.257,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.400990099009901,
+            "disagreements": 404,
+            "kl": 1.661989656655448,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.267,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.24579124579124578,
+            "disagreements": 297,
+            "kl": 1.6779009749315172,
+            "student_accuracy": 0.184,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.212,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.31223628691983124,
+            "disagreements": 237,
+            "kl": 1.7670550333496298,
+            "student_accuracy": 0.157,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.258,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.3378793939311173,
+      "task_kl": [
+        1.384788033192482,
+        1.3949821166200396,
+        1.351982641839922,
+        1.212998534865081,
+        1.1634009999576251,
+        1.3368168120331507,
+        1.373797819779998,
+        1.4842681931606416
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.39841688654353563,
+            "disagreements": 379,
+            "kl": 0.9564366958106104,
+            "student_accuracy": 0.252,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.323,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.3535031847133758,
+            "disagreements": 314,
+            "kl": 1.0193538464133454,
+            "student_accuracy": 0.23,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.322,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.2985507246376812,
+            "disagreements": 345,
+            "kl": 0.9002048414812804,
+            "student_accuracy": 0.234,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.323,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.24522292993630573,
+            "disagreements": 314,
+            "kl": 0.9077036261648886,
+            "student_accuracy": 0.246,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.292,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.3564356435643564,
+            "disagreements": 303,
+            "kl": 0.7115063483722072,
+            "student_accuracy": 0.298,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.372,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.3392857142857143,
+            "disagreements": 280,
+            "kl": 0.9165742436248323,
+            "student_accuracy": 0.235,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.312,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.2982456140350877,
+            "disagreements": 285,
+            "kl": 0.9305065701926044,
+            "student_accuracy": 0.232,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.295,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.32971014492753625,
+            "disagreements": 276,
+            "kl": 0.9778758548408225,
+            "student_accuracy": 0.28,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.362,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.2525597269624573,
+            "disagreements": 293,
+            "kl": 1.26624465661978,
+            "student_accuracy": 0.242,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.275,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.32706766917293234,
+            "disagreements": 266,
+            "kl": 1.3613283832921024,
+            "student_accuracy": 0.239,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.271,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.47043010752688175,
+            "disagreements": 372,
+            "kl": 1.2499762437823339,
+            "student_accuracy": 0.169,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.322,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.2465753424657534,
+            "disagreements": 292,
+            "kl": 1.119727672427256,
+            "student_accuracy": 0.258,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.299,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2733118971061093,
+            "disagreements": 311,
+            "kl": 1.0099266297729748,
+            "student_accuracy": 0.261,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.339,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.3515151515151515,
+            "disagreements": 330,
+            "kl": 1.2343101719684797,
+            "student_accuracy": 0.224,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.321,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.40425531914893614,
+            "disagreements": 282,
+            "kl": 1.336629083919715,
+            "student_accuracy": 0.237,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.331,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.41472868217054265,
+            "disagreements": 258,
+            "kl": 1.3958910012952968,
+            "student_accuracy": 0.263,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.346,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.27816901408450706,
+            "disagreements": 284,
+            "kl": 1.535527303846322,
+            "student_accuracy": 0.226,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.268,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5839793281653747,
+            "disagreements": 387,
+            "kl": 1.75589041744262,
+            "student_accuracy": 0.162,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.328,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.29526462395543174,
+            "disagreements": 359,
+            "kl": 1.7363184465221075,
+            "student_accuracy": 0.19,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.273,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3181818181818182,
+            "disagreements": 330,
+            "kl": 1.3257583612866792,
+            "student_accuracy": 0.233,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.293,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.30791788856304986,
+            "disagreements": 341,
+            "kl": 1.3817061507748059,
+            "student_accuracy": 0.269,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.32,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.400990099009901,
+            "disagreements": 404,
+            "kl": 1.4674128930859565,
+            "student_accuracy": 0.145,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.261,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.25925925925925924,
+            "disagreements": 297,
+            "kl": 1.6058646268785801,
+            "student_accuracy": 0.192,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.229,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.32489451476793246,
+            "disagreements": 237,
+            "kl": 1.5324706230952014,
+            "student_accuracy": 0.214,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.315,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.23479769553795,
+      "task_kl": [
+        1.2527362187589042,
+        1.378857549049356,
+        1.2954998439285739,
+        1.1177298866262746,
+        1.0343797096399958,
+        1.2060991028930896,
+        1.2910000936636332,
+        1.3020791597437735
+      ]
+    },
+    {
+      "graphs": {
+        "Conv4-Bottleneck1x1": [
+          {
+            "agreement_on_disagreements": 0.30606860158311344,
+            "disagreements": 379,
+            "kl": 1.2281709562625047,
+            "student_accuracy": 0.159,
+            "teacher_a_accuracy": 0.635,
+            "teacher_a_agreement": 0.206,
+            "teacher_b_accuracy": 0.61
+          },
+          {
+            "agreement_on_disagreements": 0.23248407643312102,
+            "disagreements": 314,
+            "kl": 1.1331853853402838,
+            "student_accuracy": 0.139,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.209,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.13333333333333333,
+            "disagreements": 345,
+            "kl": 1.1055706758433395,
+            "student_accuracy": 0.13,
+            "teacher_a_accuracy": 0.601,
+            "teacher_a_agreement": 0.154,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.1751592356687898,
+            "disagreements": 314,
+            "kl": 1.1225906561995123,
+            "student_accuracy": 0.168,
+            "teacher_a_accuracy": 0.606,
+            "teacher_a_agreement": 0.186,
+            "teacher_b_accuracy": 0.585
+          },
+          {
+            "agreement_on_disagreements": 0.22112211221122113,
+            "disagreements": 303,
+            "kl": 0.9641438979343472,
+            "student_accuracy": 0.21,
+            "teacher_a_accuracy": 0.614,
+            "teacher_a_agreement": 0.24,
+            "teacher_b_accuracy": 0.605
+          },
+          {
+            "agreement_on_disagreements": 0.32142857142857145,
+            "disagreements": 280,
+            "kl": 1.1618104293329627,
+            "student_accuracy": 0.143,
+            "teacher_a_accuracy": 0.622,
+            "teacher_a_agreement": 0.201,
+            "teacher_b_accuracy": 0.625
+          },
+          {
+            "agreement_on_disagreements": 0.2596491228070175,
+            "disagreements": 285,
+            "kl": 1.1125909275949863,
+            "student_accuracy": 0.139,
+            "teacher_a_accuracy": 0.633,
+            "teacher_a_agreement": 0.205,
+            "teacher_b_accuracy": 0.629
+          },
+          {
+            "agreement_on_disagreements": 0.322463768115942,
+            "disagreements": 276,
+            "kl": 1.240020982477637,
+            "student_accuracy": 0.221,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.294,
+            "teacher_b_accuracy": 0.685
+          }
+        ],
+        "Conv4-Plain": [
+          {
+            "agreement_on_disagreements": 0.24914675767918087,
+            "disagreements": 293,
+            "kl": 1.548418013458408,
+            "student_accuracy": 0.151,
+            "teacher_a_accuracy": 0.681,
+            "teacher_a_agreement": 0.188,
+            "teacher_b_accuracy": 0.679
+          },
+          {
+            "agreement_on_disagreements": 0.2932330827067669,
+            "disagreements": 266,
+            "kl": 1.5049377257602339,
+            "student_accuracy": 0.142,
+            "teacher_a_accuracy": 0.683,
+            "teacher_a_agreement": 0.158,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.5026881720430108,
+            "disagreements": 372,
+            "kl": 1.413624522313196,
+            "student_accuracy": 0.148,
+            "teacher_a_accuracy": 0.588,
+            "teacher_a_agreement": 0.329,
+            "teacher_b_accuracy": 0.664
+          },
+          {
+            "agreement_on_disagreements": 0.1780821917808219,
+            "disagreements": 292,
+            "kl": 1.363088088206204,
+            "student_accuracy": 0.146,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.188,
+            "teacher_b_accuracy": 0.667
+          },
+          {
+            "agreement_on_disagreements": 0.2379421221864952,
+            "disagreements": 311,
+            "kl": 1.2384081407145964,
+            "student_accuracy": 0.152,
+            "teacher_a_accuracy": 0.65,
+            "teacher_a_agreement": 0.207,
+            "teacher_b_accuracy": 0.641
+          },
+          {
+            "agreement_on_disagreements": 0.2787878787878788,
+            "disagreements": 330,
+            "kl": 1.4805782926132816,
+            "student_accuracy": 0.146,
+            "teacher_a_accuracy": 0.662,
+            "teacher_a_agreement": 0.229,
+            "teacher_b_accuracy": 0.668
+          },
+          {
+            "agreement_on_disagreements": 0.2730496453900709,
+            "disagreements": 282,
+            "kl": 1.5379081186260648,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.685,
+            "teacher_a_agreement": 0.211,
+            "teacher_b_accuracy": 0.709
+          },
+          {
+            "agreement_on_disagreements": 0.2558139534883721,
+            "disagreements": 258,
+            "kl": 1.6055073176065484,
+            "student_accuracy": 0.193,
+            "teacher_a_accuracy": 0.724,
+            "teacher_a_agreement": 0.232,
+            "teacher_b_accuracy": 0.737
+          }
+        ],
+        "Conv5-Wide": [
+          {
+            "agreement_on_disagreements": 0.20422535211267606,
+            "disagreements": 284,
+            "kl": 1.7415429286947506,
+            "student_accuracy": 0.172,
+            "teacher_a_accuracy": 0.682,
+            "teacher_a_agreement": 0.175,
+            "teacher_b_accuracy": 0.669
+          },
+          {
+            "agreement_on_disagreements": 0.6072351421188631,
+            "disagreements": 387,
+            "kl": 1.8205379926857008,
+            "student_accuracy": 0.136,
+            "teacher_a_accuracy": 0.607,
+            "teacher_a_agreement": 0.313,
+            "teacher_b_accuracy": 0.67
+          },
+          {
+            "agreement_on_disagreements": 0.30919220055710306,
+            "disagreements": 359,
+            "kl": 1.9071667808352863,
+            "student_accuracy": 0.153,
+            "teacher_a_accuracy": 0.657,
+            "teacher_a_agreement": 0.205,
+            "teacher_b_accuracy": 0.65
+          },
+          {
+            "agreement_on_disagreements": 0.3212121212121212,
+            "disagreements": 330,
+            "kl": 1.528480753617196,
+            "student_accuracy": 0.154,
+            "teacher_a_accuracy": 0.651,
+            "teacher_a_agreement": 0.214,
+            "teacher_b_accuracy": 0.649
+          },
+          {
+            "agreement_on_disagreements": 0.2903225806451613,
+            "disagreements": 341,
+            "kl": 1.5308429789020608,
+            "student_accuracy": 0.17,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.221,
+            "teacher_b_accuracy": 0.639
+          },
+          {
+            "agreement_on_disagreements": 0.39603960396039606,
+            "disagreements": 404,
+            "kl": 1.7456199309023208,
+            "student_accuracy": 0.114,
+            "teacher_a_accuracy": 0.646,
+            "teacher_a_agreement": 0.219,
+            "teacher_b_accuracy": 0.653
+          },
+          {
+            "agreement_on_disagreements": 0.2255892255892256,
+            "disagreements": 297,
+            "kl": 1.8121856469673476,
+            "student_accuracy": 0.11,
+            "teacher_a_accuracy": 0.665,
+            "teacher_a_agreement": 0.16,
+            "teacher_b_accuracy": 0.693
+          },
+          {
+            "agreement_on_disagreements": 0.32489451476793246,
+            "disagreements": 237,
+            "kl": 1.8408143826729206,
+            "student_accuracy": 0.178,
+            "teacher_a_accuracy": 0.703,
+            "teacher_a_agreement": 0.27,
+            "teacher_b_accuracy": 0.732
+          }
+        ]
+      },
+      "mean_kl": 1.445322730231737,
+      "task_kl": [
+        1.5060439661385543,
+        1.4862203679287393,
+        1.4754539929972739,
+        1.3380531660076374,
+        1.2444650058503346,
+        1.4626695509495218,
+        1.4875615643961329,
+        1.5621142275857018
+      ]
+    }
+  ],
+  "official_test_sha256": "98776c529bb146a9c791229df74a5cf076be9b43d82dbbd334b6a7788d73dc68",
+  "protocol_v2_sha256": "62e35d470365c0cc2440002e9b16f1786914521298123327299177e30f92d0bb",
+  "training_seal_sha256": "33682dd5765698cf05250cd68d12bff08b55644699eae6290ae429f5c0956109"
+}
