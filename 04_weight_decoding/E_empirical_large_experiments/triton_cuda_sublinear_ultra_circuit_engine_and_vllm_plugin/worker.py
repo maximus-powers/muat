@@ -9,6 +9,30 @@ import sys
 import time
 from importlib import metadata
 from pathlib import Path
+from typing import Any
+from grid import SEED, Row
+
+
+def workload(panel: str, job: str, seed: int, data: Any) -> Row:
+    """Identify the measured input sizes and ordered phases of a job."""
+    fields: Row = dict(seed=seed)
+    if job == "layout":
+        phases = {
+            model: [(m["phase"], m["tokens"]) for m in row["modes"]]
+            for model, row in data.items()
+        }
+        prefill, decode = phases["ultra"]
+        fields.update(context_length=prefill[1], decode_steps=decode[1])
+    elif job == "serving":
+        fields.update(
+            context_length=len(data["prompt"]), decode_steps=len(data["generated"])
+        )
+        phases = {"generation": data["prompt"]}
+    else:
+        phases = {"kernels": [r["key"] for r in data]}
+    identity = dict(panel=panel, job=job, phases=phases, **fields)
+    raw = json.dumps(identity, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return dict(**fields, workload_sha256=hashlib.sha256(raw.encode()).hexdigest())
 
 
 def main() -> None:
@@ -17,9 +41,9 @@ def main() -> None:
     import torch
     import triton
     import weight_decoding
-    from grid import SEED
 
-    torch.manual_seed(SEED[panel])
+    seed = SEED[panel]
+    torch.manual_seed(seed)
     data: object
     with torch.inference_mode(), torch.cuda.stream(torch.cuda.Stream()):
         if job == "layout":
@@ -56,6 +80,8 @@ def main() -> None:
         sources=sources,
         data=data,
     )
+    if panel == "heldout":
+        details.update(workload(panel, job, seed, data))
     Path(destination).write_text(
         json.dumps(details, sort_keys=True, separators=(",", ":"), allow_nan=False)
         + "\n"

@@ -11,11 +11,20 @@ from metrics import JOBS, Row, canonical, need, parse, sha
 from score_frozen import ROOT, diagnostics, inventory, packages, split, sums, validate
 
 
-def distributions(raw: Path) -> dict[str, str]:
+def distributions(raw: Path, digests: dict[str, str] | None = None) -> dict[str, str]:
     files = parse((ROOT / "packages.json").read_bytes())["files"]
     output = {}
-    for p in sorted((raw / "dist").iterdir()):
-        need(p.name.endswith((".whl", ".tar.gz")), "unexpected archive")
+    folder = raw / "dist"
+    need(folder.is_dir() and not folder.is_symlink(), "distribution directory")
+    for p in sorted(folder.iterdir()):
+        need(
+            p.is_file() and not p.is_symlink() and p.name.endswith((".whl", ".tar.gz")),
+            "unexpected archive",
+        )
+        path = "dist/" + p.name
+        output[path] = sha(p.read_bytes())
+        if digests is not None:
+            need(output[path] == digests.get(path), "distribution identity")
         name = p.name.split("-")[0].replace("_", "-")
         expected = {
             f.split("/src/")[1]: h for f, h in files.items() if f"/{name}/src/" in f
@@ -37,8 +46,10 @@ def distributions(raw: Path) -> dict[str, str]:
                             raise ValueError("missing source")
                         actual[item.name.split("/src/")[1]] = sha(stream.read())
         need(bool(expected) and expected == actual, "archive source")
-        output["dist/" + p.name] = sha(p.read_bytes())
-    need(len(output) == 4, "distribution coverage")
+    need(
+        len(output) == 4 and (digests is None or output == digests),
+        "distribution coverage",
+    )
     return output
 
 

@@ -42,10 +42,11 @@ comparison. Results at width 128 do not predict the end-to-end ranking.
 
 The graph-serving test found the plugin and three captured graphs per
 GPU class. All eight greedy IDs matched the reference on L40S and A100.
-On L4 the first divergence was at token four. The reference emitted
-158 and vLLM emitted 70. Disabling graph capture on that same checkpoint
+On L4, BF16 greedy generation first differed at token 4. The reference
+emitted 158 and vLLM emitted 70. Disabling graph capture on that checkpoint
 produced the same eight vLLM IDs, so capture alone does not explain the
-discrepancy. Eager and captured vLLM also agreed on both other devices. The small checkpoint tests adapter behavior.
+discrepancy. Eager and captured vLLM also agreed on both other devices.
+The small checkpoint tests adapter behavior.
 The stack comparison uses the package layers directly with cached
 attention. A fixed seed does not guarantee identical CUDA random
 tensors across hardware classes.

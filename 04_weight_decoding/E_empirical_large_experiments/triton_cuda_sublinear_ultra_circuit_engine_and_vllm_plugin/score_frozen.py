@@ -6,12 +6,13 @@ import ast
 import gzip
 import io
 import json
-import math
 from pathlib import Path
 
 from grid import PARTITIONS, PRICE, SEED, context, sizes
 from metrics import (
     JOBS,
+    integer,
+    real,
     Row,
     canonical,
     latency,
@@ -136,7 +137,46 @@ def binding(root: Path) -> Row:
     )
 
 
+def confirmation_code(kind: str, study: Path = ROOT) -> dict[str, str]:
+    return {
+        name: (study / name).read_text()
+        for name in ("grid.py", "worker.py", kind + ".py")
+    }
+
+
+def confirmation_sources(kind: str) -> dict[str, str]:
+    return {name: sha(code.encode()) for name, code in confirmation_code(kind).items()}
+
+
+def check_execution(r: Row, chip: str, job: str, synthetic: bool = False) -> None:
+    need(
+        integer(r["count"], 1)
+        and r["count"] == (PARTITIONS[chip] if job == "layout" else 1),
+        "partition",
+    )
+    need(
+        r["distribution"] == "1.1.0"
+        and real(r["started"])
+        and real(r["finished"])
+        and 0 < r["started"] < r["finished"],
+        "execution",
+    )
+    gpu = "A100" if chip == "A100-80GB" else chip
+    device = r["device"]
+    need(
+        type(device) is str
+        and bool(device.strip())
+        and gpu in device
+        and (chip != "L4" or "L40S" not in device)
+        and (chip != "A100-80GB" or "80GB" in device)
+        and type(r["task"]) is str
+        and r["task"].startswith("synthetic-" if synthetic else "ta-"),
+        "hardware",
+    )
+
+
 def validate(records: Row, panel: str, runtime: Row, synthetic: bool = False) -> Row:
+    need(panel in SEED, "panel")
     for name, r in records.items():
         job = r["job"]
         chip = r["chip"]
@@ -147,25 +187,15 @@ def validate(records: Row, panel: str, runtime: Row, synthetic: bool = False) ->
             and name == f"{chip}-{job}",
             "workload identity",
         )
-        need(r["count"] == (PARTITIONS[chip] if job == "layout" else 1), "partition")
-        need(
-            r["distribution"] == "1.1.0"
-            and math.isfinite(r["finished"])
-            and r["started"] < r["finished"]
-            and r["started"] > 0,
-            "execution",
-        )
+        check_execution(r, chip, job, synthetic)
         data = runtime["serving" if job == "serving" else "cuda"]
         need(all(r[k] == v for k, v in data.items()), "runtime")
-        gpu = "A100" if chip == "A100-80GB" else chip
-        need(
-            gpu in r["device"]
-            and (chip != "L4" or "L40S" not in r["device"])
-            and (chip != "A100-80GB" or "80GB" in r["device"])
-            and r["task"].startswith("synthetic-" if synthetic else "ta-"),
-            "hardware",
+        kind = "kernels" if job.isdecimal() else job
+        files = (
+            confirmation_sources(kind)
+            if panel == "heldout"
+            else runtime["sources"][kind]
         )
-        files = runtime["sources"][job if not job.isdecimal() else "kernels"]
         need(files == r["sources"], "worker source")
     return summarize(records, panel)
 
@@ -184,7 +214,9 @@ def diagnostics(
         "eager substitution",
     )
     need(
-        all(code[k] == (root / k).read_text() for k in ("grid.py", "worker.py")),
+        code["grid.py"] == (root / "grid.py").read_text()
+        and sha(code["worker.py"].encode())
+        == runtime["sources"]["serving"]["worker.py"],
         "diagnostic code",
     )
     sources = {k: sha(v.encode()) for k, v in code.items()}
@@ -197,12 +229,10 @@ def diagnostics(
             and rec["panel"] == "development"
             and rec["job"] == "serving"
             and rec["chip"] == chip
-            and rec["count"] == 1
-            and rec["distribution"] == "1.1.0"
-            and all(rec[k] == v for k, v in runtime["serving"].items())
-            and rec["task"].startswith("ta-"),
+            and all(rec[k] == v for k, v in runtime["serving"].items()),
             "diagnostic identity",
         )
+        check_execution(rec, chip, "serving")
         data = rec["data"]
         need(data["graphs"] == 0, "eager control")
         stats = serving_score(data, "development", chip)
@@ -226,7 +256,13 @@ def verify_development(root: Path) -> tuple[Row, Row]:
         parse((root / "splits_manifest.json").read_bytes()) == split(), "split manifest"
     )
     runtime = parse((root / "runtime.json").read_bytes())
-    bundle = unpack((root / "development.json.gz").read_bytes())
+    archive = (root / "development.json.gz").read_bytes()
+    need(
+        sha(archive)
+        == "7e9b549bab8c76102ab2d6df11f20a6cf87216cbbf8c11f1267ff71123d05696",
+        "development archive",
+    )
+    bundle = unpack(archive)
     files = {path: sha(canonical(r)) for path, r in bundle["records"].items()}
     for path, source in bundle["sources"].items():
         files[path] = sha(source.encode())
@@ -235,6 +271,9 @@ def verify_development(root: Path) -> tuple[Row, Row]:
             name in {"grid.py", "layout.py", "serving.py", "worker.py", "kernels.py"},
             "unexpected source",
         )
+        if name in {"worker.py", "layout.py"}:
+            # Confirmation adds measurement fields absent from the archived scripts.
+            continue
         need(
             ast.dump(ast.parse(source))
             == ast.dump(ast.parse((root / name).read_text())),

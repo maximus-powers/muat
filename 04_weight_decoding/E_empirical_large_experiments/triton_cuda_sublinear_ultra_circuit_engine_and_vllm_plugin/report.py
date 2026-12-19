@@ -81,10 +81,14 @@ def render(board: Row) -> str:
     lines.extend(
         [
             "",
+            "On L4, BF16 greedy generation first differed at token 4. The reference",
+            "emitted 158 and vLLM emitted 70 in both eager and graph execution.",
+            "",
             "## Full-stack numerical controls",
             "",
             "Maximum absolute BF16 logit difference against Ultra-Circuit and the",
-            "greedy output indices at the end of prefill and decode.",
+            "greedy output indices at the end of prefill and decode. The largest",
+            "difference was 0.05078125 for PEER prefill on L40S.",
             "",
             "| GPU | Method | Prefill error | Decode error | First ID | Next ID |",
             "| --- | --- | ---: | ---: | ---: | ---: |",

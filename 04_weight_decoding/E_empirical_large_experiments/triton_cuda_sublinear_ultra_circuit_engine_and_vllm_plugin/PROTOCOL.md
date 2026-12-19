@@ -17,9 +17,12 @@ Its root `SHA256SUMS` lists the selected raw records, exact executed
 worker sources and distributions. The repository copy is `raw.sha256`.
 The compressed evidence contains the records and sources verbatim
 after canonical JSON encoding. The scorer checks their digests and
-compares the syntax trees of the worker files, allowing type-checking
-comments. The wheel and source archive were built from isolated copies
-of the package inputs. Their Python contents were compared to the map.
+compares the shared scripts by syntax tree, allowing type-checking
+comments. The original worker and layout scripts are preserved in the
+fixed development archive. Confirmation uses the versions in this
+directory and checks their hashes against each worker record. The
+wheels and source archive were built from isolated copies of the
+package inputs. Their Python contents were compared to the map.
 
 ## Single-layer test
 
@@ -175,13 +178,22 @@ the scorer binding, scope and status `independent-pass` under the keys
 `binding`, `scope` and `status`. The operator provisions an empty
 `muat-study48-stage2-prod-vol` only after approval.
 
+Each confirmation record gives the panel, base seed and a SHA-256
+digest of the job and measured workload. The layout records give the
+input lengths for prefill and decode on each model in that order.
+Scoring requires 193 prompt tokens, one decode step and seed 48991.
+Serving records use the seven-token prompt and eight generated tokens.
+Kernel records identify the ordered grid for their shard.
+
+The coordinator checks the three wheels and source archive on the
+read-only mount against the distribution digests and package source
+map before reserving the panel. Each worker checks the digests again.
 A conditional dictionary insertion reserves the scope across launches.
 Only the coordinator mounts production storage. It commits claim,
 reservation, run, outputs and commitment in that order and checks each
-readback. Interruption spends the claim. Workers receive the measured
-source and read-only distribution files with verified hashes. No
-automatic retry or result selection is permitted. The only offline
-additions are `heldout.json.gz` and `heldout.sha256`. Compare their
+readback. Interruption spends the claim. No automatic retry or result
+selection is permitted. The only offline additions are
+`heldout.json.gz` and `heldout.sha256`. Compare their
 digest to the production commitment independently. A bare checksum
 cannot establish provenance. Synthetic exports are accepted only as
 the exact offline fixture and carry no scientific conclusion.

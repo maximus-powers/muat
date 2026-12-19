@@ -8,7 +8,9 @@ import math
 from collections import defaultdict
 from statistics import median
 from typing import Any
+from worker import workload
 from grid import (
+    SEED,
     METHODS,
     PARTITIONS,
     PRICE,
@@ -71,6 +73,7 @@ def real(x: Any) -> bool:
 
 
 def latency(ms: list[float], n: int, gpus: int, chip: str, peak: int) -> Row:
+    need(integer(n, 1) and integer(gpus, 1), "latency counts")
     need(len(ms) == SAMPLES and all(real(t) and t > 0 for t in ms), "latencies")
     need(integer(peak, 1), "allocator")
     t = median(ms)
@@ -94,9 +97,12 @@ def grid_score(jobs: Row, panel: str, chip: str) -> Row:
     for job in JOBS[:4]:
         rows = jobs[job]
         expected = keys(panel, int(job))
-        need([r["key"] for r in rows] == [list(t) for t in expected], "kernel grid")
+        need(canonical([r["key"] for r in rows]) == canonical(expected), "kernel grid")
         for row, (dtype, side, r, k, n) in zip(rows, expected, strict=True):
-            need([v["skip"] for v in row["cases"]] == list(SKIPS), "sink grid")
+            need(
+                canonical([v["skip"] for v in row["cases"]]) == canonical(SKIPS),
+                "sink grid",
+            )
             for item in row["cases"]:
                 count += 1
                 skip = item["skip"]
@@ -175,10 +181,23 @@ def layout_score(rows: Row, panel: str, chip: str) -> Row:
     cards = PARTITIONS[chip]
     for name, params in PARAMS.items():
         record = rows[name]
-        need(record["params"] == params and len(record["modes"]) == 2, "layout")
+        need(
+            integer(record["params"])
+            and record["params"] == params
+            and len(record["modes"]) == 2,
+            "layout",
+        )
         phases: Row = {}
         for i, (phase, n) in enumerate((("prefill", context(panel)), ("decode", 1))):
             t = record["modes"][i]
+            if panel == "heldout":
+                need(
+                    t.get("phase") == phase
+                    and integer(t.get("tokens"), 1)
+                    and t["tokens"] == n,
+                    "layout phase",
+                )
+                n = t["tokens"]
             peak = t["peaks"]
             need(
                 len(peak) == cards
@@ -230,7 +249,8 @@ def serving_score(data: Row, panel: str, chip: str) -> Row:
         "checkpoint",
     )
     need(
-        data["prompt"]
+        all(integer(t) for t in data["prompt"])
+        and data["prompt"]
         == (
             [1, 3, 7, 12, 16, 31]
             if panel == "development"
@@ -256,6 +276,21 @@ def serving_score(data: Row, panel: str, chip: str) -> Row:
     )
 
 
+def check_workload(record: Row, job: str, panel: str) -> None:
+    need(integer(record.get("seed")) and record["seed"] == SEED[panel], "workload seed")
+    if job in ("layout", "serving"):
+        length, steps = (context(panel), 1) if job == "layout" else (7, 8)
+        need(
+            integer(record.get("context_length"), 1)
+            and record["context_length"] == length
+            and integer(record.get("decode_steps"), 1)
+            and record["decode_steps"] == steps,
+            "workload length",
+        )
+    measured = workload(panel, job, SEED[panel], record["data"])
+    need(all(record.get(k) == v for k, v in measured.items()), "workload digest")
+
+
 def summarize(records: Row, panel: str) -> Row:
     need(
         set(records) == {f"{chip}-{job}" for chip in PRICE for job in JOBS},
@@ -267,6 +302,9 @@ def summarize(records: Row, panel: str) -> Row:
         grid = grid_score(jobs, panel, chip)
         layout = layout_score(jobs["layout"], panel, chip)
         serving = serving_score(jobs["serving"], panel, chip)
+        if panel == "heldout":
+            for job in JOBS:
+                check_workload(records[f"{chip}-{job}"], job, panel)
         dec = {name: r["decode"]["gpu_usd_per_million"] for name, r in layout.items()}
         paired = all(
             layout["ultra"][p]["token"] == layout[m][p]["token"]

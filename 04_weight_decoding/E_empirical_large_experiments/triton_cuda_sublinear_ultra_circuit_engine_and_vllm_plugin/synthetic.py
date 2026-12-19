@@ -1,9 +1,10 @@
 """Exact deterministic offline fixture. No device or Modal API calls."""
 
 from __future__ import annotations
-from grid import METHODS, PRICE, PARTITIONS, SAMPLES, SKIPS, keys
+from worker import workload
+from grid import SEED, context, METHODS, PRICE, PARTITIONS, SAMPLES, SKIPS, keys
 from metrics import JOBS, PARAMS, Row, summarize
-from score_frozen import SCOPE
+from score_frozen import SCOPE, confirmation_sources
 
 
 def fixture(pin: Row, runtime: Row) -> Row:
@@ -25,7 +26,7 @@ def fixture(pin: Row, runtime: Row) -> Row:
                 task="synthetic-" + name,
                 distribution="1.1.0",
                 device=chip,
-                sources=runtime["sources"][kind],
+                sources=confirmation_sources(kind),
                 **runtime["serving" if job == "serving" else "cuda"],
             )
             if job == "serving":
@@ -48,13 +49,18 @@ def fixture(pin: Row, runtime: Row) -> Row:
                         params=p,
                         modes=[
                             dict(
+                                phase=phase,
+                                tokens=n,
                                 ms=times,
                                 peaks=[2 * ((p + count - 1) // count)] * count,
                                 token=1,
                                 logit_error=0.0,
                                 active=[1] * 40 if m == "ultra" else [],
                             )
-                            for _ in range(2)
+                            for phase, n in (
+                                ("prefill", context("heldout")),
+                                ("decode", 1),
+                            )
                         ],
                     )
                     for m, p in PARAMS.items()
@@ -74,6 +80,7 @@ def fixture(pin: Row, runtime: Row) -> Row:
                     )
                     for key in keys("heldout", int(job))
                 ]
+            row.update(workload("heldout", job, SEED["heldout"], row["data"]))
             records[name] = row
     return dict(
         kind="synthetic",

@@ -208,6 +208,8 @@ class Stack:
             )
             output["modes"].append(
                 dict(
+                    phase="decode" if decode else "prefill",
+                    tokens=len(self.decode if decode else self.prompt),
                     ms=ms,
                     peaks=[
                         torch.cuda.max_memory_allocated(j) for j in range(self.cards)

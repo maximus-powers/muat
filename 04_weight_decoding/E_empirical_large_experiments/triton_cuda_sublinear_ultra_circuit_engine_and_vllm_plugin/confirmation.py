@@ -9,10 +9,12 @@ from pathlib import Path
 from typing import Any
 import modal
 import custody
+from freeze import distributions
 import score_frozen as score
 from grid import PARTITIONS, PRICE
 from metrics import JOBS, Row, canonical, need, parse, sha
 
+INPUTS = Path("/inputs")
 LEDGER = Path("/production")
 AUDIT = Path("/audit")
 
@@ -105,7 +107,6 @@ def register(app: modal.App, chip: str, kind: str, runtime: Row) -> Any:
 
 
 def dispatch(root: Path, study: Path, workers: dict[tuple[str, str], Any]) -> Row:
-    bundle = score.unpack((study / "development.json.gz").read_bytes())
     jobs = [(chip, job) for job in JOBS for chip in PRICE]
     (root / "records").mkdir()
 
@@ -113,16 +114,7 @@ def dispatch(root: Path, study: Path, workers: dict[tuple[str, str], Any]) -> Ro
         chip, job = item
         kind = "kernels" if job.isdecimal() else job
         name = f"{chip}-{job}"
-        prefix = next(
-            Path(path).parent / "code"
-            for path in bundle["records"]
-            if Path(path).stem == name
-        )
-        code = {
-            Path(p).name: v
-            for p, v in bundle["sources"].items()
-            if Path(p).parent == prefix
-        }
+        code = score.confirmation_code(kind, study)
         raw = workers[chip, kind].spawn(job, code).get()
         row = parse(raw)
         need(
@@ -179,10 +171,11 @@ def finish(root: Path, volume: custody.Volume, report: Row, runtime: Row) -> str
 def coordinate(
     token: str, pin: Row, workers: dict[tuple[str, str], Any], volume: Any
 ) -> str:
-    study = Path("/study")
+    study = score.ROOT
     need(score.verify(study)["binding"] == pin, "freeze mismatch")
     runtime = parse((study / "runtime.json").read_bytes())
     custody.authenticate(token, pin, AUDIT)
+    distributions(INPUTS, runtime["dist"])
     registry = modal.Dict.from_name("muat-study48-stage2-once", create_if_missing=True)
     rec = custody.acquire(
         LEDGER, volume, registry, token, pin, AUDIT, modal.current_input_id() or ""
@@ -224,7 +217,13 @@ def launch(token: str) -> str:
         image=image,
         serialized=True,
         include_source=False,
-        volumes={"/audit": audit, "/production": volume},
+        volumes={
+            "/audit": audit,
+            "/production": volume,
+            str(INPUTS): modal.Volume.from_name(score.VOLUME).with_mount_options(
+                read_only=True
+            ),
+        },
         max_containers=1,
         timeout=86400,
         cpu=4,

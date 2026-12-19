@@ -1,14 +1,19 @@
 from __future__ import annotations
+import io
 from pathlib import Path
+import tarfile
+import zipfile
 import shutil
 import subprocess
 import sys
 import pytest
 import confirmation
 import custody
+import freeze
 import score_frozen as score
 from grid import PRICE, SEED, sizes
-from metrics import Row, canonical, latency, parse, layer_bytes
+from metrics import Row, canonical, latency, parse, layer_bytes, sha
+from worker import workload
 from synthetic import fixture
 
 
@@ -39,8 +44,7 @@ def directory(tmp_path: Path) -> Path:
     return study
 
 
-def test_offline(tmp_path: Path) -> None:
-    root = directory(tmp_path)
+def offline_verify(root: Path) -> Row:
     assert not (root / ".git").exists()
     script = """import sys,runpy
 def deny(event,args):
@@ -51,7 +55,12 @@ sys.argv=['score_frozen.py','--verify']
 runpy.run_path('score_frozen.py',run_name='__main__')
 """
     out = subprocess.check_output([sys.executable, "-S", "-c", script], cwd=root)
-    assert parse(out)["status"] == "sealed"
+    return parse(out)
+
+
+def test_offline(tmp_path: Path) -> None:
+    root = directory(tmp_path)
+    assert offline_verify(root)["status"] == "sealed"
     (root / "heldout.sha256").touch()
     with pytest.raises(ValueError, match="partial"):
         score.verify(root)
@@ -147,7 +156,7 @@ def test_synthetic_export(tmp_path: Path) -> None:
     assert custody.state(ledger) == "1/1/1/1/1"
     for filename in score.EXPORT:
         shutil.copy(ledger / filename, study / filename)
-    result = score.verify(study)
+    result = offline_verify(study)
     assert (
         result["kind"] == "synthetic" and result["scoreboard"] == report["scoreboard"]
     )
@@ -188,3 +197,123 @@ def test_parity_failure_is_visible() -> None:
     case["graph"] = dict(case["graph"], error=1e-10)
     result = grid_score(subset, "heldout", "L4")
     assert result["all_sink"] > 0 and result["parity"] is False
+
+
+def test_distribution_preflight(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    study, inputs, ledger = (tmp_path / d for d in ("study", "inputs", "ledger"))
+    dist = inputs / "dist"
+    dist.mkdir(parents=True)
+    study.mkdir()
+    ledger.mkdir()
+    files = {}
+    for name in ("one", "two", "three"):
+        source = name.encode()
+        files[f"pkg/{name}/src/main.py"] = sha(source)
+        with zipfile.ZipFile(dist / f"{name}-1.whl", "w") as wheel:
+            wheel.writestr("main.py", source)
+    archive = dist / "three-1.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        item = tarfile.TarInfo("three-1/src/main.py")
+        item.size = len(source)
+        tar.addfile(item, io.BytesIO(source))
+    (study / "packages.json").write_bytes(canonical(dict(files=files)))
+    monkeypatch.setattr(freeze, "ROOT", study)
+    digests = freeze.distributions(inputs)
+    (study / "runtime.json").write_bytes(canonical(dict(dist=digests)))
+    pin = {"scope": score.SCOPE}
+    decision = dict(binding=pin, status="independent-pass", scope=score.SCOPE)
+    (tmp_path / "referee.json").write_bytes(canonical(decision))
+    monkeypatch.setattr(score, "ROOT", study)
+    monkeypatch.setattr(score, "verify", lambda root: dict(binding=pin))
+    monkeypatch.setattr(confirmation, "INPUTS", inputs)
+    monkeypatch.setattr(confirmation, "LEDGER", ledger)
+    monkeypatch.setattr(confirmation, "AUDIT", tmp_path)
+
+    def unexpected(*args: object, **kwargs: object) -> None:
+        pytest.fail("registry reached before distribution checks")
+
+    monkeypatch.setattr("modal.Dict.from_name", unexpected)
+
+    def check(reason: str) -> None:
+        with pytest.raises(ValueError, match=reason):
+            confirmation.coordinate(custody.TOKEN, pin, {}, Volume())
+        assert custody.state(ledger) == "0/0/0/0/0"
+        assert not list(ledger.iterdir())
+
+    missing = dist / "one-1.whl"
+    saved = missing.read_bytes()
+    missing.unlink()
+    check("distribution coverage")
+    missing.write_bytes(saved)
+    files["pkg/one/src/main.py"] = sha(b"different")
+    (study / "packages.json").write_bytes(canonical(dict(files=files)))
+    check("archive source")
+    files["pkg/one/src/main.py"] = sha(b"one")
+    (study / "packages.json").write_bytes(canonical(dict(files=files)))
+    archive.write_bytes(b"changed")
+    check("distribution identity")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("started", True, "execution"),
+        ("finished", True, "execution"),
+        ("count", True, "partition"),
+        ("count", 1.0, "partition"),
+        ("device", ["L4"], "hardware"),
+        ("device", "  ", "hardware"),
+    ],
+)
+def test_execution_types(field: str, value: object, reason: str) -> None:
+    runtime = parse((score.ROOT / "runtime.json").read_bytes())
+    records = fixture({}, runtime)["records"]
+    row = records["L4-2"]
+    if field == "finished":
+        row["started"] = 0.5
+    row[field] = value
+    with pytest.raises(ValueError, match=reason):
+        score.validate(records, "heldout", runtime, True)
+
+
+def test_layout_workload() -> None:
+    runtime = parse((score.ROOT / "runtime.json").read_bytes())
+    records = fixture({}, runtime)["records"]
+    row = records["L4-layout"]
+    for field, value in (
+        ("context_length", 128),
+        ("decode_steps", True),
+        ("seed", SEED["development"]),
+        ("workload_sha256", "0" * 64),
+    ):
+        before = row[field]
+        row[field] = value
+        with pytest.raises(ValueError, match="workload"):
+            score.validate(records, "heldout", runtime, True)
+        row[field] = before
+
+    original = row["data"]
+    archive = score.unpack((score.ROOT / "development.json.gz").read_bytes())
+    measured = archive["records"]["development/layout/L4-layout.json"]
+    row["data"] = measured["data"]
+    with pytest.raises(ValueError, match="layout phase"):
+        score.validate(records, "heldout", runtime, True)
+    row["data"] = original
+    row["sources"] = measured["sources"]
+    with pytest.raises(ValueError, match="worker source"):
+        score.validate(records, "heldout", runtime, True)
+    row["sources"] = score.confirmation_sources("layout")
+
+    modes = row["data"]["7B"]["modes"]
+    modes.reverse()
+    with pytest.raises(ValueError, match="layout phase"):
+        score.validate(records, "heldout", runtime, True)
+    modes.reverse()
+    for model in row["data"].values():
+        model["modes"][0]["tokens"] = 128
+    row.update(workload("heldout", "layout", SEED["heldout"], row["data"]))
+    assert row["context_length"] == 128
+    with pytest.raises(ValueError, match="layout phase"):
+        score.validate(records, "heldout", runtime, True)

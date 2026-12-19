@@ -100,10 +100,14 @@ One GPU and an eight-token completion. Costs include prompt processing.
 | A100-80GB | graph | 738.66 | 10.83 | 11.11 | 27.76 | 1.01 | 3 | yes |
 | A100-80GB | eager | 298.03 | 26.84 | 27.77 | 27.75 | 2.51 | 0 | yes |
 
+On L4, BF16 greedy generation first differed at token 4. The reference
+emitted 158 and vLLM emitted 70 in both eager and graph execution.
+
 ## Full-stack numerical controls
 
 Maximum absolute BF16 logit difference against Ultra-Circuit and the
-greedy output indices at the end of prefill and decode.
+greedy output indices at the end of prefill and decode. The largest
+difference was 0.05078125 for PEER prefill on L40S.
 
 | GPU | Method | Prefill error | Decode error | First ID | Next ID |
 | --- | --- | ---: | ---: | ---: | ---: |
