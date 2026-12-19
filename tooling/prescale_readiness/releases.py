@@ -81,6 +81,64 @@ LIBRARIES = {
 }
 
 
+# Only these module triples (source, config, test) postdate the shared
+# 1.0.0 inventory. Reconstruct the initializer byte for byte before hashing.
+_DECODING_EXPORTS = {
+    "from_scratch_model_printer": (
+        "RoPEOptimalTransportSynthesizer",
+        "ClosedLoopFromScratchModelPrinter",
+        "AntiCopyLineageAuditor",
+    ),
+    "ultra_circuit_kernels": (
+        "product_key_null_sink_route",
+        "compacted_ultra_circuit_swiglu",
+        "naive_gather_scatter_peer_swiglu",
+        "subkey_momentum_bus_step",
+    ),
+    "omnimodal_hypernetwork": (
+        "StreamingProbeSketchAccumulator",
+        "DomainScopedCleanDonorRouter",
+        "OmniModalUniversalHypernetwork",
+        "AtomProvenance",
+    ),
+    "vllm_ultra_circuit_plugin": (
+        "UltraCircuitArchitectureSpec",
+        "UltraCircuitLayer",
+        "validate_vllm_retention_witness",
+    ),
+}
+
+
+def decoding_source_additions() -> set[Path]:
+    return {
+        WEIGHTS / "src/weight_decoding" / f"{name}.py" for name in _DECODING_EXPORTS
+    }
+
+
+def decoding_initializer(path: Path) -> bytes:
+    data = path.read_bytes()
+    for module, names in _DECODING_EXPORTS.items():
+        imports = (
+            f"    from .{module} import (\n"
+            + "".join(f"        {name},\n" for name in names)
+            + "    )\n"
+        )
+        exports = "".join(f'    "{name}",\n' for name in names)
+        for block in (imports, exports):
+            check(data.count(block.encode()), 1, str(path))
+            data = data.replace(block.encode(), b"")
+    version = b'__version__ = "1.1.0"'
+    check(data.count(version), 1, str(path))
+    return data.replace(version, b'__version__ = "1.0.0"')
+
+
+def _remove_decoding_additions(output: Path) -> None:
+    if output.name == WEIGHTS.name:
+        for module in _DECODING_EXPORTS:
+            (output / "src/weight_decoding" / f"{module}.py").unlink()
+            _remove_companions(output, module)
+
+
 # Full inventories at the circuit studies' freeze, before the three new APIs.
 _CIRCUIT_RELEASES = {
     FINGERPRINT: (
@@ -131,7 +189,7 @@ def _circuit_initializer(path: Path) -> bytes:
         + f"{indent})\n"
     )
     exports = "".join(f'    "{name}",\n' for name in names)
-    data = path.read_bytes()
+    data = decoding_initializer(path) if package == WEIGHTS else path.read_bytes()
     for old, new in (
         (imports, ""),
         (exports, ""),
@@ -209,9 +267,11 @@ def release_tree(root: Path, *, studies: tuple[Path, ...] = ()) -> Iterator[Path
                 shutil.copytree(
                     root / package / "tests", dest / package / "tests", ignore=ignore
                 )
+                _remove_decoding_additions(dest / package)
                 _remove_companions(dest / package, module)
                 _restore_previous_files(root, dest, package)
                 continue
+            _remove_decoding_additions(dest / package)
             meta = (
                 root
                 / TOOL
@@ -344,6 +404,7 @@ def circuit_release_tree(root: Path) -> Iterator[Path]:
             init = library / "__init__.py"
             init.write_bytes(_circuit_initializer(init))
             (library / f"{module}.py").unlink(missing_ok=True)
+            _remove_decoding_additions(output)
             _remove_companions(output, module)
             if package == WEIGHTS:
                 fixture = root / TOOL / "fixtures" / f"{package.name}-{version}"

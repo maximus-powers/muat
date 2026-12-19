@@ -4,12 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "weight-decoding"
-version = "1.0.0"
+version = "1.1.0"
 description = "One-shot decoding, residual refinement and constrained weight editing"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.0", "numpy>=1.24", "scipy>=1.10", "behavioral-algebra>=1.0.0,<2"]
 
+[project.entry-points."vllm.general_plugins"]
+weight_decoding_ultra_circuit = "weight_decoding.vllm_ultra_circuit_plugin:register"
+
 [project.optional-dependencies]
+cuda = ["triton>=3.0.0"]
+vllm = ["triton>=3.0.0", "vllm>=0.8.0"]
 circuits = ["transformers>=4.57.6,<6", "behavioral-fingerprinting>=1.0.0,<2"]
 yoneda = ["behavioral-fingerprinting>=1.0.0,<2"]
 

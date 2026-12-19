@@ -15,7 +15,13 @@ from ._omnimodal_pins import FLAGSHIP, HUB_ATLAS, OMNIMODAL
 from ._paired_pins import CONSENSUS, OBSERVABILITY, PINNING, PRECISION
 from .circuits import score, stage_pinned
 from .frontier import BINDING, MANIFEST
-from .releases import ALGEBRA, LIBRARIES
+from .releases import (
+    ALGEBRA,
+    LIBRARIES,
+    WEIGHTS,
+    decoding_source_additions,
+    decoding_initializer,
+)
 from .replay import Record, check, digest, read, study_imports
 
 
@@ -153,10 +159,19 @@ def verify_package_sources(root: Path, spec: Record) -> None:
     """Compare the actual workspace with the inventory checked by both scorers."""
     root = root.resolve()
     files = {}
+    additions = decoding_source_additions()
+    initializer = WEIGHTS / "src/weight_decoding/__init__.py"
     for file in root.glob("0*/[a-z]*-*/src/**/*.py"):
         if file.resolve() != file:
             raise ValueError(f"Linked package source: {file}")
-        files[str(file.relative_to(root))] = digest(file)
+        path = file.relative_to(root)
+        if path in additions:
+            continue
+        files[str(path)] = (
+            sha256(decoding_initializer(file)).hexdigest()
+            if path == initializer
+            else digest(file)
+        )
     check(len(files), 111, "package source count")
     check(files, spec["files"], "package sources")
 
