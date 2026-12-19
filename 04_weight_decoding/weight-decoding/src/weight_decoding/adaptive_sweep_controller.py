@@ -44,10 +44,21 @@ class AdaptiveSweepController:
     max_sweeps: int = 8
     max_ppl_ratio: float = 1.005
     max_rep_delta_pp: float = 0.0
+    step_grid: tuple[float, ...] = (1.0, 0.7, 0.5, 0.25, 0.12, 0.06, 0.03)
+    low_baseline_repetition_cutoff: float = 0.02
+    low_baseline_max_repetition_delta: float = 0.0
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "step_grid", tuple(self.step_grid))
         if (
-            type(self.max_sweeps) is not int
+            not self.step_grid
+            or any(
+                type(v) not in (float, int) or not 0 < v <= 1 for v in self.step_grid
+            )
+            or any(a <= b for a, b in zip(self.step_grid, self.step_grid[1:]))
+            or not 0 <= self.low_baseline_repetition_cutoff <= 1
+            or not 0 <= self.low_baseline_max_repetition_delta <= 1
+            or type(self.max_sweeps) is not int
             or not 1 <= self.max_sweeps <= 8
             or not 0 <= self.eps_conv <= 1
             or not 1 <= self.max_ppl_ratio < math.inf
@@ -57,11 +68,15 @@ class AdaptiveSweepController:
 
     def _clean(self, base: Guard, trial: Guard) -> bool:
         a, b = base.natural, trial.natural
+        # Calibrate this optional noise allowance on development rollouts.
+        # The low-rate setting is a fraction, the general limit is in points.
+        limit = self.max_rep_delta_pp / 100
+        if a.repetition_rate < self.low_baseline_repetition_cutoff:
+            limit = max(limit, self.low_baseline_max_repetition_delta)
         return (
             trial.valid(a.count)
             and trial.perplexity / base.perplexity <= self.max_ppl_ratio
-            and 100 * (b.repetition_rate - a.repetition_rate)
-            <= self.max_rep_delta_pp + 1e-12
+            and b.repetition_rate - a.repetition_rate <= limit + 1e-14
             and 100 * abs(b.eos_rate - a.eos_rate) <= max(1.0, 100.0 / a.count) + 1e-12
         )
 
@@ -100,7 +115,7 @@ class AdaptiveSweepController:
         for k in range(1, self.max_sweeps + 1):
             if best.residual == 0:
                 break
-            for eta in (1.0, 0.7, 0.5, 0.25):
+            for eta in self.step_grid:
                 trial = step(best.state, fit, eta)
                 if not self._clean(baseline, guard(trial, g_cal)):
                     continue

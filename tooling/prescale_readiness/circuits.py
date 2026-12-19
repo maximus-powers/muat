@@ -10,11 +10,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ._circuit_pins import ATOMIC, CIRCUITS, PLACEMENT, SHOOTOUT
-from .releases import LIBRARIES
+from .releases import LIBRARIES, circuit_release_tree
 from .replay import Record, check, digest, entries, read
 
 
-def stage(root: Path, path: Path, target: Path) -> None:
+def stage_pinned(root: Path, path: Path, target: Path, pins: dict[str, str]) -> None:
     """Copy only pinned inputs, verifying the copies before parsing or execution."""
     source = root.resolve() / path
 
@@ -27,25 +27,30 @@ def stage(root: Path, path: Path, target: Path) -> None:
         shutil.copyfile(original, dest)
         check(digest(dest), expected, name)
 
-    for name, pin in CIRCUITS[path].items():
+    for name, pin in pins.items():
         copy(name, pin)
-    if path == SHOOTOUT:
-        # Preserve the scorer's exact export inventory even when staging a subset.
-        check(
-            sorted(p.name for p in (source / "heldout").iterdir()),
-            ["claim.json", "commitment.sha256", "scores.json"],
-            "shootout export",
-        )
-    for name in CIRCUITS[path]:
+    for name in pins:
         if name.endswith("SHA256SUMS"):
             for pin, relative in entries(target / name):
                 copy(relative, pin)
+
+
+def stage(root: Path, path: Path, target: Path) -> None:
+    stage_pinned(root, path, target, CIRCUITS[path])
+    if path == SHOOTOUT:
+        # Preserve the scorer's exact export inventory even when staging a subset.
+        check(
+            sorted(p.name for p in (root / path / "heldout").iterdir()),
+            ["claim.json", "commitment.sha256", "scores.json"],
+            "shootout export",
+        )
     if path == ATOMIC:
-        files = {
-            file.relative_to(root).as_posix(): digest(file)
-            for package in set(LIBRARIES.values())
-            for file in (root / package / "src").rglob("*.py")
-        }
+        with circuit_release_tree(root) as repo:
+            files = {
+                file.relative_to(repo).as_posix(): digest(file)
+                for package in set(LIBRARIES.values())
+                for file in (repo / package / "src").rglob("*.py")
+            }
         check(files, read(target / "packages.json"), "circuit workspace")
     if path == PLACEMENT:
         export = target / "heldout.json"

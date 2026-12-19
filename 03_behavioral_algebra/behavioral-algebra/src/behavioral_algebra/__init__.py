@@ -25,10 +25,16 @@ from .targets import (
     verify_specialist_competence,
     verify_valid_alphabet_competence,
 )
+from .universal_omni_latent_atlas import (
+    BridgeAnchorObservation,
+    UniversalOmniLatentAtlas,
+)
 from .types import ClaimTier, DisjointSplitSpec
 
-__version__ = "0.8.0"
+__version__ = "1.0.0"
 __all__ = [
+    "BridgeAnchorObservation",
+    "UniversalOmniLatentAtlas",
     "ClaimTier",
     "CompressionMetrics",
     "DecompositionSummary",

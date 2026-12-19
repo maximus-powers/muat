@@ -2,7 +2,23 @@
 
 Which questions tell two models apart? A fingerprint records answers on a fixed panel. Its value depends on what those answers predict about other questions and other model families.
 
-The [Python package](behavioral-fingerprinting/README.md) (0.9.1) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
+The [Python package](behavioral-fingerprinting/README.md) (1.0.0) selects nested LogDet panels, estimates SiLU gate scales and streams response statistics. [Behavioral algebra](../03_behavioral_algebra/README.md) combines readings in shared coordinates. [Weight decoding](../04_weight_decoding/README.md) tests whether a model can realize the requested behavior.
+
+## [behavioral-fingerprinting 1.0.0](behavioral-fingerprinting/src/behavioral_fingerprinting/omnimodal_bridge_panel.py)
+
+How many of 160,000 pinned Hugging Face repositories support a direct
+comparison? [Study 46](../tooling/prescale_readiness/EXPERIMENTS.md#study-46-do-paired-views-predict-another-chart)
+measured 158 checkpoints. The six charts include 73,235 causal text models,
+40,917 bidirectional encoders, 18,858 vision or diffusion models, 14,694
+audio or speech models, 11,554 vision-language models and 742 state-space
+or recurrent models. The [split](E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/manifest.json)
+kept 115,060 fit, 22,390 validation and 22,550 held-out repositories
+separate by recorded lineage. No known parent or weight alias crossed sets.
+
+The panel selected 256 paired probes on fit data. Ten held-out checkpoints
+supplied 28 directed comparisons. The [screen](E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/clean_donors_manifest.json)
+combined Min-K%, syntax-tree (AST), token and ancestry checks. Missing
+evidence counted as ineligible. It cannot establish contamination.
 
 ## [behavioral-fingerprinting 0.9.1](behavioral-fingerprinting/src/behavioral_fingerprinting/tikhonov_rosetta.py)
 
@@ -24,6 +40,8 @@ Fit a separate regularized whitening transform and empirical mid-quantiles per c
 
 | Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |
 |---|---|---|
+| [Study 46](E_empirical_large_experiments/full_hub_160k_behavioral_and_superposition_atlas/heldout.json) found lower coordinate MSE with correct pairing than with shuffled partners. | Two shared coordinates would predict a new view reliably. | R² = -44.66 across 28 dependent pairs. Only 158 of 160,000 rows were direct observations. |
+| Suite screening yielded 48 fit donors from 20 lineages. | The same pool would qualify across suites. | 777 positive cells in 2,400,000 decisions (160,000 x 15). [Study 47](../tooling/prescale_readiness/EXPERIMENTS.md#study-47-do-eligible-donors-improve-the-receiver) retained two donors from one lineage for ten suites. |
 | [Healing and centered scores](C_controlled_small_experiments/tokenizer_quantization_invariance_and_scale_meter/results/heldout_report.md) remove the fixed-string split discrepancy. | Stable segmentation alone would ensure precision invariance. | FP16 and int8 retrieved 4/4 but missed 5% drift on Pythia-410M (6.04% and 5.92%). NF4 retrieved 3/4 with 0/4 below 5%. |
 | Normalized probe rank predicts planted load (R^2 = 0.9962, zero gauge drift). | A warm timing or a planted fit would validate real load. | 40 width-256 teachers. Four real checkpoints ran below 50 ms warm on L40S, without load labels. |
 

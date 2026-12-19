@@ -7,9 +7,13 @@ from hashlib import sha256
 from importlib import import_module
 from itertools import permutations
 from pathlib import Path
+from statistics import fmean
+from tempfile import TemporaryDirectory
 from types import ModuleType
 
+from ._omnimodal_pins import FLAGSHIP, HUB_ATLAS, OMNIMODAL
 from ._paired_pins import CONSENSUS, OBSERVABILITY, PINNING, PRECISION
+from .circuits import score, stage_pinned
 from .frontier import BINDING, MANIFEST
 from .releases import ALGEBRA, LIBRARIES
 from .replay import Record, check, digest, read, study_imports
@@ -143,3 +147,101 @@ def confirmation(folder: Path, path: Path, repo: Path) -> Record:
                 **summary,
             }
     raise ValueError(f"Unknown study {path}")
+
+
+def verify_package_sources(root: Path, spec: Record) -> None:
+    """Compare the actual workspace with the inventory checked by both scorers."""
+    root = root.resolve()
+    files = {}
+    for file in root.glob("0*/[a-z]*-*/src/**/*.py"):
+        if file.resolve() != file:
+            raise ValueError(f"Linked package source: {file}")
+        files[str(file.relative_to(root))] = digest(file)
+    check(len(files), 111, "package source count")
+    check(files, spec["files"], "package sources")
+
+
+def atlas_summary(atlas: Path, flagship: Path) -> Record:
+    """Join the eligible fit donors to the exact revisions consumed downstream."""
+    provenance = read(flagship / "donor_provenance.json")
+    manifest = atlas / "manifest.json"
+    check(digest(manifest), provenance["atlas_bundle_sha256"], "donor atlas")
+    donors = read(atlas / "clean_donors_manifest.json")["donors"]
+    check(
+        {
+            key: (row["revision"], row["component"], sorted(row["quality"]))
+            for key, row in donors.items()
+        },
+        {
+            row["repo"].lower(): (
+                row["revision"],
+                row["lineage_id"],
+                sorted(k for k, ok in row["eligibility"].items() if ok),
+            )
+            for row in provenance["fit_donors"]
+        },
+        "fit donor provenance",
+    )
+    summary = read(manifest)["summary"]
+    report = read(atlas / "heldout.json")["report"]
+    return {
+        "repositories": summary["rows"],
+        "live": summary["live"],
+        "split": summary["split"],
+        "reserved_bridges": summary["reserved_bridges"],
+        "fit_donors": len(donors),
+        "fit_lineages": len({row["component"] for row in donors.values()}),
+        "arms": {
+            name: {
+                "pairs": row["pairs"],
+                "mse": row["mse"],
+                "r2": row["r2"],
+                "mean_utility": fmean(r["utility"] for r in row["retrieval"].values()),
+            }
+            for name, row in report.items()
+        },
+    }
+
+
+def flagship_summary(result: Record) -> Record:
+    check(result["kind"], "production", "confirmation evidence")
+    arms = result["arms"]
+    primary = {k: v for k, v in arms.items() if "holm_p" in v}
+    return {
+        "stock_floors": sum(map(len, result["stock_floors"].values())),
+        "stock_failures": result["stock_failures"],
+        "rollouts": sum(row["retention"]["pooled"]["n"] for row in arms.values()),
+        "holm_p": {k: v["holm_p"] for k, v in primary.items()},
+        "confirmed": sorted(k for k, v in primary.items() if v["confirmed"]),
+        "arms": {
+            name: {
+                "clean_hits": row["full"]["clean"]["hits"],
+                "fresh_clean_hits": row["fresh"]["clean"]["hits"],
+                "perplexity": row["retention"]["pooled"]["perplexity"],
+                "veto": row["veto"],
+            }
+            for name, row in arms.items()
+        },
+    }
+
+
+def replay_omnimodal(root: Path) -> dict[Path, Record]:
+    """Require both held-out exports, even when the saved report is optional."""
+    with TemporaryDirectory() as tmp:
+        atlas, flagship = Path(tmp) / HUB_ATLAS, Path(tmp) / FLAGSHIP
+        for path, pins in OMNIMODAL.items():
+            stage_pinned(root, path, Path(tmp) / path, pins)
+        spec = read(atlas / "packages.json")
+        check(read(flagship / "packages.json"), spec, "shared packages")
+        verify_package_sources(root, spec)
+        (atlas_result,) = score(atlas, "--verify")
+        check(json.loads(atlas_result)["heldout"], "replayed", "held-out atlas")
+        (flagship_result,) = score(flagship, "--verify")
+        summaries = {
+            HUB_ATLAS: atlas_summary(atlas, flagship),
+            FLAGSHIP: flagship_summary(json.loads(flagship_result)),
+        }
+        return {
+            path: {"status": "scored", "integrity": OMNIMODAL[path], "summary": summary}
+            for path, summary in summaries.items()
+        }

@@ -1,0 +1,8 @@
+{
+  "ridge": 0.001,
+  "top_k": 8,
+  "sparse_fraction": 0.5,
+  "router": "peer",
+  "k_max": 8,
+  "low_baseline_max_repetition_delta": 0.0015
+}

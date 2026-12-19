@@ -8,6 +8,15 @@ from .dual_channel_tokens import (
     compute_double_centered_cka_kernel,
     masked_non_silence_pool,
 )
+from .omnimodal_bridge_panel import (
+    OmniModalProbeTuple,
+    OmniModalBridgePanel,
+    CheckpointLineage,
+    LineageDisjointSplitBuilder,
+    SuiteEvidence,
+    SuperpositionSpectrum,
+    FifteenSuiteCleanEligibilityMatrix,
+)
 from .prefix_tree_probes import ProbePyramidSpec, TreeScores, score_tree
 from .probing_strategies import (
     freeze_training_panels,
@@ -19,7 +28,7 @@ from .probing_strategies import (
 from .rosetta_probes import BANK_VERSION, SEED, RosettaProbeBank, nats_per_byte
 from .streaming_accumulator import StreamingProbeAccumulator
 
-__version__ = "0.9.1"
+__version__ = "1.0.0"
 
 if TYPE_CHECKING:
     from .yoneda_encoder import (
@@ -30,6 +39,13 @@ if TYPE_CHECKING:
     )
 
 __all__ = [
+    "OmniModalProbeTuple",
+    "OmniModalBridgePanel",
+    "CheckpointLineage",
+    "LineageDisjointSplitBuilder",
+    "SuiteEvidence",
+    "SuperpositionSpectrum",
+    "FifteenSuiteCleanEligibilityMatrix",
     "BANK_VERSION",
     "SEED",
     "DualChannelAnchorExtractor",

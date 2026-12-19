@@ -4,11 +4,17 @@ Can you tell two models apart by asking them questions? If you can, can you writ
 
 ## Does a closer match make a better model?
 
-The [45-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
+The [47-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
 
 1. **Can we find a match?** The [10,000-entry atlas](02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing donors on its reserved half. Active Rosetta retrieved 42.36% of directed matches. On [a separate panel](02_behavioral_fingerprinting/D_reproduced_medium_experiments/tikhonov_shrinkage_rosetta_and_per_benchmark_harvester/heldout/heldout_summary.json), Tikhonov shrinkage reached 213/576 (36.98%), above isotropic whitening at 174/576 (30.21%) and below active probes at 257/576 (44.62%).
 2. **Does the receiver still generate usable text?** In the [3B and 7B comparison](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), all 10 MUAT edits stopped naturally on 64/64 prompts and reduced prose perplexity relative to stock. Only three 7B variants passed both retention checks. On the [2.013B blueprint](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json), Compiled and Global convex also passed both. None of the 14 or seven respective upstream mergekit-yaml baselines passed held-out retention.
 3. **Does the edit help on new questions?** The [fused compiler](04_weight_decoding/E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/results/heldout.json) passed retention at 1.5B and 3B across a 36-arm experiment. None of 170 paired 99% lower bounds exceeded zero. The frozen-vocabulary study likewise had 0/214 positive bounds on 293 items across ten suites. The compiled blueprint showed no benchmark gain either (exact sign p = 1.0 on every paired suite).
+
+The [six-chart atlas](#o4o-cross-modal-prediction-and-retrieval) adds a
+fourth question. Does a match still help when the receiver must use the same
+donors across ten suites? [Only two checkpoints](#o4p-clean-donor-intersection-and-retention)
+qualified. They came from one lineage. All five routed edits met the
+retention limits, but none of the eight primary tests established a gain.
 
 ## How to read this tree
 
@@ -52,6 +58,7 @@ flowchart TD
     O3L["Trajectory transfer"]
     O3M["Conditional generation and readout polish"]
     O3N["Receiver headroom and sparse edits"]
+    O3O["Overlapping behavioral charts"]
     O4A["Compact fibers and gauges"]
     O4B["Odd tanh and CanonicalRoot"]
     O4C["Probe step gate (alpha_k*)"]
@@ -68,6 +75,8 @@ flowchart TD
 
     O4M["Placement and router controls"]
     O4N["Paired architecture comparisons"]
+    O4O["Cross-modal prediction and retrieval"]
+    O4P["Clean donor intersection and retention"]
 
     O1B --> O2A
     O1C --> O2A
@@ -110,6 +119,9 @@ flowchart TD
     O2F --> O3M
     O2E --> O3N
     O2F --> O3N
+    O2A --> O3O
+    O2B --> O3O
+    O2E --> O3O
     O3A --> O4A
     O3B --> O4A
     O3B --> O4B
@@ -139,6 +151,10 @@ flowchart TD
     O3N --> O4M
     O3B --> O4N
     O3N --> O4N
+    O3O --> O4O
+    O3K --> O4O
+    O3N --> O4P
+    O3O --> O4P
 ```
 
 ## Order 1. Entry anchors
@@ -171,7 +187,7 @@ Fine-tuning changes a model. A LoRA adapter represents a change with low-rank fa
 
 ### O2A. Behavioral Fingerprint (y = S_P(theta))
 
-**Parents** O1B, O1C
+**Parents** [O1B](#o1b-neural-weights-versus-input-output-behavior), [O1C](#o1c-probes-and-test-inputs)
 
 **Canonical name** Behavioral Fingerprint
 
@@ -187,7 +203,7 @@ A question can keep the same completed text while moving a shared prefix across 
 
 ### O2B. Functional quotient (Theta / ~)
 
-**Parents** O1A, O1B
+**Parents** [O1A](#o1a-functions-and-elementary-curves), [O1B](#o1b-neural-weights-versus-input-output-behavior)
 
 **Canonical name** Weight-Space Symmetry and Functional Quotient
 
@@ -201,7 +217,7 @@ Define `theta ~ phi` by equal outputs on the specified input domain. Each point 
 
 ### O2C. Classical UAT to a conditional meta theorem
 
-**Parents** O1A, O1D, O1E
+**Parents** [O1A](#o1a-functions-and-elementary-curves), [O1D](#o1d-encoders-and-decoders), [O1E](#o1e-hypernetworks-and-weight-space-learning)
 
 **Canonical name** Classical UAT to Meta Universal Approximation Theorem
 
@@ -217,7 +233,7 @@ Reserve **Meta Universal Approximation Theorem** for a formal statement with hyp
 
 ### O2D. Yoneda perspective
 
-**Parents** O1A, O1C
+**Parents** [O1A](#o1a-functions-and-elementary-curves), [O1C](#o1c-probes-and-test-inputs)
 
 **Canonical name** Yoneda Perspective
 
@@ -231,7 +247,7 @@ The categorical analogy concerns determination up to isomorphism by a full famil
 
 ### O2E. Behavioral algebra (Y^N to Y*)
 
-**Parents** O1D, O1F
+**Parents** [O1D](#o1d-encoders-and-decoders), [O1F](#o1f-fine-tuning-lora-adapters-and-model-ensembles)
 
 **Canonical name** Behavioral Latent Space and Behavioral Algebra
 
@@ -247,7 +263,7 @@ A safe routing rule can return the strongest individual donor. Test whether any 
 
 ### O2F. Decoding and editing ((Y*, W_0) to W)
 
-**Parents** O1E, O1F
+**Parents** [O1E](#o1e-hypernetworks-and-weight-space-learning), [O1F](#o1f-fine-tuning-lora-adapters-and-model-ensembles)
 
 **Canonical name** Unified Weight Decoding and Surgical Editing
 
@@ -265,7 +281,7 @@ A coordinate change can preserve a readout exactly. Generating a new model and p
 
 ### O3A. Four error terms
 
-**Parents** O2A, O2C
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2C](#o2c-classical-uat-to-a-conditional-meta-theorem)
 
 **Canonical name** Four-Term Error Decomposition
 
@@ -279,7 +295,7 @@ Use `E_obs + E_rep + E_sel + E_eval` as an error budget. Track ambiguity after o
 
 ### O3B. Selection and dual state
 
-**Parents** O2B, O2F
+**Parents** [O2B](#o2b-functional-quotient-theta--), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Canonical name** Continuous-Selection Symmetry Obstruction and Dual-State Conditioning
 
@@ -293,7 +309,7 @@ In the sign example, both `w = 1` and `w = -1` give the same first reading, yet 
 
 ### O3C. Schedule by chunking geometry
 
-**Parents** O2B, O2F
+**Parents** [O2B](#o2b-functional-quotient-theta--), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Canonical name** Generation Schedule by Chunking Geometry Matrix
 
@@ -309,7 +325,7 @@ The [recurrent-to-Transformer edit](04_weight_decoding/E_empirical_large_experim
 
 ### O3D. Variable projection and ridge-SVD
 
-**Parents** O2C, O2F
+**Parents** [O2C](#o2c-classical-uat-to-a-conditional-meta-theorem), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Canonical name** Golub-Pereyra Variable Projection (VarPro) and Closed-Form Ridge-SVD Refiners
 
@@ -323,7 +339,7 @@ VarPro eliminates a linear subproblem conditional on nonlinear parameters. The r
 
 ### O3E. Disagreement and spectrum
 
-**Parents** O2A, O2D
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2D](#o2d-yoneda-perspective)
 
 **Canonical name** Active Disagreement Trees and Spectral Concentration versus Numerical Rank
 
@@ -337,7 +353,7 @@ Branch on the answer and repeat with the remaining candidates. A committee can s
 
 ### O3F. Specialists and secants
 
-**Parents** O2A, O2E
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2E](#o2e-behavioral-algebra-yn-to-y)
 
 **Canonical name** Subspace Pareto Super-Subjects and Curvature-Clamped Secant Extrapolation
 
@@ -355,7 +371,7 @@ A [trajectory cone](03_behavioral_algebra/E_empirical_large_experiments/frontier
 
 ### O3G. Soft Tikhonov projection
 
-**Parents** O2E, O2F
+**Parents** [O2E](#o2e-behavioral-algebra-yn-to-y), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Canonical name** Soft-Tikhonov Covariance-Valley Projection
 
@@ -369,7 +385,7 @@ For anchor states `H`, set `C = H^T H / n` and right-multiply a read matrix by `
 
 ### O3H. Probe-Rank Co-Scaling
 
-**Parents** O2A, O2F
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Canonical name** Probe-Rank Co-Scaling
 
@@ -383,7 +399,7 @@ At fixed width and channel, compare feasible pairs at cost `|P| x R` by setting 
 
 ### O3I. Shared UTF-8 Lexical CLR
 
-**Parents** O2A, O2E
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2E](#o2e-behavioral-algebra-yn-to-y)
 
 **Canonical name** Shared UTF-8 Lexical Centered Log-Ratio (CLR)
 
@@ -399,7 +415,7 @@ The [fixed-string comparison](02_behavioral_fingerprinting/C_controlled_small_ex
 
 ### O3J. Inference-Time Prompt-Cluster LCB Routing
 
-**Parents** O2A, O2E
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2E](#o2e-behavioral-algebra-yn-to-y)
 
 **Canonical name** Inference-Time Prompt-Cluster Lower Confidence Bound (LCB) Routing
 
@@ -417,7 +433,7 @@ In the [pollution experiment](03_behavioral_algebra/D_reproduced_medium_experime
 
 ### O3K. Observable load
 
-**Parents** O2A, O2B
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2B](#o2b-functional-quotient-theta--)
 
 **Bridge** If two networks answer identically, which kinds of crowding can their answers reveal?
 
@@ -427,7 +443,7 @@ Normalize the effective rank of the probe Jacobian by min(|P|, |C|). A width-256
 
 ### O3L. Trajectory transfer
 
-**Parents** O2A, O2E
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2E](#o2e-behavioral-algebra-yn-to-y)
 
 **Bridge** A model can learn how a familiar training run changes and still miss the next checkpoint of another family.
 
@@ -435,7 +451,7 @@ Forecast late answers from early and middle answers. Compare against leaving the
 
 ### O3M. Conditional generation and readout polish
 
-**Parents** O2A, O2F
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Bridge** Does a decoder know whose answers to imitate before its final readout sees the target?
 
@@ -443,7 +459,7 @@ A shared prior supplies common weights. A fingerprint modulates the trunk and di
 
 ### O3N. Receiver headroom and sparse edits
 
-**Parents** O2E, O2F
+**Parents** [O2E](#o2e-behavioral-algebra-yn-to-y), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
 
 **Bridge** If an edit works at one layer, should we repeat it everywhere?
 
@@ -459,6 +475,25 @@ only Qwen2 passed the exploratory 512-token retention checks. That leaves
 no clean pair for testing whether headroom predicts gain. Within a receiver,
 compare the proposed mask to its inverse and random masks before crediting
 the ordering (O4M). Compare the complete edited checkpoint to stock (O4N).
+
+### O3O. Overlapping behavioral charts
+
+**Parents** [O2A](#o2a-behavioral-fingerprint-y--s_ptheta), [O2B](#o2b-functional-quotient-theta--), [O2E](#o2e-behavioral-algebra-yn-to-y)
+
+**Canonical name** OmniModalBridgePanel and UniversalOmniLatentAtlas
+
+**Bridge** Can a spoken number and the same number in a chart identify the same behavioral change?
+
+A [four-view probe](02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting/omnimodal_bridge_panel.py)
+changes one fact across a chart, a transcript, a recording and a deduction.
+Shared checkpoints tie the resulting charts to a common text reference.
+[Planted tests](03_behavioral_algebra/behavioral-algebra/tests/test_universal_omni_latent_atlas.py)
+recover a vision chart through an intermediate chart. Shuffling the partners
+breaks recovery. A missing direction stays unidentified even with regularization.
+The [donor tests](04_weight_decoding/weight-decoding/tests/test_omnimodal_donor_bridge.py)
+check the resulting edits on synthetic responses. On real checkpoints,
+test [prediction and retrieval](#o4o-cross-modal-prediction-and-retrieval)
+before testing [the resulting model](#o4p-clean-donor-intersection-and-retention).
 
 ### What does a successful match establish?
 
@@ -478,7 +513,7 @@ In the [anchor comparison](04_weight_decoding/D_reproduced_medium_experiments/pr
 
 ### O4A. Compact fibers and gauges
 
-**Parents** O3A, O3B
+**Parents** [O3A](#o3a-four-error-terms), [O3B](#o3b-selection-and-dual-state)
 
 **Canonical name** Compact Quotient Fibers versus Non-Compact Gauge Orbits
 
@@ -492,7 +527,7 @@ A continuous observation on a compact task quotient into a metric space has comp
 
 ### O4B. Odd tanh and CanonicalRoot
 
-**Parents** O3B, O3C
+**Parents** [O3B](#o3b-selection-and-dual-state), [O3C](#o3c-schedule-by-chunking-geometry)
 
 **Canonical name** Odd-tanh Sign-Canonicalized Weight-Atom Encodings and CanonicalRoot
 
@@ -506,7 +541,7 @@ Because `tanh(-x) = -tanh(x)`, flipping both read and write signs preserves the 
 
 ### O4C. Probe step gate (alpha_k*)
 
-**Parents** O3C, O3D
+**Parents** [O3C](#o3c-schedule-by-chunking-geometry), [O3D](#o3d-variable-projection-and-ridge-svd)
 
 **Canonical name** Probe-Monotone 1D Line-Search Step Gate
 
@@ -520,7 +555,7 @@ Choose `alpha_k*` by approximate search over nonnegative scales, including zero.
 
 ### O4D. Three-tensor checkpoint state
 
-**Parents** O3B, O3C
+**Parents** [O3B](#o3b-selection-and-dual-state), [O3C](#o3c-schedule-by-chunking-geometry)
 
 **Canonical name** Pure 3-Tensor Markov Checkpoint State
 
@@ -534,7 +569,7 @@ With fixed parameters, inputs and step index, advance `(h_fit, h_probe, w_state)
 
 ### O4E. Target versus realization
 
-**Parents** O3A, O3E, O3F
+**Parents** [O3A](#o3a-four-error-terms), [O3E](#o3e-disagreement-and-spectrum), [O3F](#o3f-specialists-and-secants)
 
 **Canonical name** Compiled Target Quality versus Realized Weight Quality and Competence Gating
 
@@ -552,7 +587,7 @@ In [dense synthesis](04_weight_decoding/E_empirical_large_experiments/clean_slat
 
 ### O4F. Strict full-replay LOEO
 
-**Parents** O3A, O3G
+**Parents** [O3A](#o3a-four-error-terms), [O3G](#o3g-soft-tikhonov-projection)
 
 **Canonical name** Strict Full-Replay Leave-One-Edit-Out (LOEO) and Subject-Prefix Token Averaging
 
@@ -566,7 +601,7 @@ For each retained edit, average its subject-token keys across the chosen prefixe
 
 ### O4G. Streaming inducing-point compilation
 
-**Parents** O3D, O3H
+**Parents** [O3D](#o3d-variable-projection-and-ridge-svd), [O3H](#o3h-probe-rank-co-scaling)
 
 **Canonical name** Streaming Inducing-Point Compilation
 
@@ -580,7 +615,7 @@ For fixed inducing queries, update a running maximum, softmax denominator and we
 
 ### O4H. Content-Normalized Continuation Readouts
 
-**Parents** O3E, O3I
+**Parents** [O3E](#o3e-disagreement-and-spectrum), [O3I](#o3i-shared-utf-8-lexical-clr)
 
 **Canonical name** Content-Normalized Continuation Readouts
 
@@ -596,7 +631,7 @@ For the [compact bridge](04_weight_decoding/E_empirical_large_experiments/orthog
 
 ### O4I. Conditional Appended Circuit Growth
 
-**Parents** O3C, O3J
+**Parents** [O3C](#o3c-schedule-by-chunking-geometry), [O3J](#o3j-inference-time-prompt-cluster-lcb-routing)
 
 **Canonical name** Conditional Appended Circuit Growth
 
@@ -612,7 +647,7 @@ The [widened receiver](04_weight_decoding/E_empirical_large_experiments/trust_re
 
 ### O4J. Assignment and polish controls
 
-**Parents** O3D, O3M
+**Parents** [O3D](#o3d-variable-projection-and-ridge-svd), [O3M](#o3m-conditional-generation-and-readout-polish)
 
 **Bridge** A lower average loss can hide a generator that gives several teachers the same favorite student.
 
@@ -620,7 +655,7 @@ Form a teacher-by-student KL matrix on held-out inputs. Compare each row's minim
 
 ### O4K. Matched families and two-hop scoring
 
-**Parents** O3J, O3L
+**Parents** [O3J](#o3j-inference-time-prompt-cluster-lcb-routing), [O3L](#o3l-trajectory-transfer)
 
 **Bridge** The last answer can be right even when the first prediction was wrong.
 
@@ -628,7 +663,7 @@ For a composite, use the predicted branch to select the next question and the te
 
 ### O4L. Probe-observability gauge section
 
-**Parents** O3I, O3M
+**Parents** [O3I](#o3i-shared-utf-8-lexical-clr), [O3M](#o3m-conditional-generation-and-readout-polish)
 
 **Canonical name** Probe-observability gauge section
 
@@ -651,7 +686,7 @@ The [observability](04_weight_decoding/weight-decoding/src/weight_decoding/obser
 
 ### O4M. Placement and router controls
 
-**Parents** O3K, O3N
+**Parents** [O3K](#o3k-observable-load), [O3N](#o3n-receiver-headroom-and-sparse-edits)
 
 **Bridge** A mask can work because of how many dense layers it leaves alone.
 
@@ -675,7 +710,7 @@ can still occupy a kernel slot, so skipping real experts gives no timing bound.
 
 ### O4N. Paired architecture comparisons
 
-**Parents** O3B, O3N
+**Parents** [O3B](#o3b-selection-and-dual-state), [O3N](#o3n-receiver-headroom-and-sparse-edits)
 
 **Bridge** What would the unedited model have answered on the same items?
 
@@ -689,4 +724,47 @@ supplying raw sequences. The recovery tests expect a sealed fixture, while
 the [scored replay](tooling/prescale_readiness/EXPERIMENTS.md#replaying-the-circuit-studies)
 requires the complete held-out export.
 
-[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 0.7.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 0.5.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 0.9.0](04_weight_decoding/weight-decoding/CHANGELOG.md).
+### O4O. Cross-modal prediction and retrieval
+
+**Parents** [O3K](#o3k-observable-load), [O3O](#o3o-overlapping-behavioral-charts)
+
+**Canonical name** Rank-2 cross-modal stitching
+
+**Bridge** A map can bring a point back to its starting place after sending it to the wrong destination.
+
+The [indistinguishable pair bound](02_behavioral_fingerprinting/B_theory/BehavioralFingerprinting/Examples.lean#L8)
+says that if two observations coincide, a predictor of a scalar target
+must miss at least one value by half the gap or more. It does not imply
+that two coordinates suffice. The [chart maps](03_behavioral_algebra/behavioral-algebra/src/behavioral_algebra/universal_omni_latent_atlas.py)
+can be tested directly by predicting a second view of the same checkpoint.
+
+In [Study 46](tooling/prescale_readiness/EXPERIMENTS.md#study-46-do-paired-views-predict-another-chart),
+28 directed pairs came from just ten held-out checkpoints. Pairing reduced
+MSE to 601.25 from 1,111.83 with shuffling and 4,718.15 with truncation.
+Independent charts scored 24.52. Stitched R² was -44.66 and mean donor
+utility fell from -0.73990 with shuffling to -0.76279. The tested linear
+bridge failed to predict across charts despite beating both named controls.
+
+### O4P. Clean donor intersection and retention
+
+**Parents** [O3N](#o3n-receiver-headroom-and-sparse-edits), [O3O](#o3o-overlapping-behavioral-charts)
+
+**Canonical name** OmniModalAtlasDonorHarvester
+
+**Bridge** A donor that qualifies for one exam may drop out when the same model must sit all ten.
+
+The [specialist bound](03_behavioral_algebra/B_theory/BehavioralAlgebra/SuperSubjectAndSecant.lean#L9)
+assumes a best specialist on each domain and a gap against every single
+donor on some domain that exceeds the summed compilation error budget.
+The [harvester](04_weight_decoding/weight-decoding/src/weight_decoding/omnimodal_donor_bridge.py)
+fits responses inside the receiver. Its eligibility rules guarantee
+neither that gap nor that error budget.
+
+[Study 47](tooling/prescale_readiness/EXPERIMENTS.md#study-47-do-eligible-donors-improve-the-receiver)
+used 256 probes and two eligible checkpoints from one lineage out of
+48 fit donors. The 32B PEER edit gained one clean answer and passed
+retention. The 3B widened model gained twelve but exceeded the perplexity
+limit. All eight Holm-adjusted p-values were 1.000. The experiment leaves
+the effect of broader donor diversity unresolved.
+
+[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.0.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.0.0](04_weight_decoding/weight-decoding/CHANGELOG.md).

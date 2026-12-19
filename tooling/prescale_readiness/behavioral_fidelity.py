@@ -217,16 +217,23 @@ def single_pass_behavioral_fidelity(
         if x
     )
     return Fidelity(
-        len(ids),
-        *values,
-        tuple(cos),
-        tuple(rel),
-        tuple(tok),
-        _mean(cos),
-        _mean(rel),
-        _mean(tok),
-        cka,
-        _mean([c for c in cka if c is not None]),
+        total_tokens=len(ids),
+        forward_kl=values[0],
+        reverse_kl=values[1],
+        js_divergence=values[2],
+        top1_agreement=values[3],
+        top5_agreement=values[4],
+        top1_in_target_top5=values[5],
+        target_token_nll=values[6],
+        candidate_token_nll=values[7],
+        layer_cosine=tuple(cos),
+        layer_relative_l2=tuple(rel),
+        layer_token_relative_l2=tuple(tok),
+        mean_cosine=_mean(cos),
+        mean_relative_l2=_mean(rel),
+        mean_token_relative_l2=_mean(tok),
+        depth_cka=cka,
+        mean_cka=_mean([c for c in cka if c is not None]),
     )
 
 

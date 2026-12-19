@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "behavioral-fingerprinting"
-version = "0.9.1"
+version = "1.0.0"
 description = "Behavioral fingerprints from trained model responses"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.0", "scipy>=1.10", "safetensors>=0.4"]
+dependencies = ["numpy>=1.24", "torch>=2.0", "scipy>=1.10", "safetensors>=0.4"]
 
 [project.optional-dependencies]
 extraction = ["transformers>=5.0"]

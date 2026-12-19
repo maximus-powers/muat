@@ -1,0 +1,5751 @@
+{
+  "arms": {
+    "32B": {
+      "admission_failures": [],
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.6065033451397087,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_musr": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 9,
+            "rate": 0.3333333333333333
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 12,
+            "n": 14,
+            "rate": 0.8571428571428571
+          },
+          "mmlu_pro": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          }
+        },
+        "primary_macro": 0.5921536796536796,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 13.581773032895214,
+          "prose_token_count": 6518,
+          "repetition": 0.0025115875368892718
+        },
+        "sha256": {
+          "evidence/32B/calibration/bigcodebench.json": "5911a27ca430296dab97eb558f943b2d790078400fedb11842a0bd8754ae10b2",
+          "evidence/32B/calibration/humaneval.json": "f5351b3aa7e8fd9b06a3665f723dd1f908f3b1e0e8205fba4d9f8e0d3d3a6769",
+          "evidence/32B/calibration/light.json": "72c9733342cf15210ec885b100017d379ce3f93fe14363ed2fd6764928af1d4a",
+          "evidence/32B/calibration/live.json": "2e9ec03d0f78e830f6942f04cb700c975c047272c016128c124309ba74080f3b",
+          "evidence/32B/calibration/lm.json": "e76b9b1179f23174bfe37a533064992ecff68a74d5402414645c24205961d43e",
+          "evidence/32B/calibration/mbpp.json": "0c39036bef7f8dd44b6c60aada33ce002fcd169e8145b5cbf671c65044d6a007",
+          "evidence/32B/calibration/retention.json": "52aa13801ae55e4ba660d7d6facd99f2b1d420ba7511570a4adc71f7d05d51e0"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "32B",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/32B-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "e554c86b61bc9b1cb21fb904c339f8facf2eb9e927ffa9ddb0a5b893e17a15de",
+                "unmatched": 0
+              },
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/recovery/r2/32B-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "4a47625bef80413276fba5719f90ae906607bfb141b16fdfce46d395a316bdca",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "52aa13801ae55e4ba660d7d6facd99f2b1d420ba7511570a4adc71f7d05d51e0",
+            "selected_capture": "retention/32B-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 1.734723475976807e-18,
+                "file": "retention/32B-selection.json",
+                "identical_prose_logprobs": false,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0011044638701331877,
+                  "repetition": 0.0
+                },
+                "sha256": "c0803574c50d426761dda6cb788b7a0b59abb2a0a1dd11d51c2a026e516b0383",
+                "unmatched": 0
+              },
+              {
+                "cpu_replay_error": 1.734723475976807e-18,
+                "file": "retention/recovery/r2/32B-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "0934285d4242c16873bf1e1acac202b3cae9bc4f224a41f55cf4b55d1bf00878",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "b9ce8a7adb7a0cf039e89c561ee41c8ffce9e8cafb77aa2f984e26674d5eb9f9",
+            "selected_capture": "retention/recovery/r2/32B-selection.json"
+          }
+        },
+        "file": "retention/verified/32B.json",
+        "max_cpu_split_error": 1.734723475976807e-18,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 1,
+          "perplexity": 12.979664301599218,
+          "prose_token_count": 13363,
+          "repetition": 0.0025786674149046555
+        },
+        "sha256": "09f905f62ab9ec4f6996cc84cc5ceb3eb21ab99220be0eef86baaad9bfcac708",
+        "unmatched": []
+      },
+      "max_replay_error": 1.734723475976807e-18,
+      "pooled": {
+        "auxiliary_mbpp": 0.8333333333333334,
+        "macro": 0.6019341832842977,
+        "panels": {
+          "aime24": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.13055824196677338,
+            "diagnostic_floor": 0,
+            "k": 2,
+            "n": 8,
+            "rate": 0.25,
+            "reserved_n": 11
+          },
+          "aime25": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.16666666666666669,
+            "diagnostic_floor": 0,
+            "k": 1,
+            "n": 6,
+            "rate": 0.16666666666666666,
+            "reserved_n": 5
+          },
+          "bigcodebench": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.06290123767440159,
+            "diagnostic_floor": 0,
+            "k": 5,
+            "n": 23,
+            "rate": 0.21739130434782608,
+            "reserved_n": 43
+          },
+          "humaneval": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05101020306102036,
+            "diagnostic_floor": 0.5525,
+            "k": 17,
+            "n": 20,
+            "rate": 0.85,
+            "reserved_n": 49
+          },
+          "ifeval": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05076455387921336,
+            "diagnostic_floor": 0.5145833333333333,
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666,
+            "reserved_n": 64
+          },
+          "leaderboard_bbh": {
+            "admission_floor": 0.25,
+            "admitted": true,
+            "binomial_se": 0.042695628191498324,
+            "diagnostic_floor": 0.56875,
+            "k": 21,
+            "n": 24,
+            "rate": 0.875,
+            "reserved_n": 60
+          },
+          "leaderboard_musr": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.0625,
+            "diagnostic_floor": 0.15625,
+            "k": 9,
+            "n": 24,
+            "rate": 0.375,
+            "reserved_n": 60
+          },
+          "livecodebench": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.08784452214697686,
+            "diagnostic_floor": 0.008333646169791487,
+            "k": 6,
+            "n": 19,
+            "rate": 0.3157894736842105,
+            "reserved_n": 28
+          },
+          "math_500": {
+            "admission_floor": 0.2,
+            "admitted": true,
+            "binomial_se": 0.05892556509887896,
+            "diagnostic_floor": 0.43333333333333335,
+            "k": 16,
+            "n": 24,
+            "rate": 0.6666666666666666,
+            "reserved_n": 64
+          },
+          "mbpp": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.04658474953124561,
+            "diagnostic_floor": 0.5416666666666667,
+            "k": 20,
+            "n": 24,
+            "rate": 0.8333333333333334,
+            "reserved_n": 64
+          },
+          "minerva_math": {
+            "admission_floor": 0.1,
+            "admitted": true,
+            "binomial_se": 0.048252588296296285,
+            "diagnostic_floor": 0.5339285714285714,
+            "k": 23,
+            "n": 28,
+            "rate": 0.8214285714285714,
+            "reserved_n": 63
+          },
+          "mmlu_pro": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05892556509887896,
+            "diagnostic_floor": 0.43333333333333335,
+            "k": 16,
+            "n": 24,
+            "rate": 0.6666666666666666,
+            "reserved_n": 64
+          }
+        },
+        "primary_macro": 0.5787942682793941,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 12.979664301599218,
+          "prose_token_count": 13363,
+          "repetition": 0.0025786674149046555
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "32B",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 1.734723475976807e-18,
+        "n": 128,
+        "original": {
+          "eos": 1,
+          "perplexity": 12.979664301599218,
+          "prose_token_count": 13363,
+          "repetition": 0.0025786674149046555
+        },
+        "raw_rerun": {
+          "eos": 1,
+          "perplexity": 12.980254997313157,
+          "prose_token_count": 13363,
+          "repetition": 0.0025786674149046555
+        },
+        "receipts": {
+          "calibration": {
+            "original": "52aa13801ae55e4ba660d7d6facd99f2b1d420ba7511570a4adc71f7d05d51e0",
+            "rerun": "e554c86b61bc9b1cb21fb904c339f8facf2eb9e927ffa9ddb0a5b893e17a15de"
+          },
+          "selection": {
+            "original": "b9ce8a7adb7a0cf039e89c561ee41c8ffce9e8cafb77aa2f984e26674d5eb9f9",
+            "rerun": "c0803574c50d426761dda6cb788b7a0b59abb2a0a1dd11d51c2a026e516b0383"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0,
+          "perplexity": 0.0005906957139387714,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "stock",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5911255411255412,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "bigcodebench": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "humaneval": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "leaderboard_musr": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 10,
+            "rate": 0.3
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 11,
+            "n": 14,
+            "rate": 0.7857142857142857
+          },
+          "mmlu_pro": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          }
+        },
+        "primary_macro": 0.5585714285714286,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 12.431147748055086,
+          "prose_token_count": 6845,
+          "repetition": 0.0026457472929200393
+        },
+        "sha256": {
+          "evidence/32B/selection/bigcodebench.json": "48d6bab730bbd23ab3eac2aebe1d39b8643477a6eb34cf56d1aaf65742afffe4",
+          "evidence/32B/selection/humaneval.json": "986e0f55e732835da4b67d63f50fb6d7c0f35deec87384dd2749ff40c2505432",
+          "evidence/32B/selection/light.json": "48a1dcc3e686ddda365242fa99aa17ea6704f45e35a190e3c6d3b64b91470a50",
+          "evidence/32B/selection/live.json": "66bf4bfba74f05a81b9a3dc3e95a2b6131f8989b6db167ea23a50623fa82c5d0",
+          "evidence/32B/selection/lm.json": "7e0c8c26dcdacd817fa676d5f13114fe6803c7caaa3e4a83e0a45d3ed95ad9bf",
+          "evidence/32B/selection/mbpp.json": "8860f434b370ede46bea31281da0b813e17661a52583652f5782377b83654c2e",
+          "evidence/32B/selection/retention.json": "b9ce8a7adb7a0cf039e89c561ee41c8ffce9e8cafb77aa2f984e26674d5eb9f9"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "32B-A": {
+      "active_gflops_token": 63.970617344,
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.621654860291224,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 1,
+            "n": 2,
+            "rate": 0.5
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 9,
+            "rate": 0.3333333333333333
+          },
+          "math_500": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 12,
+            "n": 14,
+            "rate": 0.8571428571428571
+          },
+          "mmlu_pro": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          }
+        },
+        "primary_macro": 0.6088203463203463,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 13.582790576509856,
+          "prose_token_count": 6518,
+          "repetition": 0.0029220321230505803
+        },
+        "sha256": {
+          "evidence/32B-A/calibration/bigcodebench.json": "0ba97469e9edea5a470256e04fb5f3b9caa666f3bd6fb6a501deb1d943a95cda",
+          "evidence/32B-A/calibration/humaneval.json": "e764ca0a21ef9f38b81c59cbbe390d85e3ac8b4bdd2a09b394dda43b1bebf055",
+          "evidence/32B-A/calibration/light.json": "e80e84ab8d3963c61f3c0b8eaccd5223ca8f6a442630f023fbda7b5a4bb5b07c",
+          "evidence/32B-A/calibration/live.json": "08d3232bf9734e0ffd871b508a1a65ea3a0b2bf389406c55c831f25ef74aba6f",
+          "evidence/32B-A/calibration/lm.json": "bf94b01749a5d735184b490caac05057f6746b01eb28c879621dd8ef40e66caf",
+          "evidence/32B-A/calibration/mbpp.json": "be83155d303f4a45c5fc91d61b5e9eb5a331c5f3666c5be260de9ac2b81a4040",
+          "evidence/32B-A/calibration/retention.json": "e3882b3d35e3f9a653acdd198af0c0cede8bc438377c74e36080e2ec15ed79c1"
+        }
+      },
+      "max_replay_error": 2.168404344971009e-18,
+      "parameters": 32763876352,
+      "pooled": {
+        "auxiliary_mbpp": 0.8333333333333334,
+        "macro": 0.603828122678237,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125
+          },
+          "aime25": {
+            "k": 1,
+            "n": 6,
+            "rate": 0.16666666666666666
+          },
+          "bigcodebench": {
+            "k": 5,
+            "n": 23,
+            "rate": 0.21739130434782608
+          },
+          "humaneval": {
+            "k": 17,
+            "n": 20,
+            "rate": 0.85
+          },
+          "ifeval": {
+            "k": 21,
+            "n": 24,
+            "rate": 0.875
+          },
+          "leaderboard_bbh": {
+            "k": 20,
+            "n": 24,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 6,
+            "n": 19,
+            "rate": 0.3157894736842105
+          },
+          "math_500": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "mbpp": {
+            "k": 20,
+            "n": 24,
+            "rate": 0.8333333333333334
+          },
+          "minerva_math": {
+            "k": 23,
+            "n": 28,
+            "rate": 0.8214285714285714
+          },
+          "mmlu_pro": {
+            "k": 16,
+            "n": 24,
+            "rate": 0.6666666666666666
+          }
+        },
+        "primary_macro": 0.5808776016127275,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 12.982348419457077,
+          "prose_token_count": 13363,
+          "repetition": 0.0026131932943714823
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5911255411255412,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "humaneval": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "ifeval": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "leaderboard_musr": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 10,
+            "rate": 0.3
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 11,
+            "n": 14,
+            "rate": 0.7857142857142857
+          },
+          "mmlu_pro": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          }
+        },
+        "primary_macro": 0.5585714285714285,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 12.435279670596572,
+          "prose_token_count": 6845,
+          "repetition": 0.002304354465692384
+        },
+        "sha256": {
+          "evidence/32B-A/selection/bigcodebench.json": "89f253a7303991188af2b239fdd68d6e09f58e938d3721470904f098b62ef1b8",
+          "evidence/32B-A/selection/humaneval.json": "732d10d51394fae7ac115c06428be35a1a43b0dfaa9e4c6b9330b72b8c139d49",
+          "evidence/32B-A/selection/light.json": "921341012cda91b6bffb9b45fcbbf9d0f63c7fbb53f41697b6c5358040638fb1",
+          "evidence/32B-A/selection/live.json": "b3444b56936bd01c2742fe0d4e6cca0bbf74fa952c43257ce1ce6bce95c0c9a9",
+          "evidence/32B-A/selection/lm.json": "45ada36655c41948fae407df60bead7fb0d124d0b9dd0c02ad2c748e01b68cac",
+          "evidence/32B-A/selection/mbpp.json": "10f411f3f8de8e88a3f347e142c0739b9c3abd6f7201ee8b25d2cb59ed00019b",
+          "evidence/32B-A/selection/retention.json": "ae57ed52d8e2c6a5e505c6edc011b0ca32fee9b2da1ff9163bc422cb7285526e"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "32B-C-peer": {
+      "active_gflops_token": 65.064085504,
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.5724124360487997,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 9,
+            "rate": 0.3333333333333333
+          },
+          "math_500": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 12,
+            "n": 14,
+            "rate": 0.8571428571428571
+          },
+          "mmlu_pro": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          }
+        },
+        "primary_macro": 0.5546536796536796,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 13.577294937778124,
+          "prose_token_count": 6518,
+          "repetition": 0.002325342465342975
+        },
+        "sha256": {
+          "evidence/32B-C-peer/calibration/bigcodebench.json": "00e850f51151563b128e7c44896ab5a6711fb72c527164ef0914d123153d468a",
+          "evidence/32B-C-peer/calibration/humaneval.json": "6a9e0220eddfa148b67a72123532d67339cf7ba19f912463bab5669cd2a7826e",
+          "evidence/32B-C-peer/calibration/light.json": "83e6838cda31cea55b706faa3976648b92e28cea5b1178b26fbec235716fa2bf",
+          "evidence/32B-C-peer/calibration/live.json": "9dd08e5b06da337f9c58c5ec5988d6e16b2ea0cdea06fd2cce13ac59d0c78138",
+          "evidence/32B-C-peer/calibration/lm.json": "55d08d4243ae567fc0b6503b5a9c172e1f8d251962bc5c262cdf97c93875aa14",
+          "evidence/32B-C-peer/calibration/mbpp.json": "53cf4dc9283c869ee5acbf782b832471bb4684913894fc0140a386c2ce10b3df",
+          "evidence/32B-C-peer/calibration/retention.json": "db97c173a30a4ef6cce7d706c0313b951d306b33db5024382c3e8dcdd3282faa"
+        }
+      },
+      "max_replay_error": 1.5178830414797062e-18,
+      "parameters": 49416737792,
+      "pooled": {
+        "auxiliary_mbpp": 0.8333333333333334,
+        "macro": 0.5735250923752068,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 5,
+            "n": 23,
+            "rate": 0.21739130434782608
+          },
+          "humaneval": {
+            "k": 17,
+            "n": 20,
+            "rate": 0.85
+          },
+          "ifeval": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 20,
+            "n": 24,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 6,
+            "n": 19,
+            "rate": 0.3157894736842105
+          },
+          "math_500": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "mbpp": {
+            "k": 20,
+            "n": 24,
+            "rate": 0.8333333333333334
+          },
+          "minerva_math": {
+            "k": 23,
+            "n": 28,
+            "rate": 0.8214285714285714
+          },
+          "mmlu_pro": {
+            "k": 13,
+            "n": 24,
+            "rate": 0.5416666666666666
+          }
+        },
+        "primary_macro": 0.5475442682793942,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 12.977156808890552,
+          "prose_token_count": 13363,
+          "repetition": 0.002138407702502476
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5721861471861471,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "humaneval": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "leaderboard_musr": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 10,
+            "rate": 0.3
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 11,
+            "n": 14,
+            "rate": 0.7857142857142857
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          }
+        },
+        "primary_macro": 0.5377380952380952,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 12.430362549728033,
+          "prose_token_count": 6845,
+          "repetition": 0.0019514729396619775
+        },
+        "sha256": {
+          "evidence/32B-C-peer/selection/bigcodebench.json": "a9cabdaeafe84e0e2deb07b8371a135c0e60dc30ce11c0fdb2ec5ad7ae92b94a",
+          "evidence/32B-C-peer/selection/humaneval.json": "dfa03ddf3a00ffa89887d922fe008daa6bd319aefe677a003276181dc77c6be1",
+          "evidence/32B-C-peer/selection/light.json": "76ce2a1bfa70a07205e192ea409600de9028160d751c665b5469958e3d91d504",
+          "evidence/32B-C-peer/selection/live.json": "7bf360eda4c258e637dc6dbcca24e4f469006fb39b4303cf5e9049f30c720295",
+          "evidence/32B-C-peer/selection/lm.json": "6bf0d680eb616df5588055ea973fb3973ff5d3c816ece9ee96e4a718568496ab",
+          "evidence/32B-C-peer/selection/mbpp.json": "1682dd7d87bf9c6ba2c8556e7e3ef4028085aec5e8e2698b135595e16244d958",
+          "evidence/32B-C-peer/selection/retention.json": "95ac8de1f5d3bbd33051bf320bf77c865344592e9f4162b25de650ca3f598642"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "32B-moe": {
+      "calibration": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.07575757575757576,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 14,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.08333333333333333,
+        "retention": {
+          "eos": 0.0,
+          "n": 64,
+          "perplexity": 16826.213981025558,
+          "prose_token_count": 6518,
+          "repetition": 0.9836996561886051
+        },
+        "sha256": {
+          "evidence/32B-moe/calibration/bigcodebench.json": "d65ebb37736ae97f894a6007555582b5bc872e532370b79314709d98a7131860",
+          "evidence/32B-moe/calibration/humaneval.json": "5e875f9cb8b6bfb7954875f755c4c9197d696218819f43a5b44e33fadd9d5dce",
+          "evidence/32B-moe/calibration/light.json": "036f620d94628a853c73b45800e1ad07bbf83ea1922126a4fe8216a746beecfc",
+          "evidence/32B-moe/calibration/live.json": "96636d22560b14b896e33ecb1bce2e494aad1251596d84d8510ac0af3e3a6c81",
+          "evidence/32B-moe/calibration/lm.json": "fc0ad1dc1316b1f47614c4e0dac4a1e4bf6279a6557aa25d7bfccea95f0f54ef",
+          "evidence/32B-moe/calibration/mbpp.json": "125453c0f5e25096861f6c37eb3702fe2e8c799887d76adbdc7a33490eb553d7",
+          "evidence/32B-moe/calibration/retention.json": "2079f22647703c78000441278ae2a69ea2313b26f4c0ab931fa35560c676dfd2"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "32B-moe",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/32B-moe-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.00024557956777992995
+                },
+                "sha256": "031fbc4a1dce9d55873060169b0106eb5fdda8d5c72739c1d3cd1dabee9591c2",
+                "unmatched": 64
+              },
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/recovery/r2/32B-moe-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.00024557956777992995
+                },
+                "sha256": "d2b5e037e001a6e766a03fc8c466cfbb7a04ef63b71430de182988468d0ec5af",
+                "unmatched": 64
+              },
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/recovery/r3/32B-moe-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "eab13b74707ecde53e54bfa0527c2387d4d1218df977d7266d8e054e22d4350c",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "2079f22647703c78000441278ae2a69ea2313b26f4c0ab931fa35560c676dfd2",
+            "selected_capture": "retention/recovery/r3/32B-moe-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/32B-moe-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "cfba244992c336fd428fd616b2b49321be00440f9c0d48836e02b6f60c92d707",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "6d4a692031d0c02ee4b87919df0881ab2c69b328c26fda05bb613aac1c83233c",
+            "selected_capture": "retention/32B-moe-selection.json"
+          }
+        },
+        "file": "retention/verified/32B-moe.json",
+        "max_cpu_split_error": 0.0,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 0,
+          "perplexity": 17601.57592066521,
+          "prose_token_count": 13363,
+          "repetition": 0.9836536100196464
+        },
+        "sha256": "50a5714681444672963d26ca151ed859411cdfec87256daeb552d2d8858e6f12",
+        "unmatched": []
+      },
+      "max_replay_error": 0.0,
+      "pooled": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.07575757575757576,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 23,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 6,
+            "n": 24,
+            "rate": 0.25
+          },
+          "leaderboard_bbh": {
+            "k": 10,
+            "n": 24,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 24,
+            "rate": 0.16666666666666666
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 19,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 28,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.08333333333333333,
+        "retention": {
+          "eos": 0.0,
+          "n": 128,
+          "perplexity": 17601.57592066521,
+          "prose_token_count": 13363,
+          "repetition": 0.9836536100196464
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "32B-moe",
+        "completions_changed": {
+          "calibration": 64,
+          "selection": 0
+        },
+        "max_replay_error": 0.0,
+        "n": 128,
+        "original": {
+          "eos": 0,
+          "perplexity": 17601.57592066521,
+          "prose_token_count": 13363,
+          "repetition": 0.9836536100196464
+        },
+        "raw_rerun": {
+          "eos": 0,
+          "perplexity": 17601.57592066521,
+          "prose_token_count": 13363,
+          "repetition": 0.9837763998035364
+        },
+        "receipts": {
+          "calibration": {
+            "original": "2079f22647703c78000441278ae2a69ea2313b26f4c0ab931fa35560c676dfd2",
+            "rerun": "031fbc4a1dce9d55873060169b0106eb5fdda8d5c72739c1d3cd1dabee9591c2"
+          },
+          "selection": {
+            "original": "6d4a692031d0c02ee4b87919df0881ab2c69b328c26fda05bb613aac1c83233c",
+            "rerun": "cfba244992c336fd428fd616b2b49321be00440f9c0d48836e02b6f60c92d707"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0001227897838900205
+        }
+      },
+      "role": "unscreened external-hub reference",
+      "selection": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.07575757575757576,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 14,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.08333333333333333,
+        "retention": {
+          "eos": 0.0,
+          "n": 64,
+          "perplexity": 18373.082740020942,
+          "prose_token_count": 6845,
+          "repetition": 0.9836075638506876
+        },
+        "sha256": {
+          "evidence/32B-moe/selection/bigcodebench.json": "1891731c230cc7ed277e11269a8a19b02012ae7369d67150c4a71f9ee62dc7a3",
+          "evidence/32B-moe/selection/humaneval.json": "cd39a9b2c8040b5733ff0d1e8f5fd72e7701a6ff7e70915232b2d7812ac1b4b4",
+          "evidence/32B-moe/selection/light.json": "db587905f2fc55baa20dd5b2607d3ebeca2047023a0e242ef68cb9b94cd864b4",
+          "evidence/32B-moe/selection/live.json": "f72ce795c822f5cea5a59a09ff65dd4c2984b415e1ba2c201dc2a5858a5054c8",
+          "evidence/32B-moe/selection/lm.json": "395e6faa03f5af5e3737a735ec38802bbf148ae637a0bf19a2ebda4695d894a3",
+          "evidence/32B-moe/selection/mbpp.json": "4eccf4fd42b5a1c267706cc94b527d92cf783e189987fe7a06c2ba65d3fee421",
+          "evidence/32B-moe/selection/retention.json": "6d4a692031d0c02ee4b87919df0881ab2c69b328c26fda05bb613aac1c83233c"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "32B-ties": {
+      "calibration": {
+        "auxiliary_mbpp": 0.5833333333333334,
+        "macro": 0.3046536796536797,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "mbpp": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "minerva_math": {
+            "k": 2,
+            "n": 14,
+            "rate": 0.14285714285714285
+          },
+          "mmlu_pro": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          }
+        },
+        "primary_macro": 0.2767857142857143,
+        "retention": {
+          "eos": 0.0,
+          "n": 64,
+          "perplexity": 41.07330941419716,
+          "prose_token_count": 6518,
+          "repetition": 0.22556483300589392
+        },
+        "sha256": {
+          "evidence/32B-ties/calibration/bigcodebench.json": "6eb5742fa853518ce7622274fe7a87a9397c8962e7c8138e3f49f9cebcc1f7eb",
+          "evidence/32B-ties/calibration/humaneval.json": "381924195555272b9586db16ceb3d73824c698873e685d80d5c7165769c7f017",
+          "evidence/32B-ties/calibration/light.json": "b5dca473eb07f0dab9e113e3dc35e8991d77eca115fd3b8a692fbb302510c720",
+          "evidence/32B-ties/calibration/live.json": "41731e130a7c567ac5b3512a464a4455c56a8055d7d08cd3d50087829ff8029d",
+          "evidence/32B-ties/calibration/lm.json": "7eecaae0ae57174d83060d7de37bc60bbfa722690fe8e583dc75824aa6cb0d97",
+          "evidence/32B-ties/calibration/mbpp.json": "81930c8416f88a372c849e6ffbb6ee3c75670905b3181c50b52923fe201b8ed7",
+          "evidence/32B-ties/calibration/retention.json": "cf82b2d57f8c0d8ed94487445a794cd5d45d55bd3df72895b2ee4af614d3e0af"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "32B-ties",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/32B-ties-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "2f87ff37b233b3097126a0fce57eb09abf10350615294beb10700102359ad538",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "cf82b2d57f8c0d8ed94487445a794cd5d45d55bd3df72895b2ee4af614d3e0af",
+            "selected_capture": "retention/32B-ties-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/32B-ties-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "19104a5ceddcf20c94b9f8e238251c2aea7f85201ac470cfca803fcd7181bf3d",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "d0f30e5ca83eb26c6b4d2513daf36c2ce0514fe72c820fd0f5a2167450a27436",
+            "selected_capture": "retention/32B-ties-selection.json"
+          }
+        },
+        "file": "retention/verified/32B-ties.json",
+        "max_cpu_split_error": 0.0,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 0.0078125,
+          "perplexity": 39.52411033113678,
+          "prose_token_count": 13363,
+          "repetition": 0.2107766087791035
+        },
+        "sha256": "2c70b225c8d8388c9045d95a205c6fbc6d36d1fd009ac7c21f56cf9ba8d2aea6",
+        "unmatched": []
+      },
+      "max_replay_error": 0.0,
+      "pooled": {
+        "auxiliary_mbpp": 0.625,
+        "macro": 0.2632034632034632,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 23,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 20,
+            "rate": 0.3
+          },
+          "ifeval": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333
+          },
+          "leaderboard_bbh": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 19,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 2,
+            "n": 24,
+            "rate": 0.08333333333333333
+          },
+          "mbpp": {
+            "k": 15,
+            "n": 24,
+            "rate": 0.625
+          },
+          "minerva_math": {
+            "k": 5,
+            "n": 28,
+            "rate": 0.17857142857142858
+          },
+          "mmlu_pro": {
+            "k": 3,
+            "n": 24,
+            "rate": 0.125
+          }
+        },
+        "primary_macro": 0.22702380952380952,
+        "retention": {
+          "eos": 0.0078125,
+          "n": 128,
+          "perplexity": 39.52411033113678,
+          "prose_token_count": 13363,
+          "repetition": 0.2107766087791035
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "32B-ties",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 0.0,
+        "n": 128,
+        "original": {
+          "eos": 0.0078125,
+          "perplexity": 39.52411033113678,
+          "prose_token_count": 13363,
+          "repetition": 0.2107766087791035
+        },
+        "raw_rerun": {
+          "eos": 0.0078125,
+          "perplexity": 39.52411033113678,
+          "prose_token_count": 13363,
+          "repetition": 0.2107766087791035
+        },
+        "receipts": {
+          "calibration": {
+            "original": "cf82b2d57f8c0d8ed94487445a794cd5d45d55bd3df72895b2ee4af614d3e0af",
+            "rerun": "2f87ff37b233b3097126a0fce57eb09abf10350615294beb10700102359ad538"
+          },
+          "selection": {
+            "original": "d0f30e5ca83eb26c6b4d2513daf36c2ce0514fe72c820fd0f5a2167450a27436",
+            "rerun": "19104a5ceddcf20c94b9f8e238251c2aea7f85201ac470cfca803fcd7181bf3d"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0.0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "unscreened external-hub reference",
+      "selection": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.2316017316017316,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "ifeval": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 3,
+            "n": 14,
+            "rate": 0.21428571428571427
+          },
+          "mmlu_pro": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          }
+        },
+        "primary_macro": 0.1880952380952381,
+        "retention": {
+          "eos": 0.015625,
+          "n": 64,
+          "perplexity": 38.103264733648075,
+          "prose_token_count": 6845,
+          "repetition": 0.1959883845523131
+        },
+        "sha256": {
+          "evidence/32B-ties/selection/bigcodebench.json": "c07d82278a6bae0f5d8ae71c5531afdc837bdf7b8a6d4336c47c3e46164422c6",
+          "evidence/32B-ties/selection/humaneval.json": "ea31f3d89e9d41d181f72913c4eadacf70940cb8422adfbc1f053ba439bab2a3",
+          "evidence/32B-ties/selection/light.json": "02f6388e59f0ea52e064baecb5627709155fd159bbb45d85c66e31f938b0b282",
+          "evidence/32B-ties/selection/live.json": "5c53050cf12fc4cb85f1f23e53ce7e90ac155f971acaba14b48d382561515128",
+          "evidence/32B-ties/selection/lm.json": "44b701591df0d24e6f2d53dda9e0c079d691e78e245d3ee6da9be9bc657107a9",
+          "evidence/32B-ties/selection/mbpp.json": "56b7f39d21692a781690316bfb56cdecf52c3dfaae789bd826a89fa0646e0d8c",
+          "evidence/32B-ties/selection/retention.json": "d0f30e5ca83eb26c6b4d2513daf36c2ce0514fe72c820fd0f5a2167450a27436"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "3B": {
+      "admission_failures": [],
+      "calibration": {
+        "auxiliary_mbpp": 0.8333333333333334,
+        "macro": 0.43344155844155846,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "minerva_math": {
+            "k": 9,
+            "n": 14,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          }
+        },
+        "primary_macro": 0.39345238095238094,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.829563465426062,
+          "prose_token_count": 6518,
+          "repetition": 0.003916948967301944
+        },
+        "sha256": {
+          "evidence/3B/calibration/bigcodebench.json": "8e4af33d8789639badb3e97efeb538d59a1bb444484092f6b394cd05247fc638",
+          "evidence/3B/calibration/humaneval.json": "6710c6f0ea594f19e60bb2669ea9c2d182f66121322bc0fc1ee6d631cba002e9",
+          "evidence/3B/calibration/light.json": "b2708f17a2aa3a1a8e570e89aa6414c38076f72f94cb994c69dc2bba9565af4e",
+          "evidence/3B/calibration/live.json": "75756f3decc5ae5adb95e4e5bb7ef0ddd231a3ece4a6e661420c557b45bb2169",
+          "evidence/3B/calibration/lm.json": "aadadd7a32c36861a50ee000911e263cd369fa182f34a492844c306d13b55449",
+          "evidence/3B/calibration/mbpp.json": "deb3c6c7b822d11bf5846f847f37605b1dfae1ce04239c2224eae3184e92b991",
+          "evidence/3B/calibration/retention.json": "ac67c20f09bc6d50dd04219b6fc0994c778d2d1c6195f5af395f3a31b0dae4e6"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "3B",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 8.673617379884035e-19,
+                "file": "retention/3B-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "b8f0dd13023dcadae1202f426e6047016b169d71a8710e80ad159fb318f5ee1c",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "ac67c20f09bc6d50dd04219b6fc0994c778d2d1c6195f5af395f3a31b0dae4e6",
+            "selected_capture": "retention/3B-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 1.734723475976807e-18,
+                "file": "retention/3B-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "62bbfc703aae75b3e9edd9c53890942412b93ba04e59f8c05ec89a57c88765fe",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "4ab8453385f03c1479bf1075feebc848e46ac151b0b3db07fab7f246ae599432",
+            "selected_capture": "retention/3B-selection.json"
+          }
+        },
+        "file": "retention/verified/3B.json",
+        "max_cpu_split_error": 1.734723475976807e-18,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 1,
+          "perplexity": 18.503130958498264,
+          "prose_token_count": 13363,
+          "repetition": 0.004153637374183067
+        },
+        "sha256": "09c90895b3fe32ae08841643e91be69dff23545b49909c31c03a064d6755d779",
+        "unmatched": []
+      },
+      "max_replay_error": 1.734723475976807e-18,
+      "pooled": {
+        "auxiliary_mbpp": 0.7916666666666666,
+        "macro": 0.44556128463451117,
+        "panels": {
+          "aime24": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.0,
+            "diagnostic_floor": 0,
+            "k": 0,
+            "n": 8,
+            "rate": 0.0,
+            "reserved_n": 11
+          },
+          "aime25": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.0,
+            "diagnostic_floor": 0,
+            "k": 0,
+            "n": 6,
+            "rate": 0.0,
+            "reserved_n": 5
+          },
+          "bigcodebench": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.051358645497271156,
+            "diagnostic_floor": 0,
+            "k": 3,
+            "n": 23,
+            "rate": 0.13043478260869565,
+            "reserved_n": 43
+          },
+          "humaneval": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.06998542122237651,
+            "diagnostic_floor": 0.3550510257216822,
+            "k": 12,
+            "n": 20,
+            "rate": 0.6,
+            "reserved_n": 49
+          },
+          "ifeval": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05412658773652741,
+            "diagnostic_floor": 0.48750000000000004,
+            "k": 18,
+            "n": 24,
+            "rate": 0.75,
+            "reserved_n": 64
+          },
+          "leaderboard_bbh": {
+            "admission_floor": 0.25,
+            "admitted": true,
+            "binomial_se": 0.06432520098283007,
+            "diagnostic_floor": 0.3165284632267614,
+            "k": 13,
+            "n": 24,
+            "rate": 0.5416666666666666,
+            "reserved_n": 60
+          },
+          "leaderboard_musr": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.06432520098283007,
+            "diagnostic_floor": 0.23319512989342808,
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333,
+            "reserved_n": 60
+          },
+          "livecodebench": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.05799717526519366,
+            "diagnostic_floor": 0,
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684,
+            "reserved_n": 28
+          },
+          "math_500": {
+            "admission_floor": 0.2,
+            "admitted": true,
+            "binomial_se": 0.061625831073954335,
+            "diagnostic_floor": 0.3676429245744932,
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334,
+            "reserved_n": 64
+          },
+          "mbpp": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05076455387921336,
+            "diagnostic_floor": 0.5145833333333333,
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666,
+            "reserved_n": 64
+          },
+          "minerva_math": {
+            "admission_floor": 0.1,
+            "admitted": true,
+            "binomial_se": 0.06153079086777396,
+            "diagnostic_floor": 0.39178508910564824,
+            "k": 17,
+            "n": 28,
+            "rate": 0.6071428571428571,
+            "reserved_n": 63
+          },
+          "mmlu_pro": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05892556509887896,
+            "diagnostic_floor": 0.12709385548725696,
+            "k": 8,
+            "n": 24,
+            "rate": 0.3333333333333333,
+            "reserved_n": 64
+          }
+        },
+        "primary_macro": 0.41095074643129564,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 18.503130958498264,
+          "prose_token_count": 13363,
+          "repetition": 0.004153637374183067
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "3B",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 1.734723475976807e-18,
+        "n": 128,
+        "original": {
+          "eos": 1,
+          "perplexity": 18.503130958498264,
+          "prose_token_count": 13363,
+          "repetition": 0.004153637374183067
+        },
+        "raw_rerun": {
+          "eos": 1,
+          "perplexity": 18.503130958498264,
+          "prose_token_count": 13363,
+          "repetition": 0.004153637374183067
+        },
+        "receipts": {
+          "calibration": {
+            "original": "ac67c20f09bc6d50dd04219b6fc0994c778d2d1c6195f5af395f3a31b0dae4e6",
+            "rerun": "b8f0dd13023dcadae1202f426e6047016b169d71a8710e80ad159fb318f5ee1c"
+          },
+          "selection": {
+            "original": "4ab8453385f03c1479bf1075feebc848e46ac151b0b3db07fab7f246ae599432",
+            "rerun": "62bbfc703aae75b3e9edd9c53890942412b93ba04e59f8c05ec89a57c88765fe"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "stock",
+      "selection": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.4564935064935065,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "math_500": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          }
+        },
+        "primary_macro": 0.42714285714285716,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.197554302493256,
+          "prose_token_count": 6845,
+          "repetition": 0.004390325781064191
+        },
+        "sha256": {
+          "evidence/3B/selection/bigcodebench.json": "700e29abae637c6a59ba193760beef92f5be3904ff14993f9c823399764390b9",
+          "evidence/3B/selection/humaneval.json": "b9b3ffc32c48e72ba871195b8539e662ff6604bdee21fde3265ff3bf67db82b1",
+          "evidence/3B/selection/light.json": "99141698d45a9a9f15ae3ebb6a5b117e08b190512fc256b3244e63d85873d479",
+          "evidence/3B/selection/live.json": "25b15b7aeb11fcb92f3bc5ced996b3174b13583dd9bb6ef12a96de719867abb0",
+          "evidence/3B/selection/lm.json": "8ccdf862040a4fa62de07c5bfd8ad5ec7f01570ac75732d6394f6c2d4389d9df",
+          "evidence/3B/selection/mbpp.json": "4fc9cd93e77076fc9f1dc80bf9c982cb03bbac9a7eccf3b7f6024202a334ce40",
+          "evidence/3B/selection/retention.json": "4ab8453385f03c1479bf1075feebc848e46ac151b0b3db07fab7f246ae599432"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "3B-A": {
+      "active_gflops_token": 6.171877376,
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.4042207792207792,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          }
+        },
+        "primary_macro": 0.36964285714285716,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.802968873581733,
+          "prose_token_count": 6518,
+          "repetition": 0.004348329964562899
+        },
+        "sha256": {
+          "evidence/3B-A/calibration/bigcodebench.json": "42090801ecef1151596800a842dc4c4c1bf7125396102c1ec12d2dfbac9294cf",
+          "evidence/3B-A/calibration/humaneval.json": "a6af2f41d43c0b0e59e79d6bd491ae2cec4435dbb05249b93121880f883dbd12",
+          "evidence/3B-A/calibration/light.json": "ac1dfae94fa182d887c073df4faec85acc3f537797bc730e959e1822a77c579e",
+          "evidence/3B-A/calibration/live.json": "291ac5180879490047d64b12f25239e09bc885d8406a8ee4586420d3706b0e7c",
+          "evidence/3B-A/calibration/lm.json": "d7e5648a5b79fd6837a3506b360209f6e7ec55de8116027346fecadda53a5296",
+          "evidence/3B-A/calibration/mbpp.json": "46858873be7f174e907e4e5626afb1dc5a08c970dd836e3fc9f18d624274ba79",
+          "evidence/3B-A/calibration/retention.json": "e4e62fe7cefc0245f9732776bd23a87467ce432d4e8cc266744e7d4a65c51b77"
+        }
+      },
+      "max_replay_error": 8.673617379884035e-19,
+      "parameters": 3085938688,
+      "pooled": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.44685998593321247,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 23,
+            "rate": 0.13043478260869565
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 13,
+            "n": 24,
+            "rate": 0.5416666666666666
+          },
+          "leaderboard_musr": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "mbpp": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 16,
+            "n": 28,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 7,
+            "n": 24,
+            "rate": 0.2916666666666667
+          }
+        },
+        "primary_macro": 0.41654598452653374,
+        "retention": {
+          "eos": 0.9921875,
+          "n": 128,
+          "perplexity": 18.486183947534805,
+          "prose_token_count": 13363,
+          "repetition": 0.011533439859800303
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.4867965367965368,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "math_500": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          }
+        },
+        "primary_macro": 0.4604761904761905,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 18.189494550282234,
+          "prose_token_count": 6845,
+          "repetition": 0.018718549755037707
+        },
+        "sha256": {
+          "evidence/3B-A/selection/bigcodebench.json": "ec530c702dd6b346be16831e3bb6994207cdf61e86dbcaaaf8816cbe4883f8cd",
+          "evidence/3B-A/selection/humaneval.json": "bb31ab67bc4376f45518075237b647d392a436d00b98e1f4762664ee2cf8c134",
+          "evidence/3B-A/selection/light.json": "9b83b2a316330d76191c16a05998e22a150bb1b174e2f035041854b2b5360648",
+          "evidence/3B-A/selection/live.json": "054595f21ab5403dbe3ade891bbcd5b21dcea52c41b038060f069440982868f1",
+          "evidence/3B-A/selection/lm.json": "96ba9b4a9350e9faf5b70958600cd7b029363168f548a4410160dd16d0468f91",
+          "evidence/3B-A/selection/mbpp.json": "3a91a6cf43990e9efc97ae7369831f19b9c469a85e1d778a073a974e1ca8a4dd",
+          "evidence/3B-A/selection/retention.json": "9d3703854eba7f71d9e7d457206948446c82006a4cdc1617103aca06dbb675df"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "3B-B1": {
+      "active_gflops_token": 6.398369792,
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.4519874065328611,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 1,
+            "n": 11,
+            "rate": 0.09090909090909091
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 10,
+            "n": 14,
+            "rate": 0.7142857142857143
+          },
+          "mmlu_pro": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          }
+        },
+        "primary_macro": 0.42218614718614716,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 19.099751752548563,
+          "prose_token_count": 6518,
+          "repetition": 0.004971194964570683
+        },
+        "sha256": {
+          "evidence/3B-B1/calibration/bigcodebench.json": "11ea8e7ab5b0d007f960d702ed256a6d2cc3c558b799041d18a841134a0a7080",
+          "evidence/3B-B1/calibration/humaneval.json": "7ff82a4c0c6c152a09b317f339c3a8fcb0c15c58040548414a6696be99351d06",
+          "evidence/3B-B1/calibration/light.json": "3b566a891d06f6d4415ee0f5da2013d8e15e40e8da58aea67987f5e7272d9b06",
+          "evidence/3B-B1/calibration/live.json": "5e16578759ae078f88e5803fd1cfbc89a39be9940043e699e2d182b3352c3cce",
+          "evidence/3B-B1/calibration/lm.json": "dd7dd6bbcf2e471bc0a415f8dc33138f59dd2fbe30260d587060b30b160ebd0a",
+          "evidence/3B-B1/calibration/mbpp.json": "c969bc98546fcc6ee83d6cea6cf033587c3dbc809cc1db8069130b34cad712b3",
+          "evidence/3B-B1/calibration/retention.json": "aafd0af55a31cd0a0d33a4e7b3e0516bdfa17eb1769425ccb568aaed4ab66432"
+        }
+      },
+      "max_replay_error": 4.336808689942018e-18,
+      "parameters": 3199184896,
+      "pooled": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.4497303040209219,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 4,
+            "n": 23,
+            "rate": 0.17391304347826086
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 15,
+            "n": 24,
+            "rate": 0.625
+          },
+          "leaderboard_bbh": {
+            "k": 13,
+            "n": 24,
+            "rate": 0.5416666666666666
+          },
+          "leaderboard_musr": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 18,
+            "n": 28,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 24,
+            "rate": 0.25
+          }
+        },
+        "primary_macro": 0.41970333442301405,
+        "retention": {
+          "eos": 0.9921875,
+          "n": 128,
+          "perplexity": 18.745041925340622,
+          "prose_token_count": 13363,
+          "repetition": 0.005152334943122413
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.44891774891774894,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "ifeval": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "math_500": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          }
+        },
+        "primary_macro": 0.4188095238095238,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 18.413402091787823,
+          "prose_token_count": 6845,
+          "repetition": 0.005333474921674144
+        },
+        "sha256": {
+          "evidence/3B-B1/selection/bigcodebench.json": "ed8d729b4420dcd94dc40698c9dfb3b44387848229668dbf7bec2c4b10ef6881",
+          "evidence/3B-B1/selection/humaneval.json": "64a2acf20efdae08b2a5960a9ba68fe6ec9ff8d0fe49186565b8c42ab12ace2e",
+          "evidence/3B-B1/selection/light.json": "9a76ce0df61ae915ca51cb22ae3e0fea1b78f4bd77bba5770da28a6990a939ff",
+          "evidence/3B-B1/selection/live.json": "5532491dd0c29ac1f44e0bcfb3fdd3f09d2b43309cddf98d78b64c91b47b7b13",
+          "evidence/3B-B1/selection/lm.json": "52a84eb76532f51e1319ac82d5bb984f0f1f019ad72dbd481a3ab92a1e105c33",
+          "evidence/3B-B1/selection/mbpp.json": "996348fd69c4df1df4f6b8e38192c45f86a625217058f25c9e66f2d51dd32661",
+          "evidence/3B-B1/selection/retention.json": "b1440caeca062f413af17608142fe2e6d57d03ff119fa988a67f933deb802465"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "3B-C-peer": {
+      "active_gflops_token": 6.417907712,
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.44372294372294374,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 10,
+            "n": 14,
+            "rate": 0.7142857142857143
+          },
+          "mmlu_pro": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          }
+        },
+        "primary_macro": 0.41309523809523807,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.832130403098276,
+          "prose_token_count": 6518,
+          "repetition": 0.004306004933606746
+        },
+        "sha256": {
+          "evidence/3B-C-peer/calibration/bigcodebench.json": "a692ff3b10fe715d032c9b06a451ed260a554ca8f6029bbc310db6ecc9c80f47",
+          "evidence/3B-C-peer/calibration/humaneval.json": "44ae7732b1f3128c38e5026c8edd8d2907e8151fb323ad436436b4bc8af3cd23",
+          "evidence/3B-C-peer/calibration/light.json": "2ac692ce2239a4530b4258ab8e1e7f68b5875f6aa8cad2394b2b15755490e960",
+          "evidence/3B-C-peer/calibration/live.json": "e8f4947084e8049b2110531cd583adb167d24f2b67458fe14856303789ef5fc1",
+          "evidence/3B-C-peer/calibration/lm.json": "8e10c02a5cbc2de6eae6a139b7f7ea9abee2199f9ca2fb82500d7e1f70dca6be",
+          "evidence/3B-C-peer/calibration/mbpp.json": "9f45ac10c461aaf49b234d9455c540759365f5ea796c53c546885e99cd56b488",
+          "evidence/3B-C-peer/calibration/retention.json": "23b23281b5fc74c1f204900b2fce524623531d42743eb9b4cda6548a00eb445a"
+        }
+      },
+      "max_replay_error": 3.469446951953614e-18,
+      "parameters": 6832832512,
+      "pooled": {
+        "auxiliary_mbpp": 0.7083333333333334,
+        "macro": 0.4606045746778012,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 23,
+            "rate": 0.13043478260869565
+          },
+          "humaneval": {
+            "k": 14,
+            "n": 20,
+            "rate": 0.7
+          },
+          "ifeval": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 13,
+            "n": 24,
+            "rate": 0.5416666666666666
+          },
+          "leaderboard_musr": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 16,
+            "n": 24,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "minerva_math": {
+            "k": 20,
+            "n": 28,
+            "rate": 0.7142857142857143
+          },
+          "mmlu_pro": {
+            "k": 8,
+            "n": 24,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.435831698812248,
+        "retention": {
+          "eos": 0.9921875,
+          "n": 128,
+          "perplexity": 18.505231768159867,
+          "prose_token_count": 13363,
+          "repetition": 0.011855464650690654
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.47705627705627707,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "ifeval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 10,
+            "n": 14,
+            "rate": 0.7142857142857143
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          }
+        },
+        "primary_macro": 0.4580952380952381,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 18.19922557169492,
+          "prose_token_count": 6845,
+          "repetition": 0.01940492436777456
+        },
+        "sha256": {
+          "evidence/3B-C-peer/selection/bigcodebench.json": "28537004f2d91d99ad5edac9c698b4eb3bec38f20fe2d03562b616d924006a08",
+          "evidence/3B-C-peer/selection/humaneval.json": "5baef5fb9a73cb2206145863daedcc6f38667f968a3b531f26088265b37dee13",
+          "evidence/3B-C-peer/selection/light.json": "d2fdc56211d46fab74b88c42f9839b541db7e052db2ad062dfd97517ceb5fba1",
+          "evidence/3B-C-peer/selection/live.json": "c8731be1851fce8c776998111ed1d0ac55a524f61977e664f03cd3f056290f56",
+          "evidence/3B-C-peer/selection/lm.json": "7d45b80c458780e6733d7f823b36a4751ed9c9f7da1692ba9c468b6869ea122d",
+          "evidence/3B-C-peer/selection/mbpp.json": "b9f95717c68f6afba6e0df966626356fecefc20993014a27d24b799669f9a078",
+          "evidence/3B-C-peer/selection/retention.json": "9a9f33bfa17eba0b214eb9bd24e83eb1a3a668b7ec673a9048d34b4ad63a5f52"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "3B-C-shrinkage": {
+      "active_gflops_token": 6.417907712,
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.4372294372294372,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 9,
+            "n": 14,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          }
+        },
+        "primary_macro": 0.40595238095238095,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.83111868591746,
+          "prose_token_count": 6518,
+          "repetition": 0.005110299822742546
+        },
+        "sha256": {
+          "evidence/3B-C-shrinkage/calibration/bigcodebench.json": "3bbabf236e41c03ae10d5a11fc705c36917b965388730d16c60d0a4955d806a2",
+          "evidence/3B-C-shrinkage/calibration/humaneval.json": "b57ce916e64fcd2b651f930b5ed791ead95e891a9a9048fe35a05841b376f2e8",
+          "evidence/3B-C-shrinkage/calibration/light.json": "2a62c74d3f2430caa836c3a0380acf73a7803571fb192ebedb5e2e01b3900ea0",
+          "evidence/3B-C-shrinkage/calibration/live.json": "57a9dd8121219ce6e1293d2389e0b52cbd186efedc3da42a780381642c1921aa",
+          "evidence/3B-C-shrinkage/calibration/lm.json": "334744734b8cfaf8514c6c01cad68c6f0e0b78f0725b8ceb955acdfd9c16c6bf",
+          "evidence/3B-C-shrinkage/calibration/mbpp.json": "c833104ae753176fac0cef82449d330d394912096f2dd79b79bb5542fed6bfa8",
+          "evidence/3B-C-shrinkage/calibration/retention.json": "bda3e0681580bbaddc4a06ebc36dccfa19ed63072c6357052adbee1d5f74c20c"
+        }
+      },
+      "max_replay_error": 3.469446951953614e-18,
+      "parameters": 6832832512,
+      "pooled": {
+        "auxiliary_mbpp": 0.7083333333333334,
+        "macro": 0.4495656136388402,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 23,
+            "rate": 0.13043478260869565
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 16,
+            "n": 24,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 13,
+            "n": 24,
+            "rate": 0.5416666666666666
+          },
+          "leaderboard_musr": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "mbpp": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "minerva_math": {
+            "k": 18,
+            "n": 28,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 8,
+            "n": 24,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.42368884166939086,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 18.49948063882794,
+          "prose_token_count": 13363,
+          "repetition": 0.004702148601833886
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.46298701298701295,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "ifeval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "math_500": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 9,
+            "n": 14,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.44261904761904763,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.18911584298606,
+          "prose_token_count": 6845,
+          "repetition": 0.004293997380925226
+        },
+        "sha256": {
+          "evidence/3B-C-shrinkage/selection/bigcodebench.json": "5236a5d828af3f064a3e54d8a6156efc1a6e6f7ee368f0f6f5b9644b66d97445",
+          "evidence/3B-C-shrinkage/selection/humaneval.json": "346e4e1b1b6c28665ef94d7bb94bf6db0d80a6778c288c4e1b4f5bd6b9e42c50",
+          "evidence/3B-C-shrinkage/selection/light.json": "55a3bee5b0af00d837055eaeed2bc6fb15e61a73a0642d4d181153aea9c4f9b8",
+          "evidence/3B-C-shrinkage/selection/live.json": "efa33352a6452995959a6ea7b59e2928da88fbdd6b1c29f527f5c6820f79f00a",
+          "evidence/3B-C-shrinkage/selection/lm.json": "513d7c388722b3a16406644362b4657292504deb64a8dc85e058dc25bf8a0795",
+          "evidence/3B-C-shrinkage/selection/mbpp.json": "49fac0678c676c759a0c01464b21976f862c4ae05d654c8835f241954b01a913",
+          "evidence/3B-C-shrinkage/selection/retention.json": "6f9aa6c632c5a3673bb51fd269c2a728e4e57f80ed8e75a6d6afb6518f94394b"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "3B-moe": {
+      "calibration": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.08982683982683982,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 1,
+            "n": 14,
+            "rate": 0.07142857142857142
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.0988095238095238,
+        "retention": {
+          "eos": 0.265625,
+          "n": 64,
+          "perplexity": 93.40137937576318,
+          "prose_token_count": 6518,
+          "repetition": 0.0005218565815324164
+        },
+        "sha256": {
+          "evidence/3B-moe/calibration/bigcodebench.json": "08874ca8d8dd19b05fb0e24a28d68b525a3ce5aca53d39cd8b27f9c0fb6acc0a",
+          "evidence/3B-moe/calibration/humaneval.json": "ad955ed7a0acdbf41a3da106685134811982045aa51b1d3b8f3b9dd108a5eea7",
+          "evidence/3B-moe/calibration/light.json": "ff061c4094c4f3e0ce55ec27105dff70abe6180ead591a67d102fe433237a842",
+          "evidence/3B-moe/calibration/live.json": "caa8d6f5eff5b077283f059fe7bfff1aff3eb5a069de5de732c7ecf580915214",
+          "evidence/3B-moe/calibration/lm.json": "ff05ba0ea4b5f82754093e805ad02ba5f1062dcc274da56170c03128ba89a955",
+          "evidence/3B-moe/calibration/mbpp.json": "d8444dfe1d1791bee19a73862c874bf487542cdf4618ee72cde1cb802ea30fc9",
+          "evidence/3B-moe/calibration/retention.json": "68e64c871e156f474b3bc987fd406702d6d2564d442495c83f639592734c8e63"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "3B-moe",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 6.505213034913027e-19,
+                "file": "retention/3B-moe-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "cfa12f2f78fb6aa67b5c996ea7eb6301dc597fc26b64a6ae8099fd080250b256",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "68e64c871e156f474b3bc987fd406702d6d2564d442495c83f639592734c8e63",
+            "selected_capture": "retention/3B-moe-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 2.6020852139652106e-18,
+                "file": "retention/3B-moe-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "c47fbfbf0d5c113e3dc1b6f1ac9b2b896e8a7bf47803341767dde5a61a11c921",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "cc43daf55b249da9200d9e7bf3b76583e36ffce43922c524251c8e15eae24ca4",
+            "selected_capture": "retention/3B-moe-selection.json"
+          }
+        },
+        "file": "retention/verified/3B-moe.json",
+        "max_cpu_split_error": 2.6020852139652106e-18,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 0.2578125,
+          "perplexity": 89.36968563421365,
+          "prose_token_count": 13363,
+          "repetition": 0.004054955911277623
+        },
+        "sha256": "98150db0a5d30041c058bf215789cdd202d7930a2ef9f7a9c972a6e85cee778f",
+        "unmatched": []
+      },
+      "max_replay_error": 2.6020852139652106e-18,
+      "pooled": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.09036796536796537,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 23,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 4,
+            "n": 24,
+            "rate": 0.16666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 12,
+            "n": 24,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 6,
+            "n": 24,
+            "rate": 0.25
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 19,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 1,
+            "n": 28,
+            "rate": 0.03571428571428571
+          },
+          "mmlu_pro": {
+            "k": 1,
+            "n": 24,
+            "rate": 0.041666666666666664
+          }
+        },
+        "primary_macro": 0.0994047619047619,
+        "retention": {
+          "eos": 0.2578125,
+          "n": 128,
+          "perplexity": 89.36968563421365,
+          "prose_token_count": 13363,
+          "repetition": 0.004054955911277623
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "3B-moe",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 2.6020852139652106e-18,
+        "n": 128,
+        "original": {
+          "eos": 0.2578125,
+          "perplexity": 89.36968563421365,
+          "prose_token_count": 13363,
+          "repetition": 0.004054955911277623
+        },
+        "raw_rerun": {
+          "eos": 0.2578125,
+          "perplexity": 89.36968563421365,
+          "prose_token_count": 13363,
+          "repetition": 0.004054955911277623
+        },
+        "receipts": {
+          "calibration": {
+            "original": "68e64c871e156f474b3bc987fd406702d6d2564d442495c83f639592734c8e63",
+            "rerun": "cfa12f2f78fb6aa67b5c996ea7eb6301dc597fc26b64a6ae8099fd080250b256"
+          },
+          "selection": {
+            "original": "cc43daf55b249da9200d9e7bf3b76583e36ffce43922c524251c8e15eae24ca4",
+            "rerun": "c47fbfbf0d5c113e3dc1b6f1ac9b2b896e8a7bf47803341767dde5a61a11c921"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0.0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "unscreened external-hub reference",
+      "selection": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.09090909090909091,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "leaderboard_bbh": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          },
+          "leaderboard_musr": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 14,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          }
+        },
+        "primary_macro": 0.1,
+        "retention": {
+          "eos": 0.25,
+          "n": 64,
+          "perplexity": 85.692463865181,
+          "prose_token_count": 6845,
+          "repetition": 0.007588055241022829
+        },
+        "sha256": {
+          "evidence/3B-moe/selection/bigcodebench.json": "5b60a766826e651a74b78cc00840ab2cc9c1fe8866e55762a4ddb4e64013ab91",
+          "evidence/3B-moe/selection/humaneval.json": "cb102c76324129b21ea7156a04ca567f92f455e566f6eb55af2a824ba46c171a",
+          "evidence/3B-moe/selection/light.json": "637fb6400bed66345bff095e647f7d46ad66e917c36835a30496bead5ea2572b",
+          "evidence/3B-moe/selection/live.json": "2c91f65d5381768b01bccd0df65244c210ce363c1f076c63733a658bffba3a94",
+          "evidence/3B-moe/selection/lm.json": "867811271fd2b58ed51a2d3a7dafa1e61885418c48058cc480464e483c7c8c94",
+          "evidence/3B-moe/selection/mbpp.json": "3461e3a45cb0e87caf78def275f876c8d15895e22e30362b1498f3b00d624e0e",
+          "evidence/3B-moe/selection/retention.json": "cc43daf55b249da9200d9e7bf3b76583e36ffce43922c524251c8e15eae24ca4"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "3B-ties": {
+      "calibration": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.43831168831168826,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "mbpp": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.40714285714285714,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.847992002722386,
+          "prose_token_count": 6518,
+          "repetition": 0.0036481541253310886
+        },
+        "sha256": {
+          "evidence/3B-ties/calibration/bigcodebench.json": "a9bec51fa54b9a583fc9c343fe7ee07e20c3897bf46aec3966b46f231b931783",
+          "evidence/3B-ties/calibration/humaneval.json": "14c32de7d38d619c1855028adca482c516e797f0e5cfb97dcde54a7e98ba8f22",
+          "evidence/3B-ties/calibration/light.json": "434299650e9e4c1ffd59ee35ed9e94934b7529b2d1e048b8a708d1afbb328a42",
+          "evidence/3B-ties/calibration/live.json": "ffb21076f3b5f007fd5927d84d137aa44d540a91dd6c0f39105f34ce8f3debaf",
+          "evidence/3B-ties/calibration/lm.json": "820fea60d76df3c8ffa35adddefdba9868ef805c0bc0af61ae4a8b28414adde4",
+          "evidence/3B-ties/calibration/mbpp.json": "53bfa37f3c616b7009c48d875a9da8a10935fc38d04df6bcfc2b628271845505",
+          "evidence/3B-ties/calibration/retention.json": "7efcd77704bd94fde3e0d84564f724ddf4e354a33f53df1188b5429e27ccd1b2"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "3B-ties",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 2.168404344971009e-18,
+                "file": "retention/3B-ties-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "05ebde6cea2135345f603204e00a8ceba7d8a53d21281f4a5c565d9a45c53db7",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "7efcd77704bd94fde3e0d84564f724ddf4e354a33f53df1188b5429e27ccd1b2",
+            "selected_capture": "retention/3B-ties-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 3.469446951953614e-18,
+                "file": "retention/3B-ties-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "b0fa979172b25e30bcd13311cf1c69555310fbce0cf8b6fbe5c2c6c29698f006",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "eee3d00a963e60dcf2b7b6bbb456ae5edcbe746a2e62002ced3703069344ba5f",
+            "selected_capture": "retention/3B-ties-selection.json"
+          }
+        },
+        "file": "retention/verified/3B-ties.json",
+        "max_cpu_split_error": 3.469446951953614e-18,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 1,
+          "perplexity": 18.533918620783368,
+          "prose_token_count": 13363,
+          "repetition": 0.004053467413234036
+        },
+        "sha256": "865085fadb686efd79ea46b602ba47a2325e7f464a47c8a533c69a7a99c001f5",
+        "unmatched": []
+      },
+      "max_replay_error": 3.469446951953614e-18,
+      "pooled": {
+        "auxiliary_mbpp": 0.7083333333333334,
+        "macro": 0.4349552240284506,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 23,
+            "rate": 0.13043478260869565
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 15,
+            "n": 24,
+            "rate": 0.625
+          },
+          "leaderboard_bbh": {
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 11,
+            "n": 24,
+            "rate": 0.4583333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334
+          },
+          "mbpp": {
+            "k": 17,
+            "n": 24,
+            "rate": 0.7083333333333334
+          },
+          "minerva_math": {
+            "k": 17,
+            "n": 28,
+            "rate": 0.6071428571428571
+          },
+          "mmlu_pro": {
+            "k": 8,
+            "n": 24,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.4076174130979623,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 18.533918620783368,
+          "prose_token_count": 13363,
+          "repetition": 0.004053467413234036
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "3B-ties",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 3.469446951953614e-18,
+        "n": 128,
+        "original": {
+          "eos": 1,
+          "perplexity": 18.533918620783368,
+          "prose_token_count": 13363,
+          "repetition": 0.004053467413234036
+        },
+        "raw_rerun": {
+          "eos": 1,
+          "perplexity": 18.533918620783368,
+          "prose_token_count": 13363,
+          "repetition": 0.004053467413234036
+        },
+        "receipts": {
+          "calibration": {
+            "original": "7efcd77704bd94fde3e0d84564f724ddf4e354a33f53df1188b5429e27ccd1b2",
+            "rerun": "05ebde6cea2135345f603204e00a8ceba7d8a53d21281f4a5c565d9a45c53db7"
+          },
+          "selection": {
+            "original": "eee3d00a963e60dcf2b7b6bbb456ae5edcbe746a2e62002ced3703069344ba5f",
+            "rerun": "b0fa979172b25e30bcd13311cf1c69555310fbce0cf8b6fbe5c2c6c29698f006"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "unscreened external-hub reference",
+      "selection": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.43268398268398267,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "ifeval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 10,
+            "rate": 0.2
+          },
+          "math_500": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 9,
+            "n": 14,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          }
+        },
+        "primary_macro": 0.4092857142857143,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 18.239714983560642,
+          "prose_token_count": 6845,
+          "repetition": 0.004458780701136984
+        },
+        "sha256": {
+          "evidence/3B-ties/selection/bigcodebench.json": "923081479e68151f3ece169950fa0545b1126ffc7e56a2745845504bb7288270",
+          "evidence/3B-ties/selection/humaneval.json": "0ec2c086d55fc1aaa61d8b79d7e532063f740a6db6603663f5277d3e6e836788",
+          "evidence/3B-ties/selection/light.json": "cc5a70d6bd3769055761d5db1893f311162afff74d175aa089ae15e5d37e0ca1",
+          "evidence/3B-ties/selection/live.json": "a9214a9e4e8ba8d937bc8e82f775a9ac5a6c3a23ffaf388d9e2228c1ff55df97",
+          "evidence/3B-ties/selection/lm.json": "f2566e7947120dadc08ab2fe564ba5c2bb5f307d39f908c2aabc289d2cecbc39",
+          "evidence/3B-ties/selection/mbpp.json": "3a826f4154c6290b216b44fd21169e28b26da78f3a4887323133272a75bff4b6",
+          "evidence/3B-ties/selection/retention.json": "eee3d00a963e60dcf2b7b6bbb456ae5edcbe746a2e62002ced3703069344ba5f"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "7B": {
+      "admission_failures": [],
+      "calibration": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.4842089728453365,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 13,
+            "n": 14,
+            "rate": 0.9285714285714286
+          },
+          "mmlu_pro": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.46596320346320347,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 17.483924715547175,
+          "prose_token_count": 6518,
+          "repetition": 0.00611692707055814
+        },
+        "sha256": {
+          "evidence/7B/calibration/bigcodebench.json": "29525ef1aa0417579a12cb7a1a65bbb2aaf96413c7eb7e958b5bf76877f8c0c2",
+          "evidence/7B/calibration/humaneval.json": "1458578aff847b8e3f2ea9849ce11b71b65fdd092b8088ce2bb2fc5ec7efade9",
+          "evidence/7B/calibration/light.json": "f9c9637b9b2b20bb570eb8abd2a492554d7e74162f29e2d4991767fa2f03a169",
+          "evidence/7B/calibration/live.json": "9ffe192c9adb0be4e9c713150166d81fbfa1e63448566ada80cb9f315731ed9a",
+          "evidence/7B/calibration/lm.json": "14c04bcb08f4f03169f0c9c3557d886a4f5918e19c334c37aaf7a96b8055b07a",
+          "evidence/7B/calibration/mbpp.json": "4cbb12c57ae307f469a47d161d52014c901ec1f8171e65929c2bc3613f5d6ce2",
+          "evidence/7B/calibration/retention.json": "15b985cc4ff7afe9af6a1e7b9bbeb01b5f6282242f811459c919661827559fef"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "7B",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 3.469446951953614e-18,
+                "file": "retention/7B-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "08f5d6ae30668266636038fdd229b09c9db3b7b6a20abf53a013bf2103c587ec",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "15b985cc4ff7afe9af6a1e7b9bbeb01b5f6282242f811459c919661827559fef",
+            "selected_capture": "retention/7B-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 1.734723475976807e-18,
+                "file": "retention/7B-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "30c2a71f65a911095a6f47f9a6afabd360188455586fe00654834dc08470c71c",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "e79074328caca32f366343e3abb72e4c338d63f1f1e02ec5fde16b3fbfd43f5f",
+            "selected_capture": "retention/7B-selection.json"
+          }
+        },
+        "file": "retention/verified/7B.json",
+        "max_cpu_split_error": 3.469446951953614e-18,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 0.9921875,
+          "perplexity": 16.839183813551674,
+          "prose_token_count": 13363,
+          "repetition": 0.005854457135403734
+        },
+        "sha256": "238c5a81e617e15fa978f2ceee13ccf18a7df49a783be5be2dbd2c544dcc04ed",
+        "unmatched": []
+      },
+      "max_replay_error": 3.469446951953614e-18,
+      "pooled": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.508262008776883,
+        "panels": {
+          "aime24": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.0,
+            "diagnostic_floor": 0,
+            "k": 0,
+            "n": 8,
+            "rate": 0.0,
+            "reserved_n": 11
+          },
+          "aime25": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.0,
+            "diagnostic_floor": 0,
+            "k": 0,
+            "n": 6,
+            "rate": 0.0,
+            "reserved_n": 5
+          },
+          "bigcodebench": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.06696348105075206,
+            "diagnostic_floor": 0.026497381539759085,
+            "k": 6,
+            "n": 23,
+            "rate": 0.2608695652173913,
+            "reserved_n": 43
+          },
+          "humaneval": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.06546536707079771,
+            "diagnostic_floor": 0.45499999999999996,
+            "k": 14,
+            "n": 20,
+            "rate": 0.7,
+            "reserved_n": 49
+          },
+          "ifeval": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05076455387921336,
+            "diagnostic_floor": 0.5145833333333333,
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666,
+            "reserved_n": 64
+          },
+          "leaderboard_bbh": {
+            "admission_floor": 0.25,
+            "admitted": true,
+            "binomial_se": 0.06364688465216445,
+            "diagnostic_floor": 0.36056923705075783,
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334,
+            "reserved_n": 60
+          },
+          "leaderboard_musr": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.0625,
+            "diagnostic_floor": 0.15625,
+            "k": 9,
+            "n": 24,
+            "rate": 0.375,
+            "reserved_n": 60
+          },
+          "livecodebench": {
+            "admission_floor": 0,
+            "admitted": true,
+            "binomial_se": 0.04219914345985648,
+            "diagnostic_floor": 0,
+            "k": 1,
+            "n": 19,
+            "rate": 0.05263157894736842,
+            "reserved_n": 28
+          },
+          "math_500": {
+            "admission_floor": 0.2,
+            "admitted": true,
+            "binomial_se": 0.04133986423538423,
+            "diagnostic_floor": 0.56875,
+            "k": 21,
+            "n": 24,
+            "rate": 0.875,
+            "reserved_n": 64
+          },
+          "mbpp": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.05412658773652741,
+            "diagnostic_floor": 0.48750000000000004,
+            "k": 18,
+            "n": 24,
+            "rate": 0.75,
+            "reserved_n": 64
+          },
+          "minerva_math": {
+            "admission_floor": 0.1,
+            "admitted": true,
+            "binomial_se": 0.05169620460398185,
+            "diagnostic_floor": 0.5107142857142857,
+            "k": 22,
+            "n": 28,
+            "rate": 0.7857142857142857,
+            "reserved_n": 63
+          },
+          "mmlu_pro": {
+            "admission_floor": 0.15,
+            "admitted": true,
+            "binomial_se": 0.06162583107395433,
+            "diagnostic_floor": 0.20097625790782653,
+            "k": 10,
+            "n": 24,
+            "rate": 0.4166666666666667,
+            "reserved_n": 64
+          }
+        },
+        "primary_macro": 0.4840882096545712,
+        "retention": {
+          "eos": 0.9921875,
+          "n": 128,
+          "perplexity": 16.839183813551674,
+          "prose_token_count": 13363,
+          "repetition": 0.005854457135403734
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "7B",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 3.469446951953614e-18,
+        "n": 128,
+        "original": {
+          "eos": 0.9921875,
+          "perplexity": 16.839183813551674,
+          "prose_token_count": 13363,
+          "repetition": 0.005854457135403734
+        },
+        "raw_rerun": {
+          "eos": 0.9921875,
+          "perplexity": 16.839183813551674,
+          "prose_token_count": 13363,
+          "repetition": 0.005854457135403734
+        },
+        "receipts": {
+          "calibration": {
+            "original": "15b985cc4ff7afe9af6a1e7b9bbeb01b5f6282242f811459c919661827559fef",
+            "rerun": "08f5d6ae30668266636038fdd229b09c9db3b7b6a20abf53a013bf2103c587ec"
+          },
+          "selection": {
+            "original": "e79074328caca32f366343e3abb72e4c338d63f1f1e02ec5fde16b3fbfd43f5f",
+            "rerun": "30c2a71f65a911095a6f47f9a6afabd360188455586fe00654834dc08470c71c"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0.0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "stock",
+      "selection": {
+        "auxiliary_mbpp": 0.8333333333333334,
+        "macro": 0.5296536796536796,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 10,
+            "rate": 0.1
+          },
+          "math_500": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "mbpp": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "minerva_math": {
+            "k": 9,
+            "n": 14,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.4992857142857143,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 16.24735565655454,
+          "prose_token_count": 6845,
+          "repetition": 0.005591987200249327
+        },
+        "sha256": {
+          "evidence/7B/selection/bigcodebench.json": "c02a404c44b20bee555d8296ea565a2b7290fe6dd12dde84651f38c47ac074f7",
+          "evidence/7B/selection/humaneval.json": "47fb3d4a005f457a20b74b8bbfb13782c1fc0776f66cfb4057f719acbaf97f97",
+          "evidence/7B/selection/light.json": "9707f5f21a27b31603286e22490b4691fc69eedc250b028266a3ca0a076786c3",
+          "evidence/7B/selection/live.json": "f2ce17eef9bfc9655b56b8a4481d6bb4c0f30aa13d93e74aaedd5d8dd5db922a",
+          "evidence/7B/selection/lm.json": "778ba4ce939375dff4abd2815643885a2b533e280f98041fe9f45cf50b932833",
+          "evidence/7B/selection/mbpp.json": "7fdd1d733b78560f6ab8fe24475a9846d957043e2273a63c1c39dd2909b4a273",
+          "evidence/7B/selection/retention.json": "e79074328caca32f366343e3abb72e4c338d63f1f1e02ec5fde16b3fbfd43f5f"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "7B-A": {
+      "active_gflops_token": 14.141238272,
+      "calibration": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.49304735668372035,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 9,
+            "rate": 0.2222222222222222
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 13,
+            "n": 14,
+            "rate": 0.9285714285714286
+          },
+          "mmlu_pro": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.4756854256854257,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 17.74742073972629,
+          "prose_token_count": 6518,
+          "repetition": 0.005149728809246296
+        },
+        "sha256": {
+          "evidence/7B-A/calibration/bigcodebench.json": "550764f7bd81c6bd54230f8bd9dfcbf619c516f5ce6159746481d52f0f1488ed",
+          "evidence/7B-A/calibration/humaneval.json": "bc8de91ae8824a751c3667a981789e60de62947e8241252af4bd08ed2d9351e3",
+          "evidence/7B-A/calibration/light.json": "2dfe9d62020ed23644e2fea39d08f06d06f22c57982192d85d4cc2fe2a305497",
+          "evidence/7B-A/calibration/live.json": "82a1c498001a1e53ad3c92da247ff134ca88ab5aecc4bcedc6c6a565b3eb6d10",
+          "evidence/7B-A/calibration/lm.json": "b9c9ead26e3a28b8d114af51989785511717ca473fe0694c0e3d110c85572e38",
+          "evidence/7B-A/calibration/mbpp.json": "89dc6413ea9e89ce524255792f87f3facf9daf790bcac2d37a478386ba68eace",
+          "evidence/7B-A/calibration/retention.json": "5f82c1d263bac99fe9241a067a1fc1ebfe1b5205349938cd3f0eda3e500cd632"
+        }
+      },
+      "max_replay_error": 3.469446951953614e-18,
+      "parameters": 7615616512,
+      "pooled": {
+        "auxiliary_mbpp": 0.7916666666666666,
+        "macro": 0.5148010837370105,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 6,
+            "n": 23,
+            "rate": 0.2608695652173913
+          },
+          "humaneval": {
+            "k": 15,
+            "n": 20,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 3,
+            "n": 19,
+            "rate": 0.15789473684210525
+          },
+          "math_500": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666
+          },
+          "minerva_math": {
+            "k": 22,
+            "n": 28,
+            "rate": 0.7857142857142857
+          },
+          "mmlu_pro": {
+            "k": 10,
+            "n": 24,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.4871145254440449,
+        "retention": {
+          "eos": 0.9921875,
+          "n": 128,
+          "perplexity": 17.115262368687777,
+          "prose_token_count": 13363,
+          "repetition": 0.005553872597822935
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5372294372294373,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "ifeval": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 10,
+            "rate": 0.1
+          },
+          "math_500": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 9,
+            "n": 14,
+            "rate": 0.6428571428571429
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          }
+        },
+        "primary_macro": 0.4992857142857143,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 16.534244969303654,
+          "prose_token_count": 6845,
+          "repetition": 0.005958016386399574
+        },
+        "sha256": {
+          "evidence/7B-A/selection/bigcodebench.json": "a4f316e2a2578d83eed7c7a0b8b449018b2b4ab3983864be31370c9322aad267",
+          "evidence/7B-A/selection/humaneval.json": "bca22457699780c3e4a4d968a3c9ca048177ea6b0bc1a0d9bd5a78ef9707635c",
+          "evidence/7B-A/selection/light.json": "171a03f04b8183207afceddd1fe6ef084584681abd8efa93689903c33ae1e8a5",
+          "evidence/7B-A/selection/live.json": "9b7f112110b3ee2edf5ca2fa7ff031a7586dc730ed389b439d1b7b69fbd8140a",
+          "evidence/7B-A/selection/lm.json": "99dcab475b493d026c9762857315df11e2203da36e8e14c15bbc4e4f6dac9938",
+          "evidence/7B-A/selection/mbpp.json": "3c07b61cad9617c36fd0cb694d954a3ebbb7a45834c53a8c1ddeececf7dcb5d7",
+          "evidence/7B-A/selection/retention.json": "1d5361d7481d1ac4e18593411d17d922f2bb3aa45da011aff57e5dc0b59b1718"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "7B-B1": {
+      "active_gflops_token": 14.449519616,
+      "calibration": {
+        "auxiliary_mbpp": 0.6666666666666666,
+        "macro": 0.5056736193099829,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 1,
+            "n": 2,
+            "rate": 0.5
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 9,
+            "rate": 0.1111111111111111
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "minerva_math": {
+            "k": 13,
+            "n": 14,
+            "rate": 0.9285714285714286
+          },
+          "mmlu_pro": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.48957431457431455,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 17.658622805020702,
+          "prose_token_count": 6518,
+          "repetition": 0.005571837417912512
+        },
+        "sha256": {
+          "evidence/7B-B1/calibration/bigcodebench.json": "627269bdb9fd3d13bb4446b3393ebd9cec11f2d5ada7ce0d0a30bc717a4b2a3a",
+          "evidence/7B-B1/calibration/humaneval.json": "c5fa753a8f41cc274ea0aa9ab4cd0cffec2b559afc1534d14c1db59a51d60ab7",
+          "evidence/7B-B1/calibration/light.json": "940dbe84f09d7aeb0e42fedca40ade51a6c3ba79af213f6a199f854c270b00e0",
+          "evidence/7B-B1/calibration/live.json": "88f2b34509a1e90655197cecd7d56ca6e171579475e58cc97e7676e2455165b0",
+          "evidence/7B-B1/calibration/lm.json": "bf2fc03bcb5191ab73388f264c39e8a4ee19ed9cafc9ba048a7166e9f6c8403d",
+          "evidence/7B-B1/calibration/mbpp.json": "8fc42d0fe7ac3f725cda38677731239c58ca9548c1791ebfef2c9648deea2aa5",
+          "evidence/7B-B1/calibration/retention.json": "21c6a082579fed10f69775b1abf999e99a0275993ba03bb3d70cdbfe1142f5bd"
+        }
+      },
+      "max_replay_error": 4.336808689942018e-18,
+      "parameters": 7769757184,
+      "pooled": {
+        "auxiliary_mbpp": 0.7916666666666666,
+        "macro": 0.5111009985437903,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125
+          },
+          "aime25": {
+            "k": 1,
+            "n": 6,
+            "rate": 0.16666666666666666
+          },
+          "bigcodebench": {
+            "k": 7,
+            "n": 23,
+            "rate": 0.30434782608695654
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666
+          },
+          "minerva_math": {
+            "k": 21,
+            "n": 28,
+            "rate": 0.75
+          },
+          "mmlu_pro": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          }
+        },
+        "primary_macro": 0.4830444317315027,
+        "retention": {
+          "eos": 0.9765625,
+          "n": 128,
+          "perplexity": 17.00746521236051,
+          "prose_token_count": 13363,
+          "repetition": 0.006046975173819121
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5231601731601732,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "humaneval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "ifeval": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 10,
+            "rate": 0.1
+          },
+          "math_500": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.4838095238095238,
+        "retention": {
+          "eos": 0.96875,
+          "n": 64,
+          "perplexity": 16.409746095661163,
+          "prose_token_count": 6845,
+          "repetition": 0.0065221129297257305
+        },
+        "sha256": {
+          "evidence/7B-B1/selection/bigcodebench.json": "2693a88698498b70cb17d3f769d71204e5798a15e0a82a22ee2e13327357153b",
+          "evidence/7B-B1/selection/humaneval.json": "a3ce5e3491bf04df761cd3b59020b472466decee704120d2fccf943ba5b30f7e",
+          "evidence/7B-B1/selection/light.json": "746df04896a77b3682a2489ce3750bcdb5afa9e851267385de99e0daca32c400",
+          "evidence/7B-B1/selection/live.json": "4ae26fe7c253536b8b795836e2cb16e1ef57ab667f026e15572f057c2c24195a",
+          "evidence/7B-B1/selection/lm.json": "a06497b3f8e7f6e51f4250c8f63c93a7fc7e88eb125ba586f46161a454fe0882",
+          "evidence/7B-B1/selection/mbpp.json": "24fcd1a8941cbaf26bc756037c4c048167c3094554366e0c16edec373f8c8e31",
+          "evidence/7B-B1/selection/retention.json": "a9fd5cb6e3237d12df2351434b9aa9fc1a3cad56a32afb7f69b4a74d0c9c9d59"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "7B-C-peer": {
+      "active_gflops_token": 14.476112896,
+      "calibration": {
+        "auxiliary_mbpp": 0.5833333333333334,
+        "macro": 0.48294634658271024,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 9,
+            "rate": 0.1111111111111111
+          },
+          "math_500": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "minerva_math": {
+            "k": 13,
+            "n": 14,
+            "rate": 0.9285714285714286
+          },
+          "mmlu_pro": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.4729076479076479,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 17.487271313106206,
+          "prose_token_count": 6518,
+          "repetition": 0.005714671018161521
+        },
+        "sha256": {
+          "evidence/7B-C-peer/calibration/bigcodebench.json": "2e2f7f3fdbad5f0ae2b2ef7658c81716b1cfc6dd2a81b0beac56584e4743ab32",
+          "evidence/7B-C-peer/calibration/humaneval.json": "9584f6f6ae28e360529dd8730ef7c104d348ca16fba765850995fd20765c1287",
+          "evidence/7B-C-peer/calibration/light.json": "bd187998992ad6519c39e7e765c407712b05a8cf608bd03bac1c30ef977db6f4",
+          "evidence/7B-C-peer/calibration/live.json": "bb30dde8e145fe23c3e5d7394afe99697d43011123973a39de25502598fcdb0f",
+          "evidence/7B-C-peer/calibration/lm.json": "c9ddb23d67958db60d05579180c478435472450fac56eda00780294982109524",
+          "evidence/7B-C-peer/calibration/mbpp.json": "385d38703bca25c7031254a73af5d90063076af667afffc6f20820b8cfa52401",
+          "evidence/7B-C-peer/calibration/retention.json": "d781fe00e14eb5e8564005e4027efe8994f5239b1019765d62f3cae9ce78e4f0"
+        }
+      },
+      "max_replay_error": 8.673617379884035e-19,
+      "parameters": 12715555328,
+      "pooled": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.5098540570794575,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 6,
+            "n": 23,
+            "rate": 0.2608695652173913
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 19,
+            "n": 24,
+            "rate": 0.7916666666666666
+          },
+          "mbpp": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 23,
+            "n": 28,
+            "rate": 0.8214285714285714
+          },
+          "mmlu_pro": {
+            "k": 10,
+            "n": 24,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.4858394627874033,
+        "retention": {
+          "eos": 1.0,
+          "n": 128,
+          "perplexity": 16.84082822458515,
+          "prose_token_count": 13363,
+          "repetition": 0.005992545027229365
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5361471861471861,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "humaneval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "ifeval": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 10,
+            "rate": 0.1
+          },
+          "math_500": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 10,
+            "n": 14,
+            "rate": 0.7142857142857143
+          },
+          "mmlu_pro": {
+            "k": 6,
+            "n": 12,
+            "rate": 0.5
+          }
+        },
+        "primary_macro": 0.4980952380952381,
+        "retention": {
+          "eos": 1.0,
+          "n": 64,
+          "perplexity": 16.247491887561903,
+          "prose_token_count": 6845,
+          "repetition": 0.0062704190362972085
+        },
+        "sha256": {
+          "evidence/7B-C-peer/selection/bigcodebench.json": "62fe80dd6560c9f497538f622397a6d4b440a03c8ea5b0046e10ef9ab6c9dd93",
+          "evidence/7B-C-peer/selection/humaneval.json": "666d11f55c791b59fb9689c62bdda94469fb294555dd44c87c7bf7d383c0a1d0",
+          "evidence/7B-C-peer/selection/light.json": "52368d87817efa14bb9ae54b112128bb9fa8b0a52626a02d247e852b7e328920",
+          "evidence/7B-C-peer/selection/live.json": "c5571f37b457dd22fb30c2214f51210a1efe2a5f133def35269d5d078ec42039",
+          "evidence/7B-C-peer/selection/lm.json": "cb64d961c6f5dc45aa28f96521d460221945ee8339a1f587cb4de8532b6ac238",
+          "evidence/7B-C-peer/selection/mbpp.json": "d70ead35a650b212e08da01191458feb339b5dd31f3b4796a7d87ab75340994f",
+          "evidence/7B-C-peer/selection/retention.json": "5899f2dab3178b921706eb4a7cad9b70d160c217c3a78316986984d33929075e"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "7B-C-shrinkage": {
+      "active_gflops_token": 14.476112896,
+      "calibration": {
+        "auxiliary_mbpp": 0.5833333333333334,
+        "macro": 0.4677948314311951,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 4,
+            "rate": 0.25
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 3,
+            "n": 11,
+            "rate": 0.2727272727272727
+          },
+          "humaneval": {
+            "k": 5,
+            "n": 8,
+            "rate": 0.625
+          },
+          "ifeval": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "leaderboard_musr": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 9,
+            "rate": 0.1111111111111111
+          },
+          "math_500": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "mbpp": {
+            "k": 7,
+            "n": 12,
+            "rate": 0.5833333333333334
+          },
+          "minerva_math": {
+            "k": 13,
+            "n": 14,
+            "rate": 0.9285714285714286
+          },
+          "mmlu_pro": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          }
+        },
+        "primary_macro": 0.4562409812409812,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 17.493021917672213,
+          "prose_token_count": 6518,
+          "repetition": 0.007155402665602144
+        },
+        "sha256": {
+          "evidence/7B-C-shrinkage/calibration/bigcodebench.json": "95e5b14138f6eb0a4817c017b4a9a2beb67f07c592b3381652abd784f6133c18",
+          "evidence/7B-C-shrinkage/calibration/humaneval.json": "2e1ea167740dab573bbc1092da129572388b832034a4817c228207da4fcccfd3",
+          "evidence/7B-C-shrinkage/calibration/light.json": "31db31aece9bc1d20768a2b99a007102bdbf9a66982d0869dcbd1cb6da8b4149",
+          "evidence/7B-C-shrinkage/calibration/live.json": "47b59fc649a8f614a4ee8cb3fabb3566db0ee49f93d8436fdf574f50c98e9e62",
+          "evidence/7B-C-shrinkage/calibration/lm.json": "67d221748fb1603738009e08af29f69293299a48c762384e8950e8d51650f9a4",
+          "evidence/7B-C-shrinkage/calibration/mbpp.json": "cdece0cf722b3d07c4cdacd23b2423e6df9a0844408cb60dd54bf9dc9212cb43",
+          "evidence/7B-C-shrinkage/calibration/retention.json": "e36aaaf7e94d45238232d77c758fcd833d4e186a62be63f8c435f4457823a814"
+        }
+      },
+      "max_replay_error": 1.734723475976807e-18,
+      "parameters": 12715555328,
+      "pooled": {
+        "auxiliary_mbpp": 0.75,
+        "macro": 0.491832223840233,
+        "panels": {
+          "aime24": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 5,
+            "n": 23,
+            "rate": 0.21739130434782608
+          },
+          "humaneval": {
+            "k": 13,
+            "n": 20,
+            "rate": 0.65
+          },
+          "ifeval": {
+            "k": 20,
+            "n": 24,
+            "rate": 0.8333333333333334
+          },
+          "leaderboard_bbh": {
+            "k": 14,
+            "n": 24,
+            "rate": 0.5833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 9,
+            "n": 24,
+            "rate": 0.375
+          },
+          "livecodebench": {
+            "k": 2,
+            "n": 19,
+            "rate": 0.10526315789473684
+          },
+          "math_500": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "mbpp": {
+            "k": 18,
+            "n": 24,
+            "rate": 0.75
+          },
+          "minerva_math": {
+            "k": 21,
+            "n": 28,
+            "rate": 0.75
+          },
+          "mmlu_pro": {
+            "k": 8,
+            "n": 24,
+            "rate": 0.3333333333333333
+          }
+        },
+        "primary_macro": 0.4660154462242563,
+        "retention": {
+          "eos": 0.984375,
+          "n": 128,
+          "perplexity": 16.84779377170222,
+          "prose_token_count": 13363,
+          "repetition": 0.007495047634316355
+        }
+      },
+      "role": "MUAT",
+      "selection": {
+        "auxiliary_mbpp": 0.9166666666666666,
+        "macro": 0.5155844155844156,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "humaneval": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "ifeval": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "leaderboard_bbh": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 1,
+            "n": 10,
+            "rate": 0.1
+          },
+          "math_500": {
+            "k": 10,
+            "n": 12,
+            "rate": 0.8333333333333334
+          },
+          "mbpp": {
+            "k": 11,
+            "n": 12,
+            "rate": 0.9166666666666666
+          },
+          "minerva_math": {
+            "k": 8,
+            "n": 14,
+            "rate": 0.5714285714285714
+          },
+          "mmlu_pro": {
+            "k": 5,
+            "n": 12,
+            "rate": 0.4166666666666667
+          }
+        },
+        "primary_macro": 0.4754761904761905,
+        "retention": {
+          "eos": 0.984375,
+          "n": 64,
+          "perplexity": 16.255523567571448,
+          "prose_token_count": 6845,
+          "repetition": 0.007834692603030565
+        },
+        "sha256": {
+          "evidence/7B-C-shrinkage/selection/bigcodebench.json": "9c293c39914fee7978613727a9e270fb2c629f165fd0dd2715ab4c09dd4b8786",
+          "evidence/7B-C-shrinkage/selection/humaneval.json": "f3a45586e4f6e213ed30a8b419a4b1ad1da22996cd63a8bc1c7bb9181bbec7e5",
+          "evidence/7B-C-shrinkage/selection/light.json": "eeefbaa9915cf2fd5bff1bba50cc98aad3dec324f621d8b6c2da4f7d6cd5b83d",
+          "evidence/7B-C-shrinkage/selection/live.json": "cb1234e7ae27db92b832f85e6609dd82e3fd57bbab3dd26e027d3bb6771a4032",
+          "evidence/7B-C-shrinkage/selection/lm.json": "7ea28d84fc6bf9b05dd415cab1b0548780392348c6fa090d15dce6443339d12f",
+          "evidence/7B-C-shrinkage/selection/mbpp.json": "8bf0bd6d3e03db9d6440153d3b82c7eb3967c8f4a75c10b79cbd96dd645b334a",
+          "evidence/7B-C-shrinkage/selection/retention.json": "a217bf0f02620c02db8126082a4c097063116263fd33caccb5cca49cce79e6fb"
+        }
+      },
+      "source": "muat_v1"
+    },
+    "7B-moe": {
+      "calibration": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.0606060606060606,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "leaderboard_bbh": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "leaderboard_musr": {
+            "k": 4,
+            "n": 12,
+            "rate": 0.3333333333333333
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 14,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.06666666666666667,
+        "retention": {
+          "eos": 0.03125,
+          "n": 64,
+          "perplexity": 278080.7393447132,
+          "prose_token_count": 6518,
+          "repetition": 0.04799123587917485
+        },
+        "sha256": {
+          "evidence/7B-moe/calibration/bigcodebench.json": "0499609a036af344d47d88f485f327004ec6297480f48c9140307245d8648094",
+          "evidence/7B-moe/calibration/humaneval.json": "bed2aa7dcfeb5d1084455d0950e9dd3e664f7998473a0093611fa6980370b6e9",
+          "evidence/7B-moe/calibration/light.json": "5a67381d99a92ba0071b853454215ff47e64fd8e7a9f6699dd9d907f0808e022",
+          "evidence/7B-moe/calibration/live.json": "ce57555021ff54ac4f60d00e5b59e25d8c0679dfb8b4a5dfe640cea66d9b2f4c",
+          "evidence/7B-moe/calibration/lm.json": "0e6d0b3e5235eab9d4c89498d3c6feac15d2d6c302633203376a5385e5c5f763",
+          "evidence/7B-moe/calibration/mbpp.json": "07ed628c954195ee7d0e35c1d65d940af9aa7cc7881e7a44b51ce0b28bbeb29a",
+          "evidence/7B-moe/calibration/retention.json": "7de56621a167fd81d98e621ff817a64c0eddcab2bf570789e99c7bb4552d7258"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "7B-moe",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 6.938893903907228e-18,
+                "file": "retention/7B-moe-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "5cde5107f545350228ccb8e27ef08fb46d641b9497ee21fe108294800d2aa62f",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "7de56621a167fd81d98e621ff817a64c0eddcab2bf570789e99c7bb4552d7258",
+            "selected_capture": "retention/7B-moe-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/7B-moe-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "cb0ffdf1ce7d0b7e8bec2edb34e16dbb9fed54568902f6d552caa9c97c088bbf",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "acc29d142b1f445d55221a1f7278d2f178178740b52c0c02d77fb015c86cb7bc",
+            "selected_capture": "retention/7B-moe-selection.json"
+          }
+        },
+        "file": "retention/verified/7B-moe.json",
+        "max_cpu_split_error": 6.938893903907228e-18,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 0.015625,
+          "perplexity": 277505.2523640163,
+          "prose_token_count": 13363,
+          "repetition": 0.05757862383349705
+        },
+        "sha256": "74a912055e9b1d58574e3f9524aa90a918ece732259cf7c1138c089e0c73286d",
+        "unmatched": []
+      },
+      "max_replay_error": 6.938893903907228e-18,
+      "pooled": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.056818181818181816,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 23,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 1,
+            "n": 24,
+            "rate": 0.041666666666666664
+          },
+          "leaderboard_bbh": {
+            "k": 7,
+            "n": 24,
+            "rate": 0.2916666666666667
+          },
+          "leaderboard_musr": {
+            "k": 7,
+            "n": 24,
+            "rate": 0.2916666666666667
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 19,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 28,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.0625,
+        "retention": {
+          "eos": 0.015625,
+          "n": 128,
+          "perplexity": 277505.2523640163,
+          "prose_token_count": 13363,
+          "repetition": 0.05757862383349705
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "7B-moe",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 6.938893903907228e-18,
+        "n": 128,
+        "original": {
+          "eos": 0.015625,
+          "perplexity": 277505.2523640163,
+          "prose_token_count": 13363,
+          "repetition": 0.05757862383349705
+        },
+        "raw_rerun": {
+          "eos": 0.015625,
+          "perplexity": 277505.2523640163,
+          "prose_token_count": 13363,
+          "repetition": 0.05757862383349705
+        },
+        "receipts": {
+          "calibration": {
+            "original": "7de56621a167fd81d98e621ff817a64c0eddcab2bf570789e99c7bb4552d7258",
+            "rerun": "5cde5107f545350228ccb8e27ef08fb46d641b9497ee21fe108294800d2aa62f"
+          },
+          "selection": {
+            "original": "acc29d142b1f445d55221a1f7278d2f178178740b52c0c02d77fb015c86cb7bc",
+            "rerun": "cb0ffdf1ce7d0b7e8bec2edb34e16dbb9fed54568902f6d552caa9c97c088bbf"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0.0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "unscreened external-hub reference",
+      "selection": {
+        "auxiliary_mbpp": 0.0,
+        "macro": 0.05303030303030303,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "leaderboard_bbh": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "leaderboard_musr": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 14,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          }
+        },
+        "primary_macro": 0.058333333333333334,
+        "retention": {
+          "eos": 0.0,
+          "n": 64,
+          "perplexity": 276958.3646238015,
+          "prose_token_count": 6845,
+          "repetition": 0.06716601178781925
+        },
+        "sha256": {
+          "evidence/7B-moe/selection/bigcodebench.json": "6eb9e9b3266783775b3265521128140e41ab1dffcb19b99920095e39769217da",
+          "evidence/7B-moe/selection/humaneval.json": "b86b114fdca4bf36d52f4456b48da02a42fa116e41296de6e0d355e351bf6d45",
+          "evidence/7B-moe/selection/light.json": "5b14f58600b79480dadfa4c761906682c5f9d86c9ab60d5625025f547e2fe92e",
+          "evidence/7B-moe/selection/live.json": "06e1fd087895e46274d0624fd646492c30c1f7c314ddaddcefa1d694cae8f2a8",
+          "evidence/7B-moe/selection/lm.json": "43c7bf4fbed2f3fb2023c88b698f1ca45acd58ee1c9f98c0de76217b1f589729",
+          "evidence/7B-moe/selection/mbpp.json": "5394dc8f82f1a4d32b55c5fd1ede4d588e60803c3302903db43fabc916ddc775",
+          "evidence/7B-moe/selection/retention.json": "acc29d142b1f445d55221a1f7278d2f178178740b52c0c02d77fb015c86cb7bc"
+        }
+      },
+      "source": "prestage_v1"
+    },
+    "7B-ties": {
+      "calibration": {
+        "auxiliary_mbpp": 0.08333333333333333,
+        "macro": 0.12012987012987013,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 2,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 11,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 2,
+            "n": 8,
+            "rate": 0.25
+          },
+          "ifeval": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "leaderboard_bbh": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "leaderboard_musr": {
+            "k": 8,
+            "n": 12,
+            "rate": 0.6666666666666666
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "minerva_math": {
+            "k": 1,
+            "n": 14,
+            "rate": 0.07142857142857142
+          },
+          "mmlu_pro": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          }
+        },
+        "primary_macro": 0.1238095238095238,
+        "retention": {
+          "eos": 0.296875,
+          "n": 64,
+          "perplexity": 291.67405157549473,
+          "prose_token_count": 6518,
+          "repetition": 0.361092027703737
+        },
+        "sha256": {
+          "evidence/7B-ties/calibration/bigcodebench.json": "fa61a4cf9ffa41b7829c883ed757fd54d8568d93034d3ed9480c3c3a005e2f32",
+          "evidence/7B-ties/calibration/humaneval.json": "49ee7c0e2f6c49f2f9d86cc303d4a80d7e0b52dc470da290690f94c200a1912e",
+          "evidence/7B-ties/calibration/light.json": "99a1142374389f0a0410259dfcd50cb9fcf1d8128526109ce2c22cd57f09c052",
+          "evidence/7B-ties/calibration/live.json": "31b7f4e630a178f2e3468e5360ee66b394d2c2f4169d869deaf36de8074587d1",
+          "evidence/7B-ties/calibration/lm.json": "4d0d6a01afabb35435c1b8b09f0d7a6dfa020978e87a7f77e763d09ae20c75f8",
+          "evidence/7B-ties/calibration/mbpp.json": "947dfc4e148a0873dd06b94e269ee69bb69d36da5db6036e21a6d67be0b7ac5d",
+          "evidence/7B-ties/calibration/retention.json": "69c5e644290c280b7068cdce6c6d9956d6f52e53fda1f7d74d67aa1b47ba821c"
+        }
+      },
+      "matched_reference_capture": {
+        "arm": "7B-ties",
+        "bindings": {
+          "calibration": {
+            "captures": [
+              {
+                "cpu_replay_error": 0.0,
+                "file": "retention/7B-ties-calibration.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "0ed652707c00082eedb9ce7defd55e9af1404d389b414ed43894fd292a1ce0e7",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "69c5e644290c280b7068cdce6c6d9956d6f52e53fda1f7d74d67aa1b47ba821c",
+            "selected_capture": "retention/7B-ties-calibration.json"
+          },
+          "selection": {
+            "captures": [
+              {
+                "cpu_replay_error": 5.551115123125783e-17,
+                "file": "retention/7B-ties-selection.json",
+                "identical_prose_logprobs": true,
+                "rerun_minus_original": {
+                  "eos": 0.0,
+                  "perplexity": 0.0,
+                  "repetition": 0.0
+                },
+                "sha256": "8ed98254e11c7b613440275d7a807a0d38262ee1a23387de9626ddc0ceefb282",
+                "unmatched": 0
+              }
+            ],
+            "prestage_sha256": "66dfaf0e79019ae56e3dce13c50717175c3cb9170cbc621d053c3c50242a0597",
+            "selected_capture": "retention/7B-ties-selection.json"
+          }
+        },
+        "file": "retention/verified/7B-ties.json",
+        "max_cpu_split_error": 5.551115123125783e-17,
+        "method": "Same-run original prose log probabilities. Token captures require exact passage ID, completion text SHA-256, EOS, total and unique four-grams, and prose token count. Use earliest whole-split replay with those fields and identical prose probabilities, then earliest whole-split completion match, then only the matched subset of the first capture. Preserve and replay every attempt.",
+        "original_metrics_with_matched_token_ids": 128,
+        "pooled": {
+          "eos": 0.328125,
+          "perplexity": 281.02810686095404,
+          "prose_token_count": 13363,
+          "repetition": 0.3516053370088819
+        },
+        "sha256": "71233df8d6f2bc79552fea07e24cf0d7ce476633eb7fa4d5bf04f81bf135d599",
+        "unmatched": []
+      },
+      "max_replay_error": 5.551115123125783e-17,
+      "pooled": {
+        "auxiliary_mbpp": 0.125,
+        "macro": 0.09188311688311689,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 6,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 23,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 2,
+            "n": 20,
+            "rate": 0.1
+          },
+          "ifeval": {
+            "k": 1,
+            "n": 24,
+            "rate": 0.041666666666666664
+          },
+          "leaderboard_bbh": {
+            "k": 5,
+            "n": 24,
+            "rate": 0.20833333333333334
+          },
+          "leaderboard_musr": {
+            "k": 10,
+            "n": 24,
+            "rate": 0.4166666666666667
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 19,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 24,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 3,
+            "n": 24,
+            "rate": 0.125
+          },
+          "minerva_math": {
+            "k": 1,
+            "n": 28,
+            "rate": 0.03571428571428571
+          },
+          "mmlu_pro": {
+            "k": 2,
+            "n": 24,
+            "rate": 0.08333333333333333
+          }
+        },
+        "primary_macro": 0.08857142857142858,
+        "retention": {
+          "eos": 0.328125,
+          "n": 128,
+          "perplexity": 281.02810686095404,
+          "prose_token_count": 13363,
+          "repetition": 0.3516053370088819
+        }
+      },
+      "raw_token_rerun": {
+        "arm": "7B-ties",
+        "completions_changed": {
+          "calibration": 0,
+          "selection": 0
+        },
+        "max_replay_error": 5.551115123125783e-17,
+        "n": 128,
+        "original": {
+          "eos": 0.328125,
+          "perplexity": 281.02810686095404,
+          "prose_token_count": 13363,
+          "repetition": 0.3516053370088819
+        },
+        "raw_rerun": {
+          "eos": 0.328125,
+          "perplexity": 281.02810686095404,
+          "prose_token_count": 13363,
+          "repetition": 0.3516053370088819
+        },
+        "receipts": {
+          "calibration": {
+            "original": "69c5e644290c280b7068cdce6c6d9956d6f52e53fda1f7d74d67aa1b47ba821c",
+            "rerun": "0ed652707c00082eedb9ce7defd55e9af1404d389b414ed43894fd292a1ce0e7"
+          },
+          "selection": {
+            "original": "66dfaf0e79019ae56e3dce13c50717175c3cb9170cbc621d053c3c50242a0597",
+            "rerun": "8ed98254e11c7b613440275d7a807a0d38262ee1a23387de9626ddc0ceefb282"
+          }
+        },
+        "rerun_minus_original": {
+          "eos": 0.0,
+          "perplexity": 0.0,
+          "prose_token_count": 0,
+          "repetition": 0.0
+        }
+      },
+      "role": "unscreened external-hub reference",
+      "selection": {
+        "auxiliary_mbpp": 0.16666666666666666,
+        "macro": 0.06818181818181818,
+        "panels": {
+          "aime24": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "aime25": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0
+          },
+          "bigcodebench": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "humaneval": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "ifeval": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          },
+          "leaderboard_bbh": {
+            "k": 3,
+            "n": 12,
+            "rate": 0.25
+          },
+          "leaderboard_musr": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "livecodebench": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0
+          },
+          "math_500": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0
+          },
+          "mbpp": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.16666666666666666
+          },
+          "minerva_math": {
+            "k": 0,
+            "n": 14,
+            "rate": 0.0
+          },
+          "mmlu_pro": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.08333333333333333
+          }
+        },
+        "primary_macro": 0.058333333333333334,
+        "retention": {
+          "eos": 0.359375,
+          "n": 64,
+          "perplexity": 271.25212351078216,
+          "prose_token_count": 6845,
+          "repetition": 0.34211864631402683
+        },
+        "sha256": {
+          "evidence/7B-ties/selection/bigcodebench.json": "abd04003545bfd59efa68ed92d2b9a032b1f589eefa7d802ae80163ed58ec4d5",
+          "evidence/7B-ties/selection/humaneval.json": "41a13b5f4c76d6d47ecf318050bcd3218e2e305d0c30e7189af07528a61eceb8",
+          "evidence/7B-ties/selection/light.json": "15109f83b59cbf4ff09512d0b23b3da79738dd9e6d4d54d9cd1447ffd643cc08",
+          "evidence/7B-ties/selection/live.json": "59eb937f1c480d21fa80d60be75af9138aae6d40282b5cffe5ac9601d51faaba",
+          "evidence/7B-ties/selection/lm.json": "8eb1bf2f9522b78545de4f32a893c67aa009a53e1bb46adeac0f427df34ab857",
+          "evidence/7B-ties/selection/mbpp.json": "43bdb59377c3b5a4cf1c6904198ff6f445fcc8e16ffccd741a4cace7830f1bad",
+          "evidence/7B-ties/selection/retention.json": "66dfaf0e79019ae56e3dce13c50717175c3cb9170cbc621d053c3c50242a0597"
+        }
+      },
+      "source": "prestage_v1"
+    }
+  },
+  "auxiliary": [
+    "mbpp"
+  ],
+  "backend": "vllm",
+  "fit_screen_sha256": "7dbafa55425949a508bea98f55773b4565b494b7aab72291676423d6492d4195",
+  "heldout_generations": 0,
+  "heldout_scores": 0,
+  "mergekit_audit_sha256": "8c3af73e25da7f4a349c31164ce341f081456ed8098fab65ce98b285b69e91a1",
+  "missing": {},
+  "partitions": [
+    "selection",
+    "calibration"
+  ],
+  "pin": "ea896d210f671c4b15995b8c7200b7a1ef433c2a",
+  "prestage_binding": "5ef04609c949d2827c111e23fc501d1478dce0a1668f314da7f4c404600ab196",
+  "primary": [
+    "math_500",
+    "aime_2024_2025",
+    "minerva_math",
+    "mmlu_pro",
+    "ifeval",
+    "leaderboard_bbh",
+    "leaderboard_musr",
+    "humaneval",
+    "livecodebench",
+    "bigcodebench"
+  ],
+  "provenance_sha256": "61acadaddf75637a43dab3c8542a691a34445625142944b6257c60383ad480ad",
+  "reference_policy": "Keep all original scores fixed. Match each panel to a complete same-topology token capture by exact hashes, counters and all prose log probabilities. Preserve alternate captures separately.",
+  "study": 47,
+  "version": "0.10.1.1"
+}

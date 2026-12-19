@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from tooling.prescale_readiness._circuit_pins import ATOMIC, PLACEMENT, SHOOTOUT
+from tooling.prescale_readiness._omnimodal_pins import FLAGSHIP, HUB_ATLAS, OMNIMODAL
 from tooling.prescale_readiness.replay import digest, read
 
 HERE = Path(__file__).resolve().parents[1]
@@ -43,7 +44,7 @@ def test_volume_archival_inventory() -> None:
             )
 
     studies = inventory["studies"]
-    assert set(studies) == {"43", "44", "45"}
+    assert set(studies) == {"43", "44", "45", "46", "47"}
     completed, incomplete = [1, 1, 1, 1, 1], [1, 1, 1, 1, 0]
     counts = ["approvals", "claims", "executions", "locks", "commitments"]
     atomic = ROOT / ATOMIC
@@ -122,4 +123,109 @@ def test_volume_archival_inventory() -> None:
         "commitment_sha256": commitment,
         "audit_v2_sha256": read(claim)["audit_sha256"],
         "audit_v2_recovery_sha256": recovery["audit_sha256"],
+    }
+
+
+def test_atlas_custody() -> None:
+    inventory = read(HERE / "volume_archival_inventory.json")
+    atlas = ROOT / HUB_ATLAS
+    receipt = read(atlas / "heldout.json")
+    assert digest(atlas / "heldout.json") == OMNIMODAL[HUB_ATLAS]["heldout.json"]
+    assert digest(atlas / "SHA256SUMS") == OMNIMODAL[HUB_ATLAS]["SHA256SUMS"]
+    binding = receipt["binding"]
+    claim = {
+        "binding": binding,
+        "execution": receipt["execution"],
+        "input": read(atlas / "dev_freeze_manifest.json")["cases_sha256"],
+    }
+    audit = dict(binding=binding, independent=True, preclaim=True, verdict="pass")
+    volumes = {
+        "atlas": "muat-study46-omnimodal-160k-atlas-vol",
+        "worker_outputs": "muat-study46-stage2-spool",
+        "dispatch": "muat-study46-stage2-dispatch",
+        "audit": "muat-study46-independent-audit",
+    }
+    confirmation = (atlas / "confirmation.py").read_text()
+    for key in ("atlas", "worker_outputs", "audit"):
+        assert f'"{volumes[key]}"' in confirmation
+    assert inventory["studies"]["46"] == {
+        "path": str(HUB_ATLAS),
+        "volumes": volumes,
+        "roots": {
+            "atlas": ["/bundle", "/freeze", "/confirmation"],
+            "worker_outputs": ["/confirmation"],
+            "dispatch": ["/"],
+            "audit": ["/"],
+        },
+        "count_order": ["claims", "intents", "entries", "outputs", "exports"],
+        "custody": {"confirmation": [1, 1, 1, 1, 1]},
+        "manifest_sha256": digest(atlas / "manifest.json"),
+        "checksums_sha256": OMNIMODAL[HUB_ATLAS]["SHA256SUMS"],
+        "claim_sha256": canonical_sha256(claim),
+        "audit_sha256": canonical_sha256(audit),
+        "commitment_sha256": OMNIMODAL[HUB_ATLAS]["heldout.json"],
+    }
+
+
+def test_flagship_custody() -> None:
+    inventory = read(HERE / "volume_archival_inventory.json")
+    suite = ROOT / FLAGSHIP
+    binding = read(suite / "stage2_recovery/recovery_binding.json")
+    production = binding["production"]
+    with gzip.open(suite / "heldout.json.gz") as stream:
+        receipt = json.load(stream)
+    recovery = receipt["recovery"]
+    expected = OMNIMODAL[FLAGSHIP]["heldout.json.gz"]
+    assert digest(suite / "heldout.json.gz") == expected
+    commitment = {
+        "claim_sha256": canonical_sha256(recovery),
+        "sha256": expected,
+        "state": binding["export_state"],
+    }
+    assert production["state"] == recovery["production_state"] == "1/1/1/1/0"
+    assert binding["export_state"] == recovery["export_state"] == "1/1/1/1/1"
+    assert len(production["records"]) == 119
+    assert canonical_sha256(receipt["referee"]) == production["referee_sha256"]
+    assert inventory["studies"]["47"] == {
+        "path": str(FLAGSHIP),
+        "volumes": {
+            "prestage": "muat-study47-clean-flagship-vol",
+            "compiled": "muat-study47-stage1-muat-vol",
+            "production": production["volume"],
+            "audit": production["audit"].split(":")[0],
+            "recovery": binding["volume"],
+            "recovery_audit": binding["audit"].split(":")[0],
+        },
+        "roots": {
+            "prestage": ["/prestage_v1"],
+            "compiled": ["/muat_v1"],
+            "production": ["/"],
+            "audit": ["/"],
+            "recovery": ["/"],
+            "recovery_audit": ["/"],
+        },
+        "count_order": ["claim", "reservation", "run", "outputs", "commitment"],
+        "custody": {"production": [1, 1, 1, 1, 0], "recovery": [1, 1, 1, 1, 1]},
+        "prestage_sha256": digest(suite / "prestage.sha256"),
+        "compiled_sha256": digest(suite / "compiled.sha256"),
+        "records_sha256": production["records_sha256"],
+        "audit_sha256": production["referee_sha256"],
+        "recovery_audit_sha256": canonical_sha256(recovery["referee"]),
+        "commitment_sha256": expected,
+        "commitment_file_sha256": canonical_sha256(commitment),
+    }
+
+
+def test_shared_archive_ledger() -> None:
+    inventory = read(HERE / "volume_archival_inventory.json")
+    studies = inventory["studies"]
+    # This shared source list is a remote snapshot, not a scoring commitment.
+    assert inventory["archive_ledger"] == {
+        "volume": "muat-hf-private-vault-ledger-vol",
+        "source_list": "/source_volumes.json",
+        "source_list_sha256": "dd72c8a0aced05d740809d247dc54d3afe3c4eab8996bb450c28f746c04f92d4",
+        "listed_sources": [
+            studies["46"]["volumes"]["atlas"],
+            studies["47"]["volumes"]["compiled"],
+        ],
     }

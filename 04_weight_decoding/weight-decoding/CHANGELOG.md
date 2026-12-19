@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Extend damping to 0.12, 0.06 and 0.03. The [sweep configuration](configs/adaptive_sweep_controller.json) allows up to 0.15 percentage points of extra repetition below a 2% baseline. This calibration allowance is configurable and leaves final retention limits unchanged.
+- Fit ridge mixtures of eligible functional donor responses in the receiver cone. Use the same fit panel for dense edits, non-uniform widening and native Qwen2 MoE circuits.
+- [Study 47](../../tooling/prescale_readiness/EXPERIMENTS.md#study-47-do-eligible-donors-improve-the-receiver) paired 17 arms with same-size Stock. All five routed variants passed retention through 32B. None of eight primary comparisons confirmed a capability gain.
+
 ## 1.0.0rc4
 
 - Select damped sweeps on disjoint calibration panels. Factor aligned SwiGLU edits and compare closed-form routing controls on live hidden states. Install `weight-decoding[circuits]` for [native Qwen2 MoE export](src/weight_decoding/circuit_of_experts.py) and [benchmark screening and durable call records](src/weight_decoding/resilient_stage2_custody.py).
@@ -11,7 +17,7 @@
 ## 1.0.0rc2
 
 - [Multiple Gauss-Seidel sweeps](src/weight_decoding/gauss_seidel_multisweep_contract.py). Add sequential block updates, [fused candidate selection](src/weight_decoding/fused_gauss_seidel_obs_compiler.py), [frozen-vocabulary compilation](src/weight_decoding/unmodified_harness_track_a_compiler.py) and [compensated block growth](src/weight_decoding/superposition_custom_blueprint_compiler.py).
-- The [fused edit](../E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/results/heldout_report.md) tied Base at 13/128. Lower prose perplexity and natural-stop repetition did not offset higher forced repetition. Neither pilot produced held-out scores.
+- The [fused edit](../E_empirical_large_experiments/fused_gauss_seidel_obs_compiler_ablation_1b_3b/RESULTS.md) tied Base at 13/128. Lower prose perplexity and natural-stop repetition did not offset higher forced repetition. Neither pilot produced held-out scores.
 
 ## 1.0.0rc1
 
@@ -21,7 +27,7 @@
 
 ## 0.9.0
 
-- Add [repacking](src/weight_decoding/repacking.py) for covariance damping, calibration projection with primal and dual readouts, and symmetry-broken SwiGLU Net2Wider. The [1.7B comparison](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_report.md) gained +13.02 pp on choices but failed all three contrasts. Forced 256-token rollouts exposed post-answer repetition. Drift across problem and prose prefixes was +5.79 to +10.11 pp for projected first-order repacking and widening.
+- Add [repacking](src/weight_decoding/repacking.py) for covariance damping, calibration projection with primal and dual readouts, and symmetry-broken SwiGLU Net2Wider. The [1.7B comparison](../E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) gained +13.02 pp on choices but failed all three contrasts. Forced 256-token rollouts exposed post-answer repetition. Drift across problem and prose prefixes was +5.79 to +10.11 pp for projected first-order repacking and widening.
 - Add sequential [procrustes](src/weight_decoding/procrustes.py) alignment (3.69e-14 FP64 twin drift). [At 512 teachers](../D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md), conditional KL reached 1.0801 versus 4.0348 for polished Prior. Anchor pinning failed to beat Unpinned KL even though Mode B solved 1,020/1,024.
 - Add the [observability](src/weight_decoding/observability.py) Iwasawa-QR section and inverse witness, plus the [shape decoder](src/weight_decoding/shape_decoder.py) for Any-to-Any generation and transported editing. The section had 5.28e-14 FP64 drift on open validation. The [held-out panel](../D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) passed 0/4 gates. True-target polish erased the detectable scarce conditioning gain. Neither unseen intervention established one. Native-coordinate damped polish after restoration admitted 0.0464 drift on nonzero edits. Apply polish before inverse transport. See [gauge transport ablations](configs/gauge_transport.json) and [repacking ablations](configs/repacking.json).
 

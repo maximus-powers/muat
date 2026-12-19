@@ -1,0 +1,5 @@
+{
+  "family": "causal_text_llm",
+  "probes_per_chart": 256,
+  "ridge": 0.001
+}

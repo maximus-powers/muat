@@ -1,0 +1,856 @@
+{
+  "auxiliary": [
+    "mbpp"
+  ],
+  "by_size": {
+    "32B": {
+      "dare_ties": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "della": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "linear": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "model_stock": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "moe": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "slerp": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "task_arithmetic": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "ties": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      }
+    },
+    "3B": {
+      "dare_ties": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "della": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "linear": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "model_stock": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "moe": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "slerp": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "task_arithmetic": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "ties": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      }
+    },
+    "7B": {
+      "dare_ties": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "della": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "linear": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "model_stock": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "moe": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "slerp": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "task_arithmetic": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      },
+      "ties": {
+        "clean_same_shape_donors": 0,
+        "compiled": false,
+        "eligible": false
+      }
+    }
+  },
+  "checkpoints": {
+    "14B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": true,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": true,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": false,
+        "lineage_id": "17lab/qwen14b-tool-routing-full-sft-s11",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 14770033664,
+        "repo": "Qwen/Qwen2.5-14B-Instruct",
+        "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+        "split": "val"
+      },
+      "denials": [
+        "outside verified roster",
+        "outside fit",
+        "suite mask failed"
+      ],
+      "inventory_sha256": "86c78c152dd74260c8afc72fe9f9308b8874b800517101fa2d739d79cbf7b923",
+      "repo": "Qwen/Qwen2.5-14B-Instruct",
+      "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+    },
+    "32B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": false,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": true,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": false,
+        "lineage_id": "deepseek-ai/deepseek-r1-distill-qwen-32b",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 32763876352,
+        "repo": "Qwen/Qwen2.5-32B-Instruct",
+        "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+        "split": "heldout"
+      },
+      "denials": [
+        "outside verified roster",
+        "outside fit",
+        "suite mask failed"
+      ],
+      "inventory_sha256": "87df6bfa6dc1c3afa9e676717f3ce3468160ac083d8908950886d4bb3b508911",
+      "repo": "Qwen/Qwen2.5-32B-Instruct",
+      "revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd"
+    },
+    "3B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": true,
+          "docvqa": true,
+          "humaneval": true,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "livecodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 3085938688,
+        "repo": "Qwen/Qwen2.5-3B-Instruct",
+        "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "2b2097e3bb3493d49f005b36f3ac8c38706af586a987343f36a0f9e05104a330",
+      "repo": "Qwen/Qwen2.5-3B-Instruct",
+      "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1"
+    },
+    "72B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": false,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval",
+          "livecodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "debajyotidasgupta/eu-halt-qwen2-5-72b-instruct",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 72706203648,
+        "repo": "Qwen/Qwen2.5-72B-Instruct",
+        "revision": "495f39366efef23836d0cfae4fbe635880d2be31",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "d108d75db501704d1176043ff55f59b06e6781bc3227e0d52b30ddd3c5c186ac",
+      "repo": "Qwen/Qwen2.5-72B-Instruct",
+      "revision": "495f39366efef23836d0cfae4fbe635880d2be31"
+    },
+    "7B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": true,
+          "docvqa": true,
+          "humaneval": true,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "livecodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 7615616512,
+        "repo": "Qwen/Qwen2.5-7B-Instruct",
+        "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "1358ee1513a218b6458eebc2409acfd806db0f01fbd17cf30e60a3a2af111204",
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+    },
+    "code-32B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": false,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": true,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": false,
+        "lineage_id": "deepseek-ai/deepseek-r1-distill-qwen-32b",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 32763876352,
+        "repo": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "revision": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+        "split": "heldout"
+      },
+      "denials": [
+        "outside verified roster",
+        "outside fit",
+        "suite mask failed"
+      ],
+      "inventory_sha256": "4e60825ea2e1794e621611829518cc32189cbc12db42d3cd23293d807ac61a96",
+      "repo": "Qwen/Qwen2.5-Coder-32B-Instruct",
+      "revision": "381fc969f78efac66bc87ff7ddeadb7e73c218a7"
+    },
+    "code-3B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": false,
+          "chartqa": true,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": true,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval",
+          "livecodebench",
+          "bigcodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 3085938688,
+        "repo": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "0008d901d113d17d2b3df7d35529815ee01b53bc8e55d6737aae5157c9e6f59e",
+      "repo": "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5"
+    },
+    "code-7B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": false,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": true,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval",
+          "livecodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 7615616512,
+        "repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "218d9bc5be664e77688f03ab668595d0fd556b749ed2fbd78c44f4e73151fd9f",
+      "repo": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+    },
+    "dra-3B": {
+      "atlas": null,
+      "denials": [
+        "absent from atlas"
+      ],
+      "inventory_sha256": "a072fab82f2120ef53eed06de9b739ba388a96b68f396324b5ace6b46d1755b7",
+      "repo": "LucyShashank/grpo-paper_dra_grpo-qwen2.5-3b-instruct-gsm8k",
+      "revision": "2241e60dc787d885d01600057ae8f6577f9d4004"
+    },
+    "kimina-7B": {
+      "atlas": null,
+      "denials": [
+        "absent from atlas"
+      ],
+      "inventory_sha256": "c84a9a6b1154d7d68d55ea4a8cf39a59b34098b3b6aee0622858c4fd9d4865c4",
+      "repo": "project-numina/Kimina-Prover-Preview-Distill-7B",
+      "revision": "64b15fe8a897293f396f9559efbb436fb39b8d26"
+    },
+    "math-72B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": false,
+          "chartqa": false,
+          "docvqa": false,
+          "humaneval": false,
+          "ifeval": false,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": false,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": false,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": false,
+          "mmmu": false
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "mmlu_pro",
+          "ifeval",
+          "leaderboard_bbh",
+          "leaderboard_musr",
+          "mbpp",
+          "humaneval",
+          "livecodebench",
+          "bigcodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": false,
+        "lineage_id": "debajyotidasgupta/eu-halt-qwen2-5-72b-instruct",
+        "measurement_tier": "header_spectral_chart",
+        "parameters": 72706203648,
+        "repo": "Qwen/Qwen2.5-Math-72B-Instruct",
+        "revision": "8fcf92b1eac8eca48c3d49778ad3dd1b394c9a17",
+        "split": "fit"
+      },
+      "denials": [
+        "outside verified roster",
+        "suite mask failed"
+      ],
+      "inventory_sha256": "73804b5949dda3c497116c6b0b4472c0c6fc040ffbef98f9212ed73b730aab88",
+      "repo": "Qwen/Qwen2.5-Math-72B-Instruct",
+      "revision": "8fcf92b1eac8eca48c3d49778ad3dd1b394c9a17"
+    },
+    "math-7B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": true,
+          "docvqa": false,
+          "humaneval": true,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "livecodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 7615616512,
+        "repo": "Qwen/Qwen2.5-Math-7B-Instruct",
+        "revision": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "3797b13240d17196c75cde044646804659995ebd8370860557b5c5fd93c9eec5",
+      "repo": "Qwen/Qwen2.5-Math-7B-Instruct",
+      "revision": "ef9926d75ab1d54532f6a30dd5e760355eb9aa4d"
+    },
+    "r1-14B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": true,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": true,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": true,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": false,
+        "lineage_id": "17lab/qwen14b-tool-routing-full-sft-s11",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 14770033664,
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "revision": "1df8507178afcc1bef68cd8c393f61a886323761",
+        "split": "val"
+      },
+      "denials": [
+        "outside verified roster",
+        "outside fit",
+        "suite mask failed"
+      ],
+      "inventory_sha256": "664bdf3205816252aa1168b4c412d30b18fa89ee0cf2658191f1a123ee14acff",
+      "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "revision": "1df8507178afcc1bef68cd8c393f61a886323761"
+    },
+    "r1-32B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": false,
+          "docvqa": true,
+          "humaneval": false,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": true,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": true,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "leaderboard_bbh",
+          "mbpp",
+          "humaneval"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": false,
+        "lineage_id": "deepseek-ai/deepseek-r1-distill-qwen-32b",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 32763876352,
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+        "revision": "711ad2ea6aa40cfca18895e8aca02ab92df1a746",
+        "split": "heldout"
+      },
+      "denials": [
+        "outside verified roster",
+        "outside fit",
+        "suite mask failed"
+      ],
+      "inventory_sha256": "a7b1b524c34af8a0ef5db2a0e06bc4f27bc0dcca99f01afef25dd3dc4d03cf97",
+      "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "revision": "711ad2ea6aa40cfca18895e8aca02ab92df1a746"
+    },
+    "reason-3B": {
+      "atlas": null,
+      "denials": [
+        "absent from atlas"
+      ],
+      "inventory_sha256": "043a3d7c657d3115f382899dca874ad258f9fd122e8c3459029f829b073c651d",
+      "repo": "LucyShashank/grpo-paper_base_grpo-qwen2.5-3b-instruct-gsm8k",
+      "revision": "15e39bb5f34dd487ab379e0f076972e2c1325ed0"
+    },
+    "reason-7B": {
+      "atlas": {
+        "eligibility": {
+          "aime_2024_2025": false,
+          "bigcodebench": true,
+          "chartqa": true,
+          "docvqa": false,
+          "humaneval": true,
+          "ifeval": true,
+          "leaderboard_bbh": false,
+          "leaderboard_musr": true,
+          "livecodebench": false,
+          "math_500": false,
+          "mathvista": true,
+          "mbpp": false,
+          "minerva_math": false,
+          "mmlu_pro": true,
+          "mmmu": true
+        },
+        "failed_targets": [
+          "math_500",
+          "aime_2024_2025",
+          "minerva_math",
+          "leaderboard_bbh",
+          "mbpp",
+          "livecodebench"
+        ],
+        "family": "causal_text_llm",
+        "in_verified_roster": true,
+        "lineage_id": "000adi/qwen2.5-0.5b-instruct-gensyn-swarm-scaly_shaggy_mosquito",
+        "measurement_tier": "live_gpu_forward",
+        "parameters": 7615616512,
+        "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+        "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+        "split": "fit"
+      },
+      "denials": [
+        "suite mask failed"
+      ],
+      "inventory_sha256": "e4073ce1be1c5c42a8a7d93480348d4677f502da62fe88bcbb66f489dd804387",
+      "repo": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60"
+    },
+    "sft-7B": {
+      "atlas": null,
+      "denials": [
+        "absent from atlas"
+      ],
+      "inventory_sha256": "02d97499187a9d2f9e7223feef2029b6378eeb7a57498873ce9e880ec6a5f75a",
+      "repo": "Thomas-Chou/OpenR1-Qwen-7B-SFT",
+      "revision": "d1bdc21a1c6566a446bea226adea583ca4fbe372"
+    },
+    "stratos-7B": {
+      "atlas": null,
+      "denials": [
+        "absent from atlas"
+      ],
+      "inventory_sha256": "be9c85f1c0ad987c6624522e01739b0a95be7f0376a0a684689b7d81c1b1dc12",
+      "repo": "bespokelabs/Bespoke-Stratos-7B",
+      "revision": "8fc949dadf3754b488b1d8405bc1a5537ba9f050"
+    }
+  },
+  "criteria": {
+    "dare_ties": "Requires a base. At least one non-base donor for a non-identity merge. With zero non-base inputs upstream returns the base.",
+    "della": "Requires a base. At least one non-base donor for a non-identity merge. With zero non-base inputs upstream returns the base.",
+    "linear": "One or more inputs. A nontrivial receiver blend needs a receiver and at least one donor.",
+    "model_stock": "Base plus at least two non-base inputs.",
+    "moe": "Qwen requires exactly one shared expert and at least as many routed experts as top-k. The matched control has one shared receiver, two routed donors and k=1.",
+    "slerp": "Exactly two inputs including the base, hence one non-base donor with receiver as base.",
+    "task_arithmetic": "Requires a base. At least one non-base donor for a non-identity merge. With zero non-base inputs upstream returns the base.",
+    "ties": "Requires a base. At least one non-base donor for a non-identity merge. With zero non-base inputs upstream returns the base."
+  },
+  "primary": [
+    "math_500",
+    "aime_2024_2025",
+    "minerva_math",
+    "mmlu_pro",
+    "ifeval",
+    "leaderboard_bbh",
+    "leaderboard_musr",
+    "humaneval",
+    "livecodebench",
+    "bigcodebench"
+  ],
+  "primary_same_shape_donor_count": {
+    "32B": 0,
+    "3B": 0,
+    "7B": 0
+  },
+  "provisional": {
+    "32B-moe": {
+      "admissible": false,
+      "config_sha256": "cb209ef9e52324498ce404dbdd51e51dfdeb5fe3c439098ad9b06441efbd6086",
+      "donors": [
+        "code-32B",
+        "r1-32B"
+      ],
+      "eligible_donors": [],
+      "inventory_sha256": "6d030bfb043514959c4ce7e75d747f01c23f9171be1db9f8c6e656ec97fb25e1"
+    },
+    "32B-ties": {
+      "admissible": false,
+      "config_sha256": "a4ef878e54feb0582460dabdc3e3cd96f30f42fff9e8760a2573223bc10a75a4",
+      "donors": [
+        "code-32B",
+        "r1-32B"
+      ],
+      "eligible_donors": [],
+      "inventory_sha256": "38c48f2b499d79e4bb3190a81e13e883db0f235247c733c5b6db3ebedbed3f85"
+    },
+    "3B-moe": {
+      "admissible": false,
+      "config_sha256": "ac067c759349f8b3caf878495b93b02d5db61dc5b481944a33a5b1f3a3549dd4",
+      "donors": [
+        "reason-3B",
+        "dra-3B"
+      ],
+      "eligible_donors": [],
+      "inventory_sha256": "6ee800472974bfa1097f92ee1becc9ffd9b85d2664319ad27ef397e1ceff802a"
+    },
+    "3B-ties": {
+      "admissible": false,
+      "config_sha256": "1e30f1e94da2376afa2f871629c847f958ed812d691d90f739e951c8af0c6d1a",
+      "donors": [
+        "reason-3B",
+        "dra-3B"
+      ],
+      "eligible_donors": [],
+      "inventory_sha256": "3cd50a0d45a86ebcbee28f6e4ca2d9ecf29b35a071cdb9b229cefa06ecaa5ec1"
+    },
+    "7B-moe": {
+      "admissible": false,
+      "config_sha256": "4d8a28e5cc09baa2bd479d35ee6b2b91b62f68ab1a4fd36ae98469c53767e6ca",
+      "donors": [
+        "math-7B",
+        "sft-7B"
+      ],
+      "eligible_donors": [],
+      "inventory_sha256": "a0e143601e04a0b128432c22dddd016964a5fc8bf3fd7134cc400e6b84082972"
+    },
+    "7B-ties": {
+      "admissible": false,
+      "config_sha256": "3ce3add24ae13656840f8627473afd9907dc4688468ba02d7a17e4539617add3",
+      "donors": [
+        "math-7B",
+        "sft-7B"
+      ],
+      "eligible_donors": [],
+      "inventory_sha256": "8b240d7a093543acdaec6d2e13fdd1daea4fa9c5795bd825e98d4485afc71c3a"
+    }
+  },
+  "reason": "The entire supported 10-suite fit intersection consists of two Mistral models. Neither is same-shape Qwen2.5. All six existing mergekit arms remain unscreened external-hub reference controls.",
+  "upstream": "mergekit 0.1.5",
+  "upstream_sha256": {
+    "merge_methods/base.py": "1f94679548dfc1557cf2d554439c4bafdc3bc9bc0f6b0387fd89b32c00e3034c",
+    "merge_methods/generalized_task_arithmetic.py": "b6519124f9d00312098dd8f5822aff6056d05b18ba069f1a40a94daba90dd66f",
+    "merge_methods/linear.py": "91e4658471a35752b8cfae8d690830d6c8bc780816a56bfb35ecd59b63fef31c",
+    "merge_methods/model_stock.py": "6ac4ebbcda9e8b5e215a742fa271e6da043c2df73248ed8b72eb02e3e0489801",
+    "merge_methods/registry.py": "0c354d77cc514aedc3a85d7dcb6c43e5863c5b5f3ba13471fa516fbeb7132cb1",
+    "merge_methods/slerp.py": "c8454e0e38dde860e154f46d7090fbd44b29e9ee6473c3c800c3eb5523091db5",
+    "moe/config.py": "b1fc9232fd7644c9673060738eda3ddada7c8d210d4e8c9dc114464244c637c0",
+    "moe/qwen.py": "f8492df7db9f3075d3530d969aaa006d54c61ee552d69a7d10a9f95902010caf"
+  }
+}
