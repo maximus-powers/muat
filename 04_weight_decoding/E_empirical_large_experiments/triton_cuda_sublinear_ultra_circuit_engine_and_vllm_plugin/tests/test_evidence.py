@@ -317,3 +317,60 @@ def test_layout_workload() -> None:
     assert row["context_length"] == 128
     with pytest.raises(ValueError, match="layout phase"):
         score.validate(records, "heldout", runtime, True)
+
+
+def test_volume_transport_dispatch_verifies_receipts(tmp_path: Path) -> None:
+    study = directory(tmp_path)
+    runtime = parse((study / "runtime.json").read_bytes())
+    rows = fixture({}, runtime)["records"]
+    execution = "in-transport-check"
+    transport_dir = tmp_path / "transport"
+    slot = transport_dir / execution
+    slot.mkdir(parents=True)
+
+    class Handle:
+        def __init__(self, chip: str, kind: str, tamper: str = "") -> None:
+            self.chip = chip
+            self.kind = kind
+            self.tamper = tamper
+
+        def spawn(self, exec_id: str, job: str, code: dict[str, str]) -> "Handle":
+            assert exec_id == execution and code
+            name = f"{self.chip}-{job}"
+            raw = canonical(rows[name])
+            (slot / f"{name}.json").write_bytes(
+                b"corrupt" if self.tamper == "bytes" else raw
+            )
+            self._receipt: dict[str, str | int] = {
+                "sha256": "0" * 64 if self.tamper == "sha" else sha(raw),
+                "size": True if self.tamper == "bool" else len(raw),
+            }
+            return self
+
+        def get(self) -> dict[str, str | int]:
+            return self._receipt
+
+    workers = {
+        (c, k): Handle(c, k) for c in PRICE for k in ("kernels", "layout", "serving")
+    }
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    out = confirmation.dispatch(
+        ledger, study, workers, execution, Volume(), transport_dir
+    )
+    assert set(out) == set(rows)
+    for tamper, match in (
+        ("sha", "transport digest"),
+        ("bytes", "transport digest"),
+        ("bool", "transport receipt"),
+    ):
+        bad_ledger = tmp_path / f"ledger-{tamper}"
+        bad_ledger.mkdir()
+        for p in slot.iterdir():
+            p.unlink()
+        bad_workers = dict(workers)
+        bad_workers[("L4", "kernels")] = Handle("L4", "kernels", tamper)
+        with pytest.raises(ValueError, match=match):
+            confirmation.dispatch(
+                bad_ledger, study, bad_workers, execution, Volume(), transport_dir
+            )

@@ -10,7 +10,7 @@ from typing import Any, Protocol
 from metrics import Row, canonical, need, parse, sha
 from score_frozen import SCOPE as SCOPE
 
-TOKEN = "human:88988207-ed6b-428e-923a-8d3985c20ef1:" + SCOPE
+TOKEN = "human:88988207-ed6b-428e-923a-8d3985c20ef1:" + SCOPE + "_v2"
 STEPS = (
     "claim.json",
     "reservation.json",

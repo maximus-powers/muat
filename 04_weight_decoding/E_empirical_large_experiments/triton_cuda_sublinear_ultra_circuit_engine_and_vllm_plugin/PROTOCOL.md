@@ -172,11 +172,23 @@ Only after independent review and explicit human authorization may
 an operator provide the scoped authorization to `confirmation.py`
 through `MUAT_CONFIRMATION`. The value in `custody.py` is a public
 scope identifier. Operational access controls must establish human
-consent. The independent read-only volume
-`muat-study48-independent-audit:/referee.json` must contain exactly
-the scorer binding, scope and status `independent-pass` under the keys
-`binding`, `scope` and `status`. The operator provisions an empty
-`muat-study48-stage2-prod-vol` only after approval.
+consent. The initial single-use launch at commit
+`8340a31dbea00afb3713ea9f47b294de952f05ad` (`ap-bX1opvcmCrAa2qdOwiz9Nx`,
+`fc-01MA69RDQEHWAEDQA1RF0YYBYE`) permanently preserved
+`muat-study48-stage2-prod-vol` at `1/1/1/0/0`: all six full-stack and
+serving workers returned inline, whereas all twelve network-blocked
+kernel workers (`1.18` to `2.40` MB uncompressed JSON) exceeded Modal's
+inline return limit and failed external blob-storage DNS lookup. The
+transport-only replacement confirmation retains all 115 package
+sources, distributions, worker scripts, seeds, batch sizes,
+workloads, metrics and decision rules unchanged, writes worker outputs
+to `muat-study48-stage2-transport-v2` verified against inline SHA-256
+and byte-length receipts, requires distinct authorization suffix `_v2`,
+binds independent read-only volume
+`muat-study48-independent-audit-v2:/referee.json` (`binding`, `scope`,
+`status` equal to `independent-pass`), reserves
+`muat-study48-stage2-once-v2`, and writes to an empty
+`muat-study48-stage2-recovery-vol` provisioned only after approval.
 
 Each confirmation record gives the panel, base seed and a SHA-256
 digest of the job and measured workload. The layout records give the

@@ -92,9 +92,14 @@ ruff format --check .
 
 ## Confirmation status
 
-The held-out panel remains sealed. No production volume was created.
-The five ledger positions are 0/0/0/0/0. Independent review must use
-the binding printed by the verifier and the reviewed Git revision.
-The [split manifest](splits_manifest.json) and protocol specify the
-only authorized confirmation path. The local synthetic export test
-does not contact Modal.
+The initial launch at `8340a31dbea00afb3713ea9f47b294de952f05ad`
+(`ap-bX1opvcmCrAa2qdOwiz9Nx`, `fc-01MA69RDQEHWAEDQA1RF0YYBYE`) consumed
+its claim at `1/1/1/0/0` on `muat-study48-stage2-prod-vol` when the
+twelve network-blocked kernel payloads exceeded Modal's inline return
+threshold and could not resolve external blob-storage DNS. That volume
+remains preserved untouched. The transport-only replacement launch binds
+`muat-study48-independent-audit-v2:/referee.json` and an empty
+`muat-study48-stage2-recovery-vol` (`0/0/0/0/0`) under authorization
+suffix `_v2`, with all package sources, batch sizes,
+workloads, seeds, metrics and thresholds unchanged. The local
+synthetic export test does not contact Modal.

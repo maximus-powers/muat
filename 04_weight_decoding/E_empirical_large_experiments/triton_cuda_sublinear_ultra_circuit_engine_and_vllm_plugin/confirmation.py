@@ -1,25 +1,35 @@
-"""Single-use confirmation. Only the coordinator can write the production ledger."""
+"""Single-use held-out confirmation coordinator for Study 48."""
 
 from __future__ import annotations
+
 import concurrent.futures
 import gzip
 import hmac
+import json
 import os
+import threading
 from pathlib import Path
 from typing import Any
+
 import modal
+
 import custody
 from freeze import distributions
 import score_frozen as score
 from grid import PARTITIONS, PRICE
-from metrics import JOBS, Row, canonical, need, parse, sha
+from metrics import JOBS, Row, canonical, integer, need, parse, sha
 
 INPUTS = Path("/inputs")
 LEDGER = Path("/production")
 AUDIT = Path("/audit")
+TRANSPORT = Path("/transport")
+TRANSPORT_VOL = "muat-study48-stage2-transport-v2"
+REGISTRY_NAME = "muat-study48-stage2-once-v2"
 
 
-def register(app: modal.App, chip: str, kind: str, runtime: Row) -> Any:
+def register(
+    app: modal.App, chip: str, kind: str, runtime: Row, transport: modal.Volume
+) -> Any:
     gpu = f"{chip}:{PARTITIONS[chip]}" if kind == "layout" else chip
     source = modal.Volume.from_name(score.VOLUME).with_mount_options(read_only=True)
     image = runtime["serving" if kind == "serving" else "cuda"]["image"]
@@ -31,7 +41,7 @@ def register(app: modal.App, chip: str, kind: str, runtime: Row) -> Any:
         name=f"{chip}-{kind}",
         serialized=True,
         include_source=False,
-        volumes={"/inputs": source},
+        volumes={"/inputs": source, "/transport": transport},
         cpu=4,
         memory=16384,
         timeout=2400,
@@ -40,7 +50,7 @@ def register(app: modal.App, chip: str, kind: str, runtime: Row) -> Any:
         single_use_containers=True,
         block_network=True,
     )
-    def run(job: str, code: dict[str, str]) -> bytes:
+    def run(execution: str, job: str, code: dict[str, str]) -> dict[str, str | int]:
         import hashlib
         import os
         import subprocess
@@ -48,6 +58,14 @@ def register(app: modal.App, chip: str, kind: str, runtime: Row) -> Any:
         import tempfile
         from pathlib import Path
 
+        if (
+            not execution.startswith("in-")
+            or "/" in execution
+            or ".." in execution
+            or "/" in job
+            or ".." in job
+        ):
+            raise ValueError("transport path")
         os.environ.update(
             TORCHINDUCTOR_COMPILE_THREADS="2",
             OMP_NUM_THREADS="2",
@@ -101,21 +119,73 @@ def register(app: modal.App, chip: str, kind: str, runtime: Row) -> Any:
                 ],
                 check=True,
             )
-            return output.read_bytes()
+            payload = output.read_bytes()
+            digest = hashlib.sha256(payload).hexdigest()
+            slot = Path("/transport") / execution
+            slot.mkdir(parents=True, exist_ok=True)
+            dest = slot / f"{chip}-{job}.json"
+            fd = os.open(
+                dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+            )
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if dest.read_bytes() != payload:
+                raise ValueError("transport write")
+            transport.commit()
+            return {"sha256": digest, "size": len(payload)}
 
     return run
 
 
-def dispatch(root: Path, study: Path, workers: dict[tuple[str, str], Any]) -> Row:
+def dispatch(
+    root: Path,
+    study: Path,
+    workers: dict[tuple[str, str], Any],
+    execution: str,
+    transport: custody.Volume,
+    transport_root: Path = TRANSPORT,
+) -> Row:
+    need(
+        execution.startswith("in-") and "/" not in execution and ".." not in execution,
+        "execution identity",
+    )
     jobs = [(chip, job) for job in JOBS for chip in PRICE]
     (root / "records").mkdir()
+    lock = threading.Lock()
 
     def evaluate(item: tuple[str, str]) -> tuple[str, Row]:
         chip, job = item
         kind = "kernels" if job.isdecimal() else job
         name = f"{chip}-{job}"
         code = score.confirmation_code(kind, study)
-        raw = workers[chip, kind].spawn(job, code).get()
+        receipt = workers[chip, kind].spawn(execution, job, code).get()
+        need(
+            isinstance(receipt, dict)
+            and set(receipt) == {"sha256", "size"}
+            and isinstance(receipt["sha256"], str)
+            and len(receipt["sha256"]) == 64
+            and integer(receipt["size"])
+            and receipt["size"] > 0,
+            "transport receipt",
+        )
+        with lock:
+            transport.reload()
+            slot = transport_root / execution
+            source = slot / f"{name}.json"
+            need(
+                slot.is_dir()
+                and not slot.is_symlink()
+                and source.is_file()
+                and not source.is_symlink(),
+                "transport file",
+            )
+            raw = source.read_bytes()
+        need(
+            len(raw) == receipt["size"] and sha(raw) == receipt["sha256"],
+            "transport digest",
+        )
         row = parse(raw)
         need(
             row["chip"] == chip and row["job"] == job and row["panel"] == "heldout",
@@ -169,19 +239,28 @@ def finish(root: Path, volume: custody.Volume, report: Row, runtime: Row) -> str
 
 
 def coordinate(
-    token: str, pin: Row, workers: dict[tuple[str, str], Any], volume: Any
+    token: str,
+    pin: Row,
+    workers: dict[tuple[str, str], Any],
+    volume: Any,
+    transport: Any | None = None,
 ) -> str:
     study = score.ROOT
     need(score.verify(study)["binding"] == pin, "freeze mismatch")
     runtime = parse((study / "runtime.json").read_bytes())
     custody.authenticate(token, pin, AUDIT)
     distributions(INPUTS, runtime["dist"])
-    registry = modal.Dict.from_name("muat-study48-stage2-once", create_if_missing=True)
+    registry = modal.Dict.from_name(REGISTRY_NAME, create_if_missing=True)
     rec = custody.acquire(
         LEDGER, volume, registry, token, pin, AUDIT, modal.current_input_id() or ""
     )
     custody.advance(LEDGER, volume, 2, dict(**rec, split=score.split()))
-    records = dispatch(LEDGER, study, workers)
+    active_transport = (
+        transport if transport is not None else modal.Volume.from_name(TRANSPORT_VOL)
+    )
+    records = dispatch(
+        LEDGER, study, workers, str(rec["execution"]), active_transport, TRANSPORT
+    )
     board = score.validate(records, "heldout", runtime)
     report = dict(
         **rec, scope=score.SCOPE, kind="production", records=records, scoreboard=board
@@ -200,8 +279,9 @@ def launch(token: str) -> str:
     app = modal.App("muat48-confirmation", include_source=False)
     volume = modal.Volume.from_name(score.PROD)
     audit = modal.Volume.from_name(score.AUDIT).with_mount_options(read_only=True)
+    transport = modal.Volume.from_name(TRANSPORT_VOL, create_if_missing=True)
     workers = {
-        (c, k): register(app, c, k, runtime)
+        (c, k): register(app, c, k, runtime, transport)
         for c in PRICE
         for k in ("kernels", "layout", "serving")
     }
@@ -220,6 +300,7 @@ def launch(token: str) -> str:
         volumes={
             "/audit": audit,
             "/production": volume,
+            "/transport": transport.with_mount_options(read_only=True),
             str(INPUTS): modal.Volume.from_name(score.VOLUME).with_mount_options(
                 read_only=True
             ),
@@ -232,12 +313,23 @@ def launch(token: str) -> str:
         single_use_containers=True,
     )
     def coordinator(authorization: str, binding: Row) -> str:
-        from confirmation import coordinate
+        from confirmation import TRANSPORT_VOL, coordinate
 
-        return coordinate(authorization, binding, workers, volume)
+        remote_volume = modal.Volume.from_name(score.PROD)
+        remote_transport = modal.Volume.from_name(TRANSPORT_VOL)
+        return coordinate(
+            authorization, binding, workers, remote_volume, remote_transport
+        )
 
     with app.run(detach=True):
-        return str(coordinator.spawn(token, pin).object_id)
+        return str(
+            json.dumps(
+                {
+                    "fc_id": str(coordinator.spawn(token, pin).object_id),
+                    "app_id": str(app.app_id),
+                }
+            )
+        )
 
 
 if __name__ == "__main__":

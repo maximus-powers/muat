@@ -29,8 +29,8 @@ SCOPE = "triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin_stage2"
 SOURCE = "f1bd44a319b01f58d2fbcd9c763aa14a184bfb394c546b588a2853c2972a5f75"
 EXPORT = ("heldout.json.gz", "heldout.sha256")
 VOLUME = "muat-study48-ultra-circuit-engine-vol"
-PROD = "muat-study48-stage2-prod-vol"
-AUDIT = "muat-study48-independent-audit"
+PROD = "muat-study48-stage2-recovery-vol"
+AUDIT = "muat-study48-independent-audit-v2"
 IGNORED = {
     ".work",
     "__pycache__",
