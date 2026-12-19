@@ -1,4 +1,4 @@
-"""Verify the partial development record from a plain, disconnected archive."""
+"""Verify the frozen development record from a plain, disconnected archive."""
 
 from __future__ import annotations
 
@@ -47,7 +47,31 @@ def verify(root: Path = ROOT) -> Row:
     packages(root)
     split = json.loads((root / "splits_manifest.json").read_bytes())
     verify_custody(split)
+    check(
+        sha(canonical({k: v for k, v in split.items() if k != "stage2"}))
+        == "ac0547b4608f52d8a3682154ee7536dd5e359545bb62946eef8be29610369dc8",
+        "Development split drift",
+    )
     dev = json.loads(gzip.decompress((root / "development.json.gz").read_bytes()))
+    check(
+        dev["fitted"]["inventory"]
+        == json.loads((root / "inventory.json").read_bytes()),
+        "Header record",
+    )
+    prior = {k: v for k, v in dev.items() if k != "fitted"}
+    prior["status"] = "incomplete"
+    check(
+        sha(canonical(prior))
+        == "b87c648b1aeef598f2cacffe063f0221126f5ef80576563670a223ac75319c68",
+        "Original calibration changed",
+    )
+    from artifacts import pointer, check_files
+
+    check(
+        (root / "trained_volume.sha256").read_text() == pointer(dev["fitted"]["files"]),
+        "Volume commitment",
+    )
+    check_files(dev["fitted"])
     board = replay(dev, split)
     check(board == json.loads((root / "scoreboard.json").read_bytes()), "Score drift")
     check((root / "RESULTS.md").read_text() == results(board), "Report drift")
@@ -59,6 +83,11 @@ if __name__ == "__main__":
     parser.add_argument("--verify", action="store_true", required=True)
     parser.parse_args()
     report = verify()
+    decision = (
+        "Eligible for independent review."
+        if report["eligible"]
+        else "Certification failed. Stage 2 closed."
+    )
     print(
-        f"Verified {len(report['models'])} development controls. Stage 1 incomplete. Stage 2 closed."
+        f"Verified {len(report['models'])} development prints. Stage 1 measurements frozen. {decision}"
     )

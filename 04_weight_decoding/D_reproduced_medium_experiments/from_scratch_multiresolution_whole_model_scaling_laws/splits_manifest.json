@@ -275,8 +275,8 @@
     "referee": "muat-study51-independent-audit:/referee.json",
     "single_use": true,
     "workers": [
-      12,
-      20
+      6,
+      8
     ]
   },
   "wiki_sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c"

@@ -1,4 +1,4 @@
-"""Replay measured controls. Missing evaluations have no score."""
+"""Replay the control and trained panels. Missing evaluations have no score."""
 
 from __future__ import annotations
 
@@ -118,7 +118,12 @@ def grams(row: Row) -> tuple[int, int]:
     core = ids[:-1] if ids[-1] in eos else ids
     n = max(0, len(core) - 3)
     unique = len({tuple(core[i : i + 4]) for i in range(n)})
-    check((n, unique) == (row["total_4grams"], row["unique_4grams"]), "Four-gram drift")
+    check(
+        type(row["total_4grams"]) is int
+        and type(row["unique_4grams"]) is int
+        and (n, unique) == (row["total_4grams"], row["unique_4grams"]),
+        "Four-gram drift",
+    )
     return n, unique
 
 
@@ -304,9 +309,11 @@ def induction(rows: list[Row]) -> dict[str, int]:
     return scores
 
 
-def replay(dev: Row, split: Row) -> Row:
+def replay_controls(dev: Row, split: Row) -> Row:
     check(
-        dev["status"] == "incomplete" and dev["certificates"] == [],
+        dev["status"] == "incomplete"
+        and dev["certificates"] == []
+        and "fitted" not in dev,
         "Unsupported completion claim",
     )
     atlas = dev["atlas"]
@@ -394,8 +401,42 @@ def replay(dev: Row, split: Row) -> Row:
         )
         prev = x["distinct"]
     return dict(
+        status="incomplete",
         eligible_lineages=counts,
         models=summary,
         lexical=lex["rows"],
         peak_overlapping_jobs=peak,
+    )
+
+
+def replay(dev: Row, split: Row) -> Row:
+    from validation import replay_fitted, provenance, contrasts, origin_checks
+    from design import RETRIEVAL
+
+    check(
+        dev.get("status") == "frozen" and "fitted" in dev,
+        "Unsupported completion claim",
+    )
+    original = {k: v for k, v in dev.items() if k != "fitted"}
+    original["status"] = "incomplete"
+    result = replay_controls(original, split)
+    fitted = replay_fitted(dev, split, result["models"])
+    active = provenance(dev["fitted"], dev["atlas"])
+    result["models"].update(fitted)
+    conflicts = origin_checks(dev)
+    eligible = (
+        not conflicts
+        and all(
+            m["audit"].get("certificate") and m["audit"]["below_limit"]
+            for m in fitted.values()
+        )
+        and all(len(fitted[n]["audit"].get("shares", {})) >= 10 for n in RETRIEVAL)
+    )
+    return dict(
+        result,
+        status="frozen",
+        eligible=eligible,
+        target_conflicts=conflicts,
+        development_peak=active,
+        **contrasts(fitted),
     )

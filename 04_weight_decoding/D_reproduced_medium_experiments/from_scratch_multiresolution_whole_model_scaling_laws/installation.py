@@ -12,7 +12,7 @@ from pathlib import Path
 from metrics import IMAGES, PINS, canonical, sha
 
 
-def verify_installation(package: str) -> None:
+def verify_installation(package: str) -> dict[str, str | int]:
     dist = distribution(package)
     if dist.version != PINS[package] or not dist.files:
         raise ValueError("Unexpected installation")
@@ -34,7 +34,7 @@ def verify_installation(package: str) -> None:
     ]
     if missing or not hashes or not module.is_dir():
         raise ValueError(f"Unrecorded source or task files {missing[:3]}")
-    result = dict(
+    result: dict[str, str | int] = dict(
         package=package,
         version=dist.version,
         image=IMAGES[package],
@@ -42,11 +42,13 @@ def verify_installation(package: str) -> None:
         installed_sha256=sha(canonical(hashes)),
         packages=sha(Path("/opt/study/packages.txt").read_bytes()),
     )
+    return result
+
+
+if __name__ == "__main__":
+    package = sys.argv[1]
+    result = verify_installation(package)
     print(result)
     (Path("/out") / f"{package}.installation.json").write_text(
         json.dumps(result, sort_keys=True)
     )
-
-
-if __name__ == "__main__":
-    verify_installation(sys.argv[1])

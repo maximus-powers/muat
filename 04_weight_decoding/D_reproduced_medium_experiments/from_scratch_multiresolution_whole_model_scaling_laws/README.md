@@ -1,53 +1,47 @@
-# Can an untrained printer produce a usable language model?
+# Can a fitted printer produce a usable language model from scratch?
 
-**Development controls only. Stage 1 is incomplete and Stage 2 is closed.**
-Twenty prints contain 504 million to 1.51 billion parameters with no base
-checkpoint. The generator has random parameters. The measurements describe
-that initial state. They cannot establish a scaling law for a fitted printer.
+**Stage 1 measurements are frozen. The promotion test failed. Stage 2 is closed.**
 
-The 16-layer blank dense model had perplexity 199733.14 on 13854 prose
-tokens. The corresponding circuit model had perplexity 199762.41. Neither
-stopped naturally on any of 128 prompts. Both answered 4 of 12 BBH items
-and met 2 of 12 IFEval instructions at prompt level. Each scored zero on
-the other six open tasks. These counts illustrate why the random baseline
-needs to be measured even on forced-choice tasks.
+The full-probe circuit scored **151,163.49 perplexity** on 13,854 prose
+tokens. Its matched blank scored 154,272.23. Neither stopped naturally
+on any of 128 prompts. The same problem persisted across five probe
+budgets, six depths and four corpus sizes. No new checkpoint recovered
+the next token in any of 32 induction trials.
 
-Across the 20 prints, 0 of 2560 generations ended naturally and 0 of
-640 induction trials recovered the next token. The four target contrasts
-changed checkpoint bytes but produced no specialization flip. Every one
-scored 0/12 on HumanEval+, MBPP+, MATH-500 and GSM8K and 0/14 on Minerva.
-The recurrent controls had mean absolute next-token entropy errors of
-6.041 and 3.783 nats for the 1.4B and 2.8B targets.
+The print contains 23,481,408 parameters generated without copying a
+base trunk or running an optimizer on the target language model.
+It has 16 layers at width 64, one rotary head and a 16 by 16 product-key
+array on alternate layers. A new blank matches this geometry. The
+20 original controls used width 1,024. Their different capacity limits
+direct comparisons.
 
-[Results](RESULTS.md) lists item counts, perplexity, EOS, repetition,
-induction recall, two recurrent fingerprint comparisons and lexical
-coverage. [Protocol](PROTOCOL.md) describes which measurements are
-comparable and how each control was generated. Raw item scores, token
-witnesses, input hashes, installed file checks, print receipts and log
-identities are in [development.json.gz](development.json.gz).
+The evidence does not establish fluent transfer, a predictive scaling law
+or the Meta Universal Approximation Theorem. [Results](RESULTS.md) gives
+counts, denominators, three descriptive scaling fits, the specialization
+test and all similarity peaks. [Protocol](PROTOCOL.md) gives the exact
+training targets, memory and split boundaries, and comparison limitations.
 
-## Why certification remains open
+## Why confirmation is closed
 
-The atlas contains 160000 records, of which 115060 belong to fit. The
-number of admissible lineages is an upper bound before requiring matched
-tensor layouts. GSM8K has no screen. MBPP has one eligible lineage, BBH
-four and MATH-500 eight. None meets the required ten. The catalogue also
-lacks a complete inventory of configuration tuples. No tensor-similarity
-peak, anti-copy certificate, lineage attribution or trained comparison
-is reported. Checkpoint hashes establish file identity only.
+- The full-probe aligned peak of **0.9999054995** exceeds the required
+  strict bound of 0.9999. The maximizing pair consists of normalization
+  gains. This can happen even on a blank model. The strict test still fails.
+- The live configuration inventory covers all 158 measured Atlas models.
+  Forty distinct tuples occur. No chosen circuit tuple occurs in that set.
+  Complete tuples are absent from the other catalogue records.
+- The 48 clean Fit operators have 20 components. Each component changed
+  the printed weights when its addresses were removed. The retrieved
+  models failed the package ancestry check. Four projected Fit teachers
+  do not provide all 48 source models in the common tensor layout.
+- The code and math targets come from a Fit component also represented
+  in the bank. Their midpoint is a synthetic target. The two blind Mamba
+  components are disjoint from Fit. They did not produce fluent Transformers.
 
-The exported bfloat16 tensor names, shapes, offsets, storage lengths and
-parameter totals were checked independently of the model constructors.
-All 15589 recorded lm_eval files, 284 LightEval files and 52 EvalPlus
-files with installation hashes matched their respective records in the
-pinned images. The checks also cover unrecorded Python and YAML files.
-This is an installation integrity check. It assumes the image and its
-distribution records are trusted.
+## Replay
 
-## Verify a copy of this directory
-
-Run with Python 3.11 or newer. The replay uses the standard library,
-reads no Git history and requires no network access.
+Python 3.11 or newer suffices for the first two commands. A plain copy
+of this directory works offline. The tests also exercise a synthetic
+one-use export. No production data is required.
 
 ```sh
 python3 -S score_frozen.py --verify
@@ -58,44 +52,52 @@ ruff check .
 ruff format --check .
 ```
 
-Replay verifies the study file inventory, the locked package manifest,
-the alignment of open IDs, engine and checkpoint bindings, stopping
-conditions, four-gram counts, perplexities and score totals. It does
-not execute the benchmark suites again. The checkout test separately
-hashes the 115 source files when they are present.
+[development.json.gz](development.json.gz) contains the original
+calibration record and the new measurements, training traces,
+case-level native scores, token witnesses, masks and audit results.
+[scoreboard.json](scoreboard.json) contains the replayed values.
+[SHA256SUMS](SHA256SUMS) binds the files in this directory.
+[packages.json](packages.json) separately identifies the 115 source
+files. The offline replay checks the archived manifest. The checkout
+test also reads the actual package sources when present.
 
-## Development execution
+## Reproduce the development run
 
-Use an isolated Modal workspace with the pinned images in
-[dispatch.py](dispatch.py). Keep model artifacts on Modal. [volume.sha256](volume.sha256) identifies the 857-entry volume inventory.
-The output volume `muat-study51-from-scratch-truth-test-vol` contains the models,
-print receipts, native harness artifacts, logs, evidence and its own
-`SHA256SUMS`. Use a new output volume for a new run. The collector rejects
-ambiguous successful runs for one model and task.
+Use a fresh copy of the original development inputs. Preserve
+`muat-study51-from-scratch-truth-test-vol` and its original
+`evidence/` and `SHA256SUMS`. [volume.sha256](volume.sha256) identifies
+that earlier calibration snapshot. [trained_volume.sha256](trained_volume.sha256)
+identifies the additional file manifest under `frozen/` on the same volume.
+Its paths are relative to the volume root. The source weights, native
+output files and logs remain private. Only the study working volume is
+writable. Mount the Atlas at `/atlas` and the hypernetwork source at
+`/hyper` read-only. See [dispatch.py](dispatch.py) for image and volume
+identities. Run the preparation and collection scripts with the working
+volume at `/study`. GPU processes see it at `/out`.
 
-1. Mount the atlas volume `muat-study46-omnimodal-160k-atlas-vol`
-   subdirectory `/bundle` read-only at `/atlas` and the development volume
-   at `/out`. Mount only the open selection subdirectory
-   `/prestage_v1/offline/selection` of `muat-study47-clean-flagship-vol`
-   read-only at `/open`. Run `prepare.py` to fetch pinned public inputs and
-   copy open files. In a separate sandbox mount the same source volume's
-   `/prestage_v1/weights/3B` read-only at `/token` and call
-   `prepare.tokenizer()`. Only the four tokenizer files are copied.
-2. Run `atlas.py` and `conditioning.py` with the three package source
-   roots on `PYTHONPATH`. Run `installation.py PACKAGE` in the corresponding
-   evaluator image for each of `lm_eval`, `lighteval` and `evalplus`.
-   Use the interpreter at `/opt/upstream/bin/python`.
-3. The launcher accepts a Modal sandbox ID for a checkout under
-   `/workspace/repo`, followed by up to 24 different `task:model`
-   arguments. Dispatch `print:dense-16` and the rest of the print roster
-   before dispatching any measurements. Task names are `retention`,
-   `induction` or the upstream keys in [metrics.py](metrics.py).
-   Run `lexical.py` on CPU after the dense 16-layer export.
-4. After all jobs finish, run `collect.py` on the development volume to
-   rehash the native outputs. Copy only the three records under
-   `evidence/` here. Generate `RESULTS.md` with `report.py` and compute
-   the study inventory with `score_frozen.sums` before independent replay.
+1. Verify the original open selection and the original controls with
+   the locked sources. Prepare the reference modules with `upstream.py`,
+   headers with `inventory.py`, and Fit teachers with `anchors.py`
+   and `charts.py`. The preparation used Transformers 4.55.2 for
+   omitted configuration defaults. Expose the three local package
+   source directories on the Python import path.
+2. The dispatcher takes the checkout sandbox ID and a list of
+   `task:name` arguments. Run `corpus:24` and `corpus:1000`, then
+   `train:N` for each of 24, 1000, 10000 and 115060. The other two
+   upstream learners come from the read-only source.
+3. Run `generate:NAME` for each entry in [design.py](design.py), then
+   `audit:NAME` and its listed measurement tasks. The audit is a CPU
+   job. GPU functions use at most six containers per pool. Limit the
+   aggregate active window to eight across launches. Retain all native
+   output files, including failed-run logs. Only one successful log
+   per task and arm is admissible. Run `python audit.py components`
+   with the checked-out package to test actual target ancestry.
+4. Run `freeze.py` with PyArrow, PyTorch and safetensors against the
+   working volume. It rehashes checkpoints, reads the native question
+   and score records, derives the reports and writes the checksums.
+   Run the disconnected replay before review.
 
-The initial 16 print requests ran sequentially. Across all batches the
-workspace capped concurrency at ten GPUs. The recorded maximum counts
-overlapping successful processes, including export and loading time.
+The original untrained path remains available via `prepare.py`,
+`atlas.py`, `conditioning.py`, `installation.py`, `synthesis.py`,
+`lexical.py` and `collect.py`. The final replay consumes the preserved
+calibration measurements. No confirmation split has been opened.

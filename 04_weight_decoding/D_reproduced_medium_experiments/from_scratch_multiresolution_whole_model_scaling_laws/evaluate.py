@@ -16,6 +16,7 @@ from zipfile import ZipFile
 
 ROOT = Path("/out")
 PANEL = ROOT / "selection"
+PROSE = ROOT / "prose.json"
 LM = {
     "mmlu_pro": "exact_match",
     "leaderboard_bbh": "acc_norm",
@@ -51,7 +52,7 @@ def retention(model: Path) -> list[dict[str, Any]]:
         enable_prefix_caching=False,
     )
     tok = engine.get_tokenizer()
-    rows = read(ROOT / "prose.json")
+    rows = read(PROSE)
     queries = [
         tok.apply_chat_template(
             [{"role": "user", "content": row[1]}],
@@ -232,8 +233,10 @@ def benchmark(task: str, model: Path, work: Path, record: dict[str, Any]) -> Non
         native = read(path)["eval"]
         if set(native) != set(spec["ids"]):
             raise ValueError("EvalPlus coverage")
+        record["outcomes"] = {}
         for item in spec["ids"]:
             (row,) = native[item]
+            record["outcomes"][item] = [row["base_status"], row["plus_status"]]
             scores[item] = int(
                 row["base_status"] == "pass" and row["plus_status"] == "pass"
             )
@@ -278,6 +281,49 @@ def induction(model: Path) -> list[dict[str, Any]]:
     ]
 
 
+def coalesce(config: dict[str, Any], task: str) -> None:
+    """Coalesce adjacent eligible intervals in this single-suite runtime view."""
+    from weight_decoding.omnimodal_hypernetwork import AtomProvenance
+
+    for layer in config["provenance"]:
+        if not layer:
+            continue
+        old = [AtomProvenance.deserialize(json.dumps(item)) for item in layer]
+        merged: list[Any] = []
+        for b in old:
+            if (
+                merged
+                and task in merged[-1].eligible_suites
+                and task in b.eligible_suites
+            ):
+                a = merged.pop()
+                if a.stop != b.start:
+                    raise ValueError("Gap in address map")
+                merged.append(
+                    AtomProvenance(
+                        a.start,
+                        b.stop,
+                        a.source_donors + b.source_donors,
+                        (task,),
+                        tuple(sorted(set(a.source_lineages + b.source_lineages))),
+                    )
+                )
+            else:
+                merged.append(b)
+
+        def bits(arr: list[Any]) -> list[int]:
+            return [
+                k
+                for x in arr
+                if task in x.eligible_suites
+                for k in range(x.start, x.stop)
+            ]
+
+        if bits(old) != bits(merged):
+            raise ValueError("Mask changed during coalescing")
+        layer[:] = [json.loads(b.serialize()) for b in merged]
+
+
 def run(name: str, task: str) -> None:
     if version("vllm") != "0.10.1.1":
         raise ValueError("Engine drift")
@@ -299,6 +345,23 @@ def run(name: str, task: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         os.chdir(work)
+        config = read(model / "config.json")
+        if config.get("provenance") and task not in {"induction", "retention"}:
+            if task == "gsm8k":
+                raise ValueError("No eligible donor")
+            scoped = work / "scoped"
+            scoped.mkdir()
+            for fname in receipt["sha256"]:
+                if fname != "config.json":
+                    (scoped / fname).symlink_to(model / fname)
+            config["active_suite"] = task
+            coalesce(config, task)
+            record["coalesced"] = True
+            (scoped / "config.json").write_text(json.dumps(config, sort_keys=True))
+            record.update(
+                active_suite=task, config_sha256=digest(scoped / "config.json")
+            )
+            model = scoped
         if task == "induction":
             record["trials"] = induction(model)
         elif task == "retention":

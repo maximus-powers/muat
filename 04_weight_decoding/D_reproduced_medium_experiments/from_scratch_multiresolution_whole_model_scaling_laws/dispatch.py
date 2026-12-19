@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import modal
@@ -20,7 +21,7 @@ def payload(sandbox: str) -> bytes:
     command = """set -e
 cd /workspace/repo
 python3 -B -S -c 'import sys,pathlib;sys.path.insert(0,"04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws");import score_frozen;score_frozen.packages(score_frozen.ROOT,pathlib.Path.cwd())'
-tar czf - 0*/[a-z]*-*/src/ 04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/*.py
+tar czf - 0*/[a-z]*-*/src/ 04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/*.py 04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/inventory.json
 """
     p = sb.exec("bash", "-c", command, text=False)
     data: bytes = p.stdout.read()
@@ -29,24 +30,46 @@ tar czf - 0*/[a-z]*-*/src/ 04_weight_decoding/D_reproduced_medium_experiments/fr
     return data
 
 
-def register(app: Any, image: str, volume: Any) -> Any:
+def register(app: Any, image: str, volume: Any, *, sealed: bool = False) -> Any:
+    if sealed:
+        from confirmation import REFEREE
+
+        mounts: dict[str, Any] = {
+            "/out": volume.with_mount_options(read_only=True),
+            "/audit": modal.Volume.from_name(
+                REFEREE.partition(":")[0]
+            ).with_mount_options(read_only=True),
+        }
+    else:
+        mounts = {
+            "/out": volume,
+            "/atlas": modal.Volume.from_name(
+                "muat-study46-omnimodal-160k-atlas-vol"
+            ).with_mount_options(read_only=True),
+            "/hyper": modal.Volume.from_name(
+                "muat-study49-omnimodal-160k-hypernet-vol"
+            ).with_mount_options(read_only=True),
+        }
+
     @app.function(  # type: ignore[untyped-decorator]
         name="measure_" + image,
         serialized=True,
         include_source=False,
-        image=modal.Image.from_id(IMAGES[image]),
-        gpu=["L40S", "L4"],
+        image=modal.Image.from_id(IMAGES["lm" if image == "audit" else image]),
+        gpu=None if image == "audit" else ["L40S", "L4"],
         cpu=4,
         memory=32768,
-        volumes={"/out": volume},
-        timeout=1800,
+        volumes=mounts,
+        timeout=5400,
         block_network=True,
-        max_containers=20,
+        max_containers=6,
         buffer_containers=0,
         retries=0,
         scaledown_window=30,
     )
-    def job(bundle: bytes, task: str, name: str) -> dict[str, Any]:
+    def job(
+        bundle: bytes, task: str, name: str, expected_panel: str = ""
+    ) -> dict[str, Any]:
         import hashlib
         import io
         import os
@@ -89,19 +112,31 @@ def register(app: Any, image: str, volume: Any) -> Any:
             TOKENIZERS_PARALLELISM="false",
             PYTHONHASHSEED="0",
         )
-        work = Path("/out/logs") / name / task
+        work = root / "results" if sealed else Path("/out/logs") / name / task
         work.mkdir(parents=True, exist_ok=True)
         logfile = work / (modal.current_input_id() + ".log")
         start = time.time()
-        script = "synthesis.py" if task == "print" else "evaluate.py"
+        script = {
+            "print": "synthesis.py",
+            "corpus": "corpus.py",
+            "train": "train.py",
+            "generate": "generate.py",
+            "audit": "audit.py",
+        }.get(task, "evaluate.py")
+        if sealed:
+            if not expected_panel or name != "closed":
+                raise ValueError("Missing sealed binding")
+            env["PANEL_COMMITMENT"] = expected_panel
+            script = "sealed.py"
         with logfile.open("w") as f:
             f.write(
                 f"{env['MODAL_IMAGE_ID']} {hashlib.sha256(bundle).hexdigest()} {start}\n"
             )
             f.flush()
-            subprocess.run(
-                ["nvidia-smi", "--query-gpu=name,uuid", "--format=csv"], stdout=f
-            )
+            if image != "audit":
+                subprocess.run(
+                    ["nvidia-smi", "--query-gpu=name,uuid", "--format=csv"], stdout=f
+                )
             rc = subprocess.run(
                 ["/opt/upstream/bin/python", "-u", str(study / script), name, task],
                 cwd=work,
@@ -110,6 +145,13 @@ def register(app: Any, image: str, volume: Any) -> Any:
                 stderr=subprocess.STDOUT,
             ).returncode
             f.write(f"\nexit={rc} finish={time.time()}\n")
+        if sealed:
+            import json
+
+            if rc:
+                raise RuntimeError("Confirmation worker failed")
+            record: dict[str, Any] = json.loads((work / "receipt.json").read_bytes())
+            return record
         volume.commit()
         return dict(
             task=task,
@@ -122,12 +164,14 @@ def register(app: Any, image: str, volume: Any) -> Any:
     return job
 
 
-def main(sandbox: str, jobs: list[str]) -> None:
+def main(sandbox: str, jobs: list[str], window: int = 6) -> None:
+    if not 1 <= window <= 6:
+        raise ValueError("Worker window")
     app = modal.App("muat-s51-development")
     volume = modal.Volume.from_name(VOLUME)
     bundle = payload(sandbox)
-    if not 1 <= len(jobs) <= 24 or len(set(jobs)) != len(jobs):
-        raise ValueError("Use unique jobs, up to 24 per batch")
+    if not 1 <= len(jobs) or len(set(jobs)) != len(jobs):
+        raise ValueError("Use unique jobs")
     requests = []
     for key in jobs:
         task, name = key.split(":")
@@ -137,6 +181,10 @@ def main(sandbox: str, jobs: list[str]) -> None:
             or task
             not in {
                 "print",
+                "corpus",
+                "train",
+                "generate",
+                "audit",
                 "retention",
                 "induction",
                 "mmlu_pro",
@@ -151,7 +199,9 @@ def main(sandbox: str, jobs: list[str]) -> None:
         ):
             raise ValueError("Invalid development job")
         engine = (
-            "code"
+            "audit"
+            if task == "audit"
+            else "code"
             if task in ("mbpp", "humaneval")
             else "light"
             if task == "math_500"
@@ -163,16 +213,19 @@ def main(sandbox: str, jobs: list[str]) -> None:
     }
     with app.run(detach=True):
         print(app.app_id, [f.object_id for f in functions.values()], flush=True)
-        calls = [functions[e].spawn(bundle, t, n) for e, t, n in requests]
-        failed = 0
-        for call in calls:
+
+        def execute(request: tuple[str, str, str]) -> int:
+            engine, task, name = request
             try:
-                report = call.get()
-                failed += int(report["rc"] != 0)
-                print(report, flush=True)
+                report = functions[engine].spawn(bundle, task, name).get()
+                print(report if report["rc"] else (name, task, "OK"), flush=True)
+                return int(report["rc"] != 0)
             except Exception as exc:
-                print(str(exc)[-1000:], flush=True)
-                failed += 1
+                print(name, task, str(exc)[-1000:], flush=True)
+                return 1
+
+        with ThreadPoolExecutor(window) as pool:
+            failed = sum(pool.map(execute, requests))
         if failed:
             raise RuntimeError(f"{failed} jobs failed")
 

@@ -13,7 +13,7 @@ from typing import Any
 
 from confirmation import custody
 from layout import inspect
-from metrics import ARMS, PINS, SUITES, canonical, check, replay
+from metrics import ARMS, PINS, SUITES, canonical, check, replay_controls
 
 ROOT = Path("/out")
 
@@ -29,6 +29,10 @@ def digest(p: Path) -> str:
 
 
 def main() -> None:
+    check(
+        not (ROOT / "evidence").exists() and not (ROOT / "SHA256SUMS").exists(),
+        "Existing calibration evidence",
+    )
     panel = ROOT / "selection"
     ids = read(panel / "split.json")["panels"]
     code = read(panel / "code_ids.json")
@@ -111,7 +115,7 @@ def main() -> None:
         measurements=measurements,
         logs=logs,
     )
-    summary = replay(dev, split)
+    summary = replay_controls(dev, split)
     for name, record in summary["models"].items():
         print(name, {k: v for k, v in record.items() if k != "checkpoint"})
     freeze = ROOT / "evidence"

@@ -35,7 +35,9 @@ def test_closed_replay(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("Network use")
 
     monkeypatch.setattr(socket, "socket", deny)
-    assert len(verify()["models"]) >= 16
+    board = verify()
+    assert len(board["models"]) == 44
+    assert board["status"] == "frozen" and board["eligible"] is False
 
 
 def test_plain_archive(tmp_path: Path) -> None:
@@ -56,6 +58,7 @@ def test_plain_archive(tmp_path: Path) -> None:
         ],
         cwd=tmp_path,
         check=True,
+        timeout=20,
     )
     (tmp_path / "extra").write_text("unknown")
     with pytest.raises(ValueError, match="Archive drift"):
@@ -82,6 +85,9 @@ def test_cap_eos() -> None:
     assert grams(witness([3] * 511 + [151645], False, 508, 1)) == (508, 1)
     assert grams(witness([3] * 512, False, 509, 1)) == (509, 1)
     assert grams(witness([1, 2, 3, 4, 151643], True, 1, 1)) == (1, 1)
+    assert grams(witness([3] * 511 + [151645], True, 508, 1)) == (508, 1)
+    with pytest.raises(ValueError):
+        grams(witness([5] * 512, False, 509, True))
 
 
 @pytest.mark.parametrize(
