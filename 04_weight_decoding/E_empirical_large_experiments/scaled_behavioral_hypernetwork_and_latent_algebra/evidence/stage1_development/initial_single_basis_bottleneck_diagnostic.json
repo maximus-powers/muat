@@ -1,0 +1,34 @@
+{
+  "architecture_stage": "initial_single_shared_basis_diagnostic",
+  "mechanistic_bottlenecks_identified": [
+    {
+      "bottleneck": "single_shared_singular_basis_across_distinct_task_vectors",
+      "diagnosis": "Modulating one shared (L, R) basis pair via 544 diagonal scalars could not span 72 distinct full-rank task vectors (each of differential rank r_eff_99=534), leaving Phase-1B normalized differential MSE at 1.24 and drifting unfrozen base carriers.",
+      "pure_resolution": "Freeze base carriers after Phase-1A convergence (base_rel_mse=4.3e-5) and replace single-basis diagonal scaling with B=12 independent high-rank (r_b=160) neural circuit subspaces gated oddly by circuit latent slots (full rank 576 combined span)."
+    },
+    {
+      "bottleneck": "per_entity_carrier_column_permutation_in_novel_probes",
+      "diagnosis": "Entity probe rows filled columns 18..63 from prompt-specific top-k tokens, placing hundreds-digit tokens '0'..'9' at different column indices across different entities and causing the shared entity slot encoder to decode valid counterfactual strings on mismatched digits.",
+      "pure_resolution": "Fix canonical carrier columns 0..9 to digits '0'..'9' and columns 10..17 to the 8 counterfactual unit tokens identically across all planted_novel_entities probes, and train AssociativeEntityLayerHead with dedicated functional rollouts on meta_train packs 72..127."
+    },
+    {
+      "bottleneck": "under_allocated_early_exit_readout_steps",
+      "diagnosis": "Early depths K in {4, 8, 12, 16} received only 18 functional alignment steps each while competing with trunk updates.",
+      "pure_resolution": "Train dedicated rank-256 terminal readout adapters on boundary layers {3, 7, 11, 15} with frozen trunk across K in {4, 8, 12, 16}."
+    }
+  ],
+  "observed_metrics": {
+    "cramped_tier_top_four_domain_accuracy": 0.0975,
+    "cramped_tier_top_perplexity": 6233.336194401144,
+    "cramped_unseen_novel_fact_accuracy": 0.0,
+    "initial_scaled_gauge_invariance_l2": 0.13281884789466858,
+    "initial_scaled_tier_top_four_domain_accuracy": 0.02,
+    "initial_scaled_tier_top_perplexity": 98490.49282127857,
+    "initial_scaled_unseen_novel_fact_accuracy": 0.0,
+    "initial_scaled_unseen_pack0_world_accuracy": 0.8875
+  },
+  "stage": "stage1_exploratory_development",
+  "stage2_confirmation_status": "reserved_pending_protocol_signoff_and_fresh_single_use_subject_set",
+  "validation_split_role": "stage1_open_development_validation_128_train_16_dev_val",
+  "verifier_sha256": "ab752f42b1924247800ee4bf49bc52b0dedda9a01f50f90a9b310b2e0bf66ad8"
+}

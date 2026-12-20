@@ -1,0 +1,18 @@
+{
+  "diagnostic_name": "unmasked_entity_slot_leakage_and_fact_circuit_drift",
+  "mechanism_identified": "Post-Phase-1C circuit trunk achieved cold Tier-T PPL=824.34, World=0.975, Logic=1.000, Agg4=0.5713, Fluency=0.969, and cold Math_rot+Code PPL=1087.48, Math=0.090, Code=0.250, Fluency=0.906. However, during Phase 2A the 18-column unmasked entity_value_encoder shifted non-fact entity slot norms to 0.438 (entering the 0.45 sigmoid gate on all 64 slots) and Phase 1C omitted novel-fact circuit KL anchoring on meta_train models 72..127.",
+  "post_phase1c_pre_phase2a_tier_top_metrics": {
+    "aggregate_four_domain_accuracy": 0.57125,
+    "arithmetic_math": 0.07,
+    "fluency_pass_rate": 0.96875,
+    "perplexity": 824.34,
+    "python_code": 0.24,
+    "symbolic_logic": 1.0,
+    "world_facts": 0.975
+  },
+  "post_phase2a_corrupted_tier_top_perplexity": 485165195.4097903,
+  "pure_architectural_resolution": "1. Single-model equivariant 236-feature entity slot encoder with explicit presence gate suppressing non-fact entity slots below 0.15 strictly to 0.0000 (verified max non-fact gate 0.0021 on internal meta_train holdout, 0.9479 exact 64-way value decodability). 2. Mode-4 novel-fact circuit KL anchoring on meta_train models 72..127 in Phase 1C.",
+  "stage": "stage1_exploratory_development",
+  "stage2_confirmation_status": "reserved_pending_protocol_signoff_and_fresh_single_use_subject_set",
+  "validation_split_role": "stage1_open_development_validation_128_train_16_dev_val"
+}

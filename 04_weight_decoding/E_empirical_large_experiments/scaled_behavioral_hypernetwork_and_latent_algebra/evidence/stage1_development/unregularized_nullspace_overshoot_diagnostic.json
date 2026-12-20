@@ -1,0 +1,26 @@
+{
+  "architecture_stage": "multi_subspace_unregularized_ctrl_overshoot_diagnostic",
+  "observed_improvements": {
+    "cramped_tier_top_perplexity": 12024.114797452597,
+    "gauge_invariance_l2_distance": 0.023516297340393066,
+    "scaled_base_fluency_pass_rate": 0.921875,
+    "scaled_tier_top_four_domain_accuracy": 0.46687500000000004,
+    "scaled_tier_top_perplexity": 786.0259287126823
+  },
+  "remaining_bottlenecks_diagnosed": [
+    {
+      "bottleneck": "underdetermined_1024_dim_circuit_control_and_layernorm_nullspace_amplification",
+      "diagnosis": "Projecting 64x16=1024 LayerNorm-amplified circuit features from 71 non-fact training models left a 953-dimensional unregularized nullspace and oversized radial trust radius (R=10.0 vs empirical radius ~0.6), causing high-gamma secant overshoot (PPL 786 -> 8593 -> 557620) and out-of-sample norm blowup on unseen checkpoints.",
+      "pure_resolution": "Remove circuit LayerNorm discontinuity in favor of Lipschitz tanh slot encoding, compress circuit control to well-posed d_ctrl=24 < 71 with ridge weight decay and probe dropout, calibrate radial trust envelope directly to empirical Tier-T latent norm R_0, and freeze learned 16x128 subspaces during Phase-1C functional secant/parallelogram gate calibration."
+    },
+    {
+      "bottleneck": "insufficient_entity_key_orthogonalization_visits",
+      "diagnosis": "Running full 24-layer rollouts for 440 steps provided only 7.8 updates per training fact pack, leaving 64 random entity keys partially correlated.",
+      "pure_resolution": "Localize AssociativeEntityLayerHead to top associative layers 20..23 and cache frozen layer-19 states during Phase-2A meta-training to run 1,600 single- and multi-entity compositional steps across training-only packs 72..127."
+    }
+  ],
+  "stage": "stage1_exploratory_development",
+  "stage2_confirmation_status": "reserved_pending_protocol_signoff_and_fresh_single_use_subject_set",
+  "validation_split_role": "stage1_open_development_validation_128_train_16_dev_val",
+  "verifier_sha256": "ab752f42b1924247800ee4bf49bc52b0dedda9a01f50f90a9b310b2e0bf66ad8"
+}

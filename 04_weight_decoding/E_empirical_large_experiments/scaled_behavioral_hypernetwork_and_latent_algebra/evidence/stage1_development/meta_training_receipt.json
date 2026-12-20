@@ -1,0 +1,67 @@
+{
+  "cramped": {
+    "calibrated_ctrl_trust_radius": 0.925,
+    "metadata": {
+      "dynamic_emission_rank": 16,
+      "encoder_param_count": 20480,
+      "hypernet_param_count": 11431136,
+      "num_latent_slots": 1,
+      "probe_count": 256,
+      "regime": "cramped_control",
+      "slot_dim": 32,
+      "spectral_energy_coverage": 0.181,
+      "subject_param_count": 113274432,
+      "total_latent_floats": 32
+    },
+    "peak_vram_gb": 15.349,
+    "phase1a_final_base_rel_mse": 0.639464,
+    "phase1b_final_delta_mse": 4727.04157,
+    "phase1b_initial_delta_mse": 6827.78748,
+    "phase1c_final_functional_gate_loss": 6.47524,
+    "phase2a_final_novel_ce": null,
+    "phase2b_final_depth_kl_by_k": {
+      "depth_04": 2.78247,
+      "depth_08": 2.8331,
+      "depth_12": 2.78256,
+      "depth_16": 2.78173
+    },
+    "regime": "cramped_control",
+    "stage": "stage1_exploratory_development",
+    "standalone_export_dir": "/content/ephemeral_cache/hypernet_runs/standalone_cramped",
+    "wallclock_seconds": 725.16
+  },
+  "scaled": {
+    "calibrated_ctrl_trust_radius": 0.4265,
+    "metadata": {
+      "dynamic_emission_rank": 576,
+      "encoder_param_count": 66048,
+      "hypernet_param_count": 638568128,
+      "num_latent_slots": 128,
+      "probe_count": 16384,
+      "regime": "scaled",
+      "slot_dim": 256,
+      "spectral_energy_coverage": 0.996,
+      "subject_param_count": 113274432,
+      "total_latent_floats": 32768
+    },
+    "peak_vram_gb": 10.346,
+    "phase1a_final_base_rel_mse": 4.3e-05,
+    "phase1b_final_delta_mse": 0.28597,
+    "phase1b_initial_delta_mse": 1.59793,
+    "phase1c_final_functional_gate_loss": 0.18905,
+    "phase2a_final_novel_ce": 0.26513,
+    "phase2b_final_depth_kl_by_k": {
+      "depth_04": 0.72956,
+      "depth_08": 0.67319,
+      "depth_12": 0.90923,
+      "depth_16": 0.78551
+    },
+    "regime": "scaled",
+    "stage": "stage1_exploratory_development",
+    "standalone_export_dir": "/content/ephemeral_cache/hypernet_runs/standalone_scaled",
+    "wallclock_seconds": 984.13
+  },
+  "stage": "stage1_exploratory_development",
+  "stage2_confirmation_status": "reserved_pending_protocol_signoff_and_fresh_single_use_subject_set",
+  "validation_split_role": "stage1_open_development_validation_128_train_16_dev_val"
+}
