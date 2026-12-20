@@ -13568,7 +13568,7 @@
     }
   },
   "vs_mamba_ssm_teacher": {
-    "mamba_reference_dir": "mamba370m_ref",
+    "mamba_reference_dir": "mamba_370m_ref",
     "embed_tokens_procrustes": {
       "status": "OK",
       "reason": null,

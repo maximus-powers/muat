@@ -40,6 +40,7 @@ __all__ = [
     "synthesize_bigram_rope_copy_head",
     "VQMatrixReceipt",
     "VQBitrateSummary",
+    "FRVQP001ArchiveReceipt",
     "skew_orthogonal_decouple",
     "permute_half_split_rope_pairs",
     "invert_half_split_rope_pairs",
@@ -47,6 +48,8 @@ __all__ = [
     "decode_fisher_rvq_bitstream",
     "quantize_fisher_residual_pvq",
     "summarize_vq_receipts",
+    "pack_frvqp001_archive",
+    "unpack_frvqp001_archive",
     "LayerDeltaDecomposition",
     "RotaryAttentionKernel",
     "BayesianProjectionFit",
@@ -212,6 +215,7 @@ try:
     from .fisher_rvq_circuit_coder import (
         VQMatrixReceipt,
         VQBitrateSummary,
+        FRVQP001ArchiveReceipt,
         skew_orthogonal_decouple,
         permute_half_split_rope_pairs,
         invert_half_split_rope_pairs,
@@ -219,6 +223,8 @@ try:
         decode_fisher_rvq_bitstream,
         quantize_fisher_residual_pvq,
         summarize_vq_receipts,
+        pack_frvqp001_archive,
+        unpack_frvqp001_archive,
     )
     from .ssm_to_transformer_compiler import (
         LayerDeltaDecomposition,

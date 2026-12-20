@@ -146,6 +146,7 @@ _SYNTHESIS_EXPORTS = {
     "fisher_rvq_circuit_coder": (
         "VQMatrixReceipt",
         "VQBitrateSummary",
+        "FRVQP001ArchiveReceipt",
         "skew_orthogonal_decouple",
         "permute_half_split_rope_pairs",
         "invert_half_split_rope_pairs",
@@ -153,6 +154,8 @@ _SYNTHESIS_EXPORTS = {
         "decode_fisher_rvq_bitstream",
         "quantize_fisher_residual_pvq",
         "summarize_vq_receipts",
+        "pack_frvqp001_archive",
+        "unpack_frvqp001_archive",
     ),
     "ssm_to_transformer_compiler": (
         "LayerDeltaDecomposition",

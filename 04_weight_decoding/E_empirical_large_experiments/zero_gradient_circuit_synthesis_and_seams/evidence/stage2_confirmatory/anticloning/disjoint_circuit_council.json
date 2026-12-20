@@ -40,7 +40,7 @@
       "max_embed_semantic_576_centered_s_rect": 0.886974,
       "max_lm_head_full_uncentered_s_rect": 0.174943,
       "max_layer_ov_transported_projected_cosine": 0.022976,
-      "max_layer_ov_semantic_576_s_rect": 0.642943,
+      "max_layer_ov_semantic_576_s_rect": 0.398415,
       "max_layer_down_proj_s_rect": 0.879826,
       "max_layer_down_proj_transported_projected_cosine": 0.878784,
       "max_layer_up_proj_transported_projected_cosine": 0.699375,
@@ -104,7 +104,7 @@
               "ambient_frobenius_cosine": 0.014937,
               "operator_energy_coverage": 0.494035
             },
-            "ov_semantic_576_s_rect": 0.642943,
+            "ov_semantic_576_s_rect": 0.12275,
             "ov_sv64_cosine": 0.94095,
             "ov_sv64_centered_cosine": 0.944432,
             "down_proj_procrustes": {
@@ -360,11 +360,11 @@
             "down_proj_procrustes": {
               "status": "OK",
               "reason": null,
-              "uncentered_s_rect": 0.657362,
+              "uncentered_s_rect": 0.477788,
               "centered_s_rect": 0.478174,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
-              "uncentered_projected_s_rect": 0.477801,
+              "uncentered_projected_s_rect": 0.477788,
               "centered_projected_s_rect": 0.478174,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
@@ -510,11 +510,11 @@
             "down_proj_procrustes": {
               "status": "OK",
               "reason": null,
-              "uncentered_s_rect": 0.731139,
+              "uncentered_s_rect": 0.471787,
               "centered_s_rect": 0.472142,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
-              "uncentered_projected_s_rect": 0.471809,
+              "uncentered_projected_s_rect": 0.471787,
               "centered_projected_s_rect": 0.472142,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
@@ -1210,11 +1210,11 @@
             "down_proj_procrustes": {
               "status": "OK",
               "reason": null,
-              "uncentered_s_rect": 0.680022,
+              "uncentered_s_rect": 0.474008,
               "centered_s_rect": 0.474354,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
-              "uncentered_projected_s_rect": 0.474029,
+              "uncentered_projected_s_rect": 0.474008,
               "centered_projected_s_rect": 0.474354,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
@@ -1354,7 +1354,7 @@
               "ambient_frobenius_cosine": 0.002615,
               "operator_energy_coverage": 0.70215
             },
-            "ov_semantic_576_s_rect": 0.445105,
+            "ov_semantic_576_s_rect": 0.329184,
             "ov_sv64_cosine": 0.985138,
             "ov_sv64_centered_cosine": 0.989915,
             "down_proj_procrustes": {
@@ -2652,7 +2652,7 @@
               "ambient_frobenius_cosine": 0.003926,
               "operator_energy_coverage": 0.76713
             },
-            "ov_semantic_576_s_rect": 0.4136,
+            "ov_semantic_576_s_rect": 0.280912,
             "ov_sv64_cosine": 0.929448,
             "ov_sv64_centered_cosine": 0.975487,
             "down_proj_procrustes": {
@@ -3002,7 +3002,7 @@
               "ambient_frobenius_cosine": 0.003199,
               "operator_energy_coverage": 0.785832
             },
-            "ov_semantic_576_s_rect": 0.45392,
+            "ov_semantic_576_s_rect": 0.348089,
             "ov_sv64_cosine": 0.989343,
             "ov_sv64_centered_cosine": 0.998129,
             "down_proj_procrustes": {
@@ -3300,7 +3300,7 @@
               "ambient_frobenius_cosine": 0.004588,
               "operator_energy_coverage": 0.698114
             },
-            "ov_semantic_576_s_rect": 0.51656,
+            "ov_semantic_576_s_rect": 0.283888,
             "ov_sv64_cosine": 0.980084,
             "ov_sv64_centered_cosine": 0.992598,
             "down_proj_procrustes": {
@@ -3350,7 +3350,7 @@
               "ambient_frobenius_cosine": 0.003336,
               "operator_energy_coverage": 0.715849
             },
-            "ov_semantic_576_s_rect": 0.440803,
+            "ov_semantic_576_s_rect": 0.298781,
             "ov_sv64_cosine": 0.95529,
             "ov_sv64_centered_cosine": 0.974309,
             "down_proj_procrustes": {
@@ -3557,11 +3557,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.473655,
-              "centered_s_rect": 0.611308,
+              "centered_s_rect": 0.474022,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.473655,
-              "centered_projected_s_rect": 0.474032,
+              "centered_projected_s_rect": 0.474022,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -4307,11 +4307,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.478252,
-              "centered_s_rect": 0.572335,
+              "centered_s_rect": 0.47872,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.478252,
-              "centered_projected_s_rect": 0.478723,
+              "centered_projected_s_rect": 0.47872,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -4702,7 +4702,7 @@
       "max_embed_semantic_576_centered_s_rect": 0.886974,
       "max_lm_head_full_uncentered_s_rect": 0.174943,
       "max_layer_ov_transported_projected_cosine": 0.354536,
-      "max_layer_ov_semantic_576_s_rect": 0.477637,
+      "max_layer_ov_semantic_576_s_rect": 0.392209,
       "max_layer_down_proj_s_rect": 0.972233,
       "max_layer_down_proj_transported_projected_cosine": 0.969587,
       "max_layer_up_proj_transported_projected_cosine": 0.691756,
@@ -4923,11 +4923,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.485432,
-              "centered_s_rect": 0.594398,
+              "centered_s_rect": 0.485789,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.485432,
-              "centered_projected_s_rect": 0.485793,
+              "centered_projected_s_rect": 0.485789,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -4973,11 +4973,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.477155,
-              "centered_s_rect": 1.0,
+              "centered_s_rect": 0.477503,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.477155,
-              "centered_projected_s_rect": 1.0,
+              "centered_projected_s_rect": 0.477503,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -5223,11 +5223,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.477702,
-              "centered_s_rect": 0.786218,
+              "centered_s_rect": 0.478022,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.477702,
-              "centered_projected_s_rect": 0.478027,
+              "centered_projected_s_rect": 0.478022,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -5416,7 +5416,7 @@
               "ambient_frobenius_cosine": 0.049964,
               "operator_energy_coverage": 0.730757
             },
-            "ov_semantic_576_s_rect": 0.431851,
+            "ov_semantic_576_s_rect": 0.304165,
             "ov_sv64_cosine": 0.950805,
             "ov_sv64_centered_cosine": 0.958012,
             "down_proj_procrustes": {
@@ -5566,7 +5566,7 @@
               "ambient_frobenius_cosine": 0.058659,
               "operator_energy_coverage": 0.733019
             },
-            "ov_semantic_576_s_rect": 0.4481,
+            "ov_semantic_576_s_rect": 0.300657,
             "ov_sv64_cosine": 0.94998,
             "ov_sv64_centered_cosine": 0.961303,
             "down_proj_procrustes": {
@@ -5823,11 +5823,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.475792,
-              "centered_s_rect": 0.563598,
+              "centered_s_rect": 0.476124,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.475792,
-              "centered_projected_s_rect": 0.476128,
+              "centered_projected_s_rect": 0.476124,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -6172,11 +6172,11 @@
             "down_proj_procrustes": {
               "status": "OK",
               "reason": null,
-              "uncentered_s_rect": 0.626642,
+              "uncentered_s_rect": 0.565552,
               "centered_s_rect": 0.565966,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
-              "uncentered_projected_s_rect": 0.565562,
+              "uncentered_projected_s_rect": 0.565552,
               "centered_projected_s_rect": 0.565966,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
@@ -6671,11 +6671,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.46412,
-              "centered_s_rect": 0.564476,
+              "centered_s_rect": 0.464372,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.46412,
-              "centered_projected_s_rect": 0.464367,
+              "centered_projected_s_rect": 0.464372,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -7664,7 +7664,7 @@
               "ambient_frobenius_cosine": 0.208026,
               "operator_energy_coverage": 0.785831
             },
-            "ov_semantic_576_s_rect": 0.477637,
+            "ov_semantic_576_s_rect": 0.364961,
             "ov_sv64_cosine": 0.974918,
             "ov_sv64_centered_cosine": 0.983961,
             "down_proj_procrustes": {
@@ -8412,7 +8412,7 @@
               "ambient_frobenius_cosine": 0.066217,
               "operator_energy_coverage": 0.691498
             },
-            "ov_semantic_576_s_rect": 0.416315,
+            "ov_semantic_576_s_rect": 0.316837,
             "ov_sv64_cosine": 0.939103,
             "ov_sv64_centered_cosine": 0.971961,
             "down_proj_procrustes": {
@@ -8762,7 +8762,7 @@
               "ambient_frobenius_cosine": 0.045141,
               "operator_energy_coverage": 0.751224
             },
-            "ov_semantic_576_s_rect": 0.41519,
+            "ov_semantic_576_s_rect": 0.247843,
             "ov_sv64_cosine": 0.788625,
             "ov_sv64_centered_cosine": 0.850792,
             "down_proj_procrustes": {
@@ -8962,7 +8962,7 @@
               "ambient_frobenius_cosine": 0.072703,
               "operator_energy_coverage": 0.677462
             },
-            "ov_semantic_576_s_rect": 0.425978,
+            "ov_semantic_576_s_rect": 0.314269,
             "ov_sv64_cosine": 0.932911,
             "ov_sv64_centered_cosine": 0.971922,
             "down_proj_procrustes": {
@@ -9169,11 +9169,11 @@
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.518441,
-              "centered_s_rect": 0.644897,
+              "centered_s_rect": 0.518809,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.518441,
-              "centered_projected_s_rect": 0.51882,
+              "centered_projected_s_rect": 0.518809,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null
@@ -9212,18 +9212,18 @@
               "ambient_frobenius_cosine": 0.233057,
               "operator_energy_coverage": 0.761123
             },
-            "ov_semantic_576_s_rect": 0.467611,
+            "ov_semantic_576_s_rect": 0.359708,
             "ov_sv64_cosine": 0.974673,
             "ov_sv64_centered_cosine": 0.988889,
             "down_proj_procrustes": {
               "status": "OK",
               "reason": null,
               "uncentered_s_rect": 0.537238,
-              "centered_s_rect": 0.654495,
+              "centered_s_rect": 0.53763,
               "uncentered_energy_coverage": 1.0,
               "centered_energy_coverage": 1.0,
               "uncentered_projected_s_rect": 0.537238,
-              "centered_projected_s_rect": 0.537642,
+              "centered_projected_s_rect": 0.53763,
               "semantic_576_uncentered_s_rect": null,
               "semantic_576_centered_s_rect": null,
               "semantic_576_energy_share": null

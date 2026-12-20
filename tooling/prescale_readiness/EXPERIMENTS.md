@@ -158,6 +158,7 @@ result or measured scaling law for the proposed synthesis procedure.
 ### Study 51. Can algebraic compilation or a compressed hypernetwork build a standalone language model?
 
 The [preregistered protocol](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/PROTOCOL.md)
+([initial `dea2dae0` preregistration](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/configs/stage2_preregistration_initial.json))
 and [Stage-2 confirmatory report](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md)
 ([overview](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/README.md),
 [Stage-1 exploratory ledger](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage1_exploratory_ledger/stage1_exploratory_manifest.json))
@@ -165,37 +166,43 @@ evaluated `15` deterministically reconstructed checkpoints (`7` compiled or
 synthesized `LlamaForCausalLM` models across four categories and `8` controls)
 once on unmodified upstream `lm_eval == 0.4.13` (`wikitext`, `arc_challenge`
 `N = 1,172`, `arc_easy` `N = 2,376`, `piqa` `N = 1,838`, `hellaswag` `N = 10,042`
-with zero `--limit`, plus `gsm8k` `N = 1,319` under the preregistered `180s`
-non-EOS repetition gate), a fresh deduplicated `N = 256` variable-offset
-(`Delta` in `[11, 47]`) 2-gram associative induction suite with 1-gram `A`/`B`
-foils, a fresh `N = 64` 64-topic non-degenerate generation gate, full
-layer-by-layer rectangular Stiefel Procrustes (`s_rect`) and transported-operator
-(`OV` and `MLP`) audits against both `O(576)`-scrambled and oracle-unscrambled
-donor pools, and a physical [packed 6-bit Fisher-RVQ bitstream](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/vq_bitstream_receipt.json)
-(`FRVQP001`, `93,690,688` bytes, `6.050463` full-archive bits/param, `0.060090`
-decoded `bf16` relative `L2` error).
+with zero `--limit`, plus `gsm8k` `N = 1,319` with [empirical `64`-item timing verification](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/gsm8k_exclusion_operational_audit.json)
+of the `> 180s` non-EOS repetition ceiling across all `9` excluded checkpoints),
+a [strictly unseen `60`-document disjoint WikiText-2 sensitivity split](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/wikitext_60doc_disjoint_sensitivity.json)
+(disclosing that `11` Stage-1 passages occur in `2 / 62` upstream WikiText-2 test
+documents, *Du Fu* and *Kiss You (One Direction song)*, `2.8546%` of bytes),
+a position-balanced `128`-pair (`N = 256`) [twin-swapped exchangeable bigram induction suite](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/exchangeable_bigram_induction_receipt.json)
+(`<= 50.00%` `B`-only positional ceiling, replacing the disclosed legacy confounded
+suite where `B nearest body-word index 24` scored `247 / 256 = 96.4844%` without
+reading `A`), a fresh `N = 64` 64-topic non-degenerate generation gate, full
+layer-by-layer rectangular Stiefel Procrustes (`s_rect`, `3,068` verified Stiefel
+identities to `< 1e-6`) and transported-operator (`OV` and `MLP`) audits against
+both `O(576)`-scrambled and oracle-unscrambled donor pools, and a physical
+[packed 6-bit Fisher-RVQ bitstream](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/vq_bitstream_receipt.json)
+(`FRVQP001`, `93,690,688` bytes, `6.050463` full-archive bits/param, `0.060159`
+`fp32` and `0.060108` exact `fp64`-accumulated `bf16` pre-calibration `2D` relative `L2` error).
 
-| Candidate or reference control | Gauge / weight grad steps | WikiText byte PPL (`[95% CI]`) | ARC-C / ARC-E `acc_norm` | PIQA / HellaSwag `acc_norm` | GSM8K `flex` / `strict` | Induction (`N=256`) | Fluency (`N=64`) | Embed `s_rect` full / `[:576]` |
+| Candidate or reference control | Gauge / weight grad steps | WikiText `62`-doc / `60`-doc unseen byte PPL | ARC-C / ARC-E `acc_norm` | PIQA / HellaSwag `acc_norm` | GSM8K `flex` / `strict` | Exchangeable Induction (`N=256`) | Fluency (`N=64`) | Embed `s_rect` full / `[:576]` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `progressive_block_booster` (`492.4M`) | `1440` / `0` | `5.3142` `[5.1609, 5.4830]` | `0.2517` / `0.2630` | `0.5207` / `0.2581` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.8407` / `0.9102` |
-| `disjoint_circuit_council` (`562.7M`) | `0` / `0` | `6.6444` `[6.4317, 6.8862]` | `0.2602` / `0.2630` | `0.5038` / `0.2644` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.9002` / `0.9128` |
-| `nonlinear_silu_seams` (`302.0M`, `36L`) | `0` / `0` | `6.5176` `[6.3143, 6.7420]` | `0.2628` / `0.2782` | `0.5147` / `0.2692` | `EXCLUDED_NON_EOS` | **`0.9297`** | `0.0000` | `0.7449` / `0.9005` |
-| `ssm_to_transformer_zero_sgd` (`606.8M`, `48L`) | `0` / `0` | `4.5738` `[4.4482, 4.7094]` | `0.2372` / `0.3018` | `0.5267` / `0.2568` | `0.0068` / `0.0000` | `0.0000` | **`0.2969`** | `UNVERIFIABLE` (`1.000` Mamba) |
-| `ssm_to_transformer_functional_kl_240s` (`304.0M`) | `0` / `240.3s KL` | **`3.7211`** `[3.6236, 3.8231]` | `0.2372` / `0.2946` | `0.5277` / `0.2542` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0156` | `UNVERIFIABLE` (`1.000` Mamba) |
-| `fisher_rvq_6bit_resynthesis` (`123.9M`, `6.05b`) | `0` / `0` | `6.8946` `[6.6437, 7.1873]` | `0.2551` / `0.2673` | `0.5033` / `0.2614` | `0.0114` / `0.0000` | `0.0234` | `0.1250` | `0.7500` / `0.7500` |
-| `basisbank_hypernetwork` (`5.42M -> 88.1M`) | `0` / `180.0s KL` | `4.6790` `[4.5319, 4.8355]` | `0.2218` / `0.2736` | `0.5114` / `0.2568` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.4661` (`0.1523` cent) |
-| `arch_matched_random_init` (`162.8M`) | `0` / `0` | `12.9792` `[12.4183, 13.6332]` | `0.2440` / `0.2546` | `0.5218` / `0.2634` | `EXCLUDED_NON_EOS` | `0.0000` | `1.0000`* | `0.0846` / `0.0846` |
-| `scrambled_naive_donor_average` (`162.8M`) | `0` / `0` | `19.9548` `[18.4346, 21.6284]` | `0.2406` / `0.2500` | `0.5114` / `0.2556` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0156` | `0.8949` / `0.8949` |
-| `fisher_rvq_unquantized_target` (`123.9M`) | `0` / `0` | `8.7100` `[8.1575, 9.3495]` | `0.2406` / `0.2757` | `0.4935` / `0.2595` | `0.0015` / `0.0000` | `0.0156` | `0.0156` | `0.7460` / `0.7460` |
-| `matched_random_init_sgd_240s` (`304.0M`) | `0` / `240.4s KL` | `4.9436` `[4.7987, 5.1055]` | `0.2372` / `0.2799` | `0.5218` / `0.2550` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `UNVERIFIABLE` (`0.075` Mamba) |
-| `basisbank_matched_random_init_180s` (`88.1M`) | `0` / `180.0s KL` | `4.9927` `[4.8375, 5.1564]` | `0.2312` / `0.2736` | `0.5049` / `0.2568` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.0875` (`0.0920` cent) |
-| `oracle_unscrambled_single_donor` (`SmolLM2-135M`) | Pretrained | `1.7681` `[1.7394, 1.7937]` | `0.2935` / `0.5888` | `0.6834` / `0.4308` | `0.0167` / `0.0129` | `0.5781` | `0.0156` | `1.0000` / `1.0000` |
-| `mamba_370m_ssm_reference` (`Mamba-370M`) | Pretrained | `1.7213` `[1.6943, 1.7464]` | `0.2799` / `0.4819` | `0.6834` / `0.4646` | `0.0212` / `0.0038` | `0.6680` | `0.0000` | `UNVERIFIABLE` (`1.000` self) |
-| `mamba_130m_ssm_reference` (`Mamba-130M`) | Pretrained | `1.8436` `[1.8168, 1.8687]` | `0.2466` / `0.4217` | `0.6333` / `0.3510` | `0.0167` / `0.0083` | `0.6250` | `0.0000` | `UNVERIFIABLE` (`1.000` self) |
+| `progressive_block_booster` (`492.4M`) | `1440` / `0` | `5.3142` / `5.3109` `[5.1541, 5.4906]` | `0.2517` / `0.2630` | `0.5207` / `0.2581` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.8407` / `0.9102` |
+| `disjoint_circuit_council` (`562.7M`) | `0` / `0` | `6.6444` / `6.6440` `[6.4248, 6.8947]` | `0.2602` / `0.2630` | `0.5038` / `0.2644` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.9002` / `0.9128` |
+| `nonlinear_silu_seams` (`302.0M`, `36L`) | `0` / `0` | `6.5176` / `6.5193` `[6.3160, 6.7656]` | `0.2628` / `0.2782` | `0.5147` / `0.2692` | `EXCLUDED_NON_EOS` | **`0.8711`** (`223/256`) | `0.0000` | `0.7449` / `0.9005` |
+| `ssm_to_transformer_zero_sgd` (`606.8M`, `48L`) | `0` / `0` | `4.5738` / `4.5669` `[4.4463, 4.7020]` | `0.2372` / `0.3018` | `0.5267` / `0.2568` | `0.0068` / `0.0000` | `0.0000` | **`0.2969`** | `UNVERIFIABLE` (`1.000` Mamba) |
+| `ssm_to_transformer_functional_kl_240s` (`304.0M`) | `0` / `387` (`240.6s KL`) | **`3.7211`** / **`3.7163`** `[3.6203, 3.8216]` | `0.2372` / `0.2946` | `0.5277` / `0.2542` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0156` | `UNVERIFIABLE` (`1.000` Mamba) |
+| `fisher_rvq_6bit_resynthesis` (`123.9M`, `6.05b`) | `0` / `0` | `6.8946` / `6.9016` `[6.6424, 7.2033]` | `0.2551` / `0.2673` | `0.5033` / `0.2614` | `0.0114` / `0.0000` | `0.0156` | `0.1250` | `0.7500` / `0.7500` |
+| `basisbank_hypernetwork` (`5.42M -> 88.1M`) | `0` / `168` (`180.0s KL`) | `4.6790` / `4.6770` `[4.5327, 4.8467]` | `0.2218` / `0.2736` | `0.5114` / `0.2568` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.4657` (`0.1523` cent) |
+| `arch_matched_random_init` (`162.8M`) | `0` / `0` | `12.9792` / `12.9789` `[12.4067, 13.6471]` | `0.2440` / `0.2546` | `0.5218` / `0.2634` | `EXCLUDED_NON_EOS` | `0.0000` | `1.0000`* | `0.0846` / `0.0846` |
+| `scrambled_naive_donor_average` (`162.8M`) | `0` / `0` | `19.9548` / `19.8523` `[18.3489, 21.6068]` | `0.2406` / `0.2500` | `0.5114` / `0.2556` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0156` | `0.8949` / `0.8949` |
+| `fisher_rvq_unquantized_target` (`123.9M`) | `0` / `0` | `8.7100` / `8.7429` `[8.1684, 9.4342]` | `0.2406` / `0.2757` | `0.4935` / `0.2595` | `0.0015` / `0.0000` | `0.0156` | `0.0156` | `0.7460` / `0.7460` |
+| `matched_random_init_sgd_240s` (`304.0M`) | `0` / `320` (`240.9s KL`) | `4.9436` / `4.9426` `[4.7979, 5.1051]` | `0.2372` / `0.2799` | `0.5218` / `0.2550` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `UNVERIFIABLE` (`0.075` Mamba) |
+| `basisbank_matched_random_init_180s` (`88.1M`) | `0` / `162` (`180.0s KL`) | `4.9927` / `4.9906` `[4.8358, 5.1713]` | `0.2312` / `0.2736` | `0.5049` / `0.2568` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.0872` (`0.0917` cent) |
+| `oracle_unscrambled_single_donor` (`SmolLM2-135M`) | Pretrained | `1.7681` / `1.7662` `[1.7392, 1.7953]` | `0.2935` / `0.5888` | `0.6834` / `0.4308` | `0.0167` / `0.0129` | `0.2656` | `0.0156` | `1.0000` / `1.0000` |
+| `mamba_370m_ssm_reference` (`Mamba-370M`) | Pretrained | `1.7213` / `1.7197` `[1.6938, 1.7461]` | `0.2799` / `0.4819` | `0.6834` / `0.4646` | `0.0212` / `0.0038` | `0.3633` | `0.0000` | `UNVERIFIABLE` (`1.000` self) |
+| `mamba_130m_ssm_reference` (`Mamba-130M`) | Pretrained | `1.8436` / `1.8419` `[1.8151, 1.8678]` | `0.2466` / `0.4217` | `0.6333` / `0.3510` | `0.0167` / `0.0083` | `0.2969` | `0.0000` | `UNVERIFIABLE` (`1.000` self) |
 
-*\*Untrained `arch_matched_random_init` emits incoherent uniform subwords (`byte_perplexity = 12.9792`), avoiding `4`-gram repetition mechanically. Receipt files record the exact tag `"EXCLUDED_PREREGISTERED_NON_EOS_COLLAPSE"` wherever `gsm8k` was skipped under the preregistered `> 180s` non-EOS repetition rule.*
+*\*Untrained `arch_matched_random_init` emits incoherent uniform subwords (`word_perplexity = 897,500.92`, `byte_perplexity = 12.9792`), avoiding `4`-gram repetition mechanically. Receipt files record the exact tag `"EXCLUDED_PREREGISTERED_NON_EOS_COLLAPSE"` wherever `gsm8k` was skipped under the preregistered `> 180s` non-EOS repetition rule (`295.4s - 1,566.7s` projected).*
 
-In the [Holm-adjusted paired analysis](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/statistical_summary.json) (`67` binary tests at `alpha = 0.05` plus `11` paired `B = 2,000` document-bootstrap ratios), **11/11** primary contrasts improved WikiText-2 `byte_perplexity` (`0.2663` to `0.9372` upper bounds `< 1.0`), `nonlinear_silu_seams` confirmed content-addressed variable-offset induction (`238/256`, `0.0` `A`/`B`-foil error, `p_holm = 3.03e-70`), and `0`-gradient `ssm_to_transformer_zero_sgd` confirmed higher non-degenerate open-ended continuation survival (`19/64` vs `0/64`, `p_holm = 2.33e-4`). **0/67** multiple-choice comparisons established Holm-corrected superiority over random-init or scrambled-average controls (`nonlinear_silu_seams` vs `scrambled_naive_donor_average` reached `p_holm = 0.0562` on `hellaswag` and `0.0770` on `arc_easy`), all compiled models scored `0/1,319` strict-match `gsm8k`, and zero mathematical or code capability is claimed.
+In the [dual-family Holm-adjusted paired analysis](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/statistical_summary.json) (`10` strict initial `dea2dae0` primary contrasts = `61` binary tests, plus `3` amended exploratory contrasts = `13` reconciled contrasts / `80` binary tests at `alpha = 0.05`, and paired `B = 2,000` document-bootstrap ratios on both `62`-doc and strictly unseen `60`-doc WikiText-2), **10/10** strict primary contrasts (`0.2675` to `0.9240` on `60`-doc unseen) and **2/2** amended superiority contrasts (`0.3519` for `ssm_to_transformer_zero_sgd` vs `arch_matched_random_init`, `0.9372` for `r_v = 64` `basisbank_hypernetwork` vs `basisbank_matched_random_init_180s`) improved WikiText-2 `byte_perplexity` (while `ssm_to_transformer_zero_sgd` remained `2.6557x` `[2.5741, 2.7509]` above `Mamba-370M`, and `ssm_to_transformer_functional_kl_240s` `0.7519x` applies strictly to equal `~240s` polishing wall-clock plus `132.4s` compile preprocessing), `nonlinear_silu_seams` confirmed unconfounded twin-swapped exchangeable bigram induction (`223/256 = 87.11%`, `0/256` `B`-foil capture, `109/128` both-twins correct, `p_holm_strict = 9.05e-66`), and `0`-gradient `ssm_to_transformer_zero_sgd` confirmed higher non-degenerate open-ended continuation survival (`19/64` vs `0/64`, `p_holm_strict = 2.10e-4`). **0/40** strict-primary multiple-choice comparisons established Holm-corrected superiority over paired random-init or scrambled-average controls (`nonlinear_silu_seams` vs `scrambled_naive_donor_average` reached `p_holm_strict = 0.0505` on `hellaswag` and `0.0691` on `arc_easy`), all compiled models scored `0/1,319` strict-match `gsm8k`, and zero mathematical or code capability is claimed.
 
 ### Verifying the four studies
 
@@ -621,7 +628,7 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 | E [Product-key routing](../../04_weight_decoding/E_empirical_large_experiments/triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin/heldout.json.gz) | 1.1.0, O3P O4Q | Study 48. Exact routing and greedy tokens. Both decode cost targets failed. | 6,750 cells, 3 hardware classes |
 | E [Six-modality prediction](../../04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork/heldout.json.gz) | 1.1.0, O3O O4R | Study 49. Direct retrieval led within charts. All seven bridge R² values were negative. | 22,550 repositories, 24 receivers, 28 pairs |
 | D [Whole-model synthesis](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/RESULTS.md) | 1.1.0, O3Q O4S | Study 50. All four projected teachers failed before mixing. Confirmation closed. | Development only, 44 prints, 4 teachers, 1 blank |
-| E [Zero-gradient circuit synthesis and seams](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md) | 1.2.0, O3R O4T | Study 51. 11/11 paired WikiText byte-PPL gains (`0.266x - 0.937x`), `238/256` variable-offset induction (`p_holm = 3.03e-70`), `6.05b` `FRVQP001` byte decode, `0` Holm-surviving MC reasoning gains, `0/1319` strict GSM8K. | 15 checkpoints, 15 rectangular audits, 48 Stage-1 records |
+| E [Zero-gradient circuit synthesis and seams](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md) | 1.2.0, O3R O4T | Study 51. 10/10 strict-primary + 2/2 amended unseen `60`-doc WikiText byte-PPL gains (`0.268x - 0.937x`; `2.656x` vs Mamba-370M teacher), `223/256` (`87.11%`, `p_holm = 9.05e-66`) twin-swap exchangeable induction (`<= 50%` `B`-only ceiling), `6.05b` `FRVQP001` byte decode, `0/40` strict-primary Holm MC reasoning gains, `0/1319` strict GSM8K. | 15 checkpoints, 3,068 Stiefel checks, 48 Stage-1 records |
 | E [Trust-region repacking and widening](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) | O4I | Study 28. Both edits failed retention. | Committed receipt |
 | D [Procrustes pinning](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) | 0.8.0, O4J | Identification passed. Weight regression did not improve KL. | Full paired |
 | D [Probe observability](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) | 0.8.0, O4L | All four gates failed on a synthetic panel. | Full paired |

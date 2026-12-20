@@ -228,10 +228,26 @@ def circuit_synthesis_summary(result: Record) -> Record:
         "verified_files": result["verified_files"],
         "stage1_exploratory_records": result["stage1_exploratory_records"],
         "evaluated_models": stage2["evaluated_models"],
-        "primary_contrasts": stage2["primary_contrasts"],
-        "familywise_binary_tests": stage2["familywise_binary_tests"],
-        "confirmed_holm_superior_binary": stage2["confirmed_holm_superior_binary"],
-        "paired_wikitext_byte_ppl_ratios": stage2["paired_wikitext_byte_ppl_ratios"],
+        "primary_preregistered_contrasts": stage2["primary_preregistered_contrasts"],
+        "amended_exploratory_contrasts": stage2["amended_exploratory_contrasts"],
+        "reconciled_contrasts": stage2["reconciled_contrasts"],
+        "strict_primary_binary_tests": stage2["strict_primary_binary_tests"],
+        "reconciled_binary_tests": stage2["reconciled_binary_tests"],
+        "confirmed_holm_superior_strict_primary": stage2[
+            "confirmed_holm_superior_strict_primary"
+        ],
+        "confirmed_holm_superior_reconciled": stage2[
+            "confirmed_holm_superior_reconciled"
+        ],
+        "paired_wikitext_byte_ppl_ratios_62doc": stage2[
+            "paired_wikitext_byte_ppl_ratios_62doc"
+        ],
+        "paired_wikitext_byte_ppl_ratios_60doc_disjoint": stage2[
+            "paired_wikitext_byte_ppl_ratios_60doc_disjoint"
+        ],
+        "gsm8k_exclusion_operational_audit": stage2[
+            "gsm8k_exclusion_operational_audit"
+        ],
         "vq_bitstream": result["vq_bitstream"],
         "anticloning": result["anticloning"],
         "scoreboard": stage2["scoreboard"],

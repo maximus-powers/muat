@@ -467,11 +467,29 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     synth = rows[CIRCUIT_SYNTHESIS.name]["summary"]
     assert synth["stage1_exploratory_records"] == 48
     assert synth["evaluated_models"] == 15
-    assert synth["primary_contrasts"] == 11
-    assert synth["familywise_binary_tests"] == 67
+    assert synth["primary_preregistered_contrasts"] == 10
+    assert synth["amended_exploratory_contrasts"] == 3
+    assert synth["reconciled_contrasts"] == 13
+    assert synth["strict_primary_binary_tests"] == 61
+    assert synth["reconciled_binary_tests"] == 80
     assert synth["vq_bitstream"]["archive_total_bytes"] == 93_690_688
     assert (
-        round(synth["scoreboard"]["nonlinear_silu_seams"]["induction_256"], 4) == 0.9297
+        round(
+            synth["scoreboard"]["nonlinear_silu_seams"][
+                "exchangeable_bigram_induction_256"
+            ],
+            4,
+        )
+        == 0.8711
+    )
+    assert (
+        round(
+            synth["scoreboard"]["nonlinear_silu_seams"][
+                "induction_positional_confounded_256"
+            ],
+            4,
+        )
+        == 0.9297
     )
     assert (
         round(synth["scoreboard"]["ssm_to_transformer_zero_sgd"]["fluency_64"], 4)

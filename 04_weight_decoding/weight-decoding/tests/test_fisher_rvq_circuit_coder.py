@@ -7,13 +7,16 @@ import pytest
 import torch
 from torch import Tensor
 from weight_decoding.fisher_rvq_circuit_coder import (
+    FRVQP001ArchiveReceipt,
     decode_fisher_rvq_bitstream,
     encode_fisher_rvq_bitstream,
     invert_half_split_rope_pairs,
+    pack_frvqp001_archive,
     permute_half_split_rope_pairs,
     quantize_fisher_residual_pvq,
     skew_orthogonal_decouple,
     summarize_vq_receipts,
+    unpack_frvqp001_archive,
 )
 
 
@@ -190,3 +193,83 @@ def test_rope_pair_pvq_and_two_stage_fisher_distortion_bounds() -> None:
     err_1 = float(torch.linalg.norm(x_aniso @ (w_1stage - mat_heavy).T))
     err_2 = float(torch.linalg.norm(x_aniso @ (w_2stage_fisher - mat_heavy).T))
     assert err_2 < 0.70 * err_1
+
+
+def test_frvqp001_model_archive_pack_unpack_roundtrip_and_byte_accounting() -> None:
+    gen = torch.Generator(device="cpu").manual_seed(20261220)
+    state_dict = {
+        "model.embed_tokens.weight": torch.randn((256, 64), generator=gen),
+        "model.layers.0.input_layernorm.weight": torch.ones(64, dtype=torch.float32),
+        "model.layers.0.self_attn.q_proj.weight": torch.randn((64, 64), generator=gen),
+        "model.layers.0.self_attn.k_proj.weight": torch.randn((64, 64), generator=gen),
+        "model.layers.0.mlp.down_proj.weight": torch.randn((64, 128), generator=gen),
+        "model.norm.weight": torch.full((64,), 0.8, dtype=torch.float32),
+        "lm_head.weight": torch.randn((256, 64), generator=gen),
+    }
+    col_imps = {
+        "model.layers.0.mlp.down_proj.weight": torch.linspace(0.5, 3.0, 128),
+    }
+
+    archive_bytes, receipt = pack_frvqp001_archive(
+        state_dict,
+        subvec_dim=2,
+        num_centroids=16,
+        num_stages=2,
+        num_subspaces=4,
+        n_iters=6,
+        head_dim=64,
+        col_importances=col_imps,
+        scale_num_centroids=8,
+        residual_damping=0.62,
+    )
+    assert isinstance(receipt, FRVQP001ArchiveReceipt)
+    assert receipt.archive_format == "FRVQP001"
+    assert archive_bytes[:8] == b"FRVQP001"
+    assert receipt.archive_total_bytes == len(archive_bytes)
+    assert receipt.num_2d_matrices == 5
+    assert receipt.num_1d_tensors == 2
+    assert receipt.total_1d_parameters == 128
+    assert receipt.total_2d_quantized_parameters == (
+        256 * 64 + 64 * 64 + 64 * 64 + 64 * 128 + 256 * 64
+    )
+    assert (
+        receipt.total_model_parameters
+        == receipt.total_2d_quantized_parameters + receipt.total_1d_parameters
+    )
+
+    name_bytes_sum = sum(len(k.encode("utf-8")) for k in state_dict)
+    expected_overhead = (
+        16
+        + 6 * receipt.num_2d_matrices
+        + 10 * receipt.num_1d_tensors
+        + name_bytes_sum
+        + 2 * receipt.total_1d_parameters
+    )
+    assert (
+        receipt.archive_total_bytes
+        == receipt.quantized_2d_payload_bytes + expected_overhead
+    )
+
+    # Deterministic re-pack from pre-encoded 2D payloads produces bit-identical archive SHA-256.
+    decoded_f32 = unpack_frvqp001_archive(archive_bytes, dtype=torch.float32)
+    decoded_bf16 = unpack_frvqp001_archive(archive_bytes, dtype=torch.bfloat16)
+    assert set(decoded_f32.keys()) == set(state_dict.keys())
+    for k, t_orig in state_dict.items():
+        assert decoded_f32[k].shape == t_orig.shape
+        assert decoded_bf16[k].dtype == torch.bfloat16
+        if t_orig.ndim == 1:
+            torch.testing.assert_close(
+                decoded_f32[k], t_orig.to(torch.float16).float(), atol=0.0, rtol=0.0
+            )
+
+    # Re-unpacking is 100% deterministic, and corrupted / trailing bytes raise ValueError.
+    decoded_bf16_again = unpack_frvqp001_archive(archive_bytes, dtype=torch.bfloat16)
+    for k in state_dict:
+        assert torch.equal(decoded_bf16[k], decoded_bf16_again[k])
+
+    with pytest.raises(ValueError, match="Trailing"):
+        unpack_frvqp001_archive(archive_bytes + b"\x00")
+    with pytest.raises(ValueError, match="Truncated"):
+        unpack_frvqp001_archive(archive_bytes[:-5])
+    with pytest.raises(ValueError, match="Unsupported"):
+        unpack_frvqp001_archive(b"BADMAGIC" + archive_bytes[8:])

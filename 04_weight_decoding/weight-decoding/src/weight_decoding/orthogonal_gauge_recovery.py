@@ -17,7 +17,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+import numpy as np
 import torch
+from numpy.typing import NDArray
 from torch import Tensor
 
 AuditStatus = Literal["OK", "UNVERIFIABLE"]
@@ -67,57 +69,124 @@ def _out_dtype(tensor: Tensor) -> torch.dtype:
     return tensor.dtype if tensor.is_floating_point() else torch.float64
 
 
+def _np_qr_reduced_pos(
+    arr: NDArray[np.float64],
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Reduced float64 QR in NumPy/OpenBLAS with deterministic nonnegative R diagonal."""
+    q_arr, r_arr = np.linalg.qr(arr, mode="reduced")
+    if r_arr.size == 0:
+        return q_arr, r_arr
+    diag = np.diag(r_arr)
+    signs = np.where(diag >= 0.0, 1.0, -1.0)
+    return (
+        np.asarray(q_arr * signs[None, :], dtype=np.float64),
+        np.asarray(r_arr * signs[:, None], dtype=np.float64),
+    )
+
+
+def _np_complete_orthonormal_cols(
+    q_base: NDArray[np.float64], target_cols: int, seed: int = 1729
+) -> NDArray[np.float64]:
+    """Extend [n_rows, r_cur] orthonormal columns to [n_rows, target_cols] via reduced QR."""
+    n_rows, r_cur = q_base.shape
+    rem = target_cols - r_cur
+    if rem <= 0:
+        return np.asarray(q_base[:, :target_cols], dtype=np.float64)
+    rng = np.random.default_rng(seed)
+    fill = np.asarray(rng.standard_normal((n_rows, rem)), dtype=np.float64)
+    if r_cur > 0:
+        fill = fill - q_base @ (q_base.T @ fill)
+        fill = fill - q_base @ (q_base.T @ fill)
+    q_fill, _ = _np_qr_reduced_pos(fill)
+    if r_cur > 0:
+        q_fill = q_fill - q_base @ (q_base.T @ q_fill)
+        q_fill, _ = _np_qr_reduced_pos(q_fill)
+    return np.asarray(np.concatenate((q_base, q_fill), axis=1), dtype=np.float64)
+
+
+def _np_svd_fallback(
+    arr: NDArray[np.float64],
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Deterministic float64 SVD via reduced QR + symmetric eigh if dgesdd fails to converge."""
+    rows, cols = arr.shape
+    transposed = rows > cols
+    work = arr.T if transposed else arr
+    k_dim = work.shape[0]
+    q_r, r_r = _np_qr_reduced_pos(work.T)
+    small = r_r.T
+    gram = 0.5 * (small @ small.T + (small @ small.T).T)
+    eigvals, eigvecs = np.linalg.eigh(gram)
+    order = np.argsort(eigvals)[::-1]
+    u_s = eigvecs[:, order]
+    s_est = np.sqrt(np.maximum(eigvals[order], 0.0))
+    tol = max(float(s_est[0]) if s_est.size > 0 else 0.0, 1.0) * 1e-12
+    n_pos = int(np.sum(s_est > tol))
+    if n_pos > 0:
+        v_raw = (u_s[:, :n_pos].T @ small).T / s_est[:n_pos][None, :]
+        v_pos, _ = _np_qr_reduced_pos(v_raw)
+    else:
+        v_pos = np.empty((k_dim, 0), dtype=np.float64)
+    v_s = _np_complete_orthonormal_cols(v_pos, k_dim, seed=1729)
+    diag_s = np.diag(u_s.T @ small @ v_s)
+    v_s = v_s * np.where(diag_s >= 0.0, 1.0, -1.0)[None, :]
+    s_vals = np.abs(diag_s)
+    s_ord = np.argsort(s_vals)[::-1]
+    u_s = np.asarray(u_s[:, s_ord], dtype=np.float64)
+    v_cols = np.asarray(q_r @ v_s[:, s_ord], dtype=np.float64)
+    s_out = np.asarray(s_vals[s_ord], dtype=np.float64)
+    if transposed:
+        return v_cols, s_out, np.asarray(u_s.T, dtype=np.float64)
+    return u_s, s_out, np.asarray(v_cols.T, dtype=np.float64)
+
+
 def _robust_svd_reduced(matrix: Tensor) -> tuple[Tensor, Tensor, Tensor]:
-    """Compute reduced float64 SVD, falling back to symmetric eigh+QR on repeated zeros."""
+    """Compute reduced float64 SVD via NumPy/OpenBLAS LAPACK (avoiding Apple Accelerate torch dgesdd/qr bugs)."""
     m64 = matrix.double()
+    rows, cols = int(m64.shape[0]), int(m64.shape[1])
+    if rows == 0 or cols == 0:
+        k_empty = min(rows, cols)
+        return (
+            torch.empty((rows, k_empty), dtype=torch.float64, device=m64.device),
+            torch.empty((k_empty,), dtype=torch.float64, device=m64.device),
+            torch.empty((k_empty, cols), dtype=torch.float64, device=m64.device),
+        )
+    arr = np.ascontiguousarray(m64.detach().cpu().numpy(), dtype=np.float64)
     try:
-        u_t, s_t, vh_t = torch.linalg.svd(m64, full_matrices=False)
-        return u_t, s_t, vh_t
-    except RuntimeError:
-        rows, cols = int(m64.shape[0]), int(m64.shape[1])
-        transposed = rows > cols
-        work = m64.T if transposed else m64
-        k_dim, n_dim = int(work.shape[0]), int(work.shape[1])
-        gram = work @ work.T
-        eigvals, eigvecs = torch.linalg.eigh(gram)
-        order = torch.argsort(eigvals, descending=True)
-        u_small = eigvecs[:, order]
-        svals = torch.sqrt(torch.clamp(eigvals[order], min=0.0))
-        v_raw = (u_small.T @ work).T
-        tol = max(float(svals[0].item()) if svals.numel() > 0 else 0.0, 1.0) * 1e-13
-        pos_mask = svals > tol
-        n_pos = int(pos_mask.sum().item())
-        if n_pos == k_dim:
-            v_cols = v_raw / svals.unsqueeze(0)
-        elif n_pos == 0:
-            v_cols = torch.eye(n_dim, k_dim, dtype=torch.float64, device=m64.device)
-        else:
-            v_pos = v_raw[:, :n_pos] / svals[:n_pos].unsqueeze(0)
-            gen = torch.Generator(device="cpu").manual_seed(1729)
-            fill = torch.randn(
-                (n_dim, k_dim - n_pos), generator=gen, dtype=torch.float64
-            ).to(m64.device)
-            fill = fill - v_pos @ (v_pos.T @ fill)
-            q_fill, _ = torch.linalg.qr(fill, mode="reduced")
-            q_all, _ = torch.linalg.qr(
-                torch.cat((v_pos, q_fill), dim=1), mode="reduced"
-            )
-            # Preserve exact v_pos directions for positive singular values
-            v_cols = torch.cat((v_pos, q_all[:, n_pos:k_dim]), dim=1)
-        if transposed:
-            return v_cols, svals, u_small.T
-        return u_small, svals, v_cols.T
+        u_np, s_np, vh_np = np.linalg.svd(arr, full_matrices=False)
+    except np.linalg.LinAlgError:
+        u_np, s_np, vh_np = _np_svd_fallback(arr)
+    u_t = torch.from_numpy(np.ascontiguousarray(u_np)).to(
+        device=m64.device, dtype=torch.float64
+    )
+    s_t = torch.clamp(
+        torch.from_numpy(np.ascontiguousarray(s_np)).to(
+            device=m64.device, dtype=torch.float64
+        ),
+        min=0.0,
+    )
+    vh_t = torch.from_numpy(np.ascontiguousarray(vh_np)).to(
+        device=m64.device, dtype=torch.float64
+    )
+    return u_t, s_t, vh_t
 
 
 def _robust_svdvals(matrix: Tensor) -> Tensor:
-    """Compute float64 singular values, falling back to LAPACK gesvd on repeated zeros."""
+    """Compute float64 singular values via NumPy/OpenBLAS compute_uv=False."""
     m64 = matrix.double()
+    rows, cols = int(m64.shape[0]), int(m64.shape[1])
+    if rows == 0 or cols == 0:
+        return torch.empty((0,), dtype=torch.float64, device=m64.device)
+    arr = np.ascontiguousarray(m64.detach().cpu().numpy(), dtype=np.float64)
     try:
-        sv: Tensor = torch.linalg.svdvals(m64)
-        return sv
-    except RuntimeError:
-        _, s_t, _ = _robust_svd_reduced(m64)
-        return s_t
+        s_np = np.linalg.svd(arr, compute_uv=False)
+    except np.linalg.LinAlgError:
+        _, s_np, _ = _np_svd_fallback(arr)
+    return torch.clamp(
+        torch.from_numpy(np.ascontiguousarray(s_np)).to(
+            device=m64.device, dtype=torch.float64
+        ),
+        min=0.0,
+    )
 
 
 def polar_orthogonal_factor(matrix: Tensor) -> Tensor:
@@ -375,26 +444,78 @@ def riemannian_scalar_rms_step(
 
 
 def _s_rect_pair(
-    mat_a: Tensor, mat_b: Tensor
-) -> tuple[float, float, float, Tensor] | None:
-    """Return (s_rect, energy_coverage, projected_s_rect, V) in float64 or None if degenerate."""
+    mat_a: Tensor,
+    mat_b: Tensor,
+    *,
+    compute_frame: bool = True,
+) -> tuple[float, float, float, Tensor | None] | None:
+    """Return (s_rect, energy_coverage, projected_s_rect, V) in float64 or None if degenerate.
+
+    For mat_a in R^{N x d_c} and mat_b in R^{N x d_d}, computes the reduced SVD
+    mat_a^T mat_b = U Sigma W^T with k = min(d_c, d_d), U in St(k, d_c), W in St(k, d_d),
+    and partial isometry V = U W^T in R^{d_c x d_d} (V^T V = I_{d_d} when d_c >= d_d;
+    V V^T = I_{d_c} when d_c < d_d). Projecting onto the rank-k matched subspace
+    P_k = mat_a U (isometric to P = mat_a V = P_k W^T since W^T W = I_k) guarantees
+    ||P||_F = ||P_k||_F, ||P^T mat_b||_* = ||P_k^T (mat_b W)||_* = ||mat_a^T mat_b||_*,
+    and the exact identity s_rect == projected_s_rect * sqrt(energy_coverage) for all
+    shapes (N, d_c) and (N, d_d).
+    """
     na = float(torch.linalg.norm(mat_a))
     nb = float(torch.linalg.norm(mat_b))
     if na <= 1e-12 or nb <= 1e-12:
         return None
-    cross = mat_a.T @ mat_b
-    u, svals, wh = _robust_svd_reduced(cross)
-    v_frame = u @ wh
-    nuc = float(svals.sum())
+    rows, d_c = int(mat_a.shape[0]), int(mat_a.shape[1])
+    d_d = int(mat_b.shape[1])
+    k = min(d_c, d_d)
+    if rows < k:
+        # Factor wide inputs via reduced float64 QR in NumPy/OpenBLAS so the core SVD is
+        # [rows, rows] rather than rank-deficient [d_c, d_d], while preserving exact Stiefel
+        # completion on the (k - rows)-dimensional nullspace where mat_a and mat_b vanish.
+        arr_a_t = np.ascontiguousarray(mat_a.T.detach().cpu().numpy(), dtype=np.float64)
+        arr_b_t = np.ascontiguousarray(mat_b.T.detach().cpu().numpy(), dtype=np.float64)
+        q_a_red, r_a = _np_qr_reduced_pos(arr_a_t)
+        q_b_red, r_b = _np_qr_reduced_pos(arr_b_t)
+        core = r_a @ r_b.T
+        try:
+            u_core, s_core, wh_core = np.linalg.svd(core, full_matrices=False)
+        except np.linalg.LinAlgError:
+            u_core, s_core, wh_core = _np_svd_fallback(core)
+        s_core = np.maximum(s_core, 0.0)
+        u_pos_np = np.asarray(q_a_red @ u_core, dtype=np.float64)
+        u_pos = torch.from_numpy(np.ascontiguousarray(u_pos_np)).to(
+            device=mat_a.device, dtype=torch.float64
+        )
+        if compute_frame:
+            w_pos_np = np.asarray(q_b_red @ wh_core.T, dtype=np.float64)
+            u_np = _np_complete_orthonormal_cols(u_pos_np, k, seed=1729)
+            w_np = _np_complete_orthonormal_cols(w_pos_np, k, seed=1733)
+            u = torch.from_numpy(np.ascontiguousarray(u_np)).to(
+                device=mat_a.device, dtype=torch.float64
+            )
+            wh = torch.from_numpy(np.ascontiguousarray(w_np.T)).to(
+                device=mat_a.device, dtype=torch.float64
+            )
+            v_frame: Tensor | None = u @ wh
+        else:
+            v_frame = None
+        nuc = float(s_core.sum())
+        proj_k = mat_a @ u_pos
+    else:
+        cross = mat_a.T @ mat_b
+        u, svals, wh = _robust_svd_reduced(cross)
+        v_frame = (u @ wh) if compute_frame else None
+        nuc = float(svals.sum())
+        proj_k = mat_a @ u
     s_rect = max(0.0, min(1.0, nuc / (na * nb)))
-    proj = mat_a @ v_frame
-    proj_norm = float(torch.linalg.norm(proj))
+    # Project onto the k-dimensional orthonormal columns U in St(k, d_c); since W = wh^T
+    # has orthonormal columns (W^T W = I_k), ||mat_a @ V||_F == ||mat_a @ U||_F and
+    # ||(mat_a @ V)^T mat_b||_* == ||(mat_a @ U)^T (mat_b @ W)||_*.
+    proj_norm = float(torch.linalg.norm(proj_k))
     coverage = max(0.0, min(1.0, (proj_norm * proj_norm) / (na * na)))
     if proj_norm <= 1e-12:
         proj_sim = 0.0
     else:
-        proj_nuc = float(_robust_svdvals(proj.T @ mat_b).sum())
-        proj_sim = max(0.0, min(1.0, proj_nuc / (proj_norm * nb)))
+        proj_sim = max(0.0, min(1.0, nuc / (proj_norm * nb)))
     return s_rect, coverage, proj_sim, v_frame
 
 
@@ -421,6 +542,7 @@ def audit_rectangular_procrustes(
     donor: Tensor | None,
     *,
     semantic_cols: int | slice | Sequence[int] | None = None,
+    return_frames: bool = True,
 ) -> RectangularProcrustesAudit:
     """Verify rectangular Procrustes similarity s_rect(A, B) = ||A^T B||_* / (||A||_F ||B||_F).
 
@@ -453,14 +575,14 @@ def audit_rectangular_procrustes(
 
     a = candidate.double()
     b = donor.double()
-    unc = _s_rect_pair(a, b)
+    unc = _s_rect_pair(a, b, compute_frame=return_frames)
     if unc is None:
         return RectangularProcrustesAudit(
             "UNVERIFIABLE", "Zero Frobenius norm before centering"
         )
     a_c = a - a.mean(dim=0, keepdim=True)
     b_c = b - b.mean(dim=0, keepdim=True)
-    cen = _s_rect_pair(a_c, b_c)
+    cen = _s_rect_pair(a_c, b_c, compute_frame=return_frames)
     if cen is None:
         return RectangularProcrustesAudit(
             "UNVERIFIABLE", "Degenerate constant rows after centering"
@@ -476,8 +598,10 @@ def audit_rectangular_procrustes(
                 "UNVERIFIABLE", "Invalid or out-of-bounds semantic_cols specification"
             )
         a_sem = a[:, sel] if isinstance(sel, slice) else a.index_select(1, sel)
-        sem_u = _s_rect_pair(a_sem, b)
-        sem_c = _s_rect_pair(a_sem - a_sem.mean(dim=0, keepdim=True), b_c)
+        sem_u = _s_rect_pair(a_sem, b, compute_frame=False)
+        sem_c = _s_rect_pair(
+            a_sem - a_sem.mean(dim=0, keepdim=True), b_c, compute_frame=False
+        )
         if sem_u is None or sem_c is None:
             return RectangularProcrustesAudit(
                 "UNVERIFIABLE", "Degenerate semantic subspace slice"
@@ -506,6 +630,25 @@ def audit_rectangular_procrustes(
     )
 
 
+def _is_valid_stiefel_frame(frame: Tensor, *, tol: float = 1e-3) -> bool:
+    """Verify non-zero partial-isometry Stiefel frame (V^T V = I_{cols} if rows >= cols else V V^T = I_{rows})."""
+    if frame.ndim != 2 or min(frame.shape) < 1:
+        return False
+    f64 = frame.double()
+    if not bool(torch.isfinite(f64).all()):
+        return False
+    if float(torch.linalg.norm(f64)) <= 1e-12:
+        return False
+    rows, cols = int(f64.shape[0]), int(f64.shape[1])
+    if rows >= cols:
+        gram = f64.T @ f64
+        eye = torch.eye(cols, dtype=torch.float64, device=f64.device)
+    else:
+        gram = f64 @ f64.T
+        eye = torch.eye(rows, dtype=torch.float64, device=f64.device)
+    return float(torch.linalg.norm(gram - eye)) <= tol
+
+
 def compare_transported_operator(
     candidate_op: Tensor | None,
     donor_op: Tensor | None,
@@ -514,8 +657,8 @@ def compare_transported_operator(
 ) -> TransportedOperatorAudit:
     """Compare candidate block operator M_c against donor M_d via V_out^T M_c V_in.
 
-    Returns status="UNVERIFIABLE" whenever any input is missing, non-finite, zero-norm
-    or dimensionally incompatible.
+    Returns status="UNVERIFIABLE" whenever any input is missing, non-finite, zero-norm,
+    non-orthonormal (||V||_F == 0 or Stiefel Gram drift > 1e-3), or dimensionally incompatible.
     """
     v_left = v_in if v_out is None else v_out
     if candidate_op is None or donor_op is None or v_in is None or v_left is None:
@@ -546,6 +689,11 @@ def compare_transported_operator(
         return TransportedOperatorAudit(
             "UNVERIFIABLE", "Non-finite operator or frame entries"
         )
+    if not _is_valid_stiefel_frame(v_in) or not _is_valid_stiefel_frame(v_left):
+        return TransportedOperatorAudit(
+            "UNVERIFIABLE",
+            "Zero-norm or non-orthonormal Stiefel transport frame",
+        )
 
     mc = candidate_op.double()
     md = donor_op.double()
@@ -558,12 +706,14 @@ def compare_transported_operator(
 
     transported = vo.T @ mc @ vi
     norm_tr = float(torch.linalg.norm(transported))
+    if norm_tr <= 1e-12:
+        return TransportedOperatorAudit(
+            "UNVERIFIABLE", "Transported operator vanished in projected subspace"
+        )
     coverage = max(0.0, min(1.0, (norm_tr * norm_tr) / (norm_mc * norm_mc)))
     inner = abs(float((transported * md).sum()))
     ambient_cos = max(0.0, min(1.0, inner / (norm_mc * norm_md)))
-    proj_cos = (
-        0.0 if norm_tr <= 1e-12 else max(0.0, min(1.0, inner / (norm_tr * norm_md)))
-    )
+    proj_cos = max(0.0, min(1.0, inner / (norm_tr * norm_md)))
     return TransportedOperatorAudit(
         status="OK",
         reason=None,

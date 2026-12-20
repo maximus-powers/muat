@@ -179,3 +179,115 @@ def test_rectangular_procrustes_and_transported_operator_audits() -> None:
     )
     assert bad_op.status == "UNVERIFIABLE"
     assert bad_op.projected_frobenius_cosine is None
+
+    # 5. All-zero, non-finite, or non-orthonormal Stiefel frames MUST return UNVERIFIABLE.
+    zero_frame = torch.zeros((d_target, d_donor), dtype=torch.float64)
+    zero_in_res = compare_transported_operator(cand_op, donor_op, zero_frame)
+    assert zero_in_res.status == "UNVERIFIABLE"
+    assert zero_in_res.projected_frobenius_cosine is None
+    assert zero_in_res.ambient_frobenius_cosine is None
+
+    zero_out_res = compare_transported_operator(
+        cand_op, donor_op, stiefel_q, v_out=zero_frame
+    )
+    assert zero_out_res.status == "UNVERIFIABLE"
+    assert zero_out_res.projected_frobenius_cosine is None
+
+    scaled_frame = stiefel_q * 1.5
+    scaled_res = compare_transported_operator(cand_op, donor_op, scaled_frame)
+    assert scaled_res.status == "UNVERIFIABLE"
+    assert scaled_res.projected_frobenius_cosine is None
+
+
+def test_rectangular_procrustes_identity_across_tall_wide_and_narrow_shapes() -> None:
+    import math
+
+    gen = torch.Generator(device="cpu").manual_seed(20261219)
+
+    def _assert_identity(cand: Tensor, don: Tensor) -> None:
+        aud = audit_rectangular_procrustes(cand, don)
+        assert aud.status == "OK"
+        assert aud.uncentered_similarity is not None
+        assert aud.uncentered_energy_coverage is not None
+        assert aud.uncentered_projected_similarity is not None
+        assert aud.centered_similarity is not None
+        assert aud.centered_energy_coverage is not None
+        assert aud.centered_projected_similarity is not None
+        assert (
+            abs(
+                aud.uncentered_similarity
+                - aud.uncentered_projected_similarity
+                * math.sqrt(aud.uncentered_energy_coverage)
+            )
+            < 1e-6
+        )
+        assert (
+            abs(
+                aud.centered_similarity
+                - aud.centered_projected_similarity
+                * math.sqrt(aud.centered_energy_coverage)
+            )
+            < 1e-6
+        )
+
+    # Exact zero-padded 1.0 and Stiefel-embedded 1.0 when d_c < d_d (narrow candidate vs wider donor).
+    narrow_cand = torch.randn((96, 16), generator=gen, dtype=torch.float64)
+    padded_donor = torch.zeros((96, 24), dtype=torch.float64)
+    padded_donor[:, :16] = narrow_cand
+    narrow_pad_aud = audit_rectangular_procrustes(narrow_cand, padded_donor)
+    assert narrow_pad_aud.status == "OK"
+    assert narrow_pad_aud.uncentered_similarity == pytest.approx(1.0, abs=1e-12)
+    assert narrow_pad_aud.centered_similarity == pytest.approx(1.0, abs=1e-12)
+    _assert_identity(narrow_cand, padded_donor)
+
+    q_donor = _haar_orthogonal(24, 901)[:, :16]
+    stiefel_donor = narrow_cand @ q_donor.T
+    narrow_iso_aud = audit_rectangular_procrustes(narrow_cand, stiefel_donor)
+    assert narrow_iso_aud.status == "OK"
+    assert narrow_iso_aud.uncentered_similarity == pytest.approx(1.0, abs=1e-12)
+    assert narrow_iso_aud.centered_similarity == pytest.approx(1.0, abs=1e-12)
+    _assert_identity(narrow_cand, stiefel_donor)
+
+    # BasisBank-style [512, 1536] vs SmolLM [576, 1536] down_proj geometry:
+    # (a) Direct mismatched row count is UNVERIFIABLE;
+    # (b) Neuron-row comparison [1536, 512] vs [1536, 576] (d_c < d_d, tall);
+    # (c) Residual-frame transported [576, 1536] (rank <= 512, bfloat16) vs [576, 1536] (rows < cols, wide);
+    # (d) Transported operator comparison with co-isometric v_out [512, 576] and v_in [1536, 1536].
+    cand_down_512 = torch.randn(
+        (512, 1536), generator=gen, dtype=torch.bfloat16
+    ).float()
+    don_down_576 = torch.randn((576, 1536), generator=gen, dtype=torch.bfloat16).float()
+    direct_mismatch = audit_rectangular_procrustes(cand_down_512, don_down_576)
+    assert direct_mismatch.status == "UNVERIFIABLE"
+    _assert_identity(cand_down_512.T, don_down_576.T)
+
+    v_out_512_576 = _haar_orthogonal(576, 902)[:512, :]  # V V^T = I_512
+    v_in_1536 = _haar_orthogonal(1536, 903)
+    transported_576_1536 = v_out_512_576.T @ cand_down_512.double()
+    _assert_identity(transported_576_1536, don_down_576)
+
+    tr_512 = compare_transported_operator(
+        cand_down_512, don_down_576, v_in=v_in_1536, v_out=v_out_512_576
+    )
+    assert tr_512.status == "OK"
+    assert tr_512.operator_energy_coverage == pytest.approx(1.0, abs=1e-10)
+
+    # Booster-style [756, 4608] vs SmolLM [576, 1536] down_proj geometry (d_c > d_d, rows < cols, wide).
+    cand_down_756 = torch.randn(
+        (756, 4608), generator=gen, dtype=torch.bfloat16
+    ).float()
+    v_out_756_576 = _haar_orthogonal(756, 904)[:, :576]  # V^T V = I_576
+    v_in_4608_1536 = _haar_orthogonal(4608, 905)[:, :1536]  # V^T V = I_1536
+    transported_576_4608 = v_out_756_576.T @ cand_down_756.double()
+    _assert_identity(transported_576_4608, don_down_576)
+
+    tr_756 = compare_transported_operator(
+        cand_down_756, don_down_576, v_in=v_in_4608_1536, v_out=v_out_756_576
+    )
+    assert tr_756.status == "OK"
+    assert tr_756.projected_frobenius_cosine is not None
+
+    # Wide with d_c < d_d simultaneously (rows < d_c < d_d).
+    wide_narrow_cand = torch.randn((128, 512), generator=gen, dtype=torch.float64)
+    wide_wider_don = torch.randn((128, 1536), generator=gen, dtype=torch.float64)
+    _assert_identity(wide_narrow_cand, wide_wider_don)

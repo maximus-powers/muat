@@ -1,8 +1,11 @@
 {
-  "protocol_version": "1.0.0",
+  "protocol_version": "1.1.0",
   "study_id": "zero_gradient_circuit_synthesis_and_seams",
   "single_use_confirmatory_lock": true,
   "feedback_into_models_or_configs_permitted": false,
+  "initial_preregistration_archive": "configs/stage2_preregistration_initial.json",
+  "initial_preregistration_commit": "dea2dae0c2700558bea97ed921e8e259b7a9c0c6",
+  "initial_preregistration_sha256": "81a196808daaa2e94b4b3482f8fecdca00060ecb083fa2741fb1c0135a4a73c0",
   "harness": {
     "lm_eval_version": "0.4.13",
     "model_backend": "hf",
@@ -13,6 +16,12 @@
         "task": "wikitext",
         "split": "test",
         "num_docs": 62,
+        "disjoint_unseen_num_docs": 60,
+        "stage1_overlapping_doc_indices": [1, 2],
+        "stage1_overlapping_doc_titles": [
+          "Du Fu",
+          "Kiss You (One Direction song)"
+        ],
         "primary_metric": "byte_perplexity",
         "secondary_metrics": ["word_perplexity", "bits_per_byte"]
       },
@@ -61,6 +70,8 @@
       }
     ],
     "variable_offset_induction_suite": {
+      "diagnostic_status": "position_confounded_diagnostic",
+      "positional_shortcut_disclosure": "copy successor of B nearest body index 24 achieves 247/256 (96.4844%) while ignoring A",
       "num_unique_sequences": 256,
       "allow_duplicate_prompts": false,
       "offset_delta_min": 11,
@@ -69,6 +80,15 @@
       "require_conflicting_single_token_a_foil": true,
       "require_conflicting_single_token_b_foil_half_split": true,
       "seed": 20261220
+    },
+    "exchangeable_bigram_induction_suite": {
+      "num_unique_sequences": 256,
+      "num_twin_pairs": 128,
+      "allow_duplicate_prompts": false,
+      "body_word_length": 64,
+      "twin_swap_design": "Prompt 2k places (A, B, C_target) at p_early and (X, B, C_foil) at p_late; Prompt 2k+1 swaps their exact positions, ending with query A B",
+      "provable_b_only_positional_ceiling": 0.5,
+      "seed": 20261222
     },
     "open_ended_generation_gate": {
       "num_unseen_prompts": 64,
@@ -298,61 +318,118 @@
       "wall_clock_budget_sec": 180.0
     }
   ],
-  "primary_hypothesis_contrasts": [
+  "amendment_history": [
+    {
+      "amendment_id": "A1_basisbank_paired_local_mps_arm",
+      "timing": "After initial preregistration dea2dae0c2700558bea97ed921e8e259b7a9c0c6 and prior to final Stage-2 consolidation",
+      "initial_dea2dae0_entry": "basisbank_hypernetwork reserved_pending_remote_completion under lowest_stage1_development_c4_byte_normalized_ppl_prior_to_stage2",
+      "amended_arm": "basisbank_hypernetwork (lexical_rank=64, B=8, r_b=16, 470.8596 Stage-1 C4 token PPL, 180.0s local Apple Silicon MPS functional KL) paired against basisbank_matched_random_init_180s",
+      "rationale": "The Stage-1 lowest-PPL r_v=512 checkpoint (181.6543 Stage-1 C4 token PPL, basisbank_hypernetwork_step05_tomographic_r512_seq512) was trained across multiple cumulative stages on a remote T4 GPU whose ephemeral weights were deleted immediately after Stage-1 scoring and lacked an equal-wall-clock local MPS direct-SGD Transformer control. The single-stage r_v=64 16.25x-compressed arm paired directly with an equal-budget 180.0s local MPS direct random-init control on identical data and teacher logits. Because this deviates from the literal initial C4-minimum selection rule, basisbank_vs_matched_random_180s is classified in amended_exploratory_contrasts rather than primary_preregistered_contrasts."
+    },
+    {
+      "amendment_id": "A2_protocol_contrast_reconciliation",
+      "timing": "Post-audit reconciliation of PROTOCOL.md Section 6.2 with JSON contrast specification",
+      "rationale": "PROTOCOL.md Section 6.2 in dea2dae0 listed ssm_to_transformer_zero_sgd vs arch_matched_random_init and vs mamba_370m_ssm_reference, which were omitted from dea2dae0 primary_hypothesis_contrasts. Both contrasts are explicitly added to amended_exploratory_contrasts so PROTOCOL.md, stage2_preregistration.json, statistical_analysis.py, and statistical_summary.json match 1-to-1, with Holm multiplicity computed separately for the strict 10-contrast initial family and the complete 13-contrast reconciled family."
+    },
+    {
+      "amendment_id": "A3_wikitext_60doc_disjoint_and_exchangeable_induction",
+      "timing": "Post-audit sensitivity and unconfounded induction verification (zero model/compiler changes)",
+      "rationale": "Discloses that the 11 Stage-1 development passages (wikitext2_heldout.json) occur in 2 of the 62 upstream lm_eval WikiText-2 test documents (doc_id=1 Du Fu, 24,540 bytes; doc_id=2 Kiss You (One Direction song), 12,300 bytes) and adds a strictly unseen 60-document disjoint WikiText-2 sensitivity analysis alongside the unmodified 62-document lm_eval receipts. Also discloses the B-nearest-index-24 positional shortcut (247/256 = 96.48%) in variable_offset_induction_256 and evaluates all 15 models on a position-balanced 128-pair (N=256) twin-swapped exchangeable bigram induction suite with a verified <= 50.00% B-only positional symmetry ceiling."
+    }
+  ],
+  "primary_preregistered_contrasts": [
     {
       "contrast_id": "booster_vs_scrambled_average",
       "candidate": "progressive_block_booster",
-      "control": "scrambled_naive_donor_average"
+      "control": "scrambled_naive_donor_average",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "booster_vs_random_init",
       "candidate": "progressive_block_booster",
-      "control": "arch_matched_random_init"
+      "control": "arch_matched_random_init",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "council_vs_scrambled_average",
       "candidate": "disjoint_circuit_council",
-      "control": "scrambled_naive_donor_average"
+      "control": "scrambled_naive_donor_average",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "council_vs_random_init",
       "candidate": "disjoint_circuit_council",
-      "control": "arch_matched_random_init"
+      "control": "arch_matched_random_init",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "seams_vs_scrambled_average",
       "candidate": "nonlinear_silu_seams",
-      "control": "scrambled_naive_donor_average"
+      "control": "scrambled_naive_donor_average",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "seams_vs_random_init",
       "candidate": "nonlinear_silu_seams",
-      "control": "arch_matched_random_init"
+      "control": "arch_matched_random_init",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "ssm_zero_sgd_vs_matched_random_sgd",
       "candidate": "ssm_to_transformer_zero_sgd",
-      "control": "matched_random_init_sgd_240s"
+      "control": "matched_random_init_sgd_240s",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "ssm_functional_kl_vs_matched_random_sgd",
       "candidate": "ssm_to_transformer_functional_kl_240s",
-      "control": "matched_random_init_sgd_240s"
+      "control": "matched_random_init_sgd_240s",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "fisher_rvq_vs_random_init",
       "candidate": "fisher_rvq_6bit_resynthesis",
-      "control": "arch_matched_random_init"
+      "control": "arch_matched_random_init",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
     },
     {
       "contrast_id": "fisher_rvq_vs_unquantized_target",
       "candidate": "fisher_rvq_6bit_resynthesis",
-      "control": "fisher_rvq_unquantized_target"
+      "control": "fisher_rvq_unquantized_target",
+      "family": "primary_preregistered",
+      "direction": "candidate_superior_to_control"
+    }
+  ],
+  "amended_exploratory_contrasts": [
+    {
+      "contrast_id": "ssm_zero_sgd_vs_random_init",
+      "candidate": "ssm_to_transformer_zero_sgd",
+      "control": "arch_matched_random_init",
+      "family": "amended_exploratory",
+      "direction": "candidate_superior_to_control"
+    },
+    {
+      "contrast_id": "ssm_zero_sgd_vs_mamba_370m_teacher",
+      "candidate": "ssm_to_transformer_zero_sgd",
+      "control": "mamba_370m_ssm_reference",
+      "family": "amended_exploratory",
+      "direction": "reference_teacher_ceiling_comparison"
     },
     {
       "contrast_id": "basisbank_vs_matched_random_180s",
       "candidate": "basisbank_hypernetwork",
-      "control": "basisbank_matched_random_init_180s"
+      "control": "basisbank_matched_random_init_180s",
+      "family": "amended_exploratory",
+      "direction": "candidate_superior_to_control"
     }
   ]
 }

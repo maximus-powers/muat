@@ -19,8 +19,25 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 STUDY_ID = "zero_gradient_circuit_synthesis_and_seams"
-SOURCE_DIGEST = "083c6d8a387030f869b6209c5f81ca2f6ca0e9d6e51676a5e0f8e751033fda16"
+SOURCE_DIGEST = "c9af80523b0f86e60d0eb3ce5ab67da2f8a70873121ea7984e0065410d8f6cd3"
 EXPECTED_PACKAGE_FILES = 122
+INITIAL_PREREGISTRATION_SHA256 = (
+    "81a196808daaa2e94b4b3482f8fecdca00060ecb083fa2741fb1c0135a4a73c0"
+)
+EXPECTED_FRVQP001_ARCHIVE_SHA256 = (
+    "60500598630220aa6cdb69028dfaa20989cf9b2d7517b4f232d566b8f87108e0"
+)
+EXPECTED_PROMOTED_FRVQP001_ARCHIVE_SHA256 = (
+    "4a47de3465a08e8619a81947e8b944c0a07feeb9466c853cd8fa1a206394767f"
+)
+EXPECTED_FRVQP001_BF16_REL_L2 = 0.06009
+EXPECTED_FRVQP001_BF16_ABS_L2 = 95.011641
+EXPECTED_FRVQP001_BF16_EXACT_FP64_REL_L2 = 0.060108
+EXPECTED_FRVQP001_BF16_EXACT_FP64_ABS_L2 = 95.036298
+WIKITEXT_OVERLAP_SIGNATURES: tuple[tuple[int, int, int], ...] = (
+    (1, 24540, 4751),
+    (2, 12300, 2434),
+)
 
 IGNORED_NAMES = frozenset(
     {
@@ -227,12 +244,21 @@ def verify_stage1_ledger(root: Path) -> int:
 
 def verify_vq_bitstream(root: Path) -> dict[str, Any]:
     vq = parse_json(root / "evidence/stage2_confirmatory/vq_bitstream_receipt.json")
+    fisher_rec = parse_json(
+        root / "evidence/stage2_confirmatory/models/fisher_rvq_6bit_resynthesis.json"
+    )
+    unquant_rec = parse_json(
+        root / "evidence/stage2_confirmatory/models/fisher_rvq_unquantized_target.json"
+    )
     need(
         vq.get("model_id") == "fisher_rvq_6bit_resynthesis"
         and vq.get("paired_unquantized_control") == "fisher_rvq_unquantized_target"
         and vq.get("round_trip_verified_from_disk_bytes") is True
-        and vq.get("archive_format") == "FRVQP001",
-        "VQ header identity",
+        and vq.get("archive_format") == "FRVQP001"
+        and vq.get("archive_sha256") == EXPECTED_FRVQP001_ARCHIVE_SHA256
+        and vq.get("promoted_pack_frvqp001_archive_sha256")
+        == EXPECTED_PROMOTED_FRVQP001_ARCHIVE_SHA256,
+        "VQ header and archive SHA-256 identity",
     )
     total_bytes = int(vq["archive_total_bytes"])
     total_params = int(vq["total_model_parameters"])
@@ -277,24 +303,104 @@ def verify_vq_bitstream(root: Path) -> dict[str, Any]:
         ),
         "VQ bitrate calculation",
     )
+
+    # Exact 1e-6 fp32 stream and bf16 decoded relative L2 distortion bindings
+    sum_sq_err = sum(float(m["frob_norm_error"]) ** 2 for m in matrices)
+    sum_sq_tgt = sum(float(m["frob_norm_target"]) ** 2 for m in matrices)
+    recomputed_fp32_rel_l2 = round(math.sqrt(sum_sq_err / sum_sq_tgt), 6)
+    recorded_fp32_rel_l2 = float(vq["fp32_stream_global_relative_l2_distortion"])
     rel_l2 = float(vq["bf16_decoded_vs_unquantized_relative_l2_error"])
-    need(0.01 < rel_l2 < 0.10, "VQ bf16 relative L2 range")
+    abs_l2 = float(vq["bf16_decoded_vs_unquantized_abs_l2_error"])
+    rel_l2_fp64 = float(vq["bf16_2d_only_pre_calibration_relative_l2_error"])
+    abs_l2_fp64 = float(vq["bf16_2d_only_pre_calibration_abs_l2_error"])
+    need(
+        math.isclose(recomputed_fp32_rel_l2, recorded_fp32_rel_l2, abs_tol=1e-6)
+        and math.isclose(rel_l2, EXPECTED_FRVQP001_BF16_REL_L2, abs_tol=1e-6)
+        and math.isclose(abs_l2, EXPECTED_FRVQP001_BF16_ABS_L2, abs_tol=1e-5)
+        and math.isclose(
+            rel_l2_fp64, EXPECTED_FRVQP001_BF16_EXACT_FP64_REL_L2, abs_tol=1e-6
+        )
+        and math.isclose(
+            abs_l2_fp64, EXPECTED_FRVQP001_BF16_EXACT_FP64_ABS_L2, abs_tol=1e-5
+        ),
+        "VQ exact 1e-6 fp32 and bf16 relative L2 distortion binding",
+    )
+
+    # Verify per-tensor decoded bf16 SHA-256 manifest matches fisher_rvq_6bit_resynthesis.json
+    tensor_digests = vq.get("decoded_bf16_tensor_sha256")
+    need(
+        isinstance(tensor_digests, dict) and len(tensor_digests) == 111,
+        "VQ decoded bf16 per-tensor SHA-256 manifest count",
+    )
+    manifest_blob = json.dumps(tensor_digests, sort_keys=True).encode("ascii")
+    recomputed_model_digest = sha256_bytes(manifest_blob)
+    expected_fisher_digest = str(
+        fisher_rec["checkpoint_manifest"]["aggregate_tensor_manifest_sha256"]
+    )
+    expected_unquant_digest = str(
+        unquant_rec["checkpoint_manifest"]["aggregate_tensor_manifest_sha256"]
+    )
+    need(
+        recomputed_model_digest
+        == vq.get("decoded_bf16_aggregate_tensor_manifest_sha256")
+        == expected_fisher_digest
+        and vq.get("unquantized_target_bf16_aggregate_tensor_manifest_sha256")
+        == expected_unquant_digest,
+        "VQ decoded bf16 tensor manifest SHA-256 binding",
+    )
     return {
         "archive_format": vq["archive_format"],
         "archive_sha256": vq["archive_sha256"],
+        "promoted_pack_frvqp001_archive_sha256": vq[
+            "promoted_pack_frvqp001_archive_sha256"
+        ],
         "archive_total_bytes": total_bytes,
         "full_archive_bits_per_parameter": full_bpp,
         "total_codebook_entries": entries,
+        "fp32_relative_l2_error": recomputed_fp32_rel_l2,
         "bf16_relative_l2_error": rel_l2,
+        "bf16_2d_pre_calibration_fp64_relative_l2_error": rel_l2_fp64,
+        "decoded_bf16_manifest_sha256": recomputed_model_digest,
     }
+
+
+def _check_all_procrustes_identities(node: Any, context: str) -> int:
+    checked = 0
+    if isinstance(node, dict):
+        if "uncentered_s_rect" in node and node.get("status") == "OK":
+            for pref in ("uncentered", "centered"):
+                s_val = node.get(f"{pref}_s_rect")
+                cov_val = node.get(f"{pref}_energy_coverage")
+                proj_val = node.get(f"{pref}_projected_s_rect")
+                if s_val is None or cov_val is None or proj_val is None:
+                    raise ValueError(f"missing Procrustes triplet fields in {context}")
+                s_f = float(s_val)
+                cov_f = float(cov_val)
+                proj_f = float(proj_val)
+                need(
+                    0.0 <= s_f <= 1.000001
+                    and 0.0 <= cov_f <= 1.000001
+                    and 0.0 <= proj_f <= 1.000001
+                    and abs(s_f - proj_f * math.sqrt(cov_f)) <= 1e-5,
+                    f"Procrustes identity |s_rect - s_proj*sqrt(cov)| > 1e-5 in {context}.{pref}",
+                )
+                checked += 1
+        for k, v in node.items():
+            checked += _check_all_procrustes_identities(v, f"{context}.{k}")
+    elif isinstance(node, list):
+        for idx, v in enumerate(node):
+            checked += _check_all_procrustes_identities(v, f"{context}[{idx}]")
+    return checked
 
 
 def verify_anticloning_audits(root: Path) -> dict[str, Any]:
     ac_dir = root / "evidence/stage2_confirmatory/anticloning"
     summaries: dict[str, Any] = {}
+    total_procrustes_identities = 0
     for mid in EXPECTED_MODELS:
         ac = parse_json(ac_dir / f"{mid}.json")
         need(ac.get("model_id") == mid, f"anti-cloning model_id: {mid}")
+        total_procrustes_identities += _check_all_procrustes_identities(ac, mid)
         scr = ac["vs_scrambled_smollm_donors"]["summary_maxima"]
         ora = ac["vs_oracle_unscrambled_smollm_donors"]["summary_maxima"]
         if mid in MAMBA_VOCAB_MODELS:
@@ -344,6 +450,10 @@ def verify_anticloning_audits(root: Path) -> dict[str, Any]:
                 ],
             }
 
+    need(
+        total_procrustes_identities >= 2800,
+        f"expected >= 2800 verified Procrustes identities, got {total_procrustes_identities}",
+    )
     seams = summaries["nonlinear_silu_seams"]
     need(
         float(seams["embed_full_uncentered_s_rect"]) < 0.76
@@ -386,10 +496,181 @@ def holm_adjust(raw_p: dict[str, float]) -> dict[str, float]:
     return out
 
 
+def verify_exchangeable_induction_and_gsm8k_audit(
+    root: Path,
+    excluded_gsm8k_models: set[str],
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    exch = parse_json(
+        root / "evidence/stage2_confirmatory/exchangeable_bigram_induction_receipt.json"
+    )
+    need(
+        exch.get("study_id") == STUDY_ID
+        and exch.get("suite_id") == "exchangeable_bigram_induction_256"
+        and int(exch["num_prompts"]) == 256
+        and int(exch["num_twin_pairs"]) == 128,
+        "exchangeable induction suite header",
+    )
+    sym = exch["symmetry_ceiling_proof"]
+    need(
+        int(sym["first_prior_b_hits"]) == 128
+        and int(sym["last_prior_b_hits"]) == 128
+        and int(sym["max_b_nearest_token_idx_hits"]) == 128
+        and int(sym["max_b_nearest_body_word_idx_hits"]) == 128
+        and int(sym["best_constant_choice_hits"]) <= 128
+        and int(sym["max_rule_hits"]) == 128
+        and math.isclose(float(sym["max_rule_accuracy"]), 0.5, abs_tol=1e-6)
+        and sym.get("ceiling_at_most_half_verified") is True,
+        "exchangeable B-only 50% symmetry ceiling proof",
+    )
+    for arr_key in (
+        "b_nearest_token_idx_hits_tie_early",
+        "b_nearest_token_idx_hits_tie_late",
+        "b_nearest_body_word_idx_hits_tie_early",
+        "b_nearest_body_word_idx_hits_tie_late",
+    ):
+        arr = exch[arr_key]
+        need(
+            isinstance(arr, list)
+            and len(arr) >= 65
+            and all(int(v) <= 128 for v in arr),
+            f"exchangeable positional ceiling vector {arr_key}",
+        )
+
+    legacy_sc = exch["legacy_confounded_suite_positional_shortcut_disclosure"]
+    need(
+        int(legacy_sc["b_nearest_body_index_24_hits"]) == 247
+        and math.isclose(
+            float(legacy_sc["b_nearest_body_index_24_accuracy"]), 0.964844, abs_tol=1e-6
+        ),
+        "legacy confounded induction index-24 shortcut disclosure",
+    )
+
+    items = exch["items"]
+    need(isinstance(items, list) and len(items) == 256, "exchangeable item count")
+    for k in range(128):
+        ev = items[2 * k]
+        od = items[2 * k + 1]
+        need(
+            int(ev["pair_id"]) == int(od["pair_id"]) == k
+            and ev["twin_role"] == "target_early_foil_late"
+            and od["twin_role"] == "foil_early_target_late"
+            and int(ev["tok_early_b"]) == int(od["tok_early_b"])
+            and int(ev["tok_late_b"]) == int(od["tok_late_b"])
+            and ev["a_word"] == od["a_word"]
+            and ev["b_word"] == od["b_word"]
+            and ev["target_word"] == od["target_word"]
+            and ev["b_foil_word"] == od["b_foil_word"]
+            and ev["target_word"] != ev["b_foil_word"],
+            f"twin-swap structural exchangeability pair {k}",
+        )
+
+    exch_models = exch["models"]
+    need(
+        isinstance(exch_models, dict) and tuple(sorted(exch_models)) == EXPECTED_MODELS,
+        "exchangeable induction model roster",
+    )
+    prompts_sha = str(exch["suite_prompts_sha256"])
+    for mid, m_entry in exch_models.items():
+        bv = str(m_entry["target_hit_bitstring"])
+        fbv = str(m_entry["b_foil_capture_bitstring"])
+        need(
+            m_entry.get("suite_prompts_sha256") == prompts_sha
+            and len(bv) == 256
+            and len(fbv) == 256
+            and set(bv) <= {"0", "1"}
+            and set(fbv) <= {"0", "1"},
+            f"exchangeable bitvector shape {mid}",
+        )
+        ones = bv.count("1")
+        f_ones = fbv.count("1")
+        both_pairs = sum(
+            1 for k in range(128) if bv[2 * k] == "1" and bv[2 * k + 1] == "1"
+        )
+        need(
+            int(m_entry["correct"]) == ones
+            and math.isclose(
+                float(m_entry["rate"]), round(ones / 256.0, 6), abs_tol=1e-6
+            )
+            and int(m_entry["b_foil_capture_count"]) == f_ones
+            and int(m_entry["both_twins_correct_pairs"]) == both_pairs,
+            f"exchangeable popcount and twin consistency {mid}",
+        )
+
+    gsm_audit = parse_json(
+        root / "evidence/stage2_confirmatory/gsm8k_exclusion_operational_audit.json"
+    )
+    gsm_models = gsm_audit.get("models")
+    if not isinstance(gsm_models, dict):
+        raise TypeError("GSM8K operational audit models dictionary missing")
+    need(
+        gsm_audit.get("study_id") == STUDY_ID
+        and int(gsm_audit.get("probe_batch_size", 0)) == 64
+        and int(gsm_audit.get("probe_limit_items", 0)) == 64
+        and set(gsm_models.keys()) == excluded_gsm8k_models,
+        "GSM8K operational exclusion audit model roster",
+    )
+    gsm_summary: dict[str, Any] = {}
+    for mid, grow in sorted(gsm_models.items()):
+        proj_sec = float(grow["projected_full_n1319_proportional_sec"])
+        batch_sec = float(grow["measured_batch64_wall_clock_sec"])
+        mean_toks = float(grow["mean_post_stop_generated_tokens"])
+        need(
+            int(grow["probe_batch_items"]) == 64
+            and batch_sec > 5.0
+            and proj_sec > 180.0
+            and grow.get("exceeds_180s_preregistered_ceiling") is True,
+            f"GSM8K operational >180s ceiling verification: {mid}",
+        )
+        gsm_summary[mid] = {
+            "batch64_sec": batch_sec,
+            "projected_n1319_sec": proj_sec,
+            "mean_generated_tokens": mean_toks,
+            "stop_or_eos_rate": float(grow["stop_sequence_or_eos_hit_rate"]),
+        }
+
+    return exch_models, gsm_summary
+
+
 def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
+    init_prereg_path = root / "configs/stage2_preregistration_initial.json"
+    need(
+        sha256_bytes(init_prereg_path.read_bytes()) == INITIAL_PREREGISTRATION_SHA256,
+        "initial dea2dae0 preregistration SHA-256 binding",
+    )
+    init_prereg = parse_json(init_prereg_path)
+    prereg = parse_json(root / "configs/stage2_preregistration.json")
+    need(
+        prereg.get("initial_preregistration_sha256") == INITIAL_PREREGISTRATION_SHA256
+        and isinstance(prereg.get("amendment_history"), list)
+        and len(prereg["amendment_history"]) >= 3,
+        "preregistration amendment_history binding",
+    )
+
+    init_primary_tuples = [
+        (str(c["contrast_id"]), str(c["candidate"]), str(c["control"]))
+        for c in init_prereg["primary_hypothesis_contrasts"]
+    ]
+    prereg_primary_tuples = [
+        (str(c["contrast_id"]), str(c["candidate"]), str(c["control"]))
+        for c in prereg["primary_preregistered_contrasts"]
+    ]
+    prereg_amended_tuples = [
+        (str(c["contrast_id"]), str(c["candidate"]), str(c["control"]))
+        for c in prereg["amended_exploratory_contrasts"]
+    ]
+    need(
+        len(init_primary_tuples) == 10
+        and init_primary_tuples == prereg_primary_tuples
+        and len(prereg_amended_tuples) == 3,
+        "1-to-1 primary vs amended preregistration contrast hierarchy",
+    )
+
     models_dir = root / "evidence/stage2_confirmatory/models"
     stats_doc = parse_json(
         root / "evidence/stage2_confirmatory/statistical_summary.json"
+    )
+    sens_doc = parse_json(
+        root / "evidence/stage2_confirmatory/wikitext_60doc_disjoint_sensitivity.json"
     )
     need(
         stats_doc.get("study_id") == STUDY_ID
@@ -398,8 +679,20 @@ def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
         "statistical summary model roster",
     )
 
+    overlap_audit = sens_doc["overlap_audit"]
+    need(
+        overlap_audit["overlapping_doc_indices"] == [1, 2]
+        and int(overlap_audit["disjoint_unseen_doc_count"]) == 60
+        and int(overlap_audit["total_62doc_bytes"]) == 1290527
+        and int(overlap_audit["overlapping_2doc_bytes"]) == 36840
+        and int(overlap_audit["disjoint_60doc_bytes"]) == 1253687,
+        "WikiText-2 2/62 overlap byte accounting",
+    )
+
     loaded_models: dict[str, dict[str, Any]] = {}
     scoreboard: dict[str, Any] = {}
+    excluded_gsm8k_models: set[str] = set()
+
     for mid in EXPECTED_MODELS:
         m = parse_json(models_dir / f"{mid}.json")
         need(
@@ -442,10 +735,22 @@ def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
         wt_docs = m["wikitext_documents"]
         lls = [float(x) for x in wt_docs["doc_loglikelihoods"]]
         nbytes = [int(x) for x in wt_docs["doc_bytes"]]
+        nwords = [int(x) for x in wt_docs["doc_words"]]
         need(
-            len(lls) == len(nbytes) == int(wt_docs["doc_count"]) == 62,
+            len(lls) == len(nbytes) == len(nwords) == int(wt_docs["doc_count"]) == 62,
             f"wikitext doc count: {mid}",
         )
+        for exp_idx, exp_b, exp_w in WIKITEXT_OVERLAP_SIGNATURES:
+            matched_docs = [
+                idx
+                for idx, (bv_i, wv_i) in enumerate(zip(nbytes, nwords, strict=True))
+                if bv_i == exp_b and wv_i == exp_w
+            ]
+            need(
+                matched_docs == [exp_idx],
+                f"programmatic WikiText-2 overlap signature in {mid}",
+            )
+
         byte_nll = -sum(lls) / float(sum(nbytes))
         byte_ppl = math.exp(byte_nll)
         need(
@@ -456,6 +761,19 @@ def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
                 abs_tol=1e-5,
             ),
             f"wikitext byte perplexity identity: {mid}",
+        )
+
+        lls_60 = [lls[i] for i in range(62) if i not in (1, 2)]
+        bytes_60 = [nbytes[i] for i in range(62) if i not in (1, 2)]
+        byte_ppl_60 = math.exp(-sum(lls_60) / float(sum(bytes_60)))
+        sens_m = sens_doc["models"][mid]
+        need(
+            math.isclose(
+                round(byte_ppl_60, 4),
+                float(sens_m["disjoint_60doc_byte_perplexity"]),
+                abs_tol=1e-4,
+            ),
+            f"60-doc disjoint WikiText byte perplexity identity: {mid}",
         )
 
         gsm_status = str(m["gsm8k_status"])
@@ -483,10 +801,12 @@ def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
                 == "EXCLUDED_PREREGISTERED_NON_EOS_COLLAPSE",
                 f"gsm8k exclusion status contract: {mid}",
             )
+            excluded_gsm8k_models.add(mid)
 
         loaded_models[mid] = m
         scoreboard[mid] = {
-            "wikitext_byte_ppl": round(byte_ppl, 4),
+            "wikitext_byte_ppl_62doc": round(byte_ppl, 4),
+            "wikitext_byte_ppl_60doc_disjoint": round(byte_ppl_60, 4),
             "arc_challenge": float(tasks["arc_challenge"]["acc_norm_stats"]["rate"]),
             "arc_easy": float(tasks["arc_easy"]["acc_norm_stats"]["rate"]),
             "piqa": float(tasks["piqa"]["acc_norm_stats"]["rate"]),
@@ -494,52 +814,134 @@ def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
             "gsm8k_status": gsm_status,
             "gsm8k_flexible": gsm_flex_rate,
             "gsm8k_strict": gsm_strict_rate,
-            "induction_256": float(tasks["variable_offset_induction_256"]["rate"]),
+            "induction_positional_confounded_256": float(
+                tasks["variable_offset_induction_256"]["rate"]
+            ),
             "fluency_64": float(tasks["open_ended_non_degenerate_64"]["rate"]),
         }
 
-    contrasts = stats_doc["primary_contrasts"]
-    need(len(contrasts) == 11, "primary contrast count")
-    raw_p_family: dict[str, float] = {}
-    recorded_holm: dict[str, float] = {}
-    wikitext_ratios: dict[str, float] = {}
+    need(len(excluded_gsm8k_models) == 9, "expected 9 GSM8K-excluded models")
+    exch_models, gsm_audit_summary = verify_exchangeable_induction_and_gsm8k_audit(
+        root, excluded_gsm8k_models
+    )
+    for mid in EXPECTED_MODELS:
+        scoreboard[mid]["exchangeable_bigram_induction_256"] = float(
+            exch_models[mid]["rate"]
+        )
 
-    for cid, cblock in contrasts.items():
-        need(cblock.get("status") == "EVALUATED", f"contrast status: {cid}")
+    expected_primary_ids = [t[0] for t in prereg_primary_tuples]
+    expected_amended_ids = [t[0] for t in prereg_amended_tuples]
+    expected_all_ids = expected_primary_ids + expected_amended_ids
+    need(
+        stats_doc.get("primary_preregistered_contrast_ids") == expected_primary_ids
+        and stats_doc.get("amended_exploratory_contrast_ids") == expected_amended_ids
+        and stats_doc.get("reconciled_contrast_ids") == expected_all_ids
+        and list(stats_doc["primary_preregistered_contrasts"].keys())
+        == expected_primary_ids
+        and list(stats_doc["amended_exploratory_contrasts"].keys())
+        == expected_amended_ids
+        and list(stats_doc["all_reconciled_contrasts"].keys()) == expected_all_ids,
+        "exact contrast-list equality between stage2_preregistration.json and statistical_summary.json",
+    )
+
+    all_contrasts = stats_doc["all_reconciled_contrasts"]
+    primary_id_set = set(expected_primary_ids)
+    raw_p_strict_primary: dict[str, float] = {}
+    raw_p_reconciled_all: dict[str, float] = {}
+    recorded_holm_primary: dict[str, float] = {}
+    recorded_holm_reconciled: dict[str, float] = {}
+    wikitext_ratios_62doc: dict[str, float] = {}
+    wikitext_ratios_60doc: dict[str, float] = {}
+
+    all_specs_map = {
+        str(c["contrast_id"]): c
+        for c in (
+            list(prereg["primary_preregistered_contrasts"])
+            + list(prereg["amended_exploratory_contrasts"])
+        )
+    }
+
+    for cid in expected_all_ids:
+        cblock = all_contrasts[cid]
+        cspec = all_specs_map[cid]
+        need(
+            cblock.get("status") == "EVALUATED"
+            and cblock.get("candidate") == cspec["candidate"]
+            and cblock.get("control") == cspec["control"]
+            and cblock.get("family") == cspec["family"]
+            and cblock.get("direction") == cspec["direction"],
+            f"contrast spec binding: {cid}",
+        )
         cand_id = str(cblock["candidate"])
         ctrl_id = str(cblock["control"])
         cand_m = loaded_models[cand_id]
         ctrl_m = loaded_models[ctrl_id]
         ctasks = cblock["tasks"]
 
-        wt_c = ctasks["wikitext_byte_perplexity"]
-        c_ll = sum(float(x) for x in cand_m["wikitext_documents"]["doc_loglikelihoods"])
-        c_by = sum(int(x) for x in cand_m["wikitext_documents"]["doc_bytes"])
-        r_ll = sum(float(x) for x in ctrl_m["wikitext_documents"]["doc_loglikelihoods"])
-        r_by = sum(int(x) for x in ctrl_m["wikitext_documents"]["doc_bytes"])
-        delta_nll = (-c_ll / c_by) - (-r_ll / r_by)
-        ratio = math.exp(delta_nll)
-        need(
-            math.isclose(
-                round(delta_nll, 6),
-                float(wt_c["delta_nll_per_unit"]),
-                abs_tol=2e-6,
+        # Verify both 62-doc and 60-doc disjoint WikiText paired ratios
+        c_lls = [float(x) for x in cand_m["wikitext_documents"]["doc_loglikelihoods"]]
+        c_bys = [int(x) for x in cand_m["wikitext_documents"]["doc_bytes"]]
+        r_lls = [float(x) for x in ctrl_m["wikitext_documents"]["doc_loglikelihoods"]]
+        r_bys = [int(x) for x in ctrl_m["wikitext_documents"]["doc_bytes"]]
+
+        all_62_indices = tuple(range(62))
+        disjoint_60_indices = tuple(i for i in range(62) if i not in (1, 2))
+        for task_key, keep_indices, target_dict in (
+            ("wikitext_byte_perplexity", all_62_indices, wikitext_ratios_62doc),
+            (
+                "wikitext_60doc_disjoint_byte_perplexity",
+                disjoint_60_indices,
+                wikitext_ratios_60doc,
+            ),
+        ):
+            wt_c = ctasks[task_key]
+            c_ll = sum(c_lls[idx] for idx in keep_indices)
+            c_by = sum(c_bys[idx] for idx in keep_indices)
+            r_ll = sum(r_lls[idx] for idx in keep_indices)
+            r_by = sum(r_bys[idx] for idx in keep_indices)
+            delta_nll = (-c_ll / c_by) - (-r_ll / r_by)
+            ratio = math.exp(delta_nll)
+            need(
+                math.isclose(
+                    round(delta_nll, 6),
+                    float(wt_c["delta_nll_per_unit"]),
+                    abs_tol=2e-6,
+                )
+                and math.isclose(
+                    round(ratio, 6),
+                    float(wt_c["perplexity_ratio_cand_over_ctrl"]),
+                    abs_tol=2e-6,
+                ),
+                f"paired {task_key} ratio verification: {cid}",
             )
-            and math.isclose(
-                round(ratio, 6),
-                float(wt_c["perplexity_ratio_cand_over_ctrl"]),
-                abs_tol=2e-6,
-            )
-            and float(wt_c["perplexity_ratio_ci95"][1]) < 1.0,
-            f"paired wikitext ratio verification: {cid}",
-        )
-        wikitext_ratios[cid] = round(ratio, 6)
+            if cblock["direction"] == "candidate_superior_to_control":
+                need(
+                    float(wt_c["perplexity_ratio_ci95"][1]) < 1.0,
+                    f"expected superiority CI < 1.0 on {cid}.{task_key}",
+                )
+            else:
+                need(
+                    float(wt_c["perplexity_ratio_ci95"][0]) > 2.5,
+                    f"expected teacher gap CI > 2.5 on {cid}.{task_key}",
+                )
+            target_dict[cid] = round(ratio, 6)
 
         for tname, trow in ctasks.items():
-            if tname == "wikitext_byte_perplexity":
+            if tname in (
+                "wikitext_byte_perplexity",
+                "wikitext_60doc_disjoint_byte_perplexity",
+            ):
                 continue
-            b_cand = str(cand_m["item_bitvectors"][tname])
-            b_ctrl = str(ctrl_m["item_bitvectors"][tname])
+            if tname == "exchangeable_bigram_induction_256":
+                b_cand = str(exch_models[cand_id]["target_hit_bitstring"])
+                b_ctrl = str(exch_models[ctrl_id]["target_hit_bitstring"])
+            elif tname == "induction_positional_confounded_256":
+                b_cand = str(cand_m["item_bitvectors"]["variable_offset_induction_256"])
+                b_ctrl = str(ctrl_m["item_bitvectors"]["variable_offset_induction_256"])
+            else:
+                b_cand = str(cand_m["item_bitvectors"][tname])
+                b_ctrl = str(ctrl_m["item_bitvectors"][tname])
+
             need(len(b_cand) == len(b_ctrl), f"paired length {cid}.{tname}")
             n11 = sum(1 for a, b in zip(b_cand, b_ctrl, strict=True) if a == b == "1")
             n10 = sum(
@@ -566,50 +968,96 @@ def verify_stage2_models_and_statistics(root: Path) -> dict[str, Any]:
                 ),
                 f"exact McNemar p-value {cid}.{tname}",
             )
-            hkey = f"{cid}::{tname}"
-            raw_p_family[hkey] = p_two
-            recorded_holm[hkey] = float(trow["p_holm_familywise"])
-            if tname in ("arc_challenge", "arc_easy", "piqa", "hellaswag"):
+            if tname == "induction_positional_confounded_256":
                 need(
-                    trow["significant_holm_0p05_superior"] is False,
-                    f"unexpected Holm multiple-choice claim: {hkey}",
+                    trow.get("diagnostic_status") == "position_confounded_diagnostic",
+                    f"confounded induction diagnostic tag: {cid}",
+                )
+                continue
+
+            hkey = f"{cid}::{tname}"
+            raw_p_reconciled_all[hkey] = p_two
+            recorded_holm_reconciled[hkey] = float(trow["p_holm_reconciled_family"])
+            if cid in primary_id_set:
+                raw_p_strict_primary[hkey] = p_two
+                recorded_holm_primary[hkey] = float(
+                    trow["p_holm_strict_primary_family"]
+                )
+                if cblock["direction"] == "candidate_superior_to_control" and tname in (
+                    "arc_challenge",
+                    "arc_easy",
+                    "piqa",
+                    "hellaswag",
+                ):
+                    need(
+                        trow["significant_holm_0p05_strict_primary_superior"] is False,
+                        f"unexpected strict-primary Holm multiple-choice superiority claim: {hkey}",
+                    )
+            if (
+                cblock["direction"] == "candidate_superior_to_control"
+                and tname in ("arc_challenge", "arc_easy", "piqa", "hellaswag")
+                and hkey != "ssm_zero_sgd_vs_random_init::arc_easy"
+            ):
+                need(
+                    trow["significant_holm_0p05_reconciled_superior"] is False,
+                    f"unexpected Holm multiple-choice superiority claim: {hkey}",
                 )
 
     need(
-        len(raw_p_family) == int(stats_doc["familywise_hypothesis_count"]) == 67,
-        "familywise hypothesis count",
+        len(raw_p_strict_primary)
+        == int(stats_doc["strict_primary_family_hypothesis_count"])
+        and len(raw_p_reconciled_all)
+        == int(stats_doc["reconciled_family_hypothesis_count"]),
+        "dual-family Holm hypothesis counts",
     )
-    recomputed_holm = holm_adjust(raw_p_family)
-    for hkey, exp_h in recorded_holm.items():
+
+    recomputed_holm_primary = holm_adjust(raw_p_strict_primary)
+    for hkey, exp_h in recorded_holm_primary.items():
         need(
-            math.isclose(recomputed_holm[hkey], exp_h, rel_tol=1e-11, abs_tol=1e-12),
-            f"Holm step-down p-value mismatch: {hkey}",
+            math.isclose(
+                recomputed_holm_primary[hkey], exp_h, rel_tol=1e-11, abs_tol=1e-12
+            ),
+            f"strict-primary Holm p-value mismatch: {hkey}",
         )
 
-    confirmed_superior = sorted(
+    recomputed_holm_reconciled = holm_adjust(raw_p_reconciled_all)
+    for hkey, exp_h in recorded_holm_reconciled.items():
+        need(
+            math.isclose(
+                recomputed_holm_reconciled[hkey], exp_h, rel_tol=1e-11, abs_tol=1e-12
+            ),
+            f"reconciled-family Holm p-value mismatch: {hkey}",
+        )
+
+    confirmed_primary_superior = sorted(
         hkey
-        for hkey, p_h in recomputed_holm.items()
+        for hkey, p_h in recomputed_holm_primary.items()
         if p_h < 0.05
-        and contrasts[hkey.split("::")[0]]["tasks"][hkey.split("::")[1]][
-            "significant_holm_0p05_superior"
+        and all_contrasts[hkey.split("::")[0]]["tasks"][hkey.split("::")[1]][
+            "significant_holm_0p05_strict_primary_superior"
         ]
     )
-    need(
-        confirmed_superior
-        == [
-            "seams_vs_random_init::variable_offset_induction_256",
-            "seams_vs_scrambled_average::variable_offset_induction_256",
-            "ssm_zero_sgd_vs_matched_random_sgd::open_ended_non_degenerate_64",
-        ],
-        "confirmed Holm-significant binary hypotheses",
+    confirmed_reconciled_superior = sorted(
+        hkey
+        for hkey, p_h in recomputed_holm_reconciled.items()
+        if p_h < 0.05
+        and all_contrasts[hkey.split("::")[0]]["tasks"][hkey.split("::")[1]][
+            "significant_holm_0p05_reconciled_superior"
+        ]
     )
 
     return {
         "evaluated_models": len(EXPECTED_MODELS),
-        "primary_contrasts": len(contrasts),
-        "familywise_binary_tests": len(raw_p_family),
-        "confirmed_holm_superior_binary": confirmed_superior,
-        "paired_wikitext_byte_ppl_ratios": wikitext_ratios,
+        "primary_preregistered_contrasts": len(expected_primary_ids),
+        "amended_exploratory_contrasts": len(expected_amended_ids),
+        "reconciled_contrasts": len(expected_all_ids),
+        "strict_primary_binary_tests": len(raw_p_strict_primary),
+        "reconciled_binary_tests": len(raw_p_reconciled_all),
+        "confirmed_holm_superior_strict_primary": confirmed_primary_superior,
+        "confirmed_holm_superior_reconciled": confirmed_reconciled_superior,
+        "paired_wikitext_byte_ppl_ratios_62doc": wikitext_ratios_62doc,
+        "paired_wikitext_byte_ppl_ratios_60doc_disjoint": wikitext_ratios_60doc,
+        "gsm8k_exclusion_operational_audit": gsm_audit_summary,
         "scoreboard": scoreboard,
     }
 

@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib
 import math
 import struct
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -31,6 +31,14 @@ _MAGIC = b"FRVQ"
 _FORMAT_VERSION = 1
 _FLAG_ROPE_TRANSPOSED = 1
 _FLAG_HAS_COL_SCALES = 2
+
+_ARCHIVE_MAGIC = b"FRVQP001"
+_ARCHIVE_HEADER_FMT = "<8sII"
+_ARCHIVE_HEADER_SIZE = struct.calcsize(_ARCHIVE_HEADER_FMT)
+_ARCHIVE_2D_ENTRY_FMT = "<HI"
+_ARCHIVE_2D_ENTRY_SIZE = struct.calcsize(_ARCHIVE_2D_ENTRY_FMT)
+_ARCHIVE_1D_ENTRY_FMT = "<HII"
+_ARCHIVE_1D_ENTRY_SIZE = struct.calcsize(_ARCHIVE_1D_ENTRY_FMT)
 
 
 @dataclass(frozen=True)
@@ -69,6 +77,29 @@ class VQBitrateSummary:
     packed_bits_per_param: float
     total_codebook_entries: int
     global_relative_l2_distortion: float
+
+
+@dataclass(frozen=True)
+class FRVQP001ArchiveReceipt:
+    """Model-level packed FRVQP001 multi-tensor archive accounting and SHA-256 digest."""
+
+    archive_format: str
+    archive_sha256: str
+    archive_total_bytes: int
+    num_2d_matrices: int
+    num_1d_tensors: int
+    total_model_parameters: int
+    total_2d_quantized_parameters: int
+    total_1d_parameters: int
+    quantized_2d_payload_bytes: int
+    quantized_2d_index_bytes: int
+    quantized_2d_centroid_table_bytes: int
+    quantized_2d_column_scale_bytes: int
+    full_archive_bits_per_parameter: float
+    quantized_2d_bits_per_parameter: float
+    total_codebook_entries: int
+    fp32_stream_global_relative_l2_distortion: float
+    matrix_receipts: tuple[VQMatrixReceipt, ...]
 
 
 def skew_orthogonal_decouple(vectors: Tensor, *, inverse: bool = False) -> Tensor:
@@ -653,3 +684,206 @@ def summarize_vq_receipts(receipts: Sequence[VQMatrixReceipt]) -> VQBitrateSumma
         total_codebook_entries=tot_entries,
         global_relative_l2_distortion=global_dist,
     )
+
+
+def pack_frvqp001_archive(
+    state_dict: Mapping[str, Tensor],
+    *,
+    pre_encoded_2d: Mapping[str, tuple[bytes, VQMatrixReceipt]] | None = None,
+    subvec_dim: int = 2,
+    num_centroids: int = 64,
+    num_stages: int = 2,
+    num_subspaces: int = 16,
+    n_iters: int = 12,
+    base_seed: int = 3000,
+    preserve_rope_pairs: bool = True,
+    head_dim: int = 64,
+    col_importances: Mapping[str, Tensor] | None = None,
+    row_importances: Mapping[str, Tensor] | None = None,
+    scale_num_centroids: int = 32,
+    residual_damping: float = 0.62,
+) -> tuple[bytes, FRVQP001ArchiveReceipt]:
+    """Serialize a multi-tensor model state dict into a self-contained FRVQP001 binary archive.
+
+    All 2D matrices are packed as discrete Fisher-RVQ bitstreams (either supplied in
+    pre_encoded_2d or quantized deterministically in sorted key order), while 1D
+    normalization/bias vectors are stored as IEEE-754 float16 vectors.
+    """
+    if not state_dict:
+        raise ValueError("state_dict must be non-empty")
+
+    keys_2d: list[str] = []
+    keys_1d: list[str] = []
+    for name in sorted(state_dict.keys()):
+        tensor = state_dict[name]
+        if not bool(torch.isfinite(tensor).all()):
+            raise ValueError(f"Non-finite entries in tensor {name!r}")
+        if tensor.ndim == 2:
+            keys_2d.append(name)
+        elif tensor.ndim == 1:
+            keys_1d.append(name)
+        else:
+            raise ValueError(
+                f"FRVQP001 supports 1D and 2D tensors only; {name!r} has ndim={tensor.ndim}"
+            )
+    if not keys_2d:
+        raise ValueError("FRVQP001 archive requires at least one 2D matrix")
+
+    chunks: list[bytes] = [
+        struct.pack(_ARCHIVE_HEADER_FMT, _ARCHIVE_MAGIC, len(keys_2d), len(keys_1d))
+    ]
+    receipts_2d: list[VQMatrixReceipt] = []
+
+    for idx_2d, name in enumerate(keys_2d):
+        mat = state_dict[name]
+        name_bytes = name.encode("utf-8")
+        if len(name_bytes) > 65535:
+            raise ValueError(f"Tensor name too long for FRVQP001 header: {name!r}")
+        if pre_encoded_2d is not None and name in pre_encoded_2d:
+            payload, rec = pre_encoded_2d[name]
+            if (
+                rec.name != name
+                or rec.shape != (int(mat.shape[0]), int(mat.shape[1]))
+                or len(payload) != rec.total_payload_bytes
+            ):
+                raise ValueError(f"Pre-encoded VQ receipt mismatch for {name!r}")
+        else:
+            use_rope = (
+                preserve_rope_pairs
+                and (".q_proj." in name or ".k_proj." in name)
+                and (int(mat.shape[0]) % head_dim == 0)
+            )
+            c_imp = col_importances.get(name) if col_importances is not None else None
+            r_imp = row_importances.get(name) if row_importances is not None else None
+            payload, rec = encode_fisher_rvq_bitstream(
+                mat,
+                name,
+                subvec_dim=subvec_dim,
+                num_centroids=num_centroids,
+                num_stages=num_stages,
+                num_subspaces=num_subspaces,
+                n_iters=n_iters,
+                seed=base_seed + 17 * idx_2d,
+                preserve_rope_pairs=use_rope,
+                head_dim=head_dim,
+                col_importance=c_imp,
+                row_importance=r_imp,
+                scale_num_centroids=scale_num_centroids,
+                residual_damping=residual_damping,
+            )
+        chunks.append(struct.pack(_ARCHIVE_2D_ENTRY_FMT, len(name_bytes), len(payload)))
+        chunks.append(name_bytes)
+        chunks.append(payload)
+        receipts_2d.append(rec)
+
+    tot_1d_params = 0
+    for name in keys_1d:
+        vec = state_dict[name].detach().cpu().to(torch.float16).contiguous()
+        numel = int(vec.numel())
+        tot_1d_params += numel
+        name_bytes = name.encode("utf-8")
+        if len(name_bytes) > 65535:
+            raise ValueError(f"Tensor name too long for FRVQP001 header: {name!r}")
+        raw_fp16 = vec.numpy().tobytes()
+        chunks.append(
+            struct.pack(_ARCHIVE_1D_ENTRY_FMT, len(name_bytes), numel, len(raw_fp16))
+        )
+        chunks.append(name_bytes)
+        chunks.append(raw_fp16)
+
+    archive_bytes = b"".join(chunks)
+    summary_2d = summarize_vq_receipts(receipts_2d)
+    total_params = summary_2d.total_2d_params + tot_1d_params
+    full_bpp = round((float(len(archive_bytes)) * 8.0) / float(max(total_params, 1)), 6)
+
+    archive_receipt = FRVQP001ArchiveReceipt(
+        archive_format=_ARCHIVE_MAGIC.decode("ascii"),
+        archive_sha256=hashlib.sha256(archive_bytes).hexdigest(),
+        archive_total_bytes=len(archive_bytes),
+        num_2d_matrices=len(keys_2d),
+        num_1d_tensors=len(keys_1d),
+        total_model_parameters=total_params,
+        total_2d_quantized_parameters=summary_2d.total_2d_params,
+        total_1d_parameters=tot_1d_params,
+        quantized_2d_payload_bytes=summary_2d.total_payload_bytes,
+        quantized_2d_index_bytes=summary_2d.total_index_bytes,
+        quantized_2d_centroid_table_bytes=summary_2d.total_centroid_table_bytes,
+        quantized_2d_column_scale_bytes=summary_2d.total_column_scale_bytes,
+        full_archive_bits_per_parameter=full_bpp,
+        quantized_2d_bits_per_parameter=summary_2d.packed_bits_per_param,
+        total_codebook_entries=summary_2d.total_codebook_entries,
+        fp32_stream_global_relative_l2_distortion=round(
+            summary_2d.global_relative_l2_distortion, 6
+        ),
+        matrix_receipts=tuple(receipts_2d),
+    )
+    return archive_bytes, archive_receipt
+
+
+def unpack_frvqp001_archive(
+    archive_bytes: bytes,
+    *,
+    dtype: torch.dtype = torch.bfloat16,
+) -> dict[str, Tensor]:
+    """Deserialize an FRVQP001 binary archive back into a complete model state dict."""
+    if len(archive_bytes) < _ARCHIVE_HEADER_SIZE:
+        raise ValueError("Truncated FRVQP001 archive header")
+    magic, num_2d, num_1d = struct.unpack(
+        _ARCHIVE_HEADER_FMT, archive_bytes[:_ARCHIVE_HEADER_SIZE]
+    )
+    if magic != _ARCHIVE_MAGIC:
+        raise ValueError(f"Unsupported archive magic: {magic!r}")
+    if num_2d < 1:
+        raise ValueError("FRVQP001 archive must contain at least one 2D matrix")
+
+    offset = _ARCHIVE_HEADER_SIZE
+    total_len = len(archive_bytes)
+    out: dict[str, Tensor] = {}
+
+    for _ in range(num_2d):
+        if offset + _ARCHIVE_2D_ENTRY_SIZE > total_len:
+            raise ValueError("Truncated FRVQP001 2D matrix directory entry")
+        name_len, payload_len = struct.unpack(
+            _ARCHIVE_2D_ENTRY_FMT,
+            archive_bytes[offset : offset + _ARCHIVE_2D_ENTRY_SIZE],
+        )
+        offset += _ARCHIVE_2D_ENTRY_SIZE
+        if offset + name_len + payload_len > total_len:
+            raise ValueError("Truncated FRVQP001 2D matrix payload")
+        name = archive_bytes[offset : offset + name_len].decode("utf-8")
+        offset += name_len
+        if name in out:
+            raise ValueError(f"Duplicate tensor name in FRVQP001 archive: {name!r}")
+        payload = archive_bytes[offset : offset + payload_len]
+        offset += payload_len
+        out[name] = decode_fisher_rvq_bitstream(payload, dtype=dtype)
+
+    for _ in range(num_1d):
+        if offset + _ARCHIVE_1D_ENTRY_SIZE > total_len:
+            raise ValueError("Truncated FRVQP001 1D tensor directory entry")
+        name_len, numel, raw_len = struct.unpack(
+            _ARCHIVE_1D_ENTRY_FMT,
+            archive_bytes[offset : offset + _ARCHIVE_1D_ENTRY_SIZE],
+        )
+        offset += _ARCHIVE_1D_ENTRY_SIZE
+        if raw_len != numel * 2:
+            raise ValueError(
+                f"Corrupted FRVQP001 1D float16 byte length: {raw_len} vs {numel * 2}"
+            )
+        if offset + name_len + raw_len > total_len:
+            raise ValueError("Truncated FRVQP001 1D tensor payload")
+        name = archive_bytes[offset : offset + name_len].decode("utf-8")
+        offset += name_len
+        if name in out:
+            raise ValueError(f"Duplicate tensor name in FRVQP001 archive: {name!r}")
+        arr = np.frombuffer(
+            archive_bytes[offset : offset + raw_len], dtype=np.float16
+        ).copy()
+        offset += raw_len
+        out[name] = torch.from_numpy(arr).to(dtype)
+
+    if offset != total_len:
+        raise ValueError(
+            f"Trailing unparsed bytes in FRVQP001 archive: {total_len - offset}"
+        )
+    return out

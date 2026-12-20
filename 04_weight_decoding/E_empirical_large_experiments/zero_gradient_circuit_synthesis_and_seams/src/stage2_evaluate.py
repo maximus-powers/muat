@@ -1011,6 +1011,10 @@ def evaluate_single_checkpoint(
     extra_provenance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run full Stage-2 confirmatory battery on a single checkpoint and write compact receipt."""
+    if output_receipt_path.exists():
+        raise FileExistsError(
+            f"Single-use Stage-2 confirmatory receipt lock: {output_receipt_path} already exists"
+        )
     free_entry = check_free_ssd_gib(165.0)
     t_total = time.monotonic()
     ckpt_manifest = compute_checkpoint_manifest(checkpoint_dir)

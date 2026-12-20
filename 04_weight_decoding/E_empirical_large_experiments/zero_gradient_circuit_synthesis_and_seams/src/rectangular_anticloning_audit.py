@@ -342,7 +342,9 @@ def _audit_against_pool(
         )
         emb_audit = audit_rectangular_procrustes(cand_emb, d_emb, semantic_cols=use_sem)
         emb_spec = diagnose_rectangular_singular_spectrum(cand_emb, d_emb)
-        lm_audit = audit_rectangular_procrustes(cand_lm, d_lm, semantic_cols=use_sem)
+        lm_audit = audit_rectangular_procrustes(
+            cand_lm, d_lm, semantic_cols=use_sem, return_frames=False
+        )
 
         sem512_record: dict[str, float | None] | None = None
         if (
@@ -351,7 +353,9 @@ def _audit_against_pool(
             and d_emb is not None
             and cand_emb.shape[0] == d_emb.shape[0]
         ):
-            emb_512 = audit_rectangular_procrustes(cand_emb, d_emb, semantic_cols=512)
+            emb_512 = audit_rectangular_procrustes(
+                cand_emb, d_emb, semantic_cols=512, return_frames=False
+            )
             sem512_record = {
                 "semantic_512_uncentered_s_rect": (
                     round(emb_512.semantic_uncentered_similarity, 6)
@@ -440,16 +444,18 @@ def _audit_against_pool(
             ov_sem576_s: float | None = None
             if d_cand >= 576:
                 c_ov_576 = c_ov[:576, :576]
-                ov_576_aud = audit_rectangular_procrustes(c_ov_576, d_best_ops["ov"])
+                ov_576_aud = audit_rectangular_procrustes(
+                    c_ov_576, d_best_ops["ov"], return_frames=False
+                )
                 ov_sem576_s = ov_576_aud.uncentered_similarity
                 max_ov_sem576_s_rect = _upd_max(max_ov_sem576_s_rect, ov_sem576_s)
 
             if v_res is not None:
-                c_down_576 = (v_res.T @ c_ops["down_proj"].double()).float()
-                c_up_576_t = (c_ops["up_proj"].double() @ v_res).T.float()
-                c_gate_576_t = (c_ops["gate_proj"].double() @ v_res).T.float()
+                c_down_576 = v_res.T @ c_ops["down_proj"].double()
+                c_up_576_t = (c_ops["up_proj"].double() @ v_res).T
+                c_gate_576_t = (c_ops["gate_proj"].double() @ v_res).T
                 down_proc = audit_rectangular_procrustes(
-                    c_down_576, d_best_ops["down_proj"]
+                    c_down_576, d_best_ops["down_proj"].double(), return_frames=False
                 )
                 joint_cand_mlp = torch.cat(
                     (c_down_576, c_up_576_t, c_gate_576_t), dim=0
@@ -484,7 +490,7 @@ def _audit_against_pool(
                 )
             else:
                 down_proc = audit_rectangular_procrustes(
-                    c_ops["down_proj"], d_best_ops["down_proj"]
+                    c_ops["down_proj"], d_best_ops["down_proj"], return_frames=False
                 )
                 down_tr = compare_transported_operator(
                     c_ops["down_proj"], d_best_ops["down_proj"], v_in=None, v_out=None
@@ -621,7 +627,9 @@ def _compute_reference_floors(
     rand_down_576 = torch.randn(
         (width_d, inter_cand), generator=gen, dtype=torch.float32
     )
-    rand_down_aud = audit_rectangular_procrustes(rand_down_576, d_l0["down_proj"])
+    rand_down_aud = audit_rectangular_procrustes(
+        rand_down_576, d_l0["down_proj"], return_frames=False
+    )
 
     # Equal 1/3 generalized-Procrustes barycenter of the 3 oracle donors vs individual donors
     oracle_embs = [
@@ -705,7 +713,7 @@ def _audit_against_mamba_reference(
             continue
         m_out = m_sd[m_out_key].float()
         c_down_tr = (v_res.T @ c_ops["down_proj"].double()).float()
-        aud_out = audit_rectangular_procrustes(c_down_tr, m_out)
+        aud_out = audit_rectangular_procrustes(c_down_tr, m_out, return_frames=False)
         if aud_out.uncentered_similarity is not None:
             layer_out_proj_s_rect.append(aud_out.uncentered_similarity)
 

@@ -8,7 +8,7 @@ Also constructs analytical half-split 2D-RoPE relative-lag shift heads (Delta in
 and low-frequency 2-gram (A, B) copy heads. Under rotary frequency omega_i =
 theta**(-2*i/head_dim), a content match across distance Delta incurs exact planar phase
 drift Delta * omega_i and inner-product attenuation cos(Delta * omega_i): for head_dim=64,
-at i=20, Delta=511, theta=50000, cos(Delta * omega_20) is ~0.8304 (reaching ~0.9912 at
+at i=20, Delta=511, theta=50000, cos(Delta * omega_20) is ~0.8304 (reaching ~0.999897 at
 i=31), whereas at i=16, Delta=100, theta=100000, the phase drift is ~0.3162 rad
 (cos ~0.9504). Placing 2-gram copy coordinates in upper plane indices (e.g. i >= 20)
 keeps cos(Delta * omega_i) strictly positive across moderate context windows while
