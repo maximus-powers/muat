@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from tooling.prescale_readiness._decoding_pins import (
+    CIRCUIT_SYNTHESIS,
     DECODING_STUDIES,
     PRODUCT_KEYS,
     WHOLE_MODEL,
@@ -17,6 +18,7 @@ from tooling.prescale_readiness.confirmations import (
     verify_package_sources,
 )
 from tooling.prescale_readiness.decoding_studies import (
+    circuit_synthesis_summary,
     hypernetwork_summary,
     routing_summary,
 )
@@ -84,10 +86,17 @@ def test_current_source_inventory(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="package sources"):
         verify_package_sources(tmp_path, spec, historical=False)
 
+    synth_spec = read(ROOT / CIRCUIT_SYNTHESIS / "packages.json")
+    assert synth_spec["versions"]["weight-decoding"] == "1.2.0"
+    assert len(synth_spec["files"]) == 122
+    verify_package_sources(ROOT, synth_spec, historical=False)
+
 
 def test_development_cannot_substitute_for_held_out(tmp_path: Path) -> None:
     for record in ({"kind": "synthetic"}, {"status": "sealed"}):
         with pytest.raises(ValueError, match="routing evidence"):
             routing_summary(tmp_path, record)
+        with pytest.raises(ValueError, match="circuit synthesis evidence"):
+            circuit_synthesis_summary(record)
     with pytest.raises(ValueError, match="held-out"):
         hypernetwork_summary({})

@@ -13,14 +13,14 @@ uses repository-relative names. The command needs no Git metadata, network,
 weights or private run directory. It checks input digests and study results
 on each run. With `--verify` it also checks the saved report, with absolute
 tolerance 1e-10 on floating-point results and exact digest agreement.
-**50/50 replayed studies (49 held-out studies and 1 closed-confirmation development falsification, 269/269 historical checksums).**
+**51/51 replayed studies (50 held-out studies and 1 closed-confirmation development falsification, 269/269 historical checksums).**
 A replay verifies the evidence, including failures. Study 50 never opened
 its confirmation panel.
 The [export table](_export_pins.py) pins 19 study inventories and their
 outputs independently of the saved report. The [circuit studies](#expert-routing-placement-and-architecture)
 add three exports and the [atlas and receiver comparisons](#from-six-charts-to-one-receiver)
-add two. [Studies 48-50](#routing-prediction-and-whole-model-synthesis)
-add two exports and one frozen development result. The other 23 studies
+add two. [Studies 48-51](#routing-prediction-and-whole-model-synthesis)
+add three scored studies and one frozen development result. The other 23 studies
 retain their historical checks.
 The [path mapping](replay.py) keeps the checksum
 inputs for relocated files. The [legacy workspace](#historical-study-paths)
@@ -30,7 +30,7 @@ Start with the [six-chart atlas and receiver tests](#from-six-charts-to-one-rece
 the earlier [atlas and compiler results](#atlas-and-compiler-results),
 the [upstream ARC comparisons](#arc-challenge-on-a-shared-panel) or the
 [study index](#study-index). The index also includes earlier experiments
-outside the 50 required studies.
+outside the 51 required studies.
 
 ## Linux x86_64 replay verification
 
@@ -67,7 +67,7 @@ Python. Those tests require exact equality for historical confidence bounds.
 The command writes a JSON report to stdout. Floating-point dispatch can
 change the last digits of recomputed statistics. The saved input hashes
 remain exact. NumPy 2.5 can change the historical design matrix enough to
-fail its frozen hash. On Darwin arm64 with Apple Accelerate, all 50/50
+fail its frozen hash. On Darwin arm64 with Apple Accelerate, all 51/51
 studies and 269/269 historical checksums pass `replay --verify`; Study 49's
 standalone `score_frozen.py --verify` compares serialized JSON bytes
 verbatim and differs at the `1e-16` to `3e-14` float64 rounding level on
@@ -155,11 +155,54 @@ primary items. The [scoreboard](../../04_weight_decoding/D_reproduced_medium_exp
 claims, dispatches, reads, evaluations and exports. There is no held-out
 result or measured scaling law for the proposed synthesis procedure.
 
-### Verifying the three studies
+### Study 51. Can algebraic compilation or a compressed hypernetwork build a standalone language model?
 
-[Independent pins](_decoding_pins.py) bind all three inventories and
-both held-out archives and checksum files. [Replay](decoding_studies.py)
-checks the 115 Python sources against each manifest and runs the frozen
+The [preregistered protocol](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/PROTOCOL.md)
+and [Stage-2 confirmatory report](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md)
+([overview](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/README.md),
+[Stage-1 exploratory ledger](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage1_exploratory_ledger/stage1_exploratory_manifest.json))
+evaluated `15` deterministically reconstructed checkpoints (`7` compiled or
+synthesized `LlamaForCausalLM` models across four categories and `8` controls)
+once on unmodified upstream `lm_eval == 0.4.13` (`wikitext`, `arc_challenge`
+`N = 1,172`, `arc_easy` `N = 2,376`, `piqa` `N = 1,838`, `hellaswag` `N = 10,042`
+with zero `--limit`, plus `gsm8k` `N = 1,319` under the preregistered `180s`
+non-EOS repetition gate), a fresh deduplicated `N = 256` variable-offset
+(`Delta` in `[11, 47]`) 2-gram associative induction suite with 1-gram `A`/`B`
+foils, a fresh `N = 64` 64-topic non-degenerate generation gate, full
+layer-by-layer rectangular Stiefel Procrustes (`s_rect`) and transported-operator
+(`OV` and `MLP`) audits against both `O(576)`-scrambled and oracle-unscrambled
+donor pools, and a physical [packed 6-bit Fisher-RVQ bitstream](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/vq_bitstream_receipt.json)
+(`FRVQP001`, `93,690,688` bytes, `6.050463` full-archive bits/param, `0.060090`
+decoded `bf16` relative `L2` error).
+
+| Candidate or reference control | Gauge / weight grad steps | WikiText byte PPL (`[95% CI]`) | ARC-C / ARC-E `acc_norm` | PIQA / HellaSwag `acc_norm` | GSM8K `flex` / `strict` | Induction (`N=256`) | Fluency (`N=64`) | Embed `s_rect` full / `[:576]` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `progressive_block_booster` (`492.4M`) | `1440` / `0` | `5.3142` `[5.1609, 5.4830]` | `0.2517` / `0.2630` | `0.5207` / `0.2581` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.8407` / `0.9102` |
+| `disjoint_circuit_council` (`562.7M`) | `0` / `0` | `6.6444` `[6.4317, 6.8862]` | `0.2602` / `0.2630` | `0.5038` / `0.2644` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.9002` / `0.9128` |
+| `nonlinear_silu_seams` (`302.0M`, `36L`) | `0` / `0` | `6.5176` `[6.3143, 6.7420]` | `0.2628` / `0.2782` | `0.5147` / `0.2692` | `EXCLUDED_NON_EOS` | **`0.9297`** | `0.0000` | `0.7449` / `0.9005` |
+| `ssm_to_transformer_zero_sgd` (`606.8M`, `48L`) | `0` / `0` | `4.5738` `[4.4482, 4.7094]` | `0.2372` / `0.3018` | `0.5267` / `0.2568` | `0.0068` / `0.0000` | `0.0000` | **`0.2969`** | `UNVERIFIABLE` (`1.000` Mamba) |
+| `ssm_to_transformer_functional_kl_240s` (`304.0M`) | `0` / `240.3s KL` | **`3.7211`** `[3.6236, 3.8231]` | `0.2372` / `0.2946` | `0.5277` / `0.2542` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0156` | `UNVERIFIABLE` (`1.000` Mamba) |
+| `fisher_rvq_6bit_resynthesis` (`123.9M`, `6.05b`) | `0` / `0` | `6.8946` `[6.6437, 7.1873]` | `0.2551` / `0.2673` | `0.5033` / `0.2614` | `0.0114` / `0.0000` | `0.0234` | `0.1250` | `0.7500` / `0.7500` |
+| `basisbank_hypernetwork` (`5.42M -> 88.1M`) | `0` / `180.0s KL` | `4.6790` `[4.5319, 4.8355]` | `0.2218` / `0.2736` | `0.5114` / `0.2568` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.4661` (`0.1523` cent) |
+| `arch_matched_random_init` (`162.8M`) | `0` / `0` | `12.9792` `[12.4183, 13.6332]` | `0.2440` / `0.2546` | `0.5218` / `0.2634` | `EXCLUDED_NON_EOS` | `0.0000` | `1.0000`* | `0.0846` / `0.0846` |
+| `scrambled_naive_donor_average` (`162.8M`) | `0` / `0` | `19.9548` `[18.4346, 21.6284]` | `0.2406` / `0.2500` | `0.5114` / `0.2556` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0156` | `0.8949` / `0.8949` |
+| `fisher_rvq_unquantized_target` (`123.9M`) | `0` / `0` | `8.7100` `[8.1575, 9.3495]` | `0.2406` / `0.2757` | `0.4935` / `0.2595` | `0.0015` / `0.0000` | `0.0156` | `0.0156` | `0.7460` / `0.7460` |
+| `matched_random_init_sgd_240s` (`304.0M`) | `0` / `240.4s KL` | `4.9436` `[4.7987, 5.1055]` | `0.2372` / `0.2799` | `0.5218` / `0.2550` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `UNVERIFIABLE` (`0.075` Mamba) |
+| `basisbank_matched_random_init_180s` (`88.1M`) | `0` / `180.0s KL` | `4.9927` `[4.8375, 5.1564]` | `0.2312` / `0.2736` | `0.5049` / `0.2568` | `EXCLUDED_NON_EOS` | `0.0000` | `0.0000` | `0.0875` (`0.0920` cent) |
+| `oracle_unscrambled_single_donor` (`SmolLM2-135M`) | Pretrained | `1.7681` `[1.7394, 1.7937]` | `0.2935` / `0.5888` | `0.6834` / `0.4308` | `0.0167` / `0.0129` | `0.5781` | `0.0156` | `1.0000` / `1.0000` |
+| `mamba_370m_ssm_reference` (`Mamba-370M`) | Pretrained | `1.7213` `[1.6943, 1.7464]` | `0.2799` / `0.4819` | `0.6834` / `0.4646` | `0.0212` / `0.0038` | `0.6680` | `0.0000` | `UNVERIFIABLE` (`1.000` self) |
+| `mamba_130m_ssm_reference` (`Mamba-130M`) | Pretrained | `1.8436` `[1.8168, 1.8687]` | `0.2466` / `0.4217` | `0.6333` / `0.3510` | `0.0167` / `0.0083` | `0.6250` | `0.0000` | `UNVERIFIABLE` (`1.000` self) |
+
+*\*Untrained `arch_matched_random_init` emits incoherent uniform subwords (`byte_perplexity = 12.9792`), avoiding `4`-gram repetition mechanically. Receipt files record the exact tag `"EXCLUDED_PREREGISTERED_NON_EOS_COLLAPSE"` wherever `gsm8k` was skipped under the preregistered `> 180s` non-EOS repetition rule.*
+
+In the [Holm-adjusted paired analysis](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/evidence/stage2_confirmatory/statistical_summary.json) (`67` binary tests at `alpha = 0.05` plus `11` paired `B = 2,000` document-bootstrap ratios), **11/11** primary contrasts improved WikiText-2 `byte_perplexity` (`0.2663` to `0.9372` upper bounds `< 1.0`), `nonlinear_silu_seams` confirmed content-addressed variable-offset induction (`238/256`, `0.0` `A`/`B`-foil error, `p_holm = 3.03e-70`), and `0`-gradient `ssm_to_transformer_zero_sgd` confirmed higher non-degenerate open-ended continuation survival (`19/64` vs `0/64`, `p_holm = 2.33e-4`). **0/67** multiple-choice comparisons established Holm-corrected superiority over random-init or scrambled-average controls (`nonlinear_silu_seams` vs `scrambled_naive_donor_average` reached `p_holm = 0.0562` on `hellaswag` and `0.0770` on `arc_easy`), all compiled models scored `0/1,319` strict-match `gsm8k`, and zero mathematical or code capability is claimed.
+
+### Verifying the four studies
+
+[Independent pins](_decoding_pins.py) bind all four inventories and
+their held-out archives and checksum files. [Replay](decoding_studies.py)
+checks the 115 Python sources (`weight-decoding 1.1.0`) for Studies 48-50 and
+the 122 Python sources (`weight-decoding 1.2.0`) for Study 51 against each manifest and runs the frozen
 scorers in temporary directories. The [archive inventory](volume_archival_inventory.json)
 keeps the interrupted Study 48 run separate from its completed recovery.
 Study 50 retains its original development volume name. Set
@@ -578,6 +621,7 @@ The [confirmation guide](../../02_behavioral_fingerprinting/E_empirical_large_ex
 | E [Product-key routing](../../04_weight_decoding/E_empirical_large_experiments/triton_cuda_sublinear_ultra_circuit_engine_and_vllm_plugin/heldout.json.gz) | 1.1.0, O3P O4Q | Study 48. Exact routing and greedy tokens. Both decode cost targets failed. | 6,750 cells, 3 hardware classes |
 | E [Six-modality prediction](../../04_weight_decoding/E_empirical_large_experiments/omnimodal_160k_universal_behavioral_hypernetwork/heldout.json.gz) | 1.1.0, O3O O4R | Study 49. Direct retrieval led within charts. All seven bridge R² values were negative. | 22,550 repositories, 24 receivers, 28 pairs |
 | D [Whole-model synthesis](../../04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws/RESULTS.md) | 1.1.0, O3Q O4S | Study 50. All four projected teachers failed before mixing. Confirmation closed. | Development only, 44 prints, 4 teachers, 1 blank |
+| E [Zero-gradient circuit synthesis and seams](../../04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md) | 1.2.0, O3R O4T | Study 51. 11/11 paired WikiText byte-PPL gains (`0.266x - 0.937x`), `238/256` variable-offset induction (`p_holm = 3.03e-70`), `6.05b` `FRVQP001` byte decode, `0` Holm-surviving MC reasoning gains, `0/1319` strict GSM8K. | 15 checkpoints, 15 rectangular audits, 48 Stage-1 records |
 | E [Trust-region repacking and widening](../../04_weight_decoding/E_empirical_large_experiments/trust_region_repacking_and_superposition_net2wider_1b_3b/results/heldout_receipt.json) | O4I | Study 28. Both edits failed retention. | Committed receipt |
 | D [Procrustes pinning](../../04_weight_decoding/D_reproduced_medium_experiments/procrustes_gauge_pinning_and_teacher_scaling_law/results/heldout_report.md) | 0.8.0, O4J | Identification passed. Weight regression did not improve KL. | Full paired |
 | D [Probe observability](../../04_weight_decoding/D_reproduced_medium_experiments/any_architecture_probe_observability_decoder/results/heldout_report.md) | 0.8.0, O4L | All four gates failed on a synthetic panel. | Full paired |
@@ -742,7 +786,7 @@ dispatching scoring. See the [study tables](../../04_weight_decoding/README.md).
 
 ## Behavioral fingerprinting
 
-Current package versions are behavioral-fingerprinting 0.9.1, behavioral-algebra 0.7.1 and weight-decoding 1.0.0rc3. For the earlier cross-tokenizer study, replay uses [fingerprinting 0.5.0 metadata](fixtures/behavioral-fingerprinting-0.5.0/pyproject.toml).
+Current package versions are behavioral-fingerprinting 1.0.0, behavioral-algebra 1.0.0 and weight-decoding 1.2.0. For the earlier cross-tokenizer study, replay uses [fingerprinting 0.5.0 metadata](fixtures/behavioral-fingerprinting-0.5.0/pyproject.toml).
 
 The [0.4.0 fixtures](fixtures/behavioral-fingerprinting-0.4.0/) preserve the metadata, readouts and tests pinned before 0.5.0. Replay imports the three historical modules in a temporary package and checks the current streaming sources separately. The original 269 manifest entries and 14 archived versions remain required.
 

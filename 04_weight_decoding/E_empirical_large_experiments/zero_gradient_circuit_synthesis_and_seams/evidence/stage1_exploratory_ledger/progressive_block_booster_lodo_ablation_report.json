@@ -1,0 +1,56 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "scrambled_gauge_multi_donor_compilation",
+  "paradigm_id": "progressive_block_booster",
+  "original_raw_receipt_sha256": "b7c4d9bab70467c685009051c4d1f112347d136d427ea06981151d64284397dd",
+  "record": {
+    "lodo_degradation_verified": true,
+    "all_recompiled_2donor_degraded": false,
+    "all_fixed_student_circuit_ablations_degraded": true,
+    "full_3donor_weights": {
+      "donor_01_smollm_v1_instruct": 0.34,
+      "donor_02_smollm2_base": 0.33,
+      "donor_03_smollm2_step240k": 0.33
+    },
+    "full_3donor_metrics": {
+      "disjoint_corpus_ppl": 341.782,
+      "sanity_prose_code_ppl": 612.3658
+    },
+    "leave_one_donor_out": {
+      "donor_01_smollm_v1_instruct": {
+        "recompiled_2donor_disjoint_ppl": 324.308,
+        "recompiled_2donor_delta_ppl": -17.474,
+        "recompiled_2donor_sanity_ppl": 616.2091,
+        "recompiled_2donor_delta_sanity_ppl": 3.8433,
+        "circuit_ablation_disjoint_ppl": 390.0618,
+        "circuit_ablation_delta_ppl": 48.2798,
+        "circuit_ablation_sanity_ppl": 977.3882,
+        "circuit_ablation_delta_sanity_ppl": 365.0224,
+        "strict_degradation_verified": true
+      },
+      "donor_02_smollm2_base": {
+        "recompiled_2donor_disjoint_ppl": 331.0303,
+        "recompiled_2donor_delta_ppl": -10.7517,
+        "recompiled_2donor_sanity_ppl": 590.6768,
+        "recompiled_2donor_delta_sanity_ppl": -21.689,
+        "circuit_ablation_disjoint_ppl": 419.5714,
+        "circuit_ablation_delta_ppl": 77.7894,
+        "circuit_ablation_sanity_ppl": 756.9836,
+        "circuit_ablation_delta_sanity_ppl": 144.6178,
+        "strict_degradation_verified": true
+      },
+      "donor_03_smollm2_step240k": {
+        "recompiled_2donor_disjoint_ppl": 371.5224,
+        "recompiled_2donor_delta_ppl": 29.7404,
+        "recompiled_2donor_sanity_ppl": 652.4714,
+        "recompiled_2donor_delta_sanity_ppl": 40.1056,
+        "circuit_ablation_disjoint_ppl": 575.0536,
+        "circuit_ablation_delta_ppl": 233.2716,
+        "circuit_ablation_sanity_ppl": 1391.986,
+        "circuit_ablation_delta_sanity_ppl": 779.6202,
+        "strict_degradation_verified": true
+      }
+    },
+    "total_lodo_wall_sec": 451.23
+  }
+}

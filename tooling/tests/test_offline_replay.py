@@ -23,6 +23,7 @@ from tooling.prescale_readiness._circuit_pins import (
     SHOOTOUT,
 )
 from tooling.prescale_readiness._decoding_pins import (
+    CIRCUIT_SYNTHESIS,
     DECODING_STUDIES,
     HYPERNETWORK,
     PRODUCT_KEYS,
@@ -392,8 +393,8 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
     names.update(path.name for path in CIRCUITS)
     names.update(path.name for path in OMNIMODAL)
     names.update(path.name for path in DECODING_STUDIES)
-    assert len(names) == result["coverage"]["replayed_studies"] == 50
-    assert result["coverage"]["held_out_studies"] == 49
+    assert len(names) == result["coverage"]["replayed_studies"] == 51
+    assert result["coverage"]["held_out_studies"] == 50
     assert result["coverage"]["closed_confirmation_development_falsifications"] == 1
     assert result["coverage"]["historical_checksums"] == 269
     assert result["coverage"] == saved["coverage"]
@@ -462,7 +463,29 @@ def test_replay_without_checkout_or_local_state(tmp_path: Path) -> None:
         assert teacher["native_ppl"] < 25 < teacher["projected_ppl"]
     assert round(evidence["blank_ppl"], 2) == 207_356.39
     assert evidence["blank_primary"] == {"correct": 6, "n": 74}
-    for path in (*EXPORTS, *CIRCUITS, *OMNIMODAL, PRODUCT_KEYS, HYPERNETWORK):
+
+    synth = rows[CIRCUIT_SYNTHESIS.name]["summary"]
+    assert synth["stage1_exploratory_records"] == 48
+    assert synth["evaluated_models"] == 15
+    assert synth["primary_contrasts"] == 11
+    assert synth["familywise_binary_tests"] == 67
+    assert synth["vq_bitstream"]["archive_total_bytes"] == 93_690_688
+    assert (
+        round(synth["scoreboard"]["nonlinear_silu_seams"]["induction_256"], 4) == 0.9297
+    )
+    assert (
+        round(synth["scoreboard"]["ssm_to_transformer_zero_sgd"]["fluency_64"], 4)
+        == 0.2969
+    )
+
+    for path in (
+        *EXPORTS,
+        *CIRCUITS,
+        *OMNIMODAL,
+        PRODUCT_KEYS,
+        HYPERNETWORK,
+        CIRCUIT_SYNTHESIS,
+    ):
         row = result[path.parts[0]][path.name]
         assert row["status"] == "scored"
         assert row == saved[path.parts[0]][path.name]

@@ -20,6 +20,8 @@ import torch
 from torch import Tensor
 from torch.nn import functional as F
 
+from .orthogonal_gauge_recovery import _robust_svd_reduced, _robust_svdvals
+
 SpectrumAuditStatus = Literal["OK", "UNVERIFIABLE"]
 
 
@@ -310,7 +312,7 @@ def extract_selective_ssm_qk_svd(
     w_c = x_pw[dt_rank + ssm_state_size : dt_rank + 2 * ssm_state_size] @ eff_x
 
     bilinear = w_c.T @ w_b
-    u_mat, svals, vh_mat = torch.linalg.svd(bilinear, full_matrices=False)
+    u_mat, svals, vh_mat = _robust_svd_reduced(bilinear)
     max_r = min(2 * content_pairs, int(svals.numel()))
     s_norm = (svals[:max_r] / svals[0].clamp_min(1e-8)).sqrt()
 
@@ -631,7 +633,7 @@ def _normalized_cross_spectrum(
     if norm_a <= 1e-12 or norm_b <= 1e-12:
         return None
     cross = (mat_a / norm_a).T @ (mat_b / norm_b)
-    svals = torch.linalg.svdvals(cross)
+    svals = _robust_svdvals(cross)
     s_list = tuple(float(v) for v in svals.tolist())
     nuc = max(0.0, min(1.0, float(svals.sum())))
     top = max(0.0, min(1.0, float(svals[0])))

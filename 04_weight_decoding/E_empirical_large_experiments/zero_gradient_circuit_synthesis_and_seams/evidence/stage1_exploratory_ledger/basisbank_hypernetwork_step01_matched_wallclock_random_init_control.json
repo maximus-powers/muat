@@ -1,0 +1,187 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "teacher_conditioned_hypernetwork_generation",
+  "paradigm_id": "basisbank_hypernetwork",
+  "original_raw_receipt_sha256": "eccc8867338d365fc77c52b1f4fa2690198aea655bf3eb266e9ff597bf15b082",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T20:21:05.794532+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "basisbank_hypernetwork",
+    "category": "A",
+    "iteration_step": 1,
+    "run_id": "matched_wallclock_random_init_control",
+    "model_type": "llama",
+    "num_parameters": 88093184,
+    "device_evaluated": "cuda",
+    "wall_clock_eval_sec": 21.097,
+    "weight_file_sha256": {
+      "model.safetensors": "eaa32211e454b99c1263012e73950767ff38caa494251e6b62fad73ff077a86d"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 229.243,
+      "exit": 229.407
+    },
+    "anticheat": {
+      "category": "A",
+      "anti_cheat_passed": true,
+      "proven_freshly_generated": true,
+      "max_donor_sv_cosine": 0.0,
+      "max_donor_sv_pair": ""
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "generator_family": "basisbank_hypernet",
+      "hypernet_mode": "matched_wall_clock_direct_random_init_control",
+      "is_matched_wall_clock_control": true,
+      "proven_freshly_generated": true,
+      "hypernet_phi_sha256": "276230c85f4324ae4cd6bd61c46fc3c63e5b232e181f5b78bc9810a660919960",
+      "fresh_kl_sequences_disjoint": true,
+      "hypernet_num_parameters": 88093184,
+      "emitted_llama_num_parameters": 88093184,
+      "parameter_compression_ratio": 1.0,
+      "basisbank_config": {
+        "vocab_size": 49152,
+        "hidden_size": 512,
+        "intermediate_size": 1536,
+        "num_hidden_layers": 12,
+        "num_attention_heads": 8,
+        "num_key_value_heads": 4,
+        "max_position_embeddings": 2048,
+        "rms_norm_eps": 1e-05,
+        "rope_theta": 10000.0,
+        "lexical_rank": 64,
+        "num_templates": 8,
+        "template_subrank": 16,
+        "coord_dim": 32,
+        "controller_dim": 192,
+        "checkpoint_segment_size": 4,
+        "init_seed": 20261201
+      },
+      "wall_clock_train_sec": 180.523,
+      "gradient_steps": 340,
+      "trained_tokens": 1044480,
+      "seq_len": 192,
+      "teacher_oracles": [
+        "HuggingFaceTB/SmolLM2-360M"
+      ],
+      "teacher_audit": [
+        {
+          "oracle_id": "z1_prose_base",
+          "repo_id": "HuggingFaceTB/SmolLM2-360M",
+          "query_calls": 340,
+          "queried_tokens": 1044480,
+          "weights_accessed": false
+        },
+        {
+          "oracle_id": "z2_math_instruct",
+          "repo_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "query_calls": 0,
+          "queried_tokens": 0,
+          "weights_accessed": false
+        },
+        {
+          "oracle_id": "z3_code_v1_instruct",
+          "repo_id": "HuggingFaceTB/SmolLM-360M-Instruct",
+          "query_calls": 0,
+          "queried_tokens": 0,
+          "weights_accessed": false
+        }
+      ],
+      "disjoint_corpus_audit": {
+        "fresh_kl_sequences_disjoint": true,
+        "p_cond_num_prompts": 48,
+        "p_cond_num_8grams": 590,
+        "p_cond_sha256": "bcd1933607e1e28f0ff7f922047e6ec48ac33ed7872a3792568273d3b625a601",
+        "x_fresh_sample_sha256": "1814972f597d04e2685efb1bf2d4bf04bddde8992bbe4096461fa9ba281dcdff",
+        "x_fresh_p_cond_8gram_overlap_count": 0,
+        "wikipedia_urls_excluded": true,
+        "wikitext_c4_benchmarks_excluded": true,
+        "sources_used": [
+          "HuggingFaceFW/fineweb-edu:sample-10BT",
+          "HuggingFaceTB/smollm-corpus:cosmopedia-v2",
+          "roneneldan/TinyStories:default"
+        ],
+        "prose_docs_count": 7268,
+        "prose_tokens_count": 3600094,
+        "math_tokens_count": 309834,
+        "code_tokens_count": 250296,
+        "rejected_documents_count": 18286
+      }
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 1784.0588,
+        "bits_per_byte": 2.45261,
+        "byte_normalized_ppl": 897.9165,
+        "evaluated_tokens": 5700,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 1181.1921,
+        "bits_per_byte": 2.29052,
+        "byte_normalized_ppl": 572.8777,
+        "evaluated_tokens": 5878,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 0.0,
+      "rep_4gram_rate": 0.92154,
+      "rope_copy_induction_acc": 0.0,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": "\nThe first day, the first is a good of the world of the world of the world. The first is a good, the first is the most of the world of the world.\n\nThe first of the world of the world of the world of the world of the world.\n\nThe first of the world of the world of the world of the world of the world.\n\nThe first is a good, the most of the world of the world of the",
+          "hit_eos": "False"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": "\nThe most of the world of the most of the world of the world of the world of the world of the world of the world of the world of the world of the world of the world of the world of the world.\n\nThe first of the world of the first, the most the most the most the world of the world of the world.\n\nThe first of the world of the world of the world of the world of the world of the world of the",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe 20000s\n\nThe 2000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe 20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": "\nThe first of the first of the world of the first, the first is a few of the world of the world. The most of the most common, the first is the most the most the world of the world.\n\nThe first of the world of the first, the first is a few of the world.\n\nThe first is a good of the world of the world of the world of the world.\n\nThe first is a good of the world of",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": "\nThe most common of the world of the world of the world of the world of the world of the world of the world.\n\nThe first of the world of the first, the most common of the world of the world of the world.\n\nThe first of the world of the world of the world of the world of the world of the world.\n\nThe first of the world of the world of the world of the world of the world of the world.",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 1181.1921,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

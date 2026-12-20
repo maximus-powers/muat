@@ -168,6 +168,18 @@ _SYNTHESIS_EXPORTS = {
         "diagnose_rectangular_singular_spectrum",
         "calibrate_phase_preserving_soft_teacher_kl",
     ),
+    "basisbank_hypernetwork": (
+        "BasisBankConfig",
+        "TomographicLexicalInitResult",
+        "BasisBankEmissionParityReport",
+        "FactorizedLexicalBasisBank",
+        "SpectralRoleTemplateBank",
+        "BasisBankHypernetwork",
+        "fit_tomographic_lexical_svd",
+        "apply_zero_dc_wire_tomographic_lexical_init",
+        "evaluate_emitted_llama_state_dict_logits",
+        "verify_basisbank_emission_parity",
+    ),
 }
 
 

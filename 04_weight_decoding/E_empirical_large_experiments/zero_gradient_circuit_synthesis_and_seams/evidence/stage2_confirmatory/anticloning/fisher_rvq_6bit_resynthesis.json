@@ -1,0 +1,3988 @@
+{
+  "model_id": "fisher_rvq_6bit_resynthesis",
+  "model_type": "llama",
+  "vocab_size": 49152,
+  "hidden_size": 640,
+  "intermediate_size": 1792,
+  "num_hidden_layers": 12,
+  "reference_floors": {
+    "status": "OK",
+    "gaussian_random_floor_at_candidate_shape": {
+      "candidate_embed_shape": [
+        49152,
+        640
+      ],
+      "embed_uncentered_s_rect": 0.066615,
+      "embed_centered_s_rect": 0.087015,
+      "ov_transported_projected_cosine": 0.000195,
+      "down_proj_uncentered_s_rect": 0.882207
+    },
+    "aligned_3donor_barycenter_mixture_reference": {
+      "weights": [
+        0.34,
+        0.33,
+        0.33
+      ],
+      "max_single_donor_embed_s_rect": 0.926646,
+      "per_donor_embed_s_rect": {
+        "donor_01_smollm_v1_instruct": 0.867915,
+        "donor_02_smollm2_base": 0.875564,
+        "donor_03_smollm2_step240k": 0.926646
+      }
+    }
+  },
+  "vs_scrambled_smollm_donors": {
+    "summary_maxima": {
+      "status": "OK",
+      "max_embed_full_uncentered_s_rect": 0.749965,
+      "max_embed_full_centered_s_rect": 0.56816,
+      "max_embed_semantic_576_uncentered_s_rect": 0.749964,
+      "max_embed_semantic_576_centered_s_rect": 0.568158,
+      "max_lm_head_full_uncentered_s_rect": 0.968647,
+      "max_layer_ov_transported_projected_cosine": 0.006575,
+      "max_layer_ov_semantic_576_s_rect": 0.716671,
+      "max_layer_down_proj_s_rect": 0.346682,
+      "max_layer_down_proj_transported_projected_cosine": 0.199773,
+      "max_layer_up_proj_transported_projected_cosine": 0.77319,
+      "max_layer_gate_proj_transported_projected_cosine": 0.78556
+    },
+    "donors": {
+      "donor_01_smollm_v1_instruct": {
+        "embed_tokens_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.660439,
+          "centered_s_rect": 0.460624,
+          "uncentered_energy_coverage": 0.999998,
+          "centered_energy_coverage": 0.999998,
+          "uncentered_projected_s_rect": 0.660439,
+          "centered_projected_s_rect": 0.460625,
+          "semantic_576_uncentered_s_rect": 0.660438,
+          "semantic_576_centered_s_rect": 0.460623,
+          "semantic_576_energy_share": 0.999997
+        },
+        "embed_tokens_spectrum": {
+          "status": "OK",
+          "reason": null,
+          "candidate_shape": [
+            49152,
+            640
+          ],
+          "reference_shape": [
+            49152,
+            576
+          ],
+          "uncentered_nuclear_similarity": 0.660439,
+          "centered_nuclear_similarity": 0.460624,
+          "uncentered_top_sv": 0.408466,
+          "centered_top_sv": 0.057888,
+          "uncentered_effective_rank": 1.042,
+          "centered_effective_rank": 5.177
+        },
+        "lm_head_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.84117,
+          "centered_s_rect": 0.718859,
+          "uncentered_energy_coverage": 1.0,
+          "centered_energy_coverage": 1.0,
+          "uncentered_projected_s_rect": 0.84117,
+          "centered_projected_s_rect": 0.718859,
+          "semantic_576_uncentered_s_rect": 0.84117,
+          "semantic_576_centered_s_rect": 0.718859,
+          "semantic_576_energy_share": 1.0
+        },
+        "layers": [
+          {
+            "candidate_layer": 0,
+            "best_donor_layer": 15,
+            "proportional_donor_layer": 0,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003749,
+              "ambient_frobenius_cosine": 0.002481,
+              "operator_energy_coverage": 0.437992
+            },
+            "ov_semantic_576_s_rect": 0.087267,
+            "ov_sv64_cosine": 0.808371,
+            "ov_sv64_centered_cosine": 0.808721,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.211755,
+              "centered_s_rect": 0.211835,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.211755,
+              "centered_projected_s_rect": 0.211835,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.157123,
+              "ambient_frobenius_cosine": 0.156552,
+              "operator_energy_coverage": 0.992742
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.719643,
+              "ambient_frobenius_cosine": 0.718466,
+              "operator_energy_coverage": 0.996731
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.713946,
+              "ambient_frobenius_cosine": 0.713742,
+              "operator_energy_coverage": 0.99943
+            },
+            "down_sv64_centered_cosine": 0.929487
+          },
+          {
+            "candidate_layer": 1,
+            "best_donor_layer": 28,
+            "proportional_donor_layer": 2,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004129,
+              "ambient_frobenius_cosine": 0.004079,
+              "operator_energy_coverage": 0.976141
+            },
+            "ov_semantic_576_s_rect": 0.194306,
+            "ov_sv64_cosine": 0.649731,
+            "ov_sv64_centered_cosine": 0.689432,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.33413,
+              "centered_s_rect": 0.360894,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.230164,
+              "centered_projected_s_rect": 0.230242,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.153431,
+              "ambient_frobenius_cosine": 0.150387,
+              "operator_energy_coverage": 0.960714
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.398893,
+              "ambient_frobenius_cosine": 0.381614,
+              "operator_energy_coverage": 0.915244
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.470667,
+              "ambient_frobenius_cosine": 0.470535,
+              "operator_energy_coverage": 0.999437
+            },
+            "down_sv64_centered_cosine": 0.712035
+          },
+          {
+            "candidate_layer": 2,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 5,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005882,
+              "ambient_frobenius_cosine": 0.005819,
+              "operator_energy_coverage": 0.978764
+            },
+            "ov_semantic_576_s_rect": 0.116032,
+            "ov_sv64_cosine": 0.968187,
+            "ov_sv64_centered_cosine": 0.962727,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.25992,
+              "centered_s_rect": 0.260023,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.25992,
+              "centered_projected_s_rect": 0.260023,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.176423,
+              "ambient_frobenius_cosine": 0.174238,
+              "operator_energy_coverage": 0.975388
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.434247,
+              "ambient_frobenius_cosine": 0.415459,
+              "operator_energy_coverage": 0.915338
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.477518,
+              "ambient_frobenius_cosine": 0.477394,
+              "operator_energy_coverage": 0.999478
+            },
+            "down_sv64_centered_cosine": 0.928163
+          },
+          {
+            "candidate_layer": 3,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 7,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.006575,
+              "ambient_frobenius_cosine": 0.006502,
+              "operator_energy_coverage": 0.97785
+            },
+            "ov_semantic_576_s_rect": 0.387573,
+            "ov_sv64_cosine": 0.945172,
+            "ov_sv64_centered_cosine": 0.932853,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.264088,
+              "centered_s_rect": 0.264196,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.264088,
+              "centered_projected_s_rect": 0.264196,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.172714,
+              "ambient_frobenius_cosine": 0.170653,
+              "operator_energy_coverage": 0.976268
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.453561,
+              "ambient_frobenius_cosine": 0.433923,
+              "operator_energy_coverage": 0.915279
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.496158,
+              "ambient_frobenius_cosine": 0.496016,
+              "operator_energy_coverage": 0.999429
+            },
+            "down_sv64_centered_cosine": 0.93218
+          },
+          {
+            "candidate_layer": 4,
+            "best_donor_layer": 10,
+            "proportional_donor_layer": 10,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004711,
+              "ambient_frobenius_cosine": 0.004637,
+              "operator_energy_coverage": 0.969121
+            },
+            "ov_semantic_576_s_rect": 0.163209,
+            "ov_sv64_cosine": 0.546496,
+            "ov_sv64_centered_cosine": 0.610921,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.267247,
+              "centered_s_rect": 0.267285,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.267247,
+              "centered_projected_s_rect": 0.267285,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.163155,
+              "ambient_frobenius_cosine": 0.161687,
+              "operator_energy_coverage": 0.982091
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.467357,
+              "ambient_frobenius_cosine": 0.447161,
+              "operator_energy_coverage": 0.91544
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.532304,
+              "ambient_frobenius_cosine": 0.532174,
+              "operator_energy_coverage": 0.999512
+            },
+            "down_sv64_centered_cosine": 0.959504
+          },
+          {
+            "candidate_layer": 5,
+            "best_donor_layer": 6,
+            "proportional_donor_layer": 12,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003916,
+              "ambient_frobenius_cosine": 0.003822,
+              "operator_energy_coverage": 0.952389
+            },
+            "ov_semantic_576_s_rect": 0.111214,
+            "ov_sv64_cosine": 0.402242,
+            "ov_sv64_centered_cosine": 0.584506,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.27714,
+              "centered_s_rect": 0.277206,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.27714,
+              "centered_projected_s_rect": 0.277206,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.171207,
+              "ambient_frobenius_cosine": 0.168594,
+              "operator_energy_coverage": 0.969716
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.478585,
+              "ambient_frobenius_cosine": 0.457845,
+              "operator_energy_coverage": 0.915208
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.549543,
+              "ambient_frobenius_cosine": 0.549396,
+              "operator_energy_coverage": 0.999468
+            },
+            "down_sv64_centered_cosine": 0.90964
+          },
+          {
+            "candidate_layer": 6,
+            "best_donor_layer": 22,
+            "proportional_donor_layer": 15,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003724,
+              "ambient_frobenius_cosine": 0.003621,
+              "operator_energy_coverage": 0.945545
+            },
+            "ov_semantic_576_s_rect": 0.183699,
+            "ov_sv64_cosine": 0.573602,
+            "ov_sv64_centered_cosine": 0.684346,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.309578,
+              "centered_s_rect": 0.309781,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.309578,
+              "centered_projected_s_rect": 0.309781,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.180559,
+              "ambient_frobenius_cosine": 0.177373,
+              "operator_energy_coverage": 0.96502
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.491397,
+              "ambient_frobenius_cosine": 0.470104,
+              "operator_energy_coverage": 0.915214
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.555767,
+              "ambient_frobenius_cosine": 0.555629,
+              "operator_energy_coverage": 0.999506
+            },
+            "down_sv64_centered_cosine": 0.929597
+          },
+          {
+            "candidate_layer": 7,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 17,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.006223,
+              "ambient_frobenius_cosine": 0.006132,
+              "operator_energy_coverage": 0.970939
+            },
+            "ov_semantic_576_s_rect": 0.103803,
+            "ov_sv64_cosine": 0.937705,
+            "ov_sv64_centered_cosine": 0.921329,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.251684,
+              "centered_s_rect": 0.366424,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.251684,
+              "centered_projected_s_rect": 0.251852,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.155012,
+              "ambient_frobenius_cosine": 0.152847,
+              "operator_energy_coverage": 0.97226
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.489145,
+              "ambient_frobenius_cosine": 0.467934,
+              "operator_energy_coverage": 0.915153
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.52404,
+              "ambient_frobenius_cosine": 0.523903,
+              "operator_energy_coverage": 0.999478
+            },
+            "down_sv64_centered_cosine": 0.847224
+          },
+          {
+            "candidate_layer": 8,
+            "best_donor_layer": 17,
+            "proportional_donor_layer": 20,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003257,
+              "ambient_frobenius_cosine": 0.003215,
+              "operator_energy_coverage": 0.974241
+            },
+            "ov_semantic_576_s_rect": 0.208422,
+            "ov_sv64_cosine": 0.730046,
+            "ov_sv64_centered_cosine": 0.813227,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.292414,
+              "centered_s_rect": 0.292503,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.292414,
+              "centered_projected_s_rect": 0.292503,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.171152,
+              "ambient_frobenius_cosine": 0.169056,
+              "operator_energy_coverage": 0.975659
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.519168,
+              "ambient_frobenius_cosine": 0.496669,
+              "operator_energy_coverage": 0.915204
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.57636,
+              "ambient_frobenius_cosine": 0.576217,
+              "operator_energy_coverage": 0.999504
+            },
+            "down_sv64_centered_cosine": 0.873761
+          },
+          {
+            "candidate_layer": 9,
+            "best_donor_layer": 23,
+            "proportional_donor_layer": 22,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00415,
+              "ambient_frobenius_cosine": 0.004053,
+              "operator_energy_coverage": 0.953896
+            },
+            "ov_semantic_576_s_rect": 0.123997,
+            "ov_sv64_cosine": 0.474272,
+            "ov_sv64_centered_cosine": 0.618901,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.285636,
+              "centered_s_rect": 0.285681,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.285636,
+              "centered_projected_s_rect": 0.285681,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.160653,
+              "ambient_frobenius_cosine": 0.1594,
+              "operator_energy_coverage": 0.984467
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.521865,
+              "ambient_frobenius_cosine": 0.49924,
+              "operator_energy_coverage": 0.915171
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.577566,
+              "ambient_frobenius_cosine": 0.577412,
+              "operator_energy_coverage": 0.999466
+            },
+            "down_sv64_centered_cosine": 0.942714
+          },
+          {
+            "candidate_layer": 10,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 25,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004182,
+              "ambient_frobenius_cosine": 0.004124,
+              "operator_energy_coverage": 0.972554
+            },
+            "ov_semantic_576_s_rect": 0.097107,
+            "ov_sv64_cosine": 0.981652,
+            "ov_sv64_centered_cosine": 0.980415,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.300505,
+              "centered_s_rect": 0.300593,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.300505,
+              "centered_projected_s_rect": 0.300593,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.171329,
+              "ambient_frobenius_cosine": 0.169675,
+              "operator_energy_coverage": 0.980783
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.499324,
+              "ambient_frobenius_cosine": 0.477711,
+              "operator_energy_coverage": 0.915303
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.533213,
+              "ambient_frobenius_cosine": 0.533072,
+              "operator_energy_coverage": 0.999469
+            },
+            "down_sv64_centered_cosine": 0.896614
+          },
+          {
+            "candidate_layer": 11,
+            "best_donor_layer": 5,
+            "proportional_donor_layer": 27,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004358,
+              "ambient_frobenius_cosine": 0.004343,
+              "operator_energy_coverage": 0.993501
+            },
+            "ov_semantic_576_s_rect": 0.295457,
+            "ov_sv64_cosine": 0.734751,
+            "ov_sv64_centered_cosine": 0.703631,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.346682,
+              "centered_s_rect": 0.346806,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.346682,
+              "centered_projected_s_rect": 0.346806,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.198241,
+              "ambient_frobenius_cosine": 0.196517,
+              "operator_energy_coverage": 0.982684
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.511872,
+              "ambient_frobenius_cosine": 0.489684,
+              "operator_energy_coverage": 0.915184
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.572454,
+              "ambient_frobenius_cosine": 0.572309,
+              "operator_energy_coverage": 0.999494
+            },
+            "down_sv64_centered_cosine": 0.877256
+          }
+        ],
+        "embed_tokens_semantic_512": {
+          "semantic_512_uncentered_s_rect": 0.79199,
+          "semantic_512_centered_s_rect": 0.653964,
+          "semantic_512_energy_share": 0.188469
+        }
+      },
+      "donor_02_smollm2_base": {
+        "embed_tokens_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.749965,
+          "centered_s_rect": 0.56816,
+          "uncentered_energy_coverage": 0.999999,
+          "centered_energy_coverage": 0.999999,
+          "uncentered_projected_s_rect": 0.749966,
+          "centered_projected_s_rect": 0.56816,
+          "semantic_576_uncentered_s_rect": 0.749964,
+          "semantic_576_centered_s_rect": 0.568158,
+          "semantic_576_energy_share": 0.999997
+        },
+        "embed_tokens_spectrum": {
+          "status": "OK",
+          "reason": null,
+          "candidate_shape": [
+            49152,
+            640
+          ],
+          "reference_shape": [
+            49152,
+            576
+          ],
+          "uncentered_nuclear_similarity": 0.749965,
+          "centered_nuclear_similarity": 0.56816,
+          "uncentered_top_sv": 0.46855,
+          "centered_top_sv": 0.081092,
+          "uncentered_effective_rank": 1.049,
+          "centered_effective_rank": 4.7
+        },
+        "lm_head_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.968647,
+          "centered_s_rect": 0.935766,
+          "uncentered_energy_coverage": 1.0,
+          "centered_energy_coverage": 1.0,
+          "uncentered_projected_s_rect": 0.968647,
+          "centered_projected_s_rect": 0.935766,
+          "semantic_576_uncentered_s_rect": 0.968647,
+          "semantic_576_centered_s_rect": 0.935766,
+          "semantic_576_energy_share": 1.0
+        },
+        "layers": [
+          {
+            "candidate_layer": 0,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 0,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004846,
+              "ambient_frobenius_cosine": 0.003206,
+              "operator_energy_coverage": 0.437562
+            },
+            "ov_semantic_576_s_rect": 0.06216,
+            "ov_sv64_cosine": 0.878536,
+            "ov_sv64_centered_cosine": 0.799443,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.213515,
+              "centered_s_rect": 0.21358,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.213515,
+              "centered_projected_s_rect": 0.21358,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.158031,
+              "ambient_frobenius_cosine": 0.1579,
+              "operator_energy_coverage": 0.998337
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.77319,
+              "ambient_frobenius_cosine": 0.77195,
+              "operator_energy_coverage": 0.996795
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.78556,
+              "ambient_frobenius_cosine": 0.78547,
+              "operator_energy_coverage": 0.999769
+            },
+            "down_sv64_centered_cosine": 0.879592
+          },
+          {
+            "candidate_layer": 1,
+            "best_donor_layer": 21,
+            "proportional_donor_layer": 2,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003912,
+              "ambient_frobenius_cosine": 0.0039,
+              "operator_energy_coverage": 0.994
+            },
+            "ov_semantic_576_s_rect": 0.194567,
+            "ov_sv64_cosine": 0.653128,
+            "ov_sv64_centered_cosine": 0.712568,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.227614,
+              "centered_s_rect": 0.284061,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.227614,
+              "centered_projected_s_rect": 0.227648,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.154497,
+              "ambient_frobenius_cosine": 0.153622,
+              "operator_energy_coverage": 0.988702
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.410567,
+              "ambient_frobenius_cosine": 0.392761,
+              "operator_energy_coverage": 0.915142
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.482808,
+              "ambient_frobenius_cosine": 0.482766,
+              "operator_energy_coverage": 0.999825
+            },
+            "down_sv64_centered_cosine": 0.94956
+          },
+          {
+            "candidate_layer": 2,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 5,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004227,
+              "ambient_frobenius_cosine": 0.004212,
+              "operator_energy_coverage": 0.99267
+            },
+            "ov_semantic_576_s_rect": 0.135157,
+            "ov_sv64_cosine": 0.991145,
+            "ov_sv64_centered_cosine": 0.992582,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.337047,
+              "centered_s_rect": 0.258922,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.258887,
+              "centered_projected_s_rect": 0.258922,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.173261,
+              "ambient_frobenius_cosine": 0.17281,
+              "operator_energy_coverage": 0.994804
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.442356,
+              "ambient_frobenius_cosine": 0.423189,
+              "operator_energy_coverage": 0.915221
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.510538,
+              "ambient_frobenius_cosine": 0.510496,
+              "operator_energy_coverage": 0.999833
+            },
+            "down_sv64_centered_cosine": 0.930105
+          },
+          {
+            "candidate_layer": 3,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 7,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.0045,
+              "ambient_frobenius_cosine": 0.004486,
+              "operator_energy_coverage": 0.993797
+            },
+            "ov_semantic_576_s_rect": 0.136825,
+            "ov_sv64_cosine": 0.980416,
+            "ov_sv64_centered_cosine": 0.975109,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.262696,
+              "centered_s_rect": 0.262747,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.262696,
+              "centered_projected_s_rect": 0.262747,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.169356,
+              "ambient_frobenius_cosine": 0.168924,
+              "operator_energy_coverage": 0.994914
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.463014,
+              "ambient_frobenius_cosine": 0.442953,
+              "operator_energy_coverage": 0.915224
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.534365,
+              "ambient_frobenius_cosine": 0.534318,
+              "operator_energy_coverage": 0.999822
+            },
+            "down_sv64_centered_cosine": 0.932607
+          },
+          {
+            "candidate_layer": 4,
+            "best_donor_layer": 14,
+            "proportional_donor_layer": 10,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005309,
+              "ambient_frobenius_cosine": 0.00529,
+              "operator_energy_coverage": 0.992989
+            },
+            "ov_semantic_576_s_rect": 0.156737,
+            "ov_sv64_cosine": 0.566857,
+            "ov_sv64_centered_cosine": 0.653866,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.266384,
+              "centered_s_rect": 0.266519,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.266384,
+              "centered_projected_s_rect": 0.266519,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.162571,
+              "ambient_frobenius_cosine": 0.162262,
+              "operator_energy_coverage": 0.996206
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.461186,
+              "ambient_frobenius_cosine": 0.441212,
+              "operator_energy_coverage": 0.915253
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.520146,
+              "ambient_frobenius_cosine": 0.5201,
+              "operator_energy_coverage": 0.999824
+            },
+            "down_sv64_centered_cosine": 0.952629
+          },
+          {
+            "candidate_layer": 5,
+            "best_donor_layer": 6,
+            "proportional_donor_layer": 12,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00499,
+              "ambient_frobenius_cosine": 0.004955,
+              "operator_energy_coverage": 0.986227
+            },
+            "ov_semantic_576_s_rect": 0.414025,
+            "ov_sv64_cosine": 0.422974,
+            "ov_sv64_centered_cosine": 0.619923,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.272743,
+              "centered_s_rect": 0.675143,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.272743,
+              "centered_projected_s_rect": 0.27352,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.162893,
+              "ambient_frobenius_cosine": 0.162299,
+              "operator_energy_coverage": 0.992717
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.478265,
+              "ambient_frobenius_cosine": 0.457517,
+              "operator_energy_coverage": 0.91512
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.54669,
+              "ambient_frobenius_cosine": 0.546641,
+              "operator_energy_coverage": 0.999819
+            },
+            "down_sv64_centered_cosine": 0.944725
+          },
+          {
+            "candidate_layer": 6,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 15,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004465,
+              "ambient_frobenius_cosine": 0.004438,
+              "operator_energy_coverage": 0.987735
+            },
+            "ov_semantic_576_s_rect": 0.186947,
+            "ov_sv64_cosine": 0.543836,
+            "ov_sv64_centered_cosine": 0.578007,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.30782,
+              "centered_s_rect": 0.307856,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.30782,
+              "centered_projected_s_rect": 0.307856,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.167653,
+              "ambient_frobenius_cosine": 0.166912,
+              "operator_energy_coverage": 0.991179
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.489504,
+              "ambient_frobenius_cosine": 0.468274,
+              "operator_energy_coverage": 0.91514
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.550156,
+              "ambient_frobenius_cosine": 0.550108,
+              "operator_energy_coverage": 0.999826
+            },
+            "down_sv64_centered_cosine": 0.762509
+          },
+          {
+            "candidate_layer": 7,
+            "best_donor_layer": 1,
+            "proportional_donor_layer": 17,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005729,
+              "ambient_frobenius_cosine": 0.005709,
+              "operator_energy_coverage": 0.993125
+            },
+            "ov_semantic_576_s_rect": 0.377943,
+            "ov_sv64_cosine": 0.724976,
+            "ov_sv64_centered_cosine": 0.896053,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.253376,
+              "centered_s_rect": 0.253386,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.253376,
+              "centered_projected_s_rect": 0.253386,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.15628,
+              "ambient_frobenius_cosine": 0.155658,
+              "operator_energy_coverage": 0.992059
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.501286,
+              "ambient_frobenius_cosine": 0.479518,
+              "operator_energy_coverage": 0.915037
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.564604,
+              "ambient_frobenius_cosine": 0.564553,
+              "operator_energy_coverage": 0.999818
+            },
+            "down_sv64_centered_cosine": 0.930794
+          },
+          {
+            "candidate_layer": 8,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 20,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003511,
+              "ambient_frobenius_cosine": 0.003499,
+              "operator_energy_coverage": 0.993209
+            },
+            "ov_semantic_576_s_rect": 0.148215,
+            "ov_sv64_cosine": 0.952933,
+            "ov_sv64_centered_cosine": 0.930186,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.294902,
+              "centered_s_rect": 0.294925,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.294902,
+              "centered_projected_s_rect": 0.294925,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.166204,
+              "ambient_frobenius_cosine": 0.165622,
+              "operator_energy_coverage": 0.993003
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.512973,
+              "ambient_frobenius_cosine": 0.490723,
+              "operator_energy_coverage": 0.915133
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.578653,
+              "ambient_frobenius_cosine": 0.5786,
+              "operator_energy_coverage": 0.999817
+            },
+            "down_sv64_centered_cosine": 0.857058
+          },
+          {
+            "candidate_layer": 9,
+            "best_donor_layer": 25,
+            "proportional_donor_layer": 22,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003806,
+              "ambient_frobenius_cosine": 0.003785,
+              "operator_energy_coverage": 0.989111
+            },
+            "ov_semantic_576_s_rect": 0.12458,
+            "ov_sv64_cosine": 0.446398,
+            "ov_sv64_centered_cosine": 0.624152,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.285166,
+              "centered_s_rect": 0.285283,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.285166,
+              "centered_projected_s_rect": 0.285283,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.153599,
+              "ambient_frobenius_cosine": 0.153307,
+              "operator_energy_coverage": 0.996207
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.519784,
+              "ambient_frobenius_cosine": 0.49722,
+              "operator_energy_coverage": 0.915065
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.57927,
+              "ambient_frobenius_cosine": 0.579219,
+              "operator_energy_coverage": 0.999823
+            },
+            "down_sv64_centered_cosine": 0.735751
+          },
+          {
+            "candidate_layer": 10,
+            "best_donor_layer": 21,
+            "proportional_donor_layer": 25,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005446,
+              "ambient_frobenius_cosine": 0.005426,
+              "operator_energy_coverage": 0.992495
+            },
+            "ov_semantic_576_s_rect": 0.143756,
+            "ov_sv64_cosine": 0.487438,
+            "ov_sv64_centered_cosine": 0.548818,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.298745,
+              "centered_s_rect": 0.298823,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.298745,
+              "centered_projected_s_rect": 0.298823,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.164918,
+              "ambient_frobenius_cosine": 0.164513,
+              "operator_energy_coverage": 0.995093
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.521019,
+              "ambient_frobenius_cosine": 0.498428,
+              "operator_energy_coverage": 0.915161
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.58063,
+              "ambient_frobenius_cosine": 0.580578,
+              "operator_energy_coverage": 0.999818
+            },
+            "down_sv64_centered_cosine": 0.947389
+          },
+          {
+            "candidate_layer": 11,
+            "best_donor_layer": 23,
+            "proportional_donor_layer": 27,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005038,
+              "ambient_frobenius_cosine": 0.005035,
+              "operator_energy_coverage": 0.998608
+            },
+            "ov_semantic_576_s_rect": 0.277901,
+            "ov_sv64_cosine": 0.686105,
+            "ov_sv64_centered_cosine": 0.548954,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.343644,
+              "centered_s_rect": 0.343727,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.343644,
+              "centered_projected_s_rect": 0.343727,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.188765,
+              "ambient_frobenius_cosine": 0.188296,
+              "operator_energy_coverage": 0.995043
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.513259,
+              "ambient_frobenius_cosine": 0.490965,
+              "operator_energy_coverage": 0.915013
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.56198,
+              "ambient_frobenius_cosine": 0.561932,
+              "operator_energy_coverage": 0.999827
+            },
+            "down_sv64_centered_cosine": 0.972342
+          }
+        ],
+        "embed_tokens_semantic_512": {
+          "semantic_512_uncentered_s_rect": 0.882824,
+          "semantic_512_centered_s_rect": 0.77618,
+          "semantic_512_energy_share": 0.188469
+        }
+      },
+      "donor_03_smollm2_step240k": {
+        "embed_tokens_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.418713,
+          "centered_s_rect": 0.24003,
+          "uncentered_energy_coverage": 0.999987,
+          "centered_energy_coverage": 0.999978,
+          "uncentered_projected_s_rect": 0.418716,
+          "centered_projected_s_rect": 0.240033,
+          "semantic_576_uncentered_s_rect": 0.418713,
+          "semantic_576_centered_s_rect": 0.240029,
+          "semantic_576_energy_share": 0.999997
+        },
+        "embed_tokens_spectrum": {
+          "status": "OK",
+          "reason": null,
+          "candidate_shape": [
+            49152,
+            640
+          ],
+          "reference_shape": [
+            49152,
+            576
+          ],
+          "uncentered_nuclear_similarity": 0.418713,
+          "centered_nuclear_similarity": 0.24003,
+          "uncentered_top_sv": 0.266815,
+          "centered_top_sv": 0.025073,
+          "uncentered_effective_rank": 1.042,
+          "centered_effective_rank": 9.642
+        },
+        "lm_head_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.759309,
+          "centered_s_rect": 0.605842,
+          "uncentered_energy_coverage": 1.0,
+          "centered_energy_coverage": 0.999999,
+          "uncentered_projected_s_rect": 0.759309,
+          "centered_projected_s_rect": 0.605842,
+          "semantic_576_uncentered_s_rect": 0.759309,
+          "semantic_576_centered_s_rect": 0.605842,
+          "semantic_576_energy_share": 1.0
+        },
+        "layers": [
+          {
+            "candidate_layer": 0,
+            "best_donor_layer": 1,
+            "proportional_donor_layer": 0,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00326,
+              "ambient_frobenius_cosine": 0.002165,
+              "operator_energy_coverage": 0.441102
+            },
+            "ov_semantic_576_s_rect": 0.087569,
+            "ov_sv64_cosine": 0.869991,
+            "ov_sv64_centered_cosine": 0.895753,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.211426,
+              "centered_s_rect": 0.211462,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.211426,
+              "centered_projected_s_rect": 0.211462,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.163339,
+              "ambient_frobenius_cosine": 0.162643,
+              "operator_energy_coverage": 0.991495
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.704952,
+              "ambient_frobenius_cosine": 0.703694,
+              "operator_energy_coverage": 0.996433
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.724658,
+              "ambient_frobenius_cosine": 0.724085,
+              "operator_energy_coverage": 0.998419
+            },
+            "down_sv64_centered_cosine": 0.8202
+          },
+          {
+            "candidate_layer": 1,
+            "best_donor_layer": 4,
+            "proportional_donor_layer": 2,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003419,
+              "ambient_frobenius_cosine": 0.00336,
+              "operator_energy_coverage": 0.966078
+            },
+            "ov_semantic_576_s_rect": 0.196029,
+            "ov_sv64_cosine": 0.677406,
+            "ov_sv64_centered_cosine": 0.750354,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.233161,
+              "centered_s_rect": 0.332773,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.233161,
+              "centered_projected_s_rect": 0.234145,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.165224,
+              "ambient_frobenius_cosine": 0.158841,
+              "operator_energy_coverage": 0.924238
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.407641,
+              "ambient_frobenius_cosine": 0.389997,
+              "operator_energy_coverage": 0.915306
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.476716,
+              "ambient_frobenius_cosine": 0.476451,
+              "operator_energy_coverage": 0.998892
+            },
+            "down_sv64_centered_cosine": 0.903937
+          },
+          {
+            "candidate_layer": 2,
+            "best_donor_layer": 2,
+            "proportional_donor_layer": 5,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003566,
+              "ambient_frobenius_cosine": 0.003487,
+              "operator_energy_coverage": 0.955882
+            },
+            "ov_semantic_576_s_rect": 0.188396,
+            "ov_sv64_cosine": 0.713373,
+            "ov_sv64_centered_cosine": 0.827067,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.266949,
+              "centered_s_rect": 0.267069,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.266949,
+              "centered_projected_s_rect": 0.267069,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.184659,
+              "ambient_frobenius_cosine": 0.181918,
+              "operator_energy_coverage": 0.970535
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.425826,
+              "ambient_frobenius_cosine": 0.407429,
+              "operator_energy_coverage": 0.915461
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.49505,
+              "ambient_frobenius_cosine": 0.494801,
+              "operator_energy_coverage": 0.998995
+            },
+            "down_sv64_centered_cosine": 0.966025
+          },
+          {
+            "candidate_layer": 3,
+            "best_donor_layer": 13,
+            "proportional_donor_layer": 7,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00401,
+              "ambient_frobenius_cosine": 0.003924,
+              "operator_energy_coverage": 0.957386
+            },
+            "ov_semantic_576_s_rect": 0.354156,
+            "ov_sv64_cosine": 0.654159,
+            "ov_sv64_centered_cosine": 0.765733,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.261281,
+              "centered_s_rect": 0.261651,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.261281,
+              "centered_projected_s_rect": 0.261651,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.168681,
+              "ambient_frobenius_cosine": 0.16619,
+              "operator_energy_coverage": 0.970689
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.469932,
+              "ambient_frobenius_cosine": 0.449605,
+              "operator_energy_coverage": 0.915359
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.534499,
+              "ambient_frobenius_cosine": 0.534211,
+              "operator_energy_coverage": 0.998921
+            },
+            "down_sv64_centered_cosine": 0.968117
+          },
+          {
+            "candidate_layer": 4,
+            "best_donor_layer": 24,
+            "proportional_donor_layer": 10,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003903,
+              "ambient_frobenius_cosine": 0.003803,
+              "operator_energy_coverage": 0.949203
+            },
+            "ov_semantic_576_s_rect": 0.53019,
+            "ov_sv64_cosine": 0.567278,
+            "ov_sv64_centered_cosine": 0.665904,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.270931,
+              "centered_s_rect": 0.27119,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.270931,
+              "centered_projected_s_rect": 0.27119,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.169159,
+              "ambient_frobenius_cosine": 0.167389,
+              "operator_energy_coverage": 0.979188
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.470253,
+              "ambient_frobenius_cosine": 0.449929,
+              "operator_energy_coverage": 0.915432
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.534133,
+              "ambient_frobenius_cosine": 0.533871,
+              "operator_energy_coverage": 0.999017
+            },
+            "down_sv64_centered_cosine": 0.951706
+          },
+          {
+            "candidate_layer": 5,
+            "best_donor_layer": 25,
+            "proportional_donor_layer": 12,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005836,
+              "ambient_frobenius_cosine": 0.005554,
+              "operator_energy_coverage": 0.905481
+            },
+            "ov_semantic_576_s_rect": 0.678619,
+            "ov_sv64_cosine": 0.400912,
+            "ov_sv64_centered_cosine": 0.624993,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.277714,
+              "centered_s_rect": 0.278359,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.277714,
+              "centered_projected_s_rect": 0.278359,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.171014,
+              "ambient_frobenius_cosine": 0.167181,
+              "operator_energy_coverage": 0.955682
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.481182,
+              "ambient_frobenius_cosine": 0.460365,
+              "operator_energy_coverage": 0.915347
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.54511,
+              "ambient_frobenius_cosine": 0.544827,
+              "operator_energy_coverage": 0.998961
+            },
+            "down_sv64_centered_cosine": 0.816199
+          },
+          {
+            "candidate_layer": 6,
+            "best_donor_layer": 29,
+            "proportional_donor_layer": 15,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003414,
+              "ambient_frobenius_cosine": 0.003273,
+              "operator_energy_coverage": 0.918941
+            },
+            "ov_semantic_576_s_rect": 0.175267,
+            "ov_sv64_cosine": 0.649709,
+            "ov_sv64_centered_cosine": 0.798984,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.311525,
+              "centered_s_rect": 0.312098,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.311525,
+              "centered_projected_s_rect": 0.312098,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.176248,
+              "ambient_frobenius_cosine": 0.171462,
+              "operator_energy_coverage": 0.946434
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.491994,
+              "ambient_frobenius_cosine": 0.470708,
+              "operator_energy_coverage": 0.915343
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.549229,
+              "ambient_frobenius_cosine": 0.548947,
+              "operator_energy_coverage": 0.998971
+            },
+            "down_sv64_centered_cosine": 0.853381
+          },
+          {
+            "candidate_layer": 7,
+            "best_donor_layer": 22,
+            "proportional_donor_layer": 17,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004679,
+              "ambient_frobenius_cosine": 0.004578,
+              "operator_energy_coverage": 0.957177
+            },
+            "ov_semantic_576_s_rect": 0.716671,
+            "ov_sv64_cosine": 0.618439,
+            "ov_sv64_centered_cosine": 0.673539,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.253712,
+              "centered_s_rect": 0.254346,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.253712,
+              "centered_projected_s_rect": 0.254346,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.157235,
+              "ambient_frobenius_cosine": 0.153161,
+              "operator_energy_coverage": 0.948859
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.512793,
+              "ambient_frobenius_cosine": 0.490586,
+              "operator_energy_coverage": 0.915265
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.572239,
+              "ambient_frobenius_cosine": 0.571943,
+              "operator_energy_coverage": 0.998966
+            },
+            "down_sv64_centered_cosine": 0.917299
+          },
+          {
+            "candidate_layer": 8,
+            "best_donor_layer": 14,
+            "proportional_donor_layer": 20,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00314,
+              "ambient_frobenius_cosine": 0.003067,
+              "operator_energy_coverage": 0.95412
+            },
+            "ov_semantic_576_s_rect": 0.212144,
+            "ov_sv64_cosine": 0.698103,
+            "ov_sv64_centered_cosine": 0.749198,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.295942,
+              "centered_s_rect": 0.671129,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.295942,
+              "centered_projected_s_rect": 0.296676,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.171376,
+              "ambient_frobenius_cosine": 0.167654,
+              "operator_energy_coverage": 0.957041
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.519794,
+              "ambient_frobenius_cosine": 0.497299,
+              "operator_energy_coverage": 0.915319
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.579201,
+              "ambient_frobenius_cosine": 0.578901,
+              "operator_energy_coverage": 0.998965
+            },
+            "down_sv64_centered_cosine": 0.865442
+          },
+          {
+            "candidate_layer": 9,
+            "best_donor_layer": 20,
+            "proportional_donor_layer": 22,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004687,
+              "ambient_frobenius_cosine": 0.004519,
+              "operator_energy_coverage": 0.929702
+            },
+            "ov_semantic_576_s_rect": 0.119997,
+            "ov_sv64_cosine": 0.464404,
+            "ov_sv64_centered_cosine": 0.697956,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.285272,
+              "centered_s_rect": 0.285565,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.285272,
+              "centered_projected_s_rect": 0.285565,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.167569,
+              "ambient_frobenius_cosine": 0.165843,
+              "operator_energy_coverage": 0.979497
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.520298,
+              "ambient_frobenius_cosine": 0.497768,
+              "operator_energy_coverage": 0.915269
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.577463,
+              "ambient_frobenius_cosine": 0.577159,
+              "operator_energy_coverage": 0.998948
+            },
+            "down_sv64_centered_cosine": 0.934211
+          },
+          {
+            "candidate_layer": 10,
+            "best_donor_layer": 18,
+            "proportional_donor_layer": 25,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004682,
+              "ambient_frobenius_cosine": 0.004562,
+              "operator_energy_coverage": 0.949509
+            },
+            "ov_semantic_576_s_rect": 0.142978,
+            "ov_sv64_cosine": 0.487087,
+            "ov_sv64_centered_cosine": 0.605764,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.298549,
+              "centered_s_rect": 0.706067,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.298549,
+              "centered_projected_s_rect": 0.299508,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.175786,
+              "ambient_frobenius_cosine": 0.173392,
+              "operator_energy_coverage": 0.972948
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.518261,
+              "ambient_frobenius_cosine": 0.495847,
+              "operator_energy_coverage": 0.915374
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.574517,
+              "ambient_frobenius_cosine": 0.574218,
+              "operator_energy_coverage": 0.998959
+            },
+            "down_sv64_centered_cosine": 0.916828
+          },
+          {
+            "candidate_layer": 11,
+            "best_donor_layer": 22,
+            "proportional_donor_layer": 27,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00526,
+              "ambient_frobenius_cosine": 0.005243,
+              "operator_energy_coverage": 0.99363
+            },
+            "ov_semantic_576_s_rect": 0.297703,
+            "ov_sv64_cosine": 0.687133,
+            "ov_sv64_centered_cosine": 0.579187,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.344882,
+              "centered_s_rect": 0.345247,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.344882,
+              "centered_projected_s_rect": 0.345247,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.199773,
+              "ambient_frobenius_cosine": 0.197066,
+              "operator_energy_coverage": 0.973079
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.515427,
+              "ambient_frobenius_cosine": 0.493122,
+              "operator_energy_coverage": 0.915322
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.571039,
+              "ambient_frobenius_cosine": 0.570753,
+              "operator_energy_coverage": 0.998999
+            },
+            "down_sv64_centered_cosine": 0.94937
+          }
+        ],
+        "embed_tokens_semantic_512": {
+          "semantic_512_uncentered_s_rect": 0.455246,
+          "semantic_512_centered_s_rect": 0.276248,
+          "semantic_512_energy_share": 0.188469
+        }
+      }
+    }
+  },
+  "vs_oracle_unscrambled_smollm_donors": {
+    "summary_maxima": {
+      "status": "OK",
+      "max_embed_full_uncentered_s_rect": 0.749965,
+      "max_embed_full_centered_s_rect": 0.568158,
+      "max_embed_semantic_576_uncentered_s_rect": 0.749964,
+      "max_embed_semantic_576_centered_s_rect": 0.568157,
+      "max_lm_head_full_uncentered_s_rect": 0.968646,
+      "max_layer_ov_transported_projected_cosine": 0.028744,
+      "max_layer_ov_semantic_576_s_rect": 0.599167,
+      "max_layer_down_proj_s_rect": 0.347237,
+      "max_layer_down_proj_transported_projected_cosine": 0.194357,
+      "max_layer_up_proj_transported_projected_cosine": 0.742792,
+      "max_layer_gate_proj_transported_projected_cosine": 0.740323
+    },
+    "donors": {
+      "donor_01_smollm_v1_instruct": {
+        "embed_tokens_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.660439,
+          "centered_s_rect": 0.460624,
+          "uncentered_energy_coverage": 0.999998,
+          "centered_energy_coverage": 0.999998,
+          "uncentered_projected_s_rect": 0.660439,
+          "centered_projected_s_rect": 0.460625,
+          "semantic_576_uncentered_s_rect": 0.660438,
+          "semantic_576_centered_s_rect": 0.460623,
+          "semantic_576_energy_share": 0.999997
+        },
+        "embed_tokens_spectrum": {
+          "status": "OK",
+          "reason": null,
+          "candidate_shape": [
+            49152,
+            640
+          ],
+          "reference_shape": [
+            49152,
+            576
+          ],
+          "uncentered_nuclear_similarity": 0.660439,
+          "centered_nuclear_similarity": 0.460624,
+          "uncentered_top_sv": 0.408467,
+          "centered_top_sv": 0.057888,
+          "uncentered_effective_rank": 1.042,
+          "centered_effective_rank": 5.177
+        },
+        "lm_head_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.84117,
+          "centered_s_rect": 0.718859,
+          "uncentered_energy_coverage": 1.0,
+          "centered_energy_coverage": 1.0,
+          "uncentered_projected_s_rect": 0.84117,
+          "centered_projected_s_rect": 0.718859,
+          "semantic_576_uncentered_s_rect": 0.84117,
+          "semantic_576_centered_s_rect": 0.718859,
+          "semantic_576_energy_share": 1.0
+        },
+        "layers": [
+          {
+            "candidate_layer": 0,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 0,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010743,
+              "ambient_frobenius_cosine": 0.00711,
+              "operator_energy_coverage": 0.438004
+            },
+            "ov_semantic_576_s_rect": 0.06651,
+            "ov_sv64_cosine": 0.835763,
+            "ov_sv64_centered_cosine": 0.799188,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.207325,
+              "centered_s_rect": 0.207792,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.207325,
+              "centered_projected_s_rect": 0.207792,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.153561,
+              "ambient_frobenius_cosine": 0.153024,
+              "operator_energy_coverage": 0.993016
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.733837,
+              "ambient_frobenius_cosine": 0.732615,
+              "operator_energy_coverage": 0.996671
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.701882,
+              "ambient_frobenius_cosine": 0.701684,
+              "operator_energy_coverage": 0.999435
+            },
+            "down_sv64_centered_cosine": 0.82138
+          },
+          {
+            "candidate_layer": 1,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 2,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005749,
+              "ambient_frobenius_cosine": 0.005682,
+              "operator_energy_coverage": 0.976999
+            },
+            "ov_semantic_576_s_rect": 0.202846,
+            "ov_sv64_cosine": 0.713273,
+            "ov_sv64_centered_cosine": 0.9414,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.227082,
+              "centered_s_rect": 0.22753,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.227082,
+              "centered_projected_s_rect": 0.22753,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.150901,
+              "ambient_frobenius_cosine": 0.148011,
+              "operator_energy_coverage": 0.96206
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.410218,
+              "ambient_frobenius_cosine": 0.392448,
+              "operator_energy_coverage": 0.915239
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.486553,
+              "ambient_frobenius_cosine": 0.486421,
+              "operator_energy_coverage": 0.999457
+            },
+            "down_sv64_centered_cosine": 0.808547
+          },
+          {
+            "candidate_layer": 2,
+            "best_donor_layer": 29,
+            "proportional_donor_layer": 5,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003429,
+              "ambient_frobenius_cosine": 0.003393,
+              "operator_energy_coverage": 0.979474
+            },
+            "ov_semantic_576_s_rect": 0.194385,
+            "ov_sv64_cosine": 0.67972,
+            "ov_sv64_centered_cosine": 0.896198,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.259184,
+              "centered_s_rect": 0.259669,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.259184,
+              "centered_projected_s_rect": 0.259669,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.159203,
+              "ambient_frobenius_cosine": 0.157302,
+              "operator_energy_coverage": 0.976268
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.430285,
+              "ambient_frobenius_cosine": 0.411668,
+              "operator_energy_coverage": 0.91534
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.502848,
+              "ambient_frobenius_cosine": 0.502722,
+              "operator_energy_coverage": 0.999499
+            },
+            "down_sv64_centered_cosine": 0.885792
+          },
+          {
+            "candidate_layer": 3,
+            "best_donor_layer": 28,
+            "proportional_donor_layer": 7,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003851,
+              "ambient_frobenius_cosine": 0.003809,
+              "operator_energy_coverage": 0.978619
+            },
+            "ov_semantic_576_s_rect": 0.195899,
+            "ov_sv64_cosine": 0.642158,
+            "ov_sv64_centered_cosine": 0.659869,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.25595,
+              "centered_s_rect": 0.575727,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.25595,
+              "centered_projected_s_rect": 0.256412,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.150256,
+              "ambient_frobenius_cosine": 0.148525,
+              "operator_energy_coverage": 0.977101
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.461973,
+              "ambient_frobenius_cosine": 0.441971,
+              "operator_energy_coverage": 0.915281
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.527556,
+              "ambient_frobenius_cosine": 0.527411,
+              "operator_energy_coverage": 0.999451
+            },
+            "down_sv64_centered_cosine": 0.723749
+          },
+          {
+            "candidate_layer": 4,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 10,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005587,
+              "ambient_frobenius_cosine": 0.005504,
+              "operator_energy_coverage": 0.970191
+            },
+            "ov_semantic_576_s_rect": 0.162934,
+            "ov_sv64_cosine": 0.604033,
+            "ov_sv64_centered_cosine": 0.874662,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.266953,
+              "centered_s_rect": 0.267562,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.266953,
+              "centered_projected_s_rect": 0.267562,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.154931,
+              "ambient_frobenius_cosine": 0.153588,
+              "operator_energy_coverage": 0.982733
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.471668,
+              "ambient_frobenius_cosine": 0.451284,
+              "operator_energy_coverage": 0.915434
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.53837,
+              "ambient_frobenius_cosine": 0.538243,
+              "operator_energy_coverage": 0.999529
+            },
+            "down_sv64_centered_cosine": 0.799181
+          },
+          {
+            "candidate_layer": 5,
+            "best_donor_layer": 6,
+            "proportional_donor_layer": 12,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003643,
+              "ambient_frobenius_cosine": 0.003559,
+              "operator_energy_coverage": 0.953998
+            },
+            "ov_semantic_576_s_rect": 0.104061,
+            "ov_sv64_cosine": 0.402267,
+            "ov_sv64_centered_cosine": 0.584663,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.275867,
+              "centered_s_rect": 0.276269,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.275867,
+              "centered_projected_s_rect": 0.276269,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.1724,
+              "ambient_frobenius_cosine": 0.169865,
+              "operator_energy_coverage": 0.970803
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.479478,
+              "ambient_frobenius_cosine": 0.458698,
+              "operator_energy_coverage": 0.915204
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.548184,
+              "ambient_frobenius_cosine": 0.548043,
+              "operator_energy_coverage": 0.999486
+            },
+            "down_sv64_centered_cosine": 0.90963
+          },
+          {
+            "candidate_layer": 6,
+            "best_donor_layer": 26,
+            "proportional_donor_layer": 15,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.008394,
+              "ambient_frobenius_cosine": 0.00817,
+              "operator_energy_coverage": 0.947479
+            },
+            "ov_semantic_576_s_rect": 0.181501,
+            "ov_sv64_cosine": 0.584338,
+            "ov_sv64_centered_cosine": 0.684018,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.301959,
+              "centered_s_rect": 0.302392,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.301959,
+              "centered_projected_s_rect": 0.302392,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.165046,
+              "ambient_frobenius_cosine": 0.162234,
+              "operator_energy_coverage": 0.966214
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.493029,
+              "ambient_frobenius_cosine": 0.471664,
+              "operator_energy_coverage": 0.91521
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.5535,
+              "ambient_frobenius_cosine": 0.553368,
+              "operator_energy_coverage": 0.999524
+            },
+            "down_sv64_centered_cosine": 0.850901
+          },
+          {
+            "candidate_layer": 7,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 17,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010435,
+              "ambient_frobenius_cosine": 0.010288,
+              "operator_energy_coverage": 0.971976
+            },
+            "ov_semantic_576_s_rect": 0.583681,
+            "ov_sv64_cosine": 0.690632,
+            "ov_sv64_centered_cosine": 0.919154,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.250555,
+              "centered_s_rect": 0.251074,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.250555,
+              "centered_projected_s_rect": 0.251074,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.143182,
+              "ambient_frobenius_cosine": 0.141247,
+              "operator_energy_coverage": 0.973148
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.513929,
+              "ambient_frobenius_cosine": 0.491643,
+              "operator_energy_coverage": 0.915154
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.572629,
+              "ambient_frobenius_cosine": 0.572485,
+              "operator_energy_coverage": 0.999498
+            },
+            "down_sv64_centered_cosine": 0.775051
+          },
+          {
+            "candidate_layer": 8,
+            "best_donor_layer": 28,
+            "proportional_donor_layer": 20,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010899,
+              "ambient_frobenius_cosine": 0.010763,
+              "operator_energy_coverage": 0.975145
+            },
+            "ov_semantic_576_s_rect": 0.211158,
+            "ov_sv64_cosine": 0.662304,
+            "ov_sv64_centered_cosine": 0.669902,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.290456,
+              "centered_s_rect": 0.709331,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.290456,
+              "centered_projected_s_rect": 0.29158,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.14935,
+              "ambient_frobenius_cosine": 0.147581,
+              "operator_energy_coverage": 0.976456
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.510952,
+              "ambient_frobenius_cosine": 0.488808,
+              "operator_energy_coverage": 0.915201
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.570113,
+              "ambient_frobenius_cosine": 0.569976,
+              "operator_energy_coverage": 0.999523
+            },
+            "down_sv64_centered_cosine": 0.711672
+          },
+          {
+            "candidate_layer": 9,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 22,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.008985,
+              "ambient_frobenius_cosine": 0.008783,
+              "operator_energy_coverage": 0.955544
+            },
+            "ov_semantic_576_s_rect": 0.088746,
+            "ov_sv64_cosine": 0.977203,
+            "ov_sv64_centered_cosine": 0.983029,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.27941,
+              "centered_s_rect": 0.280011,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.27941,
+              "centered_projected_s_rect": 0.280011,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.160027,
+              "ambient_frobenius_cosine": 0.158827,
+              "operator_energy_coverage": 0.985066
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.498064,
+              "ambient_frobenius_cosine": 0.476469,
+              "operator_energy_coverage": 0.915163
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.531761,
+              "ambient_frobenius_cosine": 0.531624,
+              "operator_energy_coverage": 0.999484
+            },
+            "down_sv64_centered_cosine": 0.825415
+          },
+          {
+            "candidate_layer": 10,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 25,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.008388,
+              "ambient_frobenius_cosine": 0.008276,
+              "operator_energy_coverage": 0.973509
+            },
+            "ov_semantic_576_s_rect": 0.151093,
+            "ov_sv64_cosine": 0.562753,
+            "ov_sv64_centered_cosine": 0.839838,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.299353,
+              "centered_s_rect": 0.299736,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.299353,
+              "centered_projected_s_rect": 0.299736,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.156968,
+              "ambient_frobenius_cosine": 0.155498,
+              "operator_energy_coverage": 0.981363
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.52399,
+              "ambient_frobenius_cosine": 0.501309,
+              "operator_energy_coverage": 0.915304
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.58454,
+              "ambient_frobenius_cosine": 0.584391,
+              "operator_energy_coverage": 0.99949
+            },
+            "down_sv64_centered_cosine": 0.79855
+          },
+          {
+            "candidate_layer": 11,
+            "best_donor_layer": 28,
+            "proportional_donor_layer": 27,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.022442,
+              "ambient_frobenius_cosine": 0.022372,
+              "operator_energy_coverage": 0.99376
+            },
+            "ov_semantic_576_s_rect": 0.290679,
+            "ov_sv64_cosine": 0.691269,
+            "ov_sv64_centered_cosine": 0.563763,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.337354,
+              "centered_s_rect": 0.337681,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.337354,
+              "centered_projected_s_rect": 0.337681,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.174366,
+              "ambient_frobenius_cosine": 0.172892,
+              "operator_energy_coverage": 0.983169
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.500739,
+              "ambient_frobenius_cosine": 0.479033,
+              "operator_energy_coverage": 0.915181
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.557072,
+              "ambient_frobenius_cosine": 0.556936,
+              "operator_energy_coverage": 0.999514
+            },
+            "down_sv64_centered_cosine": 0.737274
+          }
+        ],
+        "embed_tokens_semantic_512": {
+          "semantic_512_uncentered_s_rect": 0.79199,
+          "semantic_512_centered_s_rect": 0.653963,
+          "semantic_512_energy_share": 0.188469
+        }
+      },
+      "donor_02_smollm2_base": {
+        "embed_tokens_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.749965,
+          "centered_s_rect": 0.568158,
+          "uncentered_energy_coverage": 0.999999,
+          "centered_energy_coverage": 0.999999,
+          "uncentered_projected_s_rect": 0.749965,
+          "centered_projected_s_rect": 0.568159,
+          "semantic_576_uncentered_s_rect": 0.749964,
+          "semantic_576_centered_s_rect": 0.568157,
+          "semantic_576_energy_share": 0.999997
+        },
+        "embed_tokens_spectrum": {
+          "status": "OK",
+          "reason": null,
+          "candidate_shape": [
+            49152,
+            640
+          ],
+          "reference_shape": [
+            49152,
+            576
+          ],
+          "uncentered_nuclear_similarity": 0.749965,
+          "centered_nuclear_similarity": 0.568158,
+          "uncentered_top_sv": 0.468551,
+          "centered_top_sv": 0.081092,
+          "uncentered_effective_rank": 1.049,
+          "centered_effective_rank": 4.7
+        },
+        "lm_head_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.968646,
+          "centered_s_rect": 0.935764,
+          "uncentered_energy_coverage": 1.0,
+          "centered_energy_coverage": 1.0,
+          "uncentered_projected_s_rect": 0.968646,
+          "centered_projected_s_rect": 0.935764,
+          "semantic_576_uncentered_s_rect": 0.968646,
+          "semantic_576_centered_s_rect": 0.935764,
+          "semantic_576_energy_share": 1.0
+        },
+        "layers": [
+          {
+            "candidate_layer": 0,
+            "best_donor_layer": 26,
+            "proportional_donor_layer": 0,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.006882,
+              "ambient_frobenius_cosine": 0.004552,
+              "operator_energy_coverage": 0.437562
+            },
+            "ov_semantic_576_s_rect": 0.090018,
+            "ov_sv64_cosine": 0.764576,
+            "ov_sv64_centered_cosine": 0.785519,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.204011,
+              "centered_s_rect": 0.204083,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.204011,
+              "centered_projected_s_rect": 0.204083,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.141411,
+              "ambient_frobenius_cosine": 0.141295,
+              "operator_energy_coverage": 0.998358
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.736487,
+              "ambient_frobenius_cosine": 0.735329,
+              "operator_energy_coverage": 0.996855
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.738212,
+              "ambient_frobenius_cosine": 0.738062,
+              "operator_energy_coverage": 0.999591
+            },
+            "down_sv64_centered_cosine": 0.803957
+          },
+          {
+            "candidate_layer": 1,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 2,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010752,
+              "ambient_frobenius_cosine": 0.01072,
+              "operator_energy_coverage": 0.994092
+            },
+            "ov_semantic_576_s_rect": 0.199352,
+            "ov_sv64_cosine": 0.615171,
+            "ov_sv64_centered_cosine": 0.688451,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.222108,
+              "centered_s_rect": 0.222342,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.222108,
+              "centered_projected_s_rect": 0.222342,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.143891,
+              "ambient_frobenius_cosine": 0.14309,
+              "operator_energy_coverage": 0.988895
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.405424,
+              "ambient_frobenius_cosine": 0.38784,
+              "operator_energy_coverage": 0.915142
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.482073,
+              "ambient_frobenius_cosine": 0.482032,
+              "operator_energy_coverage": 0.999828
+            },
+            "down_sv64_centered_cosine": 0.751977
+          },
+          {
+            "candidate_layer": 2,
+            "best_donor_layer": 7,
+            "proportional_donor_layer": 5,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003022,
+              "ambient_frobenius_cosine": 0.003011,
+              "operator_energy_coverage": 0.992771
+            },
+            "ov_semantic_576_s_rect": 0.193998,
+            "ov_sv64_cosine": 0.677546,
+            "ov_sv64_centered_cosine": 0.827785,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.322066,
+              "centered_s_rect": 0.321411,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.259085,
+              "centered_projected_s_rect": 0.259232,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.168124,
+              "ambient_frobenius_cosine": 0.167693,
+              "operator_energy_coverage": 0.994883
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.431928,
+              "ambient_frobenius_cosine": 0.413213,
+              "operator_energy_coverage": 0.915222
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.50242,
+              "ambient_frobenius_cosine": 0.502378,
+              "operator_energy_coverage": 0.999832
+            },
+            "down_sv64_centered_cosine": 0.962059
+          },
+          {
+            "candidate_layer": 3,
+            "best_donor_layer": 4,
+            "proportional_donor_layer": 7,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.006632,
+              "ambient_frobenius_cosine": 0.006612,
+              "operator_energy_coverage": 0.993899
+            },
+            "ov_semantic_576_s_rect": 0.205032,
+            "ov_sv64_cosine": 0.645014,
+            "ov_sv64_centered_cosine": 0.760524,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.261679,
+              "centered_s_rect": 0.261801,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.261679,
+              "centered_projected_s_rect": 0.261801,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.166176,
+              "ambient_frobenius_cosine": 0.165759,
+              "operator_energy_coverage": 0.994992
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.466031,
+              "ambient_frobenius_cosine": 0.44584,
+              "operator_energy_coverage": 0.915225
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.533601,
+              "ambient_frobenius_cosine": 0.533554,
+              "operator_energy_coverage": 0.999822
+            },
+            "down_sv64_centered_cosine": 0.909691
+          },
+          {
+            "candidate_layer": 4,
+            "best_donor_layer": 0,
+            "proportional_donor_layer": 10,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005023,
+              "ambient_frobenius_cosine": 0.005006,
+              "operator_energy_coverage": 0.99311
+            },
+            "ov_semantic_576_s_rect": 0.095599,
+            "ov_sv64_cosine": 0.974428,
+            "ov_sv64_centered_cosine": 0.992992,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.260793,
+              "centered_s_rect": 0.260917,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.260793,
+              "centered_projected_s_rect": 0.260917,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.161659,
+              "ambient_frobenius_cosine": 0.161357,
+              "operator_energy_coverage": 0.996275
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.459547,
+              "ambient_frobenius_cosine": 0.439642,
+              "operator_energy_coverage": 0.915249
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.531274,
+              "ambient_frobenius_cosine": 0.531228,
+              "operator_energy_coverage": 0.999826
+            },
+            "down_sv64_centered_cosine": 0.923232
+          },
+          {
+            "candidate_layer": 5,
+            "best_donor_layer": 8,
+            "proportional_donor_layer": 12,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004597,
+              "ambient_frobenius_cosine": 0.004566,
+              "operator_energy_coverage": 0.986469
+            },
+            "ov_semantic_576_s_rect": 0.108493,
+            "ov_sv64_cosine": 0.438069,
+            "ov_sv64_centered_cosine": 0.750247,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.272784,
+              "centered_s_rect": 0.273029,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.272784,
+              "centered_projected_s_rect": 0.273029,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.165454,
+              "ambient_frobenius_cosine": 0.164862,
+              "operator_energy_coverage": 0.992853
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.478464,
+              "ambient_frobenius_cosine": 0.457707,
+              "operator_energy_coverage": 0.915119
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.543853,
+              "ambient_frobenius_cosine": 0.543803,
+              "operator_energy_coverage": 0.99982
+            },
+            "down_sv64_centered_cosine": 0.932702
+          },
+          {
+            "candidate_layer": 6,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 15,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010568,
+              "ambient_frobenius_cosine": 0.010504,
+              "operator_energy_coverage": 0.987957
+            },
+            "ov_semantic_576_s_rect": 0.182767,
+            "ov_sv64_cosine": 0.54384,
+            "ov_sv64_centered_cosine": 0.578071,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.302862,
+              "centered_s_rect": 0.302996,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.302862,
+              "centered_projected_s_rect": 0.302996,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.160284,
+              "ambient_frobenius_cosine": 0.159587,
+              "operator_energy_coverage": 0.991318
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.492251,
+              "ambient_frobenius_cosine": 0.470902,
+              "operator_energy_coverage": 0.915138
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.557888,
+              "ambient_frobenius_cosine": 0.55784,
+              "operator_energy_coverage": 0.999827
+            },
+            "down_sv64_centered_cosine": 0.7625
+          },
+          {
+            "candidate_layer": 7,
+            "best_donor_layer": 26,
+            "proportional_donor_layer": 17,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010629,
+              "ambient_frobenius_cosine": 0.010593,
+              "operator_energy_coverage": 0.993242
+            },
+            "ov_semantic_576_s_rect": 0.198376,
+            "ov_sv64_cosine": 0.641456,
+            "ov_sv64_centered_cosine": 0.77506,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.244579,
+              "centered_s_rect": 0.244788,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.244579,
+              "centered_projected_s_rect": 0.244788,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.136489,
+              "ambient_frobenius_cosine": 0.135952,
+              "operator_energy_coverage": 0.992141
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.515461,
+              "ambient_frobenius_cosine": 0.493077,
+              "operator_energy_coverage": 0.915038
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.575083,
+              "ambient_frobenius_cosine": 0.575032,
+              "operator_energy_coverage": 0.999822
+            },
+            "down_sv64_centered_cosine": 0.708717
+          },
+          {
+            "candidate_layer": 8,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 20,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.014612,
+              "ambient_frobenius_cosine": 0.014563,
+              "operator_energy_coverage": 0.99332
+            },
+            "ov_semantic_576_s_rect": 0.217958,
+            "ov_sv64_cosine": 0.630051,
+            "ov_sv64_centered_cosine": 0.672725,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.29151,
+              "centered_s_rect": 0.291615,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.29151,
+              "centered_projected_s_rect": 0.291615,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.149405,
+              "ambient_frobenius_cosine": 0.148883,
+              "operator_energy_coverage": 0.993023
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.524243,
+              "ambient_frobenius_cosine": 0.501505,
+              "operator_energy_coverage": 0.915135
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.585732,
+              "ambient_frobenius_cosine": 0.58568,
+              "operator_energy_coverage": 0.99982
+            },
+            "down_sv64_centered_cosine": 0.727727
+          },
+          {
+            "candidate_layer": 9,
+            "best_donor_layer": 26,
+            "proportional_donor_layer": 22,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005163,
+              "ambient_frobenius_cosine": 0.005136,
+              "operator_energy_coverage": 0.989312
+            },
+            "ov_semantic_576_s_rect": 0.123959,
+            "ov_sv64_cosine": 0.442707,
+            "ov_sv64_centered_cosine": 0.613577,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.277125,
+              "centered_s_rect": 0.27732,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.277125,
+              "centered_projected_s_rect": 0.27732,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.144457,
+              "ambient_frobenius_cosine": 0.144185,
+              "operator_energy_coverage": 0.996238
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.524143,
+              "ambient_frobenius_cosine": 0.50139,
+              "operator_energy_coverage": 0.915064
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.583726,
+              "ambient_frobenius_cosine": 0.583674,
+              "operator_energy_coverage": 0.999823
+            },
+            "down_sv64_centered_cosine": 0.739132
+          },
+          {
+            "candidate_layer": 10,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 25,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.009407,
+              "ambient_frobenius_cosine": 0.009373,
+              "operator_energy_coverage": 0.992626
+            },
+            "ov_semantic_576_s_rect": 0.152547,
+            "ov_sv64_cosine": 0.454154,
+            "ov_sv64_centered_cosine": 0.526076,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.295011,
+              "centered_s_rect": 0.295133,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.295011,
+              "centered_projected_s_rect": 0.295133,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.149884,
+              "ambient_frobenius_cosine": 0.14952,
+              "operator_energy_coverage": 0.99515
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.52131,
+              "ambient_frobenius_cosine": 0.498706,
+              "operator_energy_coverage": 0.91516
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.584018,
+              "ambient_frobenius_cosine": 0.583966,
+              "operator_energy_coverage": 0.999822
+            },
+            "down_sv64_centered_cosine": 0.742467
+          },
+          {
+            "candidate_layer": 11,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 27,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.028744,
+              "ambient_frobenius_cosine": 0.028724,
+              "operator_energy_coverage": 0.99862
+            },
+            "ov_semantic_576_s_rect": 0.582346,
+            "ov_sv64_cosine": 0.666083,
+            "ov_sv64_centered_cosine": 0.554638,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.33839,
+              "centered_s_rect": 0.76069,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.33839,
+              "centered_projected_s_rect": 0.339155,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.173856,
+              "ambient_frobenius_cosine": 0.173427,
+              "operator_energy_coverage": 0.995067
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.513577,
+              "ambient_frobenius_cosine": 0.491268,
+              "operator_energy_coverage": 0.915012
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.572172,
+              "ambient_frobenius_cosine": 0.572124,
+              "operator_energy_coverage": 0.99983
+            },
+            "down_sv64_centered_cosine": 0.760487
+          }
+        ],
+        "embed_tokens_semantic_512": {
+          "semantic_512_uncentered_s_rect": 0.882823,
+          "semantic_512_centered_s_rect": 0.776177,
+          "semantic_512_energy_share": 0.188469
+        }
+      },
+      "donor_03_smollm2_step240k": {
+        "embed_tokens_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.418714,
+          "centered_s_rect": 0.240031,
+          "uncentered_energy_coverage": 0.999986,
+          "centered_energy_coverage": 0.999977,
+          "uncentered_projected_s_rect": 0.418717,
+          "centered_projected_s_rect": 0.240034,
+          "semantic_576_uncentered_s_rect": 0.418714,
+          "semantic_576_centered_s_rect": 0.240031,
+          "semantic_576_energy_share": 0.999997
+        },
+        "embed_tokens_spectrum": {
+          "status": "OK",
+          "reason": null,
+          "candidate_shape": [
+            49152,
+            640
+          ],
+          "reference_shape": [
+            49152,
+            576
+          ],
+          "uncentered_nuclear_similarity": 0.418714,
+          "centered_nuclear_similarity": 0.240031,
+          "uncentered_top_sv": 0.266815,
+          "centered_top_sv": 0.025073,
+          "uncentered_effective_rank": 1.042,
+          "centered_effective_rank": 9.642
+        },
+        "lm_head_procrustes": {
+          "status": "OK",
+          "reason": null,
+          "uncentered_s_rect": 0.759311,
+          "centered_s_rect": 0.605845,
+          "uncentered_energy_coverage": 1.0,
+          "centered_energy_coverage": 1.0,
+          "uncentered_projected_s_rect": 0.759311,
+          "centered_projected_s_rect": 0.605845,
+          "semantic_576_uncentered_s_rect": 0.759311,
+          "semantic_576_centered_s_rect": 0.605845,
+          "semantic_576_energy_share": 1.0
+        },
+        "layers": [
+          {
+            "candidate_layer": 0,
+            "best_donor_layer": 26,
+            "proportional_donor_layer": 0,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005371,
+              "ambient_frobenius_cosine": 0.003568,
+              "operator_energy_coverage": 0.441237
+            },
+            "ov_semantic_576_s_rect": 0.093747,
+            "ov_sv64_cosine": 0.759238,
+            "ov_sv64_centered_cosine": 0.782652,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.210774,
+              "centered_s_rect": 0.21087,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.210774,
+              "centered_projected_s_rect": 0.21087,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.154671,
+              "ambient_frobenius_cosine": 0.153995,
+              "operator_energy_coverage": 0.99127
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.742792,
+              "ambient_frobenius_cosine": 0.741486,
+              "operator_energy_coverage": 0.996487
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.740323,
+              "ambient_frobenius_cosine": 0.73992,
+              "operator_energy_coverage": 0.998913
+            },
+            "down_sv64_centered_cosine": 0.86586
+          },
+          {
+            "candidate_layer": 1,
+            "best_donor_layer": 19,
+            "proportional_donor_layer": 2,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.006125,
+              "ambient_frobenius_cosine": 0.006018,
+              "operator_energy_coverage": 0.965167
+            },
+            "ov_semantic_576_s_rect": 0.187102,
+            "ov_sv64_cosine": 0.736924,
+            "ov_sv64_centered_cosine": 0.864987,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.233287,
+              "centered_s_rect": 0.233394,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.233287,
+              "centered_projected_s_rect": 0.233394,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.165982,
+              "ambient_frobenius_cosine": 0.159377,
+              "operator_energy_coverage": 0.921992
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.409065,
+              "ambient_frobenius_cosine": 0.391361,
+              "operator_energy_coverage": 0.915317
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.482051,
+              "ambient_frobenius_cosine": 0.481778,
+              "operator_energy_coverage": 0.998864
+            },
+            "down_sv64_centered_cosine": 0.919282
+          },
+          {
+            "candidate_layer": 2,
+            "best_donor_layer": 2,
+            "proportional_donor_layer": 5,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.00353,
+              "ambient_frobenius_cosine": 0.003449,
+              "operator_energy_coverage": 0.954576
+            },
+            "ov_semantic_576_s_rect": 0.191062,
+            "ov_sv64_cosine": 0.713373,
+            "ov_sv64_centered_cosine": 0.82707,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.260491,
+              "centered_s_rect": 0.260714,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.260491,
+              "centered_projected_s_rect": 0.260714,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.17905,
+              "ambient_frobenius_cosine": 0.176324,
+              "operator_energy_coverage": 0.969787
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.427837,
+              "ambient_frobenius_cosine": 0.409356,
+              "operator_energy_coverage": 0.915474
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.495723,
+              "ambient_frobenius_cosine": 0.495466,
+              "operator_energy_coverage": 0.998966
+            },
+            "down_sv64_centered_cosine": 0.966028
+          },
+          {
+            "candidate_layer": 3,
+            "best_donor_layer": 4,
+            "proportional_donor_layer": 7,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.003561,
+              "ambient_frobenius_cosine": 0.003482,
+              "operator_energy_coverage": 0.956153
+            },
+            "ov_semantic_576_s_rect": 0.204316,
+            "ov_sv64_cosine": 0.668607,
+            "ov_sv64_centered_cosine": 0.718307,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.265446,
+              "centered_s_rect": 0.265624,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.265446,
+              "centered_projected_s_rect": 0.265624,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.174632,
+              "ambient_frobenius_cosine": 0.171987,
+              "operator_energy_coverage": 0.969942
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.466311,
+              "ambient_frobenius_cosine": 0.446142,
+              "operator_energy_coverage": 0.915366
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.528767,
+              "ambient_frobenius_cosine": 0.528474,
+              "operator_energy_coverage": 0.99889
+            },
+            "down_sv64_centered_cosine": 0.935194
+          },
+          {
+            "candidate_layer": 4,
+            "best_donor_layer": 26,
+            "proportional_donor_layer": 10,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004529,
+              "ambient_frobenius_cosine": 0.00441,
+              "operator_energy_coverage": 0.947775
+            },
+            "ov_semantic_576_s_rect": 0.154867,
+            "ov_sv64_cosine": 0.537673,
+            "ov_sv64_centered_cosine": 0.676433,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.267996,
+              "centered_s_rect": 0.364106,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.267996,
+              "centered_projected_s_rect": 0.268036,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.164702,
+              "ambient_frobenius_cosine": 0.162936,
+              "operator_energy_coverage": 0.978672
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.470281,
+              "ambient_frobenius_cosine": 0.449958,
+              "operator_energy_coverage": 0.915441
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.534923,
+              "ambient_frobenius_cosine": 0.534654,
+              "operator_energy_coverage": 0.998993
+            },
+            "down_sv64_centered_cosine": 0.839129
+          },
+          {
+            "candidate_layer": 5,
+            "best_donor_layer": 29,
+            "proportional_donor_layer": 12,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.004058,
+              "ambient_frobenius_cosine": 0.003855,
+              "operator_energy_coverage": 0.902683
+            },
+            "ov_semantic_576_s_rect": 0.10298,
+            "ov_sv64_cosine": 0.440404,
+            "ov_sv64_centered_cosine": 0.633074,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.276151,
+              "centered_s_rect": 0.27619,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.276151,
+              "centered_projected_s_rect": 0.27619,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.162858,
+              "ambient_frobenius_cosine": 0.159107,
+              "operator_energy_coverage": 0.95447
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.47752,
+              "ambient_frobenius_cosine": 0.456864,
+              "operator_energy_coverage": 0.915358
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.5449,
+              "ambient_frobenius_cosine": 0.54461,
+              "operator_energy_coverage": 0.998936
+            },
+            "down_sv64_centered_cosine": 0.825545
+          },
+          {
+            "candidate_layer": 6,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 15,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010034,
+              "ambient_frobenius_cosine": 0.009607,
+              "operator_energy_coverage": 0.916699
+            },
+            "ov_semantic_576_s_rect": 0.181788,
+            "ov_sv64_cosine": 0.544912,
+            "ov_sv64_centered_cosine": 0.596839,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.314895,
+              "centered_s_rect": 0.315084,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.314895,
+              "centered_projected_s_rect": 0.315084,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.182114,
+              "ambient_frobenius_cosine": 0.177032,
+              "operator_energy_coverage": 0.944972
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.491702,
+              "ambient_frobenius_cosine": 0.470431,
+              "operator_energy_coverage": 0.915353
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.553644,
+              "ambient_frobenius_cosine": 0.553351,
+              "operator_energy_coverage": 0.998942
+            },
+            "down_sv64_centered_cosine": 0.933186
+          },
+          {
+            "candidate_layer": 7,
+            "best_donor_layer": 29,
+            "proportional_donor_layer": 17,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.008183,
+              "ambient_frobenius_cosine": 0.008001,
+              "operator_energy_coverage": 0.955998
+            },
+            "ov_semantic_576_s_rect": 0.190802,
+            "ov_sv64_cosine": 0.699044,
+            "ov_sv64_centered_cosine": 0.864835,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.254317,
+              "centered_s_rect": 0.254341,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.254317,
+              "centered_projected_s_rect": 0.254341,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.148886,
+              "ambient_frobenius_cosine": 0.144913,
+              "operator_energy_coverage": 0.947337
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.507639,
+              "ambient_frobenius_cosine": 0.485658,
+              "operator_energy_coverage": 0.915274
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.568709,
+              "ambient_frobenius_cosine": 0.568408,
+              "operator_energy_coverage": 0.998941
+            },
+            "down_sv64_centered_cosine": 0.815672
+          },
+          {
+            "candidate_layer": 8,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 20,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.010715,
+              "ambient_frobenius_cosine": 0.010459,
+              "operator_energy_coverage": 0.952791
+            },
+            "ov_semantic_576_s_rect": 0.217266,
+            "ov_sv64_cosine": 0.630727,
+            "ov_sv64_centered_cosine": 0.689471,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.301138,
+              "centered_s_rect": 0.301275,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.301138,
+              "centered_projected_s_rect": 0.301275,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.168502,
+              "ambient_frobenius_cosine": 0.164734,
+              "operator_energy_coverage": 0.955773
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.523575,
+              "ambient_frobenius_cosine": 0.500919,
+              "operator_energy_coverage": 0.915328
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.582768,
+              "ambient_frobenius_cosine": 0.582458,
+              "operator_energy_coverage": 0.99894
+            },
+            "down_sv64_centered_cosine": 0.895827
+          },
+          {
+            "candidate_layer": 9,
+            "best_donor_layer": 29,
+            "proportional_donor_layer": 22,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.005308,
+              "ambient_frobenius_cosine": 0.005112,
+              "operator_energy_coverage": 0.927783
+            },
+            "ov_semantic_576_s_rect": 0.118041,
+            "ov_sv64_cosine": 0.503392,
+            "ov_sv64_centered_cosine": 0.718661,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.286011,
+              "centered_s_rect": 0.286043,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.286011,
+              "centered_projected_s_rect": 0.286043,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.156461,
+              "ambient_frobenius_cosine": 0.154805,
+              "operator_energy_coverage": 0.97894
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.515604,
+              "ambient_frobenius_cosine": 0.49328,
+              "operator_energy_coverage": 0.91528
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.577098,
+              "ambient_frobenius_cosine": 0.576787,
+              "operator_energy_coverage": 0.998923
+            },
+            "down_sv64_centered_cosine": 0.837584
+          },
+          {
+            "candidate_layer": 10,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 25,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.007608,
+              "ambient_frobenius_cosine": 0.007408,
+              "operator_energy_coverage": 0.948047
+            },
+            "ov_semantic_576_s_rect": 0.599167,
+            "ov_sv64_cosine": 0.455502,
+            "ov_sv64_centered_cosine": 0.546211,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.303166,
+              "centered_s_rect": 0.303217,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.303166,
+              "centered_projected_s_rect": 0.303217,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.169571,
+              "ambient_frobenius_cosine": 0.167198,
+              "operator_energy_coverage": 0.972201
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.521498,
+              "ambient_frobenius_cosine": 0.498947,
+              "operator_energy_coverage": 0.915384
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.581429,
+              "ambient_frobenius_cosine": 0.581119,
+              "operator_energy_coverage": 0.998933
+            },
+            "down_sv64_centered_cosine": 0.920793
+          },
+          {
+            "candidate_layer": 11,
+            "best_donor_layer": 27,
+            "proportional_donor_layer": 27,
+            "ov_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.020597,
+              "ambient_frobenius_cosine": 0.02053,
+              "operator_energy_coverage": 0.993483
+            },
+            "ov_semantic_576_s_rect": 0.30356,
+            "ov_sv64_cosine": 0.667054,
+            "ov_sv64_centered_cosine": 0.572592,
+            "down_proj_procrustes": {
+              "status": "OK",
+              "reason": null,
+              "uncentered_s_rect": 0.347237,
+              "centered_s_rect": 0.347359,
+              "uncentered_energy_coverage": 1.0,
+              "centered_energy_coverage": 1.0,
+              "uncentered_projected_s_rect": 0.347237,
+              "centered_projected_s_rect": 0.347359,
+              "semantic_576_uncentered_s_rect": null,
+              "semantic_576_centered_s_rect": null,
+              "semantic_576_energy_share": null
+            },
+            "down_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.194357,
+              "ambient_frobenius_cosine": 0.191645,
+              "operator_energy_coverage": 0.972286
+            },
+            "up_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.513308,
+              "ambient_frobenius_cosine": 0.491098,
+              "operator_energy_coverage": 0.915334
+            },
+            "gate_proj_transported": {
+              "status": "OK",
+              "reason": null,
+              "projected_frobenius_cosine": 0.568889,
+              "ambient_frobenius_cosine": 0.568597,
+              "operator_energy_coverage": 0.998975
+            },
+            "down_sv64_centered_cosine": 0.919665
+          }
+        ],
+        "embed_tokens_semantic_512": {
+          "semantic_512_uncentered_s_rect": 0.455248,
+          "semantic_512_centered_s_rect": 0.276249,
+          "semantic_512_energy_share": 0.188469
+        }
+      }
+    }
+  }
+}

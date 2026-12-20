@@ -1,0 +1,190 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "cross_species_trajectory_compilation",
+  "paradigm_id": "ssm_to_transformer",
+  "original_raw_receipt_sha256": "8df7d77221f0586e6211fe8f7b6a191d2a39908eabb6e36c6a9ceaab92ff4ce9",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T17:16:58.246317+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "ssm_to_transformer",
+    "category": "A",
+    "iteration_step": 3,
+    "run_id": "functional_kl_trajectory_polish_mamba130m",
+    "model_type": "llama",
+    "num_parameters": 303999744,
+    "device_evaluated": "cuda",
+    "wall_clock_eval_sec": 77.0,
+    "weight_file_sha256": {
+      "model.safetensors": "5805f41704ec09afdb9ef370a0eeaa340c04a821908516474891917b21ee0a85"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 228.019,
+      "exit": 228.585
+    },
+    "anticheat": {
+      "category": "A",
+      "anti_cheat_passed": true,
+      "proven_freshly_generated": true,
+      "max_donor_sv_cosine": 0.0,
+      "max_donor_sv_pair": ""
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "source_family": "mamba_ssm",
+      "mamba_sources": [
+        "state-spaces/mamba-130m-hf"
+      ],
+      "compiler_stage": "step3_functional_kl_polish",
+      "proven_freshly_generated": true,
+      "random_seed": 20260403,
+      "zero_transformer_donors_accessed": true,
+      "conditioning_sequences_strictly_disjoint": true,
+      "conditioning_corpus_meta": {
+        "compile": {
+          "seq_len": 192,
+          "compile_shape": [
+            320,
+            192
+          ],
+          "polish_shape": [
+            1536,
+            192
+          ],
+          "dev_prose_shape": [
+            32,
+            192
+          ],
+          "compile_sha256": "7600b518abb0058b915f0cb8a5f66fa9bd3ba48cae2b5cec7ef99f7cf8ff6ee7",
+          "polish_sha256": "39b4a91f5bfb1f2fa016f61481d039eafacadd630f096c5f2c375595e97c3c72",
+          "dev_prose_sha256": "195780b7925f741e2ea7f54b38e89299501128dba57b4d1e286e3f3c530832c4",
+          "provenance_rule": "post2023_non_wiki_fineweb_edu + mamba_cached_self_samples + synthetic_random_vocab_repeats"
+        },
+        "polish512": {
+          "shape": [
+            2048,
+            512
+          ],
+          "sha256": "402d1a01eb4b28107fa048300a1dfb345b3279f4850abbe3986bd56e43603235",
+          "provenance_rule": "post2023_non_wiki_fineweb_edu_offset2600 + short_paragraph_eos_packs + synthetic_512_induction",
+          "clean_natural_and_word_induction_filtered": true,
+          "clean_shape": [
+            2048,
+            512
+          ]
+        }
+      },
+      "post_compile_gradient_steps": 726,
+      "teacher_extraction_wall_clock_sec": 149.90633606910706,
+      "matched_wall_clock_random_init_receipt": "/content/workspace/repo/04_weight_decoding/from_scratch_hillclimb/tracks/ssm_to_transformer/receipts/step3_matched_wallclock_random_init_ctrl_mamba130m.json",
+      "matched_control_wall_clock_sec": 240.417,
+      "step2_init_summary": {
+        "mode": "step2",
+        "mamba_source": "/private/tmp/muat-fs-hillclimb/donors_mamba/state-spaces--mamba-130m-hf",
+        "num_student_layers": 24,
+        "blocks_per_layer": 1,
+        "hidden_size": 768,
+        "intermediate_size": 3072,
+        "num_attention_heads": 12,
+        "compile_wall_clock_sec": 528.214,
+        "post_compile_gradient_steps": 0,
+        "norm_temperature_tau": 0.67541,
+        "oof_calib_obj_before_tau": 6.78648,
+        "oof_calib_obj_after_tau": 6.19784,
+        "final_layer_state_cosine": 0.77343,
+        "mean_layer_delta_r2": 0.3414
+      },
+      "polish_stats": {
+        "optimizer_steps": 726,
+        "skipped_overflow_steps": 1,
+        "micro_batches": 727,
+        "tokens_processed": 1197940,
+        "wall_clock_polish_sec": 240.27,
+        "initial_kl_obj": 4.26643,
+        "final_rolling_kl_obj": 1.81456,
+        "freeze_embeddings_and_head": true,
+        "peak_lr": 0.00048,
+        "qk_lr": 0.0012
+      },
+      "local_disjoint_dev_metrics": {
+        "local_disjoint_dev_ppl_192": 161.4864,
+        "local_disjoint_dev_ppl_512": 155.3896,
+        "local_disjoint_dev_induction_acc": 0.1667
+      }
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 617.8424,
+        "bits_per_byte": 2.05721,
+        "byte_normalized_ppl": 300.0016,
+        "evaluated_tokens": 5570,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 282.4774,
+        "bits_per_byte": 1.799,
+        "byte_normalized_ppl": 146.6278,
+        "evaluated_tokens": 5787,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 0.0,
+      "rep_4gram_rate": 0.69943,
+      "rope_copy_induction_acc": 0.0,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": "\nThe moon is a very rare and beautiful, and it is a great way to see the moon.\n\nThe sun is a great way to see the moon, and it is a great way to see the sun.\n\nThe sun is the only thing that we have in the sun.\n\nThe sun is the only thing that we have in the sun.\n\nThe sun is the only sign that we have a sun.\n\nThe sun is the only",
+          "hit_eos": "False"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": "\nThe first time the FDA approved the use of the vaccine, the FDA approved the use of the vaccine, the FDA, and the FDA.\n\nThe FDA approved the FDA approved that the FDA approved the use of the FDA and FDA approved drug testing.\n\nThe FDA approved the FDA approved was approved by the FDA.\n\nThe FDA approved the FDA approved was not approved by FDA approved.\n\nThe FDA approved the FDA approved was not approved by FDA approved.",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe best way to get a good job is to get a good job.\n\nThe best way to get a good job is to get a good job.\n\nThe best way to get a job is to get a job.\n\nThe best way to get a job is to get a job.\n\nThe best way to get a job is to get a job.\n\n-The best way to get a job is to get a job.\n",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe next step is to get a random number from 0 to 999 to 999.\n\nThe best way to get a random number from 0 to 999 to 999 for the number of lines in this program is to use the following:\n\nThe best way to get a random number from 0 to 999 to 999 for the number of lines in this program is to use the following:\n\nThe best way to get a random number from 0 to 999 to 999 for the",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": "\n#include <array_type=\"fig\"}\n\n#include <array.forEach(function(array) {\n    return {\n    return {\n    return null;\n    }\n\nThe array is a string of characters. The array is divided into three categories:\n    :param hash_value(...)\n\n#include <string(string)\n    def.log(self, path):\n    def.log.log(self,",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": "\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n\nThe following are the following:\n",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 282.4774,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

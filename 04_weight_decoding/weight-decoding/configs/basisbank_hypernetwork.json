@@ -1,0 +1,16 @@
+{
+  "vocab_size": 49152,
+  "hidden_size": 512,
+  "intermediate_size": 1536,
+  "num_hidden_layers": 12,
+  "num_attention_heads": 8,
+  "num_key_value_heads": 4,
+  "lexical_rank": 64,
+  "num_templates": 8,
+  "template_subrank": 16,
+  "coord_dim": 32,
+  "controller_dim": 192,
+  "rope_theta": 10000.0,
+  "parity_atol": 0.005,
+  "parity_min_cosine": 0.9999
+}

@@ -67,13 +67,66 @@ def _out_dtype(tensor: Tensor) -> torch.dtype:
     return tensor.dtype if tensor.is_floating_point() else torch.float64
 
 
+def _robust_svd_reduced(matrix: Tensor) -> tuple[Tensor, Tensor, Tensor]:
+    """Compute reduced float64 SVD, falling back to symmetric eigh+QR on repeated zeros."""
+    m64 = matrix.double()
+    try:
+        u_t, s_t, vh_t = torch.linalg.svd(m64, full_matrices=False)
+        return u_t, s_t, vh_t
+    except RuntimeError:
+        rows, cols = int(m64.shape[0]), int(m64.shape[1])
+        transposed = rows > cols
+        work = m64.T if transposed else m64
+        k_dim, n_dim = int(work.shape[0]), int(work.shape[1])
+        gram = work @ work.T
+        eigvals, eigvecs = torch.linalg.eigh(gram)
+        order = torch.argsort(eigvals, descending=True)
+        u_small = eigvecs[:, order]
+        svals = torch.sqrt(torch.clamp(eigvals[order], min=0.0))
+        v_raw = (u_small.T @ work).T
+        tol = max(float(svals[0].item()) if svals.numel() > 0 else 0.0, 1.0) * 1e-13
+        pos_mask = svals > tol
+        n_pos = int(pos_mask.sum().item())
+        if n_pos == k_dim:
+            v_cols = v_raw / svals.unsqueeze(0)
+        elif n_pos == 0:
+            v_cols = torch.eye(n_dim, k_dim, dtype=torch.float64, device=m64.device)
+        else:
+            v_pos = v_raw[:, :n_pos] / svals[:n_pos].unsqueeze(0)
+            gen = torch.Generator(device="cpu").manual_seed(1729)
+            fill = torch.randn(
+                (n_dim, k_dim - n_pos), generator=gen, dtype=torch.float64
+            ).to(m64.device)
+            fill = fill - v_pos @ (v_pos.T @ fill)
+            q_fill, _ = torch.linalg.qr(fill, mode="reduced")
+            q_all, _ = torch.linalg.qr(
+                torch.cat((v_pos, q_fill), dim=1), mode="reduced"
+            )
+            # Preserve exact v_pos directions for positive singular values
+            v_cols = torch.cat((v_pos, q_all[:, n_pos:k_dim]), dim=1)
+        if transposed:
+            return v_cols, svals, u_small.T
+        return u_small, svals, v_cols.T
+
+
+def _robust_svdvals(matrix: Tensor) -> Tensor:
+    """Compute float64 singular values, falling back to LAPACK gesvd on repeated zeros."""
+    m64 = matrix.double()
+    try:
+        sv: Tensor = torch.linalg.svdvals(m64)
+        return sv
+    except RuntimeError:
+        _, s_t, _ = _robust_svd_reduced(m64)
+        return s_t
+
+
 def polar_orthogonal_factor(matrix: Tensor) -> Tensor:
     """Closed-form nearest orthogonal matrix U V^T in O(d) via float64 SVD."""
     if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or matrix.shape[0] < 1:
         raise ValueError("Expected a non-empty square 2D matrix")
     if not bool(torch.isfinite(matrix).all()):
         raise ValueError("Matrix contains non-finite entries")
-    u, _, vh = torch.linalg.svd(matrix.double(), full_matrices=False)
+    u, _, vh = _robust_svd_reduced(matrix)
     orth: Tensor = u @ vh
     return orth.to(_out_dtype(matrix))
 
@@ -330,7 +383,7 @@ def _s_rect_pair(
     if na <= 1e-12 or nb <= 1e-12:
         return None
     cross = mat_a.T @ mat_b
-    u, svals, wh = torch.linalg.svd(cross, full_matrices=False)
+    u, svals, wh = _robust_svd_reduced(cross)
     v_frame = u @ wh
     nuc = float(svals.sum())
     s_rect = max(0.0, min(1.0, nuc / (na * nb)))
@@ -340,7 +393,7 @@ def _s_rect_pair(
     if proj_norm <= 1e-12:
         proj_sim = 0.0
     else:
-        proj_nuc = float(torch.linalg.svdvals(proj.T @ mat_b).sum())
+        proj_nuc = float(_robust_svdvals(proj.T @ mat_b).sum())
         proj_sim = max(0.0, min(1.0, proj_nuc / (proj_norm * nb)))
     return s_rect, coverage, proj_sim, v_frame
 

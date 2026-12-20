@@ -1786,7 +1786,7 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
         | replay_decoding_studies(root)
     )
     total = len(set(studies) | {p.name for p in combined})
-    check(total, 50, "required study count")
+    check(total, 51, "required study count")
     closed = sum(
         row.get("status") == "development_falsification" for row in combined.values()
     )
@@ -1806,7 +1806,7 @@ def run(root: Path, *, verify: bool, require_fidelity: bool = False) -> Record:
             "closed_confirmation_development_falsifications": closed,
             "historical_checksums": verified,
             "description": (
-                f"{total}/50 replayed studies ({total - closed} held-out studies and "
+                f"{total}/51 replayed studies ({total - closed} held-out studies and "
                 f"{closed} closed-confirmation development falsification, "
                 f"{verified}/{REQUIRED_HISTORICAL_ENTRIES} historical checksums)"
             ),

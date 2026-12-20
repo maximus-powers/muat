@@ -180,7 +180,7 @@ def verify_package_sources(
         expected_count = 115
     else:
         additions = set()
-        expected_count = 121
+        expected_count = 122
     initializer = WEIGHTS / "src/weight_decoding/__init__.py"
     for file in root.glob("0*/[a-z]*-*/src/**/*.py"):
         if file.resolve() != file:

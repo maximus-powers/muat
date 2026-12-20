@@ -1,4 +1,4 @@
-"""Independent inventory and export digests for weight-decoding 1.1.0."""
+"""Independent inventory and export digests for weight-decoding 1.1.0 and 1.2.0."""
 
 from pathlib import Path
 
@@ -11,7 +11,13 @@ HYPERNETWORK = Path(
 WHOLE_MODEL = Path(
     "04_weight_decoding/D_reproduced_medium_experiments/from_scratch_multiresolution_whole_model_scaling_laws"
 )
+CIRCUIT_SYNTHESIS = Path(
+    "04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams"
+)
 SOURCE_DIGEST = "f1bd44a319b01f58d2fbcd9c763aa14a184bfb394c546b588a2853c2972a5f75"
+SYNTHESIS_SOURCE_DIGEST = (
+    "083c6d8a387030f869b6209c5f81ca2f6ca0e9d6e51676a5e0f8e751033fda16"
+)
 DECODING_STUDIES = {
     PRODUCT_KEYS: {
         "SHA256SUMS": "7af214a4e0349b3fc1129e1c5b372ddd59e2e721945d457e711e17f8e3e2af67",
@@ -25,5 +31,8 @@ DECODING_STUDIES = {
     },
     WHOLE_MODEL: {
         "SHA256SUMS": "47c0308ad6925f469feacbfc8a29ca755c5ef2fbb0927b7faa107f8541a90317",
+    },
+    CIRCUIT_SYNTHESIS: {
+        "SHA256SUMS": "1041f11c445ecdb214816810220ed10b544693ec3b4216fce8ffc6255d7b77b0",
     },
 }

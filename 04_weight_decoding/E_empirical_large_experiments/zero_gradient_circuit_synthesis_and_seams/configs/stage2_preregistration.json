@@ -213,8 +213,23 @@
     "teacher_conditioned_hypernetwork_generation": [
       {
         "model_id": "basisbank_hypernetwork",
-        "status": "reserved_pending_remote_completion",
-        "precommitted_selection_rule": "lowest_stage1_development_c4_byte_normalized_ppl_prior_to_stage2"
+        "architecture": "LlamaForCausalLM",
+        "nominal_params_m": 88.09,
+        "exact_params": 88093184,
+        "hypernetwork_phi_params": 5421824,
+        "parameter_compression_ratio": 16.2479,
+        "hidden_size": 512,
+        "intermediate_size": 1536,
+        "num_hidden_layers": 12,
+        "num_attention_heads": 8,
+        "num_key_value_heads": 4,
+        "lexical_rank": 64,
+        "num_templates": 8,
+        "template_subrank": 16,
+        "vocab_size": 49152,
+        "gauge_alignment_gradient_steps": 0,
+        "hypernetwork_functional_kl_budget_sec": 180.0,
+        "paired_control": "basisbank_matched_random_init_180s"
       }
     ]
   },
@@ -271,6 +286,16 @@
       "num_hidden_layers": 24,
       "seed": 20261219,
       "wall_clock_budget_sec": 240.4
+    },
+    {
+      "model_id": "basisbank_matched_random_init_180s",
+      "architecture": "LlamaForCausalLM",
+      "vocab_size": 49152,
+      "hidden_size": 512,
+      "intermediate_size": 1536,
+      "num_hidden_layers": 12,
+      "seed": 20261220,
+      "wall_clock_budget_sec": 180.0
     }
   ],
   "primary_hypothesis_contrasts": [
@@ -323,6 +348,11 @@
       "contrast_id": "fisher_rvq_vs_unquantized_target",
       "candidate": "fisher_rvq_6bit_resynthesis",
       "control": "fisher_rvq_unquantized_target"
+    },
+    {
+      "contrast_id": "basisbank_vs_matched_random_180s",
+      "candidate": "basisbank_hypernetwork",
+      "control": "basisbank_matched_random_init_180s"
     }
   ]
 }

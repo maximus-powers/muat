@@ -40,15 +40,17 @@ Compiles standalone `LlamaForCausalLM` causal Transformers (`vocab_size = 50,280
 | --- | --- | ---: | ---: | ---: | --- |
 | `fisher_rvq_6bit_resynthesis` | `12` layers, `d = 640`, `inter = 1792`, `10` heads (`head_dim = 64`, `theta = 100000`, `vocab = 49152`) | `123,879,040` (`123.88M`) | **`0`** | **`0`** | Extrapolated signed donor coordinates $z^\star = (0.32, 0.95, -0.27)$ with skew-orthogonal $J_{512} \in SO(512)$ skip-path decoupling, half-split rotary pair permutation, closed-loop Natural-Gradient LogitBoost Cholesky readouts, and 2-stage Fisher-weighted Residual Product-VQ (`subvector_dim = 2`, `64` centroids/subspace/stage), serialized to a physical packed binary bitstream (`encode -> bytes -> decode`) and evaluated strictly from decoded bytes against `fisher_rvq_unquantized_target`. |
 
-### Category IV: `teacher_conditioned_hypernetwork_generation` (Reserved Preregistered Slot)
+### Category IV: `teacher_conditioned_hypernetwork_generation`
 
-- **`basisbank_hypernetwork`**: Reserved preregistered slot for the BasisBank teacher-conditioned hypernetwork generator. Pre-committed selection rule: select the single BasisBank checkpoint achieving the lowest Stage-1 development `C4` byte-normalized perplexity prior to Stage-2 unsealing, with zero Stage-2 benchmark exposure during training or selection.
+| Candidate ID | Architecture (`LlamaForCausalLM`) | Emitted Parameters | Hypernetwork `|phi|` Parameters | Gauge Gradient Steps | Hypernetwork Functional KL Steps | Synthesis and Compression Mechanism |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `basisbank_hypernetwork` | `12` layers, `d = 512`, `inter = 1536`, `8` Q / `4` KV heads (`head_dim = 64`, `theta = 10000`, `vocab = 49152`) | `88,093,184` (`88.09M`) | `5,421,824` (`5.42M`, `16.25x` compression) | **`0`** | **`>0` (`180.0s` black-box teacher KL + CE)** | Factorized low-rank lexical basis bank (`r_v = 64`) and depth-autoregressive `LSTMCell` spectral operator template bank (`B = 8`, `r_b = 16`) reading zero pretrained Transformer weights, paired directly against `basisbank_matched_random_init_180s` (`88.09M` direct random-init `LlamaForCausalLM` trained for `180.0s` under identical wall-clock, corpus, and black-box teacher logits) and verified for exact FP32 standalone `LlamaForCausalLM` emission forward parity prior to Stage-2 scoring. |
 
 ---
 
 ## 3. Frozen Baseline and Reference Controls
 
-Seven reference controls bracket random chance, unaligned scrambling failure, single-donor Transformer ceilings, source recurrent SSM teachers, pre-quantization synthesis targets, and matched-wall-clock from-scratch gradient training:
+Seven primary controls plus the BasisBank matched-wall-clock direct random-init control (`8` controls total) bracket random chance, unaligned scrambling failure, single-donor Transformer ceilings, source recurrent SSM teachers, pre-quantization synthesis targets, and matched-wall-clock from-scratch gradient training:
 
 1. **`arch_matched_random_init`**: Untrained `LlamaForCausalLM` (`vocab_size = 49,152`, `d = 576`, `intermediate_size = 1536`, `30` layers, `9` Q / `3` KV heads, `seed = 20261219`).
 2. **`scrambled_naive_donor_average`**: Unaligned equal (`1/3, 1/3, 1/3`) parameter average of the three `O(576)`-scrambled `SmolLM` donors (`162.8M` untied `LlamaForCausalLM`).
@@ -57,6 +59,7 @@ Seven reference controls bracket random chance, unaligned scrambling failure, si
 5. **`mamba_130m_ssm_reference`**: Recurrent selective SSM teacher `state-spaces/mamba-130m-hf` (`commit 1e76775f628fbf1350fbe4dbb3d971ba64af25a1`).
 6. **`fisher_rvq_unquantized_target`**: Exact continuous synthesized `123.88M` `LlamaForCausalLM` target matrices prior to 6-bit Fisher-RVQ quantization (isolating pure discrete codebook rate-distortion cost).
 7. **`matched_random_init_sgd_240s`**: Fresh random-initialized `24`-layer `LlamaForCausalLM` (`303,999,744` params, `seed = 20261219`) trained for `240.4s` on the identical device, multi-domain sequence stream, and Mamba-130M top-`48` KL + CE objective as `ssm_to_transformer_functional_kl_240s`.
+8. **`basisbank_matched_random_init_180s`**: Fresh random-initialized `12`-layer `LlamaForCausalLM` (`88,093,184` params, `d = 512`, `inter = 1536`, `seed = 20261220`, `1.00x` compression) trained for `180.0s` on the identical device, disjoint prose stream, and black-box `SmolLM2-360M` functional KL + CE objective as `basisbank_hypernetwork`.
 
 ---
 
@@ -89,7 +92,7 @@ Executed via `python -m lm_eval --model hf --device mps --log_samples` with zero
 | `hellaswag` | `validation` | `10,042` | `acc_norm` | `acc` | Exact `0.2500` (`4`-choice) |
 | `gsm8k` | `test` | `1,319` | `exact_match,flexible-extract` | `exact_match,strict-match` | `0.0000` (free-form numerical generation) |
 
-**Preregistered `gsm8k` Wall-Clock Operational Rule:** Benchmark unmodified `gsm8k` (`N = 1,319`) first on one checkpoint with `batch_size = 64` on `mps`. If wall-clock time is `<= 150s/model`, run full `N = 1,319` `gsm8k` on every evaluated paradigm and control. If non-stopping `256`-token repetition makes `gsm8k` exceed `180s/model`, first test higher `batch_size` (`128` / `auto`) without altering any upstream task YAML, prompt, filter, or item limit; if non-EOS collapsed checkpoints still exceed `180s/model`, execute full `wikitext,arc_challenge,arc_easy,piqa,hellaswag` across all 13 checkpoints and full `N = 1,319` `gsm8k` across all coherent/non-collapsed paradigms and reference controls, recording `NOT_RUN_WALLCLOCK_REPETITION_GATE` explicitly for skipped collapsed models.
+**Preregistered `gsm8k` Wall-Clock Operational Rule:** Benchmark unmodified `gsm8k` (`N = 1,319`) first on one checkpoint with `batch_size = 64` on `mps`. If wall-clock time is `<= 150s/model`, run full `N = 1,319` `gsm8k` on every evaluated paradigm and control. If non-stopping `256`-token repetition makes `gsm8k` exceed `180s/model`, first test higher `batch_size` (`128` / `auto`) without altering any upstream task YAML, prompt, filter, or item limit; if non-EOS collapsed checkpoints still exceed `180s/model`, execute full unmodified `wikitext,arc_challenge,arc_easy,piqa,hellaswag` (`zero --limit`) across `100%` of evaluated checkpoints and full `N = 1,319` `gsm8k` across all coherent/non-collapsed paradigms and reference controls, recording `"gsm8k_status": "EXCLUDED_PREREGISTERED_NON_EOS_COLLAPSE"` explicitly in the receipt (never `"0.0"`) for skipped non-EOS collapsed models while making zero mathematical or code capability claims for compiled models.
 
 ### Suite B: Fresh Deduplicated Variable-Offset Associative Induction Suite (`N = 256`)
 
@@ -121,6 +124,7 @@ Evaluates greedy continuations (`do_sample = False`, `max_new_tokens = 128`) acr
    - `ssm_to_transformer_zero_sgd` vs `arch_matched_random_init` (and vs `matched_random_init_sgd_240s` on shared GPT-NeoX tasks) and vs `mamba_370m_ssm_reference`.
    - `ssm_to_transformer_functional_kl_240s` vs `matched_random_init_sgd_240s` (matched-wall-clock causal test of compiled initialization).
    - `fisher_rvq_6bit_resynthesis` vs `arch_matched_random_init` and vs `fisher_rvq_unquantized_target` (discrete 6-bit quantization retention test).
+   - `basisbank_hypernetwork` vs `basisbank_matched_random_init_180s` (matched-wall-clock causal test of `16.25x`-compressed factorized hypernetwork synthesis vs direct Transformer training).
 3. **Multiplicity Control:** Holm step-down familywise error rate adjustment ($\alpha = 0.05$) applied across the pre-committed primary superiority contrasts.
 4. **Perplexity Uncertainty:** Paired document-level NLL nonparametric bootstrap (`B = 2,000` resamples, `seed = 20261221`) over `WikiText-2` test documents reporting 95% percentile CIs for `word_perplexity`, `byte_perplexity`, and paired log-perplexity ratios.
 

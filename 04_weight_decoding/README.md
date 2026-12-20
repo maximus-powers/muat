@@ -4,6 +4,20 @@ Given a requested behavior `Y*` and starting weights `W_0`, a decoder emits one 
 
 [Fingerprinting](../02_behavioral_fingerprinting/human-media/README.md) supplies the readings. [Behavioral algebra](../03_behavioral_algebra/README.md) constructs the target. See the [package](weight-decoding/README.md), [proofs](B_theory/README.md) and [large studies](E_empirical_large_experiments/README.md).
 
+## [weight-decoding 1.2.0](weight-decoding/CHANGELOG.md#120)
+
+Promotes seven closed-loop circuit synthesis, rectangular gauge-auditing, cross-species compilation, discrete VQ resynthesis, and factorized hypernetwork modules:
+[`orthogonal_gauge_recovery.py`](weight-decoding/src/weight_decoding/orthogonal_gauge_recovery.py),
+[`progressive_block_boosting.py`](weight-decoding/src/weight_decoding/progressive_block_boosting.py),
+[`disjoint_circuit_council.py`](weight-decoding/src/weight_decoding/disjoint_circuit_council.py),
+[`nonlinear_silu_seams.py`](weight-decoding/src/weight_decoding/nonlinear_silu_seams.py),
+[`fisher_rvq_circuit_coder.py`](weight-decoding/src/weight_decoding/fisher_rvq_circuit_coder.py),
+[`ssm_to_transformer_compiler.py`](weight-decoding/src/weight_decoding/ssm_to_transformer_compiler.py), and
+[`basisbank_hypernetwork.py`](weight-decoding/src/weight_decoding/basisbank_hypernetwork.py).
+These empirical operators connect to the shared spectral bridge and continuous-selection hypotheses in [`01_foundations/B_theory/`](../01_foundations/B_theory/README.md) ([`Bridge.lean`](../01_foundations/B_theory/ClassicalGeometry/Bridge.lean), [`ContinuousSelection.lean`](../01_foundations/B_theory/ClassicalGeometry/ContinuousSelection.lean)), the finite-probe identifiability and observation-fiber counterexamples in [`02_behavioral_fingerprinting/B_theory/`](../02_behavioral_fingerprinting/B_theory/README.md), and the local gauge-section and greedy-step theorems in [`B_theory/`](B_theory/README.md).
+
+- [Study 51](../tooling/prescale_readiness/EXPERIMENTS.md#study-51-can-algebraic-compilation-or-a-compressed-hypernetwork-build-a-standalone-language-model) ([overview](E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/README.md), [protocol](E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/PROTOCOL.md), [results](E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md)) evaluated `15` reconstructed checkpoints (`7` compiled/synthesized `LlamaForCausalLM` paradigms across four categories and `8` controls) on single-use unmodified `lm_eval == 0.4.13` (`wikitext`, `arc_challenge` `N=1,172`, `arc_easy` `N=2,376`, `piqa` `N=1,838`, `hellaswag` `N=10,042`, `gsm8k` `N=1,319`), deduplicated `N=256` variable-offset (`Delta` in `[11, 47]`) 2-gram associative induction with 1-gram conflict foils, `N=64` unseen-topic non-degenerate generation, full layer-by-layer rectangular Stiefel Procrustes (`s_rect`) and transported-operator (`OV` and `MLP`) audits against both scrambled and oracle-unscrambled donors, and a physical `93,690,688`-byte (`6.0505` bits/param) `FRVQP001` bitstream decode round-trip. All `11/11` paired WikiText-2 byte-perplexity bootstrap 95% intervals excluded `1.0` (`0.2663` to `0.9372`), `nonlinear_silu_seams` reached `238/256` (`92.97%`, Holm `p = 3.03e-70`) on variable-offset induction, and `0`-gradient `ssm_to_transformer_zero_sgd` reached `19/64` (`29.69%`, Holm `p = 2.33e-4`) non-degenerate continuations; however, `0` multiple-choice contrasts survived Holm correction (`alpha = 0.05`) over random/scrambled controls, all candidates remained substantially below pretrained `SmolLM2-135M` and `Mamba-130M/370M` teachers, and all evaluated compiled models scored `0/1,319` strict-match `gsm8k`.
+
 ## [weight-decoding 1.1.0](weight-decoding/CHANGELOG.md#110)
 
 - [Study 48](../tooling/prescale_readiness/EXPERIMENTS.md#study-48-does-faster-routing-lower-decode-cost) measured faster product-key routing at 65,536 experts. The full sparse stack missed both decode cost targets on L4, L40S and A100.
@@ -72,7 +86,7 @@ The [frozen-vocabulary comparison](E_empirical_large_experiments/pareto_pilot_tr
 
 Across 14 checkpoints on the same panel, the [2.013B blueprint](E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json) passed both retention checks for Compiled and Global convex. Both kept 64/64 natural stops with lower perplexity than 1.5B stock. All seven merge baselines stopped naturally on 0/64. Compiled showed no benchmark gain (p = 1.0 on each paired suite).
 
-See the [50-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
+See the [51-study catalog](../tooling/prescale_readiness/EXPERIMENTS.md#atlas-and-compiler-results) for the scoring rules and limits.
 
 ## [weight-decoding 1.0.0rc1](weight-decoding/src/weight_decoding/guarded_decoder.py)
 
@@ -86,6 +100,7 @@ Guard S0, S1, S2 and four sequential S1 sweeps with `||Delta_z|| <= eps_zero` be
 
 | Confirmed mechanism | Falsified hypothesis | Exact boundary conditions |
 |---|---|---|
+| [Study 51](E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md) cut held-out WikiText-2 `byte_perplexity` across `11/11` paired contrasts (`0.2663x - 0.9372x`), reached `238/256` (`92.97%`, Holm `p = 3.03e-70`) variable-offset (`Delta` in `[11, 47]`) 2-gram induction via closed-form `Cholesky + ALS` `SiLU` seams, decoded `fisher_rvq_6bit_resynthesis` from a `93,690,688`-byte (`6.0505` bits/param) `FRVQP001` archive (`0.0601` rel $L_2$), and beat matched `180s`/`240s` random-init training with `16.25x`-compressed `BasisBank` (`0.9372x`) and `Mamba -> Llama` compilation (`0.9252x` at `0` SGD, `0.7527x` with `240.3s` KL). | Linear orthogonal Procrustes depth seams (`0.0365` final cosine), 1-gram copy heads (`547k` PPL stopword spike), or byte-perplexity reductions alone would recover downstream zero-shot reasoning or math/code competence. | `0` downstream `ARC` / `PIQA` / `HellaSwag` accuracy gains over random-init or scrambled-average controls survived `67`-test Holm correction (`alpha = 0.05`); `0/1,319` strict-match `gsm8k`; multi-donor compilers retain `0.9005 - 0.9128` `[:576]` semantic-subspace `s_rect` alongside `0.7449 - 0.9002` full-width `s_rect`. |
 | [Study 47](E_empirical_large_experiments/flagship_pareto_breaker_open_weight_suite/heldout.json.gz) retained 5/5 Track C edits through 32B. | Retention would establish a capability gain. | 0/8 primary comparisons confirmed improvement. Every Holm p = 1.000. The 32B PEER advantage was one answer on each clean panel. |
 | 3B B1 (HyperCloning) gained 2.35 pp on clean full (51.86% vs 49.51%, one-sided p = 0.0519). | The wider model would stay within the prose budget. | PPL rose 1.167% against a 0.5% cap. |
 | 3B TIES retained prose quality. | The other three external controls would also retain it. | Both `mergekit-moe` controls and 7B TIES failed retention and scored 10.18% to 13.11% clean full. Method and donor provenance differ. |

@@ -1,0 +1,144 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "scrambled_gauge_multi_donor_compilation",
+  "paradigm_id": "progressive_block_booster",
+  "original_raw_receipt_sha256": "d74cf4bdeba0f065e9667b42b7f3df739894dd8fc59d89670d6ed14ad2bea570",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T17:19:25.925227+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "progressive_block_booster",
+    "category": "B",
+    "iteration_step": 3,
+    "run_id": "obs_cov_ridge_swiglu_fusion_als_booster",
+    "model_type": "llama",
+    "num_parameters": 440146980,
+    "device_evaluated": "mps",
+    "wall_clock_eval_sec": 5.216,
+    "weight_file_sha256": {
+      "model.safetensors": "060f1166397fe457f05ba3c66affabb0578aed95a363993d03674b27873bd182"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 171.895,
+      "exit": 172.714
+    },
+    "anticheat": {
+      "category": "B",
+      "anti_cheat_passed": true,
+      "num_distinct_donors": 3,
+      "donor_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "max_single_donor_weight": 0.34,
+      "max_single_donor_procrustes": 0.0,
+      "max_procrustes_pair": "",
+      "post_compile_gradient_steps": 0
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "paradigm_family": "progressive_block_booster",
+      "iteration_step": 3,
+      "synthesis_method": "obs_covariance_weighted_k30_booster_with_cross_donor_swiglu_linear_assignment_fusion_and_als_polish",
+      "donor_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "post_compile_gradient_steps": 0,
+      "d_target": 756,
+      "intermediate_size": 3840,
+      "num_boosted_blocks": 30,
+      "total_fused_swiglu_neuron_pairs": 416,
+      "student_rope_theta": 10000.0,
+      "rope_pair_assignment_costs": {
+        "donor_01_smollm_v1_instruct": 0.0,
+        "donor_02_smollm2_base": 0.431798,
+        "donor_03_smollm2_step240k": 0.0
+      },
+      "diagnostic_embed_procrustes": {
+        "donor_01_smollm_v1_instruct": 0.79018,
+        "donor_02_smollm2_base": 0.79535,
+        "donor_03_smollm2_step240k": 0.82457
+      },
+      "heldout_conditioning_ppl": 184.8781,
+      "heldout_sanity_ppl": 650.0054,
+      "compile_wall_clock_sec": 1178.608
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 3449.9493,
+        "bits_per_byte": 2.66865,
+        "byte_normalized_ppl": 1634.4613,
+        "evaluated_tokens": 5700,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 1964.7942,
+        "bits_per_byte": 2.45528,
+        "byte_normalized_ppl": 904.5934,
+        "evaluated_tokens": 5878,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 1.0,
+      "rep_4gram_rate": 0.05729,
+      "rope_copy_induction_acc": 0.0,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": "",
+          "hit_eos": "True"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": " The default is a single-value of the input.",
+          "hit_eos": "True"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": "",
+          "hit_eos": "True"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": "",
+          "hit_eos": "True"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": " The default: The default: The default: The default: The default: The default is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is ``True`` is ``True`` is a ``True`` is",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": " The default is a ``True`` is a ``True`` is a ``True`` is a ``True`` is a ``True`` is ``True`` is a ``True`` is a ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True`` is ``True",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 1964.7942,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

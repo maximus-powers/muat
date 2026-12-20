@@ -1,18 +1,19 @@
-"""Replay two held-out panels and a development study with confirmation closed."""
+"""Replay held-out weight-decoding studies and a closed development falsification."""
 
 import gzip
 import json
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import subprocess
-import sys
-
 from ._decoding_pins import (
+    CIRCUIT_SYNTHESIS,
     DECODING_STUDIES,
     HYPERNETWORK,
     PRODUCT_KEYS,
     SOURCE_DIGEST,
+    SYNTHESIS_SOURCE_DIGEST,
     WHOLE_MODEL,
 )
 from .circuits import score, stage_pinned
@@ -185,8 +186,10 @@ def synthesis_summary(folder: Path) -> Record:
     check(
         score(folder, "--verify"),
         [
-            "Verified 44 previous prints, four projected teachers and the independent width-1536 blank. "
-            "Stage 1 measurements frozen. Certification failed. Stage 2 closed."
+            (
+                "Verified 44 previous prints, four projected teachers and the independent width-1536 blank. "
+                "Stage 1 measurements frozen. Certification failed. Stage 2 closed."
+            )
         ],
         "development replay",
     )
@@ -218,6 +221,23 @@ def synthesis_summary(folder: Path) -> Record:
     }
 
 
+def circuit_synthesis_summary(result: Record) -> Record:
+    check(result.get("kind"), "production", "circuit synthesis evidence")
+    stage2 = result["stage2"]
+    return {
+        "verified_files": result["verified_files"],
+        "stage1_exploratory_records": result["stage1_exploratory_records"],
+        "evaluated_models": stage2["evaluated_models"],
+        "primary_contrasts": stage2["primary_contrasts"],
+        "familywise_binary_tests": stage2["familywise_binary_tests"],
+        "confirmed_holm_superior_binary": stage2["confirmed_holm_superior_binary"],
+        "paired_wikitext_byte_ppl_ratios": stage2["paired_wikitext_byte_ppl_ratios"],
+        "vq_bitstream": result["vq_bitstream"],
+        "anticloning": result["anticloning"],
+        "scoreboard": stage2["scoreboard"],
+    }
+
+
 def replay_decoding_studies(root: Path) -> dict[Path, Record]:
     results = {}
     with TemporaryDirectory() as tmp:
@@ -225,7 +245,10 @@ def replay_decoding_studies(root: Path) -> dict[Path, Record]:
             folder = Path(tmp) / path
             stage_pinned(root, path, folder, pins)
             spec = read(folder / "packages.json")
-            check(spec["digest"], SOURCE_DIGEST, "decoding package digest")
+            expected_digest = (
+                SYNTHESIS_SOURCE_DIGEST if path == CIRCUIT_SYNTHESIS else SOURCE_DIGEST
+            )
+            check(spec["digest"], expected_digest, "decoding package digest")
             verify_package_sources(root, spec, historical=False)
             if path == WHOLE_MODEL:
                 if any((root / path).glob("heldout*")):
@@ -241,11 +264,12 @@ def replay_decoding_studies(root: Path) -> dict[Path, Record]:
                     else score(folder, "--verify")
                 )
                 result = json.loads(line)
-                summary = (
-                    routing_summary(folder, result)
-                    if path == PRODUCT_KEYS
-                    else hypernetwork_summary(result)
-                )
+                if path == PRODUCT_KEYS:
+                    summary = routing_summary(folder, result)
+                elif path == HYPERNETWORK:
+                    summary = hypernetwork_summary(result)
+                else:
+                    summary = circuit_synthesis_summary(result)
                 status = "scored"
             results[path] = {"status": status, "integrity": pins, "summary": summary}
     return results

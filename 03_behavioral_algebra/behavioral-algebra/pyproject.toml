@@ -21,6 +21,7 @@ behavioral_algebra = ["py.typed"]
 "share/behavioral-algebra/configs" = ["configs/*.json", "configs/*.yaml"]
 
 [tool.ruff]
+extend = "../../ruff.toml"
 src = ["."]
 
 [project.optional-dependencies]

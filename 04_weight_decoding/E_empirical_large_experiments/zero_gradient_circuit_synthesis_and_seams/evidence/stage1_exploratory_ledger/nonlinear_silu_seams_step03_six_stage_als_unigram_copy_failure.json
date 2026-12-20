@@ -1,0 +1,217 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "scrambled_gauge_multi_donor_compilation",
+  "paradigm_id": "nonlinear_silu_seams",
+  "original_raw_receipt_sha256": "a885f7ac42b61e30d07cb8903abdc5811a440d6b2ab659f3c1757088fb7e6a6d",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T18:14:59.532948+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "nonlinear_silu_seams",
+    "category": "B",
+    "iteration_step": 3,
+    "run_id": "fine6_als_ensemble_readout",
+    "model_type": "llama",
+    "num_parameters": 302045952,
+    "device_evaluated": "mps",
+    "wall_clock_eval_sec": 10.238,
+    "weight_file_sha256": {
+      "model.safetensors": "de721c30e9fdc4dd05e9a7639c74d074da4d005caa14d74069f80f9769cc31bf"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 163.825,
+      "exit": 164.386
+    },
+    "anticheat": {
+      "category": "B",
+      "anti_cheat_passed": true,
+      "num_distinct_donors": 3,
+      "donor_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "max_single_donor_weight": 0.34,
+      "max_single_donor_procrustes": 0.0,
+      "max_procrustes_pair": "",
+      "post_compile_gradient_steps": 0
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "paradigm_family": "nonlinear_silu_seams",
+      "category": "B",
+      "iteration_step": 3,
+      "run_id": "fine6_als_ensemble_readout",
+      "compiler_architecture": "Cross-Family Franken-Depth Nonlinear SiLU Micro-Expert Seam Compiler",
+      "donor_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "post_compile_gradient_steps": 0,
+      "gauge_alignment_mode": "unrolled_rope_wiener",
+      "compile_wall_clock_sec": 142.379,
+      "verifier_lock_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+      "lodo_degradation_verified": false,
+      "compile_metadata": {
+        "round_mode": "step3_fine6_als",
+        "hidden_size": 768,
+        "intermediate_size": 2048,
+        "num_hidden_layers": 36,
+        "num_attention_heads": 12,
+        "num_key_value_heads": 4,
+        "rope_theta": 50000.0,
+        "num_stages": 6,
+        "num_nonlinear_silu_seams": 6,
+        "has_2d_rope_induction_synthesis": true,
+        "intrinsic_576_procrustes_audit": {
+          "intrinsic_576_max_embed_procrustes": 0.89626,
+          "intrinsic_576_max_embed_donor": "donor_02_smollm2_base",
+          "intrinsic_576_max_ov_cosine": 0.53921,
+          "intrinsic_576_max_ov_pair": "layer_0 vs donor_03_smollm2_step240k"
+        },
+        "seam_diagnostics": [
+          {
+            "boundary_donor_layer": 5,
+            "pre_seam_consensus_cos": 0.57061,
+            "post_seam_consensus_cos": 0.83767,
+            "rel_fit_err_cholesky": 0.74276,
+            "rel_fit_err_after_als": 0.52815,
+            "has_2d_rope_induction_head": true,
+            "stage_index": 0,
+            "lead_donor": "donor_03_smollm2_step240k"
+          },
+          {
+            "boundary_donor_layer": 10,
+            "pre_seam_consensus_cos": 0.83162,
+            "post_seam_consensus_cos": 0.94601,
+            "rel_fit_err_cholesky": 0.56204,
+            "rel_fit_err_after_als": 0.46508,
+            "has_2d_rope_induction_head": false,
+            "stage_index": 1,
+            "lead_donor": "donor_02_smollm2_base"
+          },
+          {
+            "boundary_donor_layer": 15,
+            "pre_seam_consensus_cos": 0.83953,
+            "post_seam_consensus_cos": 0.97803,
+            "rel_fit_err_cholesky": 0.32327,
+            "rel_fit_err_after_als": 0.28229,
+            "has_2d_rope_induction_head": false,
+            "stage_index": 2,
+            "lead_donor": "donor_01_smollm_v1_instruct"
+          },
+          {
+            "boundary_donor_layer": 20,
+            "pre_seam_consensus_cos": 0.73675,
+            "post_seam_consensus_cos": 0.98963,
+            "rel_fit_err_cholesky": 0.11183,
+            "rel_fit_err_after_als": 0.10766,
+            "has_2d_rope_induction_head": false,
+            "stage_index": 3,
+            "lead_donor": "donor_03_smollm2_step240k"
+          },
+          {
+            "boundary_donor_layer": 25,
+            "pre_seam_consensus_cos": 0.67931,
+            "post_seam_consensus_cos": 0.99119,
+            "rel_fit_err_cholesky": 0.07317,
+            "rel_fit_err_after_als": 0.07283,
+            "has_2d_rope_induction_head": false,
+            "stage_index": 4,
+            "lead_donor": "donor_02_smollm2_base"
+          },
+          {
+            "boundary_donor_layer": 30,
+            "pre_seam_consensus_cos": 0.55267,
+            "post_seam_consensus_cos": 0.98931,
+            "rel_fit_err_cholesky": 0.05767,
+            "rel_fit_err_after_als": 0.05723,
+            "has_2d_rope_induction_head": true,
+            "stage_index": 5,
+            "lead_donor": "donor_01_smollm_v1_instruct"
+          }
+        ]
+      },
+      "in_memory_diagnostic_scores": {
+        "synthetic_diag_ppl": 10825.58,
+        "consensus_top64_kl": 2.79102,
+        "consensus_top16_overlap": 0.16895
+      }
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 547023.7779,
+        "bits_per_byte": 4.3283,
+        "byte_normalized_ppl": 162853.6605,
+        "evaluated_tokens": 5700,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 2430644.3481,
+        "bits_per_byte": 4.76078,
+        "byte_normalized_ppl": 540187.8882,
+        "evaluated_tokens": 5878,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 0.0,
+      "rep_4gram_rate": 0.98858,
+      "rope_copy_induction_acc": 0.75,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": " and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and",
+          "hit_eos": "False"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": " and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": " and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": " and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": " and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and and",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 547023.7779,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

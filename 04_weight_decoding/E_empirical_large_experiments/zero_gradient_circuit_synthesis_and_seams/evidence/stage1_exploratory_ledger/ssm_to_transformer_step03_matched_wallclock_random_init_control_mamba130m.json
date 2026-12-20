@@ -1,0 +1,152 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "cross_species_trajectory_compilation",
+  "paradigm_id": "ssm_to_transformer",
+  "original_raw_receipt_sha256": "a6e8dc8a24c633ac73b83273ff9152153bba008e8220ad0059438d74ec680a34",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T17:11:25.099553+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "ssm_to_transformer",
+    "category": "A",
+    "iteration_step": 3,
+    "run_id": "matched_wallclock_random_init_ctrl_mamba130m",
+    "model_type": "llama",
+    "num_parameters": 303999744,
+    "device_evaluated": "cuda",
+    "wall_clock_eval_sec": 75.723,
+    "weight_file_sha256": {
+      "model.safetensors": "03c2a9a7676df6a6a4a096800a14fc863cfe1a3595d588bcd01713eb188d133f"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 228.019,
+      "exit": 228.585
+    },
+    "anticheat": {
+      "category": "A",
+      "anti_cheat_passed": true,
+      "proven_freshly_generated": true,
+      "max_donor_sv_cosine": 0.0,
+      "max_donor_sv_pair": ""
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "source_family": "mamba_ssm",
+      "mamba_sources": [
+        "state-spaces/mamba-130m-hf"
+      ],
+      "compiler_stage": "step3_matched_wallclock_random_init_control",
+      "is_matched_wallclock_random_init_control": true,
+      "zero_compiled_mamba_weights": true,
+      "proven_freshly_generated": true,
+      "random_seed": 20261219,
+      "zero_transformer_donors_accessed": true,
+      "conditioning_sequences_strictly_disjoint": true,
+      "conditioning_corpus_meta": {
+        "shape": [
+          2048,
+          512
+        ],
+        "sha256": "402d1a01eb4b28107fa048300a1dfb345b3279f4850abbe3986bd56e43603235",
+        "provenance_rule": "post2023_non_wiki_fineweb_edu_offset2600 + short_paragraph_eos_packs + synthetic_512_induction",
+        "clean_natural_and_word_induction_filtered": true,
+        "clean_shape": [
+          2048,
+          512
+        ]
+      },
+      "post_compile_gradient_steps": 705,
+      "polish_stats": {
+        "optimizer_steps": 705,
+        "skipped_overflow_steps": 0,
+        "micro_batches": 705,
+        "tokens_processed": 1161620,
+        "wall_clock_polish_sec": 240.417,
+        "initial_kl_obj": 9.50056,
+        "final_rolling_kl_obj": 3.81821,
+        "freeze_embeddings_and_head": false,
+        "peak_lr": 0.0006,
+        "qk_lr": 0.0006
+      },
+      "local_disjoint_dev_metrics": {
+        "local_disjoint_dev_ppl_192": 593.6289,
+        "local_disjoint_dev_ppl_512": 581.1686,
+        "local_disjoint_dev_induction_acc": 0.0417
+      }
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 2146.6838,
+        "bits_per_byte": 2.45591,
+        "byte_normalized_ppl": 906.163,
+        "evaluated_tokens": 5570,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 1255.6536,
+        "bits_per_byte": 2.27455,
+        "byte_normalized_ppl": 548.0596,
+        "evaluated_tokens": 5787,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 0.0,
+      "rep_4gram_rate": 0.8792,
+      "rope_copy_induction_acc": 0.0,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": "\nThe first of the United States, the United States, and the first of the United States, the United States was the most of the first of the world.\n\nThe first of the first of the most of the world, the first of the world, the first of the world, the first of the world, the first of the world, the first of the world, and the most of the world.\n\nThe first of the most of the most of the",
+          "hit_eos": "False"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe first of the most common, the most common, and the most of the world, the first is a good way to be the most of the world.\n\nThe first of the most common, the most of the world, the first is a good way to be the most of the world.\n\nThe first is a good way to be a good.\n\nThe first is a good way to be a good way to be a good way to be",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe first of the most common, the most of the world, the first of the world is a few of the world.\n\nThe first of the most common, the first of the world is a good way to be the most of the world.\n\nThe first of the most common, the first of the world is a good way to be the most of the world.\n\nThe first of the most common, the first is a good way to be",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 1255.6536,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

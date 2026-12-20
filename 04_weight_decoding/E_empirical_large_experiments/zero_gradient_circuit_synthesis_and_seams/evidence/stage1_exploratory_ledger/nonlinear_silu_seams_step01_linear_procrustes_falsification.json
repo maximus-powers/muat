@@ -1,0 +1,158 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "scrambled_gauge_multi_donor_compilation",
+  "paradigm_id": "nonlinear_silu_seams",
+  "original_raw_receipt_sha256": "53b80ddf1a9d2443407caf4c81e1567ff8383a124137212929f493852f022079",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T17:38:13.878775+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "nonlinear_silu_seams",
+    "category": "B",
+    "iteration_step": 1,
+    "run_id": "franken3_linear_procrustes",
+    "model_type": "llama",
+    "num_parameters": 264288000,
+    "device_evaluated": "mps",
+    "wall_clock_eval_sec": 20.348,
+    "weight_file_sha256": {
+      "model.safetensors": "3df0e5b3b3a7510deaa688d26299faea2ac8ab9648a0d4ac534fc724bc9b5b0c"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 166.222,
+      "exit": 166.723
+    },
+    "anticheat": {
+      "category": "B",
+      "anti_cheat_passed": true,
+      "num_distinct_donors": 3,
+      "donor_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "max_single_donor_weight": 0.34,
+      "max_single_donor_procrustes": 0.0,
+      "max_procrustes_pair": "",
+      "post_compile_gradient_steps": 0
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "paradigm_family": "nonlinear_silu_seams",
+      "category": "B",
+      "iteration_step": 1,
+      "run_id": "franken3_linear_procrustes",
+      "compiler_architecture": "Cross-Family Franken-Depth Nonlinear SiLU Micro-Expert Seam Compiler",
+      "donor_weights": {
+        "donor_01_smollm_v1_instruct": 0.34,
+        "donor_02_smollm2_base": 0.33,
+        "donor_03_smollm2_step240k": 0.33
+      },
+      "post_compile_gradient_steps": 0,
+      "gauge_alignment_mode": "linear_procrustes",
+      "compile_wall_clock_sec": 158.031,
+      "verifier_lock_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+      "lodo_degradation_verified": false,
+      "compile_metadata": {
+        "round_mode": "step1_linear",
+        "hidden_size": 768,
+        "intermediate_size": 2048,
+        "num_hidden_layers": 30,
+        "num_attention_heads": 12,
+        "num_key_value_heads": 4,
+        "num_stages": 3,
+        "num_nonlinear_silu_seams": 0,
+        "intrinsic_576_procrustes_audit": {
+          "intrinsic_576_max_embed_procrustes": 0.91925,
+          "intrinsic_576_max_embed_donor": "donor_03_smollm2_step240k",
+          "intrinsic_576_max_ov_cosine": 0.97998,
+          "intrinsic_576_max_ov_pair": "layer_0 vs donor_03_smollm2_step240k"
+        },
+        "seam_diagnostics": [
+          {
+            "step1_final_consensus_cosine": 0.03646
+          }
+        ]
+      },
+      "in_memory_diagnostic_scores": {
+        "synthetic_diag_ppl": 95579.017,
+        "consensus_top64_kl": 2.3771,
+        "consensus_top16_overlap": 0.00562
+      }
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 113480.8368,
+        "bits_per_byte": 3.81304,
+        "byte_normalized_ppl": 39026.2311,
+        "evaluated_tokens": 5700,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 107820.6011,
+        "bits_per_byte": 3.75205,
+        "byte_normalized_ppl": 32955.0183,
+        "evaluated_tokens": 5878,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 0.0,
+      "rep_4gram_rate": 0.85702,
+      "rope_copy_induction_acc": 0.0,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": ")?)?)?)?)?+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)",
+          "hit_eos": "False"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": ")?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)??))??)?)?)?)?)?)?)?)?)?)?)?))?)?)?)??)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)))?)?)?)?)?)?)?)??)))?)??)?)?)?)?)",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": ")?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?())())())+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)+)",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": ")?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?())+)+)+)+)+)())())())())())())+)())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())())",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": "?))?)??))?)?)??))??))??))??))?)??)?)?)?)?)?)?)?)?)?)?)?)?))?)?)?)?)??)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?))?)?)??))?)?)?)?)?)??)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?))??)?)?)?)?)?)?)?)?)",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": "?).+))??)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?))??))?)??)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?))?)?)?)??)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?))?)??))??)?)?)?)?)?)?)?)?)))??)?)?)))?)?)??))?)?)?)?)?)?)?)?)?))?)",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 107820.6011,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

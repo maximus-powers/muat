@@ -1,0 +1,199 @@
+{
+  "stage": "stage1_open_development_diagnostic",
+  "synthesis_category": "teacher_conditioned_hypernetwork_generation",
+  "paradigm_id": "basisbank_hypernetwork",
+  "original_raw_receipt_sha256": "06b1e34df6b8134d7cf94e874f22c9939ff2c0ff2d802f34a2943c0f2c88dd4a",
+  "record": {
+    "status": "VERIFIED",
+    "verified_utc": "2026-12-19T20:46:08.105738+00:00",
+    "verifier_sha256": "1963f7d40d97d5852c11047585c171320f5507ac1d64ca649fa577dfa41716da",
+    "paradigm_family": "basisbank_hypernetwork",
+    "category": "A",
+    "iteration_step": 2,
+    "run_id": "highrank_spectral_basisbank_r256_b16",
+    "model_type": "llama",
+    "num_parameters": 88093184,
+    "device_evaluated": "cuda",
+    "wall_clock_eval_sec": 21.502,
+    "weight_file_sha256": {
+      "model.safetensors": "02ab48bbdf6dc77a6cd22d7b620a6106c3047d204d4831ee57fa2fede0eb7b72"
+    },
+    "deleted_weight_files_after_eval": [
+      "model.safetensors"
+    ],
+    "disk_free_gib": {
+      "entry": 228.763,
+      "exit": 228.928
+    },
+    "anticheat": {
+      "category": "A",
+      "anti_cheat_passed": true,
+      "proven_freshly_generated": true,
+      "max_donor_sv_cosine": 0.0,
+      "max_donor_sv_pair": ""
+    },
+    "lodo_degradation_verified": false,
+    "provenance": {
+      "generator_family": "basisbank_hypernet",
+      "proven_freshly_generated": true,
+      "hypernet_phi_sha256": "cb707d1924f6fdb9e36d2ad50c9e9e4fc4b462c6e1e9b4f34e695c4b51df2407",
+      "fresh_kl_sequences_disjoint": true,
+      "hypernet_num_parameters": 20689921,
+      "emitted_llama_num_parameters": 88093184,
+      "parameter_compression_ratio": 4.2578,
+      "export_fp32_max_abs_logit_diff": 1.1e-05,
+      "export_fp32_logit_cosine": 1.0000026,
+      "basisbank_config": {
+        "vocab_size": 49152,
+        "hidden_size": 512,
+        "intermediate_size": 1536,
+        "num_hidden_layers": 12,
+        "num_attention_heads": 8,
+        "num_key_value_heads": 4,
+        "max_position_embeddings": 2048,
+        "rms_norm_eps": 1e-05,
+        "rope_theta": 10000.0,
+        "lexical_rank": 256,
+        "num_templates": 16,
+        "template_subrank": 32,
+        "coord_dim": 32,
+        "controller_dim": 256,
+        "checkpoint_segment_size": 4,
+        "init_seed": 20261202
+      },
+      "behavioral_coordinate_z_norm": 1.0,
+      "wall_clock_train_sec": 600.079,
+      "matched_wall_clock_random_init_receipt": "04_weight_decoding/from_scratch_hillclimb/tracks/basisbank_hypernetwork/receipts/step1_matched_wallclock_random_init_control.json",
+      "gradient_steps": 1529,
+      "trained_tokens": 6262784,
+      "seq_len": 256,
+      "optimizer": "HybridMuonAdamW_fp16_newton_schulz",
+      "kl_formulation": "tau1p0_exact_33bucket_partitioned_kl_plus_ce",
+      "behavioral_coordinate_id": "z_centroid_3teacher",
+      "behavioral_signature_sha256": {
+        "z1_prose_base": "c90baae0942b8c3ae7d539a8787f19f36d26ec1900d25b3fc68417d313fbc0f2",
+        "z2_math_instruct": "5388a21eb5d79e81e6ae65247c57cebbea065f1df6e15e5bcf65cf639ce1b226",
+        "z3_code_v1_instruct": "22b2ba15c9b8ee6aaa44cc68663c2cc730d458710d8263c8e5b05b98cbe7ffe3"
+      },
+      "teacher_oracles": [
+        "HuggingFaceTB/SmolLM2-360M",
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "HuggingFaceTB/SmolLM-360M-Instruct"
+      ],
+      "teacher_audit": [
+        {
+          "oracle_id": "z1_prose_base",
+          "repo_id": "HuggingFaceTB/SmolLM2-360M",
+          "query_calls": 280,
+          "queried_tokens": 2293760,
+          "weights_accessed": false
+        },
+        {
+          "oracle_id": "z2_math_instruct",
+          "repo_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+          "query_calls": 140,
+          "queried_tokens": 1146880,
+          "weights_accessed": false
+        },
+        {
+          "oracle_id": "z3_code_v1_instruct",
+          "repo_id": "HuggingFaceTB/SmolLM-360M-Instruct",
+          "query_calls": 140,
+          "queried_tokens": 1146880,
+          "weights_accessed": false
+        }
+      ],
+      "disjoint_corpus_audit": {
+        "fresh_kl_sequences_disjoint": true,
+        "p_cond_num_prompts": 48,
+        "p_cond_num_8grams": 590,
+        "p_cond_sha256": "bcd1933607e1e28f0ff7f922047e6ec48ac33ed7872a3792568273d3b625a601",
+        "x_fresh_sample_sha256": "1814972f597d04e2685efb1bf2d4bf04bddde8992bbe4096461fa9ba281dcdff",
+        "x_fresh_p_cond_8gram_overlap_count": 0,
+        "wikipedia_urls_excluded": true,
+        "wikitext_c4_benchmarks_excluded": true,
+        "sources_used": [
+          "HuggingFaceFW/fineweb-edu:sample-10BT",
+          "HuggingFaceTB/smollm-corpus:cosmopedia-v2",
+          "roneneldan/TinyStories:default"
+        ],
+        "prose_docs_count": 7268,
+        "prose_tokens_count": 3600094,
+        "math_tokens_count": 309834,
+        "code_tokens_count": 250296,
+        "rejected_documents_count": 18286
+      }
+    },
+    "rung1": {
+      "wikitext2": {
+        "token_ppl": 1189.2014,
+        "bits_per_byte": 2.31973,
+        "byte_normalized_ppl": 621.2073,
+        "evaluated_tokens": 5700,
+        "evaluated_utf8_bytes": 25102
+      },
+      "c4": {
+        "token_ppl": 630.7748,
+        "bits_per_byte": 2.0874,
+        "byte_normalized_ppl": 326.1996,
+        "evaluated_tokens": 5878,
+        "evaluated_utf8_bytes": 26191
+      },
+      "eos_stop_rate": 0.0,
+      "rep_4gram_rate": 0.66129,
+      "rope_copy_induction_acc": 0.0,
+      "fixed_prompt_completions": [
+        {
+          "id": "english_tides",
+          "category": "english_explanation",
+          "prompt": "Explain in clear, simple English why the Moon causes two high tides on Earth every day:\n",
+          "completion": "\n* **The Great Barrier Reef**\n\nThe Great Barrier Reef is a game of a game called Great Barrier Reef. It is a game of game and game, which is a game of game game game. It is a game that runs at the top of the game. It's a game game that runs game game.\n\n* **Sanship and game players play games game game game game players take a time to match the game.\n\n* **V",
+          "hit_eos": "False"
+        },
+        {
+          "id": "english_vaccines",
+          "category": "english_explanation",
+          "prompt": "Explain how vaccination trains the human immune system to recognize a pathogen:\n",
+          "completion": "\n* **The immune system is a sign of a weakened immune system. It acts as a sign of a weakened immune system, which can cause a weakened immune system.\n* **High-stress levels:**\n\nOnce a person has a person's ability to manage the immune system, the immune system is unable to manage and manage the immune system.\n\n**Step 1: Gather Essential Oils**\n\nTo begin, let's talk about a simple immune system",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_bakery",
+          "category": "word_math",
+          "prompt": "Question: A bakery packs 14 muffins into each box. If it bakes 9 boxes in the morning and 6 boxes in the afternoon, then sells 175 muffins, how many muffins remain?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe first step is to find the first step to find the first step. The first step is to find the first step. The first step is to find the first step.\n\nThe first step is to take a moment and then moves the second leg, the second leg, the second leg, the second leg, the second leg, 33 * 3 = 39 kilometers. The final answer is 39.\n\nThe first step is",
+          "hit_eos": "False"
+        },
+        {
+          "id": "math_train",
+          "category": "word_math",
+          "prompt": "Question: A train travels at 65 miles per hour for 3 hours, pauses for 30 minutes, and then travels at 50 miles per hour for 2 hours. What is the total distance traveled in miles?\nAnswer: Let's calculate step by step.",
+          "completion": "\n\nThe total number of 30 x 100 x 100 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x 10 x",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_merge_sorted",
+          "category": "python_function",
+          "prompt": "def merge_sorted_lists(left: list[int], right: list[int]) -> list[int]:\n    \"\"\"Merge two ascending sorted integer lists into a single sorted list.\"\"\"\n",
+          "completion": "\ndef two_sum(nums):\n        if items[int] = []\n    for row in grid:\n        for i = 10] = 1(item)\n            out.append(item)\n    return out\n\n```\n\n\n\n\n```\n\nThe first element of the coin is 11.59 kilometers. The final answer is 115.\n\nThe final answer is 11.\n\nThe answer is",
+          "hit_eos": "False"
+        },
+        {
+          "id": "python_balanced_brackets",
+          "category": "python_function",
+          "prompt": "def is_balanced_brackets(text: str) -> bool:\n    \"\"\"Return True if (), [], and {} brackets in text are properly nested and closed.\"\"\"\n",
+          "completion": "```\n\nIn the first 190-1900, the first element of the `f` is the first element of the `f` and `f`` is the `f` and `f`` is the `f` and `f`` is the `f` and `f`` is the `f` and `f`` is the `f` and `f`` is the `f` and `f",
+          "hit_eos": "False"
+        }
+      ]
+    },
+    "rung2": {
+      "evaluated": false,
+      "gate_min_token_ppl": 630.7748,
+      "required_ppl_below": 35.0
+    },
+    "rung3": {
+      "evaluated": false
+    }
+  }
+}

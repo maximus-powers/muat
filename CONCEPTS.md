@@ -4,7 +4,7 @@ Can you tell two models apart by asking them questions? If you can, can you writ
 
 ## Does a closer match make a better model?
 
-The [50-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
+The [51-study catalog](tooling/prescale_readiness/EXPERIMENTS.md) follows a match from retrieval to a standalone model. The held-out results separate three questions.
 
 1. **Can we find a match?** The [10,000-entry atlas](02_behavioral_fingerprinting/E_empirical_large_experiments/wild_hub_10k_atlas_and_isotropic_rosetta/heldout/heldout_summary.json) yielded 559 fingerprint-bearing donors on its reserved half. Active Rosetta retrieved 42.36% of directed matches. On [a separate panel](02_behavioral_fingerprinting/D_reproduced_medium_experiments/tikhonov_shrinkage_rosetta_and_per_benchmark_harvester/heldout/heldout_summary.json), Tikhonov shrinkage reached 213/576 (36.98%), above isotropic whitening at 174/576 (30.21%) and below active probes at 257/576 (44.62%).
 2. **Does the receiver still generate usable text?** In the [3B and 7B comparison](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_a_frozen_vocab_3b_8b_unmodified_harness/results/stage2/measurements.json), all 10 MUAT edits stopped naturally on 64/64 prompts and reduced prose perplexity relative to stock. Only three 7B variants passed both retention checks. On the [2.013B blueprint](04_weight_decoding/E_empirical_large_experiments/pareto_pilot_track_b_superposition_custom_blueprint_unmodified_harness/results/stage2/measurements.json), Compiled and Global convex also passed both. None of the 14 or seven respective upstream mergekit-yaml baselines passed held-out retention.
@@ -20,7 +20,10 @@ What happens if the decoder must supply **every** weight? A good
 [within-chart prediction](#o4r-within-chart-response-and-open-loop-transfer)
 can coexist with a poor prediction across charts. A [projected teacher](#o4s-teacher-fluency-before-mixing)
 can retain most of its measured activation energy and lose fluency before
-the first edit. A [faster router](#o4q-routing-parity-and-decode-cost)
+the first edit. [Closed-form nonlinear depth seams, cross-species trajectory compilation](#o3r-nonlinear-depth-seams-and-cross-species-trajectory-compilation),
+[packed discrete circuit codebooks and factorized hypernetworks](#o4t-rectangular-stiefel-anti-cloning-packed-vq-round-trip-and-variable-offset-induction)
+lower held-out byte perplexity across all 11 paired baselines and solve variable-offset
+2-gram induction without restoring downstream multiple-choice reasoning. A [faster router](#o4q-routing-parity-and-decode-cost)
 addresses a separate question about the cost of running those weights.
 
 ## How to read this tree
@@ -68,6 +71,7 @@ flowchart TD
     O3O["Overlapping behavioral charts"]
     O3P["Product-key routing and null-sink compaction"]
     O3Q["Whole-model synthesis without target training"]
+    O3R["Nonlinear depth seams and cross-species trajectory compilation"]
     O4A["Compact fibers and gauges"]
     O4B["Odd tanh and CanonicalRoot"]
     O4C["Probe step gate (alpha_k*)"]
@@ -90,6 +94,7 @@ flowchart TD
     O4Q["Routing parity and decode cost"]
     O4R["Within-chart response and open-loop transfer"]
     O4S["Teacher fluency before mixing"]
+    O4T["Rectangular Stiefel anti-cloning, packed VQ round-trip and variable-offset induction"]
 
     O1B --> O2A
     O1C --> O2A
@@ -139,6 +144,8 @@ flowchart TD
     O2F --> O3P
     O2A --> O3Q
     O2F --> O3Q
+    O2B --> O3R
+    O2F --> O3R
     O3A --> O4A
     O3B --> O4A
     O3B --> O4B
@@ -178,6 +185,8 @@ flowchart TD
     O3O --> O4R
     O3M --> O4S
     O3Q --> O4S
+    O3Q --> O4T
+    O3R --> O4T
 ```
 
 ## Order 1. Entry anchors
@@ -550,6 +559,20 @@ a teacher into a new geometry can already lose it before generation.
 
 **Avoid** training-free learning, guaranteed reconstruction
 
+### O3R. Nonlinear depth seams and cross-species trajectory compilation
+
+**Parents** [O2B](#o2b-functional-quotient-theta--), [O2F](#o2f-decoding-and-editing-y-w_0-to-w)
+
+**Canonical name** Closed-Form Nonlinear SiLU Depth Seams and Rotary Fourier SSM-to-Transformer Trajectory Compilation
+
+**Avoid** linear orthogonal stitching across lineages, loss-free cross-species equivalence
+
+**Bridge** When donor layers come from incompatible residual coordinate frames or from a recurrent state-space scan without attention heads, linear orthogonal rotations leave inter-stage mismatches that require nonlinear SwiGLU seam fitting or rotary Fourier kernel synthesis.
+
+Across six depth stages assembled from three `O(576)`-scrambled `SmolLM` lineages (`rope_theta` in `{10000, 100000}`), consecutive linear orthogonal Procrustes seams collapsed final Layer-30 consensus cosine to `0.0365` (`6,238.87` diagnostic perplexity even after unrolled Wiener-shrunk gauge alignment), whereas closed-form `Cholesky + 3-Step ALS` `SiLU` micro-expert seams restored `0.9420` mean post-seam cosine (`3,280.61` diagnostic perplexity) at zero gradient steps. Coordinate-wise Adam preconditioning on `so(576)` (`331,776` skew-symmetric entries) and forced `32 -> 32` bijective `100k -> 10k` rotary assignments both degraded multi-donor alignment; scalar Frobenius-norm RMS momentum on `O(576)` and collision-free `26`-pair orthogonal rotary projection resolved those failures. Across species (`MambaForCausalLM -> LlamaForCausalLM`, zero pretrained Transformer weights), exploiting `(R_t b_Q)^T (R_s b_K) = b_Q^T R_{s-t} b_K` over `1024` lags synthesizes discrete `conv1d` and exponential state-space decay kernels on fast rotary planes while placing selective `C_t^T B_s` SVD factors on disjoint slow rotary planes.
+
+**Links** [Spectral bridge identities](01_foundations/B_theory/ClassicalGeometry/Bridge.lean), [observation fibers](02_behavioral_fingerprinting/B_theory/README.md), [nonlinear SiLU seams](04_weight_decoding/weight-decoding/src/weight_decoding/nonlinear_silu_seams.py), [SSM-to-Transformer compiler](04_weight_decoding/weight-decoding/src/weight_decoding/ssm_to_transformer_compiler.py)
+
 ### What does a successful match establish?
 
 [Seven held-out comparisons](tooling/prescale_readiness/EXPERIMENTS.md#comparisons-and-open-validation)
@@ -874,4 +897,20 @@ mixture untested.
 
 **Avoid** retained energy as a fluency certificate, impossibility of synthesis
 
-[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.0.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.1.0](04_weight_decoding/weight-decoding/CHANGELOG.md).
+### O4T. Rectangular Stiefel anti-cloning, packed VQ round-trip and variable-offset induction
+
+**Parents** [O3Q](#o3q-whole-model-synthesis-without-target-training), [O3R](#o3r-nonlinear-depth-seams-and-cross-species-trajectory-compilation)
+
+**Canonical name** Rectangular Stiefel Procrustes Anti-Cloning, Physical Packed Fisher-RVQ Round-Trip and Variable-Offset Bigram Induction
+
+**Avoid** width mismatch as zero similarity, simulated quantization without bitstream decode, fixed-lag copying as content-addressed induction, perplexity reduction as reasoning recovery
+
+**Bridge** Changing width or quantizing subvectors does not by itself prove circuit novelty or standalone reasoning, so audit both full-width and semantic-subspace rectangular Procrustes alignment against scrambled and oracle donors, decode physical bitstreams from disk bytes, and test variable-offset associative induction alongside unmodified downstream benchmarks.
+
+In [Study 51](tooling/prescale_readiness/EXPERIMENTS.md#study-51-can-algebraic-compilation-or-a-compressed-hypernetwork-build-a-standalone-language-model), all 11 preregistered primary contrasts achieved paired WikiText-2 `byte_perplexity` bootstrap 95% intervals strictly below `1.0` (`0.2663` to `0.5312` against scrambled-average and random-init controls; `0.9252` `[0.9139, 0.9374]` for `0`-gradient `48`-layer `Mamba-370M -> Llama` against `240.4s`-trained random-init SGD; `0.7527` `[0.7453, 0.7595]` for `24`-layer compiled `Mamba-130M` + `240.3s` soft-teacher KL against its matched `240.4s` random-init control; `0.7916` `[0.7580, 0.8241]` for physical `93,690,688`-byte `FRVQP001` `6.0505`-bit/param decoded `fisher_rvq_6bit_resynthesis` against open-loop continuous matrices; and `0.9372` `[0.9339, 0.9410]` for `16.25x`-compressed `basisbank_hypernetwork` against its matched `180.0s` direct `88.09M` random-init control). Zero-gradient `nonlinear_silu_seams` scored `238/256` (`92.97%`, Holm `p = 3.03e-70`) on deduplicated variable-offset (`Delta` in `[11, 47]`) associative induction with `0.0` 1-gram `A`-foil and `B`-foil error after 1-gram copy heads had previously spiked prose perplexity to `547,023.78`, and zero-gradient `ssm_to_transformer_zero_sgd` reached `19/64` (`29.69%`, Holm `p = 2.33e-4`) non-degenerate open-ended continuations.
+
+Rectangular Stiefel auditing shows why exact-shape similarity checks are insufficient: `nonlinear_silu_seams` (`d = 768`), `progressive_block_booster` (`d = 756`), and `disjoint_circuit_council` (`d = 864`) exhibit full-width embedding `s_rect` of `0.7449`, `0.8407`, and `0.9002`, yet retain `0.9005`, `0.9102`, and `0.9128` uncentered similarity inside their leading `[:576]` semantic subspace (close to the `0.9266` three-donor barycenter), whereas black-box `basisbank_hypernetwork` (`d = 512`) has centered embedding `s_rect = 0.1523` and `OV` transported cosine `0.0063`, and `50,280`-vocabulary Mamba-compiled Transformers explicitly report `UNVERIFIABLE` against `49,152`-vocabulary `SmolLM` embeddings (`<= 0.4327` cross-shape `[:576]` `OV` similarity). On unmodified `arc_challenge` (`N = 1,172`), `arc_easy` (`N = 2,376`), `piqa` (`N = 1,838`), and `hellaswag` (`N = 10,042`), **0/67** Holm-corrected multiple-choice contrasts beat random-init or scrambled-average controls (`alpha = 0.05`), all candidates remain far below pretrained `SmolLM2-135M` and `Mamba-130M/370M` ceilings, and all evaluated compiled models score `0/1,319` (`0.0000`) on strict-match `gsm8k`.
+
+**Links** [Study 51 protocol](04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/PROTOCOL.md), [Study 51 results](04_weight_decoding/E_empirical_large_experiments/zero_gradient_circuit_synthesis_and_seams/RESULTS.md), [rectangular gauge auditor](04_weight_decoding/weight-decoding/src/weight_decoding/orthogonal_gauge_recovery.py), [packed Fisher-RVQ coder](04_weight_decoding/weight-decoding/src/weight_decoding/fisher_rvq_circuit_coder.py), [BasisBank hypernetwork](04_weight_decoding/weight-decoding/src/weight_decoding/basisbank_hypernetwork.py)
+
+[The experiment catalog](tooling/prescale_readiness/EXPERIMENTS.md) connects these tests to [behavioral-fingerprinting 1.0.0](02_behavioral_fingerprinting/behavioral-fingerprinting/CHANGELOG.md), [behavioral-algebra 1.0.0](03_behavioral_algebra/behavioral-algebra/CHANGELOG.md) and [weight-decoding 1.2.0](04_weight_decoding/weight-decoding/CHANGELOG.md).

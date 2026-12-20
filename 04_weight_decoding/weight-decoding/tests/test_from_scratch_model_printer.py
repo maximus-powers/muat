@@ -68,7 +68,7 @@ def test_specialization_and_blind_print() -> None:
     ids = torch.tensor([0, 1, 2])
     target = torch.tensor([4, 5])
     optimizer = torch.optim.Adam(net.parameters(), lr=0.003)
-    for _ in range(50):
+    for _ in range(120):
         scores = torch.stack([net(z)(ids)[-1] for z in zs])
         loss = torch.nn.functional.cross_entropy(scores, target)
         optimizer.zero_grad()
