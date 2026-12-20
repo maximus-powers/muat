@@ -4,8 +4,9 @@ defaultTargets = ["QuadraticWidth"]
 
 [[require]]
 name = "HamSandwich"
-git = "https://github.com/akopjan/HamSandwich.git"
-rev = "76202dbbb6610ffcebbccfbf7a56f833a4c2a376"
+git = "https://github.com/akopjan/math.git"
+subDir = "HamSandwich"
+rev = "6c5739ee1dabf38d7e78e65fd31a6dc8c636856e"
 
 [[lean_lib]]
 name = "QuadraticWidth"
