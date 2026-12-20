@@ -19,15 +19,16 @@
 \vspace*{-24pt}
 \maketitle
 \begingroup
-\setlength{\leftmargini}{0pt}
-\begin{abstract}\fontsize{9.5}{10.8}\selectfont
+\setlength{\leftmargini}{1.75em}
+\begin{abstract}\fontsize{9.5}{10.8}
+    \setlength{\parfillskip}{0pt plus .75\linewidth}\selectfont
 Neural networks learn geometric representations of data. Can this relationship be reversed? Can the activations elicited by data of known structure organize neural networks into a shared weight space across architectures and modalities?
 
-In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. How much of a neural network do its responses to a finite set of shared probes determine? Together, these responses form a behavioral fingerprint. The Platonic Representation Hypothesis motivates a precise test. On compact families with continuous profiles, close behaviors force close Gram kernels exactly when equal behaviors imply equal kernels. The same test works in reverse.
+In category theory, the Yoneda lemma implies that an object is determined up to isomorphism by the structure of its relationships with all objects in its category. How much of a neural network can similarly be determined by its relationships with a finite set of shared probes? Together, these relationships form a behavioral fingerprint. I characterize when behavioral convergence forces the representational alignment envisioned by the Platonic Representation Hypothesis, and when that shared geometry in turn determines behavior.
 
-Classical universal approximation establishes when suitable weights exist for individual functions. I prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Under the theorem's hypotheses, this is possible exactly when, for each finite list of behaviors and each positive tolerance, one continuous weight rule realizes every mixture of the list within that tolerance.
+Classical universal approximation establishes when suitable weights exist for individual functions. I prove a Meta Universal Approximation Theorem characterizing when a hypernetwork can continuously generate executable weights from behavioral fingerprints. Surprisingly, under the stated assumptions, this universal capability is equivalent to the ability to continuously generate weights for arbitrary finite mixtures of behaviors to any accuracy.
 
-Bounds for reconstruction and editing separate the information in a fingerprint from the constraints of the output architecture. They identify when finite observations suffice to reconstruct infinite families of neural networks and when no amount of training data, optimization, or hypernetwork capacity can overcome the limits of reconstruction.
+The resulting bounds characterize the information and architectural constraints governing behavior-based weight reconstruction and editing. They establish when finite observations suffice to reconstruct infinite families of neural networks and when no amount of training data, optimization, or hypernetwork capacity can overcome the limits of reconstruction.
 
 These results establish a mathematical framework for determining, before training begins, what can be achieved through behavior-based weight-space learning and what cannot.
 \end{abstract}
