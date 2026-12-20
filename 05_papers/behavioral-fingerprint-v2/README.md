@@ -1,6 +1,10 @@
 # The Behavioral Fingerprint: A Meta Universal Approximation Theorem
 
-One row records a model's responses to a specified probe panel. The paper asks when that row can replace the model for a given use.
+One row records a model's responses to a specified probe panel. The paper ([`main.pdf`](main.pdf)) asks when that row can replace the model for a given use.
+
+- **Paper PDF:** [`main.pdf`](main.pdf)
+- **Lean proof hub & automated verifier:** [`proofs/README.md`](proofs/README.md) · [`proofs/verify.sh`](proofs/verify.sh)
+- **Canonical framework proofs (`01_foundations/B_theory/`):** [`ClassicalGeometry`](../../01_foundations/B_theory/ClassicalGeometry/README.md) ([`ProbeNerve.lean`](../../01_foundations/B_theory/ClassicalGeometry/ProbeNerve.lean), [`OptimalRecovery.lean`](../../01_foundations/B_theory/ClassicalGeometry/OptimalRecovery.lean), [`MetricEnvelopes.lean`](../../01_foundations/B_theory/ClassicalGeometry/MetricEnvelopes.lean), [`FinitePanel.lean`](../../01_foundations/B_theory/ClassicalGeometry/FinitePanel.lean), [`Probes.lean`](../../01_foundations/B_theory/ClassicalGeometry/Probes.lean), [`Mixture.lean`](../../01_foundations/B_theory/ClassicalGeometry/Mixture.lean), [`QuadraticGauge.lean`](../../01_foundations/B_theory/ClassicalGeometry/QuadraticGauge.lean), [`SmoothSynthesis.lean`](../../01_foundations/B_theory/ClassicalGeometry/SmoothSynthesis.lean), [`AttentionSynthesis.lean`](../../01_foundations/B_theory/ClassicalGeometry/AttentionSynthesis.lean), [`ContinuousSelection.lean`](../../01_foundations/B_theory/ClassicalGeometry/ContinuousSelection.lean)) and [`QuadraticWidth`](../../01_foundations/B_theory/QuadraticWidth/README.md) ([`QuadraticWidth/Bounds.lean`](../../01_foundations/B_theory/QuadraticWidth/QuadraticWidth/Bounds.lean), [`QuadraticWidth.lean`](../../01_foundations/B_theory/QuadraticWidth/QuadraticWidth.lean), [`Audit.lean`](../../01_foundations/B_theory/QuadraticWidth/Audit.lean))
 
 1. **When the models become the data (`main.tex`, Section 1):** Reversing representation learning from data to models via shared probe panels across architectures and matched modalities.
 2. **Three errors for one task (`main.tex`, Section 2):** Behavioral weight space $S_P(\Theta)$, the finite-panel Yoneda restriction, the decomposition $E_{\mathrm{obs}} \le E_{\mathrm{rep}} \le E_{\mathrm{sel}}$, the four planar cases for one or two probes and one or two squares, and the substitution bound.
@@ -17,4 +21,5 @@ One row records a model's responses to a specified probe panel. The paper asks w
 ```sh
 bash build.sh
 python3 examples.py
+bash proofs/verify.sh
 ```
